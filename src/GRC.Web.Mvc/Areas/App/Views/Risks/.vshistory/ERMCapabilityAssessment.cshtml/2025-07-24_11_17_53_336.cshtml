@@ -1,0 +1,672 @@
+@using GRC.Web.Areas.App.Startup
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.ERMAssessments;
+}
+
+@section Scripts
+{
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+}
+
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fas fa-chart-line"></i> @L("ERMCapabilityAssessment")
+    </h1>
+</div>
+
+<div class="row border">
+    <div class="col-lg-12">
+        <ul class="nav nav-tabs mt-3" role="tablist">
+            <li class="nav-item">
+                <a class="nav-link active" data-toggle="tab" href="#tab_direction-1" role="tab" aria-selected="true">
+                    @L("Dashboard")
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-toggle="tab" href="#tab_direction-2" role="tab" aria-selected="false">
+                    @L("NewAssessment")
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-toggle="tab" href="#tab_direction-3" role="tab" aria-selected="false">
+                    @L("AssessmentHistory")
+                </a>
+            </li>
+        </ul>
+
+        <div class="tab-content p-3">
+            <!-- Dashboard Tab -->
+            <div class="tab-pane fade active show" id="tab_direction-1" role="tabpanel">
+                <div id="panel-1" class="panel panel-hk-bg" data-panel-fullscreen data-panel-close data-panel-collapsed="false">
+                    <div class="panel-hdr">
+                        <h2>@L("ERMMaturityDashboard")</h2>
+                    </div>
+                    <div class="panel-container show">
+                        <div class="panel-content">
+                            <div class="row">
+                                <div class="col-md-6 col-lg-3">
+                                    <div class="card border-0 bg-primary-100 text-primary-900 mb-g">
+                                        <div class="card-body text-center">
+                                            <h3>@L("CurrentMaturityLevel")</h3>
+                                            <div class="progress-chart">
+                                                <div class="overall-score">
+                                                    <div id="current-score" class="display-4 font-weight-bold">--</div>
+                                                    <div id="current-level" class="text-muted">@L("NotAssessed")</div>
+                                                </div>
+                                                <div class="progress mt-3" style="height: 8px;">
+                                                    <div class="progress-bar bg-primary" id="progress-fill" role="progressbar" style="width: 0%"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6 col-lg-3">
+                                    <div class="card border-0 bg-success-100 text-success-900 mb-g">
+                                        <div class="card-body">
+                                            <h5 class="card-title">@L("RecentAssessments")</h5>
+                                            <ul class="list-unstyled" id="recent-assessments">
+                                                <li class="assessment-item py-2 border-bottom cursor-pointer" onclick="loadAssessment('1')">
+                                                    <h6 class="mb-1">Q3 2023 Assessment</h6>
+                                                    <small class="text-muted">Completed on Oct 15, 2023 by ERM Team</small>
+                                                </li>
+                                                <li class="assessment-item py-2 cursor-pointer" onclick="loadAssessment('2')">
+                                                    <h6 class="mb-1">Q2 2023 Assessment</h6>
+                                                    <small class="text-muted">Completed on Jul 10, 2023 by ERM Team</small>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6 col-lg-3">
+                                    <div class="card border-0 bg-info-100 text-info-900 mb-g">
+                                        <div class="card-body">
+                                            <h5 class="card-title">@L("MaturityProgress")</h5>
+                                            <div class="progress-chart">
+                                                <canvas id="maturity-trend-chart" style="height: 200px;"></canvas>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6 col-lg-3">
+                                    <div class="card border-0 bg-warning-100 text-warning-900 mb-g">
+                                        <div class="card-body">
+                                            <h5 class="card-title">@L("CharacteristicScores")</h5>
+                                            <div class="progress-chart">
+                                                <canvas id="characteristic-chart" style="height: 200px;"></canvas>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- New Assessment Tab -->
+            <div class="tab-pane fade" id="tab_direction-2" role="tabpanel">
+                <div id="panel-2" class="panel panel-hk-bg" data-panel-fullscreen data-panel-close data-panel-collapsed="false">
+                    <div class="panel-hdr">
+                        <h2>@L("NewERMCapabilityAssessment")</h2>
+                    </div>
+                    <div class="panel-container show">
+                        <div class="panel-content">
+                            <form id="assessment-form" class="assessment-form">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="assessment-name">@L("AssessmentName")</label>
+                                            <input type="text" id="assessment-name" class="form-control" required placeholder="e.g., Q4 2023 ERM Assessment">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="assessment-team">@L("ConductedBy")</label>
+                                            <input type="text" id="assessment-team" class="form-control" required placeholder="e.g., ERM Team">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <h4 class="mt-4">@L("MaturityAssessment")</h4>
+                                <p class="text-muted">Click on the statement that best describes your organization's current state for each characteristic:</p>
+
+                                <div class="table-responsive">
+                                    <table class="table table-bordered maturity-matrix">
+                                        <thead class="thead-light">
+                                            <tr>
+                                                <th>@L("KeyCharacteristics")</th>
+                                                <th class="text-center">@L("Immature")<br><small>(1)</small></th>
+                                                <th class="text-center">@L("Aware")<br><small>(2)</small></th>
+                                                <th class="text-center">@L("Performed")<br><small>(3)</small></th>
+                                                <th class="text-center">@L("Managed")<br><small>(4)</small></th>
+                                                <th class="text-center">@L("Optimized")<br><small>(5)</small></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td class="characteristic-header font-weight-bold">@L("RiskCulture")</td>
+                                                <td class="maturity-cell immature-cell text-center" data-char="risk-culture" data-level="1" onclick="selectCell(this)">Reactive approach, no risk awareness</td>
+                                                <td class="maturity-cell aware-cell text-center" data-char="risk-culture" data-level="2" onclick="selectCell(this)">Basic awareness among leadership</td>
+                                                <td class="maturity-cell performed-cell text-center" data-char="risk-culture" data-level="3" onclick="selectCell(this)">Risk discussions in some departments</td>
+                                                <td class="maturity-cell managed-cell text-center" data-char="risk-culture" data-level="4" onclick="selectCell(this)">Organization-wide risk awareness</td>
+                                                <td class="maturity-cell optimized-cell text-center" data-char="risk-culture" data-level="5" onclick="selectCell(this)">Risk-aware decision-making at all levels</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="characteristic-header font-weight-bold">@L("ProcessMaturity")</td>
+                                                <td class="maturity-cell immature-cell text-center" data-char="process-maturity" data-level="1" onclick="selectCell(this)">No formal processes</td>
+                                                <td class="maturity-cell aware-cell text-center" data-char="process-maturity" data-level="2" onclick="selectCell(this)">Ad hoc risk assessments</td>
+                                                <td class="maturity-cell performed-cell text-center" data-char="process-maturity" data-level="3" onclick="selectCell(this)">Standardized but siloed processes</td>
+                                                <td class="maturity-cell managed-cell text-center" data-char="process-maturity" data-level="4" onclick="selectCell(this)">Enterprise-wide integrated processes</td>
+                                                <td class="maturity-cell optimized-cell text-center" data-char="process-maturity" data-level="5" onclick="selectCell(this)">Continuous process optimization</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="characteristic-header font-weight-bold">@L("TechnologyUse")</td>
+                                                <td class="maturity-cell immature-cell text-center" data-char="technology-use" data-level="1" onclick="selectCell(this)">Manual spreadsheets or no tools</td>
+                                                <td class="maturity-cell aware-cell text-center" data-char="technology-use" data-level="2" onclick="selectCell(this)">Basic risk registers</td>
+                                                <td class="maturity-cell performed-cell text-center" data-char="technology-use" data-level="3" onclick="selectCell(this)">Departmental risk tools</td>
+                                                <td class="maturity-cell managed-cell text-center" data-char="technology-use" data-level="4" onclick="selectCell(this)">Integrated ERM platform</td>
+                                                <td class="maturity-cell optimized-cell text-center" data-char="technology-use" data-level="5" onclick="selectCell(this)">Advanced analytics and automation</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="characteristic-header font-weight-bold">@L("StrategicAlignment")</td>
+                                                <td class="maturity-cell immature-cell text-center" data-char="strategic-alignment" data-level="1" onclick="selectCell(this)">No connection to strategy</td>
+                                                <td class="maturity-cell aware-cell text-center" data-char="strategic-alignment" data-level="2" onclick="selectCell(this)">Recognized as important but not linked</td>
+                                                <td class="maturity-cell performed-cell text-center" data-char="strategic-alignment" data-level="3" onclick="selectCell(this)">Some strategic risk identification</td>
+                                                <td class="maturity-cell managed-cell text-center" data-char="strategic-alignment" data-level="4" onclick="selectCell(this)">Risk-informed strategic planning</td>
+                                                <td class="maturity-cell optimized-cell text-center" data-char="strategic-alignment" data-level="5" onclick="selectCell(this)">Risk drives competitive advantage</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div class="form-group mt-4">
+                                    <label for="assessment-notes">@L("AdditionalNotes")</label>
+                                    <textarea id="assessment-notes" class="form-control" rows="3" placeholder="Add any additional comments or observations about your ERM capability..."></textarea>
+                                </div>
+
+                                <div class="text-center mt-4">
+                                    <button type="button" class="btn btn-primary" onclick="calculateScore()">@L("CalculateScore")</button>
+                                    <button type="button" class="btn btn-secondary ml-2" onclick="resetForm()">@L("Reset")</button>
+                                </div>
+
+                                <div id="results-section" class="card mt-4" style="display: none;">
+                                    <div class="card-header">
+                                        <h4 class="card-title">@L("AssessmentResults")</h4>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="text-center">
+                                                    <h3 class="text-primary">Your overall ERM maturity score is: <span id="score-value" class="font-weight-bold">0</span>/20</h3>
+                                                    <p class="text-muted">@L("MaturityLevel"): <span id="level-text" class="font-weight-bold">@L("NotAssessed")</span></p>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <h5>@L("CharacteristicScores"):</h5>
+                                                <div class="characteristic-score mb-3">
+                                                    <div class="d-flex justify-content-between">
+                                                        <span>@L("RiskCulture"):</span>
+                                                        <span><strong id="risk-culture-score">0</strong>/5</span>
+                                                    </div>
+                                                    <div class="progress" style="height: 10px;">
+                                                        <div class="progress-bar bg-primary" id="risk-culture-bar" style="width: 0%"></div>
+                                                    </div>
+                                                </div>
+                                                <div class="characteristic-score mb-3">
+                                                    <div class="d-flex justify-content-between">
+                                                        <span>@L("ProcessMaturity"):</span>
+                                                        <span><strong id="process-maturity-score">0</strong>/5</span>
+                                                    </div>
+                                                    <div class="progress" style="height: 10px;">
+                                                        <div class="progress-bar bg-success" id="process-maturity-bar" style="width: 0%"></div>
+                                                    </div>
+                                                </div>
+                                                <div class="characteristic-score mb-3">
+                                                    <div class="d-flex justify-content-between">
+                                                        <span>@L("TechnologyUse"):</span>
+                                                        <span><strong id="technology-use-score">0</strong>/5</span>
+                                                    </div>
+                                                    <div class="progress" style="height: 10px;">
+                                                        <div class="progress-bar bg-info" id="technology-use-bar" style="width: 0%"></div>
+                                                    </div>
+                                                </div>
+                                                <div class="characteristic-score mb-3">
+                                                    <div class="d-flex justify-content-between">
+                                                        <span>@L("StrategicAlignment"):</span>
+                                                        <span><strong id="strategic-alignment-score">0</strong>/5</span>
+                                                    </div>
+                                                    <div class="progress" style="height: 10px;">
+                                                        <div class="progress-bar bg-warning" id="strategic-alignment-bar" style="width: 0%"></div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="recommendations mt-4">
+                                            <h5>Recommendations for Improvement:</h5>
+                                            <div class="alert alert-info" id="recommendation-1"></div>
+                                            <div class="alert alert-info" id="recommendation-2"></div>
+                                            <div class="alert alert-info" id="recommendation-3"></div>
+                                        </div>
+
+                                        <div class="text-center mt-4">
+                                            <button type="button" class="btn btn-success" onclick="saveAssessment()">@L("SaveAssessment")</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Assessment History Tab -->
+            <div class="tab-pane fade" id="tab_direction-3" role="tabpanel">
+                <div id="panel-3" class="panel panel-hk-bg" data-panel-fullscreen data-panel-close data-panel-collapsed="false">
+                    <div class="panel-hdr">
+                        <h2>@L("AssessmentHistory")</h2>
+                    </div>
+                    <div class="panel-container show">
+                        <div class="panel-content">
+                            <div class="row mb-3">
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label for="date-filter">@L("FilterByDate"):</label>
+                                        <select id="date-filter" class="form-control">
+                                            <option value="all">@L("AllAssessments")</option>
+                                            <option value="last-year">@L("Last12Months")</option>
+                                            <option value="last-quarter">@L("LastQuarter")</option>
+                                            <option value="last-month">@L("LastMonth")</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-striped">
+                                    <thead class="thead-dark">
+                                        <tr>
+                                            <th>@L("AssessmentName")</th>
+                                            <th>@L("Date")</th>
+                                            <th>@L("ConductedBy")</th>
+                                            <th>@L("Score")</th>
+                                            <th>@L("Level")</th>
+                                            <th>@L("Actions")</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="assessment-history">
+                                        <tr>
+                                            <td>Q3 2023 Assessment</td>
+                                            <td>Oct 15, 2023</td>
+                                            <td>ERM Team</td>
+                                            <td><span class="badge badge-success">14/20</span></td>
+                                            <td><span class="badge badge-primary">@L("Managed")</span></td>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-primary" onclick="viewAssessment('1')">@L("View")</button>
+                                                <button class="btn btn-sm btn-outline-secondary ml-1" onclick="editAssessment('1')">@L("Edit")</button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Q2 2023 Assessment</td>
+                                            <td>Jul 10, 2023</td>
+                                            <td>ERM Team</td>
+                                            <td><span class="badge badge-warning">11/20</span></td>
+                                            <td><span class="badge badge-info">@L("Performed")</span></td>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-primary" onclick="viewAssessment('2')">@L("View")</button>
+                                                <button class="btn btn-sm btn-outline-secondary ml-1" onclick="editAssessment('2')">@L("Edit")</button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Sample data for the dashboard charts
+    const maturityTrendData = {
+        labels: ['Q1 2022', 'Q2 2022', 'Q3 2022', 'Q4 2022', 'Q1 2023', 'Q2 2023', 'Q3 2023'],
+        datasets: [{
+            label: 'ERM Maturity Score',
+            data: [8, 9, 10, 11, 12, 11, 14],
+            borderColor: '#007bff',
+            backgroundColor: 'rgba(0, 123, 255, 0.1)',
+            tension: 0.3,
+            fill: true
+        }]
+    };
+
+    const characteristicData = {
+        labels: ['Risk Culture', 'Process Maturity', 'Technology Use', 'Strategic Alignment'],
+        datasets: [{
+            label: 'Current Scores',
+            data: [4, 3, 4, 3],
+            backgroundColor: [
+                '#007bff',
+                '#28a745',
+                '#17a2b8',
+                '#ffc107'
+            ],
+            borderWidth: 1
+        }]
+    };
+
+    // Initialize charts when the page loads
+    document.addEventListener('DOMContentLoaded', function() {
+        // Maturity Trend Chart
+        const trendCtx = document.getElementById('maturity-trend-chart').getContext('2d');
+        new Chart(trendCtx, {
+            type: 'line',
+            data: maturityTrendData,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return `${context.dataset.label}: ${context.raw}/20`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 20,
+                        ticks: {
+                            callback: function(value) {
+                                return value + '/20';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Characteristic Chart
+        const charCtx = document.getElementById('characteristic-chart').getContext('2d');
+        new Chart(charCtx, {
+            type: 'bar',
+            data: characteristicData,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return `${context.raw}/5`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 5,
+                        ticks: {
+                            callback: function(value) {
+                                return value + '/5';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Set current score for dashboard
+        document.getElementById('current-score').textContent = '14/20';
+        document.getElementById('current-level').textContent = 'Managed';
+        document.getElementById('progress-fill').style.width = '70%';
+    });
+
+    // Assessment matrix selection
+    function selectCell(cell) {
+        const characteristic = cell.getAttribute('data-char');
+        const level = cell.getAttribute('data-level');
+
+        // Remove selected class from all cells in this characteristic row
+        const rowCells = document.querySelectorAll(`[data-char="${characteristic}"]`);
+        rowCells.forEach(c => c.classList.remove('table-primary'));
+
+        // Add selected class to clicked cell
+        cell.classList.add('table-primary');
+
+        // Update the score display for this characteristic
+        document.getElementById(`${characteristic}-score`).textContent = level;
+        document.getElementById(`${characteristic}-bar`).style.width = `${(level / 5) * 100}%`;
+    }
+
+    // Calculate overall score
+    function calculateScore() {
+        const characteristics = ['risk-culture', 'process-maturity', 'technology-use', 'strategic-alignment'];
+        let totalScore = 0;
+        let allSelected = true;
+
+        characteristics.forEach(char => {
+            const selectedCell = document.querySelector(`[data-char="${char}"].table-primary`);
+            if (selectedCell) {
+                totalScore += parseInt(selectedCell.getAttribute('data-level'));
+            } else {
+                allSelected = false;
+            }
+        });
+
+        if (!allSelected) {
+            abp.message.error('Please select a maturity level for all characteristics before calculating the score.');
+            return;
+        }
+
+        // Display results
+        document.getElementById('score-value').textContent = totalScore;
+        document.getElementById('results-section').style.display = 'block';
+
+        // Determine maturity level
+        let maturityLevel = '';
+        let levelText = '';
+
+        if (totalScore <= 5) {
+            maturityLevel = 'Immature';
+            levelText = 'Immature (Ad Hoc)';
+        } else if (totalScore <= 10) {
+            maturityLevel = 'Aware';
+            levelText = 'Aware (Initial)';
+        } else if (totalScore <= 15) {
+            maturityLevel = 'Performed';
+            levelText = 'Performed (Repeatable)';
+        } else if (totalScore <= 19) {
+            maturityLevel = 'Managed';
+            levelText = 'Managed (Defined)';
+        } else {
+            maturityLevel = 'Optimized';
+            levelText = 'Optimized (Advanced)';
+        }
+
+        document.getElementById('level-text').textContent = levelText;
+
+        // Generate recommendations based on lowest scores
+        generateRecommendations();
+
+        // Scroll to results
+        document.getElementById('results-section').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Generate improvement recommendations
+    function generateRecommendations() {
+        const characteristics = [
+            { id: 'risk-culture', name: 'Risk Culture' },
+            { id: 'process-maturity', name: 'Process Maturity' },
+            { id: 'technology-use', name: 'Technology Use' },
+            { id: 'strategic-alignment', name: 'Strategic Alignment' }
+        ];
+
+        // Get scores for each characteristic
+        const scores = characteristics.map(char => {
+            const selectedCell = document.querySelector(`[data-char="${char.id}"].table-primary`);
+            return {
+                id: char.id,
+                name: char.name,
+                score: selectedCell ? parseInt(selectedCell.getAttribute('data-level')) : 0
+            };
+        });
+
+        // Sort by lowest scores
+        scores.sort((a, b) => a.score - b.score);
+
+        // Generate recommendations for the 3 lowest scores
+        for (let i = 0; i < 3; i++) {
+            const char = scores[i];
+            const recElement = document.getElementById(`recommendation-${i+1}`);
+
+            if (char && recElement) {
+                let recommendation = '';
+
+                switch(char.id) {
+                    case 'risk-culture':
+                        if (char.score <= 2) {
+                            recommendation = 'Develop and implement a risk awareness program for all employees, starting with leadership training.';
+                        } else if (char.score <= 3) {
+                            recommendation = 'Expand risk culture initiatives to all departments with targeted communication and training.';
+                        } else {
+                            recommendation = 'Embed risk awareness into performance metrics and decision-making processes at all levels.';
+                        }
+                        break;
+                    case 'process-maturity':
+                        if (char.score <= 2) {
+                            recommendation = 'Document basic risk management processes and establish clear roles and responsibilities.';
+                        } else if (char.score <= 3) {
+                            recommendation = 'Standardize risk processes across the organization and ensure consistent application.';
+                        } else {
+                            recommendation = 'Implement continuous improvement processes for risk management with regular reviews.';
+                        }
+                        break;
+                    case 'technology-use':
+                        if (char.score <= 2) {
+                            recommendation = 'Implement a centralized risk register tool to replace manual spreadsheets.';
+                        } else if (char.score <= 3) {
+                            recommendation = 'Evaluate and implement an integrated ERM platform to replace departmental tools.';
+                        } else {
+                            recommendation = 'Explore advanced analytics and automation features to enhance risk monitoring.';
+                        }
+                        break;
+                    case 'strategic-alignment':
+                        if (char.score <= 2) {
+                            recommendation = 'Begin including risk considerations in strategic planning sessions.';
+                        } else if (char.score <= 3) {
+                            recommendation = 'Develop a process for identifying and assessing strategic risks regularly.';
+                        } else {
+                            recommendation = 'Integrate risk-adjusted performance metrics into strategic decision-making.';
+                        }
+                        break;
+                }
+
+                recElement.innerHTML = `<strong>${char.name}:</strong> ${recommendation}`;
+            }
+        }
+    }
+
+    // Reset form
+    function resetForm() {
+        document.querySelectorAll('.maturity-cell').forEach(cell => {
+            cell.classList.remove('table-primary');
+        });
+
+        document.getElementById('results-section').style.display = 'none';
+        document.getElementById('assessment-form').reset();
+    }
+
+    // Save assessment (in a real app, this would save to a database)
+    function saveAssessment() {
+        const assessmentName = document.getElementById('assessment-name').value;
+        const team = document.getElementById('assessment-team').value;
+        const notes = document.getElementById('assessment-notes').value;
+        const score = document.getElementById('score-value').textContent;
+        const level = document.getElementById('level-text').textContent;
+
+        // In a real application, you would save this to a database
+        // For this demo, we'll just show a success message
+        abp.message.success(`Assessment "${assessmentName}" saved successfully!\n\nScore: ${score}\nLevel: ${level}\n\nThank you, ${team}!`);
+
+        // Reset the form
+        resetForm();
+
+        // Return to dashboard
+        $('a[href="#tab_direction-1"]').tab('show');
+    }
+
+    // View assessment (demo function)
+    function viewAssessment(id) {
+        abp.message.info(`Viewing assessment ${id}. In a real application, this would show detailed results.`);
+    }
+
+    // Edit assessment (demo function)
+    function editAssessment(id) {
+        abp.message.info(`Editing assessment ${id}. In a real application, this would load the assessment for editing.`);
+        $('a[href="#tab_direction-2"]').tab('show');
+    }
+
+    // Load assessment (demo function)
+    function loadAssessment(id) {
+        abp.message.info(`Loading assessment ${id}. In a real application, this would display the assessment details.`);
+    }
+</script>
+
+<style>
+    .maturity-cell {
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 12px;
+        padding: 12px;
+    }
+
+    .maturity-cell:hover {
+        background-color: #f8f9fa !important;
+        transform: scale(1.02);
+    }
+
+    .immature-cell { background-color: #ffebee; }
+    .aware-cell { background-color: #fff3e0; }
+    .performed-cell { background-color: #e8f5e8; }
+    .managed-cell { background-color: #e3f2fd; }
+    .optimized-cell { background-color: #f3e5f5; }
+
+    .characteristic-header {
+        background-color: #e9ecef !important;
+        font-weight: bold;
+        width: 150px;
+    }
+
+    .assessment-item:hover {
+        background-color: #f8f9fa;
+        border-radius: 4px;
+    }
+
+    .cursor-pointer {
+        cursor: pointer;
+    }
+
+    .characteristic-score {
+        margin-bottom: 15px;
+    }
+
+    .recommendations .alert {
+        margin-bottom: 10px;
+        padding: 10px 15px;
+    }
+</style>

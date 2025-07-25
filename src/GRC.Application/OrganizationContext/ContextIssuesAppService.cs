@@ -33,6 +33,9 @@ using GRC.Inspection.Dtos;
 using GRC.MRM.Dtos;
 using Microsoft.Data.SqlClient;
 using GRC.StoreProcedure;
+using Abp.Authorization.Users;
+using GRC.Authorization.Users;
+using GRC.LookUps;
 
 namespace GRC.OrganizationContext
 {
@@ -50,8 +53,12 @@ namespace GRC.OrganizationContext
         private readonly IRepository<Sector> _sectorRepository;
         private readonly IRepository<ContextImpact> _contextImpactRepository;
         private readonly IStoreProcedureRepository _storeProcedureRepository;
+        private readonly IRepository<ContextOfOrganization> _contextOfOrganizationRepository;
+        private readonly IRepository<UserOrganizationUnit, long> _userOrganizationUnitRepository;
+        private readonly IRepository<User, long> _userRepository;
+        private readonly IRepository<LTDesignation> _designationRepository;
 
-        public ContextIssuesAppService(IRepository<Sector> sectorRepository,IRepository<BinaryObject, Guid> binaryObjectRepository,IRepository<BIGeneral> biGeneralRepository,IRepository<BIProcess> biProcessRepository,IHttpContextAccessor httpContextAccessor,IRepository<OrganizationUnit, long> lookup_organizationUnitRepository,IRepository<ContextImpact> contextImpactRepository, IRepository<ContextIssue> contextIssueRepository, IContextIssuesExcelExporter contextIssuesExcelExporter, IRepository<IssueType, int> lookup_issueTypeRepository, IRepository<IssueCategory, int> lookup_issueCategoryRepository, IStoreProcedureRepository storeProcedureRepository)
+        public ContextIssuesAppService(IRepository<Sector> sectorRepository,IRepository<BinaryObject, Guid> binaryObjectRepository,IRepository<BIGeneral> biGeneralRepository,IRepository<BIProcess> biProcessRepository,IHttpContextAccessor httpContextAccessor,IRepository<OrganizationUnit, long> lookup_organizationUnitRepository,IRepository<ContextImpact> contextImpactRepository, IRepository<ContextIssue> contextIssueRepository, IContextIssuesExcelExporter contextIssuesExcelExporter, IRepository<IssueType, int> lookup_issueTypeRepository, IRepository<IssueCategory, int> lookup_issueCategoryRepository, IStoreProcedureRepository storeProcedureRepository, IRepository<ContextOfOrganization> contextOfOrganizationRepository, IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository, IRepository<User, long> userRepository, IRepository<LTDesignation> designationRepository)
         {
             _sectorRepository = sectorRepository;
             _binaryObjectRepository = binaryObjectRepository;
@@ -65,6 +72,10 @@ namespace GRC.OrganizationContext
             _contextImpactRepository = contextImpactRepository;
             _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
             _storeProcedureRepository = storeProcedureRepository;
+            _contextOfOrganizationRepository = contextOfOrganizationRepository;
+            _userOrganizationUnitRepository = userOrganizationUnitRepository;
+            _userRepository = userRepository;
+            _designationRepository = designationRepository;
 
         }
 
@@ -819,6 +830,112 @@ select new OrganizationUnitDto
 
             await GetChildEntities1(parentId);
             return allChildEntities;
+        }
+
+        // Organizational Chart Methods
+        public async Task<List<object>> GetAvailableUsersForOrgChart(long organizationUnitId, string excludeUserIds = "")
+        {
+            // Get all department IDs under this company (including the company itself and all sub-departments)
+            var allDepartmentIds = await GetDepartmentIdsRecursive(organizationUnitId);
+            
+            // Parse excluded user IDs
+            var excludedIds = new List<long>();
+            if (!string.IsNullOrEmpty(excludeUserIds))
+            {
+                excludedIds = excludeUserIds.Split(',')
+                    .Where(id => long.TryParse(id, out _))
+                    .Select(long.Parse)
+                    .ToList();
+            }
+            
+            // Get all users assigned to these departments
+            var departmentUsers = await (from uou in _userOrganizationUnitRepository.GetAll()
+                                       join u in _userRepository.GetAll() on uou.UserId equals u.Id
+                                       join d in _designationRepository.GetAll() on u.DesignationId equals d.Id into designations
+                                       from designation in designations.DefaultIfEmpty()
+                                       where allDepartmentIds.Contains(uou.OrganizationUnitId) && u.IsActive
+                                           && !excludedIds.Contains(u.Id)
+                                       select new
+                                       {
+                                           Id = u.Id,
+                                           DisplayName = $"{u.FullName} - {(designation != null ? designation.DesignationTitle : "No Designation")}",
+                                           FullName = u.FullName,
+                                           EmailAddress = u.EmailAddress,
+                                           DesignationName = designation != null ? designation.DesignationTitle : "No Designation"
+                                       }).Distinct().OrderBy(u => u.FullName).ToListAsync();
+
+            return departmentUsers.Cast<object>().ToList();
+        }
+
+        public async Task<bool> SaveOrgChartData(long organizationUnitId, string chartData)
+        {
+            try
+            {
+                // Get the organization unit record
+                var organizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync(x => x.Id == organizationUnitId);
+                
+                if (organizationUnit == null)
+                {
+                    Logger.Error($"Organization unit with ID {organizationUnitId} not found");
+                    return false;
+                }
+
+                // Update organizational chart data in the organization unit
+               ((OrganizationUnitExtended)organizationUnit).OrganizationChart = chartData;
+                organizationUnit.LastModificationTime = DateTime.Now;
+                organizationUnit.LastModifierUserId = AbpSession.UserId;
+
+                await _lookup_organizationUnitRepository.UpdateAsync(organizationUnit);
+                await CurrentUnitOfWork.SaveChangesAsync();
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Logger.Error("Error saving organizational chart data", ex);
+                return false;
+            }
+        }
+
+        public async Task<(bool HasData, string Data)> LoadOrgChartData(long organizationUnitId)
+        {
+            try
+            {
+                var organizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync(x => x.Id == organizationUnitId);
+                
+                if (organizationUnit != null && !string.IsNullOrEmpty(((OrganizationUnitExtended)organizationUnit).OrganizationChart))
+                {
+                    return (true, ((OrganizationUnitExtended)organizationUnit).OrganizationChart);
+                }
+                
+                return (false, "");
+            }
+            catch (Exception ex)
+            {
+                Logger.Error("Error loading organizational chart data", ex);
+                return (false, "");
+            }
+        }
+
+        // Helper method to get all department IDs recursively
+        private async Task<List<long>> GetDepartmentIdsRecursive(long organizationUnitId)
+        {
+            var departmentIds = new List<long> { organizationUnitId };
+            
+            // Get child departments
+            var childDepartments = await _lookup_organizationUnitRepository.GetAll()
+                .Where(ou => ou.ParentId == organizationUnitId)
+                .Select(ou => ou.Id)
+                .ToListAsync();
+
+            // Recursively get sub-departments
+            foreach (var childId in childDepartments)
+            {
+                var subDepartments = await GetDepartmentIdsRecursive(childId);
+                departmentIds.AddRange(subDepartments);
+            }
+
+            return departmentIds;
         }
     }
 }

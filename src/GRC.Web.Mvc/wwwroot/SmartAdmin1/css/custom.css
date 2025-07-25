@@ -42477,7 +42477,12 @@ textarea.form-control {
 
 
 /*Subtask weightage*/
-
+.detail-card {
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
 
 
 :root {

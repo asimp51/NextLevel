@@ -25,6 +25,7 @@ using GRC.Web.Areas.App.Models.OrganizationUnits;
 using GRC.Web.Areas.App.Models.RiskAppetites;
 using GRC.Web.Areas.App.PredefinedReports;
 using GRC.Web.Controllers;
+using GRC.LookUps;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -39,6 +40,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using GRC.Authorization.Users;
+using Abp.Authorization.Users;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -56,7 +59,10 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly ISectorsAppService _sectorsAppService;
         private readonly IConfigurationRoot _appConfiguration;
         private readonly IRepository<Sector> _sectorRepository;
-        public ContextOfOrganizationsController(IAppConfigurationAccessor configurationAccessor,ISectorsAppService sectorsAppService,IRepository<ContextImpact> contextImpactRepository,IRepository<ContextIssue> contextIssueRepository,IRepository<InterestedPartyIssue> interestedPartyIssueRepository,IRepository<InterestedParty> interestedPartyRepository,IContextIssuesAppService contextIssuesAppService,IRepository<OrganizationUnit, long> lookup_organizationUnitRepository,IRepository<ContextOfOrganization> contextOfOrganizationRepository, IRepository<Sector> sectorRepository)
+        private readonly IRepository<UserOrganizationUnit, long> _userOrganizationUnitRepository;
+        private readonly IRepository<User, long> _userRepository;
+        private readonly IRepository<LTDesignation> _designationRepository;
+        public ContextOfOrganizationsController(IAppConfigurationAccessor configurationAccessor,ISectorsAppService sectorsAppService,IRepository<ContextImpact> contextImpactRepository,IRepository<ContextIssue> contextIssueRepository,IRepository<InterestedPartyIssue> interestedPartyIssueRepository,IRepository<InterestedParty> interestedPartyRepository,IContextIssuesAppService contextIssuesAppService,IRepository<OrganizationUnit, long> lookup_organizationUnitRepository,IRepository<ContextOfOrganization> contextOfOrganizationRepository, IRepository<Sector> sectorRepository, IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository, IRepository<User, long> userRepository, IRepository<LTDesignation> designationRepository)
         {
             _sectorsAppService = sectorsAppService;
             _contextOfOrganizationRepository = contextOfOrganizationRepository;
@@ -68,6 +74,9 @@ namespace GRC.Web.Areas.App.Controllers
             _contextImpactRepository = contextImpactRepository;
             _appConfiguration = configurationAccessor.Configuration;
             _sectorRepository = sectorRepository;
+            _userOrganizationUnitRepository = userOrganizationUnitRepository;
+            _userRepository = userRepository;
+            _designationRepository = designationRepository;
         }
         [AbpMvcAuthorize(AppPermissions.Pages_ContextOfOrganizations_Create, AppPermissions.Pages_ContextOfOrganizations_Edit)]
         public async Task<ActionResult> Index()
@@ -447,6 +456,95 @@ namespace GRC.Web.Areas.App.Controllers
 
             
         }
+
+        // Organizational Chart Methods for Context Page
+        public async Task<JsonResult> GetOrganizationalChartData(long organizationUnitId)
+        {
+            try
+            {
+                // Get all users linked to this organization unit from AbpUserOrganizationUnits table
+                var usersInOrgUnit = from uou in _userOrganizationUnitRepository.GetAll()
+                                   join user in _userRepository.GetAll() on uou.UserId equals user.Id
+                                   join orgUnit in _lookup_organizationUnitRepository.GetAll() on uou.OrganizationUnitId equals orgUnit.Id
+                                   join designation in _designationRepository.GetAll() on user.DesignationId equals designation.Id into designationJoin
+                                   from designation in designationJoin.DefaultIfEmpty()
+                                   where uou.OrganizationUnitId == organizationUnitId
+                                   select new
+                                   {
+                                       UserId = user.Id,
+                                       Name = user.Name,
+                                       Surname = user.Surname,
+                                       UserName = user.UserName,
+                                       EmailAddress = user.EmailAddress,
+                                       IsActive = user.IsActive,
+                                       DesignationTitle = designation != null ? designation.DesignationTitle : "Employee",
+                                       DesignationId = user.DesignationId,
+                                       Department = orgUnit.DisplayName,
+                                       OrganizationUnitId = orgUnit.Id
+                                   };
+
+                var usersList = await Task.FromResult(usersInOrgUnit.ToList());
+                
+                if (!usersList.Any())
+                {
+                    return Json(new { success = false, isEmpty = true, message = "No users found in this organization unit" });
+                }
+
+                // Build tree structure for ApexTree
+                List<dynamic> dynamicList = usersList.Select(item => (dynamic)item).ToList();
+
+                var treeData = BuildApexTreeStructure(dynamicList);
+                
+                return Json(new { success = true, data = treeData, isEmpty = false });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message, isEmpty = true });
+            }
+        }
+
+        private object BuildApexTreeStructure(List<dynamic> users)
+        {
+            // Return structure compatible with ApexTree
+            if (users.Any())
+            {
+                // For now, create a simple flat structure - first user as root, others as children
+                var rootUser = users.First();
+                var childUsers = users.Skip(1).Select(user => new
+                {
+                    id = user.UserId,
+                    name = user.Name + " " + user.Surname,
+                    title = user.DesignationTitle,
+                    department = user.Department,
+                    email = user.EmailAddress,
+                    image = "/Profile/GetProfilePictureByUser?userId=" + user.UserId,
+                    children = new List<object>()
+                }).ToList();
+                
+                return new
+                {
+                    id = rootUser.UserId,
+                    name = rootUser.Name + " " + rootUser.Surname,
+                    title = rootUser.DesignationTitle,
+                    department = rootUser.Department,
+                    email = rootUser.EmailAddress,
+                    image = "/Profile/GetProfilePictureByUser?userId=" + rootUser.UserId,
+                    children = childUsers
+                };
+            }
+            else
+            {
+                return new
+                {
+                    id = 0,
+                    name = "No organizational structure",
+                    title = "Create organizational chart",
+                    department = "N/A",
+                    email = "",
+                    children = new List<object>()
+                };
+            }
+        }
         //[AbpMvcAuthorize(AppPermissions.Pages_ContextOfOrganizations_Create, AppPermissions.Pages_ContextOfOrganizations_Edit)]
         //			public async Task<ActionResult> CreateOrEdit(int? id)
         //			{
@@ -482,6 +580,55 @@ namespace GRC.Web.Areas.App.Controllers
         //         return View(model);
         //     }
 
+        // Organizational Chart Methods
+        [HttpGet]
+        public async Task<JsonResult> GetAvailableUsersForOrgChart(long organizationUnitId, string excludeUserIds = "")
+        {
+            try
+            {
+                var users = await _contextIssuesAppService.GetAvailableUsersForOrgChart(organizationUnitId, excludeUserIds);
+                return Json(users);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> SaveOrgChartData(long organizationUnitId, string chartData)
+        {
+            try
+            {
+                var result = await _contextIssuesAppService.SaveOrgChartData(organizationUnitId, chartData);
+                if (result)
+                {
+                    return Json(new { success = true, message = "Organizational chart saved successfully" });
+                }
+                else
+                {
+                    return Json(new { success = false, message = "Failed to save organizational chart" });
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpGet]
+        public async Task<JsonResult> LoadOrgChartData(long organizationUnitId)
+        {
+            try
+            {
+                var (hasData, data) = await _contextIssuesAppService.LoadOrgChartData(organizationUnitId);
+                return Json(new { success = true, hasData = hasData, data = data });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
 
     }
 }

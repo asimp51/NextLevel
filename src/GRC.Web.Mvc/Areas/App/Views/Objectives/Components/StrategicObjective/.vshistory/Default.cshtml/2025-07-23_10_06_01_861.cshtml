@@ -1,0 +1,489 @@
+﻿@using Abp.Timing
+@using Abp.Configuration
+@using Abp.Extensions
+@using GRC.Web.Areas.App.Models.Objectives
+@using System.Text.RegularExpressions
+@using GRC.Features;
+
+@model ObjectiveViewModel
+@{
+    int? Rid = ViewBag.Rid;
+}
+
+<div id="kt_repeater_@(Rid)">
+
+    <div data-repeater-list="Repeated@(Rid)" class="repeat" id="Repeated_@(Rid)">
+
+        <label class="form-label" for="MeetingAgenda_MeetingAgenda">@L("StrategicGoals")</label>
+         @if (IsFeatureEnabled(AppFeatures.AIFeature))
+         {
+        <div class="AIbutton2 btn btn-sm  btn-pills waves-effect waves-themed" id="@Rid">
+                                                                                <span><img height="50px" src="/Images/robot2.gif"></span> <b><u> Ask 'Zaki'</u></b>
+                                                                            </div>
+                 }
+        @if (Model.Objectives.Count() > 0)
+
+        {
+            int i = 1;
+
+            @foreach (var itm in Model.Objectives)
+            {
+                <div data-repeater-item="">
+                    <input type="hidden" id="Id" name="Id" value="@itm.Id" />
+                    <input type="hidden" id="ParentId" name="ParentId" value="@(Rid)" />
+
+                    <div class="row detail-card ctr@(Rid)">
+                        <div class="col-md-1 mt-2"><img width="30px" src="/Images/target.png" style="float: right;"></div>
+
+                        <div class="col-md-7 mb-3">
+
+                        
+                            <div class="form-group">
+                                                                <div class="input-group">
+
+                                                    <div class="input-group-prepend">
+  <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
+                                            <span class="icon-stack fs-xxl">
+                                                <i class="base-5 icon-stack-3x color-primary-500"></i>
+                                                <span id="incrementH" name="incrementH" class="icon-stack-1x text-white">@i</span>
+                                            </span>
+                                        </span>                                                    </div>
+                                     <textarea rows="2" class="form-control" name="Description" value="@itm.Description" aria-label="Objective" id="dollar-1" placeholder="Objective">@itm.Description</textarea>
+                                             </div>
+                            </div>
+
+                                                                                          </div>
+                                                                                        @*   <div class="col-md-4 mb-3">
+
+                        
+                            <div class="form-group">
+                                                                   <input type="text" class="form-control" value="@itm.Title" name="Title" aria-label="Goal" placeholder="Goal / Target">
+                                                   </div>
+                                             </div> *@
+                                               <div class="col-md-4 mb-3">
+
+                        
+                            <div class="form-group">
+                                <div class="input-group input-group-multi-transition">
+
+                                    <input type="text" class="form-control m-input date-pickerS" value="@(itm.FromDate==null ? "" :itm.FromDate.Value.ToString("dd/MM/yyyy"))" name="fromDateS" aria-label="Dollar amount (with dot and two decimal places)" id="dollar-1" placeholder="Start Date">
+                                    <input type="text" class="form-control m-input date-pickerE" value="@(itm.ToDate==null ? "" :itm.ToDate.Value.ToString("dd/MM/yyyy"))" name="toDateS" aria-label="Person name" placeholder="End Date">
+                                    <input type="text" class="form-control" name="Duration" readonly value="@itm.Duration" aria-label="Person name" placeholder="Working Days">
+                                    <div class="input-group-append">
+                                        <span data-repeater-delete id="@itm.Id" class="input-group-text bg-transparent border-left-0 deletebutton">
+                                            <i class="fal fa-trash"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                                             </div>
+                                    
+                                                </div>
+                            </div>
+                       
+
+                i = i + 1;
+
+
+            }
+             <script>
+                    var _objectivesService = abp.services.app.objectives;
+
+                    
+
+                          $('#kt_repeater_@(Rid)').repeater({
+                                                                initEmpty: false,
+
+                                                                defaultValues: {
+                                                                    'text-input': 'foo'
+                                                                },
+
+                                                                show: function () {
+                                                                    debugger
+                                                                    $(this).find("div[id='ion'").hide();
+                                                          var repeaterItems = $("div[data-repeater-item] > div.ctr@(Rid)").length;
+
+                                                                    $(this).find("span[id='incrementH'").text(repeaterItems);
+                                                                    if ($(this).find(".deletebutton").length != 0) {
+                    var id = $(this).find(".deletebutton")[0].id;
+                  //  $(this).find("a[id='" + id + "'").attr('id', "");
+                    $(this).find(".deletebutton").attr('id', "");
+
+                 //   $(this).find("div")[6].innerHTML = "";
+
+                }
+                                                                    $(this).slideDown();
+
+                                                                          $('.date-pickerS').datepicker({
+                    language: abp.localization.currentLanguage.name,
+                    format: "dd/mm/yyyy",
+                    //disabledDates: [
+                    //    moment("12/25/2013"),
+                    //    new Date(2013, 11 - 1, 21),
+                    //    "11/22/2013 00:53"
+                    //]
+                }).on('changeDate', function (e) {
+                    debugger;
+                    $(this).focus();
+                    var name = this.name;
+                    text = name.replace("fromDateS", "toDateS");
+
+                    $('input[name="' + text + '"]').datepicker("setStartDate", e.date);
+                    CalcDiff(name, text)
+                });
+                $('.date-pickerE').datepicker({
+                    language: abp.localization.currentLanguage.name,
+                    format: "dd/mm/yyyy",
+                    //    startDate: today //Important! See issue #1075
+                    //disabledDates: [
+                    //    moment("12/25/2013"),
+                    //    new Date(2013, 11 - 1, 21),
+                    //    "11/22/2013 00:53"
+                    //]
+                }).on('changeDate', function (e) {
+                    debugger;
+
+                    $(this).focus();
+                    var name = this.name;
+                    text = name.replace("toDateS", "fromDateS");
+
+                    $('input[name="' + text + '"]').datepicker("setEndDate", e.date);
+                    CalcDiff(text,name)
+                });
+
+                function CalcDiff(name,replace) {
+                    debugger;
+
+                    var a = $('input[name="' + name + '"]').datepicker("getDate");
+                    var b = $('input[name="' + replace + '"]').datepicker("getDate");
+                    var timeDiff = 0
+                    if (b) {
+                        timeDiff = moment(b, 'YYYY-MM-DD').businessDiff(moment(a, 'YYYY-MM-DD'));
+
+                    }
+                    var duration = replace.replace("toDateS", "Duration");
+
+                    $('input[name="' + duration + '"]').val(timeDiff)
+
+                    //   $('.time-here').val(Math.ceil(timeDiff / (60 * 60)))
+
+                }
+
+
+                                                                },
+
+                                                                hide: function (deleteElement) {
+                                                                    debugger;
+                                                                    var params = 1;
+                                                                    var id = $(this).find(".deletebutton")[0].id;
+                                                                    if (id != "") {
+                                                                        abp.message.confirm(
+                                                                            '',
+                                                                            app.localize('AreYouSure'),
+                                                                            function (isConfirmed) {
+                                                                                if (isConfirmed) {
+                                                                                    abp.ui.setBusy();
+
+                                                                                    _objectivesService.delete({
+                                                                                        id: id
+                                                                                    }).done(function () {
+                                                                                        abp.ui.clearBusy();
+                                                                                        $(this).slideUp(deleteElement);
+                                                                                        abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                                          var repeaterItems = $("div[data-repeater-item] > div.ctr@(Rid)").length;
+
+                                                                                        for (let i = 0; i < repeaterItems; i++) {
+                                                                                            if ((parseInt(this.innerText.match(/[\d\.]+/g, '')[0]) - 1) == i) {
+                                                                                                //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                                                                            }
+                                                                                            else if ((parseInt(this.innerText.match(/[\d\.]+/g, '')[0]) - 1) < i) {
+                                                                                $("div[data-repeater-item] > div.ctr@(Rid)").find("span[name='Repeated@(Rid)[" + i + "][incrementH]'").text("");
+                                                                                $("div[data-repeater-item] > div.ctr@(Rid)").find("span[name='Repeated@(Rid)[" + i + "][incrementH]'").text("");
+
+                                                                                            }
+                                                                                            else {
+                                                                                $("div[data-repeater-item] > div.ctr@(Rid)").find("span[name='Repeated@(Rid)[" + i + "][incrementH]'").text("");
+                                                                                $("div[data-repeater-item] > div.ctr@(Rid)").find("span[name='Repeated@(Rid)[" + i + "][incrementH]'").text("");
+
+                                                                                            }
+                                                                                            // $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                                                                        }
+
+                                                                                    });
+                                                                                }
+                                                                            }
+                                                                        );
+                                                                    }
+                                                                    else {
+                                                                        $(this).slideUp(deleteElement);
+                                                          var repeaterItems = $("div[data-repeater-item] > div.ctr@(Rid)").length;
+
+                                                                        for (let i = 0; i < repeaterItems; i++) {
+                                                                            if ((parseInt(this.innerText.match(/[\d\.]+/g, '')[0]) - 1) == i) {
+                                                                                //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                                                            }
+                                                                            else if ((parseInt(this.innerText.match(/[\d\.]+/g, '')[0]) - 1) < i) {
+                                                                                $("div[data-repeater-item] > div.ctr@(Rid)").find("span[name='Repeated@(Rid)[" + i + "][incrementH]'").text("");
+                                                                                $("div[data-repeater-item] > div.ctr@(Rid)").find("span[name='Repeated@(Rid)[" + i + "][incrementH]'").text(i);
+
+                                                                            }
+                                                                            else {
+                                                                                $("div[data-repeater-item] > div.ctr@(Rid)").find("span[name='Repeated@(Rid)[" + i + "][incrementH]'").text("");
+                                                                                $("div[data-repeater-item] > div.ctr@(Rid)").find("span[name='Repeated@(Rid)[" + i + "][incrementH]'").text(i + 1);
+
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                   deleteElement();
+
+
+                                                                }
+                                                            });
+        </script>
+        }
+        else
+        {
+            <div data-repeater-item="">
+                <input type="hidden" id="Id" name="Id" />
+                <input type="hidden" id="ParentId" name="ParentId" value="@(Rid)" />
+
+                    <div class="row ctr@(Rid)">
+                    <div class="col-md-1 mt-2"><img width="30px" src="/Images/target.png" style="float: right;"></div>
+
+                        <div class="col-md-7 mb-3">
+
+                        
+                            <div class="form-group">
+                                <div class="input-group">
+                                                    <div class="input-group-prepend">
+  <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
+                                            <span class="icon-stack fs-xxl">
+                                                <i class="base-5 icon-stack-3x color-primary-500"></i>
+                                                <span id="incrementH" name="incrementH" class="icon-stack-1x text-white">1</span>
+                                            </span>
+                                        </span>                                                    </div>
+                                     <textarea rows="2" class="form-control" name="Description" aria-label="Objective" id="dollar-1" placeholder="Objective"></textarea>
+                                             </div>
+                                                                                          </div>
+                    </div>
+
+                                                                                    @*       <div class="col-md-4 mb-3">
+
+                        
+                            <div class="form-group">
+                                                                   <input type="text" class="form-control" name="Title" aria-label="Goal" placeholder="Goal / Target">
+                                                   </div>
+                                             </div> *@
+                                               <div class="col-md-4 mb-3">
+
+                        
+                            <div class="form-group">
+                                <div class="input-group input-group-multi-transition">
+                                                   
+                                                    <input type="text" class="form-control m-input date-pickerS" name="fromDateS" aria-label="Dollar amount (with dot and two decimal places)" id="dollar-1" placeholder="Start Date">
+                                                    <input type="text" class="form-control m-input date-pickerE" name="toDateS" aria-label="Person name" placeholder="End Date">
+                                <input type="text" class="form-control" name="Duration" readonly aria-label="Person name" placeholder="Working Days">
+                                                    <div class="input-group-append">
+ <span data-repeater-delete id="" class="input-group-text bg-transparent border-left-0 deletebutton">
+                                        <i class="fal fa-trash"></i>
+                                    </span>                                                    </div>
+                                                </div>
+@*                                 <div class="input-group">
+                                                                    <input type="number" class="form-control"  name="Duration" aria-label="Year" placeholder="Year">
+                                <input type="number" class="form-control"  name="Duration" aria-label="Year" placeholder="Year">
+
+                                <input type="number" class="form-control"  name="Duration" aria-label="Year" placeholder="Year">
+                                <div class="input-group-append">
+                                    <span class="input-group-text">Years</span>
+                                    <span data-repeater-delete id="" class="input-group-text bg-transparent border-left-0 deleteObj">
+                                        <i class="fal fa-trash"></i>
+                                    </span>
+                                </div>
+                            </div>
+ *@                                             </div>
+                                                                                          </div>
+
+                                    
+                                                </div>
+            </div>
+
+
+            <script>
+                        var _objectivesService = abp.services.app.objectives;
+
+                          
+
+                              $('#kt_repeater_@(Rid)').repeater({
+                                                                    initEmpty: false,
+
+                                                                    defaultValues: {
+                                                                        'text-input': 'foo'
+                                                                    },
+
+                                                                    show: function () {
+                                                                        debugger
+                                                                        $(this).find("div[id='ion'").hide();
+                                                              var repeaterItems = $("div[data-repeater-item] > div.ctr@(Rid)").length;
+
+                                                                        $(this).find("span[id='incrementH'").text(repeaterItems);
+                                                                          if ($(this).find(".deletebutton").length != 0) {
+                    var id = $(this).find(".deletebutton")[0].id;
+                  //  $(this).find("a[id='" + id + "'").attr('id', "");
+                    $(this).find(".deletebutton").attr('id', "");
+
+                 //   $(this).find("div")[6].innerHTML = "";
+
+                }
+                                                                        $(this).slideDown();
+
+                              $('.date-pickerS').datepicker({
+                    language: abp.localization.currentLanguage.name,
+                    format: "dd/mm/yyyy",
+                    //disabledDates: [
+                    //    moment("12/25/2013"),
+                    //    new Date(2013, 11 - 1, 21),
+                    //    "11/22/2013 00:53"
+                    //]
+                }).on('changeDate', function (e) {
+                    debugger;
+                    $(this).focus();
+                    var name = this.name;
+                    text = name.replace("fromDateS", "toDateS");
+
+                    $('input[name="' + text + '"]').datepicker("setStartDate", e.date);
+                    CalcDiff(name, text)
+                });
+                $('.date-pickerE').datepicker({
+                    language: abp.localization.currentLanguage.name,
+                    format: "dd/mm/yyyy",
+                    //    startDate: today //Important! See issue #1075
+                    //disabledDates: [
+                    //    moment("12/25/2013"),
+                    //    new Date(2013, 11 - 1, 21),
+                    //    "11/22/2013 00:53"
+                    //]
+                }).on('changeDate', function (e) {
+                    debugger;
+
+                    $(this).focus();
+                    var name = this.name;
+                    text = name.replace("toDateS", "fromDateS");
+
+                    $('input[name="' + text + '"]').datepicker("setEndDate", e.date);
+                    CalcDiff(text,name)
+                });
+
+                function CalcDiff(name,replace) {
+                    debugger;
+
+                    var a = $('input[name="' + name + '"]').datepicker("getDate");
+                    var b = $('input[name="' + replace + '"]').datepicker("getDate");
+                    var timeDiff = 0
+                    if (b) {
+                        timeDiff = moment(b, 'YYYY-MM-DD').businessDiff(moment(a, 'YYYY-MM-DD'));
+
+                    }
+                    var duration = replace.replace("toDateS", "Duration");
+
+                    $('input[name="' + duration + '"]').val(timeDiff)
+
+                    //   $('.time-here').val(Math.ceil(timeDiff / (60 * 60)))
+
+                }
+
+                          
+                                                                    },
+
+                                                                    hide: function (deleteElement) {
+                                                                        debugger;
+                                                                        var params = 1;
+                                                                        var id = $(this).find(".deletebutton")[0].id;
+                                                                        if (id != "") {
+                                                                            abp.message.confirm(
+                                                                                '',
+                                                                                app.localize('AreYouSure'),
+                                                                                function (isConfirmed) {
+                                                                                    if (isConfirmed) {
+                                                                                        abp.ui.setBusy();
+
+                                                                                        _objectivesService.delete({
+                                                                                            id: id
+                                                                                        }).done(function () {
+                                                                                            abp.ui.clearBusy();
+                                                                                            $(this).slideUp(deleteElement);
+                                                                                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                                              var repeaterItems = $("div[data-repeater-item] > div.ctr@(Rid)").length;
+
+                                                                                            for (let i = 0; i < repeaterItems; i++) {
+                                                                                                if ((parseInt(this.innerText.match(/[\d\.]+/g, '')[0]) - 1) == i) {
+                                                                                                    //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                                                                                }
+                                                                                                else if ((parseInt(this.innerText.match(/[\d\.]+/g, '')[0]) - 1) < i) {
+                                                                                    $("div[data-repeater-item] > div.ctr@(Rid)").find("span[name='Repeated@(Rid)[" + i + "][incrementH]'").text("");
+                                                                                    $("div[data-repeater-item] > div.ctr@(Rid)").find("span[name='Repeated@(Rid)[" + i + "][incrementH]'").text("");
+
+                                                                                                }
+                                                                                                else {
+                                                                                    $("div[data-repeater-item] > div.ctr@(Rid)").find("span[name='Repeated@(Rid)[" + i + "][incrementH]'").text("");
+                                                                                    $("div[data-repeater-item] > div.ctr@(Rid)").find("span[name='Repeated@(Rid)[" + i + "][incrementH]'").text("");
+
+                                                                                                }
+                                                                                                // $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                                                                            }
+
+                                                                                        });
+                                                                                    }
+                                                                                }
+                                                                            );
+                                                                        }
+                                                                        else {
+                                                                            $(this).slideUp(deleteElement);
+                                                              var repeaterItems = $("div[data-repeater-item] > div.ctr@(Rid)").length;
+
+                                                                            for (let i = 0; i < repeaterItems; i++) {
+                                                                                if ((parseInt(this.innerText.match(/[\d\.]+/g, '')[0]) - 1) == i) {
+                                                                                    //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                                                                }
+                                                                                else if ((parseInt(this.innerText.match(/[\d\.]+/g, '')[0]) - 1) < i) {
+                                                                                    $("div[data-repeater-item] > div.ctr@(Rid)").find("span[name='Repeated@(Rid)[" + i + "][incrementH]'").text("");
+                                                                                    $("div[data-repeater-item] > div.ctr@(Rid)").find("span[name='Repeated@(Rid)[" + i + "][incrementH]'").text(i);
+
+                                                                                }
+                                                                                else {
+                                                                                    $("div[data-repeater-item] > div.ctr@(Rid)").find("span[name='Repeated@(Rid)[" + i + "][incrementH]'").text("");
+                                                                                    $("div[data-repeater-item] > div.ctr@(Rid)").find("span[name='Repeated@(Rid)[" + i + "][incrementH]'").text(i + 1);
+
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                       deleteElement();
+
+
+                                                                    }
+                                                                });
+            </script>
+        }
+       
+
+    </div>
+
+    <div class="row">
+        <div class="col-lg-4">
+            <div data-repeater-create="" id="addObjective-@(Rid)"  class="deletebutton btn btn-sm btn-primary">
+                <i class="la la-plus"></i>@L("Add")
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+
+
+
+
+

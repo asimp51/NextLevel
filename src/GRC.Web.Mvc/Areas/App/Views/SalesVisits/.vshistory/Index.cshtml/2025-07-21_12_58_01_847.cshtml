@@ -1,0 +1,158 @@
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Startup
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.SalesVisits;
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/SalesVisits/Index.js" asp-append-version="true"></script>
+}
+
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fas fa-calendar-check"></i>@L("SalesVisits")
+    </h1>
+    @if (IsGranted(AppPermissions.Pages_SalesVisits_Export))
+    {
+        <button id="ExportToExcelButton" class="btn btn-outline-default btn-sm mt-3 waves-effect waves-themed">
+            <i class="fal fa-file-excel"></i> @L("ExportToExcel")
+        </button>
+    }
+    @if (IsGranted(AppPermissions.Pages_SalesVisits_Create))
+    {
+        <button id="CreateNewSalesVisitButton" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed">
+            <i class="fal fa-plus"></i> @L("CreateNewSalesVisit")
+        </button>
+    }
+</div>
+
+<div class="row">
+    <div class="col-xl-12">
+        <div id="panel-1" class="panel">
+            <div class="panel-hdr">
+                <h2>@L("SalesVisitsList")</h2>
+            </div>
+            <div class="panel-container show">
+                <div class="panel-content">
+                    <div class="frame-wrap">
+                        <div class="form-group">
+                            <div class="input-group">
+                                <input type="text" id="SalesVisitsTableFilter" class="form-control" placeholder="@L("SearchWithThreeDot")" />
+                                <div class="input-group-append">
+                                    <button id="GetSalesVisitsButton" class="btn btn-primary waves-effect waves-themed" type="button">
+                                        <i class="fal fa-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row align-items-center mb-4">
+                        <div class="col-xl-8">
+                        </div>
+                        <div class="col-xl-4">
+                            <div class="form-group">
+                                <select id="SalesUserFilter" class="form-control">
+                                    <option value="">@L("AllUsers")</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    </div>
+                    
+                    <div id="AdvancedFiltersArea" style="display: none" class="row mb-4">
+                        <div class="col-md-12">
+                            <hr class="mb-4">
+                        </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="VisitDateRange">@L("VisitDateRange")</label>
+                            <div class="input-group">
+                                <input class="form-control date-picker" type="text" placeholder="@L("FromDate")" id="MinVisitDateFilter">
+                                <span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
+                                <input class="form-control date-picker" type="text" placeholder="@L("ToDate")" id="MaxVisitDateFilter">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="CompanyFilter">@L("Company")</label>
+                            <select id="CompanyFilter" class="form-control">
+                                <option value="">@L("AllCompanies")</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="OutcomeFilter">@L("Outcome")</label>
+                            <select id="OutcomeFilter" class="form-control">
+                                <option value="">@L("AllOutcomes")</option>
+                                <option value="0">@L("NoInterest") (0%)</option>
+                                <option value="20">@L("LowInterest") (20%)</option>
+                                <option value="40">@L("ModerateInterest") (40%)</option>
+                                <option value="60">@L("HighInterest") (60%)</option>
+                                <option value="80">@L("VeryHighInterest") (80%)</option>
+                                <option value="100">@L("Closed") (100%)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="VisitTypeFilter">@L("VisitType")</label>
+                            <select id="VisitTypeFilter" class="form-control">
+                                <option value="">@L("AllVisitTypes")</option>
+                                <option value="New">@L("NewVisit")</option>
+                                <option value="Follow-up">@L("FollowUp")</option>
+                                <option value="Presentation">@L("Presentation")</option>
+                                <option value="Closing">@L("Closing")</option>
+                            </select>
+                        </div>
+                    </div>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-xl-12">
+                            <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item">
+                                <i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")
+                            </span>
+                            <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none">
+                                <i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <table id="SalesVisitsTable" class="table table-bordered table-hover table-striped w-100">
+                        <thead>
+                            <tr>
+                                <th>@L("Actions")</th>
+                                <th>@L("VisitDate")</th>
+                                <th>@L("SalesUser")</th>
+                                <th>@L("Company")</th>
+                                <th>@L("VisitType")</th>
+                                <th>@L("Outcome")</th>
+                                <th>@L("Services")</th>
+                                <th>@L("Notes")</th>
+                            </tr>
+                        </thead>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create/Edit Modal -->
+<div class="modal fade" id="SalesVisitCreateOrEditModal" tabindex="-1" role="dialog" aria-labelledby="SalesVisitCreateOrEditModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+        </div>
+    </div>
+</div>
+
+<!-- View Modal -->
+<div class="modal fade" id="SalesVisitViewModal" tabindex="-1" role="dialog" aria-labelledby="SalesVisitViewModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+        </div>
+    </div>
+</div>

@@ -42,32 +42,71 @@
             paging: true,
             serverSide: true,
             processing: true,
+            bFilter: false,
+            responsive: true,
             listAction: {
-                ajaxFunction: _salesTeamsService.getSalesTeams,
+                ajaxFunction: _salesTeamsService.getAll,
                 inputFilter: function () {
                     return getFilter();
                 }
             },
             columnDefs: [
                 {
-                    className: 'control responsive',
-                    orderable: false,
-                    render: function () {
-                        return '';
-                    },
-                    targets: 0
+                    targets: 0,
+                    data: "name",
+                    name: "name"
                 },
                 {
                     targets: 1,
+                    data: "managerName",
+                    name: "managerName",
+                    render: function (managerName) {
+                        return managerName || '<span class="text-muted">No manager assigned</span>';
+                    }
+                },
+                {
+                    targets: 2,
+                    data: "teamMemberCount",
+                    name: "teamMemberCount",
+                    render: function (teamMemberCount) {
+                        return '<span class="badge badge-info">' + (teamMemberCount || 0) + ' members</span>';
+                    }
+                },
+                {
+                    targets: 3,
+                    data: "isActive",
+                    name: "isActive",
+                    render: function (isActive) {
+                        if (isActive) {
+                            return '<div class="text-center"><i class="fa fa-check-circle text-success" title="' + app.localize('Yes') + '"></i></div>';
+                        }
+                        return '<div class="text-center"><i class="fa fa-times-circle text-danger" title="' + app.localize('No') + '"></i></div>';
+                    }
+                },
+                {
+                    targets: 4,
+                    data: "creationTime",
+                    name: "creationTime",
+                    render: function (creationTime) {
+                        if (creationTime) {
+                            return moment(creationTime).format('L');
+                        }
+                        return "";
+                    }
+                },
+                {
+                    targets: 5,
                     data: null,
                     orderable: false,
                     autoWidth: false,
                     defaultContent: '',
                     rowAction: {
-                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
                             {
                                 text: app.localize('Edit'),
+                                iconStyle: 'fas fa-edit pr-2',
                                 visible: function () {
                                     return _permissions.edit;
                                 },
@@ -77,6 +116,7 @@
                             },
                             {
                                 text: app.localize('Delete'),
+                                iconStyle: 'fas fa-trash-alt pr-2',
                                 visible: function () {
                                     return _permissions.delete;
                                 },
@@ -85,42 +125,6 @@
                                 }
                             }
                         ]
-                    }
-                },
-                {
-                    targets: 2,
-                    data: "name"
-                },
-                {
-                    targets: 3,
-                    data: "managerName",
-                    render: function (managerName) {
-                        return managerName || '<span class="text-muted">No manager assigned</span>';
-                    }
-                },
-                {
-                    targets: 4,
-                    data: "teamMemberCount",
-                    render: function (teamMemberCount) {
-                        return '<span class="badge badge-info">' + (teamMemberCount || 0) + ' members</span>';
-                    }
-                },
-                {
-                    targets: 5,
-                    data: "isActive",
-                    render: function (isActive) {
-                        if (isActive) {
-                            return '<span class="badge badge-success">@L("Active")</span>';
-                        } else {
-                            return '<span class="badge badge-danger">@L("Inactive")</span>';
-                        }
-                    }
-                },
-                {
-                    targets: 6,
-                    data: "creationTime",
-                    render: function (creationTime) {
-                        return moment(creationTime).format('YYYY-MM-DD');
                     }
                 }
             ]

@@ -3,6 +3,7 @@
 
         GetDepartments($('#organizationUnitId').val())
         GetCompanyInfo($('#organizationUnitId').val())
+        LoadOrganizationalChart($('#organizationUnitId').val())
 
         var _$contextOfOrganizationsTable = $('#ContextOfOrganizationsTable');
         var _contextOfOrganizationsService = abp.services.app.contextOfOrganizations;
@@ -45,7 +46,8 @@
                        var id = this.value;
 
             GetDepartments(id);
-            GetCompanyInfo(id)
+            GetCompanyInfo(id);
+            LoadOrganizationalChart(id);
 
         });
         function GetDepartments(id) {
@@ -90,6 +92,9 @@
                     $("#CompanyInfo").html(data);
                     var text = $("#organizationUnitId option:selected").text();
                     $("#OUName").val(text);
+                    
+                    // Load organizational chart after company info is loaded
+                    LoadOrganizationalChart(id);
 
                  
 
@@ -281,6 +286,351 @@
 
             // Remove the row containing the clicked delete icon
             $(this).closest('tr').remove();
+        });
+
+        // Organizational Chart Functions
+        var currentOrgChart = null;
+        var currentChartData = [];
+        var selectedUserIds = [];
+
+        function LoadOrganizationalChart(organizationUnitId) {
+            if (!organizationUnitId) return;
+
+            // Show loading
+            $('#orgChartLoading').show();
+            $('#orgChartEmpty').hide();
+            $('#orgTreeChart').empty();
+            $('#orgChartControls').hide();
+
+            // Check if organizational chart data exists in database
+            $.ajax({
+                type: "GET",
+                url: abp.appPath + 'App/ContextOfOrganizations/LoadOrgChartData',
+                data: { organizationUnitId: organizationUnitId },
+                success: function (response) {
+                    $('#orgChartLoading').hide();
+                    
+                    if (response.success && response.hasData && response.data) {
+                        try {
+                            // Parse existing chart data
+                            currentChartData = JSON.parse(response.data);
+                            selectedUserIds = extractUserIdsFromChart(currentChartData);
+                            
+                            // Show controls and render chart
+                            $('#orgChartControls').show();
+                            $('#orgChartEmpty').hide();
+                            RenderApexTreeChart(currentChartData);
+                        } catch (e) {
+                            console.error('Error parsing chart data:', e);
+                            showEmptyChart();
+                        }
+                    } else {
+                        showEmptyChart();
+                    }
+                },
+                error: function (xhr, status, error) {
+                    $('#orgChartLoading').hide();
+                    showEmptyChart();
+                    console.error('Error loading organizational chart:', error);
+                }
+            });
+        }
+
+        function showEmptyChart() {
+            $('#orgChartEmpty').show();
+            $('#orgChartControls').hide();
+            currentChartData = [];
+            selectedUserIds = [];
+        }
+
+        function extractUserIdsFromChart(chartData) {
+            var userIds = [];
+            if (Array.isArray(chartData)) {
+                chartData.forEach(function(node) {
+                    if (node.userId) userIds.push(node.userId);
+                    if (node.children) {
+                        userIds = userIds.concat(extractUserIdsFromChart(node.children));
+                    }
+                });
+            } else if (chartData && chartData.userId) {
+                userIds.push(chartData.userId);
+                if (chartData.children) {
+                    userIds = userIds.concat(extractUserIdsFromChart(chartData.children));
+                }
+            }
+            return userIds;
+        }
+
+        function RenderApexTreeChart(chartData) {
+            try {
+                // Clear previous chart
+                $('#orgTreeChart').empty();
+                
+                if (!chartData || chartData.length === 0) {
+                    $('#orgTreeChart').html('<div class="text-center p-4"><p class="text-muted">No organizational chart data available</p></div>');
+                    return;
+                }
+                
+                // Initialize ApexTree
+                if (typeof ApexTree !== 'undefined') {
+                    currentOrgChart = new ApexTree('#orgTreeChart', {
+                        data: chartData,
+                        layout: 'vertical',
+                        nodeWidth: 150,
+                        nodeHeight: 80,
+                        levelHeight: 100,
+                        siblingInterval: 20,
+                        levelInterval: 50
+                    });
+                    currentOrgChart.render();
+                } else {
+                    console.error('ApexTree library not loaded');
+                    $('#orgTreeChart').html('<div class="alert alert-warning">ApexTree library not loaded. Please refresh the page.</div>');
+                }
+            } catch (error) {
+                console.error('Error rendering organizational chart:', error);
+                $('#orgTreeChart').html('<div class="alert alert-danger">Error rendering chart: ' + error.message + '</div>');
+            }
+        }
+
+        // Chart control handlers
+        $(document).on('click', '#createOrgChart', function() {
+            var organizationUnitId = $('#organizationUnitId').val();
+            if (!organizationUnitId) {
+                abp.notify.warn('Please select a company first');
+                return;
+            }
+            
+            openAddNodeModal(null, true); // null parent means root node, true indicates first node
+        });
+
+        $(document).on('click', '#addRootNode', function() {
+            var organizationUnitId = $('#organizationUnitId').val();
+            if (!organizationUnitId) {
+                abp.notify.warn('Please select a company first');
+                return;
+            }
+            
+            openAddNodeModal(null, false); // Add another root node
+        });
+
+        $(document).on('click', '#saveOrgChart', function() {
+            saveOrganizationalChart();
+        });
+
+        $(document).on('click', '#resetChart', function() {
+            var organizationUnitId = $('#organizationUnitId').val();
+            if (organizationUnitId) {
+                LoadOrganizationalChart(organizationUnitId);
+            }
+        });
+
+        // Modal functions
+        function openAddNodeModal(parentNodeId = null, isFirstNode = false) {
+            var organizationUnitId = $('#organizationUnitId').val();
+            
+            // Create modal HTML
+            var modalHtml = `
+                <div class="modal fade" id="addNodeModal" tabindex="-1" role="dialog">
+                    <div class="modal-dialog" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h4 class="modal-title">
+                                    ${isFirstNode ? 'Create Organizational Chart' : 'Add Node to Chart'}
+                                </h4>
+                                <button type="button" class="close" data-dismiss="modal">
+                                    <span>&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="form-group">
+                                    <label class="form-label required">Select User</label>
+                                    <select class="form-control" id="nodeUserId" name="nodeUserId" required>
+                                        <option value="">Loading users...</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Position Title</label>
+                                    <input type="text" class="form-control" id="nodeTitle" name="nodeTitle" placeholder="e.g., CEO, Manager, etc." />
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Description</label>
+                                    <textarea class="form-control" id="nodeDescription" name="nodeDescription" rows="2"></textarea>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                <button type="button" class="btn btn-primary" id="saveNodeBtn">Add Node</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Remove existing modal if any
+            $('#addNodeModal').remove();
+            
+            // Add modal to body
+            $('body').append(modalHtml);
+            
+            // Load available users
+            loadAvailableUsers(organizationUnitId);
+            
+            // Show modal
+            $('#addNodeModal').modal('show');
+            
+            // Handle save button click
+            $('#saveNodeBtn').off('click').on('click', function() {
+                addNodeToChart(parentNodeId, isFirstNode);
+            });
+            
+            // Auto-fill title when user is selected
+            $('#nodeUserId').off('change').on('change', function() {
+                var selectedOption = $(this).find('option:selected');
+                var designation = selectedOption.data('designation');
+                if (designation && designation !== 'No Designation') {
+                    $('#nodeTitle').val(designation);
+                }
+            });
+        }
+
+        function loadAvailableUsers(organizationUnitId) {
+            var excludeIds = selectedUserIds.join(',');
+            
+            $.ajax({
+                type: "GET",
+                url: abp.appPath + 'App/ContextOfOrganizations/GetAvailableUsersForOrgChart',
+                data: { 
+                    organizationUnitId: organizationUnitId,
+                    excludeUserIds: excludeIds
+                },
+                success: function (users) {
+                    var dropdown = $('#nodeUserId');
+                    dropdown.empty();
+                    dropdown.append('<option value="">Select a user...</option>');
+                    
+                    if (users && users.length > 0) {
+                        users.forEach(function(user) {
+                            dropdown.append(`<option value="${user.Id}" data-designation="${user.DesignationName}" data-fullname="${user.FullName}" data-email="${user.EmailAddress}">${user.DisplayName}</option>`);
+                        });
+                    } else {
+                        dropdown.append('<option value="">No available users</option>');
+                    }
+                },
+                error: function() {
+                    $('#nodeUserId').html('<option value="">Error loading users</option>');
+                }
+            });
+        }
+
+        function addNodeToChart(parentNodeId, isFirstNode) {
+            var userId = $('#nodeUserId').val();
+            var title = $('#nodeTitle').val();
+            var description = $('#nodeDescription').val();
+            
+            if (!userId) {
+                abp.notify.warn('Please select a user');
+                return;
+            }
+            
+            // Get user data
+            var selectedOption = $('#nodeUserId option:selected');
+            var userData = {
+                userId: parseInt(userId),
+                name: selectedOption.data('fullname'),
+                title: title || selectedOption.data('designation'),
+                email: selectedOption.data('email'),
+                description: description,
+                children: []
+            };
+            
+            // Add to chart data
+            if (isFirstNode || currentChartData.length === 0) {
+                // First node or root node
+                currentChartData.push(userData);
+            } else if (parentNodeId) {
+                // Add as child to specific parent
+                addToParent(currentChartData, parentNodeId, userData);
+            } else {
+                // Add as another root node
+                currentChartData.push(userData);
+            }
+            
+            // Update selected users list
+            selectedUserIds.push(parseInt(userId));
+            
+            // Close modal
+            $('#addNodeModal').modal('hide');
+            
+            // Re-render chart
+            RenderApexTreeChart(currentChartData);
+            
+            // Show controls
+            $('#orgChartControls').show();
+            $('#orgChartEmpty').hide();
+            
+            abp.notify.success('Node added successfully');
+        }
+
+        function addToParent(nodes, parentNodeId, newNode) {
+            for (var i = 0; i < nodes.length; i++) {
+                if (nodes[i].userId === parentNodeId) {
+                    if (!nodes[i].children) {
+                        nodes[i].children = [];
+                    }
+                    nodes[i].children.push(newNode);
+                    return true;
+                } else if (nodes[i].children) {
+                    if (addToParent(nodes[i].children, parentNodeId, newNode)) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        function saveOrganizationalChart() {
+            var organizationUnitId = $('#organizationUnitId').val();
+            if (!organizationUnitId) {
+                abp.notify.warn('Please select a company first');
+                return;
+            }
+            
+            if (!currentChartData || currentChartData.length === 0) {
+                abp.notify.warn('No chart data to save');
+                return;
+            }
+            
+            abp.ui.setBusy($('#orgChartContainer'));
+            
+            $.ajax({
+                type: "POST",
+                url: abp.appPath + 'App/ContextOfOrganizations/SaveOrgChartData',
+                data: {
+                    organizationUnitId: organizationUnitId,
+                    chartData: JSON.stringify(currentChartData)
+                },
+                success: function (response) {
+                    abp.ui.clearBusy($('#orgChartContainer'));
+                    if (response.success) {
+                        abp.notify.success('Organizational chart saved successfully');
+                    } else {
+                        abp.notify.error(response.message || 'Error saving chart');
+                    }
+                },
+                error: function () {
+                    abp.ui.clearBusy($('#orgChartContainer'));
+                    abp.notify.error('Error saving organizational chart');
+                }
+            });
+        }
+
+        // Load initial chart when page loads
+        $(document).ready(function() {
+            var initialOrgUnitId = $('#organizationUnitId').val();
+            if (initialOrgUnitId) {
+                LoadOrganizationalChart(initialOrgUnitId);
+            }
         });
         function GetContext(target, title) {
             debugger;

@@ -15429,6 +15429,74 @@ namespace GRC.Migrations
                     b.ToTable("Consequences");
                 });
 
+            modelBuilder.Entity("GRC.RiskManagement.ERMAssessment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<int?>("Aware")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("Immature")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("Managed")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("Optimised")
+                        .HasColumnType("int");
+
+                    b.Property<long?>("OrganizationUnitId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("Performed")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Team")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganizationUnitId");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("ERMAssessments");
+                });
+
             modelBuilder.Entity("GRC.RiskManagement.EstimatedLossValue", b =>
                 {
                     b.Property<int>("Id")
@@ -17022,20 +17090,11 @@ namespace GRC.Migrations
                     b.Property<long?>("CreatorUserId")
                         .HasColumnType("bigint");
 
-                    b.Property<int>("DailyVisitTarget")
-                        .HasColumnType("int");
-
                     b.Property<long?>("DeleterUserId")
                         .HasColumnType("bigint");
 
                     b.Property<DateTime?>("DeletionTime")
                         .HasColumnType("datetime2");
-
-                    b.Property<DateTime>("EffectiveDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
@@ -17046,31 +17105,52 @@ namespace GRC.Migrations
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
 
-                    b.Property<int>("NewVisitRatio")
+                    b.Property<int>("LeadAchieved")
                         .HasColumnType("int");
+
+                    b.Property<int>("LeadTarget")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("Period")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("RevenueAchieved")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("RevenueTarget")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<int?>("SalesTeamId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("SalesUserId")
-                        .HasColumnType("int");
+                    b.Property<string>("Status")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("SuccessRateTarget")
-                        .HasColumnType("int");
+                    b.Property<string>("TargetType")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 
-                    b.Property<int>("WeeklyVisitTarget")
+                    b.Property<long?>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("VisitAchieved")
+                        .HasColumnType("int");
+
+                    b.Property<int>("VisitTarget")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
                     b.HasIndex("SalesTeamId");
 
-                    b.HasIndex("SalesUserId");
-
                     b.HasIndex("TenantId");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("AppSalesTargets");
                 });
@@ -17130,7 +17210,7 @@ namespace GRC.Migrations
                     b.ToTable("AppSalesTeams");
                 });
 
-            modelBuilder.Entity("GRC.SalesVisitManager.SalesUser", b =>
+            modelBuilder.Entity("GRC.SalesVisitManager.SalesTeamMember", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -17149,9 +17229,6 @@ namespace GRC.Migrations
                     b.Property<DateTime?>("DeletionTime")
                         .HasColumnType("datetime2");
 
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
@@ -17162,11 +17239,10 @@ namespace GRC.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<string>("Role")
-                        .IsRequired()
                         .HasColumnType("nvarchar(50)")
                         .HasMaxLength(50);
 
-                    b.Property<int?>("SalesTeamId")
+                    b.Property<int>("SalesTeamId")
                         .HasColumnType("int");
 
                     b.Property<int?>("TenantId")
@@ -17181,9 +17257,10 @@ namespace GRC.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId", "SalesTeamId")
+                        .IsUnique();
 
-                    b.ToTable("AppSalesUsers");
+                    b.ToTable("AppSalesTeamMembers");
                 });
 
             modelBuilder.Entity("GRC.SalesVisitManager.SalesVisit", b =>
@@ -17223,11 +17300,11 @@ namespace GRC.Migrations
                     b.Property<int>("SalesCompanyId")
                         .HasColumnType("int");
 
-                    b.Property<int>("SalesUserId")
-                        .HasColumnType("int");
-
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
 
                     b.Property<DateTime>("VisitDate")
                         .HasColumnType("datetime2");
@@ -17241,9 +17318,9 @@ namespace GRC.Migrations
 
                     b.HasIndex("SalesCompanyId");
 
-                    b.HasIndex("SalesUserId");
-
                     b.HasIndex("TenantId");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("AppSalesVisits");
                 });
@@ -17342,14 +17419,14 @@ namespace GRC.Migrations
                     b.Property<bool>("OptimizeRoute")
                         .HasColumnType("bit");
 
-                    b.Property<int>("SalesUserId")
-                        .HasColumnType("int");
-
                     b.Property<string>("Status")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
 
                     b.Property<DateTime>("WeekEndDate")
                         .HasColumnType("datetime2");
@@ -17359,9 +17436,9 @@ namespace GRC.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("SalesUserId");
-
                     b.HasIndex("TenantId");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("AppSalesWeeklyPlans");
                 });
@@ -18774,6 +18851,9 @@ namespace GRC.Migrations
                     b.Property<string>("Mission")
                         .HasColumnType("nvarchar(max)")
                         .HasMaxLength(65536);
+
+                    b.Property<string>("OrganizationChart")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("OrganizationalChart")
                         .HasColumnType("nvarchar(max)");
@@ -20358,6 +20438,13 @@ namespace GRC.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("GRC.RiskManagement.ERMAssessment", b =>
+                {
+                    b.HasOne("Abp.Organizations.OrganizationUnit", "OrganizationUnitFk")
+                        .WithMany()
+                        .HasForeignKey("OrganizationUnitId");
+                });
+
             modelBuilder.Entity("GRC.RiskManagement.HazardResponsibility", b =>
                 {
                     b.HasOne("GRC.RiskManagement.RiskHazard", "RiskHazardFk")
@@ -20501,9 +20588,9 @@ namespace GRC.Migrations
                         .WithMany()
                         .HasForeignKey("SalesTeamId");
 
-                    b.HasOne("GRC.SalesVisitManager.SalesUser", "SalesUser")
+                    b.HasOne("GRC.Authorization.Users.User", "User")
                         .WithMany()
-                        .HasForeignKey("SalesUserId");
+                        .HasForeignKey("UserId");
                 });
 
             modelBuilder.Entity("GRC.SalesVisitManager.SalesTeam", b =>
@@ -20513,11 +20600,13 @@ namespace GRC.Migrations
                         .HasForeignKey("ManagerId");
                 });
 
-            modelBuilder.Entity("GRC.SalesVisitManager.SalesUser", b =>
+            modelBuilder.Entity("GRC.SalesVisitManager.SalesTeamMember", b =>
                 {
                     b.HasOne("GRC.SalesVisitManager.SalesTeam", "SalesTeam")
-                        .WithMany("SalesUsers")
-                        .HasForeignKey("SalesTeamId");
+                        .WithMany("SalesTeamMembers")
+                        .HasForeignKey("SalesTeamId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.HasOne("GRC.Authorization.Users.User", "User")
                         .WithMany()
@@ -20534,9 +20623,9 @@ namespace GRC.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("GRC.SalesVisitManager.SalesUser", "SalesUser")
-                        .WithMany("SalesVisits")
-                        .HasForeignKey("SalesUserId")
+                    b.HasOne("GRC.Authorization.Users.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
@@ -20558,9 +20647,9 @@ namespace GRC.Migrations
 
             modelBuilder.Entity("GRC.SalesVisitManager.SalesWeeklyPlan", b =>
                 {
-                    b.HasOne("GRC.SalesVisitManager.SalesUser", "SalesUser")
-                        .WithMany("SalesWeeklyPlans")
-                        .HasForeignKey("SalesUserId")
+                    b.HasOne("GRC.Authorization.Users.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

@@ -1,6 +1,19 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>
+  <texts>    <text name="ERMAssessment">E r m assessment</text>
+    <text name="GRC.RiskManagement.ERMAssessment">ERMAssessment</text>
+    <text name="Team">Team</text>
+    <text name="Immature">Immature</text>
+    <text name="Optimised">Optimised</text>
+    <text name="Managed">Managed</text>
+    <text name="Performed">Performed</text>
+    <text name="Aware">Aware</text>
+    <text name="ERMAssessmentsHeaderInfo">E r m assessments header info</text>
+    <text name="CreateNewERMAssessment">Create new e r m assessment</text>
+    <text name="EditERMAssessment">Edit e r m assessment</text>
+    <text name="DeleteERMAssessment">Delete e r m assessment</text>
+    <text name="ERMAssessments">E r m assessments</text>
+
 	  <text name="SelectACompany">Select Company</text>
 
 	  <text name="UpDepartments">Up departments</text>
@@ -2546,6 +2559,8 @@
     <text name="InternalIssuePositiveImpacts">Internal issue positive impacts</text>
     <text name="GRC.OrganizationContext.ContextOfOrganization">RiskTypes</text>-->
     <text name="Answer">Answer</text>
+	      <text name="MindMap">Mind Map</text>
+
     <!--<text name="ContextOfOrganizationsHeaderInfo">Context of organizations header info</text>
     <text name="CreateNewContextOfOrganization">Create new context of organization</text>
     <text name="EditContextOfOrganization">Edit context of organization</text>
@@ -5610,6 +5625,10 @@
 	<text name="PerformanceByArea">Performance by Area</text>
 	<text name="SalesPerformanceOverview">Sales Performance Overview</text>
 	<text name="Export">Export</text>
+	
+	<!-- Missing Sales Localizations -->
+	<text name="ChartDataLoading">Loading chart data...</text>
+	<text name="ActualVisits">Actual Visits</text>
 	  
 
   </texts>

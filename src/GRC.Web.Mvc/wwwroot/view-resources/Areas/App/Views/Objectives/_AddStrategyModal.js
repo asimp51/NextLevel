@@ -404,6 +404,12 @@
            
             var objective = _$objectiveInformationForm.serializeFormToObject();
             objective.Perspective = getAllTasks(objective.Repeated);
+            
+            // Get the selected organization unit ID from the main StrategyHub dropdown
+            var selectedOrgUnitId = $('#strategyHubOrganizationUnitId').val();
+            if (selectedOrgUnitId) {
+                objective.OrganizationUnitId = selectedOrgUnitId;
+            }
             //var checkboxes = $('#lnkobj').val();
             //var checkboxes1 = $('#UNlnkobj').val();
             //if (checkboxes != "") {

@@ -21,6 +21,8 @@
             paging: true,
             serverSide: true,
             processing: true,
+            bFilter: false,
+            responsive: true,
             listAction: {
                 ajaxFunction: _salesAreasService.getAll,
                 inputFilter: function () {
@@ -31,56 +33,17 @@
             },
             columnDefs: [
                 {
-                    className: 'control responsive',
-                    orderable: false,
-                    render: function () {
-                        return '';
-                    },
-                    targets: 0
-                },
-                {
-                    width: 120,
-                    targets: 1,
-                    data: null,
-                    orderable: false,
-                    autoWidth: false,
-                    defaultContent: '',
-                    rowAction: {
-                        cssClass: 'btn btn-brand dropdown-toggle',
-                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
-                        items: [
-                            {
-                                text: app.localize('Edit'),
-                                visible: function () {
-                                    return _permissions.edit;
-                                },
-                                action: function (data) {
-                                    _createOrEditModal.open({ id: data.record.salesArea.id });
-                                }
-                            },
-                            {
-                                text: app.localize('Delete'),
-                                visible: function () {
-                                    return _permissions.delete;
-                                },
-                                action: function (data) {
-                                    deleteSalesArea(data.record.salesArea);
-                                }
-                            }]
-                    }
-                },
-                {
-                    targets: 2,
+                    targets: 0,
                     data: "salesArea.name",
                     name: "name"
                 },
                 {
-                    targets: 3,
+                    targets: 1,
                     data: "salesArea.description",
                     name: "description"
                 },
                 {
-                    targets: 4,
+                    targets: 2,
                     data: "salesArea.isActive",
                     name: "isActive",
                     render: function (isActive) {
@@ -91,7 +54,7 @@
                     }
                 },
                 {
-                    targets: 5,
+                    targets: 3,
                     data: "salesArea.creationTime",
                     name: "creationTime",
                     render: function (creationTime) {
@@ -99,6 +62,38 @@
                             return moment(creationTime).format('L');
                         }
                         return "";
+                    }
+                },
+                {
+                    targets: 4,
+                    data: null,
+                    orderable: false,
+                    autoWidth: false,
+                    defaultContent: '',
+                    rowAction: {
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+                        items: [
+                            {
+                                text: app.localize('Edit'),
+                                iconStyle: 'fas fa-edit pr-2',
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    _createOrEditModal.open({ id: data.record.salesArea.id });
+                                }
+                            },
+                            {
+                                text: app.localize('Delete'),
+                                iconStyle: 'fas fa-trash-alt pr-2',
+                                visible: function () {
+                                    return _permissions.delete;
+                                },
+                                action: function (data) {
+                                    deleteSalesArea(data.record.salesArea);
+                                }
+                            }]
                     }
                 }
             ]

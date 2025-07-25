@@ -60,6 +60,8 @@ namespace GRC.ObjectiveManagement.Dtos
 
 
         public virtual long? AssignedTo { get; set; }
+        
+        public virtual string AssignedToName { get; set; }
 
         private static SelectListGroup Percent { get; } = new SelectListGroup() { Name = "Percent" };
         private static SelectListGroup Currency { get; } = new SelectListGroup() { Name = "Currency" };
@@ -99,8 +101,13 @@ namespace GRC.ObjectiveManagement.Dtos
 
 
         public virtual int? LookAhead { get; set; }
+        public virtual List<ObjectiveDto> KeyResult { get; set; }
 
-        public virtual List<KeyResultDto> KeyResults { get; set; }
+        public virtual List<ObjectiveDto> KeyResults { get; set; }
+        
+        public List<GRC.MRM.Dtos.TodolistDto> Tasks { get; set; }
+        
+        public List<ObjectiveDto> Children { get; set; }
 
 	}
 }

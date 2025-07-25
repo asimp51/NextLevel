@@ -56,6 +56,8 @@ namespace GRC.MRM.Dtos
         public int? Assignedby { get; set; }
         public int? Assignedto { get; set; }
 
+        public bool ShowAll { get; set; }
+
 
 
 

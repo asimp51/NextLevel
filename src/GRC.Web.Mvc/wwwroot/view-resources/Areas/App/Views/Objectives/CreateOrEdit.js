@@ -38,16 +38,18 @@
             if (target == "#js_pill_border_icon-3") {
                 abp.ui.setBusy();
 
+                // Get the selected organization unit ID from the dropdown
+                var selectedOrgUnitId = $('#strategyHubOrganizationUnitId').val();
+
                 $.ajax({
                     type: "POST",
                     url: abp.appPath + 'App/Objectives/MasterStrategyHub',
                     dataType: "html",
-                    //  data: { id: "26" },
+                    data: { organizationUnitId: selectedOrgUnitId },
                     async: false,
                     success: function (data) {
                         //debugger
                         abp.ui.clearBusy();
-
 
                         $("#masterHub").html("");
                         $("#masterHub").html(data);
@@ -71,6 +73,75 @@
             e.preventDefault();
             $('#mytabs a[href="#js_pill_border_icon-3"]').tab('show');
         })
+
+        // Function to load organization unit details
+        function loadOrganizationUnitDetails(organizationUnitId) {
+            if (!organizationUnitId || organizationUnitId === '') {
+                // Clear fields if no organization selected
+                $('#Vision').val('');
+                $('#Mission').val('');
+                $('#Values').val('');
+              //  $('#saveCompany').show();
+                return;
+            }
+
+            abp.ui.setBusy();
+            $.ajax({
+                type: "POST",
+                url: abp.appPath + 'App/Objectives/GetOrganizationUnitDetails',
+                data: { id: organizationUnitId },
+                success: function (result) {
+                    abp.ui.clearBusy();
+                    debugger;
+                    console.log('API Response:', result);
+                    if (result && result.success && result.result.data) {
+                        // Populate the fields with organization unit data
+                        $('#Vision').val(result.result.data.vision || '');
+                        $('#Mission').val(result.result.data.mission || '');
+                        $('#Values').val(result.result.data.values || '');
+                        
+                        // Hide the save button as these are read-only from organization
+                      //  $('#saveCompany').hide();
+                        
+                        // Reload the objectives table to filter by selected organization
+                        if (typeof dataTable !== 'undefined') {
+                            dataTable.ajax.reload();
+                        }
+                    } else {
+                        // Clear fields if no data found
+                        $('#Vision').val('');
+                        $('#Mission').val('');
+                        $('#Values').val('');
+                      //  $('#saveCompany').show();
+                        
+                        if (!result.success) {
+                            abp.notify.error(result.message || 'Error loading organization details');
+                        }
+                    }
+                },
+                error: function (xhr, status, error) {
+                    abp.ui.clearBusy();
+                    console.error('Error loading organization details:', error);
+                    abp.notify.error('Error loading organization details');
+                    $('#saveCompany').show();
+                }
+            });
+        }
+
+        // Load organization details on page load (for default selected company)
+        $(document).ready(function() {
+            var defaultOrgId = $('#strategyHubOrganizationUnitId').val();
+            if (defaultOrgId) {
+                loadOrganizationUnitDetails(defaultOrgId);
+            }
+        });
+
+        // Handle dropdown change event
+        $('#strategyHubOrganizationUnitId').on('change', function (e) {
+            var id = this.value;
+            console.log('Company changed to:', id);
+            loadOrganizationUnitDetails(id);
+        });
 
         $(document).on("click", '#CreateNewStrategyButton', function () {
             _createOrEditStrategy.open();
@@ -153,7 +224,8 @@
                         isTeamFilter: $('#IsTeamFilterId').val(),
                         objectiveLevelLevelNameFilter: $('#ObjectiveLevelLevelNameFilterId').val(),
                         organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val(),
-                        userNameFilter: $('#UserNameFilterId').val()
+                        userNameFilter: $('#UserNameFilterId').val(),
+                        strategyHubOrganizationUnitFilter: $('#strategyHubOrganizationUnitId').val()
                     };
                 }
             },
@@ -238,22 +310,19 @@
                     targets: 2,
                     data: "userName3",
                     name: "userName3",
-                    render: function (userName2, type, row, meta) {
-                        var $container = $("<span/>");
-                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.objective.creatorUserId;
-
-                        if (profilePicture) {
-                            var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
-                            var $img = $("<img/>")
-                                .addClass("profile-image-sm rounded-circle mr-2")
-                                .attr("src", profilePicture);
-
-                            $link.append($img);
-                            $container.append($link);
+                    render: function (userName3, type, row, meta) {
+                        if (!row.objective.creatorUserId || !userName3) {
+                            return userName3 || '';
                         }
-
-                        $container.append(userName2);
-                        return $container[0].outerHTML;
+                        
+                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.objective.creatorUserId;
+                        
+                        return `<div class="d-flex align-items-center">
+                                   <img src="${profilePicture}" class="profile-image-sm rounded-circle me-2" 
+                                        style="width: 32px; height: 32px;" 
+                                        onerror="this.src='/Profile/GetDefaultProfilePicture';" />
+                                   <span>${userName3}</span>
+                                </div>`;
                     }
                 },
                 {

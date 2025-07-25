@@ -1,0 +1,1589 @@
+﻿
+@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.Objectives
+@using GRC.Web.Areas.App.Startup
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Views.Objectives.Components.ObjectiveTeamListing;
+@using GRC.ObjectiveManagement;
+@using GRC.Features;
+
+@using GRC.Web.Areas.App.Views.Objectives.Components.LinkedObjective
+@model CreateOrEditObjectiveViewModel
+
+@if(Model.Objective.Type ==(int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project)
+            {
+    @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditExecutionPlan")) : L("CreateNewExecutionPlan")))
+            }
+            else
+            {
+    @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditObjective")) : L("CreateNewObjective")))
+
+            }
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.3.0/js/bootstrap-datepicker.js" asp-append-version="true"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.6.4/js/bootstrap-datepicker.js" asp-append-version="true"></script>
+
+@{ 
+    var data = ViewBag.data;
+
+      //  var isEnabled = IsFeatureEnabled(AppFeatures.WorkManagement);
+
+}
+<div class="modal-body" id="AuditReportScroll">
+    <input type="hidden" id="TeamIdsave" />
+    <input type="hidden" id="lnkobj" name="LinkedObjective[]" />
+    <input type="hidden" id="UNlnkobj" name="UNLinkedObjective[]" />
+
+    <form name="ObjectiveInformationsForm" novalidate="novalidate" class="form" id="kt_form">
+        @if (Model.IsEditMode)
+        {
+            <input type="hidden" id="objectiveId" name="id" value="@Model.Objective.Id" />
+        }
+         <input type="hidden" id="IsEdit" value="@Model.IsEditMode" />
+
+        <input type="hidden" id="isTeam1" value="@Model.Objective.IsTeam" />
+        <input type="hidden" id="isQuarterly1" value="@Model.Objective.IsQuarterly" />
+        <input type="hidden" id="progress" name="progress" value="@Model.Objective.Progress" />
+                <input type="hidden" id="type" name="type" value="@Model.Objective.Type" />
+
+        
+     @if(@Model.Objective.Type ==(int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project)
+       {
+            <input type="hidden" id="status" name="status" value="1" />
+
+           
+          <div class="row detail-card">
+                          <div class="col-md-1 mt-3"><img width="40px" src="/Images/target.png" style="float:right"></div>
+
+            <div class="col-md-11 mb-3">
+                    <div class="form-group">
+                        <label class="form-label" for="validationCustom01">@L("SelectStrategicGoal") - <span id="Stitle"></span></label>
+                         @Html.DropDownListFor(c => c.Objective.ParentId, (IEnumerable<SelectListItem>)Model.StrategyList, @L("PleaseSelect"), new { @class = "form-control select2", @required = "required", @id = "StrategyId" })
+
+                    </div>
+                  </div>
+        </div>
+
+            <div class="row mb-4 detail-card" id="repeater" @(Model.IsEditMode ? "style=display:none" : "")>
+                <div class="col-md-1 mt-4"><img width="40px" src="/Images/objectives1.png" style="float:right"></div>
+
+                <div class="col-md-11">
+                    <div id="kt_repeater_1">
+
+                        <div data-repeater-list="Repeated" class="repeat">
+
+                            <label class="form-label" for="MeetingAgenda_MeetingAgenda">@L("ObjectiveMeasure")</label>
+                            @if (IsFeatureEnabled(AppFeatures.AIFeature))
+                            {
+                                <div class="AIbutton btn btn-sm  btn-pills waves-effect waves-themed">
+                                    <span><img height="50px" src="/Images/robot2.gif"></span> <b><u> Ask 'Zaki'</u></b>
+                                </div>
+                            }
+
+
+                            <div data-repeater-item="">
+                                <input type="hidden" id="Id" name="Id" />
+
+                                <div class="row cau">
+                                    <div class="col-md-12 mb-3">
+                                        <div class="form-group">
+                                            <div class="input-group">
+                                                <div class="input-group-prepend">
+                                                    <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
+                                                        <span class="icon-stack fs-xxl">
+                                                            <i class="base-5 icon-stack-3x color-primary-500"></i>
+                                                            <span id="increment" name="increment" class="icon-stack-1x text-white">1</span>
+                                                        </span>
+                                                    </span>
+                                                </div>
+                                                <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" placeholder="Enter the description" id="description" type="text" name="description"></textarea>
+
+                                                <div class="input-group-append deletebutton" id=" " data-repeater-delete="">
+                                                    <span class="input-group-text bg-transparent border-left-0">
+                                                        <i class="fal fa-trash"></i>
+                                                    </span>
+                                                </div>
+
+
+                                            </div>
+                                        </div>
+                                    </div>
+
+
+
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="row">
+                            <div class="col-lg-4">
+                                <div data-repeater-create="" id="addObjective" class="btn btn-sm btn-primary">
+                                    <i class="la la-plus"></i>@L("Add")
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="row detail-card" @(Model.Objective.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project ? "" : "style=display:none")>
+                <div class="col-md-1 mt-3"><img width="40px" src="/Images/initiative.png" style="float:right"></div>
+
+                <div class="col-md-11 mb-3">
+                    <div class="form-group">
+                        <label class="form-label" for="objectiveLevelId">@L("LinkToTheInitiative")</label>
+                        @Html.DropDownList("objectiveLevelId", new SelectList(Model.ObjectiveObjectiveLevelList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.ObjectiveLevelId.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control" })
+                    </div>
+                  </div>
+            </div>
+
+
+            <div class="row detail-card">
+                <div class="col-md-1 mt-3"><img width="40px" src="/Images/project.png" style="float:right"></div>
+
+                <div class="col-md-11 mb-3">
+                    <div class="form-group">
+                        <label class="form-label" for="validationCustom01">@L("LinkToTheProject")</label>
+                        @Html.DropDownList("projectId", new SelectList(Model.ObjectiveProjectList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.ProjectId.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control" })
+
+                    </div>
+                </div>
+            </div>
+       @*  <div class="row">
+            <div class="col-md-6 mb-3">
+                <div class="frame-wrap">
+                                                <div class="demo">
+                                                    <div class="custom-control custom-radio">
+                                <input type="radio" class="custom-control-input" value="1" name="status" id="defaultUncheckedRadio" @Html.Raw((Model.Objective.Status == 1) ? "checked=\"checked\"" : "") @(!IsFeatureEnabled(AppFeatures.WorkManagement) ? "checked=\"checked\"" : "")>
+                                                        <label class="custom-control-label" for="defaultUncheckedRadio">@L("ThroughObjectiveKeyResults") - @L("Feasibleforsmalltomediumprojects")</label>
+                                                    </div>
+                            <div class="custom-control custom-radio" @(!IsFeatureEnabled(AppFeatures.WorkManagement) ? "style=display:none" : "style=display:block")>
+                                <input type="radio" class="custom-control-input" value="2" name="status" id="defaultCheckedRadio" @Html.Raw((Model.Objective.Status == 2) ? "checked=\"checked\"" : "")>
+                                                        <label class="custom-control-label" for="defaultCheckedRadio"> @L("ThroughProjectManagement") - @L("Feasibleforlargeandcomplexprojects")</label>
+                                                    </div>
+                                                   
+                                                </div>
+                                            </div>
+                      
+
+                  </div>
+                       
+                  <div class="col-md-6 mb-3 prospc" style="display:none">
+                                        <label class="form-label" for="validationCustom01">@L("Space") </label>
+
+                    @Html.DropDownList("SpaceId", new SelectList(Model.SpaceList, "Id", "DisplayName", (Model.IsEditMode ? Model.SpaceId.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control" })
+
+
+                  </div>
+
+             </div> *@
+
+
+            <div class="row pd detail-card" @(Model.IsEditMode ? "" : "style=display:none")>
+                <div class="col-md-1 mt-3"><img width="40px" src="/Images/objectives.png" style="float:right"></div>
+
+            <div class="col-md-11 mb-3">
+                    <label class="form-label" for="validationCustom01" id="objLbl">@(Model.Objective.Status == 1 ? @L("ObjectiveContribution") : @L("ProjectName")) </label>
+
+                                    <input class="form-control" id="description" value="@Model.Objective.Description" type="text" name="description" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength"/>
+
+            </div>
+        </div>
+
+            <div class="row detail-card" id="linked" @((!Model.IsEditMode && Model.Objective.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project) ? "style=display:none" : "")>
+                <div class="col-md-1 mt-3"><img width="40px" src="/Images/PMC.png" style="float:right"></div>
+
+                <div class="col-md-2 mb-3">
+                    <div class="form-group">
+                                        <label class="form-label" for="userId">@L("Timeline")</label>
+                        <div class="custom-control custom-radio mb-2">
+                            <input type="radio" class="custom-control-input" id="Objective_IsQuarterly" name="isQuarterly" @Html.Raw((Model.Objective.IsQuarterly != null && Model.Objective.IsQuarterly.Value == 1) ? "checked=\"checked\"" : "") value=1>
+                            <label class="custom-control-label" for="Objective_IsQuarterly">@L("Quarterly")</label>
+                        </div>
+                        <div class="custom-control custom-radio mb-2">
+                            <input type="radio" class="custom-control-input" id="Objective_Customtimeline" name="isQuarterly" @Html.Raw((Model.Objective.IsQuarterly != null && Model.Objective.IsQuarterly.Value == 2) ? "checked=\"checked\"" : "") value=2>
+                            <label class="custom-control-label" for="Objective_Customtimeline">@L("Customtimeline")</label>
+                        </div>
+
+
+                    </div>
+                    
+            </div>
+                        <div class="col-md-4">
+                    <div class="form-group" id="Period" style="display:none">
+                        <label class="form-label" for="Objective_ObjectivePeriod">@L("ObjectivePeriod")</label>
+                        <input class="form-control m-input date-picker1" id="Objective_ObjectivePeriod" type="text" name="objectivePeriod" value="@Model.Objective.ObjectivePeriod" />
+
+                        @*<select class="form-control" id="Objective_ObjectivePeriod" name="objectivePeriod">
+                    <option value="1">Quarter 1 @DateTime.Now.Year</option>
+                    <option value="2">Quarter 2 @DateTime.Now.Year</option>
+                    <option value="3">Quarter 3 @DateTime.Now.Year</option>
+                    <option value="4">Quarter 4 @DateTime.Now.Year</option>
+
+                    </select>*@
+                    </div>
+                    <div class="form-group row" id="From" style="display:none">
+                        <div class="col-md-6">
+                            <label class="form-label" for="Objective_FromDate">@L("FromDate")</label>
+                            <input class="form-control m-input date-picker" id="Objective_FromDate" type="text" name="fromDate" value="@Model.Objective.FromDate" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="Objective_ToDate">@L("ToDate")</label>
+                            <input class="form-control m-input date-picker" id="Objective_ToDate" type="text" name="toDate" value="@Model.Objective.ToDate" />
+                        </div>
+
+
+                    </div>
+            </div>
+        </div>
+
+            <div class="row detail-card" id="resp" @((!Model.IsEditMode && Model.Objective.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project) ? "style=display:none" : "")>
+                <div class="col-md-1 mt-3"><img width="40px" src="/Images/responsibility.png" style="float:right"></div>
+
+
+              <div class="col-md-3 mb-3">
+                    <div class="form-group">
+                        <label class="form-label" for="userId">@L("PrimaryResponsibility")</label>
+@*                         @Html.DropDownListFor(c => c.Objective.UserId, (IEnumerable<SelectListItem>)Model.ObjectiveUserList, @L("SelectAUser"), new { @class = "form-control select2", @required = "required", @id = "userId" })
+                    *@                        <ejs-dropdowntree id="userId" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                          itemTemplate="${conditionalTemplate(data)}"
+                                                                    valueTemplate="${valueTemplate(data)}">
+                            <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.ObjectiveUserList" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
+                        </ejs-dropdowntree>
+                        </div>
+                </div>
+                         <div class="col-md-5 mb-3 Wdays" @(Model.Objective.Status==2 ? "" :"style=display:none")>
+                        <div class="form-group">
+                            <h6 class="form-label">@L("Weekdays")</h6>
+                            @if (!Model.IsEditMode)
+                            {
+                                @foreach (var itm in Model.Days)
+                                {
+                                    <div class="custom-control custom-checkbox custom-control-inline">
+                                        <input type="checkbox" value="@itm.id" class="custom-control-input" id="@itm.name" name="WorkingDays">
+                                        <label class="custom-control-label" for="@itm.name">@itm.name.Substring(0, 3)</label>
+                                    </div>
+
+                                }
+                            }
+                            else
+                            {
+                                @foreach (var itm in Model.Days)
+                                {
+                                    if (Model.WorkingDays != null && Model.WorkingDays.Any(c => c.DayName == itm.id))
+                                    {
+                                        <div class="custom-control custom-checkbox custom-control-inline">
+                                            <input type="checkbox" value="@itm.id" class="custom-control-input" checked readonly id="@itm.name" name="WorkingDays">
+                                            <label class="custom-control-label" for="@itm.name">@itm.name.Substring(0, 3)</label>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="custom-control custom-checkbox custom-control-inline">
+                                            <input type="checkbox" value="@itm.id" class="custom-control-input" readonly id="@itm.name" name="WorkingDays">
+                                            <label class="custom-control-label" for="@itm.name">@itm.name.Substring(0, 3)</label>
+                                        </div>
+                                    }
+
+                                }
+                            }
+                        </div>
+                </div>
+          <div class="col-md-3 mb-3 own">
+                    <div class="form-group">
+                                        <label class="form-label" for="userId">@L("Ownership")</label>
+                        <div class="custom-control custom-radio mb-2">
+                          <input type="radio" class="custom-control-input" id="Objective_OrganizationUnitId" name="isTeam" @Html.Raw((Model.Objective.IsTeam != null && Model.Objective.IsTeam.Value == 1) ? "checked=\"checked\"" : "") value=1>
+                        <label class="custom-control-label" for="Objective_OrganizationUnitId">@L("ByDepartment")</label>
+                        </div>
+                        <div class="custom-control custom-radio mb-2">
+                            <input type="radio" class="custom-control-input" id="Objective_IsTeam" name="isTeam" @Html.Raw((Model.Objective.IsTeam != null && Model.Objective.IsTeam.Value == 2) ? "checked=\"checked\"" : "") value=2>
+                        <label class="custom-control-label" for="Objective_IsTeam">@L("Createcustomteam")</label>
+                        </div>
+
+
+                    </div>
+                    
+            </div>
+             
+                                    <div class="col-md-4" id="Department" style="display:none">
+                                          <div class="form-group" >
+                    <label class="form-label" for="organizationUnitId">@L("Department")</label>
+@*                     @Html.DropDownList("organizationUnitId", new SelectList(Model.ObjectiveOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.OrganizationUnitId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control", @required = "required" })
+                    *@						  @Html.DropDownListFor(c => c.Objective.OrganizationUnitId, (IEnumerable<SelectListItem>)Model.ObjectiveOrganizationUnitList, @L("SelectAOrganizationUnit"), new { @class = "form-control", @id = "organizationUnitId", @required = "required" })
+                    </div>
+                                        </div>
+                   
+                                       
+<div class="col-md-4" id="Team" style="display:none">
+                                       <div class="form-group" >
+                    <label class="form-label" for="teamId">@L("TblTeam")</label>
+                    <div class="icon-addon addon-sm">
+                        @Html.DropDownList("teamId", new SelectList(Model.ObjectiveTblTeamList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.TeamId.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control", @required = "required" })
+
+                    </div>
+                </div>
+               
+               
+               
+          
+        
+        </div>
+                </div>
+
+
+            <div class="row detail-card" id="team">
+            <div class="col-md-12 mb-3">
+                 <div class="mt-2 team">
+                    @if (Model.Objective.IsTeam == 2)
+                    {
+                        @await Component.InvokeAsync(typeof(ObjectiveTeamListingViewComponent), new { Id = Model.Objective.TeamId })
+
+                    }
+
+                </div>
+                 </div>
+          
+        
+        </div>
+            <div class="row detail-card mb-3 budget" style="display:none">
+            <div class="col-md-3">
+                <div class="form-group">
+                                                <label class="form-label" for="basic-addon2">Budget Allocated</label>
+                                                    <input id="BudgetAllocated" value="@Model.Objective.BudgetAllocated" name="BudgetAllocated" type="text" class="form-control" placeholder="Budget Allocated">
+                                                   
+                                            </div>
+            </div>
+             <div class="col-md-3">
+                <div class="form-group">
+                                                <label class="form-label" for="basic-addon2">Budget Forecast</label>
+                                                                                                  <input id="BudgetForcast" value="@Model.Objective.BudgetForcast" name="BudgetForcast" type="text" class="form-control" placeholder="Budget Forcast">
+
+                                            </div>
+            </div>
+             <div class="col-md-3">
+                <div class="form-group">
+                                                <label class="form-label" for="basic-addon2">Budget Utilized</label>
+                                                                                                   <input id="BudgetUtilized" value="@Model.Objective.BudgetUtilized" name="BudgetUtilized" type="text" class="form-control" placeholder="Budget Utilized">
+
+                                            </div>
+            </div>
+             <div class="col-md-3">
+                <div class="form-group">
+                                                <label class="form-label" for="basic-addon2">Available Budget</label>
+                        <input id="BudgetAvailable" value="@Model.Objective.BudgetAvailable" name="BudgetAvailable" type="text" class="form-control" placeholder="Budget Available">
+
+                                            </div>
+            </div>
+        </div>
+            @if (Model.IsEditMode && Model.Objective.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project)
+            {
+                <div class="row detail-card" id="linkobj">
+                    <div class="col-md-1 "><img width="40px" src="/Images/link.png" style="float:right"></div>
+
+                <div class="col-md-5 mt-3">
+                    <div class="custom-control custom-checkbox">
+
+                        <input type="checkbox" class="custom-control-input" id="isLinkedToObjective" name="isLinkedToObjective" value="true" @Html.Raw(Model.Objective.IsLinkedToObjective ? "checked=\"checked\"" : "")>
+                        <label class="custom-control-label" for="isLinkedToObjective">Link / unlink with other objectives?</label>
+                    </div>
+                </div>
+                <div class="col-md-6" id="linkedObj">
+                    @if (Model.IsEditMode)
+                    {
+                        int?[] Id = { Model.Objective.Id.Value };
+                        @await Component.InvokeAsync("LinkedObjective", new { ObjectiveId = Id })
+                    }
+                </div>
+
+            </div>
+                <div class="row detail-card mb-3" id="linkUN">
+                    <div class="col-md-1 "><img width="40px" src="/Images/save-the-planet.png" style="float:right"></div>
+
+                <div class="col-md-4 mt-3">
+                    <div class="custom-control custom-checkbox">
+
+                        <input type="checkbox" class="custom-control-input" id="isLinkedToUN" name="isLinkedToUN" value="true" @Html.Raw(Model.Objective.IsLinkedToUN ? "checked=\"checked\"" : "")>
+                        <label class="custom-control-label" for="isLinkedToUN">Link / unlink with UN Sustainable Development Goals (UNSDG)?</label>
+                    </div>
+                </div>
+                <div class="col-md-8" id="UNlinkedObj"  @Html.Raw(Model.Objective.IsLinkedToUN ? "" : "style=display:none")>
+                    <div class="different-sections">
+                        <ul>
+                            @if (data.Count == 0)
+                            {
+
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="1">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/1.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="2">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/2.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="3">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/3.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="4">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/4.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="5">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/5.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="6">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/6.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="7">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/7.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="8">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/8.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="9">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/9.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="10">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/10.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="11">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/11.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="12">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/12.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="13">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/13.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="14">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/14.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="15">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/15.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="16">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/16.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="17">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/17.png">
+                                        </div>
+                                    </div>
+                                </li>
+
+
+                            }
+                            else
+                            {
+
+
+
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="1" @Html.Raw(data.Contains(1) ? "checked=\"checked\"" : "")>
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/1.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="2" @Html.Raw(data.Contains(2) ? "checked=\"checked\"" : "")>
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/2.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="3" @Html.Raw(data.Contains(3) ? "checked=\"checked\"" : "")>
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/3.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="4" @Html.Raw(data.Contains(4) ? "checked=\"checked\"" : "")>
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/4.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="5" @Html.Raw(data.Contains(5) ? "checked=\"checked\"" : "")>
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/5.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="6" @Html.Raw(data.Contains(6) ? "checked=\"checked\"" : "")>
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/6.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="7" @Html.Raw(data.Contains(7) ? "checked=\"checked\"" : "")>
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/7.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="8" @Html.Raw(data.Contains(8) ? "checked=\"checked\"" : "")>
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/8.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="9" @Html.Raw(data.Contains(9) ? "checked=\"checked\"" : "")>
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/9.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="10" @Html.Raw(data.Contains(10) ? "checked=\"checked\"" : "")>
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/10.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="11" @Html.Raw(data.Contains(11) ? "checked=\"checked\"" : "")>
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/11.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="12" @Html.Raw(data.Contains(12) ? "checked=\"checked\"" : "")>
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/12.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="13" @Html.Raw(data.Contains(13) ? "checked=\"checked\"" : "")>
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/13.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="14" @Html.Raw(data.Contains(14) ? "checked=\"checked\"" : "")>
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/14.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="15" @Html.Raw(data.Contains(15) ? "checked=\"checked\"" : "")>
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/15.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="16" @Html.Raw(data.Contains(16) ? "checked=\"checked\"" : "")>
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/16.png">
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" name="unobjective" value="17" @Html.Raw(data.Contains(17) ? "checked=\"checked\"" : "")>
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/17.png">
+                                        </div>
+                                    </div>
+                                </li>
+
+
+
+
+
+                            }
+
+                        </ul>
+                    </div>
+
+                </div>
+
+            </div>
+       }
+       }
+       else
+       {
+            <div class="row detail-card">
+                <div class="col-md-1 mt-3"><img width="40px" src="/Images/scope.png"></div>
+
+            <div class="col-md-11">
+  <label class="form-label" for="validationCustom01">@L("ObjectiveDescription") </label>
+
+                                    <input class="form-control" id="description" value="@Model.Objective.Description" type="text" name="description" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength"/>
+
+            </div>
+        </div>
+
+         <div class="row detail-card mt-3">
+                             <div class="col-md-1 "><img width="40px" src="/Images/slider-tool.png"></div>
+
+                <div class="col-md-11">
+                  <div class="form-group">
+                    <label class="form-label" for="objectiveLevelId">@L("ObjectiveLevel")</label>
+                    @Html.DropDownList("objectiveLevelId", new SelectList(Model.ObjectiveObjectiveLevelList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.ObjectiveLevelId.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control", @required = "required" })
+                </div>
+            </div>
+            </div>
+
+            <div class="row detail-card mt-3 mb-3">
+                <div class="col-md-1 mt-3"><img width="40px" src="/Images/responsibility.png"></div>
+
+                <div class="col-md-3" id="User">
+                    <div class="form-group">
+                        <label class="form-label" for="userId">@L("PrimaryResponsibility")</label>
+@*                         @Html.DropDownListFor(c => c.Objective.UserId, (IEnumerable<SelectListItem>)Model.ObjectiveUserList, @L("SelectAUser"), new { @class = "form-control select2", @required = "required", @id = "userId" })
+                    *@                       <ejs-dropdowntree id="userId" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                                                   itemTemplate="${conditionalTemplate(data)}"
+                                                                   valueTemplate="${valueTemplate(data)}">
+                            <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.ObjectiveUserList" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
+                        </ejs-dropdowntree>
+                        </div>
+                </div>
+                         <div class="col-md-2 mb-3">
+                    <div class="form-group">
+                                        <label class="form-label" for="userId">@L("Ownership")</label>
+                        <div class="custom-control custom-radio mb-2">
+                          <input type="radio" class="custom-control-input" id="Objective_OrganizationUnitId" name="isTeam" @Html.Raw((Model.Objective.IsTeam != null && Model.Objective.IsTeam.Value == 1) ? "checked=\"checked\"" : "") value=1>
+                        <label class="custom-control-label" for="Objective_OrganizationUnitId">@L("ByDepartment")</label>
+                        </div>
+                        <div class="custom-control custom-radio mb-2">
+                            <input type="radio" class="custom-control-input" id="Objective_IsTeam" name="isTeam" @Html.Raw((Model.Objective.IsTeam != null && Model.Objective.IsTeam.Value == 2) ? "checked=\"checked\"" : "") value=2>
+                        <label class="custom-control-label" for="Objective_IsTeam">@L("Createcustomteam")</label>
+                        </div>
+
+
+                    </div>
+                    
+            </div>
+             
+                                    <div class="col-md-4" id="Department" style="display:none">
+                                          <div class="form-group" >
+                    <label class="form-label" for="organizationUnitId">@L("Department")</label>
+                        @*                     @Html.DropDownList("organizationUnitId", new SelectList(Model.ObjectiveOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.OrganizationUnitId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control", @required = "required" })
+                    *@						  @Html.DropDownListFor(c => c.Objective.OrganizationUnitId, (IEnumerable<SelectListItem>)Model.ObjectiveOrganizationUnitList, @L("SelectAOrganizationUnit"), new { @class = "form-control", @id = "organizationUnitId", @required = "required" })
+                    </div>
+                                        </div>
+                   
+                                       
+<div class="col-md-2" id="Team" style="display:none">
+                                       <div class="form-group" >
+                    <label class="form-label" for="teamId">@L("TblTeam")</label>
+                    <div class="icon-addon addon-sm">
+                        @Html.DropDownList("teamId", new SelectList(Model.ObjectiveTblTeamList, "Id", "DisplayName", (Model.IsEditMode ? Model.Objective.TeamId.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control", @required = "required" })
+
+                    </div>
+                </div>
+               
+               
+               
+          
+        
+        </div>
+                <div class="col-md-5 mb-3">
+                    <div class="mt-2 team">
+                        @if (Model.Objective.IsTeam == 2)
+                        {
+                            @await Component.InvokeAsync(typeof(ObjectiveTeamListingViewComponent), new { Id = Model.Objective.TeamId })
+
+                        }
+
+                    </div>
+                </div>
+
+                </div>
+
+       
+
+            <div class="row detail-card">
+                <div class="col-md-1 mt-3"><img width="40px" src="/Images/PMC.png"></div>
+
+                                    <div class="col-md-3 mb-3">
+                    <div class="form-group">
+                                        <label class="form-label" for="userId">@L("Timeline")</label>
+                        <div class="custom-control custom-radio mb-2">
+                            <input type="radio" class="custom-control-input" id="Objective_IsQuarterly" name="isQuarterly" @Html.Raw((Model.Objective.IsQuarterly != null && Model.Objective.IsQuarterly.Value == 1) ? "checked=\"checked\"" : "") value=1>
+                            <label class="custom-control-label" for="Objective_IsQuarterly">@L("Quarterly")</label>
+                        </div>
+                        <div class="custom-control custom-radio mb-2">
+                            <input type="radio" class="custom-control-input" id="Objective_Customtimeline" name="isQuarterly" @Html.Raw((Model.Objective.IsQuarterly != null && Model.Objective.IsQuarterly.Value == 2) ? "checked=\"checked\"" : "") value=2>
+                            <label class="custom-control-label" for="Objective_Customtimeline">@L("Customtimeline")</label>
+                        </div>
+
+
+                    </div>
+                    
+            </div>
+                        <div class="col-md-4">
+                    <div class="form-group" id="Period" style="display:none">
+                        <label class="form-label" for="Objective_ObjectivePeriod">@L("ObjectivePeriod")</label>
+                        <input class="form-control m-input date-picker1" id="Objective_ObjectivePeriod" type="text" name="objectivePeriod" value="@Model.Objective.ObjectivePeriod" />
+
+                        @*<select class="form-control" id="Objective_ObjectivePeriod" name="objectivePeriod">
+                    <option value="1">Quarter 1 @DateTime.Now.Year</option>
+                    <option value="2">Quarter 2 @DateTime.Now.Year</option>
+                    <option value="3">Quarter 3 @DateTime.Now.Year</option>
+                    <option value="4">Quarter 4 @DateTime.Now.Year</option>
+
+                    </select>*@
+                    </div>
+                    <div class="form-group row detail-card" id="From" style="display:none">
+                        <div class="col-md-6">
+                            <label class="form-label" for="Objective_FromDate">@L("FromDate")</label>
+                            <input class="form-control m-input date-picker" id="Objective_FromDate" type="text" name="fromDate" value="@Model.Objective.FromDate" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="Objective_ToDate">@L("ToDate")</label>
+                            <input class="form-control m-input date-picker" id="Objective_ToDate" type="text" name="toDate" value="@Model.Objective.ToDate" />
+                        </div>
+
+
+                    </div>
+            </div>
+           
+        
+        </div>
+
+            <div class="row detail-card">
+                <div class="col-md-1 "><img width="40px" src="/Images/link.png"></div>
+
+            <div class="col-md-5 mt-3">
+                <div class="custom-control custom-checkbox">
+
+                    <input type="checkbox" class="custom-control-input" id="isLinkedToObjective" name="isLinkedToObjective" value="true" @Html.Raw(Model.Objective.IsLinkedToObjective  ? "checked=\"checked\"" : "")>
+                        <label class="custom-control-label" for="isLinkedToObjective">Link / unlink with other objectives?</label>
+                </div>
+            </div>
+            <div class="col-md-6" id="linkedObj">
+                @if (Model.IsEditMode)
+                {
+                    int?[] Id = { Model.Objective.Id.Value };
+                    @await Component.InvokeAsync("LinkedObjective", new { ObjectiveId = Id })
+                }
+            </div>
+            
+        </div>
+            <div class="row detail-card mt-3">
+                <div class="col-md-1 "><img width="40px" src="/Images/save-the-planet.png"></div>
+
+            <div class="col-md-4 mt-3">
+                <div class="custom-control custom-checkbox">
+
+                        <input type="checkbox" class="custom-control-input" id="isLinkedToUN" name="isLinkedToUN" value="true" @Html.Raw(Model.Objective.IsLinkedToUN  ? "checked=\"checked\"" : "")>
+                    <label class="custom-control-label" for="isLinkedToUN">Link / unlink with UN Sustainable Development Goals (UNSDG)?</label>
+                </div>
+            </div>
+                <div class="col-md-8" id="UNlinkedObj" @Html.Raw(Model.Objective.IsLinkedToUN ? "" : "style=display:none")>
+                    <div class="different-sections">
+                         <ul>
+                        @if(data.Count==0)
+                            {
+                                              
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="1">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/1.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="2">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/2.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="3">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/3.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="4">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/4.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="5">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/5.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="6">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/6.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="7">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/7.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="8">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/8.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="9">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/9.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="10">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/10.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="11">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/11.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="12">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/12.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="13">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/13.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="14">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/14.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="15">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/15.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="16">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/16.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="17">
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/17.png">
+                                </div>
+                            </div>
+                                </li>
+
+
+                            }
+                            else
+                            {
+                            
+
+                                                                   
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="1" @Html.Raw(data.Contains(1) ? "checked=\"checked\"" : "")>
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/1.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="2"  @Html.Raw(data.Contains(2) ? "checked=\"checked\"" : "")>
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/2.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="3" @Html.Raw(data.Contains(3) ? "checked=\"checked\"" : "")>
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/3.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="4" @Html.Raw(data.Contains(4) ? "checked=\"checked\"" : "")>
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/4.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="5" @Html.Raw(data.Contains(5) ? "checked=\"checked\"" : "")>
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/5.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="6" @Html.Raw(data.Contains(6) ? "checked=\"checked\"" : "")>
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/6.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="7" @Html.Raw(data.Contains(7) ? "checked=\"checked\"" : "")>
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/7.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="8" @Html.Raw(data.Contains(8) ? "checked=\"checked\"" : "")>
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/8.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="9" @Html.Raw(data.Contains(9) ? "checked=\"checked\"" : "")>
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/9.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="10" @Html.Raw(data.Contains(10) ? "checked=\"checked\"" : "")>
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/10.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="11" @Html.Raw(data.Contains(11) ? "checked=\"checked\"" : "")>
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/11.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="12" @Html.Raw(data.Contains(12) ? "checked=\"checked\"" : "")>
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/12.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="13"@Html.Raw(data.Contains(13) ? "checked=\"checked\"" : "")>
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/13.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="14" @Html.Raw(data.Contains(14) ? "checked=\"checked\"" : "")>
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/14.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="15" @Html.Raw(data.Contains(15) ? "checked=\"checked\"" : "")>
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/15.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="16" @Html.Raw(data.Contains(16) ? "checked=\"checked\"" : "")>
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/16.png">
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="box-checkbox">
+                                <div class="checkbox-check">
+                                    <label class="boxcheck">
+                                        <input type="checkbox" name="unobjective" value="17" @Html.Raw(data.Contains(17) ? "checked=\"checked\"" : "")>
+                                        <span class="checkmark01"></span>
+                                    </label>
+                                </div>
+                                <div class="box-img">
+                                    <img src="~/Common/Images/box/17.png">
+                                </div>
+                            </div>
+                            </li>
+
+                                
+
+
+                        
+                            }
+                        
+                    </ul>
+                </div>
+
+            </div>
+
+        </div>
+       }
+      
+     
+    </form>
+
+@*     <div class="panel-content py-2 rounded-bottom border-faded border-left-0 border-right-0 border-bottom-0 text-muted d-flex">
+        <span class="mr-2">
+            @L("LastModifiedBy") :
+
+        </span>
+        @if (Model.Objective.LastModifierUserId != null)
+        {
+            var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + Model.Objective.LastModifierUserId;
+
+            <img src="@profilePicture" alt="me" class="profile-image-sm rounded-circle" />
+
+        }
+
+        <span class=" ml-auto mr-2">
+            @L("LastModificationTime") :
+        </span>
+        @if (Model.Objective.LastModificationTime != null)
+        {
+
+            <span>@Model.Objective.LastModificationTime.Value.ToLocalTime()</span>
+
+        }
+
+    </div>
+ *@</div>
+
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
+
+<script>
+        $('#AuditReportScroll').slimScroll(
+            {
+                position: 'right',
+                height: '550px',
+                railVisible: true,
+                alwaysVisible: true,
+                //    start:'bottom'
+            });
+
+    var data = @Html.Raw(Json.Serialize(Model.ObjectiveUserList));
+
+
+    $(document).ready(function () {
+        debugger;
+        var dropDownTreeInstance = ej.base.getComponent(document.getElementById('userId'), 'dropdowntree');
+        var selectedItem = data.find(item => item.userId === '@Model.Objective.UserId');
+
+        if (selectedItem) {
+            // Set the selected value based on the id of the matched item
+            dropDownTreeInstance.value = [selectedItem.id];
+            dropDownTreeInstance.dataBind();
+        }
+    });
+
+    
+</script>
+<ejs-scripts></ejs-scripts>
+
+

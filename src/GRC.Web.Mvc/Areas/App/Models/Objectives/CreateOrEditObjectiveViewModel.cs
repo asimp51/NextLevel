@@ -11,6 +11,7 @@ using DevExpress.XtraRichEdit.Fields;
 using GRC.LookUps.Dtos;
 using GRC.Web.Areas.App.Models.ImprovementProjects;
 using System.Threading.Tasks;
+using GRC.RiskManagement.Dtos;
 
 namespace GRC.Web.Areas.App.Models.Objectives
 {
@@ -70,6 +71,10 @@ public IEnumerable<Employee> ObjectiveUserList { get; set;}
 public List<ObjectiveTblTeamLookupTableDto> ObjectiveTblTeamList { get; set;}
 
         public List<ObjectiveObjectiveLevelLookupTableDto> CorporateObjectiveList { get; set; }
+
+        public List<RiskOrganizationUnitLookupTableDto> ContextOrganizationUnitList { get; set; }
+
+        public IEnumerable<SelectListItem> StrategyHubOrganizationUnitList { get; set; }
 
         public List<SelectListItem> LookAhead { get; private set; } = new List<SelectListItem>
     {

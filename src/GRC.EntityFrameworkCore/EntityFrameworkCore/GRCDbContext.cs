@@ -67,6 +67,8 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<ERMAssessment> ERMAssessments { get; set; }
+
         public virtual DbSet<OrganizationUnitExtended> OrganizationUnitsExtended { get; set; }
         public virtual DbSet<BIVendor> BIVendors { get; set; }
 
@@ -870,11 +872,12 @@ namespace GRC.EntityFrameworkCore
         {
             base.OnModelCreating(modelBuilder);
 
-            //modelBuilder.Entity<OrganizationUnit>()
-            //.HasDiscriminator<string>("Discriminator")
-            //.HasValue<OrganizationUnit>("OrganizationUnit")
-            //.HasValue<OrganizationUnitExtended>("OrganizationUnitExtended");
-
+            
+            modelBuilder.Entity<ERMAssessment>(x =>
+            {
+                x.HasIndex(e => new { e.TenantId });
+            });
+          
 
             modelBuilder.Entity<BCDependency>(b =>
             {

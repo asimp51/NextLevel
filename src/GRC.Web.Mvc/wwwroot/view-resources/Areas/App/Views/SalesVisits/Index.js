@@ -44,22 +44,22 @@
         // Load filter data
         function loadFilterData() {
             // Load sales users
-            _salesUsersService.getSalesUsersLookup()
-                .done(function (result) {
-                    _$salesUserFilter.empty();
-                    _$salesUserFilter.append('<option value="">@L("AllUsers")</option>');
-                    
-                    result.items.forEach(function (user) {
-                        _$salesUserFilter.append('<option value="' + user.id + '">' + user.userName + '</option>');
-                    });
-                });
+            //_salesUsersService.getSalesUsersLookup()
+            //    .done(function (result) {
+            //        _$salesUserFilter.empty();
+            //        _$salesUserFilter.append('<option value="">@L("AllUsers")</option>');
+
+            //        result.items.forEach(function (user) {
+            //            _$salesUserFilter.append('<option value="' + user.id + '">' + user.userName + '</option>');
+            //        });
+            //    });
 
             // Load companies
             _salesCompaniesService.getSalesCompaniesLookup()
                 .done(function (result) {
                     _$companyFilter.empty();
                     _$companyFilter.append('<option value="">@L("AllCompanies")</option>');
-                    
+
                     result.items.forEach(function (company) {
                         _$companyFilter.append('<option value="' + company.id + '">' + company.name + '</option>');
                     });
@@ -82,86 +82,55 @@
             paging: true,
             serverSide: true,
             processing: true,
+            bFilter: false,
+            responsive: true,
             listAction: {
-                ajaxFunction: _salesVisitsService.getSalesVisits,
+                ajaxFunction: _salesVisitsService.getAll,
                 inputFilter: function () {
                     return getFilter();
                 }
             },
             columnDefs: [
                 {
-                    className: 'control responsive',
-                    orderable: false,
-                    render: function () {
-                        return '';
-                    },
-                    targets: 0
+                    targets: 0,
+                    data: "visitDate",
+                    name: "visitDate",
+                    render: function (visitDate) {
+                        if (visitDate) {
+                            return moment(visitDate).format('L');
+                        }
+                        return "";
+                    }
                 },
                 {
                     targets: 1,
-                    data: null,
-                    orderable: false,
-                    autoWidth: false,
-                    defaultContent: '',
-                    rowAction: {
-                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
-                        items: [
-                            {
-                                text: app.localize('View'),
-                                action: function (data) {
-                                    _viewModal.open({ id: data.record.id });
-                                }
-                            },
-                            {
-                                text: app.localize('Edit'),
-                                visible: function () {
-                                    return _permissions.edit;
-                                },
-                                action: function (data) {
-                                    _createOrEditModal.open({ id: data.record.id });
-                                }
-                            },
-                            {
-                                text: app.localize('Delete'),
-                                visible: function () {
-                                    return _permissions.delete;
-                                },
-                                action: function (data) {
-                                    deleteSalesVisit(data.record);
-                                }
-                            }
-                        ]
-                    }
+                    data: "salesUserName",
+                    name: "salesUserName"
                 },
                 {
                     targets: 2,
-                    data: "visitDate",
-                    render: function (visitDate) {
-                        return moment(visitDate).format('YYYY-MM-DD');
-                    }
+                    data: "salesCompanyName",
+                    name: "salesCompanyName"
                 },
                 {
                     targets: 3,
-                    data: "salesUserName"
-                },
-                {
-                    targets: 4,
-                    data: "salesCompanyName"
-                },
-                {
-                    targets: 5,
                     data: "visitType",
+                    name: "visitType",
                     render: function (visitType) {
-                        return '<span class="badge badge-info">' + visitType + '</span>';
+                        if (visitType) {
+                            return '<span class="badge badge-info">' + visitType + '</span>';
+                        }
+                        return '';
                     }
                 },
                 {
-                    targets: 6,
+                    targets: 4,
                     data: "outcome",
+                    name: "outcome",
                     render: function (outcome) {
                         var badgeClass = 'badge-secondary';
                         var outcomeText = outcome + '%';
-                        
+
                         if (outcome >= 80) {
                             badgeClass = 'badge-success';
                             outcomeText = 'Excellent (' + outcome + '%)';
@@ -178,13 +147,15 @@
                             badgeClass = 'badge-dark';
                             outcomeText = 'No Interest (0%)';
                         }
-                        
+
                         return '<span class="badge ' + badgeClass + '">' + outcomeText + '</span>';
                     }
                 },
                 {
-                    targets: 7,
+                    targets: 5,
                     data: "services",
+                    name: "services",
+                    orderable: false,
                     render: function (services) {
                         if (services && services.length > 0) {
                             var html = '';
@@ -197,13 +168,54 @@
                     }
                 },
                 {
-                    targets: 8,
+                    targets: 6,
                     data: "notes",
+                    name: "notes",
                     render: function (notes) {
                         if (notes && notes.length > 50) {
                             return notes.substring(0, 50) + '...';
                         }
                         return notes || '';
+                    }
+                },
+                {
+                    targets: 7,
+                    data: null,
+                    orderable: false,
+                    autoWidth: false,
+                    defaultContent: '',
+                    rowAction: {
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+                        items: [
+                            {
+                                text: app.localize('View'),
+                                iconStyle: 'fas fa-eye pr-2',
+                                action: function (data) {
+                                    _viewModal.open({ id: data.record.id });
+                                }
+                            },
+                            {
+                                text: app.localize('Edit'),
+                                iconStyle: 'fas fa-edit pr-2',
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    _createOrEditModal.open({ id: data.record.id });
+                                }
+                            },
+                            {
+                                text: app.localize('Delete'),
+                                iconStyle: 'fas fa-trash-alt pr-2',
+                                visible: function () {
+                                    return _permissions.delete;
+                                },
+                                action: function (data) {
+                                    deleteSalesVisit(data.record);
+                                }
+                            }
+                        ]
                     }
                 }
             ]

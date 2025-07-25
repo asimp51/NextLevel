@@ -88,78 +88,46 @@
             paging: true,
             serverSide: true,
             processing: true,
+            bFilter: false,
+            responsive: true,
             listAction: {
-                ajaxFunction: _salesWeeklyPlansService.getSalesWeeklyPlans,
+                ajaxFunction: _salesWeeklyPlansService.getAll,
                 inputFilter: function () {
                     return getFilter();
                 }
             },
             columnDefs: [
                 {
-                    className: 'control responsive',
-                    orderable: false,
-                    render: function () {
-                        return '';
-                    },
-                    targets: 0
+                    targets: 0,
+                    data: "weekStartDate",
+                    name: "weekStartDate",
+                    render: function (weekStartDate) {
+                        if (weekStartDate) {
+                            return moment(weekStartDate).format('L');
+                        }
+                        return "";
+                    }
                 },
                 {
                     targets: 1,
-                    data: null,
-                    orderable: false,
-                    autoWidth: false,
-                    defaultContent: '',
-                    rowAction: {
-                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
-                        items: [
-                            {
-                                text: app.localize('View'),
-                                action: function (data) {
-                                    _viewModal.open({ id: data.record.id });
-                                }
-                            },
-                            {
-                                text: app.localize('Edit'),
-                                visible: function () {
-                                    return _permissions.edit;
-                                },
-                                action: function (data) {
-                                    _createOrEditModal.open({ id: data.record.id });
-                                }
-                            },
-                            {
-                                text: app.localize('Delete'),
-                                visible: function () {
-                                    return _permissions.delete;
-                                },
-                                action: function (data) {
-                                    deleteSalesWeeklyPlan(data.record);
-                                }
-                            }
-                        ]
+                    data: "weekEndDate",
+                    name: "weekEndDate",
+                    render: function (weekEndDate) {
+                        if (weekEndDate) {
+                            return moment(weekEndDate).format('L');
+                        }
+                        return "";
                     }
                 },
                 {
                     targets: 2,
-                    data: "weekStartDate",
-                    render: function (weekStartDate) {
-                        return moment(weekStartDate).format('YYYY-MM-DD');
-                    }
+                    data: "salesUserName",
+                    name: "salesUserName"
                 },
                 {
                     targets: 3,
-                    data: "weekEndDate",
-                    render: function (weekEndDate) {
-                        return moment(weekEndDate).format('YYYY-MM-DD');
-                    }
-                },
-                {
-                    targets: 4,
-                    data: "salesUserName"
-                },
-                {
-                    targets: 5,
                     data: "status",
+                    name: "status",
                     render: function (status) {
                         var badgeClass = 'badge-secondary';
                         
@@ -179,32 +147,75 @@
                     }
                 },
                 {
-                    targets: 6,
-                    data: "dailyVisitTarget"
+                    targets: 4,
+                    data: "dailyVisitTarget",
+                    name: "dailyVisitTarget"
                 },
                 {
-                    targets: 7,
+                    targets: 5,
                     data: "newVisitRatio",
+                    name: "newVisitRatio",
                     render: function (newVisitRatio) {
                         return newVisitRatio + '%';
                     }
                 },
                 {
-                    targets: 8,
+                    targets: 6,
                     data: "optimizeRoute",
+                    name: "optimizeRoute",
                     render: function (optimizeRoute) {
                         if (optimizeRoute) {
-                            return '<span class="badge badge-success">@L("Yes")</span>';
-                        } else {
-                            return '<span class="badge badge-secondary">@L("No")</span>';
+                            return '<div class="text-center"><i class="fa fa-check-circle text-success" title="' + app.localize('Yes') + '"></i></div>';
                         }
+                        return '<div class="text-center"><i class="fa fa-times-circle text-danger" title="' + app.localize('No') + '"></i></div>';
                     }
                 },
                 {
-                    targets: 9,
+                    targets: 7,
                     data: "totalPlannedVisits",
+                    name: "totalPlannedVisits",
                     render: function (totalPlannedVisits) {
                         return '<span class="badge badge-info">' + (totalPlannedVisits || 0) + '</span>';
+                    }
+                },
+                {
+                    targets: 8,
+                    data: null,
+                    orderable: false,
+                    autoWidth: false,
+                    defaultContent: '',
+                    rowAction: {
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+                        items: [
+                            {
+                                text: app.localize('View'),
+                                iconStyle: 'fas fa-eye pr-2',
+                                action: function (data) {
+                                    _viewModal.open({ id: data.record.id });
+                                }
+                            },
+                            {
+                                text: app.localize('Edit'),
+                                iconStyle: 'fas fa-edit pr-2',
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    _createOrEditModal.open({ id: data.record.id });
+                                }
+                            },
+                            {
+                                text: app.localize('Delete'),
+                                iconStyle: 'fas fa-trash-alt pr-2',
+                                visible: function () {
+                                    return _permissions.delete;
+                                },
+                                action: function (data) {
+                                    deleteSalesWeeklyPlan(data.record);
+                                }
+                            }
+                        ]
                     }
                 }
             ]

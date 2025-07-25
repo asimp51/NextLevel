@@ -130,6 +130,8 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditERMAssessmentDto, ERMAssessment>().ReverseMap();
+            configuration.CreateMap<ERMAssessmentDto, ERMAssessment>().ReverseMap();
             configuration.CreateMap<IncidentInjuryDto, IncidentInjury>().ReverseMap();
             configuration.CreateMap<CreateOrEditBIVendorDto, BIVendor>().ReverseMap();
             configuration.CreateMap<BIVendorDto, BIVendor>().ReverseMap();
@@ -840,21 +842,21 @@ namespace GRC
             // Sales Areas
             configuration.CreateMap<CreateOrEditSalesAreaDto, SalesArea>().ReverseMap();
             configuration.CreateMap<SalesAreaDto, SalesArea>().ReverseMap();
-            
+
             // Sales Company Types
             configuration.CreateMap<CreateOrEditSalesCompanyTypeDto, SalesCompanyType>().ReverseMap();
             configuration.CreateMap<SalesCompanyTypeDto, SalesCompanyType>().ReverseMap();
-            
+
             // Sales Services
             configuration.CreateMap<CreateOrEditSalesServiceDto, SalesService>().ReverseMap();
             configuration.CreateMap<SalesServiceDto, SalesService>().ReverseMap();
-            
+
             // Sales Companies
             configuration.CreateMap<SalesCompanyDto, SalesCompany>().ReverseMap();
-            
+
             // Sales Teams
             configuration.CreateMap<SalesTeamDto, SalesTeam>().ReverseMap();
-            
+
             // Sales Users
             //configuration.CreateMap<SalesUserDto, User>()
             //    .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id))
@@ -869,14 +871,14 @@ namespace GRC
             //    .ForMember(dest => dest.SalesTeamId, opt => opt.Ignore())
             //    .ForMember(dest => dest.SalesTeamName, opt => opt.Ignore())
             //    .ForMember(dest => dest.Role, opt => opt.Ignore());
-            
+
             // Sales Visits
             configuration.CreateMap<SalesVisitDto, SalesVisit>().ReverseMap();
-            
+
             // Sales Weekly Plans
             configuration.CreateMap<SalesWeeklyPlanDto, SalesWeeklyPlan>().ReverseMap();
             configuration.CreateMap<SalesWeeklyPlanItemDto, SalesWeeklyPlanItem>().ReverseMap();
-            
+
             // Sales Targets
             configuration.CreateMap<SalesTargetDto, SalesTarget>().ReverseMap();
         }

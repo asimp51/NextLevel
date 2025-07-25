@@ -81,78 +81,49 @@
             paging: true,
             serverSide: true,
             processing: true,
+            bFilter: false,
+            responsive: true,
             listAction: {
-                ajaxFunction: _salesCompaniesService.getSalesCompanies,
+                ajaxFunction: _salesCompaniesService.getAll,
                 inputFilter: function () {
                     return getFilter();
                 }
             },
             columnDefs: [
                 {
-                    className: 'control responsive',
-                    orderable: false,
-                    render: function () {
-                        return '';
-                    },
-                    targets: 0
+                    targets: 0,
+                    data: "name",
+                    name: "name"
                 },
                 {
                     targets: 1,
-                    data: null,
-                    orderable: false,
-                    autoWidth: false,
-                    defaultContent: '',
-                    rowAction: {
-                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
-                        items: [
-                            {
-                                text: app.localize('Edit'),
-                                visible: function () {
-                                    return _permissions.edit;
-                                },
-                                action: function (data) {
-                                    _createOrEditModal.open({ id: data.record.id });
-                                }
-                            },
-                            {
-                                text: app.localize('Delete'),
-                                visible: function () {
-                                    return _permissions.delete;
-                                },
-                                action: function (data) {
-                                    deleteSalesCompany(data.record);
-                                }
-                            }
-                        ]
-                    }
+                    data: "contactPerson",
+                    name: "contactPerson"
                 },
                 {
                     targets: 2,
-                    data: "name"
+                    data: "phone",
+                    name: "phone"
                 },
                 {
                     targets: 3,
-                    data: "contactPerson"
+                    data: "email",
+                    name: "email"
                 },
                 {
                     targets: 4,
-                    data: "phone"
+                    data: "areaName",
+                    name: "areaName"
                 },
                 {
                     targets: 5,
-                    data: "email"
+                    data: "companyTypeName",
+                    name: "companyTypeName"
                 },
                 {
                     targets: 6,
-                    data: "areaName"
-                },
-                {
-                    targets: 7,
-                    data: "companyTypeName"
-                },
-                {
-                    targets: 8,
                     data: "interestLevel",
+                    name: "interestLevel",
                     render: function (interestLevel) {
                         var badgeClass = 'badge-secondary';
                         var text = interestLevel + '%';
@@ -175,21 +146,58 @@
                     }
                 },
                 {
-                    targets: 9,
+                    targets: 7,
                     data: "lastVisitDate",
+                    name: "lastVisitDate",
                     render: function (lastVisitDate) {
-                        return lastVisitDate ? moment(lastVisitDate).format('YYYY-MM-DD') : '<span class="text-muted">Never</span>';
+                        if (lastVisitDate) {
+                            return moment(lastVisitDate).format('L');
+                        }
+                        return '<span class="text-muted">Never</span>';
                     }
                 },
                 {
-                    targets: 10,
+                    targets: 8,
                     data: "status",
+                    name: "status",
                     render: function (status) {
                         if (status === 'Active') {
-                            return '<span class="badge badge-success">@L("Active")</span>';
-                        } else {
-                            return '<span class="badge badge-danger">@L("Inactive")</span>';
+                            return '<div class="text-center"><i class="fa fa-check-circle text-success" title="' + app.localize('Active') + '"></i></div>';
                         }
+                        return '<div class="text-center"><i class="fa fa-times-circle text-danger" title="' + app.localize('Inactive') + '"></i></div>';
+                    }
+                },
+                {
+                    targets: 9,
+                    data: null,
+                    orderable: false,
+                    autoWidth: false,
+                    defaultContent: '',
+                    rowAction: {
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+                        items: [
+                            {
+                                text: app.localize('Edit'),
+                                iconStyle: 'fas fa-edit pr-2',
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    _createOrEditModal.open({ id: data.record.id });
+                                }
+                            },
+                            {
+                                text: app.localize('Delete'),
+                                iconStyle: 'fas fa-trash-alt pr-2',
+                                visible: function () {
+                                    return _permissions.delete;
+                                },
+                                action: function (data) {
+                                    deleteSalesCompany(data.record);
+                                }
+                            }
+                        ]
                     }
                 }
             ]
