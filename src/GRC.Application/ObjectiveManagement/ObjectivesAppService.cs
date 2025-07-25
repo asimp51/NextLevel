@@ -1876,7 +1876,7 @@ namespace GRC.ObjectiveManagement
         /// Khubaib End
         
         
-            public async Task<GetObjectiveReportDto> GetObjectiveTree(int? id)
+            public async Task<GetObjectiveReportDto> GetObjectiveTree1(int? id)
             {
                 if (id == null) return null;
 
