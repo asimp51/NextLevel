@@ -39,6 +39,8 @@ namespace GRC.ObjectiveManagement.Dtos
 
 		 		 public string TblTeamTeamNameFilter { get; set; }
 
+		 		 public string StrategyHubOrganizationUnitFilter { get; set; }
+
 		 
     }
 }

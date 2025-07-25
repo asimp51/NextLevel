@@ -266,7 +266,42 @@
             </div>
             <div id="js_demo_accordion-3b" class="collapse" data-parent="#js_demo_accordion-3">
                 <div class="card-body">
-                    Anim pariatur cliche reprehenderit, enim eiusmod high life accusamus terry richardson ad squid. 3 wolf moon officia aute, non cupidatat skateboard dolor brunch. Food truck quinoa nesciunt laborum eiusmod. Brunch 3 wolf moon tempor, sunt aliqua put a bird on it squid single-origin coffee nulla assumenda shoreditch et. Nihil anim keffiyeh helvetica, craft beer labore wes anderson cred nesciunt sapiente ea proident. Ad vegan excepteur butcher vice lomo. Leggings occaecat craft beer farm-to-table, raw denim aesthetic synth nesciunt you probably haven't heard of them accusamus labore sustainable VHS.
+                    <div class="row mb-3">
+                        <div class="col-md-12">
+                            <div id="orgChartControls" class="mb-3" style="display: none;">
+                                <button id="addRootNode" class="btn btn-primary btn-sm mr-2">
+                                    <i class="fa fa-plus"></i> Add Root Position
+                                </button>
+                                <button id="saveOrgChart" class="btn btn-success btn-sm mr-2">
+                                    <i class="fa fa-save"></i> Save Chart
+                                </button>
+                                <button id="expandAll" class="btn btn-secondary btn-sm mr-2">
+                                    <i class="fa fa-expand"></i> Expand All
+                                </button>
+                                <button id="collapseAll" class="btn btn-secondary btn-sm mr-2">
+                                    <i class="fa fa-compress"></i> Collapse All
+                                </button>
+                                <button id="resetChart" class="btn btn-warning btn-sm">
+                                    <i class="fa fa-refresh"></i> Reset
+                                </button>
+                            </div>
+                            <div id="orgChartContainer" style="min-height: 400px; border: 1px solid #ddd; border-radius: 4px; padding: 20px;">
+                                <div id="orgChartLoading" class="text-center" style="display: none;">
+                                    <i class="fa fa-spinner fa-spin fa-2x"></i>
+                                    <p class="mt-2">Loading organizational chart...</p>
+                                </div>
+                                <div id="orgChartEmpty" class="text-center" style="padding: 60px 20px;">
+                                    <i class="fa fa-sitemap fa-4x text-muted mb-3"></i>
+                                    <h5 class="text-muted">No Organizational Chart Found</h5>
+                                    <p class="text-muted">Create an organizational structure for this company.</p>
+                                    <button id="createOrgChart" class="btn btn-primary">
+                                        <i class="fa fa-plus"></i> Create Organizational Chart
+                                    </button>
+                                </div>
+                                <div id="orgTreeChart"></div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -317,7 +352,7 @@
                             <div class="form-group">
                                 <label class="form-label" for="objectiveLevelId">Values</label>
 
-                                <textarea rows="3" class="form-control" id="Values" name="Values">@Model.ContextOfOrganization.Values</textarea>
+                                <textarea rows="3" class="form-control" id="Values" placeholder="Enter Semicolon seperated values" name="Values">@Model.ContextOfOrganization.Values</textarea>
                             </div>
 
 

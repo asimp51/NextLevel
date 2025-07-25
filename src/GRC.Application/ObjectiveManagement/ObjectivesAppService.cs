@@ -71,6 +71,7 @@ namespace GRC.ObjectiveManagement
         private readonly IRepository<MRM.TaskStatus> _taskStatusRepository;
         private readonly IRepository<ProjectAssignee> _projectAssigneeRepository;
         private readonly IHttpContextAccessor _httpContextAccessor;
+        private readonly IRepository<Todolist> _todolistRepository;
 
         public IAsyncQueryableExecuter AsyncQueryableExecuter
         {
@@ -79,6 +80,7 @@ namespace GRC.ObjectiveManagement
         }
         public ObjectivesAppService(IHttpContextAccessor httpContextAccessor,IRepository<ProjectAssignee> projectAssigneeRepository, IRepository<MRM.TaskStatus> taskStatusRepository, IRepository<Weekday> weekdayRepository, IRepository<Project> projectRepository, IUnitOfWorkManager unitOfWorkManager, IStoreProcedureRepository storeProcedureRepository, IRepository<LinkedObjective> linkedObjectiveRepository, IRepository<LinkedCorporateObjective> linkedCorporateObjectiveRepository, IRepository<KeyResult> keyResultRepository, IRepository<CorporateObjective> corporateObjectiveRepository, IRepository<TblTeamMember> tblTeamMemberRepository, IRepository<AgendaTask> agendaTaskRepository, IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository, IRepository<Objective> objectiveRepository, IObjectivesExcelExporter objectivesExcelExporter, IRepository<ObjectiveLevel, int> lookup_objectiveLevelRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository, IRepository<TblTeam, int> lookup_tblTeamRepository, IRepository<Todolist> todolistRepository)
         {
+            _todolistRepository = todolistRepository;
             _httpContextAccessor = httpContextAccessor;
             _objectiveRepository = objectiveRepository;
             _objectivesExcelExporter = objectivesExcelExporter;
@@ -111,7 +113,8 @@ namespace GRC.ObjectiveManagement
             var Allobjectives = _objectiveRepository.GetAll();
 
             var filteredObjectives = _objectiveRepository.GetAll()
-    .Where(c => c.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Strategy);
+                .Where(c => c.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Strategy)
+                .WhereIf(!string.IsNullOrWhiteSpace(input.StrategyHubOrganizationUnitFilter), e => e.OrganizationUnitId.ToString() == input.StrategyHubOrganizationUnitFilter);
 
             var pagedAndFilteredObjectives = filteredObjectives
                     .OrderBy(input.Sorting ?? "id desc")
@@ -140,6 +143,7 @@ namespace GRC.ObjectiveManagement
                                      CreationTime = o.CreationTime,
                                      CreatorUserId = o.CreatorUserId
                                  },
+                                 UserName3 = s6 == null ? "" : s6.FullName,
                                  StrategicObjectivesCount = strategicObjectivesCount
                              };
 
@@ -1325,6 +1329,44 @@ namespace GRC.ObjectiveManagement
                 return selectListItems;
             }
         }
+
+        public async Task<IEnumerable<SelectListItem>> GetAllCompaniesForTableDropdown()
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllDepartmentByCompany", parameters);
+
+            // Return only companies (ParentId == null)
+            var selectListItems = data
+                .Where(user => user.ParentId == null) // Include only parent items (companies) in the dropdown  
+                .Select(user => new SelectListItem
+                {
+                    Value = user.Id.ToString(),
+                    Text = user.DisplayName
+                })
+                .ToList();
+
+            return selectListItems;
+        }
+
+        public async Task<object> GetOrganizationUnitDetailsById(long id)
+        {
+            var organizationUnit = await _lookup_organizationUnitRepository.GetAll()
+                .Where(ou => ou.Id == id)
+                .Select(ou => new
+                {
+                    Id = ou.Id,
+                    DisplayName = ou.DisplayName,
+                    Vision = ((GRC.Organizations.OrganizationUnitExtended)ou).Vision,
+                    Mission = ((GRC.Organizations.OrganizationUnitExtended)ou).Mission,
+                    Values = ((GRC.Organizations.OrganizationUnitExtended)ou).Values
+                })
+                .FirstOrDefaultAsync();
+
+            return organizationUnit ?? new { Id = id, DisplayName = "", Vision = "", Mission = "", Values = "" };
+        }
+
         public async Task<List<ObjectiveObjectiveLevelLookupTableDto>> GetAllSpaceForTableDropdown()
         {
             return await _projectRepository.GetAll().Where(c => c.Type == 1)

@@ -267,7 +267,12 @@
                 }
             })
             objective.StrategicObjective = Perspective;
-        
+            
+            // Get the selected organization unit ID from the main StrategyHub dropdown
+            var selectedOrgUnitId = $('#strategyHubOrganizationUnitId').val();
+            if (selectedOrgUnitId) {
+                objective.OrganizationUnitId = selectedOrgUnitId;
+            }
 
             _modalManager.setBusy(true);
             _objectivesService.createOrEditStrategicObjective(

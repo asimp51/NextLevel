@@ -331,6 +331,7 @@ _todolistsService.createList(data).done(function () {
         var dataTable4 = _$applicationCommentsesTable.DataTable({
             paging: true,
             serverSide: true,
+            bFilter:false,
             processing: true,
             listAction: {
                 ajaxFunction: _applicationCommentsesService.getAll,

@@ -468,12 +468,19 @@ namespace GRC.Web.Areas.App.Controllers
             return ViewComponent("RiskMatrixTool");
         }
 
-        public async Task<PartialViewResult> ERMCapabilityAssessment()
+        //public async Task<PartialViewResult> ERMCapabilityAssessment()
+        //{
+        //    ViewBag.UserList = await _risksAppService.UserListWithDepartment();
+
+        //    return PartialView("_ERMCapabilityAssessment");
+
+        //}
+
+        [AbpMvcAuthorize(AppPermissions.Pages_ERMCapabilityAssessment)]
+        public async Task<ActionResult> ERMCapabilityAssessment()
         {
             ViewBag.UserList = await _risksAppService.UserListWithDepartment();
-
-            return PartialView("_ERMCapabilityAssessment");
-
+            return View("ERMCapabilityAssessment");
         }
         public async Task<PartialViewResult> SendEmail()
         {

@@ -43,5 +43,10 @@ namespace GRC.OrganizationContext
         Task<GetOrganizationUnitForEditOutput> GetContextOfOrganizationReport(long? id);
         Task<List<RiskOrganizationUnitLookupTableDto>> GetAllOrganizationUnitDepartmentsForTableDropdown1(long? Id);
         Task<List<RiskOrganizationUnitLookupTableDto>> GetAllOrganizationUnitDepartmentsForTableDropdown2(long? Id);
+        
+        // Organizational Chart Methods
+        Task<List<object>> GetAvailableUsersForOrgChart(long organizationUnitId, string excludeUserIds = "");
+        Task<bool> SaveOrgChartData(long organizationUnitId, string chartData);
+        Task<(bool HasData, string Data)> LoadOrgChartData(long organizationUnitId);
     }
 }

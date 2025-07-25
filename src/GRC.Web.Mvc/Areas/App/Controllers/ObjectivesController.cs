@@ -44,6 +44,7 @@ using DevExpress.XtraReports.Native.CodeCompletion;
 using DocumentFormat.OpenXml.Packaging;
 using GRC.Inspection.Dtos;
 using GRC.Web.Areas.App.PredefinedReports;
+using GRC.OrganizationContext;
 using DevExpress.XtraReports.Parameters;
 
 namespace GRC.Web.Areas.App.Controllers
@@ -130,12 +131,37 @@ namespace GRC.Web.Areas.App.Controllers
             var viewModel = new CreateOrEditObjectiveViewModel()
             {
                 Objective = getObjectiveForEditOutput.Objective,
-                TenantStrategy = ObjectMapper.Map<TenantEditStrategyDto>(_tenantManager.GetById(AbpSession.TenantId.Value)),
+             //   TenantStrategy = ObjectMapper.Map<TenantEditStrategyDto>(_tenantManager.GetById(AbpSession.TenantId.Value)),
+                StrategyHubOrganizationUnitList = await _objectivesAppService.GetAllCompaniesForTableDropdown(),
 
             };
 
             return View(viewModel);
         }
+
+        [HttpPost]
+        public async Task<JsonResult> GetOrganizationUnitDetails(long id)
+        {
+            try
+            {
+                var organizationUnit = await _objectivesAppService.GetOrganizationUnitDetailsById(id);
+                
+                return Json(new 
+                { 
+                    success = true, 
+                    data = organizationUnit 
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new 
+                { 
+                    success = false, 
+                    message = ex.Message 
+                });
+            }
+        }
+
         public async Task<PartialViewResult> MasterStrategyHubSelection(int? id)
         {
 
@@ -151,19 +177,27 @@ namespace GRC.Web.Areas.App.Controllers
 
             return PartialView("_MasterStrategyHubSelection", viewModel);
         }
-        public async Task<PartialViewResult> MasterStrategyHub()
+        public async Task<PartialViewResult> MasterStrategyHub(long? organizationUnitId)
         {
-
+            // Get Vision, Mission, Values from Objectives table instead of tenant table
+            var organizationStrategy = new TenantEditStrategyDto();
+            if (organizationUnitId.HasValue)
+            {
+                var organizationData = await _objectivesAppService.GetOrganizationUnitDetailsById(organizationUnitId.Value);
+                if (organizationData != null)
+                {
+                    dynamic data = organizationData;
+                    organizationStrategy.Vision = data.Vision ?? "";
+                    organizationStrategy.Mission = data.Mission ?? "";
+                    organizationStrategy.Values = data.Values ?? "";
+                }
+            }
 
             var viewModel = new CreateOrEditObjectiveViewModel()
             {
                 SpaceList = await _objectivesAppService.GetAllStrategy(),
-                TenantStrategy = ObjectMapper.Map<TenantEditStrategyDto>(_tenantManager.GetById(AbpSession.TenantId.Value)),
-
+                TenantStrategy = organizationStrategy,
             };
-
-
-
 
             return PartialView("_MasterStrategyHub", viewModel);
         }
@@ -941,37 +975,96 @@ namespace GRC.Web.Areas.App.Controllers
 
             return View(report);
         }
-        public async Task<IActionResult> Report1(int? objDescriptionId)
+
+        [HttpPost]
+        public async Task<ActionResult> GetObjectiveTree(int id)
         {
-            var report = new Objective1Report();
-            report.Parameters["TenantId"].Value = AbpSession.TenantId ?? 0;
-            report.Parameters["UserId"].Value = AbpSession.UserId ?? 0;
+            var treeData = await _objectivesAppService.GetObjectiveTree(id);
+            var rootNodes = BuildObjectiveTree(treeData, id);
 
-            // Declare and initialize objDescriptionId
+            // Convert to ApexCharts format for dependency diagram
+            var apexSeries = ConvertToApexSeries(rootNodes);
+
+            return Json(apexSeries);
+        }
+
+        private List<ObjectiveDto> BuildObjectiveTree(List<ObjectiveDto> flatNodes, int requestedObjectiveId)
+        {
+            if (flatNodes == null || !flatNodes.Any())
+                return new List<ObjectiveDto>();
+
+            // Step 1: Find the specific objective we requested (regardless of ParentId)
+            var mainObjective = flatNodes.FirstOrDefault(node => node.Id == requestedObjectiveId);
+
+            if (mainObjective == null)
+                return new List<ObjectiveDto>();
+
+            // Step 2: Find KeyResults (from Objectives table where ParentId = RequestedObjectiveId)
+            var keyResults = flatNodes.Where(node => node.ParentId == requestedObjectiveId).ToList();
             
-
-            report.Parameters["objDescriptionId"].Value = objDescriptionId;
-
-            // 1. Get all objectives for the dropdown
-            var allObjectives = await _objectivesAppService.GetAllObjective(); // Pass 0 or null as needed
-
-            // 2. Set lookup values for the parameter
-            var param = report.Parameters["objDescriptionId"];
-            param.LookUpSettings = new DynamicListLookUpSettings
+            // Step 3: For each KeyResult, find its Tasks and build task hierarchy recursively
+            foreach (var keyResult in keyResults)
             {
-                DataSource = allObjectives,
-                DataMember = "", // Not needed for a simple list
-                ValueMember = "Id",      // The value to use for filtering
-                DisplayMember = "Description" // The text shown in the dropdown
-            };
+                var tasks = flatNodes.Where(node => node.ParentId == keyResult.Id).ToList();
+                
+                // Step 3a: For each task, recursively find its sub-tasks
+                BuildTaskHierarchy(tasks, flatNodes);
+                
+                keyResult.Children = tasks.Any() ? tasks : new List<ObjectiveDto>();
+            }
+            
+            // Step 4: Assign KeyResults as children of the main objective
+            mainObjective.Children = keyResults.Any() ? keyResults : new List<ObjectiveDto>();
 
-            // 3. Get filtered data for the report
-           GetObjectiveReportDto objectiveTree = objDescriptionId != null ? await _objectivesAppService.GetObjectiveTree(objDescriptionId.Value) : new GetObjectiveReportDto(); // Return empty object instead of list
+            return new List<ObjectiveDto> { mainObjective };
+        }
 
-            report.DataSource = new List<GetObjectiveReportDto> { objectiveTree };
+        private void BuildTaskHierarchy(List<ObjectiveDto> tasks, List<ObjectiveDto> allNodes)
+        {
+            foreach (var task in tasks)
+            {
+                // Find sub-tasks for this task (from Todolists where ParentId = TaskId)
+                var subTasks = allNodes.Where(node => node.ParentId == task.Id).ToList();
+                
+                if (subTasks.Any())
+                {
+                    // Recursively build hierarchy for sub-tasks
+                    BuildTaskHierarchy(subTasks, allNodes);
+                    task.Children = subTasks;
+                }
+                else
+                {
+                    task.Children = new List<ObjectiveDto>();
+                }
+            }
+        }
 
+        private List<object> ConvertToApexSeries(List<ObjectiveDto> nodes)
+        {
+            var series = new List<object>();
 
-            return View(report);
+            foreach (var node in nodes)
+            {
+                series.Add(new
+                {
+                    id = node.Id,
+                    data = new
+                    {
+                        title = node.Title,
+                        description = node.Description,
+                        progress = node.Progress ?? 0,
+                        assignedTo = node.AssignedToName,
+                        assignedToUserId = node.AssignedTo,
+                        startValue = node.StartValue,
+                        targetValue = node.TargetValue,
+                        dueDate = node.DueDate?.ToString("yyyy-MM-dd"),
+                        status = node.Status
+                    },
+                    children = node.Children?.Any() == true ? ConvertToApexSeries(node.Children) : new List<object>()
+                });
+            }
+
+            return series;
         }
         [HttpGet]
         public async Task<IActionResult> GetObjectiveTreeData1(int? objDescriptionId)
@@ -980,7 +1073,6 @@ namespace GRC.Web.Areas.App.Controllers
                 ? await _objectivesAppService.GetObjectiveTree(objDescriptionId.Value)
                 : new GetObjectiveReportDto();
 
-            return Json(new { data = objectiveTree });
-        }
+
     }
 }

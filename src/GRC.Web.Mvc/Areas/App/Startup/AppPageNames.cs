@@ -4,6 +4,7 @@
     {
         public static class Common
         {
+            public const string ERMAssessments = "RiskManagement.ERMAssessments";
             public const string BIVendors = "BCM.BIVendors";
             public const string BIGenerals = "BCM.BIGenerals";
             public const string BIProcesses = "BCM.BIProcesses";
@@ -172,6 +173,7 @@
             public const string RisksSetup = "RisksSetup";
             public const string RiskDashboard = "RiskDashboard";
             public const string ResourceCenter = "Resource Center";
+            public const string ERMCapabilityAssessment = "ERM Capability Assessment";
 
             public const string LegendKeys = "Risk.LegendKeys";
             public const string Consequences = "Risk.Consequences";
@@ -200,7 +202,6 @@
             public const string Todolists = "Task Hub";
             public const string TaskDashboard = "Todolists.TaskDashboard";
             public const string TodoTaskReport = "Report";
-
 
             public const string MeetingAttendees = "MRM.MeetingAttendees";
             public const string AuditQuestions = "Question.AuditQuestions";

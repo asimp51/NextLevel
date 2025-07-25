@@ -24,12 +24,16 @@ namespace GRC.ObjectiveManagement.Dtos
 		
 
 		public long? AssignedTo { get; set; }
+		
+		public string AssignedToName { get; set; }
 
 		public IList<KeyResultDto> KeyResult { get; set; }
 
 		public long? UserId { get; set; }
 
 		 		 public int? ObjectiveId { get; set; }
+		 		 
+		public List<GRC.MRM.Dtos.TodolistDto> Tasks { get; set; }
 
 		public GetApplicationCommentsForViewDto Comments { get; set; }
 		private static SelectListGroup Percent { get; } = new SelectListGroup() { Name = "Percent" };

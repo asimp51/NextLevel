@@ -25,6 +25,7 @@ namespace GRC.EntityHistory
 
         public static readonly Type[] HostSideTrackedTypes =
         {
+            typeof(ERMAssessment),
             typeof(RiskPostMitigation),
             typeof(RiskConsequence),
             typeof(RiskCause),
@@ -67,6 +68,7 @@ namespace GRC.EntityHistory
 
         public static readonly Type[] TenantSideTrackedTypes =
         {
+            typeof(ERMAssessment),
             typeof(RiskPostMitigation),
             typeof(RiskConsequence),
             typeof(RiskCause),

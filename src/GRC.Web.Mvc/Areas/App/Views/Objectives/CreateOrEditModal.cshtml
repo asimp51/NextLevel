@@ -53,7 +53,7 @@
             <input type="hidden" id="status" name="status" value="1" />
 
            
-          <div class="row">
+          <div class="row detail-card">
                           <div class="col-md-1 mt-3"><img width="40px" src="/Images/target.png" style="float:right"></div>
 
             <div class="col-md-11 mb-3">
@@ -65,8 +65,8 @@
                   </div>
         </div>
 
-            <div class="row mb-4" id="repeater" @(Model.IsEditMode ? "style=display:none" : "")>
-                <div class="col-md-1 mt-4"><img width="40px" src="/Images/objectives.png" style="float:right"></div>
+            <div class="row mb-4 detail-card" id="repeater" @(Model.IsEditMode ? "style=display:none" : "")>
+                <div class="col-md-1 mt-4"><img width="40px" src="/Images/objective1.png" style="float:right"></div>
 
                 <div class="col-md-11">
                     <div id="kt_repeater_1">
@@ -131,7 +131,7 @@
             </div>
 
 
-            <div class="row" @(Model.Objective.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project ? "" : "style=display:none")>
+            <div class="row detail-card" @(Model.Objective.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project ? "" : "style=display:none")>
                 <div class="col-md-1 mt-3"><img width="40px" src="/Images/initiative.png" style="float:right"></div>
 
                 <div class="col-md-11 mb-3">
@@ -143,7 +143,7 @@
             </div>
 
 
-            <div class="row">
+            <div class="row detail-card">
                 <div class="col-md-1 mt-3"><img width="40px" src="/Images/project.png" style="float:right"></div>
 
                 <div class="col-md-11 mb-3">
@@ -184,7 +184,7 @@
              </div> *@
 
 
-                   <div class="row pd" @(Model.IsEditMode ? "" :"style=display:none")>
+            <div class="row pd detail-card" @(Model.IsEditMode ? "" : "style=display:none")>
                 <div class="col-md-1 mt-3"><img width="40px" src="/Images/objectives.png" style="float:right"></div>
 
             <div class="col-md-11 mb-3">
@@ -194,8 +194,8 @@
 
             </div>
         </div>
-         
-                <div class="row" id="linked" @((!Model.IsEditMode && Model.Objective.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project) ? "style=display:none" : "")>
+
+            <div class="row detail-card" id="linked" @((!Model.IsEditMode && Model.Objective.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project) ? "style=display:none" : "")>
                 <div class="col-md-1 mt-3"><img width="40px" src="/Images/PMC.png" style="float:right"></div>
 
                 <div class="col-md-2 mb-3">
@@ -242,7 +242,7 @@
             </div>
         </div>
 
-            <div class="row" id="resp" @((!Model.IsEditMode && Model.Objective.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project) ? "style=display:none" : "")>
+            <div class="row detail-card" id="resp" @((!Model.IsEditMode && Model.Objective.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project) ? "style=display:none" : "")>
                 <div class="col-md-1 mt-3"><img width="40px" src="/Images/responsibility.png" style="float:right"></div>
 
 
@@ -335,9 +335,9 @@
         
         </div>
                 </div>
-               
-            
-         <div class="row" id="team" >
+
+
+            <div class="row detail-card" id="team">
             <div class="col-md-12 mb-3">
                  <div class="mt-2 team">
                     @if (Model.Objective.IsTeam == 2)
@@ -351,7 +351,7 @@
           
         
         </div>
-        <div class="row mb-3 budget" style="display:none">
+            <div class="row detail-card mb-3 budget" style="display:none">
             <div class="col-md-3">
                 <div class="form-group">
                                                 <label class="form-label" for="basic-addon2">Budget Allocated</label>
@@ -383,7 +383,7 @@
         </div>
             @if (Model.IsEditMode && Model.Objective.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Project)
             {
-                <div class="row" id="linkobj" >
+                <div class="row detail-card" id="linkobj">
                     <div class="col-md-1 "><img width="40px" src="/Images/link.png" style="float:right"></div>
 
                 <div class="col-md-5 mt-3">
@@ -402,7 +402,7 @@
                 </div>
 
             </div>
-            <div class="row mb-3" id="linkUN" >
+                <div class="row detail-card mb-3" id="linkUN">
                     <div class="col-md-1 "><img width="40px" src="/Images/save-the-planet.png" style="float:right"></div>
 
                 <div class="col-md-4 mt-3">
@@ -885,7 +885,7 @@
        }
        else
        {
-             <div class="row">
+            <div class="row detail-card">
                 <div class="col-md-1 mt-3"><img width="40px" src="/Images/scope.png"></div>
 
             <div class="col-md-11">
@@ -896,7 +896,7 @@
             </div>
         </div>
 
-         <div class="row mt-3">
+         <div class="row detail-card mt-3">
                              <div class="col-md-1 "><img width="40px" src="/Images/slider-tool.png"></div>
 
                 <div class="col-md-11">
@@ -907,7 +907,7 @@
             </div>
             </div>
 
-            <div class="row mt-3 mb-3">
+            <div class="row detail-card mt-3 mb-3">
                 <div class="col-md-1 mt-3"><img width="40px" src="/Images/responsibility.png"></div>
 
                 <div class="col-md-3" id="User">
@@ -976,7 +976,7 @@
 
        
 
-        <div class="row">
+            <div class="row detail-card">
                 <div class="col-md-1 mt-3"><img width="40px" src="/Images/PMC.png"></div>
 
                                     <div class="col-md-3 mb-3">
@@ -1008,7 +1008,7 @@
 
                     </select>*@
                     </div>
-                    <div class="form-group row" id="From" style="display:none">
+                    <div class="form-group row detail-card" id="From" style="display:none">
                         <div class="col-md-6">
                             <label class="form-label" for="Objective_FromDate">@L("FromDate")</label>
                             <input class="form-control m-input date-picker" id="Objective_FromDate" type="text" name="fromDate" value="@Model.Objective.FromDate" />
@@ -1025,7 +1025,7 @@
         
         </div>
 
-           <div class="row">
+            <div class="row detail-card">
                 <div class="col-md-1 "><img width="40px" src="/Images/link.png"></div>
 
             <div class="col-md-5 mt-3">
@@ -1044,7 +1044,7 @@
             </div>
             
         </div>
-        <div class="row mt-3">
+            <div class="row detail-card mt-3">
                 <div class="col-md-1 "><img width="40px" src="/Images/save-the-planet.png"></div>
 
             <div class="col-md-4 mt-3">

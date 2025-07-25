@@ -56,6 +56,7 @@ namespace GRC.Organizations
         public virtual string PESTEL { get; set; }
         public virtual string PESTELAnalyses { get; set; }
         public virtual string PESTELData{ get; set; }
+        public virtual string OrganizationChart { get; set; }
 
         public virtual string SWOT { get; set; }
         public virtual string SWOTAnalyses { get; set; }

@@ -59,6 +59,10 @@ namespace GRC.ObjectiveManagement
 
 		Task<IEnumerable<SelectListItem>> GetAllOrganizationUnitForTableDropdown();
 
+		Task<IEnumerable<SelectListItem>> GetAllCompaniesForTableDropdown();
+
+		Task<object> GetOrganizationUnitDetailsById(long id);
+
 		Task<List<ObjectiveUserLookupTableDto>> GetAllUserForTableDropdownByDepartment(long Id);
 
 		Task<List<ObjectiveUserLookupTableDto>> GetAllUserForTableDropdown();

@@ -34,6 +34,14 @@
     <a href="\App\Objectives\Index" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fal fa-arrow-left"></i> @L("Home")</a>
 
 </div>
+<div class="row">
+    <div class="col-md-3 mb-3">
+        <label class="form-label" for="strategyHubOrganizationUnitId">@L("Company")</label>
+        @Html.DropDownList("strategyHubOrganizationUnitId", new SelectList(Model.StrategyHubOrganizationUnitList, "Value", "Text"), new { @class = "form-control" })
+    </div>
+    <div class="col-md-9 mb-3">
+    </div>
+</div>
 <div class="row border">
     <div class="col-lg-12">
                 <div class="panel-content mt-3">
@@ -48,23 +56,22 @@
 
                        <form name="TenantInformationsForm">
 
-        <input type="hidden" name="Id" value="@Model.TenantStrategy.Id" />
 
         <div class="form-group">
             <label for="Name">@L("Vision")</label>
-                            <textarea id="Vision" rows="5" type="text" required name="Vision" class="form-control">@Model.TenantStrategy.Vision</textarea>
+                            <textarea id="Vision" rows="5" type="text" required name="Vision" class="form-control"></textarea>
         </div>
        <div class="form-group">
             <label for="Name">@L("Mission")</label>
-            <textarea id="Mission" rows="5" type="text" required name="Mission"  class="form-control">@Model.TenantStrategy.Mission</textarea>
+            <textarea id="Mission" rows="5" type="text" required name="Mission"  class="form-control"></textarea>
         </div>
 
   <div class="form-group">
             <label for="Name">@L("Values")</label>
-                            <textarea id="Values" rows="5" required type="text" name="Values" placeholder="Enter Semicolon seperated values" class="form-control">@Model.TenantStrategy.Values</textarea>
+                            <textarea id="Values" rows="5" required type="text" name="Values" placeholder="Enter Semicolon seperated values" class="form-control"></textarea>
         </div>
-                            <a href="#" id="saveCompany" class="btn btn-success mb-4 mt-4"><i class="fa fa-save"></i> @L("Save")</a>
-
+@*                             <a href="#" id="saveCompany" class="btn btn-success mb-4 mt-4"><i class="fa fa-save"></i> @L("Save")</a>
+ *@
     </form>
 
 
