@@ -45,6 +45,7 @@ using DocumentFormat.OpenXml.Packaging;
 using GRC.Inspection.Dtos;
 using GRC.Web.Areas.App.PredefinedReports;
 using GRC.OrganizationContext;
+using DevExpress.XtraReports.Parameters;
 
 namespace GRC.Web.Areas.App.Controllers
 {
