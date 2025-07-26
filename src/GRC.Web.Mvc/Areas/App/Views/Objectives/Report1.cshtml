@@ -29,19 +29,28 @@
         function onParametersSubmitted(s, e) {
             debugger;
             // s is the viewer instance
+             var viewer = s;
             var objDescriptionId = e.Parameters.filter(p => p.Key === "objDescriptionId")[0].Value;
-           // abp.ui.setBusy();
+           
+           abp.ui.setBusy();
                 $.ajax({
-                url: abp.appPath + 'App/Objectives/Report1',
+                url: abp.appPath + 'App/Objectives/GetObjectiveTreeData1',
                 type: 'GET',
                 data: { objDescriptionId: objDescriptionId },
                 success: function (result) {
-                    
+                    debugger;
+                    viewer.reportPreview.report.dataSource = result;
+
+                    viewer.GetReportPreview();
+                    // abp.ui.clearBusy();
+                    // viewer.OpenReport(result);
                 },
                 error: function () {
                     alert('Error loading report.');
                 }
             });
+                
+           
             
         }
         function CustomizeMenuActions(s, e) {

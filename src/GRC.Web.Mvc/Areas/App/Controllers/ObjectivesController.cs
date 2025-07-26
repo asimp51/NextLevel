@@ -131,7 +131,7 @@ namespace GRC.Web.Areas.App.Controllers
             var viewModel = new CreateOrEditObjectiveViewModel()
             {
                 Objective = getObjectiveForEditOutput.Objective,
-             //   TenantStrategy = ObjectMapper.Map<TenantEditStrategyDto>(_tenantManager.GetById(AbpSession.TenantId.Value)),
+                //   TenantStrategy = ObjectMapper.Map<TenantEditStrategyDto>(_tenantManager.GetById(AbpSession.TenantId.Value)),
                 StrategyHubOrganizationUnitList = await _objectivesAppService.GetAllCompaniesForTableDropdown(),
 
             };
@@ -145,19 +145,19 @@ namespace GRC.Web.Areas.App.Controllers
             try
             {
                 var organizationUnit = await _objectivesAppService.GetOrganizationUnitDetailsById(id);
-                
-                return Json(new 
-                { 
-                    success = true, 
-                    data = organizationUnit 
+
+                return Json(new
+                {
+                    success = true,
+                    data = organizationUnit
                 });
             }
             catch (Exception ex)
             {
-                return Json(new 
-                { 
-                    success = false, 
-                    message = ex.Message 
+                return Json(new
+                {
+                    success = false,
+                    message = ex.Message
                 });
             }
         }
@@ -548,11 +548,11 @@ namespace GRC.Web.Areas.App.Controllers
 
 
             ResultCollection<StreamingChatCompletionUpdate> completionUpdates = chatClient.CompleteChatStreaming(
-//                new UserChatMessage(@"Please generate an action plan list for: " + Task + @". 
-//Requirements:
-//- Exactly 8 steps
-//- Titles only (no descriptions)
-//")
+              //                new UserChatMessage(@"Please generate an action plan list for: " + Task + @". 
+              //Requirements:
+              //- Exactly 8 steps
+              //- Titles only (no descriptions)
+              //")
               new UserChatMessage("Create an action plan list of 8 (Titles only no description) for the following task " + Task + ".")
           );
 
@@ -1001,18 +1001,18 @@ namespace GRC.Web.Areas.App.Controllers
 
             // Step 2: Find KeyResults (from Objectives table where ParentId = RequestedObjectiveId)
             var keyResults = flatNodes.Where(node => node.ParentId == requestedObjectiveId).ToList();
-            
+
             // Step 3: For each KeyResult, find its Tasks and build task hierarchy recursively
             foreach (var keyResult in keyResults)
             {
                 var tasks = flatNodes.Where(node => node.ParentId == keyResult.Id).ToList();
-                
+
                 // Step 3a: For each task, recursively find its sub-tasks
                 BuildTaskHierarchy(tasks, flatNodes);
-                
+
                 keyResult.Children = tasks.Any() ? tasks : new List<ObjectiveDto>();
             }
-            
+
             // Step 4: Assign KeyResults as children of the main objective
             mainObjective.Children = keyResults.Any() ? keyResults : new List<ObjectiveDto>();
 
@@ -1025,7 +1025,7 @@ namespace GRC.Web.Areas.App.Controllers
             {
                 // Find sub-tasks for this task (from Todolists where ParentId = TaskId)
                 var subTasks = allNodes.Where(node => node.ParentId == task.Id).ToList();
-                
+
                 if (subTasks.Any())
                 {
                     // Recursively build hierarchy for sub-tasks
@@ -1066,7 +1066,39 @@ namespace GRC.Web.Areas.App.Controllers
 
             return series;
         }
+        public async Task<IActionResult> Report1(int? objDescriptionId)
+        {
+            var report = new Objective1Report();
+            report.Parameters["TenantId"].Value = AbpSession.TenantId ?? 0;
+            report.Parameters["UserId"].Value = AbpSession.UserId ?? 0;
+            report.Parameters["objDescriptionId"].Value = objDescriptionId;
+            // 1. Get all objectives for the dropdown
+            var allObjectives = await _objectivesAppService.GetAllObjective(); // Pass 0 or null as needed
+
+            // 2. Set lookup values for the parameter
+            var param = report.Parameters["objDescriptionId"];
+            param.LookUpSettings = new DynamicListLookUpSettings
+            {
+                DataSource = allObjectives,
+                DataMember = "", // Not needed for a simple list
+                ValueMember = "Id",      // The value to use for filtering
+                DisplayMember = "Description" // The text shown in the dropdown
+            };
+            // 3. Get filtered data for the report
+            GetObjectiveReportDto objectiveTree = objDescriptionId != null ? await _objectivesAppService.GetObjectiveTree1(objDescriptionId.Value) : new GetObjectiveReportDto(); // Return empty object instead of list
+            report.DataSource = new List<GetObjectiveReportDto> { objectiveTree };
 
 
+            return View(report);
+        }
+        [HttpPost]
+        public async Task<IActionResult> GetObjectiveTreeData1(int? objDescriptionId)
+        {
+            var objectiveTree = objDescriptionId != null
+                ? await _objectivesAppService.GetObjectiveTree1(objDescriptionId.Value)
+                : new GetObjectiveReportDto();
+
+            return Json(new { data = objectiveTree });
+        }
     }
 }

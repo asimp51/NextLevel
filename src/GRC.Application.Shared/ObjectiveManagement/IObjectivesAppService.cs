@@ -72,8 +72,8 @@ namespace GRC.ObjectiveManagement
 		Task<dynamic> ByObjectiveDepartmentCount();
 
 		Task<dynamic> ByObjectiveLevelCount();
-
-		Task<List<ObjectiveDto>> GetObjectiveTree(int Id);
-
-	}
+		Task<GetObjectiveReportDto> GetObjectiveTree1(int? id);
+        //Task GetObjectiveTree(int? id);
+        Task<List<ObjectiveDto>> GetAllObjective();
+    }
 }

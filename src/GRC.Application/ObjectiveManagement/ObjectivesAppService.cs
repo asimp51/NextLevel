@@ -1,48 +1,48 @@
-﻿using GRC.LookUps;
-					using System.Collections.Generic;
-using System.Collections.Generic;
-using Abp.Organizations;
-using GRC.Authorization.Users;
-
-
-using System;
-using System.Linq;
-using System.Linq.Dynamic.Core;
-using Abp.Linq.Extensions;
-using System.Threading.Tasks;
-using Abp.Domain.Repositories;
-using GRC.ObjectiveManagement.Exporting;
-using GRC.ObjectiveManagement.Dtos;
-using GRC.Dto;
-using Abp.Application.Services.Dto;
-using GRC.Authorization;
-using Abp.Extensions;
+﻿using Abp.Application.Services.Dto;
 using Abp.Authorization;
-using Microsoft.EntityFrameworkCore;
 using Abp.Authorization.Users;
-using GRC.MRM;
-using GRC.Lookups;
-using System.Text.RegularExpressions;
-using Microsoft.Data.SqlClient;
-using GRC.StoreProcedure;
-using Microsoft.AspNetCore.Mvc.Rendering;
+using Abp.Domain.Repositories;
 using Abp.Domain.Uow;
+using Abp.EntityFrameworkCore.EFPlus;
+using Abp.Extensions;
+using Abp.Linq;
+using Abp.Linq.Extensions;
+using Abp.Organizations;
+using GRC.Authorization;
+using GRC.Authorization.Users;
 using GRC.Authorization.Users.Dto;
 using GRC.DocumentControl.Dtos;
-using Abp.Linq;
-using GRC.MultiTenancy.Dto;
-using GRC.RiskManagement.Dtos;
-using GRC.WorkManagement;
-using GRC.MRM.Dtos;
+using GRC.Dto;
+using GRC.InternalAudit.Dtos;
+using GRC.Lookups;
+using GRC.LookUps;
 using GRC.LookUps.Dtos;
+using GRC.MRM;
+using GRC.MRM.Dtos;
+using GRC.MultiTenancy.Dto;
+using GRC.ObjectiveManagement.Dtos;
+using GRC.ObjectiveManagement.Exporting;
+using GRC.RiskManagement.Dtos;
+using GRC.StoreProcedure;
+using GRC.WorkManagement;
 using GRC.WorkManagement.Dtos;
-using NPOI.SS.Formula.Functions;
-using Abp.EntityFrameworkCore.EFPlus;
-using System.Globalization;
-using PayPalCheckoutSdk.Orders;
+using Ical.Net.CalendarComponents;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Rest.Serialization;
 using Newtonsoft.Json;
-using Microsoft.AspNetCore.Http;
+using NPOI.SS.Formula.Functions;
+using PayPalCheckoutSdk.Orders;
+using System;
+					using System.Collections.Generic;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Linq.Dynamic.Core;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using static GRC.Status.ModuleStatusNames;
 
 namespace GRC.ObjectiveManagement
@@ -59,7 +59,7 @@ namespace GRC.ObjectiveManagement
         private readonly IRepository<AgendaTask> _agendaTaskRepository;
         private readonly IRepository<TblTeamMember> _tblTeamMemberRepository;
         private readonly IRepository<CorporateObjective> _corporateObjectiveRepository;
-
+        private readonly IRepository<Todolist, int> _todolistRepository;
         private readonly IRepository<TblTeam, int> _lookup_tblTeamRepository;
         private readonly IRepository<KeyResult> _keyResultRepository;
         private readonly IRepository<LinkedCorporateObjective> _linkedCorporateObjectiveRepository;
@@ -78,7 +78,7 @@ namespace GRC.ObjectiveManagement
             get;
             set;
         }
-        public ObjectivesAppService(IRepository<Todolist> todolistRepository, IHttpContextAccessor httpContextAccessor,IRepository<ProjectAssignee> projectAssigneeRepository, IRepository<MRM.TaskStatus> taskStatusRepository, IRepository<Weekday> weekdayRepository, IRepository<Project> projectRepository, IUnitOfWorkManager unitOfWorkManager, IStoreProcedureRepository storeProcedureRepository, IRepository<LinkedObjective> linkedObjectiveRepository, IRepository<LinkedCorporateObjective> linkedCorporateObjectiveRepository, IRepository<KeyResult> keyResultRepository, IRepository<CorporateObjective> corporateObjectiveRepository, IRepository<TblTeamMember> tblTeamMemberRepository, IRepository<AgendaTask> agendaTaskRepository, IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository, IRepository<Objective> objectiveRepository, IObjectivesExcelExporter objectivesExcelExporter, IRepository<ObjectiveLevel, int> lookup_objectiveLevelRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository, IRepository<TblTeam, int> lookup_tblTeamRepository)
+        public ObjectivesAppService(IHttpContextAccessor httpContextAccessor,IRepository<ProjectAssignee> projectAssigneeRepository, IRepository<MRM.TaskStatus> taskStatusRepository, IRepository<Weekday> weekdayRepository, IRepository<Project> projectRepository, IUnitOfWorkManager unitOfWorkManager, IStoreProcedureRepository storeProcedureRepository, IRepository<LinkedObjective> linkedObjectiveRepository, IRepository<LinkedCorporateObjective> linkedCorporateObjectiveRepository, IRepository<KeyResult> keyResultRepository, IRepository<CorporateObjective> corporateObjectiveRepository, IRepository<TblTeamMember> tblTeamMemberRepository, IRepository<AgendaTask> agendaTaskRepository, IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository, IRepository<Objective> objectiveRepository, IObjectivesExcelExporter objectivesExcelExporter, IRepository<ObjectiveLevel, int> lookup_objectiveLevelRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository, IRepository<TblTeam, int> lookup_tblTeamRepository, IRepository<Todolist> todolistRepository)
         {
             _todolistRepository = todolistRepository;
             _httpContextAccessor = httpContextAccessor;
@@ -101,6 +101,7 @@ namespace GRC.ObjectiveManagement
             _weekdayRepository = weekdayRepository;
             _taskStatusRepository = taskStatusRepository;
             _projectAssigneeRepository = projectAssigneeRepository;
+            _todolistRepository = todolistRepository;
         }
         public static string StripHTML(string input)
         {
@@ -1741,156 +1742,297 @@ namespace GRC.ObjectiveManagement
         {
             return _objectiveRepository.Get(id).Code;
         }
+     
+        //public async Task<List<GetObjectiveReportDto>> GetObjectiveTree(int? id)
+        //{
+        //    if (id == null) return new List<GetObjectiveReportDto>();
 
-        public async Task<List<ObjectiveDto>> GetObjectiveTree(int Id)
-        {
-            var allNodes = new List<ObjectiveDto>();
-            // Get the main objective with assigned user details
-            var mainObjective = await (from o in _objectiveRepository.GetAll()
-                                     join u in _lookup_userRepository.GetAll() on o.UserId equals u.Id into userJoin
-                                     from user in userJoin.DefaultIfEmpty()
-                                     where o.Id == Id
-                                     select new ObjectiveDto
-                                     {
-                                         Id = o.Id,
-                                         Description = o.Description,
-                                         Title = o.Title,
-                                         ParentId = o.ParentId,
-                                         CreationTime = o.CreationTime,
-                                         CreatorUserId = o.CreatorUserId,
-                                         UserId = o.UserId,
-                                         AssignedTo = o.UserId,
-                                         AssignedToName = user != null ? user.FullName : "",
-                                         StartValue = o.StartValue,
-                                         TargetValue = o.TargetValue,
-                                         Progress = o.Progress,
-                                         Status = o.Status,
-                                         DueDate = o.DueDate,
-                                         StartDate = o.StartDate,
-                                         EndDate = o.EndDate,
-                                         Duration = o.Duration
-                                     }).FirstOrDefaultAsync();
+        //    // Get the main objective with all related data
+        //    var mainObjective = await (from o in _objectiveRepository.GetAll()
+        //                               join ou in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals ou.Id into ouJoin
+        //                               from ou in ouJoin.DefaultIfEmpty()
+        //                               join ol in _lookup_objectiveLevelRepository.GetAll() on o.ObjectiveLevelId equals ol.Id into olJoin
+        //                               from ol in olJoin.DefaultIfEmpty()
+        //                               join u in _lookup_userRepository.GetAll() on o.UserId equals u.Id into uJoin
+        //                               from u in uJoin.DefaultIfEmpty()
+        //                               join t in _lookup_tblTeamRepository.GetAll() on o.TeamId equals t.Id into tJoin
+        //                               from t in tJoin.DefaultIfEmpty()
+        //                               where o.Id == id
+        //                               select new GetObjectiveReportDto
+        //                               {
+        //                                   Objective = new ObjectiveDto
+        //                                   {
+        //                                       Id = o.Id,
+        //                                       Description = o.Description,
+        //                                       Title = o.Title,
+        //                                       ParentId = o.ParentId,
+        //                                       CreationTime = o.CreationTime,
+        //                                       CreatorUserId = o.CreatorUserId,
+        //                                       UserId = o.UserId,
+        //                                       AssignedTo = o.UserId,
+        //                                       StartValue = o.StartValue,
+        //                                       TargetValue = o.TargetValue,
+        //                                       Progress = o.Progress,
+        //                                       Status = o.Status,
+        //                                       DueDate = o.DueDate,
+        //                                       StartDate = o.StartDate,
+        //                                       EndDate = o.EndDate,
+        //                                       Duration = o.Duration,
+        //                                       ToDate = o.ToDate,
+        //                                   },
+        //                                   OrganizationUnitDisplayName = ou != null ? ou.DisplayName : null,
+        //                                   ObjectiveLevelLevelName = ol != null ? ol.LevelName : null,
+        //                                   TblTeamTeamName = t != null ? t.TeamName : null,
+        //                                   UserName3 = u != null ? u.FullName : null,
+        //                               }).FirstOrDefaultAsync();
 
-            if (mainObjective == null) return new List<ObjectiveDto>();
-            
-            allNodes.Add(mainObjective);
+        //    if (mainObjective == null) return new List<GetObjectiveReportDto>();
 
-            // Get KeyResults for this objective from Objective table with Type = KeyResult
-            var keyResultsQuery = await (from kr in _objectiveRepository.GetAll()
-                                        join u in _lookup_userRepository.GetAll() on kr.UserId equals u.Id into userJoin
-                                        from user in userJoin.DefaultIfEmpty()
-                                        where kr.ParentId == Id
-                                        select new { kr, user }).ToListAsync();
+        //    var allNodes = new List<GetObjectiveReportDto>();
+        //    allNodes.Add(mainObjective);
 
-            var keyResults = new List<ObjectiveDto>();
-            
-            foreach (var krData in keyResultsQuery)
+        //    // Get all key results (direct children)
+        //    var keyResults = await GetKeyResults(id.Value);
+
+        //    // For each key result, get its tasks and add to the result
+        //    foreach (var keyResult in keyResults)
+        //    {
+        //        var tasksStatusReport = await GetTasksForObjective(keyResult.Objective.Id);
+        //        keyResult.Task = tasksStatusReport;
+        //        allNodes.Add(keyResult);
+        //    }
+
+        //    return allNodes;
+        //}
+
+        //private async Task<List<GetObjectiveReportDto>> GetKeyResults(int parentId)
+        //{
+        //    return await (from kr in _objectiveRepository.GetAll()
+        //                  join ou in _lookup_organizationUnitRepository.GetAll() on kr.OrganizationUnitId equals ou.Id into ouJoin
+        //                  from ou in ouJoin.DefaultIfEmpty()
+        //                  join ol in _lookup_objectiveLevelRepository.GetAll() on kr.ObjectiveLevelId equals ol.Id into olJoin
+        //                  from ol in olJoin.DefaultIfEmpty()
+        //                  join u in _lookup_userRepository.GetAll() on kr.UserId equals u.Id into uJoin
+        //                  from u in uJoin.DefaultIfEmpty()
+        //                  join t in _lookup_tblTeamRepository.GetAll() on kr.TeamId equals t.Id into tJoin
+        //                  from t in tJoin.DefaultIfEmpty()
+        //                  where kr.ParentId == parentId
+        //                  select new GetObjectiveReportDto
+        //                  {
+        //                      Objective = new ObjectiveDto
+        //                      {
+        //                          Id = kr.Id,
+        //                          Title = kr.Title,
+        //                          Description = kr.Description,
+        //                          ParentId = parentId,
+        //                          CreationTime = kr.CreationTime,
+        //                          CreatorUserId = kr.CreatorUserId,
+        //                          UserId = kr.UserId,
+        //                          AssignedTo = kr.UserId,
+        //                          StartValue = kr.StartValue,
+        //                          TargetValue = kr.TargetValue,
+        //                          Progress = kr.Progress,
+        //                          ResultType = kr.ResultType,
+        //                          Status = kr.Status,
+        //                          DueDate = kr.DueDate,
+        //                          StartDate = kr.StartDate,
+        //                          EndDate = kr.EndDate,
+        //                          Duration = kr.Duration,
+        //                          ToDate = kr.ToDate,
+        //                      },
+        //                      OrganizationUnitDisplayName = ou != null ? ou.DisplayName : null,
+        //                      ObjectiveLevelLevelName = ol != null ? ol.LevelName : null,
+        //                      TblTeamTeamName = t != null ? t.TeamName : null,
+        //                      UserName3 = u != null ? u.FullName : null,
+        //                  }).ToListAsync();
+        //}
+     
+        //private async Task<List<TaskStatusReportDto>> GetTasksForObjective(int objectiveId)
+        //{
+        //    // Map status codes to names (adjust based on your actual enum or DB values)
+        //    var statusNames = new Dictionary<int, string>
+        //    {
+        //        { 1, "Pending" },
+        //        { 2, "In Progress" },
+        //        { 3, "Completed" },
+        //        { 4, "On Hold" }
+        //        // Add all statuses you use
+        //    };
+
+        //    var query = from todo in _todolistRepository.GetAll()
+        //                where todo.MasterRecordId == objectiveId &&
+        //                      todo.ModuleId == 3 // or use enum cast if preferred
+        //                group todo by todo.Status into g
+        //                select new TaskStatusReportDto
+        //                {
+        //                    Status = g.Key.HasValue ? g.Key.Value : 0, // Ensure conversion from nullable int to int
+        //                    Count = g.Count(),
+        //                    StatusName = g.Key.HasValue && statusNames.ContainsKey(g.Key.Value) ? statusNames[g.Key.Value] : "Unknown"
+        //                };
+
+        //    return await query.ToListAsync();
+        //}
+        /// <summary>
+        /// Khubaib End
+        
+        
+            public async Task<GetObjectiveReportDto> GetObjectiveTree1(int? id)
             {
-                var kr = krData.kr;
-                var user = krData.user;
-                
-                // Add KeyResult as ObjectiveDto with ParentId = ObjectiveId
-                var keyResultDto = new ObjectiveDto
+                if (id == null) return null;
+
+                // Get the main objective with all related data
+                var mainObjective = await GetObjectiveWithDetails(id.Value);
+
+                if (mainObjective == null) return null;
+
+                // Get all key results (direct children)
+                var keyResults = await GetKeyResults(id.Value);
+
+                // For each key result, get its tasks and add as child
+                foreach (var keyResult in keyResults)
                 {
-                    Id = kr.Id,
-                    Title = kr.Title,
-                    Description = kr.Description,
-                    ParentId = Id, // Set ParentId to the main objective ID
-                    CreationTime = kr.CreationTime,
-                    CreatorUserId = kr.CreatorUserId,
-                    UserId = kr.UserId,
-                    AssignedTo = kr.UserId,
-                    AssignedToName = user != null ? user.FullName : "",
-                    StartValue = kr.StartValue,
-                    TargetValue = kr.TargetValue,
-                    Progress = kr.Progress,
-                    ResultType = kr.ResultType,
-                    Status = kr.Status,
-                    DueDate = kr.DueDate,
-                    StartDate = kr.StartDate,
-                    EndDate = kr.EndDate,
-                    Duration = kr.Duration
-                };
-                
-                allNodes.Add(keyResultDto);
-                
-                // Get all tasks and sub-tasks recursively for this KeyResult
-                await GetAllTasksRecursively(kr.Id, allNodes);
+                    keyResult.Tasks = await GetTasksForObjective(keyResult.Objective.Id);
+                    mainObjective.KeyResults.Add(keyResult);
+                }
+
+                return mainObjective;
             }
 
-            return allNodes;
-        }
-
-        private async Task GetAllTasksRecursively(int masterRecordId, List<ObjectiveDto> allNodes)
-        {
-            // Get direct tasks for this KeyResult (MasterRecordId = KeyResultId)
-            var directTasks = await (from t in _todolistRepository.GetAll()
-                                   join tu in _lookup_userRepository.GetAll() on t.AssignedTo equals tu.Id into taskUserJoin
-                                   from taskUser in taskUserJoin.DefaultIfEmpty()
-                                   where t.MasterRecordId == masterRecordId && t.ModuleId == 3
-                                   select new { t, taskUser }).ToListAsync();
-
-            foreach (var taskData in directTasks)
+            private async Task<GetObjectiveReportDto> GetObjectiveWithDetails(int id)
             {
-                var t = taskData.t;
-                var taskUser = taskData.taskUser;
-                
-                var taskDto = new ObjectiveDto
-                {
-                    Id = t.Id,
-                    Title = t.Title,
-                    Description = t.Description,
-                    ParentId = masterRecordId, // Set ParentId to KeyResult ID for direct tasks
-                    CreationTime = t.CreationTime,
-                    CreatorUserId = t.CreatorUserId,
-                    AssignedTo = t.AssignedTo,
-                    AssignedToName = taskUser != null ? taskUser.FullName : "",
-                    Progress = t.Progress,
-                    Status = t.Status,
-                    DueDate = t.DueDate
-                };
-                
-                allNodes.Add(taskDto);
-                
-                // Recursively get sub-tasks for this task
-                await GetSubTasksRecursively(t.Id, allNodes);
+                return await (from o in _objectiveRepository.GetAll()
+                              join ou in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals ou.Id into ouJoin
+                              from ou in ouJoin.DefaultIfEmpty()
+                              join ol in _lookup_objectiveLevelRepository.GetAll() on o.ObjectiveLevelId equals ol.Id into olJoin
+                              from ol in olJoin.DefaultIfEmpty()
+                              join u in _lookup_userRepository.GetAll() on o.UserId equals u.Id into uJoin
+                              from u in uJoin.DefaultIfEmpty()
+                              join t in _lookup_tblTeamRepository.GetAll() on o.TeamId equals t.Id into tJoin
+                              from t in tJoin.DefaultIfEmpty()
+                              where o.Id == id
+                              select new GetObjectiveReportDto
+                              {
+                                  Objective = new ObjectiveDto
+                                  {
+                                      Id = o.Id,
+                                      Description = o.Description,
+                                      Title = o.Title,
+                                      ParentId = o.ParentId,
+                                      CreationTime = o.CreationTime,
+                                      CreatorUserId = o.CreatorUserId,
+                                      UserId = o.UserId,
+                                      AssignedTo = o.UserId,
+                                      StartValue = o.StartValue,
+                                      TargetValue = o.TargetValue,
+                                      Progress = o.Progress,
+                                      Status = o.Status,
+                                      DueDate = o.DueDate,
+                                      StartDate = o.StartDate,
+                                      EndDate = o.EndDate,
+                                      Duration = o.Duration,
+                                      ToDate = o.ToDate,
+                                  },
+                                  OrganizationUnitDisplayName = ou != null ? ou.DisplayName : null,
+                                  ObjectiveLevelLevelName = ol != null ? ol.LevelName : null,
+                                  TblTeamTeamName = t != null ? t.TeamName : null,
+                                  UserName3 = u != null ? u.FullName : null,
+                              }).FirstOrDefaultAsync();
             }
-        }
 
-        private async Task GetSubTasksRecursively(int parentTaskId, List<ObjectiveDto> allNodes)
-        {
-            // Get sub-tasks for this task (ParentId = TaskId and ModuleId = 3)
-            var subTasks = await (from t in _todolistRepository.GetAll()
-                                 join tu in _lookup_userRepository.GetAll() on t.AssignedTo equals tu.Id into taskUserJoin
-                                 from taskUser in taskUserJoin.DefaultIfEmpty()
-                                 where t.ParentId == parentTaskId && t.ModuleId == 3
-                                 select new { t, taskUser }).ToListAsync();
-
-            foreach (var taskData in subTasks)
+            private async Task<List<GetObjectiveReportDto>> GetKeyResults(int parentId)
             {
-                var t = taskData.t;
-                var taskUser = taskData.taskUser;
-                
-                var subTaskDto = new ObjectiveDto
-                {
-                    Id = t.Id,
-                    Title = t.Title,
-                    Description = t.Description,
-                    ParentId = parentTaskId, // Set ParentId to parent task ID
-                    CreationTime = t.CreationTime,
-                    CreatorUserId = t.CreatorUserId,
-                    AssignedTo = t.AssignedTo,
-                    AssignedToName = taskUser != null ? taskUser.FullName : "",
-                    Progress = t.Progress,
-                    Status = t.Status,
-                    DueDate = t.DueDate
-                };
-                
-                allNodes.Add(subTaskDto);
-                
-                // Recursively get sub-tasks of this sub-task (unlimited nesting)
-                await GetSubTasksRecursively(t.Id, allNodes);
+                return await (from kr in _objectiveRepository.GetAll()
+                              join ou in _lookup_organizationUnitRepository.GetAll() on kr.OrganizationUnitId equals ou.Id into ouJoin
+                              from ou in ouJoin.DefaultIfEmpty()
+                              join ol in _lookup_objectiveLevelRepository.GetAll() on kr.ObjectiveLevelId equals ol.Id into olJoin
+                              from ol in olJoin.DefaultIfEmpty()
+                              join u in _lookup_userRepository.GetAll() on kr.UserId equals u.Id into uJoin
+                              from u in uJoin.DefaultIfEmpty()
+                              join t in _lookup_tblTeamRepository.GetAll() on kr.TeamId equals t.Id into tJoin
+                              from t in tJoin.DefaultIfEmpty()
+                              where kr.ParentId == parentId
+                              select new GetObjectiveReportDto
+                              {
+                                  Objective = new ObjectiveDto
+                                  {
+                                      Id = kr.Id,
+                                      Title = kr.Title,
+                                      Description = kr.Description,
+                                      ParentId = parentId,
+                                      CreationTime = kr.CreationTime,
+                                      CreatorUserId = kr.CreatorUserId,
+                                      UserId = kr.UserId,
+                                      AssignedTo = kr.UserId,
+                                      StartValue = kr.StartValue,
+                                      TargetValue = kr.TargetValue,
+                                      Progress = kr.Progress,
+                                      ResultType = kr.ResultType,
+                                      Status = kr.Status,
+                                      DueDate = kr.DueDate,
+                                      StartDate = kr.StartDate,
+                                      EndDate = kr.EndDate,
+                                      Duration = kr.Duration,
+                                      ToDate = kr.ToDate,
+                                      ResultTypeName = kr.ResultTypeName,
+                                  },
+                                  OrganizationUnitDisplayName = ou != null ? ou.DisplayName : null,
+                                  ObjectiveLevelLevelName = ol != null ? ol.LevelName : null,
+                                  TblTeamTeamName = t != null ? t.TeamName : null,
+                                  UserName3 = u != null ? u.FullName : null,
+                              }).ToListAsync();
             }
+
+            private async Task<List<TaskStatusReportDto>> GetTasksForObjective(int objectiveId)
+            {
+                var statusNames = new Dictionary<int, string>
+            {
+                { 1, "Pending" },
+                { 2, "In Progress" },
+                { 3, "Completed" },
+                { 4, "On Hold" }
+            };
+
+                var query = from todo in _todolistRepository.GetAll()
+                            where todo.MasterRecordId == objectiveId &&
+                                  todo.ModuleId == 3
+                            group todo by todo.Status into g
+                            select new TaskStatusReportDto
+                            {
+                                Status = g.Key.HasValue ? g.Key.Value : 0,
+                                Count = g.Count(),
+                                StatusName = g.Key.HasValue && statusNames.ContainsKey(g.Key.Value)
+                                    ? statusNames[g.Key.Value]
+                                    : "Unknown"
+                            };
+
+                return await query.ToListAsync();
+            }
+        
+    
+    public async Task<List<ObjectiveDto>> GetAllObjective()
+        {
+            return await (from o in _objectiveRepository.GetAll().Where(x=>x.Type==4)
+                           select new ObjectiveDto
+                                       {
+                                           Id = o.Id,
+                                           Description = o.Description,
+                                           Title = o.Title,
+                                           ParentId = o.ParentId,
+                                           CreationTime = o.CreationTime,
+                                           CreatorUserId = o.CreatorUserId,
+                                           UserId = o.UserId,
+                                           AssignedTo = o.UserId,
+                                        //   AssignedToName = user != null ? user.FullName : "",
+                                           StartValue = o.StartValue,
+                                           TargetValue = o.TargetValue,
+                                           Progress = o.Progress,
+                                           ResultType = o.ResultType,
+                                           Status = o.Status,
+                                           DueDate = o.DueDate,
+                                           StartDate = o.StartDate,
+                                           EndDate = o.EndDate,
+                                           Duration = o.Duration
+                                       }).ToListAsync();
         }
     }
 }
