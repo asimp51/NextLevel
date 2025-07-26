@@ -497,6 +497,9 @@
         function loadAvailableUsers(organizationUnitId) {
             var excludeIds = selectedUserIds.join(',');
             
+            console.log('Loading users for organizationUnitId:', organizationUnitId);
+            console.log('Excluded user IDs:', excludeIds);
+            
             $.ajax({
                 type: "GET",
                 url: abp.appPath + 'App/ContextOfOrganizations/GetAvailableUsersForOrgChart',
@@ -505,6 +508,8 @@
                     excludeUserIds: excludeIds
                 },
                 success: function (users) {
+                    console.log('Users received:', users);
+                    
                     var dropdown = $('#nodeUserId');
                     dropdown.empty();
                     dropdown.append('<option value="">Select a user...</option>');
@@ -513,11 +518,15 @@
                         users.forEach(function(user) {
                             dropdown.append(`<option value="${user.Id}" data-designation="${user.DesignationName}" data-fullname="${user.FullName}" data-email="${user.EmailAddress}">${user.DisplayName}</option>`);
                         });
+                        console.log('Added', users.length, 'users to dropdown');
                     } else {
                         dropdown.append('<option value="">No available users</option>');
+                        console.log('No users available');
                     }
                 },
-                error: function() {
+                error: function(xhr, status, error) {
+                    console.error('Error loading users:', error);
+                    console.error('Response:', xhr.responseText);
                     $('#nodeUserId').html('<option value="">Error loading users</option>');
                 }
             });

@@ -19,6 +19,7 @@ namespace GRC.MOC
         public int? TenantId { get; set; }
         public int? LocationId { get; set; }
         public virtual int? ChangeSource { get; set; }
+        public virtual int? ChangePriority { get; set; }
 
         public virtual string Description { get; set; }
 

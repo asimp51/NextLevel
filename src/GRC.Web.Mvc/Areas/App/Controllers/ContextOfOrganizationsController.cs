@@ -586,11 +586,17 @@ namespace GRC.Web.Areas.App.Controllers
         {
             try
             {
+                Logger.Info($"GetAvailableUsersForOrgChart called with organizationUnitId: {organizationUnitId}, excludeUserIds: {excludeUserIds}");
+                
                 var users = await _contextIssuesAppService.GetAvailableUsersForOrgChart(organizationUnitId, excludeUserIds);
+                
+                Logger.Info($"Found {users?.Count ?? 0} users");
+                
                 return Json(users);
             }
             catch (Exception ex)
             {
+                Logger.Error("Error in GetAvailableUsersForOrgChart", ex);
                 return Json(new { success = false, message = ex.Message });
             }
         }
