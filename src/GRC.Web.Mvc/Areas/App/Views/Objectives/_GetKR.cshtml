@@ -166,76 +166,68 @@
 
 
 
-                                    
-
-        var newElement;
-                      $(document).on("click", ".AIbutton2", function (e) {
-                          debugger;
-             //   abp.ui.setBusy();
-                                      data=[];
-
-                var id = this.id;
-              var MasterId=  $("#Ob" + id).find("td:nth-child(2)").text();
 
 
-                _viewKeyResultModal.open({MasterId: id});
+         $(document).on("click", ".AIbutton2", function (e) {
+             debugger;
+             data = [];
 
-                e.stopImmediatePropagation();
-                          var source = new EventSource(abp.appPath + "App/Objectives/GetKeyResults?obj="+MasterId);
-       
-        source.onmessage = function (event) {
-            debugger;
-                                              var eventList = document.getElementById("actionplan");
-                    if (event.data == "stopC" || event.data == 'stopC') {
-                    source.close(); // stop retry
-    }
-                                
+             var id = this.id;
+             var MasterId = $("#Ob" + id).find("td:nth-child(2)").text();
 
-                             else if($.isNumeric(event.data))
-                        {
-                              let   linebreak = document.createElement("br");
-                                                        eventList.appendChild(linebreak);
+             e.stopImmediatePropagation();
+
+             // Open modal and pass callback function for when modal is shown
+             _viewKeyResultModal.open(
+                 {MasterId: id},
+                 null, // getResultCallback
+                 function(modal) { // onShownCallback - this runs AFTER modal is fully opened
+
+                     // Start the stream only after modal is opened
+                     var source = new EventSource(abp.appPath + "App/Objectives/GetKeyResults?obj=" + MasterId);
+
+                     source.onmessage = function (event) {
+                         debugger;
+                         var eventList = document.getElementById("actionplan");
+
+                         if (event.data == "stopC" || event.data == 'stopC') {
+                             source.close(); // stop retry
+                         }
+                         else if($.isNumeric(event.data)) {
+                             let linebreak = document.createElement("br");
+                             eventList.appendChild(linebreak);
 
                              div = document.createElement('div');
-                           
-                                               div.classList.add('custom-control','custom-checkbox');
-                                           eventList.appendChild(div);
+                             div.classList.add('custom-control','custom-checkbox');
+                             eventList.appendChild(div);
+
                              let checkbox = document.createElement('input');
-                                  checkbox.classList.add('custom-control-input' ,'krc');
- 
-            // Assigning the attributes to created checkbox
-            checkbox.type = "checkbox";
-            checkbox.name = "name";
-            checkbox.value = event.data;
-            checkbox.id = "default"+event.data;
-              div.appendChild(checkbox);
+                             checkbox.classList.add('custom-control-input' ,'krc');
+                             checkbox.type = "checkbox";
+                             checkbox.name = "name";
+                             checkbox.value = event.data;
+                             checkbox.id = "default"+event.data;
+                             div.appendChild(checkbox);
 
-                                 newElement = document.createElement("label");
-                                                  newElement.setAttribute("for", "default"+event.data);
-                                                                                               newElement.classList.add('custom-control-label');
+                             newElement = document.createElement("label");
+                             newElement.setAttribute("for", "default"+event.data);
+                             newElement.classList.add('custom-control-label');
 
-                           if(!$.isNumeric(event.data) && event.data != "." && event.data != ' "' )
-{
-  newElement.textContent = `${event.data}`;
-  div.appendChild(newElement);
-}
-
-            // document.getElementById('actionplan').innerHTML += event.data;
-                        }
-                        else{
-               if(!$.isNumeric(event.data) && event.data != "." && event.data != ' "' )
-                newElement.textContent += `${event.data}`;
-                else
-              div.appendChild(newElement);
-
-                        }
-
-                        }
-
-  
-     
-         
-            });
+                             if(!$.isNumeric(event.data) && event.data != "." && event.data != ' "' ) {
+                                 newElement.textContent = `${event.data}`;
+                                 div.appendChild(newElement);
+                             }
+                         }
+                         else {
+                             if(!$.isNumeric(event.data) && event.data != "." && event.data != ' "' )
+                                 newElement.textContent += `${event.data}`;
+                             else
+                                 div.appendChild(newElement);
+                         }
+                     };
+                 }
+             );
+         });
 
 
              $(document).on('change', ".krc", function (e) {

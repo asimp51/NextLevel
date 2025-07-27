@@ -14,9 +14,9 @@ namespace GRC.ObjectiveManagement
     {
         Task<PagedResultDto<GetObjectiveForViewDto>> GetAll(GetAllObjectivesInput input);
 		Task CreateObjectiveList(CreateOrEditObjectiveDto input);
-
+		Task<List<GetObjectiveForViewDto>> GetKeyResults(int? id);
         Task CreateList(List<CreateOrEditObjectiveDto> input);
-        Task<List<CreateOrEditObjectiveDto>> MasterStrategyHub(int? id);
+        Task<List<CreateOrEditObjectiveDto>> MasterStrategyHub(int? id,long? OrganizationUnitId);
         Task<IEnumerable<SelectListItem>> GetAllStrategyList();
         Task<List<ObjectiveObjectiveLevelLookupTableDto>> GetAllStrategy();
 
@@ -61,7 +61,7 @@ namespace GRC.ObjectiveManagement
 
 		Task<IEnumerable<SelectListItem>> GetAllCompaniesForTableDropdown();
 
-		Task<object> GetOrganizationUnitDetailsById(long id);
+		Task<OrganizationUnitDetailsDto> GetOrganizationUnitDetailsById(long id);
 
 		Task<List<ObjectiveUserLookupTableDto>> GetAllUserForTableDropdownByDepartment(long Id);
 
@@ -73,6 +73,8 @@ namespace GRC.ObjectiveManagement
 
 		Task<dynamic> ByObjectiveLevelCount();
 		Task<GetObjectiveReportDto> GetObjectiveTree1(int? id);
+        Task<List<ObjectiveDto>> GetObjectiveTree(int Id);
+
         //Task GetObjectiveTree(int? id);
         Task<List<ObjectiveDto>> GetAllObjective();
     }

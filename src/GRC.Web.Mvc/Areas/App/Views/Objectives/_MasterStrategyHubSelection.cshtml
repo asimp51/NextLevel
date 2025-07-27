@@ -10,10 +10,12 @@
         <div class="row mb-1">
             <div class="col-sm-10">
                 <div class="row">
-                    @{
+                    @if (Model.KeyResult != null && Model.KeyResult.Count > 0)
+                    {
+                        
                         var count = Model.KeyResult.Where(c => c.Type == 1).Count();
                         int? id = 0;
-                    }
+                    
                     @if (count == 1)
                     {
                         @foreach (var itm in Model.KeyResult)
@@ -22,7 +24,7 @@
                             {
                         var count1 = Model.KeyResult.Where(c => c.Type == 2 && c.ParentId == itm.Id).Count();
 
-                        var progress = Model.KeyResult.Where(c => c.Type == 2 && c.ParentId == itm.Id).Sum(c => c.Progress) / count1;
+                            var progress = count1 > 0 ? Model.KeyResult.Where(c => c.Type == 2 && c.ParentId == itm.Id).Sum(c => c.Progress) / count1 : 0;
 
                                 <div class="col-sm-12 mb-2">
                                     <div class="box-value">
@@ -60,7 +62,7 @@
                             {
                         var count1 = Model.KeyResult.Where(c => c.Type == 2 && c.ParentId == itm.Id).Count();
 
-                        var progress = Model.KeyResult.Where(c => c.Type == 2 && c.ParentId == itm.Id).Sum(c => c.Progress) / count1;
+                            var progress = count1 > 0 ? Model.KeyResult.Where(c => c.Type == 2 && c.ParentId == itm.Id).Sum(c => c.Progress) / count1 : 0;
 
                                 <div class="col-sm-6 mb-2">
 
@@ -98,8 +100,8 @@
                             {
                         var count1 = Model.KeyResult.Where(c => c.Type == 2 && c.ParentId == itm.Id).Count();
 
-                        var progress = Model.KeyResult.Where(c => c.Type == 2 && c.ParentId == itm.Id).Sum(c => c.Progress) / count1;
-                                <div class="col-sm-4 mb-2">
+                            var progress = count1 > 0 ? Model.KeyResult.Where(c => c.Type == 2 && c.ParentId == itm.Id).Sum(c => c.Progress) / count1 : 0;
+                            <div class="col-sm-4 mb-2">
                                     <div class="box-value">
                                 <div class="progress progress-md mt-3"><div class="progress-bar bg-success" role="progressbar" style="width:@progress%" ; aria-valuenow="@progress" aria-valuemin='0' aria-valuemax='100'> @progress%</div></div>
 
@@ -136,8 +138,8 @@
                             {
                         var count1 = Model.KeyResult.Where(c => c.Type == 2 && c.ParentId == itm.Id).Count();
 
-                        var progress = Model.KeyResult.Where(c => c.Type == 2 && c.ParentId == itm.Id).Sum(c => c.Progress) / count1;
-                                <div class="col-sm-3 mb-2">
+                            var progress = count1 > 0 ? Model.KeyResult.Where(c => c.Type == 2 && c.ParentId == itm.Id).Sum(c => c.Progress) / count1 : 0;
+                            <div class="col-sm-3 mb-2">
                                     <div class="box-value">
                                 <div class="progress progress-md mt-3"><div class="progress-bar bg-success" role="progressbar" style="width:@progress%" ; aria-valuenow="@progress" aria-valuemin='0' aria-valuemax='100'> @progress%</div></div>
 
@@ -165,6 +167,14 @@
                         }
                     }
 
+                    }
+                    else
+                    {
+                        <div class="col-sm-12">
+                            <h3 class="text-center">No Data Available</h3>
+                        </div>
+            }
+                  
                 </div>
             </div>
             <div class="col-sm-2">

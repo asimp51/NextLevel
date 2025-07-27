@@ -15,7 +15,7 @@
 			'delete': abp.auth.hasPermission('Pages.ManagementOfChanges.Delete')
 		};
 
-		var _createOrEditModal = new app.ModalManager({
+		var _createOrEditModal = new app.XLModalManager({
 			viewUrl: abp.appPath + 'App/ManagementOfChanges/CreateOrEditModal',
 			scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ManagementOfChanges/_CreateOrEditModal.js',
 			modalClass: 'CreateOrEditManagementOfChangeModal'

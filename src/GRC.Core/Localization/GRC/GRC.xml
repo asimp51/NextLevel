@@ -1,6 +1,26 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="ERMAssessment">E r m assessment</text>
+  <texts>    <text name="MOCSubCategory">M o c sub category</text>
+    <text name="GRC.MOC.MOCSubCategory">MOCSubCategory</text>
+    <text name="MOCSubCategoriesHeaderInfo">M o c sub categories header info</text>
+    <text name="CreateNewMOCSubCategory">Create new m o c sub category</text>
+    <text name="EditMOCSubCategory">Edit m o c sub category</text>
+    <text name="DeleteMOCSubCategory">Delete m o c sub category</text>
+    <text name="MOCSubCategories">M o c sub categories</text>
+    <text name="MOCCategoryTitle">M o c category title</text>
+    <text name="PickMOCCategory">Pick m o c category</text>
+    <text name="SelectAMOCCategory">Select a m o c category</text>
+    <text name="MOCCategory">M o c category</text>
+	  <text name="CreateNewCategory">Create New Category</text>
+	  <text name="CreateNewSubCategory">Create New SubCategory</text>
+
+	  <text name="GRC.MOC.MOCCategory">MOCCategory</text>
+    <text name="MOCCategoriesHeaderInfo">M o c categories header info</text>
+    <text name="CreateNewMOCCategory">Create new m o c category</text>
+    <text name="EditMOCCategory">Edit m o c category</text>
+    <text name="DeleteMOCCategory">Delete m o c category</text>
+    <text name="MOCCategories">M o c categories</text>
+    <text name="ERMAssessment">E r m assessment</text>
     <text name="GRC.RiskManagement.ERMAssessment">ERMAssessment</text>
     <text name="Team">Team</text>
     <text name="Immature">Immature</text>

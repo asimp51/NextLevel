@@ -1,0 +1,79 @@
+﻿using System;
+using System.Threading.Tasks;
+using Abp.Application.Services;
+using Abp.Application.Services.Dto;
+using GRC.ObjectiveManagement.Dtos;
+using GRC.Dto;
+using System.Collections.Generic;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using GRC.MRM.Dtos;
+
+namespace GRC.ObjectiveManagement
+{
+    public interface IObjectivesAppService : IApplicationService 
+    {
+        Task<PagedResultDto<GetObjectiveForViewDto>> GetAll(GetAllObjectivesInput input);
+		Task CreateObjectiveList(CreateOrEditObjectiveDto input);
+
+        Task CreateList(List<CreateOrEditObjectiveDto> input);
+        Task<List<CreateOrEditObjectiveDto>> MasterStrategyHub(int? id);
+        Task<IEnumerable<SelectListItem>> GetAllStrategyList();
+        Task<List<ObjectiveObjectiveLevelLookupTableDto>> GetAllStrategy();
+
+        Task<PagedResultDto<GetObjectiveForViewDto>> GetAllProjects(GetAllObjectivesInput input);
+		Task<List<CreateOrEditObjectiveDto>> GetAllKeyResults(int? ParentId);
+        Task<GetObjectiveForEditOutput> GetObjectiveForEdit(EntityDto input);
+		Task<List<ObjectiveObjectiveLevelLookupTableDto>> GetAllStrategicObjective();
+		Task UpdateStatus(UpdateObjectiveStatusDto input);
+        Task CreateOrEditPerspective(CreateOrEditObjectiveDto input);
+		Task CreateOrEditStrategicObjective(CreateOrEditObjectiveDto input);
+
+		Task<List<ObjectiveObjectiveLevelLookupTableDto>> GetAllSpaceForTableDropdown();
+        Task<List<ObjectiveDto>> GetAllPerspective(int? Type,int? Id);
+        Task<object> CreateOrEdit(CreateOrEditObjectiveDto input);
+
+		Task Update(ProgressObjectiveDto input);
+
+		Task<IEnumerable<Employee>> UserListWithDepartment();
+
+		Task<object> GetAllObjective(int input);
+		Task<List<DashboardStrategyDto>> GetAllData();
+
+        Task<GetObjectiveForViewDto> LinkedObjective(int?[] id);
+		Task<GetObjectiveForViewDto> PerspectiveObjective(int? id);
+
+
+        Task<GetObjectiveForViewDto> GetObjective(int? id);
+		//Task<GetObjectiveForViewDto> GetObjective();
+
+
+		Task Delete(EntityDto input);
+
+		Task<FileDto> GetObjectivesToExcel(GetAllObjectivesForExcelInput input);
+
+		
+		Task<List<ObjectiveObjectiveLevelLookupTableDto>> GetAllObjectiveLevelForTableDropdown(int? Type);
+		Task<List<ObjectiveObjectiveLevelLookupTableDto>> GetAllProjectForTableDropdown();
+
+        Task<List<ObjectiveObjectiveLevelLookupTableDto>> GetAllCorporateObjectiveForTableDropdown();
+
+		Task<IEnumerable<SelectListItem>> GetAllOrganizationUnitForTableDropdown();
+
+		Task<IEnumerable<SelectListItem>> GetAllCompaniesForTableDropdown();
+
+		Task<object> GetOrganizationUnitDetailsById(long id);
+
+		Task<List<ObjectiveUserLookupTableDto>> GetAllUserForTableDropdownByDepartment(long Id);
+
+		Task<List<ObjectiveUserLookupTableDto>> GetAllUserForTableDropdown();
+		
+		Task<List<ObjectiveTblTeamLookupTableDto>> GetAllTblTeamForTableDropdown();
+
+		Task<dynamic> ByObjectiveDepartmentCount();
+
+		Task<dynamic> ByObjectiveLevelCount();
+		Task<GetObjectiveReportDto> GetObjectiveTree1(int? id);
+        //Task GetObjectiveTree(int? id);
+        Task<List<ObjectiveDto>> GetAllObjective();
+    }
+}

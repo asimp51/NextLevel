@@ -4,6 +4,8 @@
     {
         public static class Common
         {
+            public const string MOCSubCategories = "MOC.MOCSubCategories";
+            public const string MOCCategories = "MOC.MOCCategories";
             public const string ERMAssessments = "RiskManagement.ERMAssessments";
             public const string BIVendors = "BCM.BIVendors";
             public const string BIGenerals = "BCM.BIGenerals";

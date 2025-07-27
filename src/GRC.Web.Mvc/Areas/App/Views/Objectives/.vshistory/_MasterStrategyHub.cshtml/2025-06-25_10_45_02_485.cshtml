@@ -1,0 +1,146 @@
+﻿
+@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.Objectives
+@using GRC.Web.Areas.App.Startup
+@using GRC.ObjectiveManagement;
+
+@model CreateOrEditObjectiveViewModel
+
+<div class="p-4">
+    <div class="row mb-3">
+        <div class="col-sm-10">
+
+
+
+            <div class="building-wrapper mb-3">
+
+                <div class="tri-text">
+                    <p>@Model.TenantStrategy.Vision</p>
+                </div>
+                <div class="layer-box">
+                    <div class="triangle_1">
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        <div class="col-sm-2">
+            <div class="right-section right-section1">
+                <p>Vision</p>
+            </div>
+        </div>
+    </div>
+    <div class="row mb-3">
+        <div class="col-sm-10">
+            <div class="vision bg-color">
+                <p>@Model.TenantStrategy.Mission</p>
+            </div>
+        </div>
+        <div class="col-sm-2">
+            <div class="right-section right-section1">
+                Mission
+            </div>
+        </div>
+    </div>
+    <div class="row mb-3">
+        <div class="col-sm-10">
+            <div class="our-values bg-color">
+                @{
+                    var val = Model.TenantStrategy.Values.Split(";");
+                }
+                <ul>
+                @foreach (var itm in val)
+                {
+                    <li>@itm</li>
+
+                }
+                
+                     </ul>
+            </div>
+        </div>
+        <div class="col-sm-2">
+            <div class="right-section right-section2">
+                <p>Values</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-2">
+        <div class="col-sm-10">
+            <div class="enable-box bg-color">
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div class="our-Enabalers">
+                            <ul>
+                                <li>
+                                    @Html.DropDownList("StrategyId", new SelectList(Model.SpaceList, "Id", "DisplayName"), new { @class = "form-control", @required = "required" })
+                                </li>
+
+                            </ul>
+                        </div>
+                    </div>
+                  
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-2">
+            <div class="right-section right-section4">
+                <p>Strategy Title</p>
+            </div>
+        </div>
+    </div>
+   
+    <div id="StrategyList">
+        
+    </div>
+    
+    
+
+</div>
+<script>
+    debugger;
+    Strategy();
+
+     $(document).on("change", '#StrategyId', function () {
+           Strategy()
+        });
+    function Strategy()
+    {
+        abp.ui.setBusy();
+
+                $.ajax({
+                    type: "POST",
+                    url: abp.appPath + 'App/Objectives/MasterStrategyHubSelection',
+                    dataType: "html",
+                    data: { id: $("#StrategyId").val() },
+                    async: false,
+                    success: function (data) {
+                        //debugger
+                        abp.ui.clearBusy();
+
+
+                        $("#StrategyList").html("");
+                        $("#StrategyList").html(data);
+
+                    },
+                    error: function (data) {
+
+                    },
+                });
+    }
+</script>
+
+
+
+
+     
+
+
+
+
+
+
+
+

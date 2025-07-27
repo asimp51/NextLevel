@@ -162,13 +162,13 @@ namespace GRC.Web.Areas.App.Controllers
             }
         }
 
-        public async Task<PartialViewResult> MasterStrategyHubSelection(int? id)
+        public async Task<PartialViewResult> MasterStrategyHubSelection(int? id,long? organizationUnitId)
         {
 
 
             var viewModel = new CreateOrEditObjectiveViewModel()
             {
-                KeyResult = await _objectivesAppService.MasterStrategyHub(id),
+                KeyResult = await _objectivesAppService.MasterStrategyHub(id, organizationUnitId),
 
             };
 
@@ -186,10 +186,9 @@ namespace GRC.Web.Areas.App.Controllers
                 var organizationData = await _objectivesAppService.GetOrganizationUnitDetailsById(organizationUnitId.Value);
                 if (organizationData != null)
                 {
-                    dynamic data = organizationData;
-                    organizationStrategy.Vision = data.Vision ?? "";
-                    organizationStrategy.Mission = data.Mission ?? "";
-                    organizationStrategy.Values = data.Values ?? "";
+                    organizationStrategy.Vision = organizationData.Vision ?? "";
+                    organizationStrategy.Mission = organizationData.Mission ?? "";
+                    organizationStrategy.Values = organizationData.Values ?? "";
                 }
             }
 

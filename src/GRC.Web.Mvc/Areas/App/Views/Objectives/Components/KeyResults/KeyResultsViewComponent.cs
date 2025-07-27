@@ -25,57 +25,24 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.KeyResults
 {
     public class KeyResultsViewComponent : GRCViewComponent
     {
-        private readonly IRepository<KeyResult> _keyResultRepository;
-        private readonly ITodolistsAppService _todolistsAppService;
-        private readonly IRepository<User, long> _lookup_userRepository;
         private readonly IKeyResultsAppService _keyResultsAppService;
-        private readonly IRepository<Todolist> _todolistRepository;
-        private readonly IRepository<Objective> _objectiveRepository;
+        private readonly IObjectivesAppService _objectivesAppService;
 
 
-        public KeyResultsViewComponent(IRepository<Objective> objectiveRepository,IRepository<Todolist> todolistRepository,IKeyResultsAppService keyResultsAppService,IRepository<KeyResult> keyResultRepository,IRepository<User, long> lookup_userRepository,ITodolistsAppService todolistsAppService)
+        public KeyResultsViewComponent(IKeyResultsAppService keyResultsAppService, IObjectivesAppService objectivesAppService)
         {
-            _keyResultRepository = keyResultRepository;
-            _todolistsAppService = todolistsAppService;
-            _lookup_userRepository = lookup_userRepository;
             _keyResultsAppService = keyResultsAppService;
-            _todolistRepository = todolistRepository;
-            _objectiveRepository = objectiveRepository;
+            _objectivesAppService = objectivesAppService;
         }
         public async Task<IViewComponentResult> InvokeAsync(int MasterRecordId)
         {
-            var KR = (from o in await _objectiveRepository.GetAllListAsync()
-                              join o1 in await _lookup_userRepository.GetAllListAsync() on o.UserId equals o1.Id into j1
-                              from s1 in j1.DefaultIfEmpty()
-                              where o.ParentId == MasterRecordId 
-
-                              select new GetObjectiveForViewDto()
-                              {
-                                  Objective = new ObjectiveDto
-                                  {
-                                     
-                                      Description = o.Description,
-                                      ParentId = o.ParentId,
-                                      ResultType = o.ResultType,
-                                      ResultTypeName = o.ResultTypeName,
-                                      StartValue = o.StartValue,
-                                      TargetValue = o.TargetValue,
-                                      Id = o.Id,
-                                      Progress=o.Progress,
-                                      UserId = o.UserId,
-                                      CreationTime = o.CreationTime,
-                                      CreatorUserId=o.CreatorUserId,
-                                      LastModificationTime= o.LastModificationTime,
-                                      LastModifierUserId=o.LastModifierUserId
-                                  },
-                                  UserName = s1 == null || s1.FullName == null ? "" : s1.FullName.ToString(),
-                              });
+            var KR = await _objectivesAppService.GetKeyResults(MasterRecordId);
             ViewBag.MasterRecordId = MasterRecordId;
             var viewModel = new CreateOrEditObjectiveViewModel()
             {
                 Objective = new CreateOrEditObjectiveDto(),
                 KeyResultUserList = await _keyResultsAppService.UserListWithDepartment(),
-                KeyResults = KR.ToList(),
+                KeyResults = KR,
             };
            
 

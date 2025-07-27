@@ -32,7 +32,7 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
-           
+          
 
             //var biVendors = pages.CreateChildPermission(AppPermissions.Pages_BIVendors, L("BIVendors"));
             //biVendors.CreateChildPermission(AppPermissions.Pages_BIVendors_Create, L("CreateNewBIVendor"));
@@ -103,8 +103,6 @@ namespace GRC.Authorization
             //estimatesLossValues.CreateChildPermission(AppPermissions.Pages_EstimatesLossValues_Create, L("CreateNewEstimatesLossValue"));
             //estimatesLossValues.CreateChildPermission(AppPermissions.Pages_EstimatesLossValues_Edit, L("EditEstimatesLossValue"));
             //estimatesLossValues.CreateChildPermission(AppPermissions.Pages_EstimatesLossValues_Delete, L("DeleteEstimatesLossValue"));
-
-           
 
             //var dashboards = pages.CreateChildPermission(AppPermissions.Pages_Dashboards, L("Dashboards"));
             //dashboards.CreateChildPermission(AppPermissions.Pages_Dashboards_Create, L("CreateNewDashboard"));
@@ -458,8 +456,6 @@ namespace GRC.Authorization
             //incidentAssaults.CreateChildPermission(AppPermissions.Pages_IncidentAssaults_Edit, L("EditIncidentAssault"));
             //incidentAssaults.CreateChildPermission(AppPermissions.Pages_IncidentAssaults_Delete, L("DeleteIncidentAssault"));
 
-            
-
             var organizationalCharts = pages.CreateChildPermission(AppPermissions.Pages_OrganizationalCharts, L("OrganizationalCharts"), featureDependency: new SimpleFeatureDependency(AppFeatures.OrganizationChart));
             organizationalCharts.CreateChildPermission(AppPermissions.Pages_OrganizationalCharts_Create, L("CreateNewOrganizationalChart"));
             organizationalCharts.CreateChildPermission(AppPermissions.Pages_OrganizationalCharts_Edit, L("EditOrganizationalChart"));
@@ -500,7 +496,6 @@ namespace GRC.Authorization
             //suggestedChanges.CreateChildPermission(AppPermissions.Pages_SuggestedChanges_Edit, L("EditSuggestedChange"));
             //suggestedChanges.CreateChildPermission(AppPermissions.Pages_SuggestedChanges_Delete, L("DeleteSuggestedChange"));
 
-           
             //var incidentAnalysises = pages.CreateChildPermission(AppPermissions.Pages_IncidentAnalysises, L("IncidentAnalysises"));
             //incidentAnalysises.CreateChildPermission(AppPermissions.Pages_IncidentAnalysises_Create, L("CreateNewIncidentAnalysis"));
             //incidentAnalysises.CreateChildPermission(AppPermissions.Pages_IncidentAnalysises_Edit, L("EditIncidentAnalysis"));
@@ -575,6 +570,16 @@ namespace GRC.Authorization
             typeOfChanges.CreateChildPermission(AppPermissions.Pages_TypeOfChanges_Create, L("CreateNewTypeOfChange"));
             typeOfChanges.CreateChildPermission(AppPermissions.Pages_TypeOfChanges_Edit, L("EditTypeOfChange"));
             typeOfChanges.CreateChildPermission(AppPermissions.Pages_TypeOfChanges_Delete, L("DeleteTypeOfChange"));
+
+            var mocSubCategories = managementOfChanges.CreateChildPermission(AppPermissions.Pages_MOCSubCategories, L("MOCSubCategories"));
+            mocSubCategories.CreateChildPermission(AppPermissions.Pages_MOCSubCategories_Create, L("CreateNewMOCSubCategory"));
+            mocSubCategories.CreateChildPermission(AppPermissions.Pages_MOCSubCategories_Edit, L("EditMOCSubCategory"));
+            mocSubCategories.CreateChildPermission(AppPermissions.Pages_MOCSubCategories_Delete, L("DeleteMOCSubCategory"));
+
+            var mocCategories = managementOfChanges.CreateChildPermission(AppPermissions.Pages_MOCCategories, L("MOCCategories"));
+            mocCategories.CreateChildPermission(AppPermissions.Pages_MOCCategories_Create, L("CreateNewMOCCategory"));
+            mocCategories.CreateChildPermission(AppPermissions.Pages_MOCCategories_Edit, L("EditMOCCategory"));
+            mocCategories.CreateChildPermission(AppPermissions.Pages_MOCCategories_Delete, L("DeleteMOCCategory"));
 
             //var correctiveActionFiles = pages.CreateChildPermission(AppPermissions.Pages_CorrectiveActionFiles, L("CorrectiveActionFiles"));
             //correctiveActionFiles.CreateChildPermission(AppPermissions.Pages_CorrectiveActionFiles_Create, L("CreateNewCorrectiveActionFile"));

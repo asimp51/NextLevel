@@ -67,6 +67,10 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<MOCSubCategory> MOCSubCategories { get; set; }
+
+        public virtual DbSet<MOCCategory> MOCCategories { get; set; }
+
         public virtual DbSet<ERMAssessment> ERMAssessments { get; set; }
 
         public virtual DbSet<OrganizationUnitExtended> OrganizationUnitsExtended { get; set; }
@@ -872,12 +876,18 @@ namespace GRC.EntityFrameworkCore
         {
             base.OnModelCreating(modelBuilder);
 
-            
-            modelBuilder.Entity<ERMAssessment>(x =>
+            modelBuilder.Entity<MOCSubCategory>(m =>
             {
-                x.HasIndex(e => new { e.TenantId });
+                m.HasIndex(e => new { e.TenantId });
             });
-          
+            modelBuilder.Entity<MOCCategory>(m =>
+                       {
+                           m.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<ERMAssessment>(x =>
+                       {
+                           x.HasIndex(e => new { e.TenantId });
+                       });
 
             modelBuilder.Entity<BCDependency>(b =>
             {

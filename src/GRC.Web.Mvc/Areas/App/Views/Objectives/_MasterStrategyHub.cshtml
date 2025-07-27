@@ -109,12 +109,13 @@
     function Strategy()
     {
         abp.ui.setBusy();
+                        var selectedOrgUnitId = $('#strategyHubOrganizationUnitId').val();
 
                 $.ajax({
                     type: "POST",
                     url: abp.appPath + 'App/Objectives/MasterStrategyHubSelection',
                     dataType: "html",
-                    data: { id: $("#StrategyId").val() },
+                    data: { id: $("#StrategyId").val(),organizationUnitId: selectedOrgUnitId },
                     async: false,
                     success: function (data) {
                         //debugger

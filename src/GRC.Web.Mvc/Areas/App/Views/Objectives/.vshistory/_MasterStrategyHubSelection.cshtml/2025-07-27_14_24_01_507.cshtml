@@ -1,0 +1,198 @@
+﻿@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.Objectives
+@using GRC.Web.Areas.App.Startup
+@using GRC.ObjectiveManagement;
+
+@model CreateOrEditObjectiveViewModel
+
+
+        <div class="row mb-1">
+            <div class="col-sm-10">
+                <div class="row">
+                    @if (Model.KeyResult != null && Model.KeyResult.Count > 0)
+                    {
+                        
+                        var count = Model.KeyResult.Where(c => c.Type == 1).Count();
+                        int? id = 0;
+                    
+                    @if (count == 1)
+                    {
+                        @foreach (var itm in Model.KeyResult)
+                        {
+                            @if (itm.Type == 1)
+                            {
+                        var count1 = Model.KeyResult.Where(c => c.Type == 2 && c.ParentId == itm.Id).Count() ?? 0;
+
+                        var progress = Model.KeyResult.Where(c => c.Type == 2 && c.ParentId == itm.Id).Sum(c => c.Progress) / count1;
+
+                                <div class="col-sm-12 mb-2">
+                                    <div class="box-value">
+                                <div class="progress progress-md mt-3"><div class="progress-bar bg-success" role="progressbar" style="width:@progress%" ; aria-valuenow="@progress" aria-valuemin='0' aria-valuemax='100'> @progress%</div></div>
+
+
+                                        <h2>@itm.Description</h2>
+                                        @{
+                                            id = @itm.Id;
+                                        }
+
+                                        <ul>
+                                            @{
+                                                var obj = Model.KeyResult.Where(c => c.Type == 2 && c.ParentId == id);
+                                            }
+                                            @foreach (var itm1 in obj)
+                                            {
+                                                <li>
+                                                    <p>@itm1.Description</p>
+                                                    <small class="mb-1 d-block"></small><div class="progress progress-md"><div class="progress-bar bg-primary" role="progressbar" style="width:@itm1.Progress%" ; aria-valuenow="@itm1.Progress" aria-valuemin='0' aria-valuemax='100'> @itm1.Progress%</div></div>
+
+                                                </li>
+                                            }
+                                        </ul>
+                                    </div>
+                                </div>
+                            }
+                        }
+                    }
+                    else if (count == 2)
+                    {
+                        @foreach (var itm in Model.KeyResult)
+                        {
+                            @if (itm.Type == 1)
+                            {
+                        var count1 = Model.KeyResult.Where(c => c.Type == 2 && c.ParentId == itm.Id).Count() ?? 0;
+
+                        var progress = Model.KeyResult.Where(c => c.Type == 2 && c.ParentId == itm.Id).Sum(c => c.Progress) / count1;
+
+                                <div class="col-sm-6 mb-2">
+
+                                    <div class="box-value">
+                                <div class="progress progress-md mt-3"><div class="progress-bar bg-success" role="progressbar" style="width:@progress%" ; aria-valuenow="@progress" aria-valuemin='0' aria-valuemax='100'> @progress%</div></div>
+
+                                        <h2>@itm.Description</h2>
+                                        @{
+                                            id = @itm.Id;
+                                        }
+
+                                        <ul>
+                                            @{
+                                                var obj = Model.KeyResult.Where(c => c.Type == 2 && c.ParentId == id);
+                                            }
+                                            @foreach (var itm1 in obj)
+                                            {
+                                                <li>
+                                                    <p>@itm1.Description</p>
+                                                    <small class="mb-1 d-block"></small><div class="progress progress-md"><div class="progress-bar bg-primary" role="progressbar" style="width:@itm1.Progress%" ; aria-valuenow="@itm1.Progress" aria-valuemin='0' aria-valuemax='100'> @itm1.Progress%</div></div>
+
+                                                </li>
+                                            }
+                                        </ul>
+                                    </div>
+                                </div>
+                            }
+                        }
+                    }
+                    else if (count == 3)
+                    {
+                        @foreach (var itm in Model.KeyResult)
+                        {
+                            @if (itm.Type == 1)
+                            {
+                        var count1 = Model.KeyResult.Where(c => c.Type == 2 && c.ParentId == itm.Id).Count() ?? 0;
+
+                        var progress = Model.KeyResult.Where(c => c.Type == 2 && c.ParentId == itm.Id).Sum(c => c.Progress) / count1;
+                                <div class="col-sm-4 mb-2">
+                                    <div class="box-value">
+                                <div class="progress progress-md mt-3"><div class="progress-bar bg-success" role="progressbar" style="width:@progress%" ; aria-valuenow="@progress" aria-valuemin='0' aria-valuemax='100'> @progress%</div></div>
+
+
+                                        <h2>@itm.Description</h2>
+                                        @{
+                                            id = @itm.Id;
+                                        }
+
+                                        <ul>
+                                            @{
+                                                var obj = Model.KeyResult.Where(c => c.Type == 2 && c.ParentId == id);
+                                            }
+                                            @foreach (var itm1 in obj)
+                                            {
+                                                <li>
+                                                    <p>@itm1.Description</p>
+                                                    <small class="mb-1 d-block"></small><div class="progress progress-md"><div class="progress-bar bg-primary" role="progressbar" style="width:@itm1.Progress%" ; aria-valuenow="@itm1.Progress" aria-valuemin='0' aria-valuemax='100'> @itm1.Progress%</div></div>
+
+                                                </li>
+                                            }
+                                        </ul>
+                                    </div>
+                                </div>
+                            }
+                        }
+                    }
+                    else
+                    {
+
+                        @foreach (var itm in Model.KeyResult)
+                        {
+                            @if (itm.Type == 1)
+                            {
+                        var count1 = Model.KeyResult.Where(c => c.Type == 2 && c.ParentId == itm.Id).Count() ?? 0;
+
+                        var progress = Model.KeyResult.Where(c => c.Type == 2 && c.ParentId == itm.Id).Sum(c => c.Progress) / count1;
+                                <div class="col-sm-3 mb-2">
+                                    <div class="box-value">
+                                <div class="progress progress-md mt-3"><div class="progress-bar bg-success" role="progressbar" style="width:@progress%" ; aria-valuenow="@progress" aria-valuemin='0' aria-valuemax='100'> @progress%</div></div>
+
+
+                                        <h2>@itm.Description</h2>
+                                        @{
+                                            id = @itm.Id;
+                                        }
+
+                                        <ul>
+                                            @{
+                                                var obj = Model.KeyResult.Where(c => c.Type == 2 && c.ParentId == id);
+                                            }
+                                            @foreach (var itm1 in obj)
+                                            {
+                                                <li>
+                                                    <p>@itm1.Description</p>
+                                                    <small class="mb-1 d-block"></small><div class="progress progress-md"><div class="progress-bar bg-primary" role="progressbar" style="width:@itm1.Progress%" ; aria-valuenow="@itm1.Progress" aria-valuemin='0' aria-valuemax='100'> @itm1.Progress%</div></div>
+                                                </li>
+                                            }
+                                        </ul>
+                                    </div>
+                                </div>
+                            }
+                        }
+                    }
+
+                    }
+                    else
+                    {
+                        <div class="col-sm-12">
+                            <h3 class="text-center">No Data Available</h3>
+                        </div>
+            }
+                  
+                </div>
+            </div>
+            <div class="col-sm-2">
+                <div class="right-section right-section4">
+                    <p>Strategic Pillars & Goals</p>
+                </div>
+            </div>
+        </div>
+    
+
+
+
+
+
+
+
+
+
+
+
+

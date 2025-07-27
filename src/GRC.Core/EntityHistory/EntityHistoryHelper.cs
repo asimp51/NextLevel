@@ -1,4 +1,5 @@
-﻿using GRC.KPIManagement;
+﻿using GRC.MOC;
+using GRC.KPIManagement;
 using GRC.WorkManagement;
 using GRC.DocumentControl;
 using GRC.Improvement;
@@ -25,6 +26,8 @@ namespace GRC.EntityHistory
 
         public static readonly Type[] HostSideTrackedTypes =
         {
+            typeof(MOCSubCategory),
+            typeof(MOCCategory),
             typeof(ERMAssessment),
             typeof(RiskPostMitigation),
             typeof(RiskConsequence),
@@ -68,6 +71,8 @@ namespace GRC.EntityHistory
 
         public static readonly Type[] TenantSideTrackedTypes =
         {
+            typeof(MOCSubCategory),
+            typeof(MOCCategory),
             typeof(ERMAssessment),
             typeof(RiskPostMitigation),
             typeof(RiskConsequence),

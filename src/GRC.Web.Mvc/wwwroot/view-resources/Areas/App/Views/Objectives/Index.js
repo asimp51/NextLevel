@@ -105,28 +105,28 @@
             },
             rowGroup: {
                 dataSrc: [
-                    function(row) {
+                    function (row) {
                         // Level 1: Group by Initiative only if it has value
-                        if (row.objectiveLevelLevelName && 
-                            row.objectiveLevelLevelName.trim() !== '' && 
+                        if (row.objectiveLevelLevelName &&
+                            row.objectiveLevelLevelName.trim() !== '' &&
                             row.objectiveLevelLevelName !== 'undefined') {
                             return row.objectiveLevelLevelName;
                         }
                         return ''; // Empty string for no grouping
                     },
-                    function(row) {
+                    function (row) {
                         // Level 2: Group by Project only if it has value  
-                        if (row.objectiveLevelProjectName && 
-                            row.objectiveLevelProjectName.trim() !== '' && 
+                        if (row.objectiveLevelProjectName &&
+                            row.objectiveLevelProjectName.trim() !== '' &&
                             row.objectiveLevelProjectName !== 'undefined') {
                             return row.objectiveLevelProjectName;
                         }
                         return ''; // Empty string for no grouping
                     },
-                    function(row) {
+                    function (row) {
                         // Level 3: Group by Parent only if it has value
-                        if (row.parentName && 
-                            row.parentName.trim() !== '' && 
+                        if (row.parentName &&
+                            row.parentName.trim() !== '' &&
                             row.parentName !== 'undefined') {
                             return row.parentName;
                         }
@@ -138,7 +138,7 @@
                     if (group === '') {
                         return $(); // Return empty jQuery object to hide the group
                     }
-                    
+
                     // Create the group header row
                     let groupRow = $('<tr/>')
                         .addClass('dtrg-level-' + level) // Add class for indentation
@@ -167,7 +167,7 @@
                     // Determine which field is being grouped based on actual data structure
                     var groupField = '';
                     var sampleRow = rows.rows().data()[0];
-                    
+
                     if (sampleRow.objectiveLevelLevelName === group) {
                         groupField = 'objectiveLevelLevelName';
                     } else if (sampleRow.objectiveLevelProjectName === group) {
@@ -225,7 +225,7 @@
 
                     // Format group display text
                     var displayText = labelText === 'Target' ? group : "<span style='font-weight:500;color:#1DD1A1'>" + labelText + "</span> - " + group;
-                    
+
                     groupRow.append('<td colspan="9" style="background-color:#f2f1f9;font-size: 0.8rem;font-weight:400 !important;"><div class="row mb-2"><img style="width:32px;height:32px" class="ml-2 mr-2" src="' + iconSrc + '"><div class="col-md-8">' + displayText + ' </div><div class="col-md-1"> <span class="badge1 border border-dark text-dark">' + rowCount + '</span></div><div class="col-md-2"><small class="mb-1 d-block">Completion: ' + parseInt(averageProgress) + '%</small><div class="progress progress-md"><div class="progress-bar progress-bar-striped bg-success" role="progressbar" style="width:' + parseInt(averageProgress) + '%" aria-valuenow="' + parseInt(averageProgress) + '" aria-valuemin="0" aria-valuemax="100"></div></div></div></div></td>');
 
                     return groupRow;
@@ -376,8 +376,8 @@
                 // Add visual feedback by changing cursor and opacity
                 $(this).css('cursor', 'wait').css('opacity', '0.7');
                 var $clickedCell = $(this);
-                
-                setTimeout(function() {
+
+                setTimeout(function () {
                     if (dataTable1.row('.shown').length) {
                         $('.details-control', dataTable1.row('.shown').node()).click();
                     }
@@ -390,7 +390,7 @@
                     else {
                         _workManagementModal.open({ id: row.data().spaceId });
                     }
-                    
+
                     // Restore original appearance
                     $clickedCell.css('cursor', 'pointer').css('opacity', '1');
                 }, 50);
@@ -672,8 +672,8 @@
             }).done(function () {
 
                 abp.notify.success(app.localize('SavedSuccessfully'));
-                $("#Ob" + $("#MasterRecordId").val()).find("td:first").trigger("click");
-                $("#Ob" + $("#MasterRecordId").val()).find("td:first").trigger("click");
+                //    $("#Ob" + $("#MasterRecordId").val()).find("td:first").trigger("click");
+                //   $("#Ob" + $("#MasterRecordId").val()).find("td:first").trigger("click");
 
 
             }).always(function () {
@@ -699,15 +699,15 @@
                 // Add visual feedback by changing cursor and opacity
                 $(this).css('cursor', 'wait').css('opacity', '0.7');
                 var $clickedCell = $(this);
-                
-                setTimeout(function() {
+
+                setTimeout(function () {
                     if (dataTable.row('.shown').length) {
                         $('.details-control', dataTable.row('.shown').node()).click();
                     }
 
                     row.child(format(row.data())).show();
                     tr.addClass('shown');
-                    
+
                     // Restore original appearance
                     $clickedCell.css('cursor', 'pointer').css('opacity', '1');
                 }, 50);
@@ -789,10 +789,10 @@
 
             abp.ui.setBusy();
 
-            var div = $('<div/>')
-                .addClass('loading')
-                .attr("id", "div" + id)
-                .text('Loading...');
+            var div = $('<div/>');
+            //    .addClass('loading')
+            //    .attr("id", "div" + id)
+            //    .text('Loading...');
             $.ajax({
                 type: "POST",
                 url: abp.appPath + 'App/Objectives/GetKR',
@@ -801,7 +801,7 @@
                 async: false,
                 success: function (data) {
                     debugger
-                    div.html(data).removeClass('loading');
+                    div.html(data);//.removeClass('loading');
                     abp.ui.clearBusy();
 
 

@@ -130,6 +130,10 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditMOCSubCategoryDto, MOCSubCategory>().ReverseMap();
+            configuration.CreateMap<MOCSubCategoryDto, MOCSubCategory>().ReverseMap();
+            configuration.CreateMap<CreateOrEditMOCCategoryDto, MOCCategory>().ReverseMap();
+            configuration.CreateMap<MOCCategoryDto, MOCCategory>().ReverseMap();
             configuration.CreateMap<CreateOrEditERMAssessmentDto, ERMAssessment>().ReverseMap();
             configuration.CreateMap<ERMAssessmentDto, ERMAssessment>().ReverseMap();
             configuration.CreateMap<IncidentInjuryDto, IncidentInjury>().ReverseMap();

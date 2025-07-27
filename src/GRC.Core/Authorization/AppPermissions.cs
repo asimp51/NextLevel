@@ -6,6 +6,16 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_MOCSubCategories = "Pages.MOCSubCategories";
+        public const string Pages_MOCSubCategories_Create = "Pages.MOCSubCategories.Create";
+        public const string Pages_MOCSubCategories_Edit = "Pages.MOCSubCategories.Edit";
+        public const string Pages_MOCSubCategories_Delete = "Pages.MOCSubCategories.Delete";
+
+        public const string Pages_MOCCategories = "Pages.MOCCategories";
+        public const string Pages_MOCCategories_Create = "Pages.MOCCategories.Create";
+        public const string Pages_MOCCategories_Edit = "Pages.MOCCategories.Edit";
+        public const string Pages_MOCCategories_Delete = "Pages.MOCCategories.Delete";
+
         public const string Pages_ERMCapabilityAssessment = "Pages.ERMCapabilityAssessment";
         public const string Pages_ERMCapabilityAssessment_Create = "Pages.ERMCapabilityAssessment.Create";
         public const string Pages_ERMCapabilityAssessment_Edit = "Pages.ERMCapabilityAssessment.Edit";
@@ -577,7 +587,6 @@
         public const string Pages_Risks_Create = "Pages.Risks.Create";
         public const string Pages_Risks_Edit = "Pages.Risks.Edit";
         public const string Pages_Risks_Delete = "Pages.Risks.Delete";
-
 
         //public const string Pages_LegendKeys = "Pages.LegendKeys";
         //public const string Pages_LegendKeys_Create = "Pages.LegendKeys.Create";

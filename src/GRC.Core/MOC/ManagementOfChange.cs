@@ -10,6 +10,7 @@ using Abp.Domain.Entities;
 using GRC.MOC.Dtos;
 using System.Collections.Generic;
 using GRC.WorkManagement;
+using GRC.BCM;
 
 namespace GRC.MOC
 {
@@ -20,8 +21,13 @@ namespace GRC.MOC
         public int? LocationId { get; set; }
         public virtual int? ChangeSource { get; set; }
         public virtual int? ChangePriority { get; set; }
-
+        public virtual int? ChangeDuration { get; set; }
         public virtual string Description { get; set; }
+        public virtual string AffectedStakeholders { get; set; }
+
+        public virtual string Reason { get; set; }
+        public virtual string Benefit { get; set; }
+        public virtual string ImpactAssessment { get; set; }
 
         public virtual int? IsRisk { get; set; }
         public virtual int? DocumentManagementId { get; set; }
@@ -38,6 +44,15 @@ namespace GRC.MOC
         public virtual string Signature { get; set; }
 
         public virtual DateTime? ImplementationDate { get; set; }
+        public virtual int? ImplementationStatus { get; set; }
+
+        public virtual string ImplementationNotes { get; set; }
+
+        public virtual string PostEvaluationMethod { get; set; }
+        public virtual string PostEvaluationResult { get; set; }
+        public virtual DateTime? ImplementationClosingDate { get; set; }
+
+
         public virtual DateTime? AprrovalDate { get; set; }
 
         public virtual string ImplementeeSignature { get; set; }
@@ -55,6 +70,23 @@ namespace GRC.MOC
         public virtual bool IsPersonnelTrained { get; set; }
 
         public virtual bool IsCustomerNotified { get; set; }
+
+        public virtual int? IsFormalStudy { get; set; }
+
+        public virtual string StudyDetails { get; set; }
+        public virtual string DocumentationUpdates { get; set; }
+        public virtual string CostDetails { get; set; }
+
+
+        public virtual int? IsFormalTraining { get; set; }
+        public virtual string TrainingDetails { get; set; }
+
+
+        public virtual string RiskAssessment { get; set; }
+        public virtual string ImplementationPlan { get; set; }
+        public virtual string ResourceRequired { get; set; }
+        public virtual string CommunicationPlan { get; set; }
+
 
         public virtual long? AssignedToId { get; set; }
 
@@ -76,10 +108,15 @@ namespace GRC.MOC
         [ForeignKey("TypeOfChangeId")]
         public TypeOfChange TypeOfChangeFk { get; set; }
 
-        public virtual long? OrganizationUnitId { get; set; }
+              public virtual long? OrganizationUnitId { get; set; }
 
         [ForeignKey("OrganizationUnitId")]
         public OrganizationUnit OrganizationUnitFk { get; set; }
+
+        public virtual int? ProcessId { get; set; }
+
+        [ForeignKey("ProcessId")]
+        public BIProcess BIProcessFk { get; set; }
 
         public virtual byte[] Bytes { get; set; }
 

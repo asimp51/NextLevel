@@ -76,59 +76,122 @@
 
             });
            
-              var newElement="";
+            //  var newElement="";
+            //$(document).on("click", ".AIbutton", function (e) {
+            //    // abp.ui.setBusy();
+            //    let data = [];
+            //    var id = this.id;
+            //    var masterId = $(this).attr("data-id");
+
+            //    _viewActionPlanModal.open({ MasterId: masterId });
+
+            //    e.stopImmediatePropagation();
+
+            //    var source = new EventSource(`${abp.appPath}App/Todolists/GetActionPlan?Task=${id}`);
+            //    var eventList = document.getElementById("actionplan");
+
+            //    source.onmessage = function (event) {
+            //        var val = event.data;
+
+            //        if (["lengthC", "stopC"].includes(val)) {
+            //            source.close();
+            //            return;
+            //        }
+
+            //        var isNumeric = $.isNumeric(val);
+
+            //        if (isNumeric) {
+            //            var linebreak = document.createElement("br");
+            //            eventList.appendChild(linebreak);
+            //        }
+
+            //        var div = document.createElement("div");
+            //        div.classList.add("custom-control", "custom-checkbox");
+            //        eventList.appendChild(div);
+
+            //        var checkbox = document.createElement("input");
+            //        checkbox.type = "checkbox";
+            //        checkbox.name = "name";
+            //        checkbox.value = val;
+            //        checkbox.id = "default" + val;
+            //        checkbox.classList.add("custom-control-input", "form-check-input");
+            //        div.appendChild(checkbox);
+
+            //        var label = document.createElement("label");
+            //        label.setAttribute("for", "default" + val);
+            //        label.classList.add("custom-control-label");
+
+            //        // Filter out unwanted characters
+            //        if (!isNumeric && val !== "." && val !== ' "') {
+            //            label.textContent = val;
+            //        }
+
+            //        div.appendChild(label);
+            //    };
+            //});
+
+
             $(document).on("click", ".AIbutton", function (e) {
-                // abp.ui.setBusy();
+                debugger;
                 let data = [];
                 var id = this.id;
                 var masterId = $(this).attr("data-id");
 
-                _viewActionPlanModal.open({ MasterId: masterId });
 
                 e.stopImmediatePropagation();
 
-                var source = new EventSource(`${abp.appPath}App/Todolists/GetActionPlan?Task=${id}`);
-                var eventList = document.getElementById("actionplan");
+                // Open modal and pass callback function for when modal is shown
+                _viewActionPlanModal.open(
+                    { MasterId: masterId },
+                    null, // getResultCallback
+                    function (modal) { // onShownCallback - this runs AFTER modal is fully opened
 
-                source.onmessage = function (event) {
-                    var val = event.data;
+                        // Start the stream only after modal is opened
+                        var source = new EventSource(`${abp.appPath}App/Todolists/GetActionPlan?Task=${id}`);
+                        var eventList = document.getElementById("actionplan");
 
-                    if (["lengthC", "stopC"].includes(val)) {
-                        source.close();
-                        return;
+                        source.onmessage = function (event) {
+                            var val = event.data;
+
+                            if (["lengthC", "stopC"].includes(val)) {
+                                source.close();
+                                return;
+                            }
+
+                            var isNumeric = $.isNumeric(val);
+
+                            if (isNumeric) {
+                                var linebreak = document.createElement("br");
+                                eventList.appendChild(linebreak);
+                            }
+
+                            var div = document.createElement("div");
+                            div.classList.add("custom-control", "custom-checkbox");
+                            eventList.appendChild(div);
+
+                            var checkbox = document.createElement("input");
+                            checkbox.type = "checkbox";
+                            checkbox.name = "name";
+                            checkbox.value = val;
+                            checkbox.id = "default" + val;
+                            checkbox.classList.add("custom-control-input", "form-check-input");
+                            div.appendChild(checkbox);
+
+                            var label = document.createElement("label");
+                            label.setAttribute("for", "default" + val);
+                            label.classList.add("custom-control-label");
+
+                            // Filter out unwanted characters
+                            if (!isNumeric && val !== "." && val !== ' "') {
+                                label.textContent = val;
+                            }
+
+                            div.appendChild(label);
+                        };
                     }
-
-                    var isNumeric = $.isNumeric(val);
-
-                    if (isNumeric) {
-                        var linebreak = document.createElement("br");
-                        eventList.appendChild(linebreak);
-                    }
-
-                    var div = document.createElement("div");
-                    div.classList.add("custom-control", "custom-checkbox");
-                    eventList.appendChild(div);
-
-                    var checkbox = document.createElement("input");
-                    checkbox.type = "checkbox";
-                    checkbox.name = "name";
-                    checkbox.value = val;
-                    checkbox.id = "default" + val;
-                    checkbox.classList.add("custom-control-input", "form-check-input");
-                    div.appendChild(checkbox);
-
-                    var label = document.createElement("label");
-                    label.setAttribute("for", "default" + val);
-                    label.classList.add("custom-control-label");
-
-                    // Filter out unwanted characters
-                    if (!isNumeric && val !== "." && val !== ' "') {
-                        label.textContent = val;
-                    }
-
-                    div.appendChild(label);
-                };
+                );
             });
+
 
     $(document).on('change', ".form-check-input", function (e) {
        

@@ -8,4 +8,11 @@ namespace GRC.ObjectiveManagement.Dtos
 
 		public string DisplayName { get; set; }
     }
+
+    public class OrganizationUnitDetailsDto
+    {
+        public string Vision { get; set; }
+        public string Mission { get; set; }
+        public string Values { get; set; }
+    }
 }
