@@ -87,6 +87,13 @@
 								action: function (data) {
 									deleteCorrectiveAction(data.record.correctiveAction);
 								}
+							},
+							{
+								text: app.localize('Report'),
+								action: function (data) {
+									//window.location = "/App/CorrectiveActions/CorrectiveActionReport/" + data.record.correctiveAction.id;
+									window.open("/App/CorrectiveActions/CorrectiveActionReport/" + data.record.correctiveAction.id, "_blank");
+								}
 							}]
 					}
 				},

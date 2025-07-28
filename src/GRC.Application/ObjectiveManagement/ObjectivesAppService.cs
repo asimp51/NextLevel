@@ -2055,7 +2055,7 @@ namespace GRC.ObjectiveManagement
        
 
 
-            public async Task<GetObjectiveReportDto> GetObjectiveTree1(int? id)
+            public async Task<ObjectiveDto> GetObjectiveTree1(int? id)
             {
                 if (id == null) return null;
 
@@ -2070,14 +2070,14 @@ namespace GRC.ObjectiveManagement
                 // For each key result, get its tasks and add as child
                 foreach (var keyResult in keyResults)
                 {
-                    keyResult.Tasks = await GetTasksForObjective1(keyResult.Objective.Id);
+                    keyResult.TasksWithCount = await GetTasksForObjective1(keyResult.Id);
                     mainObjective.KeyResults.Add(keyResult);
                 }
 
                 return mainObjective;
             }
 
-            private async Task<GetObjectiveReportDto> GetObjectiveWithDetails(int id)
+            private async Task<ObjectiveDto> GetObjectiveWithDetails(int id)
             {
                 return await (from o in _objectiveRepository.GetAll()
                               join ou in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals ou.Id into ouJoin
@@ -2089,10 +2089,9 @@ namespace GRC.ObjectiveManagement
                               join t in _lookup_tblTeamRepository.GetAll() on o.TeamId equals t.Id into tJoin
                               from t in tJoin.DefaultIfEmpty()
                               where o.Id == id
-                              select new GetObjectiveReportDto
+                              select new ObjectiveDto
                               {
-                                  Objective = new ObjectiveDto
-                                  {
+                                 
                                       Id = o.Id,
                                       Description = o.Description,
                                       Title = o.Title,
@@ -2110,7 +2109,7 @@ namespace GRC.ObjectiveManagement
                                       EndDate = o.EndDate,
                                       Duration = o.Duration,
                                       ToDate = o.ToDate,
-                                  },
+                                 
                                   OrganizationUnitDisplayName = ou != null ? ou.DisplayName : null,
                                   ObjectiveLevelLevelName = ol != null ? ol.LevelName : null,
                                   TblTeamTeamName = t != null ? t.TeamName : null,
@@ -2118,7 +2117,7 @@ namespace GRC.ObjectiveManagement
                               }).FirstOrDefaultAsync();
             }
 
-            private async Task<List<GetObjectiveReportDto>> GetKeyResults1(int parentId)
+            private async Task<List<ObjectiveDto>> GetKeyResults1(int parentId)
             {
                 return await (from kr in _objectiveRepository.GetAll()
                               join ou in _lookup_organizationUnitRepository.GetAll() on kr.OrganizationUnitId equals ou.Id into ouJoin
@@ -2130,10 +2129,9 @@ namespace GRC.ObjectiveManagement
                               join t in _lookup_tblTeamRepository.GetAll() on kr.TeamId equals t.Id into tJoin
                               from t in tJoin.DefaultIfEmpty()
                               where kr.ParentId == parentId
-                              select new GetObjectiveReportDto
+                              select new ObjectiveDto
                               {
-                                  Objective = new ObjectiveDto
-                                  {
+                                  
                                       Id = kr.Id,
                                       Title = kr.Title,
                                       Description = kr.Description,
@@ -2153,7 +2151,7 @@ namespace GRC.ObjectiveManagement
                                       Duration = kr.Duration,
                                       ToDate = kr.ToDate,
                                       ResultTypeName = kr.ResultTypeName,
-                                  },
+                                 
                                   OrganizationUnitDisplayName = ou != null ? ou.DisplayName : null,
                                   ObjectiveLevelLevelName = ol != null ? ol.LevelName : null,
                                   TblTeamTeamName = t != null ? t.TeamName : null,
