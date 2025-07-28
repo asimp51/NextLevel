@@ -105,8 +105,9 @@
 
         });
         function AddKeyResults(data) {
+            var Id = data.Id;
             _keyResultsService.updateProgress({
-                id: data.Id,
+                id: Id,
                 progress: 0,
                 // contentType: "application/json; charset=utf-8",
                 //data: JSON.stringify({
@@ -118,7 +119,7 @@
                 debugger;
                 //  abp.notify.info(app.localize('SavedSuccessfully'));
                 //$("#P" + data.id).attr("data-percent", data.progress.toString());
-                var dataR = $("#MasterRecordId").val();
+                var dataR = Id;
                 //  $("#progress" + dataR).css('width', data + "%");
                 $("#Ob" + dataR).find("td:eq(6) > small").text("Completion with:" + data + "%");
 

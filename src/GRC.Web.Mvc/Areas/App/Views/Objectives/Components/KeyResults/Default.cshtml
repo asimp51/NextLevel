@@ -17,7 +17,7 @@
 }
 <input type="hidden" value="@MasterRecordId" />
 <script>
-    $("#KRcounts").html(@Model.KeyResults.Count)
+    $("#KRcounts"+@MasterRecordId).html(@Model.KeyResults.Count)
 
 </script>
 @if (Model.KeyResults.Count > 0)
@@ -873,7 +873,7 @@ _todolistsService.createList(data).done(function () {
                         }).done(function (data) {
                                         //  abp.notify.info(app.localize('SavedSuccessfully'));
                                         //$("#P" + data.id).attr("data-percent", data.progress.toString());
-                                        var dataR = $("#MasterRecordId").val();
+                                        var dataR = @itm.Objective.ParentId;
                                        // var dataR = $("#Description").val();
 
                             //  $("#progress" + dataR).css('width', data + "%");
@@ -1028,7 +1028,7 @@ else
         $(document).on("click", '.addKR', function (e) {
             debugger
             e.stopImmediatePropagation();
-            _createOrEditModalKr.open({ MasterRecordId: $('#MasterRecordId').val(),Description: $("#Description").val()});
+            _createOrEditModalKr.open({ MasterRecordId: this.id,Description: $("#Description").val()});
 
 
         });

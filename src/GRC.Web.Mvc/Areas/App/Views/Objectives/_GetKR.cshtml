@@ -24,7 +24,7 @@
 
     <ul class="nav nav-pills" role="tablist">
         <li class="nav-item">
-            <a class="nav-link active" data-toggle="tab" id="KR" href="#js_pill_border_icon-4"><i class="fal fa-key mr-1"></i>@L("KeyResults")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="KRcounts"></span></a>
+            <a class="nav-link active" data-toggle="tab" id="KR" href="#js_pill_border_icon-4"><i class="fal fa-key mr-1"></i>@L("KeyResults")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="KRcounts@(MasterRecordId)"></span></a>
         </li>
         <li class="nav-item">
             <a class="nav-link" id="comments" data-toggle="tab" href="#js_pill_border_icon-5"><i class="fal fa-comments mr-1"></i>@L("Communication")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
@@ -43,7 +43,7 @@
             </div>
                @if (CreatorId == AbpSession.UserId)
                {
-            <button class="btn btn-sm btn-success addKR">@L("AddKeyResult")</button>
+            <button class="btn btn-sm btn-success addKR" id="@MasterRecordId">@L("AddKeyResult")</button>
             @if (IsFeatureEnabled(AppFeatures.AIFeature))
             {
                 <div id="@MasterRecordId" class="AIbutton2 btn btn-sm   btn-pills waves-effect waves-themed">
@@ -544,7 +544,7 @@
             debugger
             e.stopImmediatePropagation();
             var button = $(this);
-            _createOrEditModalKr.open({MasterRecordId:$("#MasterRecordId").val(),Description: $("#Description").val()});
+            _createOrEditModalKr.open({MasterRecordId:this.id,Description: $("#Description").val()});
 
 
         });

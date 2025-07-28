@@ -1,0 +1,1036 @@
+﻿@using GRC.Web.Areas.App.Models.Objectives
+@using Abp.Timing
+@using Abp.Configuration
+@using Abp.Extensions
+@using GRC.Web.Areas.App.Views.Shared.Components.AppTodo
+@using CultureHelper = GRC.Localization.CultureHelper
+@using GRC.Features;
+@model CreateOrEditObjectiveViewModel
+@{ 
+    int MasterRecordId = ViewBag.MasterRecordId;
+    double? actualval = 0;
+    var resultval=string.Empty;
+    string StartValue = string.Empty;
+    string TargetValue= string.Empty;
+    long? UserId =null ;
+
+}
+<input type="hidden" value="@MasterRecordId" />
+<script>
+    $("#KRcounts"+@MasterRecordId).html(@Model.KeyResults.Count)
+
+</script>
+@if (Model.KeyResults.Count > 0)
+{
+    @foreach (var itm in Model.KeyResults)
+    {
+        StartValue = itm.Objective.StartValue == null ? "0" : itm.Objective.StartValue;
+        TargetValue = itm.Objective.TargetValue == null ? "0" : itm.Objective.TargetValue;
+        UserId= itm.Objective.UserId == null ? 0 : itm.Objective.UserId;
+        <div id="panel-11" class="panel panel-tag">
+            <div class="panel-hdr mt-3 pb-3">
+
+                 @{
+                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + itm.Objective.UserId;
+                    }
+               
+                    <img src="~/Images/objectives.png" style="width:42px" class="mr-2"/>
+                    <h2>
+                        <span class="">@itm.Objective.Description</span>
+                    </h2>
+                @if (itm.Objective.StartValue != null && itm.Objective.TargetValue != null)
+                {
+                <div class="js-easy-pie-chart color-info-500 position-relative d-inline-flex align-items-center justify-content-center" data-percent="@itm.Objective.Progress" data-piesize="40" data-linewidth="10" data-scalelength="5">
+							<div title="@itm.UserName" class="d-flex align-items-center justify-content-center position-absolute">
+								<img src="@profilePicture" class="profile-image-md rounded-circle d-block" alt="@itm.UserName">
+							</div>
+                    </div>
+                    }
+               @* <div class="d-inline-block align-middle  mr-2" title="@itm.UserName">
+                    @{
+                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + itm.Objective.UserId;
+                    }
+                    <span class="profile-image-md rounded-circle d-block" style="background-image: url('@profilePicture'); background-size: cover;"></span>
+                </div>*@
+               
+                <div class="mr-3 ml-4 mt-2 width-xl rounded col-md-3">
+                    @if (itm.Objective.StartValue != null && itm.Objective.TargetValue != null)
+                    {
+   @if (CultureHelper.IsRtl)
+                        {
+                            <input class="form-control m-input P@(itm.Objective.Id)" id="@itm.Objective.Id" @(Convert.ToDouble(itm.Objective.StartValue) > Convert.ToDouble(itm.Objective.TargetValue) ? "" : "data-reverse=true" ) name="progress" />
+                        }
+                        else
+                        {
+                                                        <input class="form-control m-input P@(itm.Objective.Id)" id="@itm.Objective.Id" @(Convert.ToDouble(itm.Objective.StartValue) > Convert.ToDouble(itm.Objective.TargetValue) ? "data-reverse=true" : "" ) name="progress" />
+
+                        }                    }
+                </div>
+                <div class="B@(itm.Objective.Id)"></div>
+
+                @if (itm.Objective.StartValue != null && itm.Objective.TargetValue != null)
+                { 
+                if (Convert.ToDouble(itm.Objective.StartValue) < Convert.ToDouble(itm.Objective.TargetValue))
+                {
+                actualval = ((Convert.ToDouble(itm.Objective.TargetValue) - Convert.ToDouble(itm.Objective.StartValue)) / 100) * (Convert.ToDouble(itm.Objective.Progress)) + Convert.ToDouble(itm.Objective.StartValue);
+                actualval = Math.Round(actualval.Value, MidpointRounding.AwayFromZero);
+                }
+                else
+                {
+                actualval = Convert.ToDouble(itm.Objective.StartValue) - ((Convert.ToDouble(itm.Objective.StartValue) - Convert.ToDouble(itm.Objective.TargetValue)) * (Convert.ToDouble(itm.Objective.Progress) / 100));
+
+                }
+                 resultval = Model.ResultTypeList.Where(c => c.Value == itm.Objective.ResultType.ToString()).FirstOrDefault().Text == "Other" ? itm.Objective.ResultTypeName : Model.ResultTypeList.Where(c => c.Value == itm.Objective.ResultType.ToString()).FirstOrDefault().Text;
+
+                }
+               
+                    <div class="panel-toolbar mt-3 ml-3 col-md-1">
+                         <div class="input-group-append">
+                              @if (itm.Objective.CreatorUserId == AbpSession.UserId)
+                        {
+                            <ul class="dropdown-menu">
+                                @if ((itm.Objective.UserId != null && itm.Objective.UserId == AbpSession.UserId) || itm.Objective.CreatorUserId == AbpSession.UserId)
+                                {
+                                    <li><a data-template-id="@itm.Objective.Id"  class="editdetailplan"><i class="fas fa-edit pr-2"></i>Edit</a></li>
+                                }
+                                @if (itm.Objective.CreatorUserId == AbpSession.UserId)
+                                {
+                                    <li><a data-template-id="@itm.Objective.Id" class="js-delete"><i class="fas fa-trash pr-2"></i>Delete</a></li>
+                                }
+                                 @if (itm.Objective.UserId != null && itm.Objective.UserId == AbpSession.UserId) 
+                                {
+                                   <li><a  id="@itm.Objective.Id" class="addTask"><i class="fas fa-pen pr-2"></i> @L("AssignATask")</a></li>
+
+                                }
+                            </ul>
+                            <button class="btn1 btn-xs dropdown-toggle dropdown-toggle-split waves-effect waves-themed" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span></button>
+                        }
+                    </div>
+                    @*             @if ((itm.Objective.UserId != null && itm.Objective.UserId == AbpSession.UserId) ||itm.Objective.CreatorUserId == AbpSession.UserId )
+                {
+                        <button data-template-id="@itm.Objective.Id" class="btn btn-sm  btn-icon btn-inline-block mr-1 editdetailplan">
+                        <i class="fal fa-edit"></i>
+                    </button>
+                }
+                      @if (itm.Objective.CreatorUserId == AbpSession.UserId)
+                {
+                    <button data-template-id="@itm.Objective.Id" class="btn btn-sm  btn-icon btn-inline-block mr-1 js-delete">
+                        <i class="fal fa-trash"></i>
+                    </button>
+                } *@
+                    @*<button class="btn btn-icon btn-sm btn-success shadow-0 rounded-circle waves-effect waves-themed">
+                <i class="fal fa-cog"></i>
+            </button>*@
+                </div>
+                
+            </div>
+            <div class="panel-container show">
+                <div class="panel-content" @((itm.Objective.UserId != null && itm.Objective.UserId == AbpSession.UserId) ? "" :"style=display:none" )>
+                    <div class="accordion accordion-clean" id="js_demo_accordion-@(itm.Objective.Id)">
+                        <div class="card">
+                            <div class="card-header">
+                                @if (itm.Objective.UserId != null && itm.Objective.UserId == AbpSession.UserId) 
+                                {
+                                <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-@(itm.Objective.Id)a" aria-expanded="false">
+                                    <span class="mr-2">
+                                        <span class="collapsed-reveal">
+                                            <i class="fal fa-minus fs-xl"></i>
+                                        </span>
+                                        <span class="collapsed-hidden">
+                                            <i class="fal fa-plus fs-xl"></i>
+                                        </span>
+                                    </span>
+
+                                    @L("CreateActionPlan")
+                                    <span class="badge badge-pill ml-2 badge-danger fw-400 l-h-n num-of-tasksi_34" id="taskC@(itm.Objective.Id)">
+                                     </span>
+                                </a>
+                                                                @* <a href="#" id="@itm.Objective.Id" class="btn btn-outline-dark btn-pills waves-effect waves-themed float-right addTask"><i class="fal fa-pen"></i> @L("AssignATask")</a> *@
+
+                                }
+                                @*<button type="button" id="@itm.Objective.Id" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed float-right edittodo"><i class="fa fa-save"></i> </button>*@
+
+
+                            </div>
+                            @if (itm.Objective.UserId != null && itm.Objective.UserId == AbpSession.UserId)
+                            { 
+                                <div id="js_demo_accordion-@(itm.Objective.Id)a" class="collapse" data-parent="#js_demo_accordion-@(itm.Objective.Id)" style="">
+                                    <div class="card-body">
+                                        <div class="panel-body">
+                                            <ul class="nav nav-pills" role="tablist">
+                                                <li class="nav-item">
+                                                    <a class="nav-link active" data-toggle="tab" href="#js_pill_border_icon-4@(itm.Objective.Id)"><i class="fal fa-th-list mr-1"></i>@L("HighLevelPlan")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="planscounts"></span></a>
+                                                </li>
+                                                <li class="nav-item">
+                                                    <a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-5@(itm.Objective.Id)"><i class="fal fa fa-indent mr-1"></i>@L("DetailActionPlan")<span class="badge1 badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
+                                                </li>
+                                             @*    <li class="nav-item">
+                                                    <a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-6@(itm.Objective.Id)"><i class="fal fa fa-indent mr-1"></i>@L("Problems")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
+                                                </li> *@
+                                            </ul>
+                                            <div class="tab-content py-3">
+                                                <div class="tab-pane fade active show" id="js_pill_border_icon-4@(itm.Objective.Id)" role="tabpanel">
+                                                    <div class="form-group">
+            <div class="input-group">
+                <input type="text" class="form-control" required aria-label="Text input with segmented dropdown button" id="Title@(itm.Objective.Id)">
+                <div class="input-group-append">
+
+                    <button id="@itm.Objective.Id" type="button" class="btn btn-secondary  waves-effect waves-themed addTodo">@L("AddTodolist")</button>
+
+
+                </div>
+            </div>
+             @if (IsFeatureEnabled(AppFeatures.AIFeature))
+             {
+             <div id="@itm.Objective.Description" data-id="@itm.Objective.Id" class="AIbutton10 btn btn-sm  btn-pills waves-effect waves-themed">
+                <span><img height="50px" src="~/Images/robot2.gif" /></span> <b><u>@L("AskZaki")</u></b>
+            </div>
+              }
+        </div>
+        <div class="widget-body smart-form@(itm.Objective.Id)">
+                                                        @await Component.InvokeAsync(typeof(AppTodoViewComponent), new { TaskId = @itm.Objective.Id, ModuleId = 3 })
+
+
+        </div>
+                                                </div>
+                                             
+
+                                                <div class="tab-pane fade" id="js_pill_border_icon-5@(itm.Objective.Id)" role="tabpanel">
+                                                    <div id="ObjectiveTask">
+                                                     
+                                                           
+                                                            <table id="TodolistsTable@(itm.Objective.Id)" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100">
+                                                                <thead>
+                                                                    <tr>
+                                                                    <th>@L("ActionPlanTitle")</th>
+                                                                        <th>@L("DueDate")</th>
+
+                                                                        <th>@L("Status")</th>
+                                                                        <th>@L("Priority")</th>
+
+                                                                        <th>@L("AssignedTo")</th>
+                                                                        <th>@L("Actions")</th>
+                                                                    </tr>
+                                                                </thead>
+                                                            </table>
+                                                            <script>
+                                                            
+                    var _todolistsService = abp.services.app.todolists;
+                        var _$todolistsTable = $('#TodolistsTable' +@itm.Objective.Id);
+                        var _permissions = {
+                            create: abp.auth.hasPermission('Pages.Todolists.Create'),
+                            edit: abp.auth.hasPermission('Pages.Todolists.Edit'),
+                            'delete': abp.auth.hasPermission('Pages.Todolists.Delete')
+                        };
+                                                        var dataTable@(itm.Objective.Id) = _$todolistsTable.DataTable({
+                                        paging: true,
+                                        serverSide: true,
+                                        processing: true,
+                                        bFilter: false,
+
+                                        listAction: {
+                                           ajaxFunction: _todolistsService.getModuleTodo,
+                                            inputFilter: function () {
+                                                return {
+                                                    filter: $('#TodolistsTableFilter').val(),
+                                                    titleFilter: $('#TitleFilterId').val(),
+                                                    descriptionFilter: $('#DescriptionFilterId').val(),
+                                                    maxMasterRecordIdFilter: @itm.Objective.Id,
+                                                    maxModuleIdFilter: 3
+                                                };
+                                            }
+                                        },
+                                        columnDefs: [
+
+                                            {
+                                                targets: 5,
+                                                data: null,
+                                                orderable: false,
+                                                autoWidth: false,
+                                                defaultContent: '',
+                                                rowAction: {
+                                                cssClass: '',
+                                                text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+                                                items: [
+
+                                                    {
+                                                        text: app.localize('Edit'),
+                                                        visible: function () {
+                                                            return _permissions.edit;
+                                                        },
+                                                        action: function (data) {
+                                                              $("#keyresultId").val(data.record.todolist.masterRecordId)
+
+                                                            _createOrEditModal.open({ id: data.record.todolist.id, MasterRecordId: data.record.todolist.masterRecordId, ModuleId: 3 });
+                                                        }
+                                                    },
+                                                    //{
+                                                    //    text: app.localize('History'),
+                                                    //    visible: function () {
+                                                    //        return entityHistoryIsEnabled();
+                                                    //    },
+                                                    //    action: function (data) {
+                                                    //        _entityTypeHistoryModal.open({
+                                                    //            entityTypeFullName: _entityTypeFullName,
+                                                    //            entityId: data.record.todolist.id
+                                                    //        });
+                                                    //    }
+                                                    //},
+                                                    {
+                                                        text: app.localize('Delete'),
+                                                        visible: function () {
+                                                            return _permissions.delete;
+                                                        },
+                                                        action: function (data) {
+                                                            deleteTodolist@(itm.Objective.Id)(data.record.todolist.id);
+                                                        }
+                                                    }
+                                                 ]
+                                                }
+                                            },
+                                            {
+                                                targets: 0,
+                                                data: "todolist.title",
+                                                name: "title"
+                                            },
+
+                                            {
+                                                targets: 1,
+                                                data: "todolist.dueDate",
+                                                name: "dueDate",
+                                                render: function (dueDate) {
+                                                    if (dueDate) {
+                                                  return moment.utc(dueDate).local().format('L');
+
+                                                    }
+                                                    return "";
+                                                }
+
+                                            },
+                                            {
+                                                targets: 2,
+                                                data: "todolist.status",
+                                                name: "Status",
+                                                render: function (Status) {
+                                                    if (Status == 1) {
+                                                        return '<span>🆕 New</span>';
+                                                    }
+                                                    if (Status == 2) {
+                                                        return '<span>🏃‍ In Progress</span>';
+                                                    }
+                                                    if (Status == 3) {
+                                                        return '<span>🚩 On Hold</span>';
+                                                    }
+                                                    if (Status == 4) {
+                                                        return '<span>✅  Completed</span>';
+                                                    }
+                                                    else {
+                                                        return '<span>⦿  Overdue</span>';
+                                                    }
+
+
+                                                    //   return Status + " %";
+                                                }
+
+
+                                            },
+                                            {
+                                                targets: 3,
+                                                data: "todolist.priority",
+                                                name: "Priority",
+                                                render: function (Priority) {
+                                                    if (Priority == 1) {
+                                                        return '<span><i style="color: rgb(216, 216, 216)" class="fas fa-flag mr-1"></i> Low</span>';
+                                                    }
+                                                    if (Priority == 2) {
+                                                        return '<span> <i style="color: rgb(111, 221, 255)" class="fas fa-flag mr-1"></i> Medium</span>';
+                                                    }
+                                                    if (Priority == 3) {
+                                                        return '<span> <i style="color: rgb(255, 204, 0)" class="fas fa-flag mr-1"></i>High</span>';
+                                                    }
+                                                   
+                                                  if (Priority == 4) {                                                       
+                                                        return '<span> <i style="color: rgb(245, 0, 0)" class="fas fa-flag mr-1"></i>Urgent</span>';
+                                                    }
+                                                     else {
+                                                         return "";
+                                                    }
+                                                    //   return Status + " %";
+                                                }
+                                            },
+
+
+                                                                                                     {
+                                                                                  targets: 4,
+                                                                                  data: "assignees",
+                                                                                  name: "assignees",
+                                                                                  render: function (assignees, type, row, meta) {
+                                                                                      var html = "<div class='dropdown fs-sm d-flex align-items-center'>";
+                                                                                      var html1 = '<div class="dropdown-menu dropdown-md">' +
+                                                                                          '<ul class="link-list-opt no-bdr">';
+                                                                                      var html3 = "";
+                                                                                      if (assignees.length > 0) {
+                                                                                          for (i = 0; i < assignees.length; i++) {
+                                                                                              var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + assignees[i].id;
+
+                                                                                              if (i < 4) {
+
+                                                                                                  html += '<a href="#" class="btn-m-s" title="' + assignees[i].fullName + '"><img src = "' + profilePicture1 + '" class="profile-image-sm rounded-circle">  </a >';
+                                                                                              }
+                                                                                              else if (i == 4) {
+                                                                                                  html += '<a href="#" class="btn-m-s fs-xs dropdown-toggle" data-toggle="dropdown" title="' + assignees[i].fullName + '">' +
+                                                                                                      '<span data-hasmore="+' + (i + 1) + '" class="rounded-circle profile-image-sm">' +
+                                                                                                      '<img src="' + profilePicture1 + '" title="' + assignees[i].fullName + '" class="profile-image-sm rounded-circle" alt="aa">' +
+                                                                                                      '</span>' +
+                                                                                                      '</a>';
+                                                                                              }
+                                                                                              else {
+
+
+                                                                                                  var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + assignees[i].id;
+
+                                                                                                  html3 += ' <li>' +
+                                                                                                      '<div class="user-card">';
+                                                                                                  if (assignees[i].profilePictureId != null) {
+                                                                                                      html3 += '<div class="">' +
+                                                                                                          ' <a href="#" class="btn-m-s" title="' + assignees[i].fullName + '">' +
+                                                                                                          '<img src="' + profilePicture1 + '" title="' + assignees[i].fullName + '" class="profile-image-sm rounded-circle" alt="' + assignees[i].fullName + '">' +
+                                                                                                          '</a>' +
+                                                                                                          ' </div>';
+                                                                                                  }
+                                                                                                  else {
+                                                                                                      html3 += '<div class="user-avatar sm bg-primary">' +
+                                                                                                          '<span>"' + assignees[i].name.charAt(0).toUpperCase() + ' " "' + assignees[i].surname.charAt(0).toUpperCase() + '"</span>' +
+                                                                                                          '</div>';
+                                                                                                  }
+
+                                                                                                  html3 += '<div class="user-name">' +
+                                                                                                      ' <span class="tb-lead">' + assignees[i].fullName + '</span>' +
+                                                                                                      '  </div>' +
+                                                                                                      '  </div>' +
+                                                                                                      ' </li>';
+                                                                                              }
+                                                                                          }
+
+
+                                                                                          return html + html1 + html3 + '</ul>' +
+                                                                                              '</div>';
+
+
+                                                                                      }
+                                                                                      else {
+                                                                                          var profilePicture1 = "/Profile/GetDefaultProfilePicture";
+                                                                                          html += '<a href="#" class="btn-m-s"><img src = "' + profilePicture1 + '" class="profile-image-sm rounded-circle">  </a >';
+                                                                                          return html;
+
+                                                                                      }
+
+                                                                                  }
+
+
+                                                                              },
+                                        ]
+                                    });
+
+                                      function deleteTodolist@(itm.Objective.Id)(todolist) {
+                                        abp.message.confirm(
+                                            '',
+                                            app.localize('AreYouSure'),
+                                            function (isConfirmed) {
+                                                if (isConfirmed) {
+                                                    _todolistsService.delete({
+                                                        id: todolist
+                                                    }).done(function () {
+                                                        getTodos@(itm.Objective.Id)();
+                                                        abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                                  abp.event.trigger('app.UpdateTodoVC', { TaskId: @itm.Objective.Id, ModuleId: 3 });
+
+                                                    });
+                                                }
+                                            }
+                                        );
+                                    }
+
+
+                                     abp.event.on('app.updateDatatable@(itm.Objective.Id)', function () {
+                                        getTodos@(itm.Objective.Id)();
+                                    })
+                                    function getTodos@(itm.Objective.Id)() {
+            dataTable@(itm.Objective.Id).ajax.reload();
+        }
+
+  $(document).on("click", ".addTodo", function (e) {
+            e.stopImmediatePropagation();
+            var ModuleId = 3;
+            var Id = this.id;
+                                                                var transformedValues = [];
+                                                                transformedValues.push(abp.session.userId)
+            _todolistsService.createOrEdit({
+              //  ParentId: this.id,
+                MasterRecordId: this.id,
+                ModuleId: 3,
+                Title: "Untitled",
+                Description: $('#Title'+this.id).val(),
+                User: transformedValues,
+                Status: 1
+            }).done(function () {
+                abp.notify.info(app.localize('SavedSuccessfully'));
+                abp.event.trigger('app.UpdateTodoVC', { TaskId: Id, ModuleId: ModuleId });
+                 abp.event.trigger('app.updateDatatable' + Id);
+                 $("#Title"+Id).val("");
+
+            }).always(function () {
+            });
+            //    _createOrEditModal.open({ ParentId: this.id, MasterRecordId: this.id, ModuleId: 10 });
+        });
+
+
+
+                                                            </script>
+                                                        
+                                                    </div>
+
+                                                </div>
+                                            </div>
+                                           
+
+                                        </div>
+                                    </div>
+                                </div>
+                                }
+                        </div>
+
+                    </div>
+                   
+
+
+                </div>
+                   <div class="panel-content py-2 rounded-bottom  border-left-0 border-right-0 border-bottom-0 text-muted d-flex">
+    <span class="mr-2">
+        @L("CreationTime") :
+
+    </span>
+    @if (itm.Objective.CreationTime != null)
+    {
+                                                    <span>@itm.Objective.CreationTime.ToLocalTime()</span>
+
+
+    }
+
+    <span class=" ml-auto mr-2">
+                                            @L("LastModificationTime") :
+    </span>
+    @if (itm.Objective.LastModificationTime != null)
+    {
+
+                                            <span>@itm.Objective.LastModificationTime.Value.ToLocalTime()</span>
+
+    }
+
+</div>
+        </div>  
+                </div>        
+
+        <script>
+                 $('.js-easy-pie-chart').easyPieChart({
+        animate: 2000,
+        lineWidth:3,
+        size:60,
+        barColor:"#1dc9b7"
+    });
+            document.querySelector(".B" +@itm.Objective.Id).addEventListener("click", function (e) {
+    party.confetti(this);
+});
+            $(document).on("click", ".addTask", function (e) {
+                e.stopImmediatePropagation();
+
+                $("#ObjectiveId").val(this.id)
+                _createOrEditModal.open({ MasterRecordId:this.id, ModuleId:3});
+            });
+
+
+
+            var _createOrEditModal = new app.ModalManager({
+                viewUrl: abp.appPath + 'App/Todolists/CreateOrEditModal',
+                scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Todolists/_CreateOrEditModal.js',
+                modalClass: 'CreateOrEditTaskModal'
+            });
+
+             var _viewActionPlanModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/Objectives/GetActionPlanModal',
+            modalClass: 'ViewActionPlanModal'
+        });
+
+             var newElement ="";
+
+                                                 $(document).on("click", ".AIbutton10", function (e) {
+                            debugger;
+                                        data = [];
+
+                            var id = this.id;
+                            var MasterId = $(this).attr("data-id");
+
+
+                            e.stopImmediatePropagation();
+
+                            // Open modal and pass callback function for when modal is shown
+                                        _viewActionPlanModal.open(
+                                            { MasterId: MasterId },
+                                null, // getResultCallback
+                                function (modal) { // onShownCallback - this runs AFTER modal is fully opened
+
+
+                                                 var source = new EventSource(abp.appPath + "App/Objectives/GetActionPlan?Task=" + encodeURIComponent(MasterId));
+
+                            source.onmessage = function (event) {
+                                debugger;
+                                var eventList = document.getElementById("actionplan");
+
+                                if (event.data === "stopC" || event.data === 'stopC') {
+                                    source.close(); // stop retry
+                                    return;
+                                }
+
+                                if ($.isNumeric(event.data)) {
+                                    let linebreak = document.createElement("br");
+                                    eventList.appendChild(linebreak);
+
+                                    let div = document.createElement('div');
+                                    div.classList.add('custom-control', 'custom-checkbox');
+                                    eventList.appendChild(div);
+
+                                    let checkbox = document.createElement('input');
+                                    checkbox.classList.add('custom-control-input', 'form-check-input');
+                                    checkbox.type = "checkbox";
+                                    checkbox.name = "name";
+                                    checkbox.value = event.data;
+                                    checkbox.id = "default" + event.data;
+                                    div.appendChild(checkbox);
+
+                                    newElement = document.createElement("label");
+                                    newElement.setAttribute("for", "default" + event.data);
+                                    newElement.classList.add('custom-control-label');
+                                    div.appendChild(newElement); // Moved this line here
+                                }
+                                else {
+                                    if (!$.isNumeric(event.data) && event.data !== "." && event.data !== ' "') {
+                                        if (newElement) {
+                                            newElement.textContent += event.data;
+                                        }
+                                    }
+                                }
+                            };
+
+                            source.onerror = function() {
+                                source.close();
+                            };
+                                }
+                            );
+                        });
+
+
+@*             $(document).on("click", ".AIbutton10", function (e) {
+                debugger;
+                // abp.ui.setBusy();
+                data = [];
+
+                var id = this.id;
+                var MasterId = $(this).attr("data-id");
+
+                _viewActionPlanModal.open({ MasterId: MasterId });
+
+                e.stopImmediatePropagation();
+                var source = new EventSource(abp.appPath + "App/Objectives/GetActionPlan?Task=" + encodeURIComponent(MasterId));
+
+                source.onmessage = function (event) {
+                    debugger;
+                    var eventList = document.getElementById("actionplan");
+
+                    if (event.data === "stopC" || event.data === 'stopC') {
+                        source.close(); // stop retry
+                        return;
+                    }
+
+                    if ($.isNumeric(event.data)) {
+                        let linebreak = document.createElement("br");
+                        eventList.appendChild(linebreak);
+
+                        let div = document.createElement('div');
+                        div.classList.add('custom-control', 'custom-checkbox');
+                        eventList.appendChild(div);
+
+                        let checkbox = document.createElement('input');
+                        checkbox.classList.add('custom-control-input', 'form-check-input');
+                        checkbox.type = "checkbox";
+                        checkbox.name = "name";
+                        checkbox.value = event.data;
+                        checkbox.id = "default" + event.data;
+                        div.appendChild(checkbox);
+
+                        newElement = document.createElement("label");
+                        newElement.setAttribute("for", "default" + event.data);
+                        newElement.classList.add('custom-control-label');
+                        div.appendChild(newElement); // Moved this line here
+                    }
+                    else {
+                        if (!$.isNumeric(event.data) && event.data !== "." && event.data !== ' "') {
+                            if (newElement) {
+                                newElement.textContent += event.data;
+                            }
+                        }
+                    }
+                };
+
+                source.onerror = function() {
+                    source.close();
+                };
+            });
+ *@
+
+              $(document).on('change', ".form-check-input", function (e) {
+       debugger
+                       e.stopImmediatePropagation();
+ if(this.checked)
+            {
+                    var currentRow=$(this).closest("div"); 
+                    var col3=currentRow.find("label").text(); // get current row 3rd TD
+                     let task = {
+                                                     Title: "Untitled",
+
+                                    Description:col3,
+                                    MasterRecordId: $("#MasterId").val(),
+                        ModuleId: 3,
+                        AssignedTo: abp.session.userId,
+                     //   ParentId: $("#MasterId").val(),
+
+                        Status: 1                     
+                     };
+                    data.push(task)
+            }
+            else{
+                 var currentRow=$(this).closest("div"); 
+                    var col3=currentRow.find("label").text(); // get current row 3rd TD
+                     let task = {
+                                                     Title: "Untitled",
+
+                                    Description:col3,
+                                    MasterRecordId: $("#MasterId").val(),
+                        ModuleId: 3,
+                        AssignedTo: abp.session.userId,
+                     //  ParentId: $("#MasterId").val(),
+
+                        Status: 1                     
+                     };
+                    data.pop(task)
+            }
+          
+        });
+           $(document).on('click', ".save-plan", function (e) {
+        debugger
+                abp.ui.setBusy();
+                              e.stopImmediatePropagation();
+_todolistsService.createList(data).done(function () {
+    _viewActionPlanModal.close();
+    abp.event.trigger('app.UpdateTodoVC', { TaskId: $("#MasterId").val(), ModuleId: 3 });
+                             abp.event.trigger('app.updateDatatable' + $("#MasterId").val());
+                                             
+
+                                            }).always(function () {
+
+                                            });
+              
+        });
+
+                              
+
+            function formatState(state) {
+                if (!state.id) {
+                    return state.text;
+                }
+                var profileId = (state.element.title == "" ? null : state.element.title)
+                var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + state.id + "&profilePictureId=" + profileId;
+
+                var $state = $(
+                    '<span><img src="' + profilePicture + '" class="profile-image-sm rounded-circle" /> ' + state.text + '</span>'
+                );
+                return $state;
+
+            }
+
+            $(".select2").select2({
+                templateResult: formatState,
+                templateSelection: formatState
+
+            });
+
+                        var userSelectColor = $('.js-update-hdr-color > [data-class]');
+                        $('.js-update-hdr-color > [data-class]').on('click', function () {
+                            var hdrColor = $(this).attr('data-class')
+                            $(this).parents('.panel').find('.panel-hdr').removeClass().addClass("panel-hdr " + hdrColor);
+                        })
+
+
+            var _keyResultsService = abp.services.app.keyResults;
+                        var _objectivesService = abp.services.app.objectives;
+
+            $(document).on("click",'.editdetailplan',function (e) {
+                debugger;
+                            e.stopImmediatePropagation();
+                        var button = $(this);
+                _createOrEditModalKr.open({ id: button.attr("data-template-id"), MasterRecordId: $('#MasterRecordId').val(), Description: $('#Description').val() });
+
+
+            });
+
+                         var _createOrEditModalKr = new app.ModalManager({
+                        viewUrl: abp.appPath + 'App/KeyResults/CreateOrEditModal',
+                        scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/KeyResults/_CreateOrEditModal.js',
+                        modalClass: 'CreateOrEditKeyResultModal'
+                    });
+            $('.js-delete').click(function (e) {
+                e.stopImmediatePropagation();
+                var button = $(this);
+                deleteKeyResult(button.attr("data-template-id"))
+
+            });
+
+            function deleteKeyResult(keyResult) {
+                abp.message.confirm(
+                    '',
+                    app.localize('AreYouSure'),
+                    function (isConfirmed) {
+                        if (isConfirmed) {
+                                                            debugger;
+
+                            _keyResultsService.delete({
+                                id: keyResult
+                            }).done(function (data) {
+                                abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                debugger;
+                                var dataR = $("#MasterRecordId").val();
+                                //  $("#progress" + dataR).css('width', data + "%");
+                                   $("#Ob" + dataR).find("td:eq(4) > small").text("Completion with:" + data + "%");
+                                $("#Ob" + dataR).find("td:eq(4) > div > div").css('width', data + "%");
+                               $("#Ob" + dataR).find("td:eq(4) > div > div").text(data + "%");
+
+                                  $("#Ob" + dataR).find("td:eq(6) > small").text("Completion with:" + data + "%");
+                                $("#Ob" + dataR).find("td:eq(6) > div > div").css('width', data + "%");
+                                $("#Ob" + dataR).find("td:eq(6) > div > div").text(data + "%");
+                                $("#Ob" + dataR).find("td:first").trigger("click");
+                                 $("#Ob" + dataR).find("td:first").trigger("click");
+
+                                @*abp.event.trigger('app.UpdateObjective', {
+                                    Progress: data,
+
+                                });*@
+                            });
+
+                        }
+                    }
+                );
+            }
+
+
+
+
+            if(@UserId== abp.session.userId) {
+                debugger;
+                $(".P" +@itm.Objective.Id).ionRangeSlider({
+                    type: "single",
+
+                     min :@(Convert.ToDouble(StartValue) < Convert.ToDouble(TargetValue) ? StartValue : TargetValue),
+                    max :@(Convert.ToDouble(TargetValue) < Convert.ToDouble(StartValue) ? StartValue : TargetValue),
+                    from: @actualval,
+                     //   grid: true,
+                    prefix: '@resultval',
+
+                    onFinish: function (data) {
+                                    // Called every time handle position is changed
+                      // alert(data.input[0].dataset.reverse);
+                        if (data.from == data.min && data.input[0].dataset.reverse == "true" ) {
+                            //  $("#M"+@itm.Objective.Id).addClass('hover');
+                            sparkle($(".P" +@itm.Objective.Id).parent(),@itm.Objective.Id)
+                        }
+                        else if (data.from == data.max && data.from_percent != data.to_percent && data.input[0].dataset.reverse != "true") {
+                        //    data.from == data.max
+                                                        sparkle($(".P" +@itm.Objective.Id).parent(),@itm.Objective.Id)
+
+                        }
+                                    // alert(data.input[0].id)
+                                    //console.log(data.from);
+                                    //alert("change"+data.from)
+                                    //alert("change" + data.to)
+                                    //alert("change" + data.from_percent)
+                                    _keyResultsService.updateProgress({
+                                    id: data.input[0].id,
+                            progress: data.from,
+                            // contentType: "application/json; charset=utf-8",
+                            //data: JSON.stringify({
+                            //    "Progress": data.from,
+
+                            //}),
+
+                        }).done(function (data) {
+                                        //  abp.notify.info(app.localize('SavedSuccessfully'));
+                                        //$("#P" + data.id).attr("data-percent", data.progress.toString());
+                                        var dataR = @itm.Objective.ParentId;
+                                       // var dataR = $("#Description").val();
+
+                            //  $("#progress" + dataR).css('width', data + "%");
+                            debugger;
+                            $("#Ob" + dataR).find("td:eq(4) > small").text("Completion with:" + data + "%");
+                             $("#Ob" + dataR).find("td:eq(4) > div > div").css('width', data + "%");
+                            $("#Ob" + dataR).find("td:eq(4) > div > div").text(data + "%");
+
+                             $("#Ob" + dataR).find("td:eq(6) > small").text("Completion with:" + data + "%");
+                             $("#Ob" + dataR).find("td:eq(6) > div > div").css('width', data + "%");
+                             $("#Ob" + dataR).find("td:eq(6) > div > div").text(data + "%");
+                                    
+                           @*    $("#Ob" + dataR).find("td:first").trigger("click");
+                              $("#Ob" + dataR).find("td:first").trigger("click"); *@
+
+                            $("#Ob" + dataR).find("td:eq(7) > div > div").css('width', data + "%");
+                                        abp.event.trigger('app.UpdateObjective', {
+                                Progress: data,
+
+                            });
+                        })
+
+                    },
+
+                    //onFinish: function (data) {
+                    //    // Called then action is done and mouse is released
+
+                    //    console.log(data.to);
+                    //    alert("finish" +data.to)
+
+                    //},
+
+                    //onUpdate: function (data) {
+                    //    // Called then slider is changed using Update public method
+
+                    //    console.log(data.from_percent);
+                    //    alert("update" +data.from_percent)
+
+                    //}
+                });
+
+            }
+                    else {
+                                        $(".P" +@itm.Objective.Id).ionRangeSlider({
+                     min :@(Convert.ToDouble(StartValue) < Convert.ToDouble(TargetValue) ? StartValue : TargetValue),
+                    max :@(Convert.ToDouble(TargetValue) < Convert.ToDouble(StartValue) ? StartValue : TargetValue),
+                    skin: "big",
+                    from: @actualval,
+                    from_min: @actualval,      // set min position for FROM handle (replace FROM to TO to change handle)
+                    from_max: @actualval,
+                    //   grid: true,
+                    prefix: '@resultval ',
+
+
+                });
+
+                    }
+            
+                        //abp.event.on('app.UpdateObjective', function (data) {
+                        //    UpdateObjectives(data);
+                        //});
+            //function UpdateObjectives(data) {
+            //                debugger;
+            //                abp.ui.setBusy();
+
+            //                _objectivesService.update({
+            //                    id: $("#MasterRecordId").val(),
+            //                    progress: data.Progress
+
+            //                }).done(function () {
+            //                    abp.notify.success(app.localize('SavedSuccessfully'));
+
+
+            //                }).always(function () {
+            //                    abp.ui.clearBusy();
+            //                });
+            //            };
+
+
+
+
+
+
+            var _todolistsService = abp.services.app.todolists;
+
+                        $('.edittodo').click(function (e) {
+                            e.stopImmediatePropagation();
+                            var id = this.id;
+
+                            save(id);
+                        });
+
+                        function save(id) {
+                            var _$todolistInformationForm = $('form[name="TodolistInformationsForm'+id+'"]');
+                        _$todolistInformationForm.validate();
+                            if (!_$todolistInformationForm.valid()) {
+                                return;
+                            }
+                            if ($('#Todolist_AssignedTo').prop('required') && $('#Todolist_AssignedTo').val() == '') {
+                                abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
+                                return;
+                            }
+                            debugger;
+                            var todolist = _$todolistInformationForm.serializeFormToObject();
+
+                            abp.ui.setBusy();
+                            _todolistsService.createOrEdit(
+                                todolist
+                            ).done(function (data) {
+                                abp.notify.info(app.localize('SavedSuccessfully'));
+                                debugger;
+                    abp.event.trigger('app.UpdateTodoVC', { TaskId: id, ModuleId: 10 });
+
+                            }).always(function () {
+                                abp.ui.clearBusy();
+                            });
+                        };
+
+            function sparkle(el,id) {
+                debugger;
+                if('@CultureHelper.IsRtl')
+                {
+                                    el.addClass("sparkler").append('<span style="margin-right:150px" class="sparkle"></span>');
+
+                }
+                else
+                {
+                el.addClass("sparkler").append('<span style="margin-left:150px" class="sparkle"></span>');
+                }
+                clearTimeout(timeout);
+                var element = el;
+                $(".B" +id).trigger("click");
+
+                var timeout = setTimeout(function () {
+                    element.removeClass("sparkler").find(".sparkle").remove();
+                }, 1000);
+            }
+
+
+        </script>
+
+    }
+
+}
+else
+{
+    <p>
+        No Record Found
+    </p>
+
+    <script>
+        $(document).on("click", '.addKR', function (e) {
+            debugger
+            e.stopImmediatePropagation();
+            _createOrEditModalKr.open({ MasterRecordId: this.id,Description: $("#Description").val()});
+
+
+        });
+    </script>
+}

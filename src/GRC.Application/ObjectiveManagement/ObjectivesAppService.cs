@@ -1196,21 +1196,10 @@ namespace GRC.ObjectiveManagement
         [AbpAuthorize(AppPermissions.Pages_Objectives_Delete)]
         public async Task Delete(EntityDto input)
         {
-            var parameters = new SqlParameter[] {
-                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0),
-               new  SqlParameter("@Id", input.Id)
-            };
+            var keyResult = await _objectiveRepository.FirstOrDefaultAsync((int)input.Id);
+            if (keyResult.ParentId == null)
+                await _objectiveRepository.DeleteAsync(c => c.ParentId == input.Id);
 
-            var data = ObjectMapper.Map<List<CreateOrEditObjectiveDto>>(await _storeProcedureRepository.GetStoreProcedureService("GetObjectiveChildsInc", parameters));
-            if (data != null)
-            {
-                var obj = data.GroupBy(c => c.ParentId);
-                foreach (var itm in obj)
-                {
-                    //if (itm.Key != input.Id)
-                    await _objectiveRepository.DeleteAsync(c => c.Id == itm.Key);
-                }
-            }
             await _objectiveRepository.DeleteAsync(input.Id);
 
         }
