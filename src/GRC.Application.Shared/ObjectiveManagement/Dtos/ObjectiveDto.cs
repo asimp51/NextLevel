@@ -103,11 +103,17 @@ namespace GRC.ObjectiveManagement.Dtos
         public virtual int? LookAhead { get; set; }
         public virtual List<ObjectiveDto> KeyResult { get; set; }
 
-        public virtual List<ObjectiveDto> KeyResults { get; set; }
+        public virtual List<ObjectiveDto> KeyResults { get; set; } = new List<ObjectiveDto>();
         
         public List<GRC.MRM.Dtos.TodolistDto> Tasks { get; set; }
         
         public List<ObjectiveDto> Children { get; set; }
+        public string ObjectiveLevelLevelName { get; set; }
+        public string OrganizationUnitDisplayName { get; set; }
 
-	}
+        public string UserName3 { get; set; }
+        public string TblTeamTeamName { get; set; }
+        public List<TaskStatusReportDto> TasksWithCount { get; set; } = new List<TaskStatusReportDto>();
+
+    }
 }
