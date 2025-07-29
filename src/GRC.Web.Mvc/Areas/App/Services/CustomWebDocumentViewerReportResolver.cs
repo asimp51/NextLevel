@@ -14,29 +14,34 @@ namespace GRC.Web.Areas.App.Services
     [AutoValidateAntiforgeryToken]
     public class CustomWebDocumentViewerReportResolver : WebDocumentViewerOperationLogger, IWebDocumentViewerReportResolver 
     {
-        IObjectDataSourceInjector DataSourceInjector { get; }
-        ReportStorageWebExtension ReportStorageWebExtension { get; }
+        //IObjectDataSourceInjector DataSourceInjector { get; }
+        //  ReportStorageWebExtension ReportStorageWebExtension { get; }
 
-        public CustomWebDocumentViewerReportResolver(ReportStorageWebExtension reportStorageWebExtension, IObjectDataSourceInjector dataSourceInjector)
-        {
-            DataSourceInjector = dataSourceInjector ?? throw new ArgumentNullException(nameof(dataSourceInjector));
-            ReportStorageWebExtension = reportStorageWebExtension ?? throw new ArgumentNullException(nameof(reportStorageWebExtension));
-        }
+        //public CustomWebDocumentViewerReportResolver(ReportStorageWebExtension reportStorageWebExtension, IObjectDataSourceInjector dataSourceInjector)
+        //{
+        //    DataSourceInjector = dataSourceInjector ?? throw new ArgumentNullException(nameof(dataSourceInjector));
+        //    ReportStorageWebExtension = reportStorageWebExtension ?? throw new ArgumentNullException(nameof(reportStorageWebExtension));
+        //}
+      
+
 
         public XtraReport Resolve(string reportEntry)
         {
 
            if (reportEntry.StartsWith("RiskReport"))
            {
-                var reportData = Task.Run(async () => await ReportStorageWebExtension.GetDataAsync(reportEntry)).Result;
+                //var reportData = Task.Run(async () => await ReportStorageWebExtension.GetDataAsync(reportEntry)).Result;
 
-                using (MemoryStream ms = new MemoryStream(reportData))
-                {
-                    var report = XtraReport.FromStream(ms);
-                    DataSourceInjector.Process(report);
-                    return report;
-                }
-           }
+                //using (MemoryStream ms = new MemoryStream(reportData))
+                //{
+                //    var report = XtraReport.FromStream(ms);
+                //    DataSourceInjector.Process(report);
+                //    return report;
+                //}
+                XtraReport rep = CreateReport(reportEntry);
+                rep.DataSource = CreateObjectDataSource(reportEntry);
+                return rep;
+            }
             else
             {
                 if (reportEntry.StartsWith("EmployeeReport"))

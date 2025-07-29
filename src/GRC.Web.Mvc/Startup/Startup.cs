@@ -179,19 +179,22 @@ namespace GRC.Web.Startup
             services.AddScoped<IWebDocumentViewerAuthorizationService, DocumentViewerAuthorizationService>();
             services.AddScoped<WebDocumentViewerOperationLogger, DocumentViewerAuthorizationService>();
           //  services.AddScoped<IObjectDataSourceInjector, ObjectDataSourceInjector>();
-          //  services.AddScoped<ReportStorageWebExtension, CustomReportStorageWebExtension>();
-         //   services.AddScoped<IWebDocumentViewerReportResolver, CustomWebDocumentViewerReportResolver>();
-         //   services.AddScoped<PreviewReportCustomizationService, CustomPreviewReportCustomizationService>();
-            //services.ConfigureReportingServices(configurator => {
-            //    configurator.ConfigureReportDesigner(designerConfigurator => {
-            //        designerConfigurator.RegisterDataSourceWizardConfigFileConnectionStringsProvider();
-            //        designerConfigurator.RegisterObjectDataSourceWizardTypeProvider<ObjectDataSourceWizardTypeProvider>();
-            //        designerConfigurator.RegisterObjectDataSourceConstructorFilterService<CustomObjectDataSourceConstructorFilterService>();
-            //    });
-            //    configurator.ConfigureWebDocumentViewer(viewerConfigurator => {
-            //        viewerConfigurator.UseCachedReportSourceBuilder();
-            //    });
-            //});
+            services.AddScoped<ReportStorageWebExtension, CustomReportStorageWebExtension>();
+            services.AddScoped<IWebDocumentViewerReportResolver, CustomWebDocumentViewerReportResolver>();
+            //   services.AddScoped<PreviewReportCustomizationService, CustomPreviewReportCustomizationService>();
+            services.ConfigureReportingServices(configurator =>
+            {
+                configurator.ConfigureReportDesigner(designerConfigurator =>
+                {
+                    designerConfigurator.RegisterDataSourceWizardConfigFileConnectionStringsProvider();
+                    designerConfigurator.RegisterObjectDataSourceWizardTypeProvider<ObjectDataSourceWizardTypeProvider>();
+                    designerConfigurator.RegisterObjectDataSourceConstructorFilterService<CustomObjectDataSourceConstructorFilterService>();
+                });
+                configurator.ConfigureWebDocumentViewer(viewerConfigurator =>
+                {
+                    viewerConfigurator.UseCachedReportSourceBuilder();
+                });
+            });
             services.AddScoped<CustomDataSourceStorage>();
 
             services.AddScoped<DashboardConfigurator, MultiTenantDashboardConfigurator>();
