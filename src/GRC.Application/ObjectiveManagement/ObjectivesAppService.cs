@@ -8,11 +8,14 @@ using Abp.Extensions;
 using Abp.Linq;
 using Abp.Linq.Extensions;
 using Abp.Organizations;
+using Abp.Timing;
 using GRC.Authorization;
 using GRC.Authorization.Users;
 using GRC.Authorization.Users.Dto;
 using GRC.DocumentControl.Dtos;
 using GRC.Dto;
+using GRC.FileStorage;
+using GRC.Inspection.Dtos;
 using GRC.InternalAudit.Dtos;
 using GRC.Lookups;
 using GRC.LookUps;
@@ -33,12 +36,14 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Rest.Serialization;
+using Microsoft.WindowsAzure.Storage.Blob;
 using Newtonsoft.Json;
 using NPOI.SS.Formula.Functions;
 using PayPalCheckoutSdk.Orders;
 using System;
 					using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Linq.Dynamic.Core;
 using System.Text.RegularExpressions;
@@ -71,14 +76,17 @@ namespace GRC.ObjectiveManagement
         private readonly IRepository<MRM.TaskStatus> _taskStatusRepository;
         private readonly IRepository<ProjectAssignee> _projectAssigneeRepository;
         private readonly IHttpContextAccessor _httpContextAccessor;
+        private readonly IBlobMethods _blobMethods;
 
         public IAsyncQueryableExecuter AsyncQueryableExecuter
         {
             get;
             set;
         }
-        public ObjectivesAppService(IHttpContextAccessor httpContextAccessor,IRepository<ProjectAssignee> projectAssigneeRepository, IRepository<MRM.TaskStatus> taskStatusRepository, IRepository<Weekday> weekdayRepository, IRepository<Project> projectRepository, IUnitOfWorkManager unitOfWorkManager, IStoreProcedureRepository storeProcedureRepository, IRepository<LinkedObjective> linkedObjectiveRepository, IRepository<LinkedCorporateObjective> linkedCorporateObjectiveRepository, IRepository<KeyResult> keyResultRepository, IRepository<CorporateObjective> corporateObjectiveRepository, IRepository<TblTeamMember> tblTeamMemberRepository, IRepository<AgendaTask> agendaTaskRepository, IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository, IRepository<Objective> objectiveRepository, IObjectivesExcelExporter objectivesExcelExporter, IRepository<ObjectiveLevel, int> lookup_objectiveLevelRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository, IRepository<TblTeam, int> lookup_tblTeamRepository, IRepository<Todolist> todolistRepository)
+        public ObjectivesAppService(IBlobMethods blobMethods, IHttpContextAccessor httpContextAccessor,IRepository<ProjectAssignee> projectAssigneeRepository, IRepository<MRM.TaskStatus> taskStatusRepository, IRepository<Weekday> weekdayRepository, IRepository<Project> projectRepository, IUnitOfWorkManager unitOfWorkManager, IStoreProcedureRepository storeProcedureRepository, IRepository<LinkedObjective> linkedObjectiveRepository, IRepository<LinkedCorporateObjective> linkedCorporateObjectiveRepository, IRepository<KeyResult> keyResultRepository, IRepository<CorporateObjective> corporateObjectiveRepository, IRepository<TblTeamMember> tblTeamMemberRepository, IRepository<AgendaTask> agendaTaskRepository, IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository, IRepository<Objective> objectiveRepository, IObjectivesExcelExporter objectivesExcelExporter, IRepository<ObjectiveLevel, int> lookup_objectiveLevelRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository, IRepository<TblTeam, int> lookup_tblTeamRepository, IRepository<Todolist> todolistRepository)
         {
+            _blobMethods = blobMethods;
+
             _todolistRepository = todolistRepository;
             _httpContextAccessor = httpContextAccessor;
             _objectiveRepository = objectiveRepository;
@@ -1194,14 +1202,25 @@ namespace GRC.ObjectiveManagement
 
         }
         [AbpAuthorize(AppPermissions.Pages_Objectives_Delete)]
-        public async Task Delete(EntityDto input)
+        public async Task<object> Delete(EntityDto input)
         {
             var keyResult = await _objectiveRepository.FirstOrDefaultAsync((int)input.Id);
-            if (keyResult.ParentId == null)
-                await _objectiveRepository.DeleteAsync(c => c.ParentId == input.Id);
+            var Id = keyResult.ParentId;
+            using (var unitOfWork = _unitOfWorkManager.Begin())
+            {
+                if (keyResult.ParentId == null)
+                    await _objectiveRepository.DeleteAsync(c => c.ParentId == input.Id);
+                else
+                    await _objectiveRepository.DeleteAsync(c => c.ParentId == input.Id);
 
-            await _objectiveRepository.DeleteAsync(input.Id);
+                await _objectiveRepository.DeleteAsync(input.Id);
+                await _unitOfWorkManager.Current.SaveChangesAsync();
 
+                unitOfWork.Complete();
+            }
+
+            var Objective = await _objectiveRepository.FirstOrDefaultAsync((int)Id);
+            return Objective.Progress;
         }
 
         public async Task<FileDto> GetObjectivesToExcel(GetAllObjectivesForExcelInput input)
@@ -1667,6 +1686,100 @@ namespace GRC.ObjectiveManagement
 
             return data;
 
+        }
+
+
+        public async Task<List<IncidentFileDto>> GetObjectiveFiles(int? id)
+        {
+
+            List<IncidentFileDto> Files = new List<IncidentFileDto>();
+            var objective = await _objectiveRepository.FirstOrDefaultAsync((int)id);
+          
+            //string Department = string.Empty;
+            //if (incident.OrganizationUnitId != null)
+            //{
+            //    var _lookupOU = await _organizationUnitRepository.FirstOrDefaultAsync((int)incident.OrganizationUnitId);
+            //    Department = _lookupOU?.DisplayName?.ToString();
+            //}
+
+            Files = await GetFilesInSubfolder("Objective/" + objective.AutoCode);
+            return Files.ToList();
+        }
+
+        public async Task<string> UploadDocument(IFormFile files, string documentFolder)
+        {
+            var URL = "";
+
+            //https://developer.telerik.com/products/kendo-ui/file-uploads-azure-asp-angular/
+            // Connect to Azure
+            var container = await _blobMethods.SetUpContainer();
+
+            if (files.Length > 0)
+            {
+                //process file
+                using (var ms = new MemoryStream())
+                {
+                    var FileName = files.FileName;
+                    //take out the timestamp
+                    //  var Timestamp = FindTextBetween(FileName, "[", "]");
+                    //   FileName = FileName.Replace("[" + Timestamp + "]", "");
+
+                    var FileNameWithoutExtension = Path.GetFileNameWithoutExtension(FileName);
+                    var Extension = Path.GetExtension(FileName);
+                    //put the timestamp back in
+                    //   FileName = documentFolder + "/" + FileNameWithoutExtension + "[" + GetTimestamp() + "]" + Extension;
+
+                    FileName = documentFolder + "/" + FileNameWithoutExtension + Extension;
+
+                    var DisplayString = L("DocumentUploadedBy", UserManager.GetUserById((long)AbpSession.UserId).FullName, Clock.Now.ToLocalTime().ToString("ddd d MMM yyyy H:mm"));
+                    var MediaType = files.ContentType;
+
+                    files.CopyTo(ms);
+                    var fileBytes = ms.ToArray();
+
+                    // post to BlobStorage
+                    var metaData = new Dictionary<string, string>();
+                    metaData.Add("MediaType", MediaType);
+                    metaData.Add("TenantId", AbpSession.TenantId.ToString());
+                    metaData.Add("UserId", AbpSession.UserId.ToString());
+                    metaData.Add("DisplayString", DisplayString);
+                    metaData.Add("DocumentFolder", documentFolder);
+
+                    var blob = await _blobMethods.UploadFromByteArray(fileBytes, FileName, MediaType, metaData, "no-cache");
+
+                    // Get a reference to a blob  
+                    CloudBlockBlob blockBlob = container.GetBlockBlobReference(files.FileName);
+                    URL = blob.Uri.ToString();
+                }
+            }
+            return URL;
+        }
+
+
+        public async Task<List<IncidentFileDto>> GetFilesInSubfolder(string directoryName)
+        {
+
+            //https://developer.telerik.com/products/kendo-ui/file-uploads-azure-asp-angular/
+            // Connect to Azure
+            var container = await _blobMethods.SetUpContainer();
+
+            var blobs = await _blobMethods.GetFilesInSubfolder(directoryName);
+            var model = new List<IncidentFileDto>();
+
+            foreach (IListBlobItem blobItem in blobs)
+            {
+                CloudBlockBlob blob = (CloudBlockBlob)blobItem;
+                await blob.FetchAttributesAsync();
+                var obj = new IncidentFileDto();
+
+                obj.URL = blob.Uri.ToString();
+                obj.FileName = Path.GetFileNameWithoutExtension(blob.Name);
+                obj.FileExtension = Path.GetExtension(blob.Name);
+                model.Add(obj);
+
+            }
+
+            return model;
         }
 
         public async Task<dynamic> ByObjectiveLevelCount()

@@ -46,6 +46,9 @@ using GRC.Inspection.Dtos;
 using GRC.Web.Areas.App.PredefinedReports;
 using GRC.OrganizationContext;
 using DevExpress.XtraReports.Parameters;
+using GRC.WorkManagement;
+using Abp.UI;
+using Abp.Runtime.Security;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -714,6 +717,137 @@ namespace GRC.Web.Areas.App.Controllers
             }
 
 
+        }
+
+
+
+      //  [HttpPost]
+        //public async Task<ActionResult> UploadFile(IFormCollection form)
+        //{
+
+        //    var Id = Convert.ToInt32(form["id"]);
+         
+        //    var AutoCode = form["autoCode"];
+
+
+        //    int projectId;
+           
+          
+
+        //    if (Request.Form.Files.Count > 0)
+        //    {
+        //        foreach (var itm in Request.Form.Files)
+        //        {
+        //            ProjectFile Pf = new ProjectFile();
+        //            var file = itm;
+
+        //            //Check input
+        //            if (file == null)
+        //            {
+        //                throw new UserFriendlyException(L("File_Empty_Error"));
+        //            }
+
+        //            if (file.Length > 10000000) //10MB
+        //            {
+        //                throw new UserFriendlyException(L("File_SizeLimit_Error"));
+        //            }
+
+        //            var URL = await _objectivesAppService.UploadDocument(file, "Objective/" + AutoCode);
+
+        //            Pf.FileExtension = Path.GetExtension(file.FileName);
+        //            Pf.FilePath = SimpleStringCipher.Instance.Encrypt(URL); ;
+        //            Pf.ContentType = file.ContentType;
+        //            Pf.FileName = Path.GetFileNameWithoutExtension(file.FileName);
+        //            Pf.DocumentName = Path.GetFileNameWithoutExtension(file.FileName);
+        //            Pf.FileSize = file.Length;
+        //            Pf.RecordId = (int)Id; //subfolders.FirstOrDefault().Project.Id;
+        //            //Pf.DocumentTemplateType = obj.DocumentTemplateType;
+        //            //Pf.OrganizationUnitId = obj.OrganizationUnitId;
+        //            //Pf.DocumentCategoryId = obj.DocumentCategoryId;
+        //            //Pf.DocumentTypeId = obj.DocumentTypeId;
+        //            Pf.ProjectId = projectId;
+        //            Pf.OldProjectId = projectId;
+        //            Pf.Hierarchy = "Objectve";
+        //            Pf.ActiveFile = true;
+        //            Pf.CurrentFile = false;
+        //            Pf.RetentionType = 1;
+        //            Pf.ResolutionStatus = 4;
+        //            //    Pf.DocumentNo = obj.DocumentNo;
+        //            //  Pf.Version = "1";
+        //            Pf.ModuleId = (int?)GRC.Status.ModuleStatusNames.ChatModuleName.KeyResult;
+        //            if (_session.TenantId != null)
+        //            {
+        //                Pf.TenantId = (int?)_session.TenantId;
+        //            }
+        //            await _projectFileRepository.InsertAsync(Pf);
+        //            await CurrentUnitOfWork.SaveChangesAsync();
+                   
+        //        }
+        //    }
+
+
+        //    return Json(true);
+        //}
+    
+
+
+
+        public ActionResult GetAttachments(string autoCode, string name)
+        {
+            //var data = (from caf in _incidentFileRepository.GetAll()
+            //            where caf.IncidentId == id
+            //            select caf).ToList();
+            //Get the images list from repository
+            var attachmentsList = new List<AttachmentsModel>();
+            //foreach (var itm in data)
+            //{
+            //    attachmentsList.Add(new AttachmentsModel
+            //    {
+            //        AttachmentID = itm.Id,
+            //        FileName = itm.FileName,
+            //        FileSize = itm.FileSize,
+            //        FileExtention = itm.FileExtension,
+            //        FilePath = itm.FilePath,
+            //        Status = itm.Status
+            //    });
+
+            //}
+
+
+
+            return Json(attachmentsList);
+        }
+
+        public async Task<PartialViewResult> UploadFiles(int id, string autoCode)
+        {
+            ViewBag.id = id;
+           
+            ViewBag.autoCode = autoCode;
+            return PartialView("_UploadFiles");
+        }
+        //public async Task<PartialViewResult> UploadFile(int id)
+        //{
+        //    ViewBag.Id = id;
+
+        //    return PartialView("_UploadFile");
+        //}
+
+        public async Task<PartialViewResult> FileExplorer(int id)
+        {
+            var Files = await _objectivesAppService.GetObjectiveFiles(id);
+
+
+            return PartialView("_FileExplorer", Files);
+
+        }
+
+        private string GetUniqueFileName(string fileName)
+        {
+            fileName = Path.GetFileName(fileName);
+            return Path.GetFileNameWithoutExtension(fileName)
+                   + "_"
+                   + Guid.NewGuid().ToString().Substring(0, 4)
+                   + Path.GetExtension(fileName);
         }
 
 

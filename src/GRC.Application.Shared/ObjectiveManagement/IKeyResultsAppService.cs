@@ -23,7 +23,7 @@ namespace GRC.ObjectiveManagement
 
         Task<IEnumerable<Employee>> UserListWithDepartment();
 
-		Task<object> Delete(EntityDto input);
+		Task Delete(EntityDto input);
 
 	//	Task<object> Update(CreateOrEditKeyResultDto input);
 

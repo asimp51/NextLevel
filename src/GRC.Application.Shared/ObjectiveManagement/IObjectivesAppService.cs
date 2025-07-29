@@ -1,12 +1,14 @@
-﻿using System;
-using System.Threading.Tasks;
-using Abp.Application.Services;
+﻿using Abp.Application.Services;
 using Abp.Application.Services.Dto;
-using GRC.ObjectiveManagement.Dtos;
 using GRC.Dto;
-using System.Collections.Generic;
-using Microsoft.AspNetCore.Mvc.Rendering;
+using GRC.Inspection.Dtos;
 using GRC.MRM.Dtos;
+using GRC.ObjectiveManagement.Dtos;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace GRC.ObjectiveManagement
 {
@@ -27,8 +29,9 @@ namespace GRC.ObjectiveManagement
 		Task UpdateStatus(UpdateObjectiveStatusDto input);
         Task CreateOrEditPerspective(CreateOrEditObjectiveDto input);
 		Task CreateOrEditStrategicObjective(CreateOrEditObjectiveDto input);
-
-		Task<List<ObjectiveObjectiveLevelLookupTableDto>> GetAllSpaceForTableDropdown();
+		Task<List<IncidentFileDto>> GetObjectiveFiles(int? id);
+		Task<string> UploadDocument(IFormFile files, string documentFolder);
+        Task<List<ObjectiveObjectiveLevelLookupTableDto>> GetAllSpaceForTableDropdown();
         Task<List<ObjectiveDto>> GetAllPerspective(int? Type,int? Id);
         Task<object> CreateOrEdit(CreateOrEditObjectiveDto input);
 
@@ -47,9 +50,9 @@ namespace GRC.ObjectiveManagement
 		//Task<GetObjectiveForViewDto> GetObjective();
 
 
-		Task Delete(EntityDto input);
+		Task<object> Delete(EntityDto input);
 
-		Task<FileDto> GetObjectivesToExcel(GetAllObjectivesForExcelInput input);
+        Task<FileDto> GetObjectivesToExcel(GetAllObjectivesForExcelInput input);
 
 		
 		Task<List<ObjectiveObjectiveLevelLookupTableDto>> GetAllObjectiveLevelForTableDropdown(int? Type);

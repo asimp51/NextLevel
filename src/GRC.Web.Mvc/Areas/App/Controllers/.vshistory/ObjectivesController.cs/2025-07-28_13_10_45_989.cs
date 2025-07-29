@@ -1,0 +1,1103 @@
+﻿using System;
+using System.Threading.Tasks;
+using Abp.AspNetCore.Mvc.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using GRC.Web.Areas.App.Models.Objectives;
+using GRC.Web.Controllers;
+using GRC.Authorization;
+using GRC.ObjectiveManagement;
+using GRC.ObjectiveManagement.Dtos;
+using Abp.Application.Services.Dto;
+using Abp.Extensions;
+using System.Collections.Generic;
+using GRC.MRM;
+using Abp.Domain.Repositories;
+using GRC.MRM.Dtos;
+using System.Linq;
+using System.Linq.Dynamic.Core;
+using GRC.Common;
+using GRC.Authorization.Users;
+using Microsoft.Extensions.Hosting;
+using GRC.Common.Dtos;
+using System.IO;
+using GRC.Web.Areas.App.Models.Todolists;
+using System.Globalization;
+using Newtonsoft.Json;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Azure.AI.OpenAI;
+using Azure;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Configuration;
+using GRC.Configuration;
+using GRC.MultiTenancy.Dto;
+using GRC.MultiTenancy;
+using GRC.Web.Areas.App.Models.RiskAppetites;
+using DevExpress.DashboardWeb;
+using GRC.LookUps.Dtos;
+using GRC.WorkManagement.Dtos;
+using GRC.RiskManagement.Dtos;
+using OpenAI.Chat;
+using DocumentFormat.OpenXml.ExtendedProperties;
+using System.ClientModel;
+using DevExpress.XtraReports.Native.CodeCompletion;
+using DocumentFormat.OpenXml.Packaging;
+using GRC.Inspection.Dtos;
+using GRC.Web.Areas.App.PredefinedReports;
+using GRC.OrganizationContext;
+using DevExpress.XtraReports.Parameters;
+
+namespace GRC.Web.Areas.App.Controllers
+{
+    [Area("App")]
+    [AbpMvcAuthorize(AppPermissions.Pages_Objectives)]
+    public class ObjectivesController : GRCControllerBase
+    {
+        private readonly IObjectivesAppService _objectivesAppService;
+        private readonly IRepository<AgendaTask> _agendaTaskRepository;
+        private readonly IRepository<ApplicationComments> _applicationCommentsRepository;
+        private readonly IRepository<User, long> _lookup_userRepository;
+        private readonly IHostEnvironment _env;
+        private readonly IApplicationCommentsesAppService _applicationCommentsesAppService;
+        private readonly ITodolistsAppService _todolistsAppService;
+        private readonly IRepository<CorporateObjective> _corporateObjectiveRepository;
+        private readonly IRepository<LinkedCorporateObjective> _linkedCorporateObjectiveRepository;
+        private readonly IRepository<KeyResult> _keyResultRepository;
+        private readonly IRepository<LinkedObjective> _linkedObjectiveRepository;
+        private readonly IConfigurationRoot _appConfiguration;
+        private readonly TenantManager _tenantManager;
+
+        public ObjectivesController(TenantManager tenantManager, IAppConfigurationAccessor configurationAccessor, IRepository<LinkedObjective> linkedObjectiveRepository, IRepository<KeyResult> keyResultRepository, IRepository<LinkedCorporateObjective> linkedCorporateObjectiveRepository, IRepository<CorporateObjective> corporateObjectiveRepository, ITodolistsAppService todolistsAppService, IApplicationCommentsesAppService applicationCommentsesAppService, IHostEnvironment env, IRepository<User, long> lookup_userRepository, IRepository<ApplicationComments> applicationCommentsRepository, IRepository<AgendaTask> agendaTaskRepository, IObjectivesAppService objectivesAppService)
+        {
+            _appConfiguration = configurationAccessor.Configuration;
+            _objectivesAppService = objectivesAppService;
+            _agendaTaskRepository = agendaTaskRepository;
+            _tenantManager = tenantManager;
+            _applicationCommentsRepository = applicationCommentsRepository;
+            _lookup_userRepository = lookup_userRepository;
+            _env = env;
+            _applicationCommentsesAppService = applicationCommentsesAppService;
+            _todolistsAppService = todolistsAppService;
+            _corporateObjectiveRepository = corporateObjectiveRepository;
+            _linkedCorporateObjectiveRepository = linkedCorporateObjectiveRepository;
+            _keyResultRepository = keyResultRepository;
+            _linkedObjectiveRepository = linkedObjectiveRepository;
+        }
+
+        public ActionResult Index()
+        {
+            var model = new ObjectivesViewModel
+            {
+                FilterText = ""
+            };
+
+            return View(model);
+        }
+
+        public ActionResult Setup()
+        {
+
+            var model = new ObjectivesViewModel
+            {
+                FilterText = ""
+            };
+
+            return View(model);
+        }
+
+        public async Task<ActionResult> StrategyHub(int? id)
+        {
+            GetObjectiveForEditOutput getObjectiveForEditOutput;
+
+
+            if (id.HasValue)
+            {
+                getObjectiveForEditOutput = await _objectivesAppService.GetObjectiveForEdit(new EntityDto { Id = (int)id });
+
+            }
+            else
+            {
+                getObjectiveForEditOutput = new GetObjectiveForEditOutput
+                {
+                    Objective = new CreateOrEditObjectiveDto(),
+
+                };
+                getObjectiveForEditOutput.Objective.FromDate = DateTime.Now;
+                getObjectiveForEditOutput.Objective.ToDate = DateTime.Now;
+
+            }
+
+
+            var viewModel = new CreateOrEditObjectiveViewModel()
+            {
+                Objective = getObjectiveForEditOutput.Objective,
+                //   TenantStrategy = ObjectMapper.Map<TenantEditStrategyDto>(_tenantManager.GetById(AbpSession.TenantId.Value)),
+                StrategyHubOrganizationUnitList = await _objectivesAppService.GetAllCompaniesForTableDropdown(),
+
+            };
+
+            return View(viewModel);
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> GetOrganizationUnitDetails(long id)
+        {
+            try
+            {
+                var organizationUnit = await _objectivesAppService.GetOrganizationUnitDetailsById(id);
+
+                return Json(new
+                {
+                    success = true,
+                    data = organizationUnit
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = ex.Message
+                });
+            }
+        }
+
+        public async Task<PartialViewResult> MasterStrategyHubSelection(int? id,long? organizationUnitId)
+        {
+
+
+            var viewModel = new CreateOrEditObjectiveViewModel()
+            {
+                KeyResult = await _objectivesAppService.MasterStrategyHub(id, organizationUnitId),
+
+            };
+
+
+
+
+            return PartialView("_MasterStrategyHubSelection", viewModel);
+        }
+        public async Task<PartialViewResult> MasterStrategyHub(long? organizationUnitId)
+        {
+            // Get Vision, Mission, Values from Objectives table instead of tenant table
+            var organizationStrategy = new TenantEditStrategyDto();
+            if (organizationUnitId.HasValue)
+            {
+                var organizationData = await _objectivesAppService.GetOrganizationUnitDetailsById(organizationUnitId.Value);
+                if (organizationData != null)
+                {
+                    organizationStrategy.Vision = organizationData.Vision ?? "";
+                    organizationStrategy.Mission = organizationData.Mission ?? "";
+                    organizationStrategy.Values = organizationData.Values ?? "";
+                }
+            }
+
+            var viewModel = new CreateOrEditObjectiveViewModel()
+            {
+                SpaceList = await _objectivesAppService.GetAllStrategy(),
+                TenantStrategy = organizationStrategy,
+            };
+
+            return PartialView("_MasterStrategyHub", viewModel);
+        }
+
+
+
+        [AbpMvcAuthorize(AppPermissions.Pages_Objectives_Create, AppPermissions.Pages_Objectives_Edit)]
+        public async Task<ActionResult> CreateOrEdit(int? id)
+        {
+            GetObjectiveForEditOutput getObjectiveForEditOutput;
+            List<ObjectiveUserLookupTableDto> ObjectiveUserList = null;
+            List<CreateOrEditObjectiveDto> task = new List<CreateOrEditObjectiveDto>();
+            CreateOrEditObjectiveDto Singletask = new CreateOrEditObjectiveDto();
+            List<int> CorporateObjective = null;
+
+
+            if (id.HasValue)
+            {
+                getObjectiveForEditOutput = await _objectivesAppService.GetObjectiveForEdit(new EntityDto { Id = (int)id });
+                //ObjectiveUserList = await _objectivesAppService.GetAllUserForTableDropdownByDepartment(getObjectiveForEditOutput.Objective.OrganizationUnitId.Value);
+                //task = ObjectMapper.Map<List<CreateOrEditKeyResultDto>>(from m in _agendaTaskRepository.GetAll()
+                //														 where m.MasterRecordId == id
+                //														 select m).ToList();
+                //CorporateObjective = (from m in _linkedCorporateObjectiveRepository.GetAll()
+                //					  where m.ObjectiveId == id
+                //					  select m.Id).ToList();
+            }
+            else
+            {
+                getObjectiveForEditOutput = new GetObjectiveForEditOutput
+                {
+                    Objective = new CreateOrEditObjectiveDto()
+                };
+                ObjectiveUserList = await _objectivesAppService.GetAllUserForTableDropdown();
+                getObjectiveForEditOutput.Objective.FromDate = DateTime.Now;
+                getObjectiveForEditOutput.Objective.ToDate = DateTime.Now;
+
+            }
+
+
+            var viewModel = new CreateOrEditObjectiveViewModel()
+            {
+                Objective = getObjectiveForEditOutput.Objective,
+                ObjectiveLevelLevelName = getObjectiveForEditOutput.ObjectiveLevelLevelName,
+                OrganizationUnitDisplayName = getObjectiveForEditOutput.OrganizationUnitDisplayName,
+                UserName = getObjectiveForEditOutput.UserName,
+                TblTeamTeamName = getObjectiveForEditOutput.TblTeamTeamName,
+                //	ObjectiveObjectiveLevelList = await _objectivesAppService.GetAllObjectiveLevelForTableDropdown(),
+                ObjectiveOrganizationUnitList = await _objectivesAppService.GetAllOrganizationUnitForTableDropdown(),
+                ObjectiveUserList = await _objectivesAppService.UserListWithDepartment(),// await _objectivesAppService.GetAllUserForTableDropdown(),
+                ObjectiveTblTeamList = await _objectivesAppService.GetAllTblTeamForTableDropdown(),
+                KeyResult = task,
+                CorporateObjectiveList = await _objectivesAppService.GetAllCorporateObjectiveForTableDropdown(),
+                KeyResultSingle = Singletask,
+                LinkedCorporateObjective = CorporateObjective
+
+            };
+
+            return View(viewModel);
+        }
+        public async Task<ActionResult> Dashboard()
+        {
+            HttpContext.Session.SetString("PageName", "Strategy");
+            string workingModeString = Request.Query["mode"];
+            var workingMode = !string.IsNullOrEmpty(workingModeString) && workingModeString == "designer" ? WorkingMode.Designer : WorkingMode.Viewer;
+
+            return View(workingMode);
+        }
+
+        [AbpMvcAuthorize(AppPermissions.Pages_Objectives_Create, AppPermissions.Pages_Objectives_Edit)]
+        public async Task<PartialViewResult> CreateOrEditModal(int? id, int? type)
+        {
+            GetObjectiveForEditOutput getObjectiveForEditOutput;
+            List<ObjectiveUserLookupTableDto> ObjectiveUserList = null;
+            List<int> CorporateObjective = null;
+            WeekdayDto[] WeekDays = null;
+
+            ViewBag.data = _linkedObjectiveRepository.GetAll().Where(c => c.ObjectiveId == id && c.LinkedObjectiveType == 1).Select(c => c.LinkedObjectiveId).ToList();
+
+            if (id.HasValue)
+            {
+                getObjectiveForEditOutput = await _objectivesAppService.GetObjectiveForEdit(new EntityDto { Id = (int)id });
+                //ObjectiveUserList = await _objectivesAppService.GetAllUserForTableDropdownByDepartment(getObjectiveForEditOutput.Objective.OrganizationUnitId.Value);
+                //task = ObjectMapper.Map<List<CreateOrEditKeyResultDto>>(from m in _agendaTaskRepository.GetAll()
+                //														 where m.MasterRecordId == id
+                //														 select m).ToList();
+                //CorporateObjective = (from m in _linkedCorporateObjectiveRepository.GetAll()
+                //					  where m.ObjectiveId == id
+                //					  select m.Id).ToList();
+            }
+            else
+            {
+                getObjectiveForEditOutput = new GetObjectiveForEditOutput
+                {
+                    Objective = new CreateOrEditObjectiveDto(),
+                    WorkingDays = WeekDays
+
+                };
+                ObjectiveUserList = await _objectivesAppService.GetAllUserForTableDropdown();
+                getObjectiveForEditOutput.Objective.FromDate = DateTime.Now;
+                getObjectiveForEditOutput.Objective.ToDate = DateTime.Now;
+                getObjectiveForEditOutput.Objective.Type = type;
+
+            }
+
+
+            var viewModel = new CreateOrEditObjectiveViewModel()
+            {
+                Objective = getObjectiveForEditOutput.Objective,
+                ObjectiveLevelLevelName = getObjectiveForEditOutput.ObjectiveLevelLevelName,
+                OrganizationUnitDisplayName = getObjectiveForEditOutput.OrganizationUnitDisplayName,
+                UserName = getObjectiveForEditOutput.UserName,
+                WorkingDays = getObjectiveForEditOutput.WorkingDays,
+                TblTeamTeamName = getObjectiveForEditOutput.TblTeamTeamName,
+                ObjectiveObjectiveLevelList = await _objectivesAppService.GetAllObjectiveLevelForTableDropdown(type),
+                ObjectiveProjectList = await _objectivesAppService.GetAllProjectForTableDropdown(),
+
+                ObjectiveOrganizationUnitList = await _objectivesAppService.GetAllOrganizationUnitForTableDropdown(),
+                StrategyList = (type == 4 ? null : await _objectivesAppService.GetAllStrategyList()),
+                SpaceList = (type == 4 ? null : await _objectivesAppService.GetAllSpaceForTableDropdown()),
+                ObjectiveUserList = await _objectivesAppService.UserListWithDepartment(),// await _objectivesAppService.GetAllUserForTableDropdown(),
+                ObjectiveTblTeamList = await _objectivesAppService.GetAllTblTeamForTableDropdown(),
+                CorporateObjectiveList = await _objectivesAppService.GetAllCorporateObjectiveForTableDropdown(),
+                LinkedCorporateObjective = CorporateObjective
+
+            };
+
+            return PartialView("CreateOrEditModal", viewModel);
+        }
+
+        public async Task<ViewComponentResult> ObjectiveCommunication(int? MasterRecordId, int? ModuleId)
+        {
+
+            return ViewComponent("AppComments", new { MasterRecordId = MasterRecordId, ModuleId = ModuleId });
+
+
+        }
+
+        [AbpMvcAuthorize(AppPermissions.Pages_Objectives_Create, AppPermissions.Pages_Objectives_Edit)]
+        public async Task<PartialViewResult> AddStrategy(int? id)
+        {
+            GetObjectiveForEditOutput getObjectiveForEditOutput;
+
+
+            if (id.HasValue)
+            {
+                getObjectiveForEditOutput = await _objectivesAppService.GetObjectiveForEdit(new EntityDto { Id = (int)id });
+                ViewBag.data = _linkedObjectiveRepository.GetAll().Where(c => c.ObjectiveId == id && c.LinkedObjectiveType == 1).Select(c => c.LinkedObjectiveId).ToList();
+
+
+            }
+            else
+            {
+                getObjectiveForEditOutput = new GetObjectiveForEditOutput
+                {
+                    Objective = new CreateOrEditObjectiveDto()
+                };
+                //  getObjectiveForEditOutput.Objective.FromDate = DateTime.Now;
+                //  getObjectiveForEditOutput.Objective.ToDate = DateTime.Now;
+
+            }
+
+
+            var viewModel = new CreateOrEditObjectiveViewModel()
+            {
+                Objective = getObjectiveForEditOutput.Objective,
+
+            };
+
+            return PartialView("AddStrategy", viewModel);
+        }
+
+        public async Task<PartialViewResult> AddStrategyObjective(int? Id)
+        {
+            var model = new ObjectiveViewModel
+            {
+                Objectives = await _objectivesAppService.GetAllPerspective((int?)GRC.Status.ModuleStatusNames.ObjectiveType.Perspective, Id),
+            };
+
+            return PartialView("_AddStrategyObjective", model);
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> UpdateSpaceDLL()
+        {
+
+            var Spaces = await _objectivesAppService.GetAllSpaceForTableDropdown();
+
+
+            return Json(Spaces);
+        }
+
+
+        [HttpPost]
+        public async Task<PartialViewResult> GetKR(int? id, int? creatorId)
+        {
+            var KR = await _objectivesAppService.GetAllKeyResults(id);
+
+            var TodoList = new CreateOrEditTodolistViewModel()
+            {
+                Todolist = new CreateOrEditTodolistDto(),
+                TodolistUserList = await _todolistsAppService.UserListWithDepartment(),
+            };
+            var viewModel = new CreateOrEditObjectiveViewModel()
+            {
+                Objective = new CreateOrEditObjectiveDto { Id = id },
+                MasterRecordId = id,
+                CreatorId = creatorId,
+                KeyResult = KR
+            };
+            ViewBag.data = _linkedObjectiveRepository.GetAll().Where(c => c.ObjectiveId == id && c.LinkedObjectiveType == 1).Select(c => c.LinkedObjectiveId).ToList();
+
+            return PartialView("_GetKR", viewModel);
+        }
+
+
+        public async Task GetSuggestions(string Activityname)
+        {
+            var response = Response;
+            response.Headers.Add("Content-Type", "text/event-stream");
+
+            string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
+            string key = _appConfiguration["AzureOpenAI:Key"];
+            var tenant = _tenantManager.GetById(AbpSession.TenantId.Value);
+
+            AzureOpenAIClient azureClient = null;
+
+            try
+            {
+                azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+            }
+            catch (Exception ex)
+            {
+
+            }
+            ChatClient chatClient = azureClient.GetChatClient("MyNextLevelAIDeployment");
+            string FinishReason = "stop";
+            //ChatMessage[] messages =
+            //[
+            //    new SystemChatMessage("You are a helpful assistant that helps describe images."),
+            //    new UserChatMessage(imagePart, ChatMessageContentPart.CreateTextMessageContentPart("describe this image"))
+            //];
+
+            //ChatCompletionOptions options = new ChatCompletionOptions()
+            //{
+            //    MaxTokens= 2048,
+            //    // Other properties can be set here as needed
+            //};
+
+            ResultCollection<StreamingChatCompletionUpdate> completionUpdates = chatClient.CompleteChatStreaming(
+              // System messages represent instructions or other guidance about how the assistant should behave
+              //new SystemChatMessage("You are a helpful assistant that talks like a pirate."),
+              //// User messages represent user input, whether historical or the most recen tinput
+              //new UserChatMessage("Hi, can you help me?"),
+              //// Assistant messages in a request represent conversation history for responses
+              //new AssistantChatMessage("Arrr! Of course, me hearty! What can I do for ye?"),
+              new UserChatMessage("List 3-4 concise strategic goals for " + Activityname + "  over the next  " + 5 + " year, horizon, aligned with our mission " + tenant.Mission + ". Begin each goal with a number (1., 2., etc.) and limit each to a maximum of two sentences without including additional explanations.")
+          );
+
+            foreach (StreamingChatCompletionUpdate completionUpdate in completionUpdates)
+            {
+                if (completionUpdate.FinishReason == ChatFinishReason.Stop || completionUpdate.FinishReason == ChatFinishReason.Length)
+                {
+                    await response.WriteAsync($"data: {FinishReason}C\n\n");
+
+                    await response.Body.FlushAsync();
+                    await response.CompleteAsync();
+
+                }
+                else
+                {
+                    foreach (ChatMessageContentPart contentPart in completionUpdate.ContentUpdate)
+                    {
+
+                        if (!string.IsNullOrWhiteSpace(contentPart.Text))
+                        {
+                            await response.WriteAsync($"data: {contentPart.Text}\n\n");
+                            await response.Body.FlushAsync();
+
+
+                        }
+
+
+                    }
+                    //Console.Write(contentPart.Text);
+                }
+            }
+
+
+
+        }
+
+
+        [HttpPost]
+        public async Task<PartialViewResult> GetReport(CreateOrEditObjectiveDto obj)
+        {
+
+
+            return PartialView("_ObjReport", obj);
+        }
+
+
+        [HttpPost]
+        public async Task<PartialViewResult> GetComments(ApplicationCommentsDto input)
+        {
+            input.ModuleId = 2;
+            var UserComment = await _applicationCommentsesAppService.GetAllComments(input);
+
+            return PartialView("_GetComments", UserComment);
+        }
+        [HttpPost]
+        public async Task<ViewComponentResult> KeyResultsVC(int? id)
+        {
+
+
+            return ViewComponent("KeyResults", new { MasterRecordId = id });
+        }
+
+        public async Task<PartialViewResult> GetActionPlanModal(int? MasterId)
+        {
+            ViewBag.MasterId = MasterId;
+
+            return PartialView("_GetActionPlanModal");
+        }
+        public async Task GetActionPlan(string Task)
+        {
+
+            var response = Response;
+            response.Headers.Add("Content-Type", "text/event-stream");
+
+
+
+            string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
+            string key = _appConfiguration["AzureOpenAI:Key"];
+            AzureOpenAIClient azureClient = null;
+
+            try
+            {
+                azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+            }
+            catch (Exception ex)
+            {
+
+            }
+            ChatClient chatClient = azureClient.GetChatClient("MyNextLevelAIDeployment");
+            string FinishReason = "stop";
+            //ChatMessage[] messages =
+
+
+            ResultCollection<StreamingChatCompletionUpdate> completionUpdates = chatClient.CompleteChatStreaming(
+              //                new UserChatMessage(@"Please generate an action plan list for: " + Task + @". 
+              //Requirements:
+              //- Exactly 8 steps
+              //- Titles only (no descriptions)
+              //")
+              new UserChatMessage("Create an action plan list of 8 (Titles only no description) for the following task " + Task + ".")
+          );
+
+            foreach (StreamingChatCompletionUpdate completionUpdate in completionUpdates)
+            {
+                if (completionUpdate.FinishReason == ChatFinishReason.Stop || completionUpdate.FinishReason == ChatFinishReason.Length)
+                {
+                    await response.WriteAsync($"data: {FinishReason}C\n\n");
+
+                    await response.Body.FlushAsync();
+                    await response.CompleteAsync();
+
+                }
+                else
+                {
+                    foreach (ChatMessageContentPart contentPart in completionUpdate.ContentUpdate)
+                    {
+
+                        if (!string.IsNullOrWhiteSpace(contentPart.Text))
+                        {
+                            await response.WriteAsync($"data: {contentPart.Text}\n\n");
+                            await response.Body.FlushAsync();
+
+
+                        }
+
+
+                    }
+                }
+            }
+
+
+        }
+
+
+        public async Task GetObjective(string Strategy)
+        {
+
+            var response = Response;
+            response.Headers.Add("Content-Type", "text/event-stream");
+
+
+
+            string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
+            string key = _appConfiguration["AzureOpenAI:Key"];
+            AzureOpenAIClient azureClient = null;
+
+            try
+            {
+                azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+            }
+            catch (Exception ex)
+            {
+
+            }
+            ChatClient chatClient = azureClient.GetChatClient("MyNextLevelAIDeployment");
+            string FinishReason = "stop";
+            //ChatMessage[] messages =
+
+
+            ResultCollection<StreamingChatCompletionUpdate> completionUpdates = chatClient.CompleteChatStreaming(
+
+              new UserChatMessage("Create objective list of 4 (titles only ) for the following Strategic goal " + Strategy + ".")
+          );
+
+            foreach (StreamingChatCompletionUpdate completionUpdate in completionUpdates)
+            {
+                if (completionUpdate.FinishReason == ChatFinishReason.Stop || completionUpdate.FinishReason == ChatFinishReason.Length)
+                {
+                    await response.WriteAsync($"data: {FinishReason}C\n\n");
+
+                    await response.Body.FlushAsync();
+                    await response.CompleteAsync();
+
+                }
+                else
+                {
+                    foreach (ChatMessageContentPart contentPart in completionUpdate.ContentUpdate)
+                    {
+
+                        if (!string.IsNullOrWhiteSpace(contentPart.Text))
+                        {
+                            await response.WriteAsync($"data: {contentPart.Text}\n\n");
+                            await response.Body.FlushAsync();
+
+
+                        }
+
+
+                    }
+                }
+            }
+
+
+        }
+
+
+        public async Task<PartialViewResult> GetKeyResultModal(int? MasterId)
+        {
+            ViewBag.MasterId = MasterId;
+
+            return PartialView("_GetKeyResultModal");
+        }
+        public async Task GetKeyResults(string obj)
+        {
+
+            var response = Response;
+            response.Headers.Add("Content-Type", "text/event-stream");
+
+
+
+            string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
+            string key = _appConfiguration["AzureOpenAI:Key"];
+            AzureOpenAIClient azureClient = null;
+
+            try
+            {
+                azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+            }
+            catch (Exception ex)
+            {
+
+            }
+            ChatClient chatClient = azureClient.GetChatClient("MyNextLevelAIDeployment");
+            string FinishReason = "stop";
+            //ChatMessage[] messages =
+
+
+            ResultCollection<StreamingChatCompletionUpdate> completionUpdates = chatClient.CompleteChatStreaming(
+
+              new UserChatMessage("Suggest 4 key results without number and asterisks for the following objective: " + obj)
+          );
+
+            foreach (StreamingChatCompletionUpdate completionUpdate in completionUpdates)
+            {
+                if (completionUpdate.FinishReason == ChatFinishReason.Stop || completionUpdate.FinishReason == ChatFinishReason.Length)
+                {
+                    await response.WriteAsync($"data: {FinishReason}C\n\n");
+
+                    await response.Body.FlushAsync();
+                    await response.CompleteAsync();
+
+                }
+                else
+                {
+                    foreach (ChatMessageContentPart contentPart in completionUpdate.ContentUpdate)
+                    {
+
+                        if (!string.IsNullOrWhiteSpace(contentPart.Text))
+                        {
+                            await response.WriteAsync($"data: {contentPart.Text}\n\n");
+                            await response.Body.FlushAsync();
+
+
+                        }
+
+
+                    }
+                }
+            }
+
+
+        }
+
+
+
+        [HttpPost]
+        public async Task<ViewComponentResult> GetTeamPic(int? id)
+        {
+
+
+            return ViewComponent("ObjectiveTeamListing", new { id = id });
+        }
+        [HttpPost]
+        public async Task<PartialViewResult> LinkedObjectiveModal()
+        {
+
+
+            return PartialView("_LinkedObjectiveModal");
+        }
+        [HttpPost]
+        public async Task<PartialViewResult> UNLinkedObjectiveModal()
+        {
+
+
+            return PartialView("_UNLinkedObjectiveModal");
+        }
+        [HttpPost]
+        public async Task<ViewComponentResult> UNLinkedObjectives(int?[] ObjectiveId)
+        {
+
+
+            return ViewComponent("UNLinkedObjective", new { ObjectiveId = ObjectiveId });
+        }
+        [HttpPost]
+        public async Task<PartialViewResult> UNLinkedObjective(int?[] ObjectiveId)
+        {
+            ViewBag.data = ObjectiveId;
+
+            return PartialView("UNLinkedObjective");
+        }
+
+        [HttpPost]
+        public async Task<ViewComponentResult> GetKeyResult(string data)
+        {
+
+            return ViewComponent("ObjectiveListing", new { data = data });
+        }
+
+
+        [HttpPost]
+        public async Task<ViewComponentResult> LinkedObjective(int?[] ObjectiveId, bool IsList, bool IsSelected)
+        {
+
+
+            return ViewComponent("LinkedObjective", new { ObjectiveId = ObjectiveId, IsList = IsList, IsSelected = IsSelected });
+        }
+        [HttpPost]
+        public async Task<ViewComponentResult> UpdateCommentVC(int? MasterRecordId, int? ModuleId)
+        {
+
+            return ViewComponent("AppComments", new { MasterRecordId = MasterRecordId, ModuleId = ModuleId });
+        }
+        [HttpPost]
+        public async Task<ViewComponentResult> UpdateTodoVC(int? TaskId, int ModuleId)
+        {
+
+            return ViewComponent("AppTodo", new { TaskId = TaskId, ModuleId = ModuleId });
+        }
+
+        //[HttpPost]
+        //public async Task<ActionResult> ByObjectiveDepartmentCount()
+        //{
+        //	IEnumerable<dynamic> DMCategoryByDepartmentChart = await _documentManagementsAppService.DMCategoryByDepartmentChart();
+
+        //	if (DMCategoryByDepartmentChart.Count() != 0)
+        //	{
+
+        //		ViewBag.DMCategoryByDepartmentChart = JsonConvert.SerializeObject(ChartData(DMCategoryByDepartmentChart));
+        //	}
+        //	return PartialView("_DMCategoryByDepartmentChart");
+        //}
+
+
+        [HttpPost]
+        public async Task<ActionResult> ByObjectiveLevelCount()
+        {
+            IEnumerable<dynamic> ByObjectiveLevelCount = await _objectivesAppService.ByObjectiveLevelCount();
+
+            if (ByObjectiveLevelCount.Count() != 0)
+            {
+
+                ViewBag.ByObjectiveLevelCount = JsonConvert.SerializeObject(ChartData(ByObjectiveLevelCount));
+            }
+            return PartialView("_ByObjectiveLevelCount");
+        }
+
+        [HttpPost]
+        public async Task<ActionResult> ByObjectiveDepartmentCount()
+        {
+            IEnumerable<dynamic> ByObjectiveDepartmentCount = await _objectivesAppService.ByObjectiveDepartmentCount();
+
+            if (ByObjectiveDepartmentCount.Count() != 0)
+            {
+
+                ViewBag.ByObjectiveDepartmentCount = JsonConvert.SerializeObject(ChartData(ByObjectiveDepartmentCount));
+            }
+            return PartialView("_ByObjectiveDepartmentCount");
+        }
+        [HttpPost]
+        public async Task<ViewComponentResult> GetStatsVC()
+        {
+
+            return ViewComponent("ObjectiveStats");
+        }
+
+        public async Task<PartialViewResult> ViewObjective(int id)
+        {
+            var model = new ObjectiveDto { Id = id };
+
+            return PartialView("ViewObjective", model);
+        }
+        //[HttpPost]
+        //public async Task<ActionResult> GetTree(int LevelId,string timeline)
+        //{
+        //	var getObjectiveForViewDto = await _objectivesAppService.GetObjective();
+        //	var model = new ObjectiveViewModel()
+        //	{
+        //		Objectives = getObjectiveForViewDto.Objectives
+
+        //	};
+        //	return PartialView("_GetTree", model);
+        //}
+
+        public static object[] ChartData(dynamic chartdata)
+        {
+
+            object[] array = new object[chartdata.Count + 1];
+            for (int i = 0; i < 1; i++)
+            {
+                IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(chartdata[i]);
+                object[] array1 = new object[anonymousDictionary.Count];
+
+                int k = 0;
+                foreach (var item in anonymousDictionary)
+                {
+
+                    array1[k] = item.Key;
+
+                    k++;
+
+                }
+                array[i] = (array1);
+
+            }
+            int j = 1;
+            for (int i = 0; i < chartdata.Count; i++)
+            {
+                IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(chartdata[i]);
+                object[] array1 = new object[anonymousDictionary.Count];
+
+                int k = 0;
+                foreach (var item in anonymousDictionary)
+                {
+
+                    array1[k] = item.Value;
+
+                    k++;
+
+                }
+                array[j] = (array1);
+                j++;
+
+            }
+
+
+
+            return array;
+        }
+
+
+        public static object[] ChartDataYTD(dynamic chartdata)
+        {
+
+            object[] array = new object[chartdata.Count + 1];
+
+            for (int i = 0; i < 1; i++)
+            {
+                IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(chartdata[i]);
+                object[] array1 = new object[anonymousDictionary.Count - 1];
+                int k = -1;
+
+                foreach (var item in anonymousDictionary)
+                {
+                    if (k != -1)
+                    {
+                        array1[k] = item.Key;
+                    }
+                    // array1[k] = item.Key == "1" ? "January" : item.Key == "2" ? "February" : item.Key == "3" ? "March" : item.Key == "4" ? "April" : item.Key == "5" ? "May" : item.Key == "6" ? "June" : item.Key == "7" ? "July" : item.Key == "8" ? "August" : item.Key == "9" ? "September" : item.Key == "10" ? "October" : item.Key == "11" ? "November" : item.Key == "12" ? "December" : item.Key;
+
+                    k++;
+                }
+                array[i] = (array1);
+
+            }
+            int j = 1;
+            for (int i = 0; i < chartdata.Count; i++)
+            {
+                IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(chartdata[i]);
+                object[] array1 = new object[anonymousDictionary.Count - 1];
+
+                int k = -1;
+                foreach (var item in anonymousDictionary)
+                {
+                    if (k != -1)
+                    {
+                        array1[k] = item.Value;
+                    }
+
+                    k++;
+
+                }
+                array[j] = (array1);
+                j++;
+            }
+
+
+
+            return array;
+        }
+
+        //[HttpPost]
+        //public async Task<PartialViewResult> GetKR(int id)
+        //{
+        //	AgendaCommentsDto agendaComments = new AgendaCommentsDto();
+        //	agendaComments.Agenda = ObjectMapper.Map<List<AgendaTaskDto>>(from o in await _agendaTaskRepository.GetAllListAsync()
+        //																  where o.MasterRecordId == id && o.ModuleId == 2
+        //																  select o).ToList();
+        //	agendaComments.Comments = ObjectMapper.Map<List<GetApplicationCommentsForViewDto>>(await _applicationCommentsesAppService.GetAllComments(id, 2));
+
+        //	return PartialView("_GetKR", agendaComments);
+        //}
+        //Excutation Plan
+        //public async Task<IActionResult> Report()
+        //{
+
+        //    var report = new StrategyReport();
+        //    report.Parameters["TenantId"].Value = AbpSession.TenantId ?? 0;
+        //    report.Parameters["UserId"].Value = AbpSession.UserId ?? 0;
+
+        //    return View(report);
+        //}
+        //  Standalone Objective
+        public async Task<IActionResult> Report()
+        {
+
+            var report = new ObjectiveReport();
+            report.Parameters["TenantId"].Value = AbpSession.TenantId ?? 0;
+            report.Parameters["UserId"].Value = AbpSession.UserId ?? 0;
+
+            return View(report);
+        }
+
+        [HttpPost]
+        public async Task<ActionResult> GetObjectiveTree(int id)
+        {
+            var treeData = await _objectivesAppService.GetObjectiveTree(id);
+            var rootNodes = BuildObjectiveTree(treeData, id);
+
+            // Convert to ApexCharts format for dependency diagram
+            var apexSeries = ConvertToApexSeries(rootNodes);
+
+            return Json(apexSeries);
+        }
+
+        private List<ObjectiveDto> BuildObjectiveTree(List<ObjectiveDto> flatNodes, int requestedObjectiveId)
+        {
+            if (flatNodes == null || !flatNodes.Any())
+                return new List<ObjectiveDto>();
+
+            // Step 1: Find the specific objective we requested (regardless of ParentId)
+            var mainObjective = flatNodes.FirstOrDefault(node => node.Id == requestedObjectiveId);
+
+            if (mainObjective == null)
+                return new List<ObjectiveDto>();
+
+            // Step 2: Find KeyResults (from Objectives table where ParentId = RequestedObjectiveId)
+            var keyResults = flatNodes.Where(node => node.ParentId == requestedObjectiveId).ToList();
+
+            // Step 3: For each KeyResult, find its Tasks and build task hierarchy recursively
+            foreach (var keyResult in keyResults)
+            {
+                var tasks = flatNodes.Where(node => node.ParentId == keyResult.Id).ToList();
+
+                // Step 3a: For each task, recursively find its sub-tasks
+                BuildTaskHierarchy(tasks, flatNodes);
+
+                keyResult.Children = tasks.Any() ? tasks : new List<ObjectiveDto>();
+            }
+
+            // Step 4: Assign KeyResults as children of the main objective
+            mainObjective.Children = keyResults.Any() ? keyResults : new List<ObjectiveDto>();
+
+            return new List<ObjectiveDto> { mainObjective };
+        }
+
+        private void BuildTaskHierarchy(List<ObjectiveDto> tasks, List<ObjectiveDto> allNodes)
+        {
+            foreach (var task in tasks)
+            {
+                // Find sub-tasks for this task (from Todolists where ParentId = TaskId)
+                var subTasks = allNodes.Where(node => node.ParentId == task.Id).ToList();
+
+                if (subTasks.Any())
+                {
+                    // Recursively build hierarchy for sub-tasks
+                    BuildTaskHierarchy(subTasks, allNodes);
+                    task.Children = subTasks;
+                }
+                else
+                {
+                    task.Children = new List<ObjectiveDto>();
+                }
+            }
+        }
+
+        private List<object> ConvertToApexSeries(List<ObjectiveDto> nodes)
+        {
+            var series = new List<object>();
+
+            foreach (var node in nodes)
+            {
+                series.Add(new
+                {
+                    id = node.Id,
+                    data = new
+                    {
+                        title = node.Title,
+                        description = node.Description,
+                        progress = node.Progress ?? 0,
+                        assignedTo = node.AssignedToName,
+                        assignedToUserId = node.AssignedTo,
+                        startValue = node.StartValue,
+                        targetValue = node.TargetValue,
+                        dueDate = node.DueDate?.ToString("yyyy-MM-dd"),
+                        status = node.Status
+                    },
+                    children = node.Children?.Any() == true ? ConvertToApexSeries(node.Children) : new List<object>()
+                });
+            }
+
+            return series;
+        }
+        public async Task<IActionResult> Report1(int? objDescriptionId)
+        {
+            var report = new Objective1Report();
+            report.Parameters["TenantId"].Value = AbpSession.TenantId ?? 0;
+            report.Parameters["UserId"].Value = AbpSession.UserId ?? 0;
+            report.Parameters["objDescriptionId"].Value = objDescriptionId;
+            // 1. Get all objectives for the dropdown
+            var allObjectives = await _objectivesAppService.GetAllObjective(); // Pass 0 or null as needed
+
+            // 2. Set lookup values for the parameter
+            var param = report.Parameters["objDescriptionId"];
+            param.LookUpSettings = new DynamicListLookUpSettings
+            {
+                DataSource = allObjectives,
+                DataMember = "", // Not needed for a simple list
+                ValueMember = "Id",      // The value to use for filtering
+                DisplayMember = "Description" // The text shown in the dropdown
+            };
+            // 3. Get filtered data for the report
+            ObjectiveDto objectiveTree = objDescriptionId != null ? await _objectivesAppService.GetObjectiveTree1(objDescriptionId.Value) : new ObjectiveDto(); // Return empty object instead of list
+            report.DataSource = new List<ObjectiveDto> { objectiveTree };
+
+
+            return View(report);
+        }
+        //[HttpPost]
+        //public async Task<IActionResult> GetObjectiveTreeData1(int? objDescriptionId)
+        //{
+        //    var objectiveTree = objDescriptionId != null
+        //        ? await _objectivesAppService.GetObjectiveTree1(objDescriptionId.Value)
+        //        : new GetObjectiveReportDto();
+
+        //    return Json(new { data = objectiveTree });
+        //}
+    }
+}

@@ -18,8 +18,7 @@ using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using System;
 					using System.Collections.Generic;
-					using System.Collections.Generic;
-using System.Collections.Generic;
+					
 using System.Linq;
 using System.Linq.Dynamic.Core;
 using System.Security.AccessControl;
@@ -237,11 +236,19 @@ namespace GRC.ObjectiveManagement
         public async Task<object> UpdateProgress(CreateOrEditObjectiveDto input)
 		{
 			var keyResult = await _objectiveRepository.FirstOrDefaultAsync((int)input.Id);
-			    await _objectiveRepository.InsertOrUpdateAsync(keyResult);
-		         
-			var totalProgress = keyResult.Progress;
-         
-            return totalProgress;
+            keyResult.Progress=input.Progress;
+            using (var unitOfWork = _unitOfWorkManager.Begin())
+            {
+             
+                await _objectiveRepository.InsertOrUpdateAsync(keyResult);
+                await _unitOfWorkManager.Current.SaveChangesAsync();
+
+                unitOfWork.Complete();
+            }
+
+            var Objective = await _objectiveRepository.FirstOrDefaultAsync((int)keyResult.ParentId);
+
+            return Objective.Progress;
 
 
 		}
@@ -250,6 +257,8 @@ namespace GRC.ObjectiveManagement
 
 			var keyResult = await _objectiveRepository.FirstOrDefaultAsync((int)input.Id);
             if (keyResult.ParentId == null)
+                await _objectiveRepository.DeleteAsync(c => c.ParentId == input.Id);
+            else
                 await _objectiveRepository.DeleteAsync(c => c.ParentId == input.Id);
 
             await _objectiveRepository.DeleteAsync(input.Id);

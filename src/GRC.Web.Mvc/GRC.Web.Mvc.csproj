@@ -1058,6 +1058,8 @@
     <None Include="Areas\App\Views\Equipments\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\Equipments\Index.cshtml" />
     <None Include="Areas\App\Views\Equipments\ViewEquipment.cshtml" />
+    <None Include="Areas\App\Views\ERMAssessments\CreateOrEdit.cshtml" />
+    <None Include="Areas\App\Views\ERMAssessments\Index.cshtml" />
     <None Include="Areas\App\Views\EstimatedLossValues\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\EstimatedLossValues\_ViewEstimatedLossValueModal.cshtml" />
     <None Include="Areas\App\Views\EventSubCategories\Index.cshtml" />
@@ -1485,6 +1487,17 @@
     <None Include="Areas\App\Views\MeetingAttendees\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\MeetingAttendees\Index.cshtml" />
     <None Include="Areas\App\Views\MeetingAttendees\ViewMeetingAttendee.cshtml" />
+    <None Include="Areas\App\Views\MOCCategories\.vshistory\_CreateOrEditModal.cshtml\2025-07-27_09_24_12_521.cshtml" />
+    <None Include="Areas\App\Views\MOCCategories\.vshistory\_CreateOrEditModal.cshtml\2025-07-27_16_09_16_734.cshtml" />
+    <None Include="Areas\App\Views\MOCCategories\.vshistory\_CreateOrEditModal.cshtml\2025-07-27_16_38_32_616.cshtml" />
+    <None Include="Areas\App\Views\MOCCategories\Index.cshtml" />
+    <None Include="Areas\App\Views\MOCCategories\_CreateOrEditModal.cshtml" />
+    <None Include="Areas\App\Views\MOCSubCategories\.vshistory\_CreateOrEditModal.cshtml\2025-07-27_09_29_21_737.cshtml" />
+    <None Include="Areas\App\Views\MOCSubCategories\.vshistory\_CreateOrEditModal.cshtml\2025-07-27_16_06_41_598.cshtml" />
+    <None Include="Areas\App\Views\MOCSubCategories\.vshistory\_CreateOrEditModal.cshtml\2025-07-27_16_07_07_216.cshtml" />
+    <None Include="Areas\App\Views\MOCSubCategories\.vshistory\_CreateOrEditModal.cshtml\2025-07-27_16_39_01_524.cshtml" />
+    <None Include="Areas\App\Views\MOCSubCategories\Index.cshtml" />
+    <None Include="Areas\App\Views\MOCSubCategories\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\NCSources\Index.cshtml" />
     <None Include="Areas\App\Views\NCSources\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\NCSources\_ViewNCSourceModal.cshtml" />

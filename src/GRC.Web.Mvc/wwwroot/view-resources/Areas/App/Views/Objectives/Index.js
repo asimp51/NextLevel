@@ -672,8 +672,8 @@
             }).done(function () {
 
                 abp.notify.success(app.localize('SavedSuccessfully'));
-                //    $("#Ob" + $("#MasterRecordId").val()).find("td:first").trigger("click");
-                //   $("#Ob" + $("#MasterRecordId").val()).find("td:first").trigger("click");
+                $("#Ob" + $("#MasterRecordId").val()).find("td:first").trigger("click");
+                $("#Ob" + $("#MasterRecordId").val()).find("td:first").trigger("click");
 
 
             }).always(function () {
