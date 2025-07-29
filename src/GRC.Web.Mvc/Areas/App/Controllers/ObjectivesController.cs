@@ -1,51 +1,53 @@
-﻿using System;
-using System.Threading.Tasks;
+﻿using Abp.Application.Services.Dto;
 using Abp.AspNetCore.Mvc.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using GRC.Web.Areas.App.Models.Objectives;
-using GRC.Web.Controllers;
+using Abp.Domain.Repositories;
+using Abp.Extensions;
+using Azure;
+using Azure.AI.OpenAI;
+using DevExpress.DashboardWeb;
+using DevExpress.XtraReports.Native.CodeCompletion;
+using DevExpress.XtraReports.Parameters;
+using DevExpress.XtraReports.UI;
+using DocumentFormat.OpenXml.Bibliography;
+using DocumentFormat.OpenXml.ExtendedProperties;
+using DocumentFormat.OpenXml.Packaging;
 using GRC.Authorization;
+using GRC.Authorization.Users;
+using GRC.Common;
+using GRC.Common.Dtos;
+using GRC.Configuration;
+using GRC.Inspection.Dtos;
+using GRC.LookUps.Dtos;
+using GRC.MRM;
+using GRC.MRM.Dtos;
+using GRC.MultiTenancy;
+using GRC.MultiTenancy.Dto;
 using GRC.ObjectiveManagement;
 using GRC.ObjectiveManagement.Dtos;
-using Abp.Application.Services.Dto;
-using Abp.Extensions;
+using GRC.OrganizationContext;
+using GRC.RiskManagement.Dtos;
+using GRC.Web.Areas.App.Models.Objectives;
+using GRC.Web.Areas.App.Models.RiskAppetites;
+using GRC.Web.Areas.App.Models.Todolists;
+using GRC.Web.Areas.App.PredefinedReports;
+using GRC.Web.Controllers;
+using GRC.WorkManagement.Dtos;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
+using Newtonsoft.Json;
+using OpenAI.Chat;
+using System;
+using System.ClientModel;
 using System.Collections.Generic;
-using GRC.MRM;
-using Abp.Domain.Repositories;
-using GRC.MRM.Dtos;
+using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Linq.Dynamic.Core;
-using GRC.Common;
-using GRC.Authorization.Users;
-using Microsoft.Extensions.Hosting;
-using GRC.Common.Dtos;
-using System.IO;
-using GRC.Web.Areas.App.Models.Todolists;
-using System.Globalization;
-using Newtonsoft.Json;
-using Microsoft.AspNetCore.Mvc.ViewFeatures;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using Azure.AI.OpenAI;
-using Azure;
-using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Configuration;
-using GRC.Configuration;
-using GRC.MultiTenancy.Dto;
-using GRC.MultiTenancy;
-using GRC.Web.Areas.App.Models.RiskAppetites;
-using DevExpress.DashboardWeb;
-using GRC.LookUps.Dtos;
-using GRC.WorkManagement.Dtos;
-using GRC.RiskManagement.Dtos;
-using OpenAI.Chat;
-using DocumentFormat.OpenXml.ExtendedProperties;
-using System.ClientModel;
-using DevExpress.XtraReports.Native.CodeCompletion;
-using DocumentFormat.OpenXml.Packaging;
-using GRC.Inspection.Dtos;
-using GRC.Web.Areas.App.PredefinedReports;
-using GRC.OrganizationContext;
-using DevExpress.XtraReports.Parameters;
+using System.Threading.Tasks;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -965,7 +967,7 @@ namespace GRC.Web.Areas.App.Controllers
         //    return View(report);
         //}
         //  Standalone Objective
-        public async Task<IActionResult> Report()
+        public async Task<IActionResult> Report1()
         {
 
             var report = new ObjectiveReport();
@@ -1065,39 +1067,133 @@ namespace GRC.Web.Areas.App.Controllers
 
             return series;
         }
-        public async Task<IActionResult> Report1(int? objDescriptionId)
+        public async Task<IActionResult> Report()
         {
-            var report = new Objective1Report();
+            var report = new ObjectiveReport();
             report.Parameters["TenantId"].Value = AbpSession.TenantId ?? 0;
             report.Parameters["UserId"].Value = AbpSession.UserId ?? 0;
-            report.Parameters["objDescriptionId"].Value = objDescriptionId;
-            // 1. Get all objectives for the dropdown
+          //  report.Parameters["objDescriptionId"].Value = objDescriptionId;
             var allObjectives = await _objectivesAppService.GetAllObjective(); // Pass 0 or null as needed
 
-            // 2. Set lookup values for the parameter
-            var param = report.Parameters["objDescriptionId"];
-            param.LookUpSettings = new DynamicListLookUpSettings
+            var deptParam = report.Parameters["objDescriptionId"];
+            if (deptParam != null)
             {
-                DataSource = allObjectives,
-                DataMember = "", // Not needed for a simple list
-                ValueMember = "Id",      // The value to use for filtering
-                DisplayMember = "Description" // The text shown in the dropdown
-            };
-            // 3. Get filtered data for the report
-            ObjectiveDto objectiveTree = objDescriptionId != null ? await _objectivesAppService.GetObjectiveTree1(objDescriptionId.Value) : new ObjectiveDto(); // Return empty object instead of list
-            report.DataSource = new List<ObjectiveDto> { objectiveTree };
+                deptParam.LookUpSettings = new DynamicListLookUpSettings
+                {
+                    DataSource = allObjectives,
+                    DisplayMember = "Description",
+                    ValueMember = "Id"
+                };
+
+                deptParam.Value = allObjectives.First().Id;
+            }
+          //  Main report BeforePrint — set up subreport data here
+             report.BeforePrint +=  async (sender, e) =>
+                    {
+                        var mainReport = (ObjectiveReport)sender;
+                        var selectedDeptId = Convert.ToInt32(mainReport.Parameters["objDescriptionId"].Value);
+
+                     
+
+                        // filter employees for selected department
+                        var filteredObjective = await _objectivesAppService.GetObjectiveTree1(selectedDeptId);
+
+                        // find the subreport control
+                        var subreportControl = mainReport.FindControl("xrSubreport1", true) as XRSubreport;
+                        if (subreportControl != null)
+                        {
+                            var subReport = new ObjectiveKeyResultSubReport(); // instance of your subreport
+
+                            // set parameter value on subreport
+                            subReport.Parameters["objId"].Value = selectedDeptId;
+                            subReport.Parameters["TenantId"].Value = AbpSession.TenantId ?? 0;
+                            subReport.Parameters["UserId"].Value = AbpSession.UserId ?? 0; 
+                            subReport.RequestParameters = false;
+
+                            // set filtered data source
+                           // subReport.DataSource = filteredObjective;
+                            subReport.DataSource = new List<ObjectiveDto> { filteredObjective };
+                            subreportControl.ReportSource = subReport;
+                        }
+                    };
+            //// 1. Get all objectives for the dropdown
+            //var allObjectives = await _objectivesAppService.GetAllObjective(); // Pass 0 or null as needed
+
+            //// 2. Set lookup values for the parameter
+            //var param = report.Parameters["objDescriptionId"];
+            //param.LookUpSettings = new DynamicListLookUpSettings
+            //{
+            //    DataSource = allObjectives,
+            //    DataMember = "", // Not needed for a simple list
+            //    ValueMember = "Id",      // The value to use for filtering
+            //    DisplayMember = "Description" // The text shown in the dropdown
+            //};
+            //// 3. Get filtered data for the report
+            //ObjectiveDto objectiveTree = objDescriptionId != null ? await _objectivesAppService.GetObjectiveTree1(objDescriptionId.Value) : new ObjectiveDto(); // Return empty object instead of list
+            //report.DataSource = new List<ObjectiveDto> { objectiveTree };
 
 
             return View(report);
         }
-        //[HttpPost]
-        //public async Task<IActionResult> GetObjectiveTreeData1(int? objDescriptionId)
-        //{
-        //    var objectiveTree = objDescriptionId != null
-        //        ? await _objectivesAppService.GetObjectiveTree1(objDescriptionId.Value)
-        //        : new GetObjectiveReportDto();
+    //    public IActionResult Report()
+    //    {
+    //        var departments = new List<Department>
+    //{
+    //    new Department { Id = 1, Name = "HR" },
+    //    new Department { Id = 2, Name = "IT" },
+    //    new Department { Id = 3, Name = "Finance" },
+    //};
 
-        //    return Json(new { data = objectiveTree });
-        //}
+    //        var report = new ObjectiveReport();
+
+    //        var deptParam = report.Parameters["deoId"];
+    //        if (deptParam != null)
+    //        {
+    //            deptParam.LookUpSettings = new DevExpress.XtraReports.Parameters.DynamicListLookUpSettings
+    //            {
+    //                DataSource = departments,
+    //                DisplayMember = "Name",
+    //                ValueMember = "Id"
+    //            };
+
+    //            deptParam.Value = departments.First().Id;
+    //        }
+
+    //        // Main report BeforePrint — set up subreport data here
+    //        report.BeforePrint += (sender, e) =>
+    //        {
+    //            var mainReport = (ObjectiveReport)sender;
+    //            var selectedDeptId = Convert.ToInt32(mainReport.Parameters["deoId"].Value);
+
+    //            var employees = new List<Employee>
+    //    {
+    //        new Employee { Id = 1, Name = "Alice", DepartmentId = 1 },
+    //        new Employee { Id = 2, Name = "Bob", DepartmentId = 2 },
+    //        new Employee { Id = 3, Name = "Charlie", DepartmentId = 1 },
+    //        new Employee { Id = 4, Name = "Diana", DepartmentId = 3 },
+    //    };
+
+    //            // filter employees for selected department
+    //            var filteredEmployees = employees.Where(e => e.DepartmentId == selectedDeptId).ToList();
+
+    //            // find the subreport control
+    //            var subreportControl = mainReport.FindControl("xrSubreport1", true) as XRSubreport;
+    //            if (subreportControl != null)
+    //            {
+    //                var subReport = new SubReport(); // instance of your subreport
+
+    //                // set parameter value on subreport
+    //                subReport.Parameters["depId"].Value = selectedDeptId;
+    //                subReport.RequestParameters = false;
+
+    //                // set filtered data source
+    //                subReport.DataSource = filteredEmployees;
+
+    //                subreportControl.ReportSource = subReport;
+    //            }
+    //        };
+
+    //        return View(report);
+    //    }
     }
 }

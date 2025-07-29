@@ -14,6 +14,7 @@ namespace GRC.Web.Areas.App.DataSources
     [HighlightedClass]
     public class ObjectiveDataSource
     {
+        public int Id { get; set; }
         public string Description { get; set; }
         public virtual bool IsLinked { get; set; }
         public virtual bool Favorite { get; set; }
