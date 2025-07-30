@@ -719,6 +719,7 @@
             this.xrPictureBox7});
             this.PageHeader.HeightF = 87.77771F;
             this.PageHeader.Name = "PageHeader";
+            this.PageHeader.Visible = false;
             // 
             // xrLabel61
             // 
@@ -877,7 +878,7 @@
             this.ComponentStorage.AddRange(new System.ComponentModel.IComponent[] {
             this.objectDataSource1});
             this.DataSource = this.objectDataSource1;
-            this.FilterString = "[ParentId] = ?objId";
+            this.FilterString = "[Id] = ?objId";
             this.Font = new System.Drawing.Font("Calibri", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.Margins = new System.Drawing.Printing.Margins(100, 100, 0, 29);
             this.PageHeight = 1200;

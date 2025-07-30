@@ -30,6 +30,8 @@
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(ObjectiveReport));
             this.Detail = new DevExpress.XtraReports.UI.DetailBand();
+            this.xrSubreport1 = new DevExpress.XtraReports.UI.XRSubreport();
+            this.objDescriptionId = new DevExpress.XtraReports.Parameters.Parameter();
             this.TopMargin = new DevExpress.XtraReports.UI.TopMarginBand();
             this.BottomMargin = new DevExpress.XtraReports.UI.BottomMarginBand();
             this.ReportHeader = new DevExpress.XtraReports.UI.ReportHeaderBand();
@@ -41,8 +43,6 @@
             this.label21 = new DevExpress.XtraReports.UI.XRLabel();
             this.pageInfo2 = new DevExpress.XtraReports.UI.XRPageInfo();
             this.pageInfo1 = new DevExpress.XtraReports.UI.XRPageInfo();
-            this.objDescriptionId = new DevExpress.XtraReports.Parameters.Parameter();
-            this.xrSubreport1 = new DevExpress.XtraReports.UI.XRSubreport();
             this.TenantId = new DevExpress.XtraReports.Parameters.Parameter();
             this.UserId = new DevExpress.XtraReports.Parameters.Parameter();
             ((System.ComponentModel.ISupportInitialize)(this)).BeginInit();
@@ -55,6 +55,21 @@
             this.Detail.Name = "Detail";
             this.Detail.Padding = new DevExpress.XtraPrinting.PaddingInfo(0, 0, 0, 0, 100F);
             this.Detail.TextAlignment = DevExpress.XtraPrinting.TextAlignment.TopLeft;
+            // 
+            // xrSubreport1
+            // 
+            this.xrSubreport1.LocationFloat = new DevExpress.Utils.PointFloat(0F, 0F);
+            this.xrSubreport1.Name = "xrSubreport1";
+            this.xrSubreport1.ParameterBindings.Add(new DevExpress.XtraReports.UI.ParameterBinding("objId", this.objDescriptionId));
+            this.xrSubreport1.ReportSource = new GRC.Web.Areas.App.PredefinedReports.ObjectiveKeyResultSubReport();
+            this.xrSubreport1.SizeF = new System.Drawing.SizeF(727F, 246.912F);
+            // 
+            // objDescriptionId
+            // 
+            this.objDescriptionId.Description = "Title";
+            this.objDescriptionId.Name = "objDescriptionId";
+            this.objDescriptionId.Type = typeof(int);
+            this.objDescriptionId.ValueInfo = "0";
             // 
             // TopMargin
             // 
@@ -77,7 +92,7 @@
             this.xrPictureBox3,
             this.xrLabel32,
             this.xrPictureBox1});
-            this.ReportHeader.HeightF = 825.0621F;
+            this.ReportHeader.HeightF = 950.0621F;
             this.ReportHeader.Name = "ReportHeader";
             // 
             // xrLabel40
@@ -177,21 +192,6 @@
             this.pageInfo1.StylePriority.UseFont = false;
             this.pageInfo1.StylePriority.UseTextAlignment = false;
             this.pageInfo1.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
-            // 
-            // objDescriptionId
-            // 
-            this.objDescriptionId.Description = "Title";
-            this.objDescriptionId.Name = "objDescriptionId";
-            this.objDescriptionId.Type = typeof(int);
-            this.objDescriptionId.ValueInfo = "0";
-            // 
-            // xrSubreport1
-            // 
-            this.xrSubreport1.LocationFloat = new DevExpress.Utils.PointFloat(0F, 0F);
-            this.xrSubreport1.Name = "xrSubreport1";
-            this.xrSubreport1.ParameterBindings.Add(new DevExpress.XtraReports.UI.ParameterBinding("objId", this.objDescriptionId));
-            this.xrSubreport1.ReportSource = new GRC.Web.Areas.App.PredefinedReports.ObjectiveKeyResultSubReport();
-            this.xrSubreport1.SizeF = new System.Drawing.SizeF(727F, 246.912F);
             // 
             // TenantId
             // 

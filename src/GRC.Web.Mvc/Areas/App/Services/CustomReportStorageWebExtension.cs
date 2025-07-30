@@ -29,13 +29,15 @@ namespace GRC.Web.Areas.App.Services
         const string FileExtension = ".repx";
         public static string _url { get; set; }
         private readonly IReportsAppService _reportsAppService;
-        public IAbpSession AbpSession { get; set; }
+        //public IAbpSession AbpSession { get; set; }
+        private readonly IAbpSession _abpSession;
+
         private readonly IHostEnvironment _env;
 
         private readonly IRisksAppService _risksAppService;
         private readonly IInternalAuditSchedulesAppService _internalAuditSchedulesAppService;
 
-        public CustomReportStorageWebExtension(IHostEnvironment env, IInternalAuditSchedulesAppService internalAuditSchedulesAppService, IRisksAppService risksAppService, IReportsAppService reportsAppService)
+        public CustomReportStorageWebExtension(IHostEnvironment env, IInternalAuditSchedulesAppService internalAuditSchedulesAppService, IRisksAppService risksAppService, IReportsAppService reportsAppService, IAbpSession abpSession)
         {
             //ReportDirectory = Path.Combine(env.ContentRootPath, "Reports");
             //if (!Directory.Exists(ReportDirectory))
@@ -46,7 +48,9 @@ namespace GRC.Web.Areas.App.Services
             _internalAuditSchedulesAppService = internalAuditSchedulesAppService;
             _risksAppService = risksAppService;
             _reportsAppService = reportsAppService;
-            AbpSession = NullAbpSession.Instance;
+            //AbpSession = NullAbpSession.Instance;
+            _abpSession = abpSession;
+
             ReportDirectory = Path.Combine(env.ContentRootPath + "\\wwwroot", "Reports");
             if (!Directory.Exists(ReportDirectory))
             {
@@ -116,8 +120,8 @@ namespace GRC.Web.Areas.App.Services
 
         public override async Task<Dictionary<string, string>> GetUrlsAsync()
         {
-            var Tchk = AbpSession.TenantId;
-            var Uchk = AbpSession.UserId;
+            var Tchk = _abpSession.TenantId;
+            var Uchk = _abpSession.UserId;
             var reportData = await _reportsAppService.GetAll();
             var reports = reportData;
             //     return  reports.ToDictionary(x => x.Report.Id.ToString(), y => y.Report.Title);
@@ -126,8 +130,8 @@ namespace GRC.Web.Areas.App.Services
         }
         public override async Task SetDataAsync(XtraReport report, string url)
         {
-            var Tchk = AbpSession.TenantId;
-            var Uchk = AbpSession.UserId;
+            var Tchk = _abpSession.TenantId;
+            var Uchk = _abpSession.UserId;
             _url = url;
             int numericValue;
             bool isNumber = int.TryParse(url, out numericValue);
@@ -150,8 +154,8 @@ namespace GRC.Web.Areas.App.Services
 
         public override async Task<string> SetNewDataAsync(XtraReport report, string defaultUrl)
         {
-            var Tchk = AbpSession.TenantId;
-            var Uchk = AbpSession.UserId;
+            var Tchk = _abpSession.TenantId;
+            var Uchk = _abpSession.UserId;
             _url = defaultUrl;
             int numericValue;
             bool isNumber = int.TryParse(defaultUrl, out numericValue);
