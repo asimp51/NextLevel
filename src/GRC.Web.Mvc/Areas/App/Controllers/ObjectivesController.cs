@@ -50,6 +50,7 @@ using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Newtonsoft.Json;
+using NPOI.HSSF.Record;
 using OpenAI.Chat;
 using System;
 using System.ClientModel;
@@ -1246,7 +1247,7 @@ namespace GRC.Web.Areas.App.Controllers
             }
             report.RequestParameters = true;
 
-            report.ParametersRequestValueChanged += async (s, e) =>
+            report.DataSourceDemanded += async (s, e) =>
             {
                 var reportInstance = (ObjectiveReport)s;
                 var selectedId = Convert.ToInt32(reportInstance.Parameters["objDescriptionId"].Value);
@@ -1264,7 +1265,23 @@ namespace GRC.Web.Areas.App.Controllers
                     subReport.Parameters["objId"].Value = selectedId;
                     subReport.RequestParameters = false;
                     subReport.DataSource = new List<ObjectiveDto> { filteredObjective };
+                    var allTaskStatusCounts = filteredObjective.KeyResults
+    .Where(k => k.TasksWithCount != null)
+    .SelectMany(k => k.TasksWithCount)
+    .ToList();
                     subreportControl.ReportSource = subReport;
+                    var chart = subReport.FindControl("xrChart3", true) as XRChart;
+                    if (chart != null)
+                    {
+                        chart.DataSource =  allTaskStatusCounts ;
+                        chart.DataMember = "";
+
+                        if (chart.Series.Count > 0)
+                        {
+                            chart.Series[0].ArgumentDataMember = "StatusName";
+                            chart.Series[0].ValueDataMembers[0] = "Count";
+                        }
+                    }
                 }
             };
 
@@ -1277,6 +1294,7 @@ namespace GRC.Web.Areas.App.Controllers
                 var initialObjective = await _objectivesAppService.GetObjectiveTree1(initialObjectiveId);
                 report.DataSource = new List<ObjectiveDto> { initialObjective };
 
+
                 // Configure initial subreport
                 var subreportControl = report.FindControl("xrSubreport1", true) as XRSubreport;
                 if (subreportControl != null)
@@ -1286,7 +1304,20 @@ namespace GRC.Web.Areas.App.Controllers
                     subReport.RequestParameters = false;
                     subReport.DataSource = new List<ObjectiveDto> { initialObjective };
                     subreportControl.ReportSource = subReport;
+                    var chart = subReport.FindControl("xrChart1", true) as XRChart;
+                    if (chart != null)
+                    {
+                        chart.DataSource = new List<ObjectiveDto> { initialObjective };
+                        chart.DataMember = "TasksWithCount";
+
+                        if (chart.Series.Count > 0)
+                        {
+                            chart.Series[0].ArgumentDataMember = "StatusName";
+                            chart.Series[0].ValueDataMembers[0] = "Count";
+                        }
+                    }
                 }
+               
             }
 
             return View(report);

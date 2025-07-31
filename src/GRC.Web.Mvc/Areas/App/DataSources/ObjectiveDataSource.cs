@@ -120,6 +120,11 @@ namespace GRC.Web.Areas.App.DataSources
 
         public string UserName3 { get; set; }
         public string TblTeamTeamName { get; set; }
+        public string TblMember { get; set; }
+        public long LogoUserId { get; set; }
+        public int LogoTenantId { get; set; }
+        public string LinkedobjectImage { get; set; }
+
         public List<TaskStatusReportDto> TasksWithCount { get; set; } = new List<TaskStatusReportDto>();
 
     }

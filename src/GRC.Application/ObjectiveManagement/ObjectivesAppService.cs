@@ -9,6 +9,7 @@ using Abp.Linq;
 using Abp.Linq.Extensions;
 using Abp.Organizations;
 using Abp.Timing;
+using DocumentFormat.OpenXml.Spreadsheet;
 using GRC.Authorization;
 using GRC.Authorization.Users;
 using GRC.Authorization.Users.Dto;
@@ -48,6 +49,7 @@ using System.Linq;
 using System.Linq.Dynamic.Core;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using UglyToad.PdfPig.Core;
 using static GRC.Status.ModuleStatusNames;
 
 namespace GRC.ObjectiveManagement
@@ -2165,9 +2167,12 @@ namespace GRC.ObjectiveManagement
                 var mainObjective = await GetObjectiveWithDetails(id.Value);
 
                 if (mainObjective == null) return null;
+            var linkedobject =  _linkedObjectiveRepository.GetAll().Where(c => c.ObjectiveId == id.Value && c.LinkedObjectiveType == 1).Select(c => c.LinkedObjectiveId).ToList();
+            var baseUrl = "https://localhost:44302";
+            mainObjective.LinkedobjectImage = string.Join(" ", linkedobject.Select(id => $"{baseUrl}/Common/Images/box/{id}.png"));
 
-                // Get all key results (direct children)
-                var keyResults = await GetKeyResults1(id.Value);
+            // Get all key results (direct children)
+            var keyResults = await GetKeyResults1(id.Value);
 
                 // For each key result, get its tasks and add as child
                 foreach (var keyResult in keyResults)
@@ -2178,48 +2183,141 @@ namespace GRC.ObjectiveManagement
 
                 return mainObjective;
             }
+        private async Task<ObjectiveDto> GetObjectiveWithDetails(int id)
+        {
+            // Single query to get all required data with optimal joins
+            var objectiveWithDetails = await (from o in _objectiveRepository.GetAll().AsNoTracking()
+                                              join ou in _lookup_organizationUnitRepository.GetAll().AsNoTracking()
+                                                  on o.OrganizationUnitId equals ou.Id into ouJoin
+                                              from ou in ouJoin.DefaultIfEmpty()
+                                              join ol in _lookup_objectiveLevelRepository.GetAll().AsNoTracking()
+                                                  on o.ObjectiveLevelId equals ol.Id into olJoin
+                                              from ol in olJoin.DefaultIfEmpty()
+                                              join u in _lookup_userRepository.GetAll().AsNoTracking()
+                                                  on o.UserId equals u.Id into uJoin
+                                              from u in uJoin.DefaultIfEmpty()
+                                              join t in _lookup_tblTeamRepository.GetAll().AsNoTracking()
+                                                  on o.TeamId equals t.Id into tJoin
+                                              from t in tJoin.DefaultIfEmpty()
+                                              where o.Id == id
+                                              select new
+                                              {
+                                                  Objective = o,
+                                                  OrganizationUnit = ou,
+                                                  ObjectiveLevel = ol,
+                                                  User = u,
+                                                  Team = t,
+                                                  TeamId = o.TeamId
+                                              }).FirstOrDefaultAsync();
 
-            private async Task<ObjectiveDto> GetObjectiveWithDetails(int id)
+            if (objectiveWithDetails == null)
+                return null;
+
+            // Get team members in a single query if team exists
+            var teamMembers = objectiveWithDetails.TeamId.HasValue
+                ? await (from tm in _tblTeamMemberRepository.GetAll().AsNoTracking()
+                         join u in _lookup_userRepository.GetAll().AsNoTracking()
+                     on tm.UserId equals u.Id
+                         where tm.TblTeamId == objectiveWithDetails.TeamId
+                         select u.Name + " " + u.Surname)
+                    .ToListAsync()
+                : new List<string>();
+
+            // Construct the result object
+            return new ObjectiveDto
             {
-                return await (from o in _objectiveRepository.GetAll()
-                              join ou in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals ou.Id into ouJoin
-                              from ou in ouJoin.DefaultIfEmpty()
-                              join ol in _lookup_objectiveLevelRepository.GetAll() on o.ObjectiveLevelId equals ol.Id into olJoin
-                              from ol in olJoin.DefaultIfEmpty()
-                              join u in _lookup_userRepository.GetAll() on o.UserId equals u.Id into uJoin
-                              from u in uJoin.DefaultIfEmpty()
-                              join t in _lookup_tblTeamRepository.GetAll() on o.TeamId equals t.Id into tJoin
-                              from t in tJoin.DefaultIfEmpty()
-                              where o.Id == id
-                              select new ObjectiveDto
-                              {
-                                 
-                                      Id = o.Id,
-                                      Description = o.Description,
-                                      Title = o.Title,
-                                      ParentId = o.ParentId,
-                                      CreationTime = o.CreationTime,
-                                      CreatorUserId = o.CreatorUserId,
-                                      UserId = o.UserId,
-                                      AssignedTo = o.UserId,
-                                      StartValue = o.StartValue,
-                                      TargetValue = o.TargetValue,
-                                      Progress = o.Progress,
-                                      Status = o.Status,
-                                      DueDate = o.DueDate,
-                                      StartDate = o.StartDate,
-                                      EndDate = o.EndDate,
-                                      Duration = o.Duration,
-                                      ToDate = o.ToDate,
-                                 
-                                  OrganizationUnitDisplayName = ou != null ? ou.DisplayName : null,
-                                  ObjectiveLevelLevelName = ol != null ? ol.LevelName : null,
-                                  TblTeamTeamName = t != null ? t.TeamName : null,
-                                  UserName3 = u != null ? u.FullName : null,
-                              }).FirstOrDefaultAsync();
-            }
+                // Basic objective properties
+                Id = objectiveWithDetails.Objective.Id,
+                Description = objectiveWithDetails.Objective.Description,
+                Title = objectiveWithDetails.Objective.Title,
+                ParentId = objectiveWithDetails.Objective.ParentId,
+                CreationTime = objectiveWithDetails.Objective.CreationTime,
+                CreatorUserId = objectiveWithDetails.Objective.CreatorUserId,
+                UserId = objectiveWithDetails.Objective.UserId,
+                AssignedTo = objectiveWithDetails.Objective.UserId,
+                StartValue = objectiveWithDetails.Objective.StartValue,
+                TargetValue = objectiveWithDetails.Objective.TargetValue,
+                Progress = objectiveWithDetails.Objective.Progress,
+                Status = objectiveWithDetails.Objective.Status,
+                DueDate = objectiveWithDetails.Objective.DueDate,
+                StartDate = objectiveWithDetails.Objective.StartDate,
+                EndDate = objectiveWithDetails.Objective.EndDate,
+                Duration = objectiveWithDetails.Objective.Duration,
+                ToDate = objectiveWithDetails.Objective.ToDate,
+                TeamId = objectiveWithDetails.Objective.TeamId,
+                AutoCode = objectiveWithDetails.Objective.AutoCode,
+                // Related entity properties
+                OrganizationUnitDisplayName = objectiveWithDetails.OrganizationUnit?.DisplayName,
+                ObjectiveLevelLevelName = objectiveWithDetails.ObjectiveLevel?.LevelName,
+                TblTeamTeamName = objectiveWithDetails.Team?.TeamName,
+                UserName3 = objectiveWithDetails.User?.FullName,
+                TblMember = string.Join(", ", teamMembers),
+                LogoTenantId = AbpSession.TenantId ?? 0,
+                LogoUserId = AbpSession.UserId ?? 0,
 
-            private async Task<List<ObjectiveDto>> GetKeyResults1(int parentId)
+            };
+        }
+        //private async Task<ObjectiveDto> GetObjectiveWithDetails(int id)
+        //{
+        //   var dd = await _objectiveRepository.GetAll()
+        //                  .Where(o => o.Id == id)
+        //                  .Select(o => new ObjectiveDto
+        //                  {
+        //                      Id = o.Id,
+        //                      TeamId = o.TeamId,
+        //                      UserId = o.UserId,
+        //                  }).FirstOrDefaultAsync();
+
+
+        //var teamMembers = await (from tm in _tblTeamMemberRepository.GetAll()
+        //                         join u in _lookup_userRepository.GetAll() on tm.UserId equals u.Id
+        //                         where tm.TblTeamId == dd.TeamId
+        //                         select u.Name + " " + u.Surname)
+        //       .ToListAsync();
+        //var teamMembersString = string.Join(", ", teamMembers);
+
+
+        //return await (from o in _objectiveRepository.GetAll()
+        //                  join ou in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals ou.Id into ouJoin
+        //                  from ou in ouJoin.DefaultIfEmpty()
+        //                  join ol in _lookup_objectiveLevelRepository.GetAll() on o.ObjectiveLevelId equals ol.Id into olJoin
+        //                  from ol in olJoin.DefaultIfEmpty()
+        //                  join u in _lookup_userRepository.GetAll() on o.UserId equals u.Id into uJoin
+        //                  from u in uJoin.DefaultIfEmpty()
+        //                  join t in _lookup_tblTeamRepository.GetAll() on o.TeamId equals t.Id into tJoin
+        //                  from t in tJoin.DefaultIfEmpty()
+        //                  where o.Id == id
+        //                  select new ObjectiveDto
+        //                  {
+
+        //                          Id = o.Id,
+        //                          Description = o.Description,
+        //                          Title = o.Title,
+        //                          ParentId = o.ParentId,
+        //                          CreationTime = o.CreationTime,
+        //                          CreatorUserId = o.CreatorUserId,
+        //                          UserId = o.UserId,
+        //                          AssignedTo = o.UserId,
+        //                          StartValue = o.StartValue,
+        //                          TargetValue = o.TargetValue,
+        //                          Progress = o.Progress,
+        //                          Status = o.Status,
+        //                          DueDate = o.DueDate,
+        //                          StartDate = o.StartDate,
+        //                          EndDate = o.EndDate,
+        //                          Duration = o.Duration,
+        //                          ToDate = o.ToDate,
+        //                          TeamId = o.TeamId,
+
+        //                      OrganizationUnitDisplayName = ou != null ? ou.DisplayName : null,
+        //                      ObjectiveLevelLevelName = ol != null ? ol.LevelName : null,
+        //                      TblTeamTeamName = t != null ? t.TeamName : null,
+        //                      UserName3 = u != null ? u.FullName : null,
+        //                      TblMember = teamMembersString,
+        //                  }).FirstOrDefaultAsync();
+        //}
+
+        private async Task<List<ObjectiveDto>> GetKeyResults1(int parentId)
             {
                 return await (from kr in _objectiveRepository.GetAll()
                               join ou in _lookup_organizationUnitRepository.GetAll() on kr.OrganizationUnitId equals ou.Id into ouJoin
@@ -2265,11 +2363,14 @@ namespace GRC.ObjectiveManagement
             {
                 var statusNames = new Dictionary<int, string>
             {
-                { 1, "Pending" },
-                { 2, "In Progress" },
-                { 3, "Completed" },
-                { 4, "On Hold" }
+                { 1, "NEW" },
+                { 2, "IN PROGRESS" },
+                { 3, "ON HOLD" },
+                { 4, "COMPLETED" },
+                { 5, "OVERDUE" }
             };
+            
+
 
                 var query = from todo in _todolistRepository.GetAll()
                             where todo.MasterRecordId == objectiveId &&

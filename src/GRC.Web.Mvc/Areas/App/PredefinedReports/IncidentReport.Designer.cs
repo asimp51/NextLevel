@@ -1648,7 +1648,6 @@
             this.xrLabel79,
             this.xrLabel19,
             this.xrPageBreak5});
-            this.GroupHeader1.Expanded = false;
             this.GroupHeader1.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Visible", "[Incident].[IncidentCategoryId] == 3 \n")});
             this.GroupHeader1.HeightF = 408.9328F;
