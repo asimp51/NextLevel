@@ -123,8 +123,8 @@ namespace GRC.Web.Areas.App.DataSources
         public string TblMember { get; set; }
         public long LogoUserId { get; set; }
         public int LogoTenantId { get; set; }
-        public string LinkedobjectImage { get; set; }
-
+        public List<string> LinkedobjectImage { get; set; }
+        public List<LinkedImageDto> LinkedobjectImage1 { get; set; } = new List<LinkedImageDto>();
         public List<TaskStatusReportDto> TasksWithCount { get; set; } = new List<TaskStatusReportDto>();
 
     }

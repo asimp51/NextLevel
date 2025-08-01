@@ -32,6 +32,7 @@ using GRC.StoreProcedure;
 using GRC.WorkManagement;
 using GRC.WorkManagement.Dtos;
 using Ical.Net.CalendarComponents;
+using IdentityModel;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Data.SqlClient;
@@ -2167,10 +2168,15 @@ namespace GRC.ObjectiveManagement
                 var mainObjective = await GetObjectiveWithDetails(id.Value);
 
                 if (mainObjective == null) return null;
-            var linkedobject =  _linkedObjectiveRepository.GetAll().Where(c => c.ObjectiveId == id.Value && c.LinkedObjectiveType == 1).Select(c => c.LinkedObjectiveId).ToList();
-            var baseUrl = "https://localhost:44302";
-            mainObjective.LinkedobjectImage = string.Join(" ", linkedobject.Select(id => $"{baseUrl}/Common/Images/box/{id}.png"));
+            var linkedObjectives = _linkedObjectiveRepository.GetAll().Where(c => c.ObjectiveId == id.Value && c.LinkedObjectiveType == 1).ToList();
 
+            var baseUrl = "https://localhost:44302";
+            mainObjective.LinkedobjectImage1 = linkedObjectives.Select(lo => new LinkedImageDto
+            {
+                Id = lo.Id, // Assuming the repository entity has an Id property
+                LinkedObjectiveId = lo.LinkedObjectiveId,
+                LinkedObjectiveImageId = $"{baseUrl}/Common/Images/box/{lo.LinkedObjectiveId}.png"
+            }).ToList();
             // Get all key results (direct children)
             var keyResults = await GetKeyResults1(id.Value);
 
@@ -2374,7 +2380,7 @@ namespace GRC.ObjectiveManagement
 
                 var query = from todo in _todolistRepository.GetAll()
                             where todo.MasterRecordId == objectiveId &&
-                                  todo.ModuleId == 3
+                                  todo.ModuleId == 3 && todo.Type==null && todo.DueDate !=null
                             group todo by todo.Status into g
                             select new TaskStatusReportDto
                             {

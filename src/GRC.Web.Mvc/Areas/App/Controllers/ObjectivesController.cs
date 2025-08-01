@@ -1422,9 +1422,11 @@ namespace GRC.Web.Areas.App.Controllers
                 if (subreportControl != null)
                 {
                     var subReport = new ObjectiveKeyResultSubReport();
+                  
                     subReport.Parameters["objId"].Value = selectedId;
                     subReport.RequestParameters = false;
                     subReport.DataSource = new List<ObjectiveDto> { objective };
+                  
                     subreportControl.ReportSource = subReport;
                 }
             }
