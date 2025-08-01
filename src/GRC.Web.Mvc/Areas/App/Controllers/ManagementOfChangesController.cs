@@ -25,6 +25,7 @@ using System.Linq.Dynamic.Core;
 using GRC.DocumentControl;
 using Abp.Organizations;
 using System.IO;
+using Newtonsoft.Json;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -84,6 +85,50 @@ namespace GRC.Web.Areas.App.Controllers
                     getManagementOfChangeForEditOutput.ManagementOfChange.Communicated= getManagementOfChangeForEditOutput.ManagementOfChange.CommunicatedTo.Split(',').Select(long.Parse).ToArray();
                 }
 
+                // Deserialize JSON fields to collections
+                try
+                {
+                    if (!string.IsNullOrEmpty(getManagementOfChangeForEditOutput.ManagementOfChange.ImpactItemsJson))
+                    {
+                        getManagementOfChangeForEditOutput.ManagementOfChange.ImpactItems = 
+                            JsonConvert.DeserializeObject<List<ImpactItemDto>>(getManagementOfChangeForEditOutput.ManagementOfChange.ImpactItemsJson) 
+                            ?? new List<ImpactItemDto>();
+                    }
+                    else
+                    {
+                        getManagementOfChangeForEditOutput.ManagementOfChange.ImpactItems = new List<ImpactItemDto>();
+                    }
+
+                    if (!string.IsNullOrEmpty(getManagementOfChangeForEditOutput.ManagementOfChange.CostItemsJson))
+                    {
+                        getManagementOfChangeForEditOutput.ManagementOfChange.CostItems = 
+                            JsonConvert.DeserializeObject<List<CostItemDto>>(getManagementOfChangeForEditOutput.ManagementOfChange.CostItemsJson) 
+                            ?? new List<CostItemDto>();
+                    }
+                    else
+                    {
+                        getManagementOfChangeForEditOutput.ManagementOfChange.CostItems = new List<CostItemDto>();
+                    }
+
+                    if (!string.IsNullOrEmpty(getManagementOfChangeForEditOutput.ManagementOfChange.TrainingItemsJson))
+                    {
+                        getManagementOfChangeForEditOutput.ManagementOfChange.TrainingItems = 
+                            JsonConvert.DeserializeObject<List<TrainingItemDto>>(getManagementOfChangeForEditOutput.ManagementOfChange.TrainingItemsJson) 
+                            ?? new List<TrainingItemDto>();
+                    }
+                    else
+                    {
+                        getManagementOfChangeForEditOutput.ManagementOfChange.TrainingItems = new List<TrainingItemDto>();
+                    }
+                }
+                catch (JsonException ex)
+                {
+                    // Log the error and initialize empty collections
+                    Logger.Error("Error deserializing MOC JSON fields", ex);
+                    getManagementOfChangeForEditOutput.ManagementOfChange.ImpactItems = new List<ImpactItemDto>();
+                    getManagementOfChangeForEditOutput.ManagementOfChange.CostItems = new List<CostItemDto>();
+                    getManagementOfChangeForEditOutput.ManagementOfChange.TrainingItems = new List<TrainingItemDto>();
+                }
             }
             else
             {
@@ -97,6 +142,11 @@ namespace GRC.Web.Areas.App.Controllers
                 getManagementOfChangeForEditOutput.ManagementOfChange.OrganizationUnitId = OuId;
 
                 getManagementOfChangeForEditOutput.ManagementOfChange.ModuleId = (RecordId==null ? null :(int?)GRC.Status.ModuleStatusNames.ChatModuleName.Document);
+                
+                // Initialize empty collections for create mode
+                getManagementOfChangeForEditOutput.ManagementOfChange.ImpactItems = new List<ImpactItemDto>();
+                getManagementOfChangeForEditOutput.ManagementOfChange.CostItems = new List<CostItemDto>();
+                getManagementOfChangeForEditOutput.ManagementOfChange.TrainingItems = new List<TrainingItemDto>();
             }
 
             var viewModel = new CreateOrEditManagementOfChangeModalViewModel()
@@ -111,6 +161,9 @@ namespace GRC.Web.Areas.App.Controllers
 
                 ManagementOfChangeTypeOfChangeList = await _managementOfChangesAppService.GetAllTypeOfChangeForTableDropdown(),
                 ManagementOfChangeRiskCategoryList = await _managementOfChangesAppService.GetAllRiskCategoryForTableDropdown(),
+                ManagementOfChangeMOCCategoryList = await _managementOfChangesAppService.GetAllMOCCategoryForTableDropdown(),
+                ManagementOfChangeMOCSubCategoryList = await _managementOfChangesAppService.GetAllMOCSubCategoryForTableDropdown(),
+                ManagementOfChangeBIProcessList = await _managementOfChangesAppService.GetAllBIProcessForTableDropdown(),
                 ManagementOfChangeOrganizationUnitList = await _managementOfChangesAppService.GetAllOrganizationUnitForTableDropdown(),
                 RiskIdentification= id.HasValue ? await _managementOfChangesAppService.GetAllRiskIdentification((int)id) : new List<RiskIdentificationDto>() ,
                 ProjectFileUserList = await _managementOfChangesAppService.UserListWithDepartment(),
@@ -244,6 +297,9 @@ namespace GRC.Web.Areas.App.Controllers
 
                 ManagementOfChangeTypeOfChangeList = await _managementOfChangesAppService.GetAllTypeOfChangeForTableDropdown(),
                 ManagementOfChangeRiskCategoryList = await _managementOfChangesAppService.GetAllRiskCategoryForTableDropdown(),
+                ManagementOfChangeMOCCategoryList = await _managementOfChangesAppService.GetAllMOCCategoryForTableDropdown(),
+                ManagementOfChangeMOCSubCategoryList = await _managementOfChangesAppService.GetAllMOCSubCategoryForTableDropdown(),
+                ManagementOfChangeBIProcessList = await _managementOfChangesAppService.GetAllBIProcessForTableDropdown(),
                 ManagementOfChangeOrganizationUnitList = await _managementOfChangesAppService.GetAllOrganizationUnitForTableDropdown(),
                 RiskIdentification = id.HasValue ? await _managementOfChangesAppService.GetAllRiskIdentification((int)id) : new List<RiskIdentificationDto>(),
                 ProjectFileUserList = await _managementOfChangesAppService.UserListWithDepartment(),
@@ -251,6 +307,20 @@ namespace GRC.Web.Areas.App.Controllers
             };
 
             return PartialView("_ViewManagementOfChangeModal", viewModel);
+        }
+
+        [HttpGet]
+        public async Task<JsonResult> GetMOCSubCategoriesByMOCCategory(int mocCategoryId)
+        {
+            var mocSubCategories = await _managementOfChangesAppService.GetMOCSubCategoryByMOCCategoryId(mocCategoryId);
+            return Json(mocSubCategories);
+        }
+
+        [HttpGet]
+        public async Task<JsonResult> GetBIProcessesByOrganizationUnit(long organizationUnitId)
+        {
+            var biProcesses = await _managementOfChangesAppService.GetBIProcessByOrganizationUnitId(organizationUnitId);
+            return Json(biProcesses);
         }
 
     }

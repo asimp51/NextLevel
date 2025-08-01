@@ -26,5 +26,9 @@ namespace GRC.MOC.Dtos
 
         public string OrganizationUnitDisplayName { get; set; }
 
+        public string MOCCategoryTitle { get; set; }
+
+        public string MOCSubCategoryTitle { get; set; }
+
     }
 }

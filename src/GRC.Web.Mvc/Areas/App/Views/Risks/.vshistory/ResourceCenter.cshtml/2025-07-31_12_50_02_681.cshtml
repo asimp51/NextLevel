@@ -1,0 +1,895 @@
+﻿@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Startup
+@using GRC.Features;
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.ResourceCenter;
+}
+<style>
+    .bookshelf {
+        float: right;
+        margin-top: 140px;
+    }
+
+        .bookshelf .shelf {
+            /*background:url(../pics/bookshelf.gif);
+        background-size:100%;*/
+            width: 426px;
+            height: 440px;
+        }
+
+            .bookshelf .shelf .row-1 {
+                position: relative;
+                width: 360px;
+                height: 158px;
+                margin-left: 33px;
+            }
+
+                .bookshelf .shelf .row-1:after,
+                .bookshelf .shelf .row-2:after {
+                    background: url(http://www.turnjs.com/pics/wall-bookshelf.png);
+                    background-size: 100%;
+                    background-repeat: no-repeat;
+                    background-position: bottom left;
+                    width: 426px;
+                    height: 210px;
+                    display: block;
+                    content: "";
+                    margin-left: -38px;
+                }
+
+            .bookshelf .shelf .row-2 {
+                position: relative;
+                margin-top: 20px;
+                height: 164px;
+                width: 360px;
+                margin-left: 33px;
+            }
+
+                .bookshelf .shelf .row-2:after {
+                    height: 216px;
+                }
+
+            .bookshelf .shelf .loc {
+                position: absolute;
+                bottom: 0;
+                width: 100%;
+            }
+
+                .bookshelf .shelf .loc > div {
+                    width: 33%;
+                    height: 100%;
+                    float: left;
+                    text-align: center;
+                    position: relative;
+                }
+
+        .bookshelf .suggestion {
+            font: 12px 'District Thin', helvetica, arial;
+            color: #999;
+            text-align: center;
+            line-height: 40px;
+        }
+
+        .bookshelf .sample,
+        .bookshelf-row .sample {
+            margin: auto;
+            position: relative;
+            z-index: 1;
+            -webkit-box-shadow: 2px 2px 5px rgba(0,0,0,0.6);
+            -moz-box-shadow: 2px 2px 5px rgba(0,0,0,0.6);
+            -ms-box-shadow: 2px 2px 5px rgba(0,0,0,0.6);
+            -o-box-shadow: 2px 2px 5px rgba(0,0,0,0.6);
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.6);
+            -webkit-transition: -webkit-transform 0.1s;
+            -webkit-transform: translate(0, 0);
+            -moz-transition: -moz-transform 0.1s;
+            -moz-transform: translate(0, 0);
+            -ms-transition: -ms-transform 0.1s;
+            -ms-transform: translate(0, 0);
+            -o-transition: -o-transform 0.1s;
+            -o-transform: translate(0, 0);
+            transition: transform 0.1s;
+            transform: translate(0, 0);
+        }
+
+    .sample .loader {
+        position: absolute;
+        width: 32px;
+        height: 32px;
+        top: 50%;
+        left: 50%;
+    }
+
+        .sample .loader i {
+            background: white url(../pics/loader.gif) 4px 4px no-repeat;
+            position: relative;
+            top: -16px;
+            left: -16px;
+            width: 32px;
+            height: 32px;
+            display: block;
+            -webkit-border-radius: 10px;
+            -moz-border-radius: 10px;
+            -ms-border-radius: 10px;
+            -o-border-radius: 10px;
+            border-radius: 10px;
+        }
+
+    .bookshelf .shelf .hover,
+    .bookshelf-row .hover,
+    .bookshelf .shelf .loading {
+        z-index: 2;
+        cursor: none;
+        background-color: white;
+        -webkit-transform: scale3d(1.1, 1.1, 1) translate3d(0, -5px, 0);
+        -moz-transform: scale3d(1.1, 1.1, 1) translate3d(0, -5px, 0);
+        -ms-transform: scale3d(1.1, 1.1, 1) translate3d(0, -5px, 0);
+        -o-transform: scale3d(1.1, 1.1, 1) translate3d(0, -5px, 0);
+        transform: scale3d(1.1, 1.1, 1) translate3d(0, -5px, 0);
+    }
+
+    .bookshelf .thumb1,
+    .bookshelf-row .thumb1 {
+        background-image: url(../pics/book1.jpg);
+        width: 92px;
+        height: 115px;
+    }
+
+    .bookshelf .thumb2,
+    .bookshelf-row .thumb2 {
+        background-image: url(../pics/book2.jpg);
+        width: 87px;
+        height: 115px;
+    }
+
+    .bookshelf .thumb3,
+    .bookshelf-row .thumb3 {
+        background-image: url(../pics/book3.jpg);
+        width: 90px;
+        height: 115px;
+    }
+
+    .bookshelf .thumb4,
+    .bookshelf-row .thumb4 {
+        background-image: url(../pics/book4.jpg);
+        width: 97px;
+        height: 125px;
+    }
+
+    .bookshelf .thumb5,
+    .bookshelf-row .thumb5 {
+        background-image: url(../pics/book5.jpg);
+        width: 97px;
+        height: 125px;
+    }
+
+    .bookshelf .thumb6,
+    .bookshelf-row .thumb6 {
+        background-image: url(../pics/book6.jpg);
+        width: 104px;
+        height: 125px;
+    }
+
+    footer {
+        font: 14px 'District Thin', helvetica, arial;
+        line-height: 100px;
+        text-align: center;
+        color: #666;
+    }
+
+    .navigation {
+        width: 100%;
+        height: 60px;
+        z-index: 1000;
+        background: white;
+    }
+
+        .navigation nav {
+            width: 1000px;
+            margin: auto;
+        }
+
+        .navigation ul {
+            width: 1110px;
+            margin-left: -50px;
+        }
+
+        .navigation li {
+            width: 20%;
+            float: left;
+            list-style: none;
+            text-align: center;
+            line-height: 60px;
+        }
+
+            .navigation li a {
+                font: 16px 'District Thin', helvetica, arial;
+                color: #333;
+                padding: 5px 10px;
+            }
+
+                .navigation li a:hover {
+                    text-decoration: none;
+                }
+
+        .navigation .hover,
+        .navigation .on {
+            background: #333;
+            color: white;
+            -webkit-border-radius: 20px;
+            -moz-border-radius: 20px;
+            -ms-border-radius: 20px;
+            -o-border-radius: 20px;
+            border-radius: 20px;
+            text-decoration: none;
+        }
+
+    .fixed .navigation {
+        -webkit-box-shadow: 0 0 15px rgba(0,0,0,0.1);
+        -moz-box-shadow: 0 0 15px rgba(0,0,0,0.1);
+        -o-box-shadow: 0 0 15px rgba(0,0,0,0.1);
+        -ms-box-shadow: 0 0 15px rgba(0,0,0,0.1);
+        box-shadow: 0 0 15px rgba(0,0,0,0.1);
+        position: fixed;
+        top: 0;
+    }
+
+        .fixed .navigation .go-up {
+            display: block;
+        }
+
+    .samples {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 1000px;
+        height: 700px;
+        display: none;
+    }
+
+    .show-samples .samples {
+        display: block;
+    }
+
+    .samples .bar {
+        height: 100px;
+        width: 1000px;
+        overflow: hidden;
+        opacity: 0;
+        -webkit-transition: opacity 0.1s;
+        -moz-transition: opacity 0.1s;
+        -o-transition: opacity 0.1s;
+        -ms-transition: opacity 0.1s;
+        transition: opacity 0.1s;
+    }
+
+    .show-bar .bar {
+        -webkit-transition: opacity 1s;
+        -moz-transition: opacity 1s;
+        -o-transition: opacity 1s;
+        -ms-transition: opacity 1s;
+        transition: opacity 1s;
+        opacity: 1;
+    }
+
+    .show-bar .details {
+        display: none;
+    }
+
+    .show-bar .bookshelf {
+        display: none;
+    }
+
+    .turnjs-slider {
+        opacity: 0;
+        -webkit-transition: opacity 0.1s;
+        -moz-transition: opacity 0.1s;
+        -o-transition: opacity 0.1s;
+        -ms-transition: opacity 0.1s;
+        transition: opacity 0.1s;
+    }
+
+    .show-bar .turnjs-slider {
+        opacity: 1;
+        -webkit-transition: opacity 1s;
+        -moz-transition: opacity 1s;
+        -o-transition: opacity 1s;
+        -ms-transition: opacity 1s;
+        transition: opacity 1s;
+    }
+
+    .samples .share {
+        margin-top: 40px;
+        text-align: center;
+    }
+
+        .samples .share .icon {
+            margin: 0 20px;
+            cursor: pointer;
+        }
+
+    .samples .quit {
+        background-position: -44px 0;
+        cursor: default;
+        position: absolute;
+        right: 0;
+        top: 45px;
+    }
+
+        .samples .quit:hover {
+            background-position: -66px 0;
+        }
+
+</style>
+
+@* <div class="content d-flex flex-column flex-column-fluid" id="kt_content">
+    <div class="subheader py-2 py-lg-4 subheader-solid" id="kt_subheader">
+        <div class="container-fluid d-flex align-items-center justify-content-between flex-wrap flex-sm-nowrap">
+            <div class="d-flex align-items-center flex-wrap mr-2">
+                <h5 class="text-dark font-weight-bold mt-2 mb-2 mr-5">@L("ResourceCenter")</h5>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex flex-column-fluid">
+        <div class="container-fluid">
+            <!-- Bookshelf Container -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-books mr-2"></i>Digital Library
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            <!-- Bookshelf -->
+                            <div class="bookshelf-container">
+                                <div class="shelf">
+                                    <div class="books-row">
+                                        <div class="book" data-book="risk-management-guide">
+                                            <div class="book-spine">
+                                                <span class="book-title">Risk Management Guide</span>
+                                                <span class="book-author">GRC Team</span>
+                                            </div>
+                                        </div>
+                                        <div class="book" data-book="compliance-handbook">
+                                            <div class="book-spine">
+                                                <span class="book-title">Compliance Handbook</span>
+                                                <span class="book-author">Legal Dept.</span>
+                                            </div>
+                                        </div>
+                                        <div class="book" data-book="audit-procedures">
+                                            <div class="book-spine">
+                                                <span class="book-title">Audit Procedures</span>
+                                                <span class="book-author">Audit Team</span>
+                                            </div>
+                                        </div>
+                                        <div class="book" data-book="incident-response">
+                                            <div class="book-spine">
+                                                <span class="book-title">Incident Response</span>
+                                                <span class="book-author">Safety Team</span>
+                                            </div>
+                                        </div>
+                                        <div class="book" data-book="training-manual">
+                                            <div class="book-spine">
+                                                <span class="book-title">Training Manual</span>
+                                                <span class="book-author">HR Dept.</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="shelf-wood"></div>
+                                </div>
+
+                                <div class="shelf">
+                                    <div class="books-row">
+                                        <div class="book" data-book="policy-manual">
+                                            <div class="book-spine">
+                                                <span class="book-title">Policy Manual</span>
+                                                <span class="book-author">Management</span>
+                                            </div>
+                                        </div>
+                                        <div class="book" data-book="best-practices">
+                                            <div class="book-spine">
+                                                <span class="book-title">Best Practices</span>
+                                                <span class="book-author">Industry</span>
+                                            </div>
+                                        </div>
+                                        <div class="book" data-book="case-studies">
+                                            <div class="book-spine">
+                                                <span class="book-title">Case Studies</span>
+                                                <span class="book-author">Research</span>
+                                            </div>
+                                        </div>
+                                        <div class="book" data-book="regulations">
+                                            <div class="book-spine">
+                                                <span class="book-title">Regulations Guide</span>
+                                                <span class="book-author">Legal</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="shelf-wood"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal for Book Reader -->
+            <div class="modal fade" id="bookModal" tabindex="-1" role="dialog">
+                <div class="modal-dialog modal-xl" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="bookModalTitle">Book Reader</h5>
+                            <button type="button" class="close" data-dismiss="modal">
+                                <span>&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body p-0">
+                            <div class="book-reader-container">
+                                <div id="flipbook">
+                                    <!-- Pages will be loaded dynamically -->
+                                </div>
+                                <div class="book-controls">
+                                    <button class="btn btn-primary btn-sm" id="prevPage">
+                                        <i class="fas fa-chevron-left"></i> Previous
+                                    </button>
+                                    <span id="pageInfo">Page 1 of 10</span>
+                                    <button class="btn btn-primary btn-sm" id="nextPage">
+                                        Next <i class="fas fa-chevron-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div> *@
+
+
+
+
+<div class="bookshelf">
+    <div class="shelf">
+        <div class="row-1">
+            <div class="loc">
+                <div> <div class="sample thumb1" sample="steve-jobs"></div> </div>
+                <div> <div class="sample thumb2" sample="html5"></div> </div>
+                <div> <div class="sample thumb3" sample="docs"></div> </div>
+            </div>
+        </div>
+        <div class="row-2">
+            <div class="loc">
+                <div> <div class="sample thumb4" sample="magazine1"></div> </div>
+                <div> <div class="sample thumb5" sample="magazine2"></div> </div>
+                <div> <div class="sample thumb6" sample="magazine3"></div> </div>
+            </div>
+        </div>
+    </div>
+    <div class="suggestion">↑ Click a book or magazine to see turn.js in action</div>
+</div>
+<!-- Include Turn.js Library -->
+@section Scripts
+{
+<script src="https://cdnjs.cloudflare.com/ajax/libs/turn.js/3/turn.min.js"></script>
+<script>
+    $(document).ready(function () {
+        // Sample book data
+        const booksData = {
+            'risk-management-guide': {
+                title: 'Risk Management Guide',
+                author: 'GRC Team',
+                pages: [
+                    {
+                        title: 'Introduction to Risk Management',
+                        content: `
+                        <h2>Introduction to Risk Management</h2>
+                        <p>Risk management is the process of identifying, assessing, and controlling threats to an organization's capital and earnings.</p>
+                        <p>This comprehensive guide covers:</p>
+                        <ul>
+                            <li>Risk identification techniques</li>
+                            <li>Risk assessment methodologies</li>
+                            <li>Risk mitigation strategies</li>
+                            <li>Monitoring and reporting</li>
+                        </ul>
+                    `
+                    },
+                    {
+                        title: 'Risk Assessment Framework',
+                        content: `
+                        <h2>Risk Assessment Framework</h2>
+                        <p>Our framework follows industry best practices for systematic risk evaluation:</p>
+                        <div style="background: #f8f9fa; padding: 20px; border-radius: 5px; margin: 20px 0;">
+                            <h4>1. Risk Identification</h4>
+                            <p>Systematically identify potential risks across all business areas.</p>
+                            <h4>2. Risk Analysis</h4>
+                            <p>Evaluate likelihood and impact of identified risks.</p>
+                            <h4>3. Risk Evaluation</h4>
+                            <p>Determine risk significance and prioritization.</p>
+                        </div>
+                    `
+                    },
+                    {
+                        title: 'Risk Mitigation Strategies',
+                        content: `
+                        <h2>Risk Mitigation Strategies</h2>
+                        <p>Effective risk mitigation involves four main strategies:</p>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0;">
+                            <div style="background: #e3f2fd; padding: 15px; border-radius: 5px;">
+                                <h4>Accept</h4>
+                                <p>Acknowledge and monitor the risk without taking specific action.</p>
+                            </div>
+                            <div style="background: #fff3e0; padding: 15px; border-radius: 5px;">
+                                <h4>Avoid</h4>
+                                <p>Eliminate the risk by changing processes or activities.</p>
+                            </div>
+                            <div style="background: #f3e5f5; padding: 15px; border-radius: 5px;">
+                                <h4>Mitigate</h4>
+                                <p>Reduce the likelihood or impact of the risk.</p>
+                            </div>
+                            <div style="background: #e8f5e8; padding: 15px; border-radius: 5px;">
+                                <h4>Transfer</h4>
+                                <p>Share the risk with third parties through insurance or contracts.</p>
+                            </div>
+                        </div>
+                    `
+                    }
+                ]
+            },
+            'compliance-handbook': {
+                title: 'Compliance Handbook',
+                author: 'Legal Department',
+                pages: [
+                    {
+                        title: 'Compliance Overview',
+                        content: `
+                        <h2>Compliance Management Overview</h2>
+                        <p>Compliance ensures adherence to laws, regulations, guidelines, and specifications relevant to business operations.</p>
+                        <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjEwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZGRkIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtc2l6ZT0iMTgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIuM2VtIj5Db21wbGlhbmNlIEZsb3c8L3RleHQ+PC9zdmc+" style="width: 100%; max-width: 400px; height: auto; margin: 20px 0;">
+                    `
+                    },
+                    {
+                        title: 'Regulatory Requirements',
+                        content: `
+                        <h2>Key Regulatory Requirements</h2>
+                        <p>Our organization must comply with various regulations:</p>
+                        <ul>
+                            <li>Data Protection Laws (GDPR, CCPA)</li>
+                            <li>Financial Regulations (SOX, Basel III)</li>
+                            <li>Industry Standards (ISO 27001, ISO 9001)</li>
+                            <li>Environmental Regulations</li>
+                            <li>Health and Safety Standards</li>
+                        </ul>
+                    `
+                    }
+                ]
+            },
+            'audit-procedures': {
+                title: 'Audit Procedures',
+                author: 'Audit Team',
+                pages: [
+                    {
+                        title: 'Audit Planning',
+                        content: `
+                        <h2>Internal Audit Planning</h2>
+                        <p>Effective audit planning is crucial for successful audit execution.</p>
+                        <h3>Planning Steps:</h3>
+                        <ol>
+                            <li>Define audit objectives</li>
+                            <li>Assess risks and controls</li>
+                            <li>Develop audit strategy</li>
+                            <li>Allocate resources</li>
+                        </ol>
+                    `
+                    },
+                    {
+                        title: 'Audit Execution',
+                        content: `
+                        <h2>Audit Execution Phase</h2>
+                        <p>During execution, auditors gather evidence and evaluate controls.</p>
+                        <h3>Key Activities:</h3>
+                        <ul>
+                            <li>Testing controls effectiveness</li>
+                            <li>Substantive testing</li>
+                            <li>Documenting findings</li>
+                            <li>Communication with auditees</li>
+                        </ul>
+                    `
+                    }
+                ]
+            }
+        };
+
+        // Book click handler
+        $('.book').click(function () {
+            const bookId = $(this).data('book');
+            const bookData = booksData[bookId];
+
+            if (bookData) {
+                openBook(bookData);
+            }
+        });
+
+        function openBook(bookData) {
+            $('#bookModalTitle').text(bookData.title + ' - ' + bookData.author);
+
+            // Clear previous content
+            $('#flipbook').empty();
+
+            // Add cover page
+            $('#flipbook').append(`
+            <div class="flipbook-page">
+                <div style="text-align: center; padding: 60px 40px;">
+                    <h1 style="color: #2c3e50; margin-bottom: 30px;">${bookData.title}</h1>
+                    <h3 style="color: #7f8c8d; margin-bottom: 40px;">by ${bookData.author}</h3>
+                    <div style="border-top: 2px solid #3498db; width: 100px; margin: 40px auto;"></div>
+                    <p style="color: #95a5a6; font-style: italic;">Digital Resource Center</p>
+                </div>
+            </div>
+        `);
+
+            // Add content pages
+            bookData.pages.forEach((page, index) => {
+                $('#flipbook').append(`
+                <div class="flipbook-page">
+                    <div style="padding: 40px;">
+                        ${page.content}
+                    </div>
+                </div>
+            `);
+            });
+
+            // Add back cover
+            $('#flipbook').append(`
+            <div class="flipbook-page">
+                <div style="text-align: center; padding: 60px 40px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 10px;">
+                    <h2>Thank You</h2>
+                    <p>For reading ${bookData.title}</p>
+                    <div style="margin-top: 40px;">
+                        <i class="fas fa-book" style="font-size: 48px; opacity: 0.7;"></i>
+                    </div>
+                </div>
+            </div>
+        `);
+
+            // Initialize Turn.js
+            $('#flipbook').turn({
+                width: 800,
+                height: 600,
+                autoCenter: true,
+                duration: 1000,
+                acceleration: !isChrome(),
+                gradients: !$.isTouch,
+                when: {
+                    turned: function (event, page) {
+                        updatePageInfo(page, $(this).turn('pages'));
+                    }
+                }
+            });
+
+            // Update page info
+            updatePageInfo(1, $('#flipbook').turn('pages'));
+
+            // Show modal
+          $('#bookModal').modal('show');
+        }
+
+        // Navigation controls
+        $('#prevPage').click(function () {
+            $('#flipbook').turn('previous');
+        });
+
+        $('#nextPage').click(function () {
+            $('#flipbook').turn('next');
+        });
+
+        function updatePageInfo(currentPage, totalPages) {
+            $('#pageInfo').text(`Page ${currentPage} of ${totalPages}`);
+        }
+
+        function isChrome() {
+            return /chrome/.test(navigator.userAgent.toLowerCase());
+        }
+
+        // Clean up when modal is hidden
+        $('#bookModal').on('hidden.bs.modal', function () {
+            if ($('#flipbook').data('turn')) {
+                $('#flipbook').turn('destroy');
+            }
+            $('#flipbook').empty();
+        });
+
+        // Add some hover effects
+        $('.book').hover(
+            function () {
+                $(this).find('.book-spine').css('text-shadow', '0 0 10px rgba(255,255,255,0.5)');
+            },
+            function () {
+                $(this).find('.book-spine').css('text-shadow', 'none');
+            }
+        );
+    });</script>
+}
+<style>
+    /* Bookshelf Styles */
+    .bookshelf-container {
+        background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
+        padding: 40px 20px;
+        border-radius: 10px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    .shelf {
+        margin-bottom: 40px;
+        position: relative;
+    }
+
+    .books-row {
+        display: flex;
+        justify-content: flex-start;
+        align-items: flex-end;
+        gap: 5px;
+        padding: 0 20px;
+        margin-bottom: 10px;
+    }
+
+    .book {
+        width: 45px;
+        height: 200px;
+        cursor: pointer;
+        position: relative;
+        transition: all 0.3s ease;
+        border-radius: 3px 3px 0 0;
+        box-shadow: 2px 0 10px rgba(0,0,0,0.3);
+        background: linear-gradient(90deg, #2c3e50 0%, #34495e 50%, #2c3e50 100%);
+    }
+
+        .book:nth-child(1) {
+            background: linear-gradient(90deg, #e74c3c 0%, #c0392b 50%, #e74c3c 100%);
+        }
+
+        .book:nth-child(2) {
+            background: linear-gradient(90deg, #3498db 0%, #2980b9 50%, #3498db 100%);
+        }
+
+        .book:nth-child(3) {
+            background: linear-gradient(90deg, #27ae60 0%, #229954 50%, #27ae60 100%);
+        }
+
+        .book:nth-child(4) {
+            background: linear-gradient(90deg, #f39c12 0%, #e67e22 50%, #f39c12 100%);
+        }
+
+        .book:nth-child(5) {
+            background: linear-gradient(90deg, #9b59b6 0%, #8e44ad 50%, #9b59b6 100%);
+        }
+
+        .book:nth-child(6) {
+            background: linear-gradient(90deg, #1abc9c 0%, #16a085 50%, #1abc9c 100%);
+        }
+
+        .book:nth-child(7) {
+            background: linear-gradient(90deg, #e67e22 0%, #d35400 50%, #e67e22 100%);
+        }
+
+        .book:nth-child(8) {
+            background: linear-gradient(90deg, #34495e 0%, #2c3e50 50%, #34495e 100%);
+        }
+
+        .book:hover {
+            transform: translateY(-10px) rotate(2deg);
+            z-index: 10;
+        }
+
+    .book-spine {
+        writing-mode: vertical-rl;
+        text-orientation: mixed;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 10px 5px;
+        color: white;
+        font-weight: bold;
+    }
+
+    .book-title {
+        font-size: 12px;
+        margin-bottom: 10px;
+        text-align: center;
+    }
+
+    .book-author {
+        font-size: 8px;
+        opacity: 0.8;
+        text-align: center;
+    }
+
+    .shelf-wood {
+        height: 20px;
+        background: linear-gradient(90deg, #8B4513 0%, #A0522D 50%, #8B4513 100%);
+        border-radius: 0 0 10px 10px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        position: relative;
+    }
+
+        .shelf-wood::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #CD853F 0%, #DEB887 50%, #CD853F 100%);
+        }
+
+    /* Book Reader Styles */
+    .book-reader-container {
+        height: 70vh;
+        position: relative;
+        background: #f8f9fa;
+        border-radius: 10px;
+    }
+
+    #flipbook {
+        width: 100%;
+        height: calc(100% - 60px);
+        margin: 0 auto;
+    }
+
+    .flipbook-page {
+        background: white;
+        border: 1px solid #ddd;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        padding: 40px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .book-controls {
+        position: absolute;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        background: rgba(255,255,255,0.9);
+        padding: 10px 20px;
+        border-radius: 25px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    #pageInfo {
+        font-weight: bold;
+        color: #495057;
+    }
+
+    /* Responsive Design */
+    @@media (max-width: 768px) {
+        .book {
+            width: 35px;
+            height: 150px;
+        }
+
+        .book-title {
+            font-size: 10px;
+        }
+
+        .book-author {
+            font-size: 7px;
+        }
+
+        .books-row {
+            gap: 3px;
+        }
+    }
+</style>
+

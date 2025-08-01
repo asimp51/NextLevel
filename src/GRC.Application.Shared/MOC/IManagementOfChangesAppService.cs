@@ -32,6 +32,11 @@ namespace GRC.MOC
         Task<List<RiskIdentificationDto>> GetAllRiskIdentification(int id);
         Task<List<ManagementOfChangeTypeOfChangeLookupTableDto>> GetAllTypeOfChangeForTableDropdown();
         Task<List<ManagementOfChangeTypeOfChangeLookupTableDto>> GetAllRiskCategoryForTableDropdown();
+        Task<List<ManagementOfChangeTypeOfChangeLookupTableDto>> GetAllMOCCategoryForTableDropdown();
+        Task<List<ManagementOfChangeTypeOfChangeLookupTableDto>> GetAllMOCSubCategoryForTableDropdown();
+        Task<List<ManagementOfChangeTypeOfChangeLookupTableDto>> GetMOCSubCategoryByMOCCategoryId(int mocCategoryId);
+        Task<List<ManagementOfChangeTypeOfChangeLookupTableDto>> GetAllBIProcessForTableDropdown();
+        Task<List<ManagementOfChangeTypeOfChangeLookupTableDto>> GetBIProcessByOrganizationUnitId(long organizationUnitId);
 
         Task<List<ManagementOfChangeOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown();
 

@@ -12047,6 +12047,9 @@ namespace GRC.Migrations
                     b.Property<string>("CostDetails")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("CostItemsJson")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
 
@@ -12081,6 +12084,9 @@ namespace GRC.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<string>("ImpactAssessment")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ImpactItemsJson")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime?>("ImplementationClosingDate")
@@ -12140,6 +12146,12 @@ namespace GRC.Migrations
                     b.Property<int?>("LocationId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("MOCCategoryId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MOCSubCategoryId")
+                        .HasColumnType("int");
+
                     b.Property<string>("MitigationAction")
                         .HasColumnType("nvarchar(max)");
 
@@ -12188,6 +12200,9 @@ namespace GRC.Migrations
                     b.Property<string>("TrainingDetails")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("TrainingItemsJson")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("TypeOfChangeId")
                         .HasColumnType("int");
 
@@ -12199,6 +12214,10 @@ namespace GRC.Migrations
                     b.HasIndex("AssignedToId");
 
                     b.HasIndex("ImplementedById");
+
+                    b.HasIndex("MOCCategoryId");
+
+                    b.HasIndex("MOCSubCategoryId");
 
                     b.HasIndex("OrganizationUnitId");
 
@@ -20265,6 +20284,14 @@ namespace GRC.Migrations
                     b.HasOne("GRC.Authorization.Users.User", "ImplementedByFk")
                         .WithMany()
                         .HasForeignKey("ImplementedById");
+
+                    b.HasOne("GRC.MOC.TypeOfChange", "MOCCategoryFk")
+                        .WithMany()
+                        .HasForeignKey("MOCCategoryId");
+
+                    b.HasOne("GRC.MOC.TypeOfChange", "MOCSubCategoryFk")
+                        .WithMany()
+                        .HasForeignKey("MOCSubCategoryId");
 
                     b.HasOne("Abp.Organizations.OrganizationUnit", "OrganizationUnitFk")
                         .WithMany()

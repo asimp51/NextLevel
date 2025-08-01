@@ -82,8 +82,15 @@
     <link id="mytheme" rel="stylesheet" media="screen, print" href="" asp-append-version="true">
 
     <link id="myskin" rel="stylesheet" media="screen, print" href="~/SmartAdmin1/css/skins/skin-master.css" asp-append-version="true">
+      @if (CultureHelper.IsRtl)
+    {
+        <link rel="stylesheet" href="~/SmartAdmin1/css/custom-rtl.css" asp-append-version="true" />
 
-    <link rel="stylesheet" href="~/SmartAdmin1/css/custom.css" asp-append-version="true" />
+    }
+    else
+    {
+        <link rel="stylesheet" href="~/SmartAdmin1/css/custom.css" asp-append-version="true" />
+    }
     <link rel="stylesheet" href="~/SmartAdmin1/css/fa-solid.css" asp-append-version="true" />
 
     @*<link rel="stylesheet" abp-href="/view-resources/Areas/App/Views/_Bundles/vendors.bundle.css" asp-append-version="true" />*@

@@ -486,8 +486,11 @@
                                 debugger;
                                 abp.ui.clearBusy();
                                 abp.notify.success(app.localize('SuccessfullyDeleted'));
-                                $this.closest('tr').remove();
-
+                                // Remove the file item (works for both old table rows and new file-item structure)
+                                var $fileItem = $this.closest('tr').length > 0 ? $this.closest('tr') : $this.closest('.file-item');
+                                $fileItem.remove();
+                                // Refresh document vault after successful deletion
+                                refreshDocumentVault();
                             },
                             error: function (e) {
                                 abp.ui.clearBusy();
@@ -1909,6 +1912,15 @@
             scriptUrl: abp.appPath + "view-resources/Areas/App/Views/Incidents/SingleFileExplorer.js",
             modalClass: "UploadSingleFileModal"
         });
+
+        // Add modal close callbacks to refresh document vault
+        _uploadFiles.onClose(function () {
+            refreshDocumentVault();
+        });
+        
+        _uploadFile.onClose(function () {
+            refreshDocumentVault();
+        });
         $(document).on("click", "#file-upload", function (event) {
             event.preventDefault();
             event.stopImmediatePropagation()
@@ -2376,4 +2388,89 @@
             }
         });
     });
+
+    // Document Vault Grid/List View Functionality
+    var isIncidentGridView = true;
+
+    // Function to refresh document vault section
+    function refreshDocumentVault() {
+        var incidentId = $("#id").val();
+        if (incidentId && incidentId > 0) {
+            $.ajax({
+                type: "GET",
+                url: abp.appPath + "App/Incidents/FileExplorer",
+                data: { id: incidentId },
+                success: function (response) {
+                    // Find existing file explorer container or create wrapper if needed
+                    var $existingFileExplorer = $('#js_demo_accordion-3g .incident-document-vault');
+                    var $uploadButton = $('#js_demo_accordion-3g #file-upload');
+                    
+                    if ($existingFileExplorer.length > 0) {
+                        // Replace existing file explorer
+                        $existingFileExplorer.replaceWith(response);
+                    } else {
+                        // If no existing file explorer, add after upload button
+                        $uploadButton.after(response);
+                    }
+                    
+                    // Re-initialize document vault functionality
+                    setTimeout(function() {
+                        initDocumentVault();
+                    }, 100);
+                },
+                error: function (xhr, status, error) {
+                    console.error('Error refreshing document vault:', error);
+                }
+            });
+        }
+    }
+
+    // Initialize document vault view functionality
+    function initDocumentVault() {
+        // Grid view button click
+        $(document).off('click', '#incidentGridView').on('click', '#incidentGridView', function(e) {
+            e.preventDefault();
+            setIncidentGridView();
+        });
+
+        // List view button click
+        $(document).off('click', '#incidentListView').on('click', '#incidentListView', function(e) {
+            e.preventDefault();
+            setIncidentListView();
+        });
+
+        // Set grid view
+        function setIncidentGridView() {
+            isIncidentGridView = true;
+            $('#incidentGridView').addClass('active');
+            $('#incidentListView').removeClass('active');
+            $('#incidentDocumentsContainer').removeClass('incident-documents-list').addClass('incident-documents-grid');
+            console.log('Document Vault: Grid view activated');
+        }
+
+        // Set list view
+        function setIncidentListView() {
+            isIncidentGridView = false;
+            $('#incidentListView').addClass('active');
+            $('#incidentGridView').removeClass('active');
+            $('#incidentDocumentsContainer').removeClass('incident-documents-grid').addClass('incident-documents-list');
+            console.log('Document Vault: List view activated');
+        }
+
+        // Initialize with grid view
+        setTimeout(function() {
+            setIncidentGridView();
+        }, 200);
+    }
+
+    // Initialize document vault when page loads
+    $(document).ready(function() {
+        initDocumentVault();
+    });
+
+    // Re-initialize when document vault is expanded (collapsible opened)
+    $('#js_demo_accordion-3g').on('shown.bs.collapse', function () {
+        initDocumentVault();
+    });
+
 })(jQuery);

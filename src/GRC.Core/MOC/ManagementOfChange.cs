@@ -118,6 +118,16 @@ namespace GRC.MOC
         [ForeignKey("ProcessId")]
         public BIProcess BIProcessFk { get; set; }
 
+        public virtual int? MOCCategoryId { get; set; }
+
+        [ForeignKey("MOCCategoryId")]
+        public TypeOfChange MOCCategoryFk { get; set; }
+
+        public virtual int? MOCSubCategoryId { get; set; }
+
+        [ForeignKey("MOCSubCategoryId")]
+        public TypeOfChange MOCSubCategoryFk { get; set; }
+
         public virtual byte[] Bytes { get; set; }
 
         public virtual string ContentType { get; set; }
@@ -135,6 +145,12 @@ namespace GRC.MOC
         public ProjectFile ProjectFileFk { get; set; }
         public virtual List<RiskIdentification> RiskIdentification { get; set; }
 
+        // JSON fields for storing serialized objects
+        public virtual string ImpactItemsJson { get; set; }
+        
+        public virtual string CostItemsJson { get; set; }
+        
+        public virtual string TrainingItemsJson { get; set; }
 
     }
 }

@@ -1741,6 +1741,7 @@
     <None Include="Areas\App\Views\Risks\Dashboard.cshtml" />
     <None Include="Areas\App\Views\Risks\DesignReport.cshtml" />
     <None Include="Areas\App\Views\Risks\DisplayReport.cshtml" />
+    <None Include="Areas\App\Views\Risks\ERMCapabilityAssessment.cshtml" />
     <None Include="Areas\App\Views\Risks\InnerfilterReport.cshtml" />
     <None Include="Areas\App\Views\Risks\ResourceCenter.cshtml" />
     <None Include="Areas\App\Views\Risks\RiskAppetite.cshtml" />

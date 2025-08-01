@@ -107,14 +107,7 @@
             <div id="objectiveMindMap" style="height: 450px; overflow: auto;"></div>
         </div>
         <div class="tab-pane fade" id="js_pill_border_icon-71" role="tabpanel">
-            <table id="ObjectiveAttachement" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl">
-                <thead>
-                    <tr>
-                        <th>@L("FileName")</th>
-                        <th>@L("Action")</th>
-                    </tr>
-                </thead>
-            </table>
+            @await Html.PartialAsync("_DocumentVault")
         </div>
     </div>
     
@@ -156,7 +149,7 @@
                     
                     // Handle Document Vault tab
                     if (target == "#js_pill_border_icon-71") {
-                        loadObjectiveDocumentVault(@MasterRecordId);
+                        initObjectiveDocumentVault(@MasterRecordId);
                     }
 
                 
@@ -455,85 +448,333 @@
             }
         }
         
-        // Function to load Document Vault DataTable
-        function loadObjectiveDocumentVault(objectiveId) {
+        // Document Vault Management Functions
+        var currentObjectiveId = null;
+        var selectedFiles = [];
+
+        // Initialize Document Vault
+        function initObjectiveDocumentVault(objectiveId) {
             if (!objectiveId) return;
             
             // Prevent loading multiple times
             if (documentVaultLoaded) return;
             documentVaultLoaded = true;
             
-            var _$objectiveAttachmentTable = $('#ObjectiveAttachement');
-            var _applicationCommentsesService = abp.services.app.applicationCommentses;
+            currentObjectiveId = objectiveId;
+            window.currentObjectiveId = objectiveId; // Set global variable
             
-            // Destroy existing DataTable if it exists
-            if ($.fn.DataTable.isDataTable(_$objectiveAttachmentTable)) {
-                _$objectiveAttachmentTable.DataTable().destroy();
+            setupDocumentVaultHandlers();
+            loadObjectiveDocuments();
+        }
+
+        // Setup event handlers for document vault
+        function setupDocumentVaultHandlers() {
+            // File input change
+            $(document).off('change', '#objectiveFileInput').on('change', '#objectiveFileInput', function() {
+                selectedFiles = Array.from(this.files);
+                updateUploadButton();
+            });
+            
+            // Browse files click
+            $(document).off('click', '#browseFiles').on('click', '#browseFiles', function(e) {
+                e.preventDefault();
+                $('#objectiveFileInput').click();
+            });
+
+            // Upload button click
+            $(document).off('click', '#uploadObjectiveFiles').on('click', '#uploadObjectiveFiles', uploadObjectiveFiles);
+
+            // Refresh button click
+            $(document).off('click', '#refreshObjectiveFiles').on('click', '#refreshObjectiveFiles', function() {
+                loadObjectiveDocuments();
+            });
+
+            // View toggle
+            $(document).off('click', '#gridView').on('click', '#gridView', setGridView);
+            $(document).off('click', '#listView').on('click', '#listView', setListView);
+
+            // Drag and drop
+            setupDragAndDrop();
+
+            // Document actions
+            $(document).off('click', '.delFile').on('click', '.delFile', handleDeleteFile);
+            $(document).off('click', '.viewFile').on('click', '.viewFile', handleViewFile);
+        }
+
+        // Update upload button state
+        function updateUploadButton() {
+            const uploadBtn = $('#uploadObjectiveFiles');
+            if (selectedFiles.length > 0) {
+                uploadBtn.prop('disabled', false);
+                uploadBtn.html(`<i class="fas fa-upload mr-2"></i>Upload ${selectedFiles.length} File(s)`);
+            } else {
+                uploadBtn.prop('disabled', true);
+                uploadBtn.html('<i class="fas fa-upload mr-2"></i>Upload Files');
             }
-            
-            var dataTable = _$objectiveAttachmentTable.DataTable({
-                paging: true,
-                serverSide: true,
-                                    bFilter:false,
+        }
 
-                processing: true,
-                listAction: {
-                            ajaxFunction: _applicationCommentsesService.getAll,
-                    inputFilter: function () {
-                        return {
-                                    id: objectiveId,
-                            moduleId: 2 // ModuleId 3 for Objectives
-                        };
-                    }
+        // Setup drag and drop functionality
+        function setupDragAndDrop() {
+            const uploadArea = $('.upload-area');
+
+            uploadArea.off('dragover').on('dragover', function(e) {
+                e.preventDefault();
+                $(this).addClass('dragover');
+            });
+
+            uploadArea.off('dragleave').on('dragleave', function(e) {
+                e.preventDefault();
+                $(this).removeClass('dragover');
+            });
+
+            uploadArea.off('drop').on('drop', function(e) {
+                e.preventDefault();
+                $(this).removeClass('dragover');
+                
+                const files = Array.from(e.originalEvent.dataTransfer.files);
+                selectedFiles = files;
+                updateUploadButton();
+
+                // Update the file input
+                const fileInput = document.getElementById('objectiveFileInput');
+                fileInput.files = e.originalEvent.dataTransfer.files;
+            });
+
+            uploadArea.off('click').on('click', function() {
+                $('#objectiveFileInput').click();
+            });
+        }
+
+        // Upload files
+        function uploadObjectiveFiles() {
+            if (selectedFiles.length === 0) {
+                abp.message.warn('Please select files to upload');
+                return;
+            }
+
+            const formData = new FormData();
+            selectedFiles.forEach((file, index) => {
+                formData.append(`files`, file);
+            });
+            formData.append('MasterRecordId', currentObjectiveId);
+            formData.append('ModuleId', 2); // Module ID for Objectives
+
+            // Show progress
+            $('#uploadProgress').show();
+            updateUploadProgress(0, 'Preparing upload...');
+
+            $.ajax({
+                url: abp.appPath + 'App/Objectives/UploadDocument',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                xhr: function() {
+                    const xhr = new window.XMLHttpRequest();
+                    xhr.upload.addEventListener('progress', function(e) {
+                        if (e.lengthComputable) {
+                            const percentComplete = (e.loaded / e.total) * 100;
+                            updateUploadProgress(percentComplete, `Uploading... ${Math.round(percentComplete)}%`);
+                        }
+                    }, false);
+                    return xhr;
                 },
-                      columnDefs: [
-                        {
-                            targets: 1,
-                            data: null,
-                            orderable: false,
-                            defaultContent: '',
-                            rowAction: {
-                                cssClass: '',
-                                text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
-                                items: [
-                                    //{
-                                    //    text: app.localize('Details'),
+                success: function(response) {
+                    updateUploadProgress(100, 'Upload completed!');
+                    setTimeout(function() {
+                        $('#uploadProgress').hide();
+                        clearFileSelection();
+                        loadObjectiveDocuments();
+                        abp.message.success('Files uploaded successfully');
+                    }, 1000);
+                },
+                error: function(xhr, status, error) {
+                    $('#uploadProgress').hide();
+                    console.error('Upload error:', error);
+                    abp.message.error('Failed to upload files: ' + error);
+                }
+            });
+        }
 
-                                    //    action: function (data) {
-                                    //        debugger
-                                    //  //      _viewProjectFileModal.open({ id: data.record.applicationComments.masterRecordId });
+        // Update upload progress
+        function updateUploadProgress(percent, message) {
+            $('#uploadProgress .progress-bar').css('width', percent + '%');
+            $('#uploadStatus').text(message);
+        }
 
-                                    //    }
-                                    //},
-                                    {
-                                        text: app.localize('Download'),
+        // Clear file selection
+        function clearFileSelection() {
+            selectedFiles = [];
+            $('#objectiveFileInput').val('');
+            updateUploadButton();
+        }
 
-                                        action: function (data) {
-                                            DownloadFile(data);
-                                        }
-                                    },
-                                    {
-                                        text: app.localize('Delete'),
-                                        visible: function () {
-                                            //  return _permissions.delete;
-                                        },
-                                        action: function (data) {
-                                            //  deleteProject(data.record.project);
-                                        }
-                                    }]
-                            }
+        // Load documents from server
+        function loadObjectiveDocuments() {
+            if (!currentObjectiveId) return;
 
-
-                        },
-                        {
-                            targets: 0,
-                            data: "applicationComments.fileName",
-                            name: "fileName"
-                        },
-
-
-                    ]
+            abp.ui.setBusy('#documentsContainer');
+            
+            _objectivesService.getObjectiveFiles(currentObjectiveId)
+                .done(function(result) {
+                    renderDocuments(result);
+                    updateDocumentCount(result.length);
+                })
+                .fail(function(error) {
+                    console.error('Failed to load documents:', error);
+                    abp.message.error('Failed to load documents');
+                })
+                .always(function() {
+                    abp.ui.clearBusy('#documentsContainer');
                 });
+        }
+
+        // Render documents in the container
+        function renderDocuments(documents) {
+            const fileList = $('#fileList');
+            fileList.empty();
+
+            if (documents.length === 0) {
+                $('#emptyState').show();
+                $('#documentsContainer').hide();
+                return;
+            }
+
+            $('#emptyState').hide();
+            $('#documentsContainer').show();
+
+            documents.forEach(function(doc) {
+                const fileItem = createFileItem(doc);
+                fileList.append(fileItem);
+            });
+        }
+
+        // Create file item HTML
+        function createFileItem(doc) {
+            const fileExtension = doc.fileExtension ? doc.fileExtension.toLowerCase() : '';
+            let iconHtml = '';
+            let previewHtml = '';
+
+            // Determine file type and icon
+            if (['.jpg', '.jpeg', '.png', '.gif', '.bmp'].includes(fileExtension)) {
+                previewHtml = `<img src="${doc.url}" class="preview-img" alt="${doc.fileName}" />`;
+            } else if (fileExtension === '.pdf') {
+                iconHtml = '<i class="fas fa-file-pdf text-danger"></i>';
+            } else if (['.doc', '.docx'].includes(fileExtension)) {
+                iconHtml = '<i class="fas fa-file-word text-primary"></i>';
+            } else if (['.xls', '.xlsx'].includes(fileExtension)) {
+                iconHtml = '<i class="fas fa-file-excel text-success"></i>';
+            } else if (['.ppt', '.pptx'].includes(fileExtension)) {
+                iconHtml = '<i class="fas fa-file-powerpoint text-warning"></i>';
+            } else {
+                iconHtml = '<i class="fas fa-file text-secondary"></i>';
+            }
+
+            const truncatedName = doc.fileName.length > 20 ? 
+                doc.fileName.substring(0, 17) + '...' : 
+                doc.fileName;
+
+            return $(`
+                <li class="file-item" data-file-id="${doc.id}">
+                    <div class="dropdown">
+                        <a href="#" class="dropdown-toggle btn btn-xs btn-icon rounded-circle" 
+                           data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <i class="fal fa-ellipsis-v"></i>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-right">
+                            <a href="#" class="dropdown-item viewFile" data-url="${doc.url}" data-ext="${fileExtension}">
+                                <i class="fas fa-eye mr-2"></i>View
+                            </a>
+                            <a href="${doc.url}" class="dropdown-item" download>
+                                <i class="fal fa-download mr-2"></i>Download
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a href="#" class="dropdown-item text-danger delFile" data-url="${doc.url}" data-file-id="${doc.id}">
+                                <i class="fas fa-trash-alt mr-2"></i>Delete
+                            </a>
+                        </div>
+                    </div>
+                    <div class="file-preview">
+                        ${previewHtml || iconHtml}
+                    </div>
+                    <span class="file-name" title="${doc.fileName}">
+                        ${truncatedName}
+                    </span>
+                </li>
+            `);
+        }
+
+        // Handle file deletion
+        function handleDeleteFile(e) {
+            e.preventDefault();
+            const fileId = $(this).data('file-id');
+            const url = $(this).data('url');
+
+            abp.message.confirm(
+                'Are you sure you want to delete this file?',
+                'Confirm Delete',
+                function(isConfirmed) {
+                    if (isConfirmed) {
+                        deleteObjectiveFile(fileId, url);
+                    }
+                }
+            );
+        }
+
+        // Delete file from server
+        function deleteObjectiveFile(fileId, url) {
+            abp.ui.setBusy('#documentsContainer');
+
+            $.ajax({
+                url: abp.appPath + 'App/Objectives/DeleteDocument',
+                type: 'POST',
+                data: {
+                    fileId: fileId,
+                    url: url
+                },
+                success: function() {
+                    loadObjectiveDocuments();
+                    abp.message.success('File deleted successfully');
+                },
+                error: function(error) {
+                    console.error('Delete error:', error);
+                    abp.message.error('Failed to delete file');
+                },
+                complete: function() {
+                    abp.ui.clearBusy('#documentsContainer');
+                }
+            });
+        }
+
+        // Handle file view
+        function handleViewFile(e) {
+            e.preventDefault();
+            const url = $(this).data('url');
+            const ext = $(this).data('ext');
+            
+            if (url) {
+                const viewUrl = abp.appPath + `App/Objectives/ViewFile?url=${encodeURIComponent(url)}&ext=${ext}`;
+                window.open(viewUrl, '_blank');
+            }
+        }
+
+        // Set grid view
+        function setGridView() {
+            $('#gridView').addClass('active');
+            $('#listView').removeClass('active');
+            $('#documentsContainer').removeClass('documents-list').addClass('documents-grid');
+        }
+
+        // Set list view
+        function setListView() {
+            $('#listView').addClass('active');
+            $('#gridView').removeClass('active');
+            $('#documentsContainer').removeClass('documents-grid').addClass('documents-list');
+        }
+
+        // Update document count
+        function updateDocumentCount(count) {
+            $('#documentCount').text(count);
         }
 
 

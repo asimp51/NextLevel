@@ -1538,7 +1538,7 @@
 
     <text name="EditManagementOfChange">Edit management of change</text>
     <text name="DeleteManagementOfChange">Delete management of change</text>
-    <text name="ManagementOfChanges">Management Of Change</text>
+    <text name="ManagementOfChanges">Management Of Change (MOC)</text>
     <text name="ImplementationDateRange">Implementation date range</text>
 
     <text name="CorrectiveActionFile">Corrective action file</text>

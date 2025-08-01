@@ -45,6 +45,9 @@ namespace GRC.MOC
         private readonly IRepository<TypeOfChange, int> _lookup_typeOfChangeRepository;
         private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
         private readonly IRepository<RiskCategory> _riskCategoryRepository;
+        private readonly IRepository<MOCCategory> _mocCategoryRepository;
+        private readonly IRepository<MOCSubCategory> _mocSubCategoryRepository;
+        private readonly IRepository<GRC.BCM.BIProcess> _biProcessRepository;
         private readonly IRepository<RiskIdentification> _riskIdentificationRepository;
         private readonly IStoreProcedureRepository _storeProcedureRepository;
         private readonly IRepository<ProjectFileWorkflow> _projectFileWorkflowRepository;
@@ -53,7 +56,7 @@ namespace GRC.MOC
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly IRepository<GRC.DocumentControl.DocumentManagement, int> _lookup_documentManagementRepository;
 
-        public ManagementOfChangesAppService(IRepository<GRC.DocumentControl.DocumentManagement, int> lookup_documentManagementRepository,IRepository<Todolist> todolistRepository,IRepository<ProjectFile> projectFileRepository,IRepository<ProjectFileWorkflow> projectFileWorkflowRepository, IStoreProcedureRepository storeProcedureRepository, IRepository<RiskIdentification> riskIdentificationRepository,IRepository<RiskCategory> riskCategoryRepository,IRepository<ManagementOfChange> managementOfChangeRepository, IManagementOfChangesExcelExporter managementOfChangesExcelExporter, IRepository<User, long> lookup_userRepository, IRepository<TypeOfChange, int> lookup_typeOfChangeRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IHttpContextAccessor httpContextAccessor)
+        public ManagementOfChangesAppService(IRepository<GRC.DocumentControl.DocumentManagement, int> lookup_documentManagementRepository,IRepository<Todolist> todolistRepository,IRepository<ProjectFile> projectFileRepository,IRepository<ProjectFileWorkflow> projectFileWorkflowRepository, IStoreProcedureRepository storeProcedureRepository, IRepository<RiskIdentification> riskIdentificationRepository,IRepository<RiskCategory> riskCategoryRepository,IRepository<MOCCategory> mocCategoryRepository,IRepository<MOCSubCategory> mocSubCategoryRepository,IRepository<GRC.BCM.BIProcess> biProcessRepository,IRepository<ManagementOfChange> managementOfChangeRepository, IManagementOfChangesExcelExporter managementOfChangesExcelExporter, IRepository<User, long> lookup_userRepository, IRepository<TypeOfChange, int> lookup_typeOfChangeRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IHttpContextAccessor httpContextAccessor)
         {
             _lookup_documentManagementRepository = lookup_documentManagementRepository;
             _managementOfChangeRepository = managementOfChangeRepository;
@@ -61,6 +64,9 @@ namespace GRC.MOC
             _lookup_userRepository = lookup_userRepository;
             _lookup_typeOfChangeRepository = lookup_typeOfChangeRepository;
             _riskCategoryRepository = riskCategoryRepository;
+            _mocCategoryRepository = mocCategoryRepository;
+            _mocSubCategoryRepository = mocSubCategoryRepository;
+            _biProcessRepository = biProcessRepository;
             _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
             _riskIdentificationRepository = riskIdentificationRepository;
             _storeProcedureRepository = storeProcedureRepository;
@@ -733,6 +739,63 @@ namespace GRC.MOC
                 {
                     Id = riskCategory.Id,
                     DisplayName = riskCategory == null || riskCategory.Title == null ? "" : riskCategory.Title.ToString()
+                }).ToListAsync();
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_ManagementOfChanges)]
+        public async Task<List<ManagementOfChangeTypeOfChangeLookupTableDto>> GetAllMOCCategoryForTableDropdown()
+        {
+            return await _mocCategoryRepository.GetAll()
+                .Select(mocCategory => new ManagementOfChangeTypeOfChangeLookupTableDto
+                {
+                    Id = mocCategory.Id,
+                    DisplayName = mocCategory == null || mocCategory.Title == null ? "" : mocCategory.Title.ToString()
+                }).ToListAsync();
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_ManagementOfChanges)]
+        public async Task<List<ManagementOfChangeTypeOfChangeLookupTableDto>> GetAllMOCSubCategoryForTableDropdown()
+        {
+            return await _mocSubCategoryRepository.GetAll()
+                .Select(mocSubCategory => new ManagementOfChangeTypeOfChangeLookupTableDto
+                {
+                    Id = mocSubCategory.Id,
+                    DisplayName = mocSubCategory == null || mocSubCategory.Title == null ? "" : mocSubCategory.Title.ToString()
+                }).ToListAsync();
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_ManagementOfChanges)]
+        public async Task<List<ManagementOfChangeTypeOfChangeLookupTableDto>> GetMOCSubCategoryByMOCCategoryId(int mocCategoryId)
+        {
+            return await _mocSubCategoryRepository.GetAll()
+                .Where(x => x.MOCCategoryId == mocCategoryId)
+                .Select(mocSubCategory => new ManagementOfChangeTypeOfChangeLookupTableDto
+                {
+                    Id = mocSubCategory.Id,
+                    DisplayName = mocSubCategory == null || mocSubCategory.Title == null ? "" : mocSubCategory.Title.ToString()
+                }).ToListAsync();
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_ManagementOfChanges)]
+        public async Task<List<ManagementOfChangeTypeOfChangeLookupTableDto>> GetAllBIProcessForTableDropdown()
+        {
+            return await _biProcessRepository.GetAll()
+                .Select(biProcess => new ManagementOfChangeTypeOfChangeLookupTableDto
+                {
+                    Id = biProcess.Id,
+                    DisplayName = biProcess == null || biProcess.Title == null ? "" : biProcess.Title.ToString()
+                }).ToListAsync();
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_ManagementOfChanges)]
+        public async Task<List<ManagementOfChangeTypeOfChangeLookupTableDto>> GetBIProcessByOrganizationUnitId(long organizationUnitId)
+        {
+            return await _biProcessRepository.GetAll()
+                .Where(x => x.OrganizationUnitId == organizationUnitId)
+                .Select(biProcess => new ManagementOfChangeTypeOfChangeLookupTableDto
+                {
+                    Id = biProcess.Id,
+                    DisplayName = biProcess == null || biProcess.Title == null ? "" : biProcess.Title.ToString()
                 }).ToListAsync();
         }
 
