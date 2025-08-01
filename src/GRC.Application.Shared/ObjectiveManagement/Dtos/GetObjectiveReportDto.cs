@@ -37,5 +37,12 @@ namespace GRC.ObjectiveManagement.Dtos
         public string StatusName { get; set; }
         public int Count { get; set; }
     }
+    public class LinkedImageDto
+    {
+        public int Id { get; set; }
+        public int LinkedObjectiveId { get; set; }
+        public string LinkedObjectiveImageId { get; set; }
+
+    }
 }
 
