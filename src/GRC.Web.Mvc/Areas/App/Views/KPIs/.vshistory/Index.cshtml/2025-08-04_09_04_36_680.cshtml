@@ -1,0 +1,376 @@
+﻿@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.KPIs
+@using GRC.Web.Areas.App.Startup
+@model KPIsViewModel
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.KPIs;
+}
+@section Scripts
+{
+
+    <script abp-src="/view-resources/Areas/App/Views/KPIs/Index.js" asp-append-version="true"></script>
+    <script src="~/Plugins/bootstrap-multiselect/dist/js/bootstrap-multiselect.js" asp-append-version="true"></script>
+
+
+}
+
+@section Styles
+{
+    
+   <link rel="stylesheet" href="~/Plugins/bootstrap-multiselect/dist/css/bootstrap-multiselect.css" asp-append-version="true" />
+     <link rel="stylesheet" href="/SmartAdmin1/SimpleKPI/SimpleKPI.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/SmartAdmin1/SimpleKPI/SimpleKPIBase.css" asp-append-version="true" />
+
+    @*   <style>
+        td.details-control {
+            background: url('https://raw.githubusercontent.com/DataTables/DataTables/1.10.7/examples/resources/details_open.png') no-repeat center center;
+            cursor: pointer;
+        }
+
+        tr.shown td.details-control {
+            background: url('https://raw.githubusercontent.com/DataTables/DataTables/1.10.7/examples/resources/details_close.png') no-repeat center center;
+        }
+           
+
+    </style> *@
+}
+<input id="OpenKPIId" type="hidden"/>
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fas fa-tachometer-alt-fast"></i>@L("KPIManagement")
+    </h1>
+     @if (IsGranted(AppPermissions.Pages_Administration_KPIs_Create))
+                            {
+                                <button id="CreateNewKPIButton" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fa fa-plus"></i> @L("CreateNewKPI")</button>
+                                <button id="GenerateKPIButton" class="btn btn-success btn-sm mt-3 ml-2 waves-effect waves-themed"><i class="fa fa-magic"></i> Generate KPI</button>                
+                            }
+   
+</div>
+
+<input type="hidden" id="freId" />
+<input type="hidden" id="fre" />
+<input type="hidden" id="dentryDate" value="@DateTime.Now.ToString("yyyy-MM-dd")"/>
+<input type="hidden" id="wentryDate" value="@DateTime.Now.ToString("yyyy-MM-dd")"/>
+<input type="hidden" id="mentryDate" value="@DateTime.Now.ToString("yyyy-MM-dd")" />
+<input type="hidden" id="qentryDate" value="@DateTime.Now.ToString("yyyy-MM-dd")"/>
+<input type="hidden" id="yentryDate" value="@DateTime.Now.ToString("yyyy-MM-dd")"/>
+
+<div class="row border">
+    <div class="col-lg-12">
+
+       <ul class="nav nav-pills mt-3 workMng" role="tablist">
+                    <li class="nav-item"><a class="nav-link active" id="WMTable" data-toggle="tab" href="#js_pill_border_icon-11"><i class="fas fa-list mr-1"></i>@L("KPIList")</a></li>
+                    <li class="nav-item"><a class="nav-link" data-toggle="tab" id="WMBoard" href="#js_pill_border_icon-12"><i class="fas fa-layer-plus mr-1"></i>@L("Data")</a></li>
+                    <li class="nav-item"><a class="nav-link" data-toggle="tab" id="WMTree" href="#js_pill_border_icon-13"><i class="fas fa-analytics mr-1"></i>@L("Analytics")</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" id="WMGantt" href="#js_pill_border_icon-14"><i class="fas fa-book-open mr-1"></i>@L("Report")</a></li>
+@*                    <li class="nav-item"><a class="nav-link " id="WMList" data-toggle="tab" href="#js_pill_border_icon-11"><i class="fas fa-list mr-1"></i>@L("KPIList")</a></li>
+*@
+                    </ul>
+                    <div class="tab-content py-3">
+                        <div class="tab-pane fade active show" id="js_pill_border_icon-11" role="tabpanel">
+                            <div id="spaceList">
+                                                                      <div id="panel-1" class="mt-3">
+
+                            <div class="panel-container show">
+                                <div class="panel-content">
+
+ <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
+                    <div class="col-md-12">
+						<div class="kt-separator kt-separator--border-dashed"></div>
+					</div>
+
+                         
+						
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="KPINameFilterId">@L("KPIName")</label>
+									<input type="text" class="form-control" name="kpiNameFilter" id="KPINameFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="DescriptionFilterId">@L("Description")</label>
+									<input type="text" class="form-control" name="descriptionFilter" id="DescriptionFilterId">
+								</div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinFrequencyFilterId">@L("MinMax") @L("Frequency")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minFrequencyFilter" id="MinFrequencyFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxFrequencyFilter"  id="MaxFrequencyFilterId"/>
+									</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinMetricFilterId">@L("MinMax") @L("Metric")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minMetricFilter" id="MinMetricFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxMetricFilter"  id="MaxMetricFilterId"/>
+									</div>
+                                </div>
+                            </div>
+                          
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinTargetValueFilterId">@L("MinMax") @L("Target")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minTargetValueFilter" id="MinTargetValueFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxTargetValueFilter"  id="MaxTargetValueFilterId"/>
+									</div>
+                                </div>
+                            </div>
+                      
+
+
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="OrganizationUnitDisplayNameFilterId">(@L("OrganizationUnit")) @L("DisplayName")</label>
+									<input type="text" class="form-control" name="organizationUnitDisplayNameFilter" id="OrganizationUnitDisplayNameFilterId">
+								</div>
+                            </div>
+
+							  <div class="form-group align-items-center mt-4">
+                                                <div class="input-group">
+                                                    <button id="Search" type="button" class="btn btn-sm btn-primary waves-effect waves-themed">
+                                                        <span class="fal fa-search mr-1"></span>
+                                                        Search
+                                                    </button>
+
+                                                </div>
+                                            </div>
+
+                </div>
+                <div class="row my-4">
+                    <div class="col-xl-12">
+                        <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                        <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                    </div>
+                </div>
+                 <table id="KPIsTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 display table dt-responsive nowrap">
+                    <thead>
+                        <tr>
+@*                                <th width="20px"></th>
+*@								<th>@L("KPIName")</th>
+								<th>@L("Description")</th>
+								<th>@L("Frequency")</th>
+								<th>@L("Metric")</th>
+								@*<th>@L("Visualization")</th>
+								<th>@L("StartValue")</th>*@
+								<th>@L("TargetValue")</th>
+                               <th>@L("OrganizationUnitDisplayName")</th>   
+                                <th>@L("Responsibility")</th>
+
+                                <th>@L("CreatedBy")</th>
+								<th>@L("CreationTime")</th>
+                                								<th>@L("Category")</th>
+
+                                  <th>@L("Actions")</th>
+
+                        </tr>
+                    </thead>
+                </table>
+                           
+                                    <!-- datatable end -->
+                                </div>
+                            </div>
+                        </div>
+
+                            </div>
+
+                        </div>
+                        <div class="tab-pane fade" id="js_pill_border_icon-12" role="tabpanel">
+
+                            <div id="Board">
+                            
+                            </div>
+                        </div>
+                        <div class="tab-pane fade" id="js_pill_border_icon-13" role="tabpanel">
+                            <div id="DashBoard"></div>
+
+                        </div>
+
+                        <div class="tab-pane fade" id="js_pill_border_icon-14" role="tabpanel">
+                            <div id="GanttView">
+
+                            </div>
+                        </div>
+
+                   
+
+                    </div>
+
+                    
+
+    </div>
+</div>
+
+@*<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+
+
+                <div class="kt-subheader kt-grid__item">
+                  <div class="@(await GetContainerClass())">
+                    <div class="kt-subheader__main">
+                        <h3 class="kt-subheader__title">
+                            <span>@L("KPIs")</span>
+                        </h3>
+                        <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                        <span class="kt-subheader__desc">
+                            @L("KPIsHeaderInfo")
+                        </span>
+                    </div>
+                    <div class="kt-subheader__toolbar">
+                        <div class="kt-subheader__wrapper">
+                            <button id="ExportToExcelButton" class="btn btn-outline btn-outline-success btn-active-light-success me-1"><i class="fa fa-file-excel"></i> @L("ExportToExcel")</button>
+            @if (IsGranted(AppPermissions.Pages_Administration_KPIs_Create))
+                            {
+                                <button id="CreateNewKPIButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewKPI")</button>                
+                            }
+                        </div>
+                    </div>
+                  </div>
+                </div>
+            
+<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">   
+    <div class="kt-portlet kt-portlet--mobile">
+        <div class="kt-portlet__body">
+            <div class="kt-form">
+                <div class="row align-items-center mb-4">
+                    <div class="col-xl-12">                        
+                        
+                <div class="form-group align-items-center">
+                    <div class="input-group">
+                        <input type="text" id="KPIsTableFilter" class="form-control m-input" placeholder='@L("SearchWithThreeDot")' value="@Model.FilterText">
+                        <span class="input-group-btn">
+                            <button id="GetKPIsButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
+                        </span>
+                    </div>
+                </div>
+            
+                        
+                    </div>
+                </div>
+			</div>
+                <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
+                    <div class="col-md-12">
+						<div class="kt-separator kt-separator--border-dashed"></div>
+					</div>
+
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="KPINameFilterId">@L("KPIName")</label>
+									<input type="text" class="form-control" name="kpiNameFilter" id="KPINameFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="DescriptionFilterId">@L("Description")</label>
+									<input type="text" class="form-control" name="descriptionFilter" id="DescriptionFilterId">
+								</div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinFrequencyFilterId">@L("MinMax") @L("Frequency")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minFrequencyFilter" id="MinFrequencyFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxFrequencyFilter"  id="MaxFrequencyFilterId"/>
+									</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinMetricFilterId">@L("MinMax") @L("Metric")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minMetricFilter" id="MinMetricFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxMetricFilter"  id="MaxMetricFilterId"/>
+									</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinVisualizationFilterId">@L("MinMax") @L("Visualization")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minVisualizationFilter" id="MinVisualizationFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxVisualizationFilter"  id="MaxVisualizationFilterId"/>
+									</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinStartValueFilterId">@L("MinMax") @L("StartValue")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minStartValueFilter" id="MinStartValueFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxStartValueFilter"  id="MaxStartValueFilterId"/>
+									</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinTargetValueFilterId">@L("MinMax") @L("TargetValue")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minTargetValueFilter" id="MinTargetValueFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxTargetValueFilter"  id="MaxTargetValueFilterId"/>
+									</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinThresholdsStartFilterId">@L("MinMax") @L("ThresholdsStart")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minThresholdsStartFilter" id="MinThresholdsStartFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxThresholdsStartFilter"  id="MaxThresholdsStartFilterId"/>
+									</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinThresholdsEndFilterId">@L("MinMax") @L("ThresholdsEnd")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minThresholdsEndFilter" id="MinThresholdsEndFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxThresholdsEndFilter"  id="MaxThresholdsEndFilterId"/>
+									</div>
+                                </div>
+                            </div>
+
+
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="OrganizationUnitDisplayNameFilterId">(@L("OrganizationUnit")) @L("DisplayName")</label>
+									<input type="text" class="form-control" name="organizationUnitDisplayNameFilter" id="OrganizationUnitDisplayNameFilterId">
+								</div>
+                            </div>
+
+                </div>
+                <div class="row my-4">
+                    <div class="col-xl-12">
+                        <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                        <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                    </div>
+                </div>
+            <div class="row align-items-center">
+                <table id="KPIsTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            
+                            <th>@L("Actions")</th>
+								<th>@L("KPIName")</th>
+								<th>@L("Description")</th>
+								<th>@L("Frequency")</th>
+								<th>@L("Metric")</th>
+								<th>@L("Visualization")</th>
+								<th>@L("StartValue")</th>
+								<th>@L("TargetValue")</th>
+								<th>@L("ThresholdsStart")</th>
+								<th>@L("ThresholdsEnd")</th>
+								<th>@L("OrganizationUnitDisplayName")</th>                            
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </div>
+    </div>
+  </div>
+</div>
+*@

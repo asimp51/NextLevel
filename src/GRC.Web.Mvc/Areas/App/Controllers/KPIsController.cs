@@ -1,37 +1,42 @@
-﻿using System;
-using System.Threading.Tasks;
+﻿using Abp.Application.Services.Dto;
 using Abp.AspNetCore.Mvc.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using GRC.Web.Areas.App.Models.KPIs;
-using GRC.Web.Controllers;
-using GRC.Authorization;
-using GRC.KPIManagement;
-using GRC.KPIManagement.Dtos;
-using Abp.Application.Services.Dto;
 using Abp.Extensions;
-using GRC.Web.Areas.App.Models.FormBuilders;
-using GRC.MOC.Dtos;
-using System.Linq;
-using GRC.DashboardCustomization;
-using GRC.Web.DashboardCustomization;
-using DocumentFormat.OpenXml.Office2010.Excel;
-using Syncfusion.EJ2.PivotView;
-using System.Collections.Generic;
-using System.Globalization;
 using Abp.Runtime.Session;
-using GRC.MultiTenancy;
-using NPOI.SS.Formula.Functions;
-using Twilio.TwiML.Voice;
-using static GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats.AuditStatsViewComponent;
-using Syncfusion.EJ2.Linq;
+using Azure;
+using Azure.AI.OpenAI;
 using DevExpress.CodeParser;
+using DevExpress.DashboardWeb;
 using DevExpress.Office.Utils;
 using DevExpress.XtraRichEdit.Import.Html;
-using DocumentFormat.OpenXml.Wordprocessing;
 using DevExpress.XtraRichEdit.Model;
-using OpenXmlPowerTools;
-using DevExpress.DashboardWeb;
+using DocumentFormat.OpenXml.Office2010.Excel;
+using DocumentFormat.OpenXml.Wordprocessing;
+using GRC.Authorization;
+using GRC.Configuration;
+using GRC.DashboardCustomization;
+using GRC.KPIManagement;
+using GRC.KPIManagement.Dtos;
+using GRC.MOC.Dtos;
+using GRC.MultiTenancy;
+using GRC.Web.Areas.App.Models.FormBuilders;
+using GRC.Web.Areas.App.Models.KPIs;
+using GRC.Web.Controllers;
+using GRC.Web.DashboardCustomization;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
+using NPOI.SS.Formula.Functions;
+using OpenAI.Chat;
+using OpenXmlPowerTools;
+using Syncfusion.EJ2.Linq;
+using Syncfusion.EJ2.PivotView;
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Threading.Tasks;
+using Twilio.TwiML.Voice;
+using static GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats.AuditStatsViewComponent;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -41,15 +46,19 @@ namespace GRC.Web.Areas.App.Controllers
     {
         private readonly IKPIsAppService _kpIsAppService;
         private readonly TenantManager _tenantManager;
+        private readonly IConfigurationRoot _appConfiguration;
+        private readonly IHttpContextAccessor _contextAccessor;
 
-        public KPIsController(TenantManager tenantManager,IKPIsAppService kpIsAppService,DashboardViewConfiguration dashboardViewConfiguration, IDashboardCustomizationAppService dashboardCustomizationAppService)
+        public KPIsController(IAppConfigurationAccessor configurationAccessor, IHttpContextAccessor contextAccessor, TenantManager tenantManager,IKPIsAppService kpIsAppService,DashboardViewConfiguration dashboardViewConfiguration, IDashboardCustomizationAppService dashboardCustomizationAppService)
             : base(dashboardViewConfiguration, dashboardCustomizationAppService)
         {
             _kpIsAppService = kpIsAppService;
             _tenantManager = tenantManager;
+            _appConfiguration = configurationAccessor.Configuration;
+            _contextAccessor = contextAccessor;
 
         }
-       
+
 
         public ActionResult Index()
         {
@@ -154,7 +163,54 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_ViewKPIModal", model);
         }
 
-		public async Task<PartialViewResult> GetKpi(int id)
+        public async Task<PartialViewResult> GenerateKPIAIModal()
+        {
+          
+
+            return PartialView("_GenerateKPIAIModal");
+
+        }
+
+        public async Task<JsonResult> GetKPIAIModal(string Kpi)
+        {
+            List<string> apiresult = new List<string>();
+            List<string> data = new List<string>();
+
+            string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
+            string key = _appConfiguration["AzureOpenAI:Key"];
+            AzureOpenAIClient azureClient = null;
+
+            try
+            {
+                azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+            }
+            catch (Exception ex)
+            {
+
+            }
+            ChatClient chatClient = azureClient.GetChatClient("MyNextLevelAIDeployment");
+
+            ChatCompletion completion = chatClient.CompleteChat(
+
+            new UserChatMessage("Can you only list 10 possible causes of the following problem in lisitng : " + Kpi)
+            );
+
+
+
+            var result = completion.Content[0].Text;
+
+            data = result.Split("\n").ToList();
+
+
+            data.RemoveAll(s => s == "" || s == " ");
+
+
+            return Json(data);
+
+        }
+
+
+        public async Task<PartialViewResult> GetKpi(int id)
 		{
 			var getKPIForViewDto = await _kpIsAppService.GetKPIForView(id);
 

@@ -201,7 +201,7 @@
                 result.notifications = [];
                 result.unreadMessageExists = result.unreadCount > 0;
                 $.each(result.items, function (index, item) {
-                    item.creatorUserId = result.creatorUserId[index]
+                    item.creatorUserId = result.creatorUserId[1]
                     var formattedItem = _appUserNotificationHelper.format(item);
                     result.notifications.push(formattedItem);
                 });

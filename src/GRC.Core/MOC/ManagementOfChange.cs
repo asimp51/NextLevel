@@ -152,5 +152,18 @@ namespace GRC.MOC
         
         public virtual string TrainingItemsJson { get; set; }
 
+        // Tab 2: MOC Review & Approval fields
+        public virtual int? FlowType { get; set; }
+        public virtual string ApprovalNotes { get; set; }
+
+        // Tab 3: MOC Implementation fields  
+        public virtual DateTime? ActualImplementationStartDate { get; set; }
+        public virtual DateTime? ActualClosingDate { get; set; }
+
+        // Tab 1: Additional Initiator Information fields
+        public virtual string InitiatorName { get; set; }
+        public virtual string InitiatorDepartment { get; set; }
+        public virtual DateTime? InitiationDate { get; set; }
+
     }
 }

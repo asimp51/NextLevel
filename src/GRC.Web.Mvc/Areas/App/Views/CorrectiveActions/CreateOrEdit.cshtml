@@ -899,8 +899,8 @@
                        Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.Rejected)) ||
                     (Model.CorrectiveAction.IsMR && Model.IsEditMode))
                 {
-                <div class="card @(Model.CorrectiveAction.CorrectionAssignedTo == AbpSession.UserId || Model.CorrectiveAction.InvestigationUserId == AbpSession.UserId ? "panel-restricted" : "")">
-                    @if (Model.CorrectiveAction.CorrectionAssignedTo == AbpSession.UserId || Model.CorrectiveAction.InvestigationUserId == AbpSession.UserId)
+                <div class="card @((Model.CorrectiveAction.CorrectionAssignedTo == AbpSession.UserId || Model.CorrectiveAction.InvestigationUserId == AbpSession.UserId) && Model.CorrectiveAction.CreatorUserId != AbpSession.UserId ? "panel-restricted" : "")">
+                    @if ((Model.CorrectiveAction.CorrectionAssignedTo == AbpSession.UserId || Model.CorrectiveAction.InvestigationUserId == AbpSession.UserId) && Model.CorrectiveAction.CreatorUserId != AbpSession.UserId)
                     {
                         <div class="panel-overlay">
                             <div class="panel-overlay-message">
@@ -1292,8 +1292,8 @@
                        Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.Rejected)) &&
                     !Model.CorrectiveAction.IsMR)
                 {
-                <div class="card @(Model.CorrectiveAction.InvestigationUserId == AbpSession.UserId && Model.CorrectiveAction.CorrectionAssignedTo != AbpSession.UserId ? "panel-restricted" : "")">
-                    @if (Model.CorrectiveAction.InvestigationUserId == AbpSession.UserId && Model.CorrectiveAction.CorrectionAssignedTo != AbpSession.UserId)
+                <div class="card @(Model.CorrectiveAction.InvestigationUserId == AbpSession.UserId && Model.CorrectiveAction.CorrectionAssignedTo != AbpSession.UserId && Model.CorrectiveAction.CreatorUserId != AbpSession.UserId ? "panel-restricted" : "")">
+                    @if (Model.CorrectiveAction.InvestigationUserId == AbpSession.UserId && Model.CorrectiveAction.CorrectionAssignedTo != AbpSession.UserId && Model.CorrectiveAction.CreatorUserId != AbpSession.UserId)
                     {
                         <div class="panel-overlay">
                             <div class="panel-overlay-message">
@@ -1617,8 +1617,8 @@
                        Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.Rejected)) &&
                     !Model.CorrectiveAction.IsMR)
                 {
-                <div class="card @(Model.CorrectiveAction.CorrectionAssignedTo == AbpSession.UserId && Model.CorrectiveAction.InvestigationUserId != AbpSession.UserId ? "panel-restricted" : "")">
-                    @if (Model.CorrectiveAction.CorrectionAssignedTo == AbpSession.UserId && Model.CorrectiveAction.InvestigationUserId != AbpSession.UserId)
+                <div class="card @(Model.CorrectiveAction.CorrectionAssignedTo == AbpSession.UserId && Model.CorrectiveAction.InvestigationUserId != AbpSession.UserId && Model.CorrectiveAction.CreatorUserId != AbpSession.UserId ? "panel-restricted" : "")">
+                    @if (Model.CorrectiveAction.CorrectionAssignedTo == AbpSession.UserId && Model.CorrectiveAction.InvestigationUserId != AbpSession.UserId && Model.CorrectiveAction.CreatorUserId != AbpSession.UserId)
                     {
                         <div class="panel-overlay">
                             <div class="panel-overlay-message">
@@ -2077,7 +2077,7 @@
                        Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.Rejected)) &&
                     !Model.CorrectiveAction.IsMR)
                 {
-                <div class="card @(Model.CorrectiveAction.CorrectionAssignedTo == AbpSession.UserId || Model.CorrectiveAction.InvestigationUserId == AbpSession.UserId ? "panel-restricted" : "")">
+                <div class="card @((Model.CorrectiveAction.CorrectionAssignedTo == AbpSession.UserId || Model.CorrectiveAction.InvestigationUserId == AbpSession.UserId) && Model.CorrectiveAction.CreatorUserId != AbpSession.UserId ? "panel-restricted" : "")">
                     @if (Model.CorrectiveAction.CorrectionAssignedTo == AbpSession.UserId || Model.CorrectiveAction.InvestigationUserId == AbpSession.UserId)
                     {
                         <div class="panel-overlay">
@@ -2648,15 +2648,21 @@
 || (Model.CorrectiveAction.IsMR)
  //        || (Model.CorrectiveAction.Status != (int?)GRC.Status.ModuleStatusNames.CAR.Rejected && Model.CorrectiveAction.MRSignature != null && Model.CorrectiveAction.Status != (int?)GRC.Status.ModuleStatusNames.CAR.ReviewedAndAssigned)
 
-//|| (Model.CorrectiveAction.CreatorUserId == AbpSession.UserId &&)
+|| (Model.CorrectiveAction.CreatorUserId == AbpSession.UserId && Model.CorrectiveAction.IsMR)
 || (Model.CorrectiveAction.ReassignUserId != null && Model.CorrectiveAction.ReassignUserId == AbpSession.UserId && Model.CorrectiveAction.Status != (int?)GRC.Status.ModuleStatusNames.CAR.Rejected)
 || (Model.CorrectiveAction.CorrectionAssignedTo != null && Model.CorrectiveAction.CorrectionAssignedTo == AbpSession.UserId && Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.ReviewedAndAssigned)
+|| (Model.CorrectiveAction.CreatorUserId == AbpSession.UserId && Model.CorrectiveAction.CorrectionAssignedTo == AbpSession.UserId && Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.ReviewedAndAssigned)
 || (Model.CorrectiveAction.CorrectionVerificationUserID != null && Model.CorrectiveAction.CorrectionVerificationUserID == AbpSession.UserId && Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.Containment)
+|| (Model.CorrectiveAction.CreatorUserId == AbpSession.UserId && Model.CorrectiveAction.CorrectionVerificationUserID == AbpSession.UserId && Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.Containment)
 || (Model.CorrectiveAction.InvestigationUserId != null && Model.CorrectiveAction.InvestigationUserId == AbpSession.UserId && Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.ContainmentVerification)
+|| (Model.CorrectiveAction.CreatorUserId == AbpSession.UserId && Model.CorrectiveAction.InvestigationUserId == AbpSession.UserId && Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.ContainmentVerification)
 //|| (Model.CorrectiveAction.StaffSelection != null && Model.CorrectiveAction.StaffSelection == AbpSession.UserId && Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.ContainmentVerification)
 || (Model.CorrectiveAction.ReviewAndApproveUserId != null && Model.CorrectiveAction.ReviewAndApproveUserId == AbpSession.UserId && Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.Investigation)
+|| (Model.CorrectiveAction.CreatorUserId == AbpSession.UserId && Model.CorrectiveAction.ReviewAndApproveUserId == AbpSession.UserId && Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.Investigation)
 || (Model.CorrectiveAction.CorrectiveUserId != null && Model.CorrectiveAction.CorrectiveUserId == AbpSession.UserId && Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.ApprovalOfProposedAction)
+|| (Model.CorrectiveAction.CreatorUserId == AbpSession.UserId && Model.CorrectiveAction.CorrectiveUserId == AbpSession.UserId && Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.ApprovalOfProposedAction)
 || (Model.CorrectiveAction.ReviewAndVerificationUserId != null && Model.CorrectiveAction.ReviewAndVerificationUserId == AbpSession.UserId && Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.Verification)
+|| (Model.CorrectiveAction.CreatorUserId == AbpSession.UserId && Model.CorrectiveAction.ReviewAndVerificationUserId == AbpSession.UserId && Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.Verification)
            
 )
             {

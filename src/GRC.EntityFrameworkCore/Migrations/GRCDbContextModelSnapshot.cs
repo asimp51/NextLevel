@@ -12007,7 +12007,16 @@ namespace GRC.Migrations
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+                    b.Property<DateTime?>("ActualClosingDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ActualImplementationStartDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("AffectedStakeholders")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ApprovalNotes")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime?>("AprrovalDate")
@@ -12083,6 +12092,9 @@ namespace GRC.Migrations
                     b.Property<long>("FileSize")
                         .HasColumnType("bigint");
 
+                    b.Property<int?>("FlowType")
+                        .HasColumnType("int");
+
                     b.Property<string>("ImpactAssessment")
                         .HasColumnType("nvarchar(max)");
 
@@ -12108,6 +12120,15 @@ namespace GRC.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<string>("ImplementeeSignature")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("InitiationDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("InitiatorDepartment")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("InitiatorName")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("IsApproved")

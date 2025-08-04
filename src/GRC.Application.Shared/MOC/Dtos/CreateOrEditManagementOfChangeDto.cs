@@ -144,5 +144,17 @@ namespace GRC.MOC.Dtos
         
         public List<TrainingItemDto> TrainingItems { get; set; }
 
+        // Tab 2: MOC Review & Approval fields
+        public string ApprovalNotes { get; set; }
+
+        // Tab 3: MOC Implementation fields  
+        public DateTime? ActualImplementationStartDate { get; set; }
+        public DateTime? ActualClosingDate { get; set; }
+
+        // Tab 1: Additional Initiator Information fields
+        public string InitiatorName { get; set; }
+        public string InitiatorDepartment { get; set; }
+        public DateTime? InitiationDate { get; set; }
+
     }
 }

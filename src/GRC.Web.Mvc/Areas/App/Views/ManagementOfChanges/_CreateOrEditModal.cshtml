@@ -219,8 +219,16 @@
         
         .chart-container {
             position: relative;
-            height: 200px;
+            height: 250px;
             margin-bottom: 20px;
+            overflow: hidden;
+        }
+        
+        .chart-container canvas {
+            max-height: 250px !important;
+            width: 100% !important;
+            height: 250px !important;
+            display: block;
         }
         
         .cost-item {
@@ -487,7 +495,7 @@
                 display: inline-block;
                 margin-top: 10px;
             }
-        }
+        
     </style>
 <div class="modal-header modal-header1">
     <div class="ribbon ribbon-clip ribbon-left">
@@ -566,13 +574,13 @@
             <li class="nav-item" role="presentation">
                 <a class="nav-link" id="approval-tab" data-toggle="tab" href="#approval" role="tab">MOC Review & Approval</a>
             </li>
-            <li class="nav-item" role="presentation">
+            <li class="nav-item" role="presentation" @(!Model.IsEditMode ? "style=display:none;" : "")>
                 <a class="nav-link" id="implementation-tab" data-toggle="tab" href="#implementation" role="tab">MOC Implementation</a>
             </li>
-            <li class="nav-item" role="presentation">
+            <li class="nav-item" role="presentation" @(!Model.IsEditMode ? "style=display:none;" : "")>
                 <a class="nav-link" id="tasks-tab" data-toggle="tab" href="#tasks" role="tab">MOC Tasks</a>
             </li>
-            <li class="nav-item" role="presentation">
+            <li class="nav-item" role="presentation" @(!Model.IsEditMode ? "style=display:none;" : "")>
                 <a class="nav-link" id="documents-tab" data-toggle="tab" href="#documents" role="tab">Documents Vault <span class="badge1 badge-secondary ml-2" id="documents-count">0</span></a>
             </li>
         </ul>
@@ -652,11 +660,11 @@
                     
                     <div class="row mb-3">
                         <div class="col-md-6">
-                            <label for="mocCategoryId" class="form-label">MOC Category</label>
+                            <label for="mocCategoryId" class="form-label"> Category</label>
                             @Html.DropDownList("mocCategoryId", new SelectList(Model.ManagementOfChangeMOCCategoryList, "Id", "DisplayName", ""), "Select MOC Category", new { @class = "form-control", @id = "mocCategoryId" })
                         </div>
                         <div class="col-md-6">
-                            <label for="mocSubCategoryId" class="form-label">MOC Sub-Category</label>
+                            <label for="mocSubCategoryId" class="form-label"> Sub-Category</label>
                             @Html.DropDownList("mocSubCategoryId", new SelectList(Model.ManagementOfChangeMOCSubCategoryList, "Id", "DisplayName", ""), "Select MOC Category first", new { @class = "form-control", @multiple = "multiple", @id = "mocSubCategoryId", @disabled = "disabled" })
                         </div>
                     </div>
@@ -691,10 +699,10 @@
                                         <div class="col-md-6">
                                             <label class="form-label">Impact Level</label>
                                             <select class="form-control impact-level" name="impactItems[].impactLevel">
-                                                <option value="none" @(item.ImpactLevel == "none" ? "selected" : "")>No Impact</option>
-                                                <option value="low" @(item.ImpactLevel == "low" ? "selected" : "")>Low Impact</option>
-                                                <option value="medium" @(item.ImpactLevel == "medium" ? "selected" : "")>Medium Impact</option>
-                                                <option value="high" @(item.ImpactLevel == "high" ? "selected" : "")>High Impact</option>
+                                                <option value="none" selected="@(item.ImpactLevel == "none")">No Impact</option>
+                                                <option value="low" selected="@(item.ImpactLevel == "low")">Low Impact</option>
+                                                <option value="medium" selected="@(item.ImpactLevel == "medium")">Medium Impact</option>
+                                                <option value="high" selected="@(item.ImpactLevel == "high")">High Impact</option>
                                             </select>
                                         </div>
                                         <div class="col-md-6">
@@ -708,7 +716,7 @@
                     </div>
                     
                     <div class="chart-container">
-                        <canvas id="impactChart"></canvas>
+                        <canvas id="impactChart" style=""></canvas>
                     </div>
                     
                     <div class="mb-3">
@@ -787,22 +795,24 @@
                                         <div class="col-md-3">
                                             <label class="form-label">Estimated Duration</label>
                                             <input type="text" class="form-control training-duration" name="trainingItems[@i].duration" value="@(item.Duration ?? "")" placeholder="e.g. 2 hours">
+                                              
                                         </div>
                                         <div class="col-md-3">
                                             <label class="form-label">Training Type</label>
                                             <select class="form-control training-type" name="trainingItems[@i].type">
-                                                <option value="Inhouse" @(item.Type == "Inhouse" ? "selected" : "")>Inhouse</option>
-                                                <option value="External" @(item.Type == "External" ? "selected" : "")>External</option>
-                                                <option value="OJT" @(item.Type == "OJT" ? "selected" : "")>OJT</option>
-                                                <option value="Online" @(item.Type == "Online" ? "selected" : "")>Online</option>
-                                                <option value="Classroom" @(item.Type == "Classroom" ? "selected" : "")>Classroom</option>
-                                                <option value="Workshop" @(item.Type == "Workshop" ? "selected" : "")>Workshop</option>
+                                                <option value="Inhouse" selected="@(item.Type == "Inhouse")">Inhouse</option>
+                                                <option value="External" selected="@(item.Type == "External")">External</option>
+                                                <option value="OJT" selected="@(item.Type == "OJT")">OJT</option>
+                                                <option value="Online" selected="@(item.Type == "Online")">Online</option>
+                                                <option value="Classroom" selected="@(item.Type == "Classroom")">Classroom</option>
+                                                <option value="Workshop" selected="@(item.Type == "Workshop")">Workshop</option>
                                             </select>
                                         </div>
                                     </div>
                                     <div class="row mt-2">
                                         <div class="col-md-3">
                                             <label class="form-label">Approx. Number of Trainees</label>
+                                              
                                             <input type="number" class="form-control training-trainees" name="trainingItems[@i].numberOfTrainees" value="@item.NumberOfTrainees" placeholder="e.g. 12" min="1">
                                         </div>
                                         <div class="col-md-9">
@@ -908,18 +918,87 @@
                     </div>
                 </div>
 
-                    <div class="form-section mt-3">
+                <div class="form-section mt-3">
                     <h3>Attachments</h3>
-                    
-                    <div class="attachment-box" id="attachment-box">
-                        <p><i class="bi bi-cloud-arrow-up" style="font-size: 24px;"></i></p>
-                        <p>Click to upload documents or drag and drop files here</p>
-                        <input type="file" id="attachments" name="attachments" multiple style="display: none;">
-                    </div>
-                    
-                    <div id="attachment-list">
-                        <!-- Uploaded files will be listed here -->
-                    </div>
+                            <div class="form-group">
+                                <label class="form-label">@L("Attachments")</label>
+                                <div class="upload-area" id="mocUploadArea">
+                                    <i class="fas fa-paperclip"></i>
+                                    <p>Drag & drop files here or click to browse</p>
+                                    <input type="file" name="MOCFiles" id="MOCFiles" multiple style="display:none"
+                                        accept="application/msword, application/vnd.ms-excel, application/vnd.ms-powerpoint, application/pdf, image/*" />
+                                </div>
+                                <div class="file-list" id="MOCFilesPreview"></div>
+                                @* Existing files in edit mode *@
+                                <div class="file-list mt-3 md-3" id="MOCFilesExisting">
+@*                                     @if (Model.IsEditMode && Model.MyFiles != null)
+                                    {
+                                        foreach(var file in Model.MyFiles)
+                                        {
+                                            var ext = System.IO.Path.GetExtension(file.AttachmentFileName ?? "").ToLowerInvariant();
+                                            var isImage = ext == ".jpg" || ext == ".jpeg" || ext == ".png" || ext == ".gif" || ext == ".bmp" || ext == ".webp";
+                                            string iconClass;
+                                            switch (ext)
+                                            {
+                                                case ".pdf":
+                                                    iconClass = "fas fa-file-pdf text-danger";
+                                                    break;
+                                                case ".doc":
+                                                case ".docx":
+                                                    iconClass = "fas fa-file-word text-primary";
+                                                    break;
+                                                case ".xls":
+                                                case ".xlsx":
+                                                    iconClass = "fas fa-file-excel text-success";
+                                                    break;
+                                                case ".ppt":
+                                                case ".pptx":
+                                                    iconClass = "fas fa-file-powerpoint text-warning";
+                                                    break;
+                                                case ".gif":
+                                                case ".bmp":
+                                                case ".webp":
+                                                case ".jpg":
+                                                case ".jpeg":
+                                                case ".png":
+                                                    iconClass = "fas fa-file-image text-info";
+                                                    break;
+                                                default:
+                                                    iconClass = "fas fa-file text-secondary";
+                                                    break;
+                                            }
+                                            
+                                            <div class="file-item" data-url="@file.AttachmentFilePath">
+                                                <div class="dropdown">
+                                                    <button class="btn dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                        ⋮
+                                                    </button>
+                                                    <div class="dropdown-menu dropdown-menu-right">
+                                                        <a class="dropdown-item" href="@file.AttachmentFilePath" target="_blank" title="@file.AttachmentFileName">View</a>
+                                                        <a class="dropdown-item" href="#" onclick="copyURL('@file.AttachmentFilePath')">Copy URL</a>
+                                                        <a class="dropdown-item" href="@file.AttachmentFilePath" download>Download</a>
+                                                        <a class="dropdown-item" href="#" onclick="deleteMOCFile(this)" data-url="@file.AttachmentFilePath">Delete</a>
+                                                    </div>
+                                                </div>
+                                                <div class="file-preview">
+                                                    @if (isImage)
+                                                    {
+                                                        <img src="@file.AttachmentFilePath" alt="@file.AttachmentFileName" />
+                                                    }
+                                                    else
+                                                    {
+                                                        <i class="@iconClass"></i>
+                                                    }
+                                                </div>
+                                                <span class="file-name" data-fullname="@file.AttachmentFileName" title="@file.AttachmentFileName">
+                                                    @((file.AttachmentFileName?.Length > 20) ? file.AttachmentFileName.Substring(0, 17) + "..." : file.AttachmentFileName)
+                                                </span>
+                                                <input type="hidden" name="ExistingFiles" value="@file.AttachmentFilePath" />
+                                            </div>
+                                        }
+                                    }
+ *@                                </div>
+                            </div>
                 </div>
                 
                 <div class="initiator-info">
@@ -1155,25 +1234,27 @@
                         <textarea class="form-control" id="approval-notes" rows="3"></textarea>
                     </div>
                     
-                    <div class="table-responsive">
-                        <table class="table table-bordered">
-                            <thead class="table-light">
-                                <tr>
-                                    <th>Role</th>
-                                    <th>Name</th>
-                                    <th>Department</th>
-                                    <th>Status</th>
-                                    <th>Date</th>
-                                    <th>Comments</th>
-                                </tr>
-                            </thead>
-                            <tbody id="approval-table-body">
-                                <!-- Approval status will be populated here -->
-                            </tbody>
-                        </table>
-                    </div>
+                    @if (Model.IsEditMode)
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Role</th>
+                                        <th>Name</th>
+                                        <th>Department</th>
+                                        <th>Status</th>
+                                        <th>Date</th>
+                                        <th>Comments</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="approval-table-body">
+                                    <!-- Approval status will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    }
                     
-                    <button id="submit-moc" class="btn btn-primary">Submit MOC for Review & Approval</button>
                 </div>
             </div>
             
@@ -1189,7 +1270,7 @@
                         </div>
                         <div class="col-md-6">
                             <label for="implementation-status-select" class="form-label">Current Implementation Status</label>
-                            <select class="form-select" id="implementation-status-select">
+                            <select class="form-control" id="implementation-status-select">
                                 <option value="not-started">Not Started</option>
                                 <option value="in-progress">In Progress</option>
                                 <option value="completed">Completed</option>
@@ -1217,12 +1298,13 @@
                     <div class="row mb-3">
                         <div class="col-md-6">
                             <label for="verified-by" class="form-label">Verified By</label>
-                            <select class="form-select" id="verified-by" multiple>
-                                <option>John Smith (Engineering)</option>
-                                <option>Maria Garcia (EHS)</option>
-                                <option>Robert Johnson (Production)</option>
-                                <option>Sarah Lee (Quality)</option>
-                            </select>
+                             <div id="dropdownTree"></div>
+                                                        <ejs-dropdowntree showCheckBox="true" select="AssigneeNodeChecked" id="assigned" name="assigned[]" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                                        itemTemplate="${conditionalTemplate(data)}"
+                                                        valueTemplate="${valueTemplate(data)}">
+                                                            <e-dropdowntree-treeSettings autoCheck="true"></e-dropdowntree-treeSettings>
+                                    <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.ManagementOfChangeUserList" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selected="selected" selectable="selectable"></e-dropdowntree-fields>
+                                                        </ejs-dropdowntree>
                         </div>
                         <div class="col-md-6">
                             <label for="actual-closing-date" class="form-label">Actual Closing Date</label>
@@ -1235,24 +1317,16 @@
             <!-- Section 4: MOC Tasks -->
             <div class="tab-pane fade" id="tasks" role="tabpanel">
                 <div class="form-section mt-3">
-                    <div class="card border-0">
-                        <div class="card-header bg-primary text-white">
-                            <h3 class="card-title mb-0">
-                                <i class="fas fa-tasks mr-2"></i>MOC Task Management
-                            </h3>
-                            <div class="card-tools">
-                                @if (Model.IsEditMode)
-                                {
-                                    <a href="#" id="@Model.ManagementOfChange.Id" class="btn btn-light btn-sm addMOCTask" data-module-id="13" data-master-id="@Model.ManagementOfChange.Id">
-                                        <i class="fa fa-plus mr-1"></i> @L("AssignTask")
-                                    </a>
-                                }
-                            </div>
-                        </div>
-                        <div class="card-body">
+                    <h3>MOC Task Management</h3>
+                    @if (Model.IsEditMode)
+                    {
+                        <a href="#" id="@Model.ManagementOfChange.Id" class="btn btn-light btn-sm addMOCTask mb-3" data-module-id="13" data-master-id="@Model.ManagementOfChange.Id">
+                            <i class="fa fa-plus mr-1"></i> @L("AssignTask")
+                        </a>
+                    }
                             <div id="mocTasksContainer">
                                 <div class="table-responsive">
-                                    <table class="table table-bordered table-striped" id="mocTasksTable">
+                                <table class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap" id="mocTasksTable">
                                         <thead class="table-light">
                                             <tr>
                                                 <th width="25%">@L("Title")</th>
@@ -1276,118 +1350,32 @@
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                    </div>
                 </div>
             </div>
             
             <!-- Section 5: Documents Vault -->
             <div class="tab-pane fade" id="documents" role="tabpanel">
                 <div class="form-section mt-3">
-                    <div class="card border-0">
-                        <div class="card-header bg-info text-white">
-                            <h3 class="card-title mb-0">
-                                <i class="fas fa-folder-open mr-2"></i>MOC Documents Vault
-                            </h3>
-                        </div>
-                        <div class="card-body">
-                            <div class="form-group">
-                                <label class="form-label">@L("Attachments")</label>
-                                <div class="upload-area" id="mocUploadArea">
-                                    <i class="fas fa-paperclip"></i>
-                                    <p>Drag & drop files here or click to browse</p>
-                                    <input type="file" name="MOCFiles" id="MOCFiles" multiple style="display:none"
-                                        accept="application/msword, application/vnd.ms-excel, application/vnd.ms-powerpoint, application/pdf, image/*" />
-                                </div>
-                                <div class="file-list" id="MOCFilesPreview"></div>
-                                <div class="file-list mt-3 md-3" id="MOCFilesExisting">
-                                    @if (Model.IsEditMode && Model.ManagementOfChange.ProjectFiles != null)
-                                    {
-                                        foreach(var file in Model.ManagementOfChange.ProjectFiles)
-                                        {
-                                            var ext = Path.GetExtension(file.AttachmentFileName).ToLowerInvariant();
-                                            var isImage = ext == ".jpg" || ext == ".jpeg" || ext == ".png" || ext == ".gif" || ext == ".bmp" || ext == ".webp";
-                                            string iconClass;
-                                            switch (ext)
-                                            {
-                                                case ".pdf":
-                                                    iconClass = "fas fa-file-pdf text-danger";
-                                                    break;
-                                                case ".doc":
-                                                case ".docx":
-                                                    iconClass = "fas fa-file-word text-primary";
-                                                    break;
-                                                case ".xls":  
-                                                case ".xlsx":
-                                                    iconClass = "fas fa-file-excel text-success";
-                                                    break;
-                                                case ".ppt":
-                                                case ".pptx":
-                                                    iconClass = "fas fa-file-powerpoint text-warning";
-                                                    break;
-                                                case ".gif":
-                                                case ".bmp":
-                                                case ".webp":
-                                                case ".jpg":
-                                                case ".jpeg":
-                                                case ".png":
-                                                    iconClass = "fas fa-file-image text-info";
-                                                    break;
-                                                default:
-                                                    iconClass = "fas fa-file text-secondary";
-                                                    break;
-                                            }
-                                            
-                                            <div class="file-item" data-url="@file.AttachmentFilePath">
-                                                <div class="dropdown">
-                                                    <button class="btn dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                                        ⋮
-                                                    </button>
-                                                    <div class="dropdown-menu dropdown-menu-right">
-                                                        <a class="dropdown-item" href="@file.AttachmentFilePath" target="_blank" title="@file.AttachmentFileName">View</a>
-                                                        <a class="dropdown-item" href="#" onclick="copyURL('@file.AttachmentFilePath')">Copy URL</a>
-                                                        <a class="dropdown-item" href="@file.AttachmentFilePath" download>Download</a>
-                                                        <a class="dropdown-item" href="#" onclick="deleteMOCFile(this)" data-url="@file.AttachmentFilePath">Delete</a>
-                                                    </div>
-                                                </div>
-                                                <div class="file-preview">
-                                                    @if (isImage)
-                                                    {
-                                                        <img src="@file.AttachmentFilePath" alt="@file.AttachmentFileName" />
-                                                    }
-                                                    else
-                                                    {
-                                                        <i class="@iconClass"></i>
-                                                    }
-                                                </div>
-                                                <span class="file-name" data-fullname="@file.AttachmentFileName" title="@file.AttachmentFileName">
-                                                    @(file.AttachmentFileName.Length > 20 ? file.AttachmentFileName.Substring(0, 17) + "..." : file.AttachmentFileName)
-                                                </span>
-                                                <input type="hidden" name="ExistingFiles" value="@file.AttachmentFilePath" />
-                                            </div>
-                                        }
-                                    }
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                    <h3>Document Vault</h3>
+                        <a id="file-upload" href="#" class="btn btn-xs btn-primary mb-3">
+                            <em class="icon mi ni-upload-cloud"></em>
+                            <span>Upload</span>
+                        </a>
+                       @*  @if (Model.IsEditMode)
+                        {
+                            @Html.Partial("_FileExplorer", Model.MyFiles)
+                        } *@
                 </div>
             </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+                       
         </div>
-
-
-
-        
-        
         </form>
-
+                   
     </div>
-     @if (Model.IsEditMode)
+                   
+</div>
+          
+     @if(Model.IsEditMode)
     {
         <div class="panel-content py-2 rounded-bottom border-faded border-left-0 border-right-0 border-bottom-0 text-muted d-flex">
             <span class="mr-2">
@@ -1413,12 +1401,11 @@
 
         </div>
     }
-</div>
-
+        
 
 <div class="modal-footer">
     <button type="button" class="btn btn-sm btn-secondary close-button" data-dismiss="modal">@L("Cancel")</button>
-    @if (Model.ManagementOfChange.IsApproved == 1 || Model.ManagementOfChange.IsApproved == null)
+    @if(Model.ManagementOfChange.IsApproved == 1 || Model.ManagementOfChange.IsApproved == null)
     {
         <button type="button" class="btn btn-sm btn-success save-button"><i class="fa fa-save"></i> <span>@L("Save")</span></button>
     }
@@ -1428,18 +1415,69 @@
 @*@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
 *@
 
+
+
 <script type="text/javascript">
-    // Set data for JavaScript module
-    $(document).ready(function() {
-        if (typeof app !== 'undefined' && app.modals && app.modals.CreateOrEditManagementOfChangeModal) {
-            var modalInstance = new app.modals.CreateOrEditManagementOfChangeModal();
-            if (modalInstance.setData) {
-                modalInstance.setData(
-                    @Html.Raw(Json.Serialize(Model.ProjectFileUserList)),
-                    @Html.Raw(Json.Serialize(Model.ManagementOfChange.Communicated))
-                );
-            }
+    debugger;
+
+
+    var data = @Html.Raw(Json.Serialize(Model.ProjectFileUserList));
+     function conditionalTemplate1(data) {
+
+        if (data.userId != null) {
+            return `
+                                        <div>
+                                                    <img class='profile-image-sm profile-image-sm eimage ' src='/Profile/GetProfilePictureByUser?userId=${data.userId}' alt='${data.fullname}'/>
+                                            <div>
+                                                        <div class='ename'>${data.fullname} <span class='ejob'>(${data.designationTitle})</span></div>
+
+                                            </div>
+                                        </div>
+                                    `;
         }
-    });
+        else if (data.parentId != null) {
+            return `
+                                                <div>
+                                                                    <img class='profile-image-sm eimage ' src='https://cdn-icons-png.flaticon.com/512/5838/5838911.png' alt='${data.fullname}'/>
+                                                        <div>
+                                                        <div class='ename'>${data.fullname}</div>
+                                                    </div>
+                                                </div>
+                                            `;
+        }
+        else {
+            return `
+                                            <div>
+                                                                <img class='profile-image-sm eimage ' src='https://cdn-icons-png.flaticon.com/512/1570/1570970.png' alt='${data.fullname}'/>
+                                                    <div>
+                                                    <div class='ename'>${data.fullname}</div>
+                                                </div>
+                                            </div>
+                                        `;
+        }
+
+
+    }
+
+    function valueTemplate1(data) {
+        if (data.userId != null) {
+            return `<span class='ml-2'><img src='/Profile/GetProfilePictureByUser?userId=${data.userId}' class="profile-image-sm rounded-circle mr-1" alt='${data.fullname}'/>${data.fullname}</span>
+
+                                            `;
+        }
+
+
+
+    }
+
+                var dataSource = @Html.Raw(Json.Serialize(Model.ManagementOfChange.Communicated));
+
+    dropDownTreeInstance.dataBind();
+
+
+
+   
+
+
 </script>
 <ejs-scripts></ejs-scripts>

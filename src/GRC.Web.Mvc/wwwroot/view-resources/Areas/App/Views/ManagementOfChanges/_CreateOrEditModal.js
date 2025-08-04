@@ -101,7 +101,11 @@
         this.setData = function(userList, communicatedData) {
             projectFileUserList = userList || [];
             managementOfChangeCommunicated = communicatedData || [];
+            console.log('ProjectFileUserList loaded:', projectFileUserList.length, 'users');
         };
+        
+        // Expose initializeDropDownTree function
+        this.initializeDropDownTree = initializeDropDownTree;
 
         this.init = function (modalManager) {
             _modalManager = modalManager;
@@ -477,8 +481,18 @@
                 const category = $('#mocCategoryId').val();
                 const subcategories = $('#mocSubCategoryId').val();
 
-                if (!category || !subcategories || subcategories.length === 0) {
-                    alert('Please select both MOC category and at least one sub-category');
+                console.log('Category:', category);
+                console.log('Subcategories:', subcategories);
+                console.log('Subcategories type:', typeof subcategories);
+                console.log('Subcategories length:', subcategories ? subcategories.length : 'null');
+
+                if (!category || category === '' || category === 'Select MOC Category') {
+                    alert('Please select a MOC category first');
+                    return;
+                }
+
+                if (!subcategories || subcategories.length === 0 || (Array.isArray(subcategories) && subcategories.every(val => val === '' || val === 'Select MOC Category first'))) {
+                    alert('Please select at least one sub-category');
                     return;
                 }
 
@@ -588,6 +602,7 @@
                     },
                     options: {
                         responsive: true,
+                        maintainAspectRatio: false,
                         scales: {
                             y: {
                                 beginAtZero: true,
@@ -603,15 +618,6 @@
             // Initialize impact chart with empty data
             updateImpactChart();
             
-            $("#add-cost").click(function(e) {
-                e.preventDefault();
-                // Add cost item functionality
-                var costContainer = $("#cost-items-container");
-                // Clone the existing cost item template and add to container
-                var newCostItem = costContainer.find('.cost-item:first').clone();
-                newCostItem.find('input').val(''); // Clear input values
-                costContainer.append(newCostItem);
-            });
             
             $("#add-training").click(function(e) {
                 e.preventDefault();
@@ -881,18 +887,18 @@
                 }
             }
             
-            $(document).on('change', 'input:radio[name="isRisk"]', function (e) {
+            //$(document).on('change', 'input:radio[name="isRisk"]', function (e) {
                 
-                if (this.value == 1) {
-                    $("#kt_repeater_3").hide()
-                }
-                else {
-                    $("#kt_repeater_3").show()
+            //    if (this.value == 1) {
+            //        $("#kt_repeater_3").hide()
+            //    }
+            //    else {
+            //        $("#kt_repeater_3").show()
 
-                }
+            //    }
 
 
-            });
+            //});
 
             $('[data-toggle="tooltip"]').tooltip()
 
@@ -1020,173 +1026,173 @@
             });
 
 
-            $('#kt_repeater_3').repeater({
-                initEmpty: false,
+            //$('#kt_repeater_3').repeater({
+            //    initEmpty: false,
 
-                defaultValues: {
-                    'text-input': 'foo'
-                },
+            //    defaultValues: {
+            //        'text-input': 'foo'
+            //    },
 
-                show: function () {
-                    $(this).find("div[id='ion'").hide();
-                    debugger;
-                    var repeaterItems = $('span[id="incrementH"]').length;
-                    var el = $(this).prev().find(".S").children().children("input").attr("id");
-                    el = Math.random();//parseInt(el);
-                    $(this).find(".input-group-append").children().attr("id", "");
+            //    show: function () {
+            //        $(this).find("div[id='ion'").hide();
+            //        debugger;
+            //        var repeaterItems = $('span[id="incrementH"]').length;
+            //        var el = $(this).prev().find(".S").children().children("input").attr("id");
+            //        el = Math.random();//parseInt(el);
+            //        $(this).find(".input-group-append").children().attr("id", "");
 
-                    $(this).find(".custom-checkbox").find("input[class='custom-control-input'").attr('id', "checkmeout" + el);
-                    $(this).find(".custom-checkbox").find("label[class='custom-control-label'").attr('for', "checkmeout" + el);
-                    $(this).find(".custom-checkbox").find("input[class='custom-control-input'").prop('disabled', false);
+            //        $(this).find(".custom-checkbox").find("input[class='custom-control-input'").attr('id', "checkmeout" + el);
+            //        $(this).find(".custom-checkbox").find("label[class='custom-control-label'").attr('for', "checkmeout" + el);
+            //        $(this).find(".custom-checkbox").find("input[class='custom-control-input'").prop('disabled', false);
 
-                    $(this).find("input*[id*='customRadio4']").attr('id', "customRadio4" + (el + repeaterItems));
-                    $(this).find("label*[for*='customRadio4']").attr('for', "customRadio4" + (el + repeaterItems));
-                    $(this).find("input*[id*='customRadio5']").attr('id', "customRadio5" + (el + repeaterItems));
-                    $(this).find("label*[for*='customRadio5']").attr('for', "customRadio5" + (el + repeaterItems));
-                    $(this).find("input*[id*='customRadio6']").attr('id', "customRadio6" + (el + repeaterItems));
-                    $(this).find("label*[for*='customRadio6']").attr('for', "customRadio6" + (el + repeaterItems));
-                    ////}
-                    //debugger;
-                    //if ($(this).find("a").length != 0) {
-                    //    var id = $(this).find("a")[0].id;
-                    //    $(this).find("a[id='" + id + "'").attr('id', "");
-                    //    $(this).find("div[class='input-group-append'").attr('id', "");
+            //        $(this).find("input*[id*='customRadio4']").attr('id', "customRadio4" + (el + repeaterItems));
+            //        $(this).find("label*[for*='customRadio4']").attr('for', "customRadio4" + (el + repeaterItems));
+            //        $(this).find("input*[id*='customRadio5']").attr('id', "customRadio5" + (el + repeaterItems));
+            //        $(this).find("label*[for*='customRadio5']").attr('for', "customRadio5" + (el + repeaterItems));
+            //        $(this).find("input*[id*='customRadio6']").attr('id', "customRadio6" + (el + repeaterItems));
+            //        $(this).find("label*[for*='customRadio6']").attr('for', "customRadio6" + (el + repeaterItems));
+            //        ////}
+            //        //debugger;
+            //        //if ($(this).find("a").length != 0) {
+            //        //    var id = $(this).find("a")[0].id;
+            //        //    $(this).find("a[id='" + id + "'").attr('id', "");
+            //        //    $(this).find("div[class='input-group-append'").attr('id', "");
 
-                    //    $(this).find("div")[6].innerHTML = "";
+            //        //    $(this).find("div")[6].innerHTML = "";
 
-                    //}
-                    $(this).find(".input-group-append").attr("id", "");
+            //        //}
+            //        $(this).find(".input-group-append").attr("id", "");
 
 
-                    $(this).slideDown();
+            //        $(this).slideDown();
 
-                    //var ctlrscore = 0;
-                    //var Totalctlrscore = 0;
-                    //var dataId = @itm.Id;
-                    //// var id = $("#" + dataId+":checked ")[0].id.substring(12);
-                    //debugger;
-                    //var rVal = ($("input[type=radio][data-id=" + dataId + "]").length / 3)
-                    //for (i = 0; i < rVal; i++) {
+            //        //var ctlrscore = 0;
+            //        //var Totalctlrscore = 0;
+            //        //var dataId = @itm.Id;
+            //        //// var id = $("#" + dataId+":checked ")[0].id.substring(12);
+            //        //debugger;
+            //        //var rVal = ($("input[type=radio][data-id=" + dataId + "]").length / 3)
+            //        //for (i = 0; i < rVal; i++) {
 
-                    //    if ($(":checked[data-id=" + dataId + "]")[i] != undefined) {
-                    //        if ($(":checked[data-id=" + dataId + "]")[i].value == 1) {
-                    //            ctlrscore += 100
-                    //        }
-                    //        else if ($(":checked[data-id=" + dataId + "]")[i].value == 2) {
-                    //            ctlrscore += 66
-                    //        }
-                    //        else if ($(":checked[data-id=" + dataId + "]")[i].value == 3) {
-                    //            ctlrscore += 33
-                    //        }
-                    //    }
-                    //}
-                    //if (ctlrscore != 0) {
-                    //    Totalctlrscore = parseInt((ctlrscore / rVal));
-                    //}
-                    //else {
-                    //    Totalctlrscore = 0;
+            //        //    if ($(":checked[data-id=" + dataId + "]")[i] != undefined) {
+            //        //        if ($(":checked[data-id=" + dataId + "]")[i].value == 1) {
+            //        //            ctlrscore += 100
+            //        //        }
+            //        //        else if ($(":checked[data-id=" + dataId + "]")[i].value == 2) {
+            //        //            ctlrscore += 66
+            //        //        }
+            //        //        else if ($(":checked[data-id=" + dataId + "]")[i].value == 3) {
+            //        //            ctlrscore += 33
+            //        //        }
+            //        //    }
+            //        //}
+            //        //if (ctlrscore != 0) {
+            //        //    Totalctlrscore = parseInt((ctlrscore / rVal));
+            //        //}
+            //        //else {
+            //        //    Totalctlrscore = 0;
 
-                    //}
-                    //$("#CT" + dataId).text(Totalctlrscore + "%");
-                },
+            //        //}
+            //        //$("#CT" + dataId).text(Totalctlrscore + "%");
+            //    },
 
-                hide: function (deleteElement) {
-                    debugger
-                    //var params = @itm.Id;
-                    var id = $(this).find(".input-group-append").children()[0].id;
-                    if (id != "") {
-                        abp.message.confirm(
-                            '',
-                            app.localize('AreYouSure'),
-                            function (isConfirmed) {
-                                if (isConfirmed) {
-                                    abp.ui.setBusy();
+            //    hide: function (deleteElement) {
+            //        debugger
+            //        //var params = @itm.Id;
+            //        var id = $(this).find(".input-group-append").children()[0].id;
+            //        if (id != "") {
+            //            abp.message.confirm(
+            //                '',
+            //                app.localize('AreYouSure'),
+            //                function (isConfirmed) {
+            //                    if (isConfirmed) {
+            //                        abp.ui.setBusy();
 
-                                    _riskMitigationsService.delete({
-                                        id: id
-                                    }).done(function () {
-                                        abp.ui.clearBusy();
-                                        $(this).slideUp(deleteElement);
-                                        abp.notify.success(app.localize('SuccessfullyDeleted'));
-                                        var repeaterItems = $(".repeat").find('span[id="incrementH"]').length;
+            //                        _riskMitigationsService.delete({
+            //                            id: id
+            //                        }).done(function () {
+            //                            abp.ui.clearBusy();
+            //                            $(this).slideUp(deleteElement);
+            //                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+            //                            var repeaterItems = $(".repeat").find('span[id="incrementH"]').length;
 
-                                        for (let i = 0; i < repeaterItems; i++) {
-                                            if ((parseInt(this.innerText) - 1) == i) {
-                                                //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+            //                            for (let i = 0; i < repeaterItems; i++) {
+            //                                if ((parseInt(this.innerText) - 1) == i) {
+            //                                    //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
 
-                                            }
-                                            else if ((parseInt(this.innerText) - 1) < i) {
-                                                $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
-                                                $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i);
+            //                                }
+            //                                else if ((parseInt(this.innerText) - 1) < i) {
+            //                                    $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
+            //                                    $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i);
 
-                                            }
-                                            else {
-                                                $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
-                                                $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i + 1);
+            //                                }
+            //                                else {
+            //                                    $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
+            //                                    $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i + 1);
 
-                                            }
-                                            // $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
-                                        }
-                                    });
-                                }
-                            }
-                        );
-                    }
-                    else {
-                        $(this).slideUp(deleteElement);
-                        var repeaterItems = $(".repeat").find('span[id="incrementH"]').length;
+            //                                }
+            //                                // $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+            //                            }
+            //                        });
+            //                    }
+            //                }
+            //            );
+            //        }
+            //        else {
+            //            $(this).slideUp(deleteElement);
+            //            var repeaterItems = $(".repeat").find('span[id="incrementH"]').length;
 
-                        for (let i = 0; i < repeaterItems; i++) {
-                            if ((parseInt(this.innerText) - 1) == i) {
-                                //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+            //            for (let i = 0; i < repeaterItems; i++) {
+            //                if ((parseInt(this.innerText) - 1) == i) {
+            //                    //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
 
-                            }
-                            else if ((parseInt(this.innerText) - 1) < i) {
-                                $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
-                                $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i);
+            //                }
+            //                else if ((parseInt(this.innerText) - 1) < i) {
+            //                    $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
+            //                    $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i);
 
-                            }
-                            else {
-                                $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
-                                $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i + 1);
+            //                }
+            //                else {
+            //                    $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
+            //                    $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i + 1);
 
-                            }
-                        }
-                    }
+            //                }
+            //            }
+            //        }
 
-                    deleteElement();
+            //        deleteElement();
 
-                    //var ctlrscore = 0;
-                    //var Totalctlrscore = 0;
-                    //var dataId = params
-                    //// var id = $("#" + dataId+":checked ")[0].id.substring(12);
-                    //debugger;
-                    //var rVal = ($("input[type=radio][data-id=" + dataId + "]").length / 3)
-                    //for (i = 0; i < rVal; i++) {
+            //        //var ctlrscore = 0;
+            //        //var Totalctlrscore = 0;
+            //        //var dataId = params
+            //        //// var id = $("#" + dataId+":checked ")[0].id.substring(12);
+            //        //debugger;
+            //        //var rVal = ($("input[type=radio][data-id=" + dataId + "]").length / 3)
+            //        //for (i = 0; i < rVal; i++) {
 
-                    //    if ($(":checked[data-id=" + dataId + "]")[i] != undefined) {
-                    //        if ($(":checked[data-id=" + dataId + "]")[i].value == 1) {
-                    //            ctlrscore += 100
-                    //        }
-                    //        else if ($(":checked[data-id=" + dataId + "]")[i].value == 2) {
-                    //            ctlrscore += 66
-                    //        }
-                    //        else if ($(":checked[data-id=" + dataId + "]")[i].value == 3) {
-                    //            ctlrscore += 33
-                    //        }
-                    //    }
+            //        //    if ($(":checked[data-id=" + dataId + "]")[i] != undefined) {
+            //        //        if ($(":checked[data-id=" + dataId + "]")[i].value == 1) {
+            //        //            ctlrscore += 100
+            //        //        }
+            //        //        else if ($(":checked[data-id=" + dataId + "]")[i].value == 2) {
+            //        //            ctlrscore += 66
+            //        //        }
+            //        //        else if ($(":checked[data-id=" + dataId + "]")[i].value == 3) {
+            //        //            ctlrscore += 33
+            //        //        }
+            //        //    }
 
-                    //}
-                    //if (ctlrscore != 0) {
-                    //    Totalctlrscore = parseInt((ctlrscore / rVal));
-                    //}
-                    //else {
-                    //    Totalctlrscore = 0;
+            //        //}
+            //        //if (ctlrscore != 0) {
+            //        //    Totalctlrscore = parseInt((ctlrscore / rVal));
+            //        //}
+            //        //else {
+            //        //    Totalctlrscore = 0;
 
-                    //}
-                    //$("#CT" + dataId).text(Totalctlrscore + "%");
-                }
-            });
+            //        //}
+            //        //$("#CT" + dataId).text(Totalctlrscore + "%");
+            //    }
+            //});
 
 
         };
@@ -1194,6 +1200,70 @@
        
                       
         function initializeDropDownTree(element) {
+            debugger
+            console.log('Initializing DropDownTree for element:', element);
+            var dropDownTreeObj = new ej.dropdowns.DropDownTree({
+                // showCheckBox: true,
+                width: '100%',
+                popupHeight: '350px',
+                allowFiltering: true,
+                cssClass: 'ddt-template',
+                placeholder: 'Select an employee',
+                headerTemplate: '<div class="head">Employee List</div>',
+                itemTemplate: '${conditionalTemplate1(data) }',
+                valueTemplate: '${valueTemplate1(data) }',
+                fields: {
+                    dataSource: data, // Replace with your data source
+                    value: 'id',
+                    parentValue: 'parentId',
+                    text: 'fullname',
+                    hasChildren: 'hasTeam',
+                    expanded: 'expanded',
+                    selectable: 'selectable'
+                },
+                //created: function () {
+                //    // Use the create event to dynamically set the item template  
+                //    this.itemTemplate = function (data) {
+                //        if (data.UserId != null) {
+                //            return `
+                //           <div>
+                //               <img class='profile-image-sm eimage' src='/Profile/GetProfilePictureByUser?userId=${data.UserId}' alt='${data.Fullname}'/>
+                //               <div>
+                //                   <div class='ename'>${data.Fullname}</div>
+                //                   <div class='ejob'>${data.DesignationTitle}</div>
+                //               </div>
+                //           </div>
+                //       `;
+                //        }
+                //        else if (data.ParentId != null) {
+                //            return `
+                //                   <div>
+                //                               <img class='profile-image-sm eimage' src='https://cdn-icons-png.flaticon.com/512/1204/1204098.png' alt='${data.Fullname}'/>
+                //                           <div>
+                //                           <div class='ename'>${data.Fullname}</div>
+                //                       </div>
+                //                   </div>
+                //               `;
+                //        }
+                //        else {
+                //            return `
+                //               <div>
+                //                           <img class='profile-image-sm eimage' src='https://cdn-icons-png.flaticon.com/512/1570/1570970.png' alt='${data.Fullname}'/>
+                //                       <div>
+                //                       <div class='ename'>${data.Fullname}</div>
+                //                   </div>
+                //               </div>
+                //           `;
+                //        }
+
+                //    };
+                //}  
+            });
+            debugger
+            dropDownTreeObj.appendTo(element);
+
+        }
+    function initializeDropDownTree(element) {
             console.log('Initializing DropDownTree for element:', element);
             var dropDownTreeObj = new ej.dropdowns.DropDownTree({
                 width: '100%',
@@ -1339,68 +1409,6 @@
         // Impact Assessment functionality
         var impactChart = null;
         
-        // Add impact items
-        $(document).on('click', '#add-impact', function() {
-            const category = $('#mocCategoryId').val();
-            const subcategories = $('#mocSubCategoryId').val();
-            
-            if (!category || !subcategories || subcategories.length === 0) {
-                alert('Please select both category and at least one sub-category');
-                return;
-            }
-            
-            const categoryText = $('#mocCategoryId option:selected').text();
-            
-            subcategories.forEach(function(subcatVal) {
-                const subcategoryText = $(`#mocSubCategoryId option[value="${subcatVal}"]`).text();
-                
-                if ($(`.impact-item[data-subcategory="${subcatVal}"]`).length > 0) {
-                    return;
-                }
-                
-                const newItem = `
-                    <div class="impact-item" data-category="${category}" data-subcategory="${subcatVal}">
-                        <div class="impact-item-header">
-                            <div class="impact-item-title">${subcategoryText}</div>
-                            <button class="btn btn-sm btn-outline-danger remove-impact">Remove</button>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-6">
-                                <label class="form-label">Category</label>
-                                <select class="form-control impact-category" name="impactItems[].categoryId" disabled>
-                                    <option value="${category}">${categoryText}</option>
-                                </select>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label">Sub-category</label>
-                                <select class="form-control impact-subcategory" name="impactItems[].subCategoryId" disabled>
-                                    <option value="${subcatVal}">${subcategoryText}</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="row mt-2">
-                            <div class="col-md-6">
-                                <label class="form-label">Impact Level</label>
-                                <select class="form-control impact-level" name="impactItems[].impactLevel">
-                                    <option value="none">No Impact</option>
-                                    <option value="low">Low Impact</option>
-                                    <option value="medium">Medium Impact</option>
-                                    <option value="high">High Impact</option>
-                                </select>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label">Comments</label>
-                                <input type="text" class="form-control impact-comment" name="impactItems[].comments" placeholder="Enter comments">
-                            </div>
-                        </div>
-                    </div>
-                `;
-                
-                $('#impact-items-container').append(newItem);
-            });
-            
-            updateImpactChart();
-        });
         
         // Remove impact item
         $(document).on('click', '.remove-impact', function() {
