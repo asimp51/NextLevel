@@ -34,9 +34,11 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Twilio.TwiML.Voice;
 using static GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats.AuditStatsViewComponent;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -192,22 +194,86 @@ namespace GRC.Web.Areas.App.Controllers
 
             ChatCompletion completion = chatClient.CompleteChat(
 
-            new UserChatMessage("Can you only list 10 possible causes of the following problem in lisitng : " + Kpi)
+    new UserChatMessage(
+    $@"Generate 10 {Kpi}-related KPIs in the following HTML format :
+<div id=""panel-9"" class=""panel"">
+                                    <div class=""panel-hdr"">
+                                        <h2>
+                                           [KPI Name]
+                                        </h2>
+                                        <div class=""panel-toolbar"">
+                                            <div class=""custom-control d-flex custom-switch"">
+                                                <input id=""eventlog-switch"" type=""checkbox"" class=""custom-control-input"" name=""kpi.IsSelected""  checked=""checked"">
+                                                <label class=""custom-control-label fw-500"" for=""eventlog-switch""></label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class=""panel-container show"">
+                                        <div class=""panel-content"">
+                                            <div class=""panel-tag"">
+[Description]                                            </div>
+                                        </div>
+                                        <!-- panel footer with utility classes -->
+                                        <div class=""panel-content d-flex py-2 rounded-bottom border-faded border-left-0 border-right-0 border-bottom-0 text-muted"">
+                                            
+<h5 class=""m-0"">
+                                                <span class=""badge1 border border-primary text-primary"">
+                                                    [Frequency]
+                                                </span>
+                                            </h5>                                            
+                                            
+                                        </div>
+                                    </div>
+                                </div>
+
+Replace the placeholders [KPI Name], [Frequency], and [Description] with actual {Kpi} KPI data. Number each KPI sequentially (1, 2, 3).also use incremental eventlog-switch so that every switch have its own id.Frequencies are following Daily,Weekly,Monthly,Quarterly,Yearly"
+)
             );
 
 
 
             var result = completion.Content[0].Text;
 
-            data = result.Split("\n").ToList();
+         //   string cleanedContent = ExtractCleanKpiCards(result);
 
 
-            data.RemoveAll(s => s == "" || s == " ");
-
-
-            return Json(data);
+           
+            return Json(result);
 
         }
+
+
+
+
+        // C# Method to Extract Clean HTML
+        public string ExtractCleanKpiCards(string aiResponse)
+        {
+            try
+            {
+                // 1. Extract content between ```html ``` markers if they exist
+                int htmlStart = aiResponse.IndexOf("```html") + "```html".Length;
+                int htmlEnd = aiResponse.IndexOf("```", htmlStart);
+
+                string htmlContent = htmlStart > 0 && htmlEnd > htmlStart
+                    ? aiResponse.Substring(htmlStart, htmlEnd - htmlStart).Trim()
+                    : aiResponse;
+
+                // 2. Use regex to match all complete KPI card divs
+                var pattern = @"<div class=""d-grid m-0 mb-2 w-100 p-4 gap-1 rounded bg-light text-dark""[\s\S]*?<\/div>";
+                var matches = Regex.Matches(htmlContent, pattern, RegexOptions.Singleline);
+
+                // 3. Join all matches with newlines
+                return string.Join("\n", matches.Cast<System.Text.RegularExpressions.Match>().Select(m => m.Value));
+            }
+            catch (Exception ex)
+            {
+                // Return error message for debugging
+                return $"Error extracting KPI cards: {ex.Message}";
+            }
+        }
+
+
+
 
 
         public async Task<PartialViewResult> GetKpi(int id)

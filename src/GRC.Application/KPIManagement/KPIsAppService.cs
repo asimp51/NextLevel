@@ -1,37 +1,37 @@
-﻿using Abp.Organizations;
-
+﻿using Abp.Application.Services.Dto;
+using Abp.Authorization;
+using Abp.Domain.Repositories;
+using Abp.Domain.Uow;
+using Abp.Extensions;
+using Abp.Linq.Extensions;
+using Abp.Organizations;
+using Abp.Runtime.Session;
+using Abp.UI;
+using GRC.Authorization;
+using GRC.Authorization.Users;
+using GRC.Common;
+using GRC.Dto;
+using GRC.KPIManagement.Dtos;
+using GRC.KPIManagement.Exporting;
+using GRC.MOC;
+using GRC.MRM;
+using GRC.MRM.Dtos;
+using GRC.Storage;
+using GRC.StoreProcedure;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Internal;
+using Newtonsoft.Json;
+using NPOI.SS.Formula.Functions;
+using NUglify.Helpers;
 using System;
+using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Linq.Dynamic.Core;
-using Abp.Linq.Extensions;
-using System.Collections.Generic;
 using System.Threading.Tasks;
-using Abp.Domain.Repositories;
-using GRC.KPIManagement.Exporting;
-using GRC.KPIManagement.Dtos;
-using GRC.Dto;
-using Abp.Application.Services.Dto;
-using GRC.Authorization;
-using Abp.Extensions;
-using Abp.Authorization;
-using Microsoft.EntityFrameworkCore;
-using Abp.UI;
-using GRC.Storage;
-using NUglify.Helpers;
-using System.Globalization;
-using GRC.StoreProcedure;
-using Microsoft.Data.SqlClient;
-using GRC.Authorization.Users;
-using NPOI.SS.Formula.Functions;
-using Microsoft.EntityFrameworkCore.Internal;
-using Abp.Runtime.Session;
-using GRC.MOC;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using GRC.Common;
-using Abp.Domain.Uow;
-using GRC.MRM.Dtos;
-using Newtonsoft.Json;
-using Microsoft.AspNetCore.Http;
 
 namespace GRC.KPIManagement
 {
@@ -494,6 +494,26 @@ namespace GRC.KPIManagement
             }
         }
 
+        public async Task AddKpis(List<CreateOrEditKPIDto> input)
+        {
+            foreach (var obj in input)
+            {
+                var kpi = ObjectMapper.Map<KPI>(obj);
+
+
+                if (AbpSession.TenantId != null)
+                {
+                    kpi.TenantId = (int?)AbpSession.TenantId;
+                }
+
+                await _kpiRepository.InsertAsync(kpi);
+
+                await _unitOfWorkManager.Current.SaveChangesAsync();
+
+              
+
+            }
+        }
 
         public async Task UpdateActual(ActualKPIEntryDto input)
         {

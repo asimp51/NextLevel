@@ -1,0 +1,918 @@
+﻿
+@using GRC.Web.Areas.App.Models.Objectives
+@using GRC.Web.Areas.App.Views.Shared.Components.AppComments
+@using GRC.Web.Areas.App.Views.Shared.Components.KeyResults
+@using GRC.Web.Areas.App.Views.Shared.Components.ObjectiveHistory
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Features;
+@model CreateOrEditObjectiveViewModel;
+
+
+@{
+    int? MasterRecordId = Model.MasterRecordId;
+    int? CreatorId = Model.CreatorId;
+
+    //  var count = Model.AgendaTask.Count;
+    
+        var data = ViewBag.data;
+   
+}
+@*@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditAgendaMinute")) : L("CreateNewAgendaMinute")))*@
+
+<div class="modal-body">
+   
+
+    <ul class="nav nav-pills" role="tablist">
+        <li class="nav-item">
+            <a class="nav-link active" data-toggle="tab" id="KR" href="#js_pill_border_icon-4"><i class="fal fa-key mr-1"></i>@L("KeyResults")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="KRcounts@(MasterRecordId)"></span></a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" id="comments" data-toggle="tab" href="#js_pill_border_icon-5"><i class="fal fa-comments mr-1"></i>@L("Communication")<span class="badge badge-pill badge-danger fw-400 l-h-n ml-2" id="commnetscounts"></span></a>
+        </li>
+      
+<li class="nav-item"><a class="nav-link" id="LinkedObj" data-toggle="tab" href="#js_pill_border_icon-17"><i class="fal fa-link mr-1"></i>@L("LinkedObjective")</a></li>
+       <li class="nav-item"><a class="nav-link" id="history" data-toggle="tab" href="#js_pill_border_icon-61"><i class="fal fa-sitemap mr-1"></i>@L("MindMap")</a></li>
+        <li class="nav-item"><a class="nav-link" id="history" data-toggle="tab" href="#js_pill_border_icon-71"><i class="fal fa-folder-open mr-1"></i>@L("DocumentVault")</a></li>
+
+    </ul>
+    <div class="tab-content py-3">
+        <div class="tab-pane fade active show" id="js_pill_border_icon-4" role="tabpanel">
+            <div id="taskManagement">
+                @await Component.InvokeAsync(typeof(KeyResultsViewComponent), new { MasterRecordId = @MasterRecordId,CreatorId=CreatorId })
+
+            </div>
+               @if (CreatorId == AbpSession.UserId)
+               {
+            <button class="btn btn-sm btn-success addKR" id="@MasterRecordId">@L("AddKeyResult")</button>
+            @if (IsFeatureEnabled(AppFeatures.AIFeature))
+            {
+                <div id="@MasterRecordId" class="AIbutton2 btn btn-sm   btn-pills waves-effect waves-themed">
+                    <span><img height="50px" src="~/Images/robot2.gif" /></span> <b><u>@L("AskZaki")</u></b>
+                </div>
+                }
+               }
+        </div>
+        <div class="tab-pane fade" id="js_pill_border_icon-5" role="tabpanel">
+            <div id="panel-2" class="panel panel-sortable" data-panel-fullscreen="false" role="widget">
+           
+               @*  <div class="panel-container show" role="content" id="chatpanel">
+
+                    @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = @MasterRecordId, ModuleId = GRC.Status.ModuleStatusNames.ChatModuleName.Objective })
+
+
+                </div> *@
+            </div>
+        </div>
+        <div class="tab-pane fade" id="js_pill_border_icon-6" role="tabpanel">
+            @*@await Component.InvokeAsync(typeof(ObjectiveHistoryViewComponent), new { EntityId = "3" })*@
+        </div>
+        <div class="tab-pane fade" id="js_pill_border_icon-17" role="tabpanel">
+            <div class="row">
+                <div class="col-md-4" id="linkedObj">
+                    @{int?[] Id = { MasterRecordId };
+                    }
+                    @await Component.InvokeAsync("LinkedObjective", new { ObjectiveId = Id })
+                </div>
+                <div class="col-md-8" id="linkedObjList">
+                    <div class="different-sections">
+                        <ul>
+                            @foreach (var itm in data)
+                            {
+
+                                <li>
+                                    <div class="box-checkbox">
+                                        <div class="checkbox-check">
+                                            <label class="boxcheck">
+                                                <input type="checkbox" value="@itm">
+                                                <span class="checkmark01"></span>
+                                            </label>
+                                        </div>
+                                        <div class="box-img">
+                                            <img src="~/Common/Images/box/@(itm).png">
+                                        </div>
+                                    </div>
+                                </li>
+
+
+
+
+                            }
+                        </ul>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        <div class="tab-pane fade" id="js_pill_border_icon-61" role="tabpanel">
+            <div id="objectiveMindMap" style="height: 450px; overflow: auto;"></div>
+        </div>
+        <div class="tab-pane fade" id="js_pill_border_icon-71" role="tabpanel">
+            <table id="Attachement" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl">
+                <thead>
+                    <tr>
+                        <th>@L("FileName")</th>
+                        <th>@L("Action")</th>
+
+                    </tr>
+                </thead>
+            </table>
+@*             @await Html.PartialAsync("_DocumentVault",@Model.MyFiles)
+ *@        </div>
+    </div>
+    
+    <script src="/lib/apexchart/apextree.js" asp-append-version="true"></script>
+    <script>
+        var _objectivesService = abp.services.app.objectives;
+                 var _$applicationCommentsesTable = $('#Attachement');
+
+               var _applicationCommentsesService = abp.services.app.applicationCommentses;
+ 
+                                  var _viewKeyResultModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/Objectives/GetKeyResultModal',
+                    modalClass: 'ViewKeyResultModal'
+        });
+
+                          var _ObjectiveCommunicationModal = new app.RightModalManager({
+                                        viewUrl: abp.appPath + 'App/Objectives/ObjectiveCommunication',
+                                                modalClass: 'ObjectiveCommunication'
+                            });
+
+                                            $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+                    var target = $(e.target).attr("href") // activated tab
+                    debugger;
+
+                    if (target == "#js_pill_border_icon-5") {
+
+                               e.stopImmediatePropagation()
+                                                e.preventDefault();
+                                                debugger
+                                                        var id=@MasterRecordId;
+                                                if (id != "")
+                                                        _ObjectiveCommunicationModal.open({ MasterRecordId: id ,ModuleId : 2  });
+
+
+                    }
+                    
+                    // Handle MindMap tab
+                    if (target == "#js_pill_border_icon-61") {
+                        loadObjectiveMindMap(@MasterRecordId);
+                    }
+                    
+                    // Handle Document Vault tab
+                    if (target == "#js_pill_border_icon-71") {
+
+                                       var dataTable4 = _$applicationCommentsesTable.DataTable({
+                   paging: true,
+                   serverSide: true,
+                   bFilter:false,
+                   processing: true,
+                   listAction: {
+                       ajaxFunction: _applicationCommentsesService.getAll,
+                       inputFilter: function () {
+                           return {
+                               filter: $('#ApplicationCommentsesTableFilter').val(),
+                               commentFilter: $('#CommentFilterId').val(),
+                               latitudeFilter: $('#LatitudeFilterId').val(),
+                               longitudeFilter: $('#LongitudeFilterId').val(),
+                               coordinatesFilter: $('#CoordinatesFilterId').val(),
+                               minReadStateFilter: $('#MinReadStateFilterId').val(),
+                               maxReadStateFilter: $('#MaxReadStateFilterId').val(),
+                               minReceiverReadStateFilter: $('#MinReceiverReadStateFilterId').val(),
+                               id:($('#MasterRecordId').val()=="" ? $('#Id').val() :$('#MasterRecordId').val()),
+                               moduleId: $('#ModuleId').val(),
+
+                               maxReceiverReadStateFilter: $('#MaxReceiverReadStateFilterId').val(),
+                               userNameFilter: $('#UserNameFilterId').val(),
+                               userName2Filter: $('#UserName2FilterId').val()
+                           };
+                       }
+                   },
+                   columnDefs: [
+                       {
+                           targets: 1,
+                           data: null,
+                           orderable: false,
+                           defaultContent: '',
+                           rowAction: {
+                               cssClass: '',
+                               text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+                               items: [
+                                   //{
+                                   //    text: app.localize('Details'),
+
+                                   //    action: function (data) {
+                                   //        debugger
+                                   //  //      _viewProjectFileModal.open({ id: data.record.applicationComments.masterRecordId });
+
+                                   //    }
+                                   //},
+                                   {
+                                       text: app.localize('Download'),
+
+                                       action: function (data) {
+                                           DownloadFile(data);
+                                       }
+                                   },
+                                   {
+                                       text: app.localize('Delete'),
+                                       visible: function () {
+                                           //  return _permissions.delete;
+                                       },
+                                       action: function (data) {
+                                           //  deleteProject(data.record.project);
+                                       }
+                                   }]
+                           }
+
+
+                       },
+                       {
+                           targets: 0,
+                           data: "applicationComments.fileName",
+                           name: "fileName"
+                       },
+
+
+                   ]
+               });
+
+                  //      initObjectiveDocumentVault(@MasterRecordId);
+                    }
+
+                
+                   
+
+                });
+
+
+
+
+
+         $(document).on("click", ".AIbutton2", function (e) {
+             debugger;
+             data = [];
+
+             var id = this.id;
+             var MasterId = $("#Ob" + id).find("td:nth-child(2)").text();
+
+             e.stopImmediatePropagation();
+
+             // Open modal and pass callback function for when modal is shown
+             _viewKeyResultModal.open(
+                 {MasterId: id},
+                 null, // getResultCallback
+                 function(modal) { // onShownCallback - this runs AFTER modal is fully opened
+
+                     // Start the stream only after modal is opened
+                     var source = new EventSource(abp.appPath + "App/Objectives/GetKeyResults?obj=" + MasterId);
+
+                     source.onmessage = function (event) {
+                         debugger;
+                         var eventList = document.getElementById("actionplan");
+
+                         if (event.data == "stopC" || event.data == 'stopC') {
+                             source.close(); // stop retry
+                         }
+                         else if($.isNumeric(event.data)) {
+                             let linebreak = document.createElement("br");
+                             eventList.appendChild(linebreak);
+
+                             div = document.createElement('div');
+                             div.classList.add('custom-control','custom-checkbox');
+                             eventList.appendChild(div);
+
+                             let checkbox = document.createElement('input');
+                             checkbox.classList.add('custom-control-input' ,'krc');
+                             checkbox.type = "checkbox";
+                             checkbox.name = "name";
+                             checkbox.value = event.data;
+                             checkbox.id = "default"+event.data;
+                             div.appendChild(checkbox);
+
+                             newElement = document.createElement("label");
+                             newElement.setAttribute("for", "default"+event.data);
+                             newElement.classList.add('custom-control-label');
+
+                             if(!$.isNumeric(event.data) && event.data != "." && event.data != ' "' ) {
+                                 newElement.textContent = `${event.data}`;
+                                 div.appendChild(newElement);
+                             }
+                         }
+                         else {
+                             if(!$.isNumeric(event.data) && event.data != "." && event.data != ' "' )
+                                 newElement.textContent += `${event.data}`;
+                             else
+                                 div.appendChild(newElement);
+                         }
+                     };
+                 }
+             );
+         });
+
+
+             $(document).on('change', ".krc", function (e) {
+       debugger
+                       e.stopImmediatePropagation();
+ if(this.checked)
+            {
+                    var currentRow=$(this).closest("div"); 
+                    var col3=currentRow.find("label").text(); // get current row 3rd TD
+                     let task = {
+                        Description:col3, 
+                        ParentId: $("#MasterId").val(),
+                        Type: 5,
+                     };
+                    data.push(task)
+            }
+            else{
+                 var currentRow=$(this).closest("div"); 
+                    var col3=currentRow.find("label").text(); // get current row 3rd TD
+                     let task = {
+                        Description:col3, 
+                        ParentId: $("#MasterId").val(),
+                        Type: 5,
+                     };
+                    data.pop(task)
+            }
+          
+        });
+           $(document).on('click', ".save-KR", function (e) {
+        debugger
+        var dataR=$("#MasterId").val();
+                abp.ui.setBusy();
+                              e.stopImmediatePropagation();
+        _objectivesService.createList(data).done(function () {
+    _viewKeyResultModal.close();
+                         $("#Ob" + dataR).find("td:first").trigger("click");
+                          $("#Ob" + dataR).find("td:first").trigger("click");
+
+
+                                            }).always(function () {
+
+                                            });
+              
+        });
+
+        // Global variables to track if components are already loaded
+        var mindMapLoaded = false;
+        var documentVaultLoaded = false;
+        
+        // Function to load Objective Mind Map using ApexCharts
+        function loadObjectiveMindMap(objectiveId) {
+            if (!objectiveId) return;
+            
+            // Prevent loading multiple times
+            if (mindMapLoaded) return;
+            mindMapLoaded = true;
+            
+            $.ajax({
+                url: abp.appPath + 'App/Objectives/GetObjectiveTree',
+                type: 'POST',
+                data: { id: objectiveId },
+                success: function (data) {
+                    debugger
+                    if (data && data.result.length > 0) {
+                        renderObjectiveMindMap(data.result[0]);
+                    } else {
+                        $('#objectiveMindMap').html('<div class="alert alert-info">No dependency data available for this objective.</div>');
+                    }
+                },
+                error: function () {
+                    $('#objectiveMindMap').html('<div class="alert alert-danger">Error loading mind map data.</div>');
+                }
+            });
+        }
+        
+        // Function to render the mind map using ApexTree (same as todolist)
+        function renderObjectiveMindMap(data) {
+            try {
+                console.log('Rendering mind map with data:', data);
+                
+                // Clear the existing mind map container
+                const mindMapContainer = document.querySelector("#objectiveMindMap");
+                mindMapContainer.innerHTML = '';
+                const options = {
+                    width: 1050,
+                    height: 400, // Reduced height to fit within tab
+                    direction: 'top',
+                    enableExpandCollapse: true,
+                    contentKey: 'data',
+                    siblingSpacing: 30,
+                    childrenSpacing: 70,
+                    highlightOnHover: true,
+                    nodeWidth: 300, // Same as todolist
+                    nodeHeight: 200, // Same as todolist
+                    canvasStyle: 'background: #f6f6f6;',
+                    enableToolbar: true,
+                    nodeTemplate: (node) => {
+                        console.log('Rendering node:', node);
+                        debugger
+                        const data1 = node || {};
+                        const progress = data1.progress || 0;
+                        const assignedToName = data1.assignedTo ||  "Unassigned";
+                        const description = data1.description ||  "Untitled";
+                        const startValue = data1.startValue || "";
+                        const targetValue = data1.targetValue || "";
+                        const dueDate = data1.dueDate || "No due date";
+                        const progressColor = progress >= 100 ? "#10B981" : (progress >= 50 ? "#F59E0B" : "#EF4444");
+                        
+                        // Determine level based on node properties and parent structure
+                        let level = 1; // Default to objective level
+                        let nodeIcon, nodeTypeColor;
+                        
+                        // Check if this node has resultType (Key Result from Objectives table)
+                        if (data1.resultType !== undefined && data1.resultType !== null) {
+                            level = 2; // Key Result
+                        }
+                        // Check if this node has no resultType and no startValue/targetValue (Task from Todolists)
+                        else if (!data1.resultType && (!data1.startValue || !data1.targetValue)) {
+                            level = 3; // Task
+                        }
+                        // If it has startValue/targetValue but no resultType, it could still be a Key Result
+                        else if ((data1.startValue && data1.targetValue) && !data1.resultType) {
+                            level = 2; // Key Result
+                        }
+                        
+                        if (level === 1) {
+                            // Objective level
+                            nodeIcon = "🎯";
+                            nodeTypeColor = "#667eea";
+                        } else if (level === 2) {
+                            // Key Result level  
+                            nodeIcon = "🔑";
+                            nodeTypeColor = "#10B981";
+                        } else {
+                            // Task level (3+)
+                            nodeIcon = "📋";
+                            nodeTypeColor = "#F59E0B";
+                        }
+                        
+                        return `
+                        <div style="
+                            background: white;
+                            border-radius: 10px;
+                            padding: 16px;
+                            color: black;
+                            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                            border-left: 5px solid ${nodeTypeColor};
+                            height: 100%;
+                            display: flex;
+                            flex-direction: column;
+                            justify-content: space-between;
+                        ">
+                            <!-- Title Row with Icon -->
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <span style="font-size: 16px;">${nodeIcon}</span>
+                                    <div style="font-weight: bold; font-size: 14px; line-height: 1.3;">
+                                        ${description}
+                                    </div>
+                                </div>
+                                <div style="
+                                    background: ${progressColor};
+                                    color: white;
+                                    padding: 2px 6px;
+                                    border-radius: 12px;
+                                    font-size: 10px;
+                                    font-weight: bold;
+                                ">
+                                    ${progress}%
+                                </div>
+                            </div>
+                            
+                            <!-- Additional info (title if different from description) -->
+                            ${(data1.title && data1.title !== description) ? `
+                            <div style="font-size: 11px; color: #666; margin-bottom: 8px; line-height: 1.2;">
+                                ${data1.title}
+                            </div>` : ''}
+                            
+                            <!-- Progress Bar -->
+                            <div style="background: #ecf0f1; height: 6px; border-radius: 3px; margin: 8px 0;">
+                                <div style="
+                                    background: ${progressColor};
+                                    height: 100%;
+                                    width: ${progress}%;
+                                    border-radius: 3px;
+                                    transition: width 0.3s ease;
+                                "></div>
+                            </div>
+                            
+                            <!-- Metadata Row -->
+                            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: #666;">
+                                <div>👤 ${assignedToName}</div>
+                                <div>📅 ${dueDate}</div>
+                            </div>
+                            
+                            <!-- Start/Target Values (for Key Results) -->
+                            ${(startValue && targetValue && startValue !== "" && targetValue !== "") ? `
+                            <div style="font-size: 10px; color: #666; margin-top: 4px; text-align: center;">
+                                🎯 ${startValue} → ${targetValue}
+                            </div>` : ''}
+                        </div>`;
+                    },
+                    tooltipMaxWidth: 300,
+                    tooltipBorderColor: '#bdc3c7',
+                    tooltipBGColor: '#ffffff',
+                    fontSize: '14px',
+                    fontFamily: 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif',
+                    fontWeight: 400,
+                    fontColor: '#ffffff'
+                };
+
+                const tree = new ApexTree(document.querySelector("#objectiveMindMap"), options);
+                const graph = tree.render(data); // Render the root objective
+                
+                // Add layout controls if they exist
+                const layoutTop = document.getElementById('layoutTop');
+                if (layoutTop) {
+                    layoutTop.addEventListener('click', (e) => graph.changeLayout('top'));
+                }
+                
+            } catch (error) {
+                console.error('Error rendering objective mind map:', error);
+                $('#objectiveMindMap').html('<div class="alert alert-danger">Error rendering mind map: ' + error.message + '</div>');
+            }
+        }
+        
+        // Document Vault Management Functions
+        var currentObjectiveId = null;
+        var selectedFiles = [];
+
+        // Initialize Document Vault
+        function initObjectiveDocumentVault(objectiveId) {
+            if (!objectiveId) return;
+            
+            // Prevent loading multiple times
+            if (documentVaultLoaded) return;
+            documentVaultLoaded = true;
+            
+            currentObjectiveId = objectiveId;
+            window.currentObjectiveId = objectiveId; // Set global variable
+            
+            setupDocumentVaultHandlers();
+            loadObjectiveDocuments();
+        }
+
+        // Setup event handlers for document vault
+        function setupDocumentVaultHandlers() {
+            // File input change
+            $(document).off('change', '#objectiveFileInput').on('change', '#objectiveFileInput', function() {
+                selectedFiles = Array.from(this.files);
+                updateUploadButton();
+            });
+            
+            // Browse files click
+            $(document).off('click', '#browseFiles').on('click', '#browseFiles', function(e) {
+                e.preventDefault();
+                $('#objectiveFileInput').click();
+            });
+
+            // Upload button click
+            $(document).off('click', '#uploadObjectiveFiles').on('click', '#uploadObjectiveFiles', uploadObjectiveFiles);
+
+            // Refresh button click
+            $(document).off('click', '#refreshObjectiveFiles').on('click', '#refreshObjectiveFiles', function() {
+                loadObjectiveDocuments();
+            });
+
+            // View toggle
+            $(document).off('click', '#gridView').on('click', '#gridView', setGridView);
+            $(document).off('click', '#listView').on('click', '#listView', setListView);
+
+            // Drag and drop
+            setupDragAndDrop();
+
+            // Document actions
+            $(document).off('click', '.delFile').on('click', '.delFile', handleDeleteFile);
+            $(document).off('click', '.viewFile').on('click', '.viewFile', handleViewFile);
+        }
+
+        // Update upload button state
+        function updateUploadButton() {
+            const uploadBtn = $('#uploadObjectiveFiles');
+            if (selectedFiles.length > 0) {
+                uploadBtn.prop('disabled', false);
+                uploadBtn.html(`<i class="fas fa-upload mr-2"></i>Upload ${selectedFiles.length} File(s)`);
+            } else {
+                uploadBtn.prop('disabled', true);
+                uploadBtn.html('<i class="fas fa-upload mr-2"></i>Upload Files');
+            }
+        }
+
+        // Setup drag and drop functionality
+        function setupDragAndDrop() {
+            const uploadArea = $('.upload-area');
+
+            uploadArea.off('dragover').on('dragover', function(e) {
+                e.preventDefault();
+                $(this).addClass('dragover');
+            });
+
+            uploadArea.off('dragleave').on('dragleave', function(e) {
+                e.preventDefault();
+                $(this).removeClass('dragover');
+            });
+
+            uploadArea.off('drop').on('drop', function(e) {
+                e.preventDefault();
+                $(this).removeClass('dragover');
+                
+                const files = Array.from(e.originalEvent.dataTransfer.files);
+                selectedFiles = files;
+                updateUploadButton();
+
+                // Update the file input
+                const fileInput = document.getElementById('objectiveFileInput');
+                fileInput.files = e.originalEvent.dataTransfer.files;
+            });
+
+            uploadArea.off('click').on('click', function() {
+                $('#objectiveFileInput').click();
+            });
+        }
+
+        // Upload files
+        function uploadObjectiveFiles() {
+            if (selectedFiles.length === 0) {
+                abp.message.warn('Please select files to upload');
+                return;
+            }
+
+            const formData = new FormData();
+            selectedFiles.forEach((file, index) => {
+                formData.append(`files`, file);
+            });
+            formData.append('MasterRecordId', currentObjectiveId);
+            formData.append('ModuleId', 2); // Module ID for Objectives
+
+            // Show progress
+            $('#uploadProgress').show();
+            updateUploadProgress(0, 'Preparing upload...');
+
+            $.ajax({
+                url: abp.appPath + 'App/Objectives/UploadDocument',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                xhr: function() {
+                    const xhr = new window.XMLHttpRequest();
+                    xhr.upload.addEventListener('progress', function(e) {
+                        if (e.lengthComputable) {
+                            const percentComplete = (e.loaded / e.total) * 100;
+                            updateUploadProgress(percentComplete, `Uploading... ${Math.round(percentComplete)}%`);
+                        }
+                    }, false);
+                    return xhr;
+                },
+                success: function(response) {
+                    updateUploadProgress(100, 'Upload completed!');
+                    setTimeout(function() {
+                        $('#uploadProgress').hide();
+                        clearFileSelection();
+                        loadObjectiveDocuments();
+                        abp.message.success('Files uploaded successfully');
+                    }, 1000);
+                },
+                error: function(xhr, status, error) {
+                    $('#uploadProgress').hide();
+                    console.error('Upload error:', error);
+                    abp.message.error('Failed to upload files: ' + error);
+                }
+            });
+        }
+
+        // Update upload progress
+        function updateUploadProgress(percent, message) {
+            $('#uploadProgress .progress-bar').css('width', percent + '%');
+            $('#uploadStatus').text(message);
+        }
+
+        // Clear file selection
+        function clearFileSelection() {
+            selectedFiles = [];
+            $('#objectiveFileInput').val('');
+            updateUploadButton();
+        }
+
+        // Load documents from server
+        function loadObjectiveDocuments() {
+            if (!currentObjectiveId) return;
+
+            abp.ui.setBusy('#documentsContainer');
+            
+            _objectivesService.getObjectiveFiles(currentObjectiveId)
+                .done(function(result) {
+                    renderDocuments(result);
+                    updateDocumentCount(result.length);
+                })
+                .fail(function(error) {
+                    console.error('Failed to load documents:', error);
+                    abp.message.error('Failed to load documents');
+                })
+                .always(function() {
+                    abp.ui.clearBusy('#documentsContainer');
+                });
+        }
+
+        // Render documents in the container
+        function renderDocuments(documents) {
+            const fileList = $('#fileList');
+            fileList.empty();
+
+            if (documents.length === 0) {
+                $('#emptyState').show();
+                $('#documentsContainer').hide();
+                return;
+            }
+
+            $('#emptyState').hide();
+            $('#documentsContainer').show();
+
+            documents.forEach(function(doc) {
+                const fileItem = createFileItem(doc);
+                fileList.append(fileItem);
+            });
+        }
+
+        // Create file item HTML
+        function createFileItem(doc) {
+            const fileExtension = doc.fileExtension ? doc.fileExtension.toLowerCase() : '';
+            let iconHtml = '';
+            let previewHtml = '';
+
+            // Determine file type and icon
+            if (['.jpg', '.jpeg', '.png', '.gif', '.bmp'].includes(fileExtension)) {
+                previewHtml = `<img src="${doc.url}" class="preview-img" alt="${doc.fileName}" />`;
+            } else if (fileExtension === '.pdf') {
+                iconHtml = '<i class="fas fa-file-pdf text-danger"></i>';
+            } else if (['.doc', '.docx'].includes(fileExtension)) {
+                iconHtml = '<i class="fas fa-file-word text-primary"></i>';
+            } else if (['.xls', '.xlsx'].includes(fileExtension)) {
+                iconHtml = '<i class="fas fa-file-excel text-success"></i>';
+            } else if (['.ppt', '.pptx'].includes(fileExtension)) {
+                iconHtml = '<i class="fas fa-file-powerpoint text-warning"></i>';
+            } else {
+                iconHtml = '<i class="fas fa-file text-secondary"></i>';
+            }
+
+            const truncatedName = doc.fileName.length > 20 ? 
+                doc.fileName.substring(0, 17) + '...' : 
+                doc.fileName;
+
+            return $(`
+                <li class="file-item" data-file-id="${doc.id}">
+                    <div class="dropdown">
+                        <a href="#" class="dropdown-toggle btn btn-xs btn-icon rounded-circle" 
+                           data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <i class="fal fa-ellipsis-v"></i>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-right">
+                            <a href="#" class="dropdown-item viewFile" data-url="${doc.url}" data-ext="${fileExtension}">
+                                <i class="fas fa-eye mr-2"></i>View
+                            </a>
+                            <a href="${doc.url}" class="dropdown-item" download>
+                                <i class="fal fa-download mr-2"></i>Download
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a href="#" class="dropdown-item text-danger delFile" data-url="${doc.url}" data-file-id="${doc.id}">
+                                <i class="fas fa-trash-alt mr-2"></i>Delete
+                            </a>
+                        </div>
+                    </div>
+                    <div class="file-preview">
+                        ${previewHtml || iconHtml}
+                    </div>
+                    <span class="file-name" title="${doc.fileName}">
+                        ${truncatedName}
+                    </span>
+                </li>
+            `);
+        }
+
+        // Handle file deletion
+        function handleDeleteFile(e) {
+            e.preventDefault();
+            const fileId = $(this).data('file-id');
+            const url = $(this).data('url');
+
+            abp.message.confirm(
+                'Are you sure you want to delete this file?',
+                'Confirm Delete',
+                function(isConfirmed) {
+                    if (isConfirmed) {
+                        deleteObjectiveFile(fileId, url);
+                    }
+                }
+            );
+        }
+
+        // Delete file from server
+        function deleteObjectiveFile(fileId, url) {
+            abp.ui.setBusy('#documentsContainer');
+
+            $.ajax({
+                url: abp.appPath + 'App/Objectives/DeleteDocument',
+                type: 'POST',
+                data: {
+                    fileId: fileId,
+                    url: url
+                },
+                success: function() {
+                    loadObjectiveDocuments();
+                    abp.message.success('File deleted successfully');
+                },
+                error: function(error) {
+                    console.error('Delete error:', error);
+                    abp.message.error('Failed to delete file');
+                },
+                complete: function() {
+                    abp.ui.clearBusy('#documentsContainer');
+                }
+            });
+        }
+
+        // Handle file view
+        function handleViewFile(e) {
+            e.preventDefault();
+            const url = $(this).data('url');
+            const ext = $(this).data('ext');
+            
+            if (url) {
+                const viewUrl = abp.appPath + `App/Objectives/ViewFile?url=${encodeURIComponent(url)}&ext=${ext}`;
+                window.open(viewUrl, '_blank');
+            }
+        }
+
+        // Set grid view
+        function setGridView() {
+            $('#gridView').addClass('active');
+            $('#listView').removeClass('active');
+            $('#documentsContainer').removeClass('documents-list').addClass('documents-grid');
+        }
+
+        // Set list view
+        function setListView() {
+            $('#listView').addClass('active');
+            $('#gridView').removeClass('active');
+            $('#documentsContainer').removeClass('documents-grid').addClass('documents-list');
+        }
+
+        // Update document count
+        function updateDocumentCount(count) {
+            $('#documentCount').text(count);
+        }
+
+
+   
+            
+            
+            $(document).on('click','.addKR',function (e) {
+            debugger
+            e.stopImmediatePropagation();
+            var button = $(this);
+            _createOrEditModalKr.open({MasterRecordId:this.id,Description: $("#Description").val()});
+
+
+        });
+
+        var _createOrEditModalKr = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/KeyResults/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/KeyResults/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditKeyResultModal'
+        });
+        // $(document).on('click', '.Myreply', function (e) {
+        //     e.preventDefault();
+        //     e.stopImmediatePropagation();
+
+        //             debugger;
+        //                     _applicationCommentsesService.createOrEdit({
+        //                         comment: CKEDITOR.instances.comment.getData(),
+        //                         masterRecordId:$("#MasterRecordId").val(),
+        //                         moduleId:2,
+
+        //                     }).done(function (data) {
+        //                         //  abp.notify.info(app.localize('SavedSuccessfully'));
+        //                         //$("#P" + data.id).attr("data-percent", data.progress.toString());
+        //                         var dataR = $("#MasterRecordId").val();
+        //                         $("#Ob" + dataR).find("td:eq(3) > div").attr("data-progressbar-value", data)
+        //                         abp.event.trigger('app.UpdateCommentVC', {
+        //                             MasterRecordId: $("#MasterRecordId").val(),
+        //                             ModuleId:2
+
+        //                         });
+        //                     })
+        // });
+
+      
+     
+
+   
+
+    </script>
+
+
+ 
+</div>
+

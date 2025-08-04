@@ -3,7 +3,7 @@
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(""))
 
 
-<div class="modal-body">
+<div class="modal-body" id="AuditReportScroll">
     <div id="search" class="relative box-border flex w-full flex-col items-center justify-center gap-y-4 bg-white pb-4 dark:bg-slate-800">
 
 
@@ -20,7 +20,7 @@
                 <!--!--><input placeholder="I'd like KPIs for..." maxlength="100" name="query" class="border-0 z-[2] tracking-[0.2px] peer m-0 box-border flex flex-[2] h-[46px] w-full bg-transparent pl-3 pr-5 text-lg text-black outline-none focus:ring-0 dark:text-white" _bl_43dec2f0-675b-4453-967f-32065c6ef69a=""><!--!-->
                 <!--!--><h6 id="autoType" class="-translate-y-[50%] absolute left-[10px] top-[50%] m-0 hidden w-full transform font-normal text-[18px] text-slate-600 antialiased transition-all duration-300 dark:text-slate-200 peer-focus:opacity-0 peer-placeholder-shown:top-[50%] peer-placeholder-shown:text-[16px]">Manufacturing KPIs Please<span class="gen-caret" aria-hidden="true"></span></h6>
             </div><!--!-->
-            <button class="flex select-none items-center justify-center rounded-full bg-primary-400 py-2 pl-3 pr-4 text-center align-middle text-white transition-all dark:text-slate-100">
+            <button class="flex select-none items-center justify-center rounded-full bg-primary-400 py-2 pl-3 pr-4 text-center align-middle text-white transition-all dark:text-slate-100 generate">
                 <!--!--><svg class="symbols-24" viewBox="0 0 24 24" width="24" height="24">
                     <path style="fill:#FFFFFF;" d="M11.44,5.51c0.12,0,0.18-0.07,0.21-0.18c0.31-1.67,0.29-1.71,2.03-2.04
                                                              c0.12-0.02,0.19-0.09,0.19-0.21c0-0.12-0.07-0.19-0.19-0.21C11.95,2.52,12,2.48,11.65,0.83c-0.03-0.11-0.09-0.18-0.21-0.18
@@ -39,93 +39,22 @@
     </div><!--!-->
     <h2 class="text-md text-center text-slate-500 dark:text-slate-300 md:text-1xl">Popular Examples</h2><!--!-->
     <div class="font mx-auto my-[10px] box-border flex max-w-[600px] flex-wrap justify-center gap-3 p-0 text-center text-[14px] text-slate-500 dark:text-slate-200">
-        <button class="box-border rounded-[20px_20px_20px_0] border border-primary-400 px-[14px] py-1 transition duration-300 hover:bg-primary-400 hover:text-white">Production KPIs</button><!--!-->
-        <button class="box-border rounded-[20px_20px_20px_0] border border-primary-400 px-[14px] py-1 transition duration-300 hover:bg-primary-400 hover:text-white">Marketing</button><!--!-->
-        <button class="box-border rounded-[20px_20px_20px_0] border border-primary-400 px-[14px] py-1 transition duration-300 hover:bg-primary-400 hover:text-white">Sales KPIs</button><!--!-->
-        <button class="box-border rounded-[20px_20px_20px_0] border border-primary-400 px-[14px] py-1 transition duration-300 hover:bg-primary-400 hover:text-white">Manufacturing</button>
+        <button class="box-border rounded-[20px_20px_20px_0] border border-primary-400 px-[14px] py-1 transition duration-300 hover:bg-primary-400 hover:text-white suggestion">Production KPIs</button><!--!-->
+        <button class="box-border rounded-[20px_20px_20px_0] border border-primary-400 px-[14px] py-1 transition duration-300 hover:bg-primary-400 hover:text-white suggestion">Marketing</button><!--!-->
+            <button class="box-border rounded-[20px_20px_20px_0] border border-primary-400 px-[14px] py-1 transition duration-300 hover:bg-primary-400 hover:text-white suggestion">Sales KPIs</button><!--!-->
+            <button class="box-border rounded-[20px_20px_20px_0] border border-primary-400 px-[14px] py-1 transition duration-300 hover:bg-primary-400 hover:text-white suggestion">Manufacturing</button>
     </div>
 </div>
-    <div id="result" style="display:none" class="relative box-border flex w-full flex-col items-center justify-center gap-y-4 bg-white pb-4 dark:bg-slate-800">
+ 
+<div id="result" style="display:none" class="relative box-border flex w-full flex-col items-center justify-center gap-y-4 bg-white pb-4 dark:bg-slate-800">
         <h1 class="mb-5 mt-2 text-center text-3xl font-medium text-slate-800 dark:text-slate-100 lg:text-[42px]">We've got your KPIs</h1><!--!-->
         <h2 class="mb-2 text-center text-lg text-slate-500 dark:text-slate-300 md:text-1xl">Choose which KPIs you'd like to add:</h2><!--!-->
-        <div class="max-h-[calc(100vh-500px)] overflow-y-auto">
-            <div class="grid-cols-[30px_auto_60px] grid-rows-[30px_30px_auto] m-0 mb-2 box-border grid w-full gap-y-1.5 rounded-md bg-slate-50 p-[20px] text-slate-900 dark:bg-slate-700">
-                <div class="col-start-1 row-start-1 h-[20px] w-[20px] self-center justify-self-start rounded-full bg-slate-100 text-center font-medium text-[13px] text-slate-900 dark:text-slate-200 dark:bg-slate-800">1</div><!--!-->
-                <div class="col-start-2 row-start-1 self-center justify-self-start font-medium text-[18px] text-slate-900 dark:text-slate-100">Overall Equipment Effectiveness (OEE)</div><!--!-->
-                <a class="col-start-2 row-start-2 m-0 box-border self-center justify-self-start rounded-[20px] bg-blue-200 px-3 py-1 text-center text-[12px] no-underline">Daily</a><!--!-->
-                <div class="col-start-2 row-start-3 m-0 box-border self-center justify-self-start p-0 text-left text-[14px] text-slate-600 dark:text-slate-300">Measures the percentage of planned production time that is truly productive.</div><!--!-->
-                <!--!--><input type="checkbox" name="kpi.IsSelected" class="toggle-switch outline-0 relative h-[20px] w-[34px] cursor-pointer appearance-none self-center justify-self-end rounded-full bg-slate-300 dark:bg-slate-800" value="True" _bl_56ae3025-0225-412f-8142-b50bafd9e9be="">
-            </div><div class="grid-cols-[30px_auto_60px] grid-rows-[30px_30px_auto] m-0 mb-2 box-border grid w-full gap-y-1.5 rounded-md bg-slate-50 p-[20px] text-slate-900 dark:bg-slate-700">
-                <div class="col-start-1 row-start-1 h-[20px] w-[20px] self-center justify-self-start rounded-full bg-slate-100 text-center font-medium text-[13px] text-slate-900 dark:text-slate-200 dark:bg-slate-800">2</div><!--!-->
-                <div class="col-start-2 row-start-1 self-center justify-self-start font-medium text-[18px] text-slate-900 dark:text-slate-100">Production Rate</div><!--!-->
-                <a class="col-start-2 row-start-2 m-0 box-border self-center justify-self-start rounded-[20px] bg-blue-200 px-3 py-1 text-center text-[12px] no-underline">Daily</a><!--!-->
-                <div class="col-start-2 row-start-3 m-0 box-border self-center justify-self-start p-0 text-left text-[14px] text-slate-600 dark:text-slate-300">The number of units produced in a given time period.</div><!--!-->
-                <!--!--><input type="checkbox" name="kpi.IsSelected" class="toggle-switch outline-0 relative h-[20px] w-[34px] cursor-pointer appearance-none self-center justify-self-end rounded-full bg-slate-300 dark:bg-slate-800" value="True" _bl_f143ff8d-a8e1-4c47-a7b5-fc82b2b0a73c="">
-            </div><div class="grid-cols-[30px_auto_60px] grid-rows-[30px_30px_auto] m-0 mb-2 box-border grid w-full gap-y-1.5 rounded-md bg-slate-50 p-[20px] text-slate-900 dark:bg-slate-700">
-                <div class="col-start-1 row-start-1 h-[20px] w-[20px] self-center justify-self-start rounded-full bg-slate-100 text-center font-medium text-[13px] text-slate-900 dark:text-slate-200 dark:bg-slate-800">3</div><!--!-->
-                <div class="col-start-2 row-start-1 self-center justify-self-start font-medium text-[18px] text-slate-900 dark:text-slate-100">Production Cost per Unit</div><!--!-->
-                <a class="col-start-2 row-start-2 m-0 box-border self-center justify-self-start rounded-[20px] bg-blue-200 px-3 py-1 text-center text-[12px] no-underline">Monthly</a><!--!-->
-                <div class="col-start-2 row-start-3 m-0 box-border self-center justify-self-start p-0 text-left text-[14px] text-slate-600 dark:text-slate-300">Total production costs divided by the number of units produced.</div><!--!-->
-                <!--!--><input type="checkbox" name="kpi.IsSelected" class="toggle-switch outline-0 relative h-[20px] w-[34px] cursor-pointer appearance-none self-center justify-self-end rounded-full bg-slate-300 dark:bg-slate-800" value="True" _bl_648f569f-f6ce-4118-bb35-96479ec6b508="">
-            </div><div class="grid-cols-[30px_auto_60px] grid-rows-[30px_30px_auto] m-0 mb-2 box-border grid w-full gap-y-1.5 rounded-md bg-slate-50 p-[20px] text-slate-900 dark:bg-slate-700">
-                <div class="col-start-1 row-start-1 h-[20px] w-[20px] self-center justify-self-start rounded-full bg-slate-100 text-center font-medium text-[13px] text-slate-900 dark:text-slate-200 dark:bg-slate-800">4</div><!--!-->
-                <div class="col-start-2 row-start-1 self-center justify-self-start font-medium text-[18px] text-slate-900 dark:text-slate-100">Scrap Rate</div><!--!-->
-                <a class="col-start-2 row-start-2 m-0 box-border self-center justify-self-start rounded-[20px] bg-blue-200 px-3 py-1 text-center text-[12px] no-underline">Monthly</a><!--!-->
-                <div class="col-start-2 row-start-3 m-0 box-border self-center justify-self-start p-0 text-left text-[14px] text-slate-600 dark:text-slate-300">The percentage of products that are scrapped due to defects.</div><!--!-->
-                <!--!--><input type="checkbox" name="kpi.IsSelected" class="toggle-switch outline-0 relative h-[20px] w-[34px] cursor-pointer appearance-none self-center justify-self-end rounded-full bg-slate-300 dark:bg-slate-800" value="True" _bl_c6797e91-1291-4ee0-9b08-9b054fa919e1="">
-            </div><div class="grid-cols-[30px_auto_60px] grid-rows-[30px_30px_auto] m-0 mb-2 box-border grid w-full gap-y-1.5 rounded-md bg-slate-50 p-[20px] text-slate-900 dark:bg-slate-700">
-                <div class="col-start-1 row-start-1 h-[20px] w-[20px] self-center justify-self-start rounded-full bg-slate-100 text-center font-medium text-[13px] text-slate-900 dark:text-slate-200 dark:bg-slate-800">5</div><!--!-->
-                <div class="col-start-2 row-start-1 self-center justify-self-start font-medium text-[18px] text-slate-900 dark:text-slate-100">Capacity Utilization</div><!--!-->
-                <a class="col-start-2 row-start-2 m-0 box-border self-center justify-self-start rounded-[20px] bg-blue-200 px-3 py-1 text-center text-[12px] no-underline">Monthly</a><!--!-->
-                <div class="col-start-2 row-start-3 m-0 box-border self-center justify-self-start p-0 text-left text-[14px] text-slate-600 dark:text-slate-300">Measures how much of the available production capacity is being used.</div><!--!-->
-                <!--!--><input type="checkbox" name="kpi.IsSelected" class="toggle-switch outline-0 relative h-[20px] w-[34px] cursor-pointer appearance-none self-center justify-self-end rounded-full bg-slate-300 dark:bg-slate-800" value="True" _bl_3291d03a-01af-4f82-bd2b-6ce8385f062c="">
-            </div><div class="grid-cols-[30px_auto_60px] grid-rows-[30px_30px_auto] m-0 mb-2 box-border grid w-full gap-y-1.5 rounded-md bg-slate-50 p-[20px] text-slate-900 dark:bg-slate-700">
-                <div class="col-start-1 row-start-1 h-[20px] w-[20px] self-center justify-self-start rounded-full bg-slate-100 text-center font-medium text-[13px] text-slate-900 dark:text-slate-200 dark:bg-slate-800">6</div><!--!-->
-                <div class="col-start-2 row-start-1 self-center justify-self-start font-medium text-[18px] text-slate-900 dark:text-slate-100">Cycle Time</div><!--!-->
-                <a class="col-start-2 row-start-2 m-0 box-border self-center justify-self-start rounded-[20px] bg-blue-200 px-3 py-1 text-center text-[12px] no-underline">Daily</a><!--!-->
-                <div class="col-start-2 row-start-3 m-0 box-border self-center justify-self-start p-0 text-left text-[14px] text-slate-600 dark:text-slate-300">The total time taken to produce a single product from start to finish.</div><!--!-->
-                <!--!--><input type="checkbox" name="kpi.IsSelected" class="toggle-switch outline-0 relative h-[20px] w-[34px] cursor-pointer appearance-none self-center justify-self-end rounded-full bg-slate-300 dark:bg-slate-800" value="True" _bl_caff793f-513c-4274-ab3a-4c185e0d3461="">
-            </div><div class="grid-cols-[30px_auto_60px] grid-rows-[30px_30px_auto] m-0 mb-2 box-border grid w-full gap-y-1.5 rounded-md bg-slate-50 p-[20px] text-slate-900 dark:bg-slate-700">
-                <div class="col-start-1 row-start-1 h-[20px] w-[20px] self-center justify-self-start rounded-full bg-slate-100 text-center font-medium text-[13px] text-slate-900 dark:text-slate-200 dark:bg-slate-800">7</div><!--!-->
-                <div class="col-start-2 row-start-1 self-center justify-self-start font-medium text-[18px] text-slate-900 dark:text-slate-100">First Pass Yield (FPY)</div><!--!-->
-                <a class="col-start-2 row-start-2 m-0 box-border self-center justify-self-start rounded-[20px] bg-blue-200 px-3 py-1 text-center text-[12px] no-underline">Monthly</a><!--!-->
-                <div class="col-start-2 row-start-3 m-0 box-border self-center justify-self-start p-0 text-left text-[14px] text-slate-600 dark:text-slate-300">Percentage of products manufactured correctly the first time without rework.</div><!--!-->
-                <!--!--><input type="checkbox" name="kpi.IsSelected" class="toggle-switch outline-0 relative h-[20px] w-[34px] cursor-pointer appearance-none self-center justify-self-end rounded-full bg-slate-300 dark:bg-slate-800" value="True" _bl_08ba84e8-9a5a-4e52-9561-ada3bb9e5dff="">
-            </div><div class="grid-cols-[30px_auto_60px] grid-rows-[30px_30px_auto] m-0 mb-2 box-border grid w-full gap-y-1.5 rounded-md bg-slate-50 p-[20px] text-slate-900 dark:bg-slate-700">
-                <div class="col-start-1 row-start-1 h-[20px] w-[20px] self-center justify-self-start rounded-full bg-slate-100 text-center font-medium text-[13px] text-slate-900 dark:text-slate-200 dark:bg-slate-800">8</div><!--!-->
-                <div class="col-start-2 row-start-1 self-center justify-self-start font-medium text-[18px] text-slate-900 dark:text-slate-100">Downtime</div><!--!-->
-                <a class="col-start-2 row-start-2 m-0 box-border self-center justify-self-start rounded-[20px] bg-blue-200 px-3 py-1 text-center text-[12px] no-underline">Weekly</a><!--!-->
-                <div class="col-start-2 row-start-3 m-0 box-border self-center justify-self-start p-0 text-left text-[14px] text-slate-600 dark:text-slate-300">The total time production is halted due to equipment failure or maintenance.</div><!--!-->
-                <!--!--><input type="checkbox" name="kpi.IsSelected" class="toggle-switch outline-0 relative h-[20px] w-[34px] cursor-pointer appearance-none self-center justify-self-end rounded-full bg-slate-300 dark:bg-slate-800" value="True" _bl_9cdfed3d-6217-4932-9065-4bd2413d1a31="">
-            </div><div class="grid-cols-[30px_auto_60px] grid-rows-[30px_30px_auto] m-0 mb-2 box-border grid w-full gap-y-1.5 rounded-md bg-slate-50 p-[20px] text-slate-900 dark:bg-slate-700">
-                <div class="col-start-1 row-start-1 h-[20px] w-[20px] self-center justify-self-start rounded-full bg-slate-100 text-center font-medium text-[13px] text-slate-900 dark:text-slate-200 dark:bg-slate-800">9</div><!--!-->
-                <div class="col-start-2 row-start-1 self-center justify-self-start font-medium text-[18px] text-slate-900 dark:text-slate-100">On-Time Delivery Rate</div><!--!-->
-                <a class="col-start-2 row-start-2 m-0 box-border self-center justify-self-start rounded-[20px] bg-blue-200 px-3 py-1 text-center text-[12px] no-underline">Weekly</a><!--!-->
-                <div class="col-start-2 row-start-3 m-0 box-border self-center justify-self-start p-0 text-left text-[14px] text-slate-600 dark:text-slate-300">The percentage of orders delivered on or before the promised date.</div><!--!-->
-                <!--!--><input type="checkbox" name="kpi.IsSelected" class="toggle-switch outline-0 relative h-[20px] w-[34px] cursor-pointer appearance-none self-center justify-self-end rounded-full bg-slate-300 dark:bg-slate-800" value="True" _bl_630e475e-70fc-4ef0-8cef-83d7968f2248="">
-            </div><div class="grid-cols-[30px_auto_60px] grid-rows-[30px_30px_auto] m-0 mb-2 box-border grid w-full gap-y-1.5 rounded-md bg-slate-50 p-[20px] text-slate-900 dark:bg-slate-700">
-                <div class="col-start-1 row-start-1 h-[20px] w-[20px] self-center justify-self-start rounded-full bg-slate-100 text-center font-medium text-[13px] text-slate-900 dark:text-slate-200 dark:bg-slate-800">10</div><!--!-->
-                <div class="col-start-2 row-start-1 self-center justify-self-start font-medium text-[18px] text-slate-900 dark:text-slate-100">Employee Productivity</div><!--!-->
-                <a class="col-start-2 row-start-2 m-0 box-border self-center justify-self-start rounded-[20px] bg-blue-200 px-3 py-1 text-center text-[12px] no-underline">Monthly</a><!--!-->
-                <div class="col-start-2 row-start-3 m-0 box-border self-center justify-self-start p-0 text-left text-[14px] text-slate-600 dark:text-slate-300">Output produced per employee in a specific time period.</div><!--!-->
-                <!--!--><input type="checkbox" name="kpi.IsSelected" class="toggle-switch outline-0 relative h-[20px] w-[34px] cursor-pointer appearance-none self-center justify-self-end rounded-full bg-slate-300 dark:bg-slate-800" value="True" _bl_02efea3c-e004-4486-b1db-c1e1881dca2d="">
-            </div><div class="grid-cols-[30px_auto_60px] grid-rows-[30px_30px_auto] m-0 mb-2 box-border grid w-full gap-y-1.5 rounded-md bg-slate-50 p-[20px] text-slate-900 dark:bg-slate-700">
-                <div class="col-start-1 row-start-1 h-[20px] w-[20px] self-center justify-self-start rounded-full bg-slate-100 text-center font-medium text-[13px] text-slate-900 dark:text-slate-200 dark:bg-slate-800">11</div><!--!-->
-                <div class="col-start-2 row-start-1 self-center justify-self-start font-medium text-[18px] text-slate-900 dark:text-slate-100">Order Lead Time</div><!--!-->
-                <a class="col-start-2 row-start-2 m-0 box-border self-center justify-self-start rounded-[20px] bg-blue-200 px-3 py-1 text-center text-[12px] no-underline">Monthly</a><!--!-->
-                <div class="col-start-2 row-start-3 m-0 box-border self-center justify-self-start p-0 text-left text-[14px] text-slate-600 dark:text-slate-300">The average time taken from order receipt to delivery.</div><!--!-->
-                <!--!--><input type="checkbox" name="kpi.IsSelected" class="toggle-switch outline-0 relative h-[20px] w-[34px] cursor-pointer appearance-none self-center justify-self-end rounded-full bg-slate-300 dark:bg-slate-800" value="True" _bl_5a085f6b-1f33-4a24-9f14-33a920791d5a="">
-            </div><div class="grid-cols-[30px_auto_60px] grid-rows-[30px_30px_auto] m-0 mb-2 box-border grid w-full gap-y-1.5 rounded-md bg-slate-50 p-[20px] text-slate-900 dark:bg-slate-700">
-                <div class="col-start-1 row-start-1 h-[20px] w-[20px] self-center justify-self-start rounded-full bg-slate-100 text-center font-medium text-[13px] text-slate-900 dark:text-slate-200 dark:bg-slate-800">12</div><!--!-->
-                <div class="col-start-2 row-start-1 self-center justify-self-start font-medium text-[18px] text-slate-900 dark:text-slate-100">Inventory Turnover Ratio</div><!--!-->
-                <a class="col-start-2 row-start-2 m-0 box-border self-center justify-self-start rounded-[20px] bg-blue-200 px-3 py-1 text-center text-[12px] no-underline">Quarterly</a><!--!-->
-                <div class="col-start-2 row-start-3 m-0 box-border self-center justify-self-start p-0 text-left text-[14px] text-slate-600 dark:text-slate-300">How often inventory is sold and replaced over a period.</div><!--!-->
-                <!--!--><input type="checkbox" name="kpi.IsSelected" class="toggle-switch outline-0 relative h-[20px] w-[34px] cursor-pointer appearance-none self-center justify-self-end rounded-full bg-slate-300 dark:bg-slate-800" value="True" _bl_7e5e78ef-7026-4a63-b4fd-5743b556db63="">
-            </div>
+        <div id="kpilist">
+     
         </div><!--!-->
         <div class="flex w-full flex-row justify-end gap-[16px]">
             <button class="button-cancel">Start Again</button><!--!-->
-            <button class="button-save">Add to my Account</button>
+            <button class="button-save">Save</button>
         </div>
     </div>
 

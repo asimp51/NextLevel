@@ -107,15 +107,25 @@
             <div id="objectiveMindMap" style="height: 450px; overflow: auto;"></div>
         </div>
         <div class="tab-pane fade" id="js_pill_border_icon-71" role="tabpanel">
-            @await Html.PartialAsync("_DocumentVault")
-        </div>
+            <table id="Attachement" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl">
+                <thead>
+                    <tr>
+                        <th>@L("FileName")</th>
+                        <th>@L("Action")</th>
+
+                    </tr>
+                </thead>
+            </table>
+@*             @await Html.PartialAsync("_DocumentVault",@Model.MyFiles)
+ *@        </div>
     </div>
     
     <script src="/lib/apexchart/apextree.js" asp-append-version="true"></script>
     <script>
         var _objectivesService = abp.services.app.objectives;
 
- 
+                              var _applicationCommentsesService = abp.services.app.applicationCommentses;
+
                                   var _viewKeyResultModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/Objectives/GetKeyResultModal',
                     modalClass: 'ViewKeyResultModal'
@@ -149,7 +159,85 @@
                     
                     // Handle Document Vault tab
                     if (target == "#js_pill_border_icon-71") {
-                        initObjectiveDocumentVault(@MasterRecordId);
+                               var _$applicationCommentsesTable = $('#Attachement');
+
+
+                                       var dataTable4 = _$applicationCommentsesTable.DataTable({
+                   paging: true,
+                   serverSide: true,
+                   bFilter:false,
+                   processing: true,
+                   listAction: {
+                       ajaxFunction: _applicationCommentsesService.getAll,
+                       inputFilter: function () {
+                           return {
+                               filter: $('#ApplicationCommentsesTableFilter').val(),
+                               commentFilter: $('#CommentFilterId').val(),
+                               latitudeFilter: $('#LatitudeFilterId').val(),
+                               longitudeFilter: $('#LongitudeFilterId').val(),
+                               coordinatesFilter: $('#CoordinatesFilterId').val(),
+                               minReadStateFilter: $('#MinReadStateFilterId').val(),
+                               maxReadStateFilter: $('#MaxReadStateFilterId').val(),
+                               minReceiverReadStateFilter: $('#MinReceiverReadStateFilterId').val(),
+                               id:($('#MasterRecordId').val()=="" ? $('#Id').val() :$('#MasterRecordId').val()),
+                               moduleId: $('#ModuleId').val(),
+
+                               maxReceiverReadStateFilter: $('#MaxReceiverReadStateFilterId').val(),
+                               userNameFilter: $('#UserNameFilterId').val(),
+                               userName2Filter: $('#UserName2FilterId').val()
+                           };
+                       }
+                   },
+                   columnDefs: [
+                       {
+                           targets: 1,
+                           data: null,
+                           orderable: false,
+                           defaultContent: '',
+                           rowAction: {
+                               cssClass: '',
+                               text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+                               items: [
+                                   //{
+                                   //    text: app.localize('Details'),
+
+                                   //    action: function (data) {
+                                   //        debugger
+                                   //  //      _viewProjectFileModal.open({ id: data.record.applicationComments.masterRecordId });
+
+                                   //    }
+                                   //},
+                                   {
+                                       text: app.localize('Download'),
+
+                                       action: function (data) {
+                                           DownloadFile(data);
+                                       }
+                                   },
+                                   {
+                                       text: app.localize('Delete'),
+                                       visible: function () {
+                                           //  return _permissions.delete;
+                                       },
+                                       action: function (data) {
+                                           //  deleteProject(data.record.project);
+                                       }
+                                   }]
+                           }
+
+
+                       },
+                       {
+                           targets: 0,
+                           data: "applicationComments.fileName",
+                           name: "fileName"
+                       },
+
+
+                   ]
+               });
+
+                  //      initObjectiveDocumentVault(@MasterRecordId);
                     }
 
                 

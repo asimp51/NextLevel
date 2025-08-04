@@ -798,7 +798,7 @@
                 url: abp.appPath + 'App/Objectives/GetKR',
                 dataType: "html",
                 data: { id: id, creatorId: rowData.objective.creatorUserId },
-                async: false,
+                async: true,
                 success: function (data) {
                     debugger
                     div.html(data);//.removeClass('loading');
@@ -835,7 +835,7 @@
                 url: abp.appPath + 'App/Objectives/GetKR',
                 dataType: "html",
                 data: { id: id, creatorId: rowData.objective.creatorUserId },
-                async: false,
+                async: true,
                 success: function (data) {
                     debugger
                     abp.ui.clearBusy();
