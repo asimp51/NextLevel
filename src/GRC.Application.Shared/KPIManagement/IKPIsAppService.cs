@@ -24,8 +24,9 @@ namespace GRC.KPIManagement
 		Task CreateOrEdit(CreateOrEditKPIDto input);
         Task UpdateActual(ActualKPIEntryDto input);
         Task UpdateTarget(TargetKPIEntryDto input);
+        Task AddKpis(List<CreateOrEditKPIDto> input);
 
-
+        
         Task Delete(EntityDto input);
 
         Task<FileDto> GetKPIsToExcel(GetAllKPIsForExcelInput input);
