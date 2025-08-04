@@ -104,10 +104,14 @@ namespace GRC.CAR.CorrectiveActionNotification
             {
                 var sender = await UserManager.GetUserByIdAsync(args.SenderId.Value);
                 var receiver = await UserManager.GetUserByIdAsync(args.Corrective.CreatorUserId.Value);
+                //await _appNotifier.SendMessageAsync(
+                //receiver.ToUserIdentifier(),
+                //$"The Corrective Action {args.Corrective.CARCode} you submitted has been rejected by the {sender.FullName} .", NotificationSeverity.Info);
                 await _appNotifier.SendMessageAsync(
-                receiver.ToUserIdentifier(),
-                $"The Corrective Action {args.Corrective.CARCode} you submitted has been rejected by the {sender.FullName} .",NotificationSeverity.Info );
-
+                  receiver.ToUserIdentifier(),
+                  new LocalizableString("TheCorrectiveAction{0}yousubmittedhasbeenrejectedbythe{1}", GRCConsts.LocalizationSourceName),
+                  new Dictionary<string, object> { { "0", args.Corrective.CARCode }, { "1", sender.FullName } },
+                  Abp.Notifications.NotificationSeverity.Success);
                 var rejectedMessage = $"Corrective Action ({args.Corrective.CARCode}) you submitted has been rejected by the reviewer.";
                 //  Email preparation
                 var mailMessageRejection = new StringBuilder();
@@ -134,10 +138,14 @@ namespace GRC.CAR.CorrectiveActionNotification
             {
                 var sender = await UserManager.GetUserByIdAsync(args.SenderId.Value);
                 var receiver = await UserManager.GetUserByIdAsync(args.Corrective.CreatorUserId.Value);
+                //await _appNotifier.SendMessageAsync(
+                //receiver.ToUserIdentifier(),
+                //$"The Corrective Action {args.Corrective.CARCode} you submitted has been reassigned by the {sender.FullName} .", NotificationSeverity.Info);
                 await _appNotifier.SendMessageAsync(
-                receiver.ToUserIdentifier(),
-                $"The Corrective Action {args.Corrective.CARCode} you submitted has been reassigned by the {sender.FullName} .", NotificationSeverity.Info);
-
+                  receiver.ToUserIdentifier(),
+                  new LocalizableString("TheCorrectiveAction{0}yousubmittedhasbeenreassignedbythe{1}", GRCConsts.LocalizationSourceName),
+                  new Dictionary<string, object> { { "0", args.Corrective.CARCode }, { "1", sender.FullName } },
+                  Abp.Notifications.NotificationSeverity.Success);
                 var reviewedAndReasignedMessage = $"Corrective Action ({args.Corrective.CARCode}) has been reassigned to you for your review, analysis, and further action.";
                 //  Email preparation
                 var mailMessageReviewedAndReasigned = new StringBuilder();
@@ -164,8 +172,12 @@ namespace GRC.CAR.CorrectiveActionNotification
             {
                 var sender = await UserManager.GetUserByIdAsync(args.SenderId.Value);
                 var receiver = await UserManager.GetUserByIdAsync(args.UserId.Value);
-                await _appNotifier.SendMessageAsync(receiver.ToUserIdentifier(), $"You have been assigned the role of administrator for a corrective action.", NotificationSeverity.Info);
-
+                //await _appNotifier.SendMessageAsync(receiver.ToUserIdentifier(), $"You have been assigned the role of administrator for a corrective action.", NotificationSeverity.Info);
+                await _appNotifier.SendMessageAsync(
+                 receiver.ToUserIdentifier(),
+                 new LocalizableString("Youhavebeenassignedtheroleofadministratorforacorrectiveaction", GRCConsts.LocalizationSourceName),
+                 null,
+                 Abp.Notifications.NotificationSeverity.Success);
                 var ReasignedMessage = $"Corrective Action ({args.Corrective.CARCode}) has been reassigned to you for your review, analysis, and further action.";
                 //  Email preparation
                 var mailMessageReasigned = new StringBuilder();
@@ -193,8 +205,12 @@ namespace GRC.CAR.CorrectiveActionNotification
                 var sender = await UserManager.GetUserByIdAsync(args.SenderId.Value);
                 var receiver = await UserManager.GetUserByIdAsync(args.UserId.Value);
 
-                await _appNotifier.SendMessageAsync(receiver.ToUserIdentifier(), $"You have been assigned to take containment / correction actions for Corrective Action ID {args.Corrective.CARCode} You have until  {args.Corrective.CorrectionDueDate?.ToString("MM/dd/yyyy") ?? " "} to complete it.Please report any issues or questions to the task assignor", NotificationSeverity.Info);
-                
+                //await _appNotifier.SendMessageAsync(receiver.ToUserIdentifier(), $"You have been assigned to take containment / correction actions for Corrective Action ID {args.Corrective.CARCode} You have until  {args.Corrective.CorrectionDueDate?.ToString("MM/dd/yyyy") ?? " "} to complete it.Please report any issues or questions to the task assignor", NotificationSeverity.Info);
+                await _appNotifier.SendMessageAsync(
+                  receiver.ToUserIdentifier(),
+                  new LocalizableString("TakeContainmentCorrectiveAction{0}youhaveuntillComplete{1}reportAnyIssue", GRCConsts.LocalizationSourceName),
+                  new Dictionary<string, object> { { "0", args.Corrective.CARCode }, { "1", args.Corrective.CorrectionDueDate?.ToString("MM/dd/yyyy") ?? " " } },
+                  Abp.Notifications.NotificationSeverity.Success);
                 var ReasignedMessage = $"You have been assigned to take containment / correction actions for Corrective Action ID ({args.Corrective.CARCode}) You have until  {args.Corrective.CorrectionDueDate?.ToString("MM/dd/yyyy") ?? " "} to complete it.Please report any issues or questions to the task assignor";
                 //  Email preparation
                 var mailMessageReasigned = new StringBuilder();
@@ -222,8 +238,12 @@ namespace GRC.CAR.CorrectiveActionNotification
                 var receiver = await UserManager.GetUserByIdAsync(args.UserId.Value);
                 args.Corrective.CorrectionVerificationDueDate = (args.Corrective.CorrectionVerificationFrequency == 1 ? args.Corrective.CorrectionActionTakekByLastModifiedTime.Value.AddDays(args.Corrective.CorrectionVerificationDuration.Value) : args.Corrective.CorrectionVerificationFrequency == 2 ? args.Corrective.CorrectionActionTakekByLastModifiedTime.Value.AddDays(7 * args.Corrective.CorrectionVerificationDuration.Value) : args.Corrective.CorrectionActionTakekByLastModifiedTime.Value.AddMonths(args.Corrective.CorrectionVerificationDuration.Value));
 
-                await _appNotifier.SendMessageAsync(receiver.ToUserIdentifier(), $"You have been assigned to review and verify the containment / correction actions for Corrective Action ID {args.Corrective.CARCode} You have until  {args.Corrective.CorrectionVerificationDueDate?.ToString("MM/dd/yyyy") ?? " "} to complete it.Please report any issues or questions to the task assignor.", NotificationSeverity.Info);
-                
+                //await _appNotifier.SendMessageAsync(receiver.ToUserIdentifier(), $"You have been assigned to review and verify the containment / correction actions for Corrective Action ID {args.Corrective.CARCode} You have until  {args.Corrective.CorrectionVerificationDueDate?.ToString("MM/dd/yyyy") ?? " "} to complete it.Please report any issues or questions to the task assignor.", NotificationSeverity.Info);
+                await _appNotifier.SendMessageAsync(
+                 receiver.ToUserIdentifier(),
+                 new LocalizableString("YouhavebeenassignedtoreviewandverifythecontainmentcorrectionactionsforCorrectiveActionID{0}Youhaveuntil{1}tocompleteit.Pleasereportanyissuesorquestionstothetaskassignor", GRCConsts.LocalizationSourceName),
+                 new Dictionary<string, object> { { "0", args.Corrective.CARCode }, { "1", args.Corrective.CorrectionVerificationDueDate?.ToString("MM/dd/yyyy") ?? " " } },
+                 Abp.Notifications.NotificationSeverity.Success);
                 var ContainmentVerificationMessage = $"You have been assigned to review and verify the containment/ correction for Corrective Action ID ({args.Corrective.CARCode}) You have until  {args.Corrective.CorrectionVerificationDueDate?.ToString("MM/dd/yyyy") ?? " "} to complete it.Please report any issues or questions to the task assignor.";
                 //  Email preparation
                 var mailMessageReasigned = new StringBuilder();
@@ -250,8 +270,13 @@ namespace GRC.CAR.CorrectiveActionNotification
             {
                 var sender = await UserManager.GetUserByIdAsync(args.SenderId.Value);
                 var receiver = await UserManager.GetUserByIdAsync(args.UserId.Value);
-                await _appNotifier.SendMessageAsync(receiver.ToUserIdentifier(), $"Investigate and determine the root cause for Corrective Action ID {args.Corrective.CARCode}. You have until  {args.Corrective.InvestigationDueDate?.ToString("MM/dd/yyyy") ?? " "} to complete it.Please report any issues or questions to the task assignor.", NotificationSeverity.Info);
-                
+                //await _appNotifier.SendMessageAsync(receiver.ToUserIdentifier(), $"Investigate and determine the root cause for Corrective Action ID {args.Corrective.CARCode}. You have until  {args.Corrective.InvestigationDueDate?.ToString("MM/dd/yyyy") ?? " "} to complete it.Please report any issues or questions to the task assignor.", NotificationSeverity.Info);
+                await _appNotifier.SendMessageAsync(
+               receiver.ToUserIdentifier(),
+               new LocalizableString("InvestigateanddeterminetherootcauseforCorrectiveActionID{0}.Youhaveuntil{1}tocompleteit.Pleasereportanyissuesorquestionstothetaskassignor", GRCConsts.LocalizationSourceName),
+               new Dictionary<string, object> { { "0", args.Corrective.CARCode }, { "1", args.Corrective.InvestigationDueDate?.ToString("MM/dd/yyyy") ?? " " } },
+               Abp.Notifications.NotificationSeverity.Success);
+
                 var ReasignedMessage = $"Investigate and determine the root cause for Corrective Action ID ({args.Corrective.CARCode}). You have until  {args.Corrective.InvestigationDueDate?.ToString("MM/dd/yyyy") ?? " "} to complete it.Please report any issues or questions to the task assignor.";
                 //  Email preparation
                 var mailMessageReasigned = new StringBuilder();
@@ -280,7 +305,12 @@ namespace GRC.CAR.CorrectiveActionNotification
                 var receiver = await UserManager.GetUserByIdAsync(args.UserId.Value);
                 args.Corrective.ReviewAndApproveDate = (args.Corrective.ReviewApprovalFrequency == 1 ? args.Corrective.RCALastModifeidDate.Value.AddDays(args.Corrective.ReviewApprovalDuration.Value) : args.Corrective.CorrectiveFrequency == 2 ? args.Corrective.RCALastModifeidDate.Value.AddDays(7 * args.Corrective.ReviewApprovalDuration.Value) : args.Corrective.RCALastModifeidDate.Value.AddMonths(args.Corrective.ReviewApprovalDuration.Value));
 
-                await _appNotifier.SendMessageAsync(receiver.ToUserIdentifier(), $"You have been assigned to review and approve the proposed corrective actions for Corrective Action ID  {args.Corrective.CARCode}. You have until  {args.Corrective.ReviewAndApproveDate?.ToString("MM/dd/yyyy") ?? " "} to complete it.Please report any issues or questions to the task assignor.", NotificationSeverity.Info);
+                //await _appNotifier.SendMessageAsync(receiver.ToUserIdentifier(), $"You have been assigned to review and approve the proposed corrective actions for Corrective Action ID  {args.Corrective.CARCode}. You have until  {args.Corrective.ReviewAndApproveDate?.ToString("MM/dd/yyyy") ?? " "} to complete it.Please report any issues or questions to the task assignor.", NotificationSeverity.Info);
+                await _appNotifier.SendMessageAsync(
+              receiver.ToUserIdentifier(),
+              new LocalizableString("YouhavebeenassignedtoreviewandapprovetheproposedcorrectiveactionsforCorrectiveActionID{0}.Youhaveuntil{1}tocompleteit.Pleasereportanyissuesorquestionstothetaskassignor", GRCConsts.LocalizationSourceName),
+              new Dictionary<string, object> { { "0", args.Corrective.CARCode }, { "1", args.Corrective.ReviewAndApproveDate?.ToString("MM/dd/yyyy") ?? " " } },
+              Abp.Notifications.NotificationSeverity.Success);
 
                 var ReasignedMessage = $"You have been assigned to review and approve the proposed corrective actions for Corrective Action ID  ({args.Corrective.CARCode}). You have until  {args.Corrective.ReviewAndApproveDate?.ToString("MM/dd/yyyy") ?? " "} to complete it.Please report any issues or questions to the task assignor.";
                 //  Email preparation
@@ -310,7 +340,12 @@ namespace GRC.CAR.CorrectiveActionNotification
                 var receiver = await UserManager.GetUserByIdAsync(args.UserId.Value);              
                 args.Corrective.ReviewAndApproveDate = (args.Corrective.ReviewApprovalFrequency == 1 ? args.Corrective.RCALastModifeidDate.Value.AddDays(args.Corrective.ReviewApprovalDuration.Value) : args.Corrective.CorrectiveFrequency == 2 ? args.Corrective.RCALastModifeidDate.Value.AddDays(7 * args.Corrective.ReviewApprovalDuration.Value) : args.Corrective.RCALastModifeidDate.Value.AddMonths(args.Corrective.ReviewApprovalDuration.Value));
 
-                await _appNotifier.SendMessageAsync(receiver.ToUserIdentifier(), $"You have been assigned to review and approve the proposed corrective actions for Corrective Action ID  {args.Corrective.CARCode}. You have until  {args.Corrective.ReviewAndApproveDate?.ToString("MM/dd/yyyy") ?? " "} to complete it.Please report any issues or questions to the task assignor.", NotificationSeverity.Info);
+                //await _appNotifier.SendMessageAsync(receiver.ToUserIdentifier(), $"You have been assigned to review and approve the proposed corrective actions for Corrective Action ID  {args.Corrective.CARCode}. You have until  {args.Corrective.ReviewAndApproveDate?.ToString("MM/dd/yyyy") ?? " "} to complete it.Please report any issues or questions to the task assignor.", NotificationSeverity.Info);
+                await _appNotifier.SendMessageAsync(
+              receiver.ToUserIdentifier(),
+              new LocalizableString("YouhavebeenassignedtoreviewandapprovetheproposedcorrectiveactionsforCorrectiveActionID{0}.Youhaveuntil{1}tocompleteit.Pleasereportanyissuesorquestionstothetaskassignor", GRCConsts.LocalizationSourceName),
+              new Dictionary<string, object> { { "0", args.Corrective.CARCode }, { "1", args.Corrective.ReviewAndApproveDate?.ToString("MM/dd/yyyy") ?? " " } },
+              Abp.Notifications.NotificationSeverity.Success);
 
                 var ReasignedMessage = $"You have been assigned to review and approve the proposed corrective actions for Corrective Action ID  ({args.Corrective.CARCode}). You have until  {args.Corrective.ReviewAndApproveDate?.ToString("MM/dd/yyyy") ?? " "} to complete it.Please report any issues or questions to the task assignor.";
                 //  Email preparation
@@ -340,8 +375,12 @@ namespace GRC.CAR.CorrectiveActionNotification
                 var receiver = await UserManager.GetUserByIdAsync(args.UserId.Value);
                 args.Corrective.CorrectiveDate = (args.Corrective.CorrectiveFrequency == 1 ? args.Corrective.ReviewAndApprovedLastModifiedTime.Value.AddDays(args.Corrective.CorrectiveDuration.Value) : args.Corrective.CorrectiveFrequency == 2 ? args.Corrective.ReviewAndApprovedLastModifiedTime.Value.AddDays(7 * args.Corrective.CorrectiveDuration.Value) : args.Corrective.ReviewAndApprovedLastModifiedTime.Value.AddMonths(args.Corrective.CorrectiveDuration.Value));
 
-                await _appNotifier.SendMessageAsync(receiver.ToUserIdentifier(), $"You have been assigned to implement the approved corrective actions related to Corrective Action ID {args.Corrective.CARCode}. You have until  {args.Corrective.CorrectiveDate?.ToString("MM/dd/yyyy") ?? " "} to complete it.Please report any issues or questions to the task assignor.", NotificationSeverity.Info);
-
+               // await _appNotifier.SendMessageAsync(receiver.ToUserIdentifier(), $"You have been assigned to implement the approved corrective actions related to Corrective Action ID {args.Corrective.CARCode}. You have until  {args.Corrective.CorrectiveDate?.ToString("MM/dd/yyyy") ?? " "} to complete it.Please report any issues or questions to the task assignor.", NotificationSeverity.Info);
+                await _appNotifier.SendMessageAsync(
+             receiver.ToUserIdentifier(),
+             new LocalizableString("YouhavebeenassignedtoimplementtheapprovedcorrectiveactionsrelatedtoCorrectiveActionID{0}.Youhaveuntil{1}tocompleteit.Pleasereportanyissuesorquestionstothetaskassignor", GRCConsts.LocalizationSourceName),
+             new Dictionary<string, object> { { "0", args.Corrective.CARCode }, { "1", args.Corrective.CorrectiveDate?.ToString("MM/dd/yyyy") ?? " " } },
+             Abp.Notifications.NotificationSeverity.Success);
                 var implementationMessage = $"You have been assigned to implement the approved corrective actions related to Corrective Action ID ({args.Corrective.CARCode}). You have until  {args.Corrective.CorrectiveDate?.ToString("MM/dd/yyyy") ?? " "} to complete it.Please report any issues or questions to the task assignor.";
                 //  Email preparation
                 var mailMessageReasigned = new StringBuilder();
@@ -370,8 +409,12 @@ namespace GRC.CAR.CorrectiveActionNotification
                 var receiver = await UserManager.GetUserByIdAsync(args.UserId.Value);
                 args.Corrective.ReviewAndVerificationDate = (args.Corrective.ReviewVerificationFrequency == 1 ? args.Corrective.ImplementationModifiedDate.Value.AddDays(args.Corrective.ReviewVerificationDuration.Value) : args.Corrective.ReviewVerificationFrequency == 2 ? args.Corrective.ImplementationModifiedDate.Value.AddDays(7 * args.Corrective.ReviewVerificationDuration.Value) : args.Corrective.ImplementationModifiedDate.Value.AddMonths(args.Corrective.ReviewVerificationDuration.Value));
                 
-                await _appNotifier.SendMessageAsync(receiver.ToUserIdentifier(), $"You have been assigned to review and verify the effectiveness of Corrective Action ID {args.Corrective.CARCode}.Confirm completion in the system. You have until  {args.Corrective.ReviewAndVerificationDate?.ToString("MM/dd/yyyy") ?? " "} to complete it.Please report any issues or questions to the task assignor.", NotificationSeverity.Info);
-
+            //    await _appNotifier.SendMessageAsync(receiver.ToUserIdentifier(), $"You have been assigned to review and verify the effectiveness of Corrective Action ID {args.Corrective.CARCode}.Confirm completion in the system. You have until  {args.Corrective.ReviewAndVerificationDate?.ToString("MM/dd/yyyy") ?? " "} to complete it.Please report any issues or questions to the task assignor.", NotificationSeverity.Info);
+                await _appNotifier.SendMessageAsync(
+             receiver.ToUserIdentifier(),
+             new LocalizableString("YouhavebeenassignedtoreviewandverifytheeffectivenessofCorrectiveActionID{0}ConfirmcompletioninthesystemYouhaveuntil{1}tocompleteitPleasereportanyissuesorquestionstothetaskassignor", GRCConsts.LocalizationSourceName),
+             new Dictionary<string, object> { { "0", args.Corrective.CARCode }, { "1", args.Corrective.ReviewAndVerificationDate?.ToString("MM/dd/yyyy") ?? " " } },
+             Abp.Notifications.NotificationSeverity.Success);
                 var ReasignedMessage = $"You have been assigned to review and verify the effectiveness of Corrective Action ID ({args.Corrective.CARCode}). You have until  {args.Corrective.ReviewAndVerificationDate?.ToString("MM/dd/yyyy") ?? " "} to complete it.Please report any issues or questions to the task assignor.";
                 //  Email preparation
                 var mailMessageReasigned = new StringBuilder();
@@ -398,8 +441,12 @@ namespace GRC.CAR.CorrectiveActionNotification
             {
                 var sender = await UserManager.GetUserByIdAsync(args.SenderId.Value);
                 var receiver = await UserManager.GetUserByIdAsync(args.UserId.Value);
-                await _appNotifier.SendMessageAsync(receiver.ToUserIdentifier(), $"The target date for Corrective Action ID ({args.Corrective.CARCode}) is in 3 days.Please ensure timely completion to avoid delays or request an extension if needed.", NotificationSeverity.Info);
-
+               // await _appNotifier.SendMessageAsync(receiver.ToUserIdentifier(), $"The target date for Corrective Action ID ({args.Corrective.CARCode}) is in 3 days.Please ensure timely completion to avoid delays or request an extension if needed.", NotificationSeverity.Info);
+                await _appNotifier.SendMessageAsync(
+            receiver.ToUserIdentifier(),
+            new LocalizableString("ThetargetdateforCorrectiveActionID{0}isin3daysPleaseensuretimelycompletiontoavoiddelaysorrequestanextensionifneeded", GRCConsts.LocalizationSourceName),
+            new Dictionary<string, object> { { "0", args.Corrective.CARCode } },
+            Abp.Notifications.NotificationSeverity.Success);
                 var ReasignedMessage = $"The target date for Corrective Action ID ({args.Corrective.CARCode}) is in 3 days. Please ensure timely completion to avoid delays or request an extension if needed.";
                 //  Email preparation
                 var mailMessageReasigned = new StringBuilder();
@@ -426,8 +473,12 @@ namespace GRC.CAR.CorrectiveActionNotification
             {
                 var sender = await UserManager.GetUserByIdAsync(args.SenderId.Value);
                 var receiver = await UserManager.GetUserByIdAsync(args.UserId.Value);
-                await _appNotifier.SendMessageAsync(receiver.ToUserIdentifier(), $"Today is the target date for Corrective Action ID ({args.Corrective.CARCode}).Please prioritize this task to ensure timely completion or request an extension if needed.", NotificationSeverity.Info);
-
+              //  await _appNotifier.SendMessageAsync(receiver.ToUserIdentifier(), $"Today is the target date for Corrective Action ID ({args.Corrective.CARCode}).Please prioritize this task to ensure timely completion or request an extension if needed.", NotificationSeverity.Info);
+                await _appNotifier.SendMessageAsync(
+                             receiver.ToUserIdentifier(),
+                             new LocalizableString("TodayisthetargetdateforCorrectiveActionID({0})Pleaseprioritizethistasktoensuretimelycompletionorrequestanextensionifneeded", GRCConsts.LocalizationSourceName),
+                             new Dictionary<string, object> { { "0", args.Corrective.CARCode } },
+                             Abp.Notifications.NotificationSeverity.Success);
                 var ReasignedMessage = $"Today is the target date for Corrective Action ID ('{args.Corrective.CARCode}').Please prioritize this task to ensure timely completion or request an extension if needed.";
                 //  Email preparation
                 var mailMessageReasigned = new StringBuilder();
@@ -455,7 +506,12 @@ namespace GRC.CAR.CorrectiveActionNotification
             {
                 var sender = await UserManager.GetUserByIdAsync(args.SenderId.Value);
                 var receiver = await UserManager.GetUserByIdAsync(args.UserId.Value);
-                await _appNotifier.SendMessageAsync(receiver.ToUserIdentifier(), $"Corrective Action ID ({args.Corrective.CARCode}) is past its due date. Immediate action is required. Update the status or request an extension if needed.", NotificationSeverity.Info);
+              //  await _appNotifier.SendMessageAsync(receiver.ToUserIdentifier(), $"Corrective Action ID ({args.Corrective.CARCode}) is past its due date. Immediate action is required. Update the status or request an extension if needed.", NotificationSeverity.Info);
+                await _appNotifier.SendMessageAsync(
+                         receiver.ToUserIdentifier(),
+                         new LocalizableString("CorrectiveActionID({0})ispastitsduedateImmediateactionisrequiredUpdatethestatusorrequestanextensionifneeded", GRCConsts.LocalizationSourceName),
+                         new Dictionary<string, object> { { "0", args.Corrective.CARCode } },
+                         Abp.Notifications.NotificationSeverity.Success);
 
                 var ReasignedMessage = $"Corrective Action ID ({args.Corrective.CARCode}) is past its due date. Immediate action is required. Update the status or request an extension if needed.";
                 //  Email preparation
@@ -484,8 +540,12 @@ namespace GRC.CAR.CorrectiveActionNotification
             {
                 var sender = await UserManager.GetUserByIdAsync(args.SenderId.Value);
                 var receiver = await UserManager.GetUserByIdAsync(args.UserId.Value);
-                await _appNotifier.SendMessageAsync(receiver.ToUserIdentifier(), $"You have been tagged in a communication related to Corrective Action ({args.Corrective.CARCode}).", NotificationSeverity.Info);
-
+              //  await _appNotifier.SendMessageAsync(receiver.ToUserIdentifier(), $"You have been tagged in a communication related to Corrective Action ({args.Corrective.CARCode}).", NotificationSeverity.Info);
+                await _appNotifier.SendMessageAsync(
+                        receiver.ToUserIdentifier(),
+                        new LocalizableString("YouhavebeentaggedinacommunicationrelatedtoCorrectiveAction({0})", GRCConsts.LocalizationSourceName),
+                        new Dictionary<string, object> { { "0", args.Corrective.CARCode } },
+                        Abp.Notifications.NotificationSeverity.Success);
                 var ReasignedMessage = $"You have been tagged in a communication related to Corrective Action ({args.Corrective.CARCode}).";
                 //  Email preparation
                 var mailMessageReasigned = new StringBuilder();
@@ -513,8 +573,12 @@ namespace GRC.CAR.CorrectiveActionNotification
             {
                 var sender = await UserManager.GetUserByIdAsync(args.SenderId.Value);
                 var receiver = await UserManager.GetUserByIdAsync(args.UserId.Value);
-                await _appNotifier.SendMessageAsync(receiver.ToUserIdentifier(), $"One of the assigned tasks related to Corrective Action ({args.Corrective.CARCode}) has been marked as completed by {sender.FullName}. The task will proceed with the next phase of the CA process.", NotificationSeverity.Info);
-
+             //   await _appNotifier.SendMessageAsync(receiver.ToUserIdentifier(), $"One of the assigned tasks related to Corrective Action ({args.Corrective.CARCode}) has been marked as completed by {sender.FullName}. The task will proceed with the next phase of the CA process.", NotificationSeverity.Info);
+                await _appNotifier.SendMessageAsync(
+                       receiver.ToUserIdentifier(),
+                       new LocalizableString("YouhavebeentaggedinacommunicationrelatedtoCorrectiveAction({0})", GRCConsts.LocalizationSourceName),
+                       new Dictionary<string, object> { { "0", args.Corrective.CARCode } },
+                       Abp.Notifications.NotificationSeverity.Success);
                 var ReasignedMessage = $"One of the assigned tasks related to Corrective Action ({args.Corrective.CARCode}) has been marked as completed by {sender.FullName}. The task will proceed with the next phase of the CA process.";
                 //  Email preparation
                 var mailMessageReasigned = new StringBuilder();
@@ -543,12 +607,19 @@ namespace GRC.CAR.CorrectiveActionNotification
                 var sender = await UserManager.GetUserByIdAsync(args.SenderId.Value);
                 var receiver = await UserManager.GetUserByIdAsync(args.UserId.Value);
                 // In-app notification
+                //await _appNotifier.SendMessageAsync(
+                //    receiver.ToUserIdentifier(),
+                //    $"A New Corrective Action {args.Corrective.CARCode} has been assigned to you by {sender.FullName}",
+                //    NotificationSeverity.Info
+                //);
                 await _appNotifier.SendMessageAsync(
-                    receiver.ToUserIdentifier(),
-                    $"A New Corrective Action {args.Corrective.CARCode} has been assigned to you by {sender.FullName}",
-                    NotificationSeverity.Info
-                );
-                                //  Email preparation
+                   receiver.ToUserIdentifier(),
+                   new LocalizableString("ANewCorrectiveAction{0}hasbeenassignedtoyouby{1}", GRCConsts.LocalizationSourceName),
+                   new Dictionary<string, object>{{ "0", args.Corrective.CARCode },{ "1", sender.FullName }       },
+                   Abp.Notifications.NotificationSeverity.Success);
+
+               
+                //  Email preparation
                 var receiveMessage = $"Corrective Action ({args.Corrective.CARCode}) has been submitted for your review, analysis, and further action.";
 
                 var mailMessage = new StringBuilder();
