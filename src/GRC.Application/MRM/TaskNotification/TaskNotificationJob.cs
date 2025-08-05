@@ -165,8 +165,9 @@ namespace GRC.Authorization.Users.Importing
                   
 
                     var userInfo = await UserManager.GetUserByIdAsync(args.UserId.Value);
-                    await _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), "A New task '" + args.Task.Title + "' has been assigned to you by " + usermain.FullName, NotificationSeverity.Info);
-                       
+                   // await _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), "A New task '" + args.Task.Title + "' has been assigned to you by " + usermain.FullName, NotificationSeverity.Info);
+                    await _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), new LocalizableString("ANewtask{0}hasbeenassignedtoyouby{1}", GRCConsts.LocalizationSourceName), new Dictionary<string, object> { { "0", args.Task.Title }, { "1", usermain.FullName } }, Abp.Notifications.NotificationSeverity.Info);
+
                     var mailMessage = new StringBuilder();
                   
                     mailMessage = await _userEmailer.RepalceNotificationBody(args.NotificationType, args.TenantId);

@@ -155,6 +155,9 @@ namespace GRC.Inspection.Dtos
 
         public virtual string Comment { get; set; }
         public virtual int? PriorIncident { get; set; }
+        public int? ObservationCommunicated { get; set; }
+        public virtual string ObservationCommunicatedTo { get; set; }
 
+        
     }
 }

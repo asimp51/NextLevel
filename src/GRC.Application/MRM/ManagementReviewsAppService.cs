@@ -1,52 +1,52 @@
-﻿using GRC.LookUps;
-using System.Collections.Generic;
-using Abp.Organizations;
-
-using System;
-using System.Linq;
-using System.Linq.Dynamic.Core;
-using Abp.Linq.Extensions;
-using System.Threading.Tasks;
-using Abp.Domain.Repositories;
-using GRC.MRM.Dtos;
-using GRC.Dto;
-using Abp.Application.Services.Dto;
-using GRC.Authorization;
-using Abp.Extensions;
+﻿using Abp.Application.Services.Dto;
 using Abp.Authorization;
-using Microsoft.EntityFrameworkCore;
-using GRC.MRM.Exporting;
-using GRC.Authorization.Users;
-using GRC.Notifications;
+using Abp.BackgroundJobs;
+using Abp.Domain.Repositories;
+using Abp.Domain.Uow;
+using Abp.Extensions;
+using Abp.Linq.Extensions;
+using Abp.Localization;
+using Abp.Net.Mail;
 using Abp.Notifications;
+using Abp.Organizations;
+using Abp.Runtime.Session;
+using GRC.Authorization;
+using GRC.Authorization.Users;
+using GRC.Authorization.Users.Dto;
+using GRC.Authorization.Users.Importing;
+using GRC.DocumentControl.Dtos;
+using GRC.Dto;
+using GRC.HSE;
+using GRC.LookUps;
+using GRC.MRM.Dtos;
+using GRC.MRM.Exporting;
+using GRC.MultiTenancy;
+using GRC.Notifications;
+using GRC.Sessions.Dto;
+using GRC.StoreProcedure;
+using Ical.Net;
 using Ical.Net.CalendarComponents;
 using Ical.Net.DataTypes;
-using Ical.Net;
 using Ical.Net.Serialization;
-using System.Text;
-using System.IO;
-using Abp.Net.Mail;
-using System.Net.Mail;
-using MimeKit;
-using System.Net.Mime;
-using System.Globalization;
-using GRC.MultiTenancy;
-using Microsoft.Extensions.Hosting;
-using Abp.Runtime.Session;
-using Microsoft.Data.SqlClient;
-using GRC.StoreProcedure;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using GRC.HSE;
-using Abp.Domain.Uow;
-using GRC.Authorization.Users.Dto;
-using GRC.DocumentControl.Dtos;
-using Abp.BackgroundJobs;
-using GRC.Authorization.Users.Importing;
-using PayPalCheckoutSdk.Orders;
-using GRC.Sessions.Dto;
-using Microsoft.AspNetCore.Mvc.ApplicationParts;
-using Newtonsoft.Json;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.ApplicationParts;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Hosting;
+using MimeKit;
+using Newtonsoft.Json;
+using PayPalCheckoutSdk.Orders;
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Linq.Dynamic.Core;
+using System.Net.Mail;
+using System.Net.Mime;
+using System.Text;
+using System.Threading.Tasks;
 
 namespace GRC.MRM
 {
@@ -1305,8 +1305,10 @@ namespace GRC.MRM
 					Attendee attendee = new Attendee();
 					var user = await UserManager.GetUserByIdAsync(itm.ParticipantId);
 					//await _userEmailer.(
-					await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A meeting has been cancelled", NotificationSeverity.Info);
-					MailMessage mail = new MailMessage
+					//await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A meeting has been cancelled", NotificationSeverity.Info);
+                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), new LocalizableString("Ameetinghasbeencancelled", GRCConsts.LocalizationSourceName), null, Abp.Notifications.NotificationSeverity.Info);
+
+                MailMessage mail = new MailMessage
 					{
 						Subject = "Meeting Notification",
 						Body = "This meeting is cancelled",

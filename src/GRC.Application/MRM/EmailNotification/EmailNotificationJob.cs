@@ -172,7 +172,7 @@ namespace GRC.Authorization.Users.Importing
                             var userInfo = await UserManager.GetUserByIdAsync(itm);
 
                             Attendee attendee = new Attendee();
-                            AsyncHelper.RunSync(() => _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), "A meeting has been created", NotificationSeverity.Info));
+                            AsyncHelper.RunSync(() =>  _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), new LocalizableString("Ameetinghasbeencreated", GRCConsts.LocalizationSourceName), null, Abp.Notifications.NotificationSeverity.Success));
                             attendee.AttendeeEmail = userInfo.EmailAddress;
                             attendee.AttendeeName = userInfo.FullName;
                             Attendees.Add(attendee);
@@ -280,7 +280,8 @@ namespace GRC.Authorization.Users.Importing
                             var userInfo = await UserManager.GetUserByIdAsync(itm);
 
                             Attendee attendee = new Attendee();
-                            AsyncHelper.RunSync(() => _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), "A Auditplan has been received", NotificationSeverity.Info));
+                            //AsyncHelper.RunSync(() => _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), "A Auditplan has been received", NotificationSeverity.Info));
+                            AsyncHelper.RunSync(() => _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), new LocalizableString("AAuditplanhasbeenreceived", GRCConsts.LocalizationSourceName), null, Abp.Notifications.NotificationSeverity.Success));
                             attendee.AttendeeEmail = userInfo.EmailAddress;
                             attendee.AttendeeName = userInfo.FullName;
                             Attendees.Add(attendee);

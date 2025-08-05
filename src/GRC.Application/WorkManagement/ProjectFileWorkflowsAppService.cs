@@ -1,35 +1,35 @@
-﻿using GRC.Authorization.Users;
-					using System.Collections.Generic;
-using GRC.WorkManagement;
-using System;
-using System.Linq;
-using System.Linq.Dynamic.Core;
-using Abp.Linq.Extensions;
-using System.Threading.Tasks;
-using Abp.Domain.Repositories;
-using GRC.WorkManagement.Exporting;
-using GRC.WorkManagement.Dtos;
-using GRC.Dto;
+﻿using Abp;
 using Abp.Application.Services.Dto;
-
-using Microsoft.EntityFrameworkCore;
+using Abp.BackgroundJobs;
+using Abp.Domain.Repositories;
+using Abp.Linq.Extensions;
+using Abp.Localization;
 using Abp.Net.Mail;
-using GRC.Notifications;
-using System.Net.Mail;
 using Abp.Notifications;
 using Abp.RealTime;
-using GRC.Chat;
-using Abp;
-using GRC.MOC;
-using GRC.MRM.Dtos;
-using Ical.Net.CalendarComponents;
-using GRC.MRM;
-using GRC.HSE;
-using PayPalCheckoutSdk.Orders;
-using Org.BouncyCastle.Asn1.Pkcs;
-using Abp.BackgroundJobs;
+using GRC.Authorization.Users;
 using GRC.Authorization.Users.Dto;
 using GRC.Authorization.Users.Importing;
+using GRC.Chat;
+using GRC.Dto;
+using GRC.HSE;
+using GRC.MOC;
+using GRC.MRM;
+using GRC.MRM.Dtos;
+using GRC.Notifications;
+using GRC.WorkManagement;
+using GRC.WorkManagement.Dtos;
+using GRC.WorkManagement.Exporting;
+using Ical.Net.CalendarComponents;
+using Microsoft.EntityFrameworkCore;
+using Org.BouncyCastle.Asn1.Pkcs;
+using PayPalCheckoutSdk.Orders;
+using System;
+					using System.Collections.Generic;
+using System.Linq;
+using System.Linq.Dynamic.Core;
+using System.Net.Mail;
+using System.Threading.Tasks;
 
 namespace GRC.WorkManagement
 {
@@ -231,7 +231,8 @@ namespace GRC.WorkManagement
                     //	await CurrentUnitOfWork.SaveChangesAsync();
                     await _projectFileWorkflowRepository.UpdateAsync(userdata);
                     if (projectFile.IsApproved != true)
-                        await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), projectFile.FileName + " need your approval", NotificationSeverity.Info);
+                       // await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), projectFile.FileName + " need your approval", NotificationSeverity.Info);
+                        await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), new LocalizableString("{0}needyourapproval", GRCConsts.LocalizationSourceName), new Dictionary<string, object> { { "0", projectFile.FileName } }, Abp.Notifications.NotificationSeverity.Info);
 
                         //MailMessage mail = new MailMessage
                         //{
@@ -298,7 +299,8 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
 					//	await CurrentUnitOfWork.SaveChangesAsync();
 					await _projectFileWorkflowRepository.UpdateAsync(userdata);
 					if (projectFile.IsApproved != true)
-						await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), projectFile.FileName + " need your approval", NotificationSeverity.Info);
+					//	await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), projectFile.FileName + " need your approval", NotificationSeverity.Info);
+                        await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), new LocalizableString("{0}needyourapproval", GRCConsts.LocalizationSourceName), new Dictionary<string, object> { { "0", projectFile.FileName } }, Abp.Notifications.NotificationSeverity.Info);
 
                     //MailMessage mail = new MailMessage
                     //{
@@ -482,7 +484,8 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
                     var projectFile = _lookup_projectFileRepository.GetAll()
                .Include(c => c.ProjectFileWorkflows).Where(c => c.Id == projectFileWorkflow.ProjectFileId.Value).FirstOrDefault();
 
-                await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), projectFile.FileName + "is removed from your approvals", NotificationSeverity.Info);
+              //  await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), projectFile.FileName + "is removed from your approvals", NotificationSeverity.Info);
+                await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), new LocalizableString("{0}isremovedfromyourapprovals", GRCConsts.LocalizationSourceName), new Dictionary<string, object> { { "0", projectFile.FileName } }, Abp.Notifications.NotificationSeverity.Info);
 
                 MailMessage mail = new MailMessage
                 {

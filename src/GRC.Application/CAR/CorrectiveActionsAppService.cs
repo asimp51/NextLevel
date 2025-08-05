@@ -1,53 +1,55 @@
-﻿using GRC.CAR;
-using System.Collections.Generic;
-using GRC.InternalAudit;
-using Abp.Organizations;
-using GRC.DocumentControl;
-using GRC.Authorization.Users;
-using System;
-using System.Linq;
-using System.Linq.Dynamic.Core;
-using Abp.Linq.Extensions;
-using System.Threading.Tasks;
-using Abp.Domain.Repositories;
-using GRC.CAR.Exporting;
-using GRC.CAR.Dtos;
-using GRC.Dto;
-using Abp.Application.Services.Dto;
-using GRC.Authorization;
-using Abp.Extensions;
+﻿using Abp.Application.Services.Dto;
 using Abp.Authorization;
-using Microsoft.EntityFrameworkCore;
 using Abp.Authorization.Users;
-using GRC.Authorization.Roles;
-using GRC.Notifications;
-using Abp.Notifications;
-using GRC.EntityFrameworkCore.StoreProcedure;
-using GRC.StoreProcedure;
-using Microsoft.Data.SqlClient;
-using Abp.Net.Mail;
-using System.Net.Mail;
-using GRC.MOC;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using Abp.Domain.Uow;
-using GRC.Inspection;
-using GRC.MRM.Dtos;
-using GRC.WorkManagement;
-using Abp.Linq;
-using Abp.Timing;
-using GRC.Inspection.Dtos;
-using Microsoft.AspNetCore.Http;
-using Microsoft.WindowsAzure.Storage.Blob;
-using System.IO;
-using GRC.FileStorage;
-using static Abp.Zero.Configuration.AbpZeroSettingNames;
-using Newtonsoft.Json;
-using GRC.MultiTenancy;
 using Abp.BackgroundJobs;
+using Abp.Domain.Repositories;
+using Abp.Domain.Uow;
+using Abp.Extensions;
+using Abp.Linq;
+using Abp.Linq.Extensions;
+using Abp.Localization;
+using Abp.Net.Mail;
+using Abp.Notifications;
+using Abp.Organizations;
+using Abp.Timing;
+using DocumentFormat.OpenXml.Spreadsheet;
+using GRC.Authorization;
+using GRC.Authorization.Roles;
+using GRC.Authorization.Users;
 using GRC.Authorization.Users.Dto;
 using GRC.Authorization.Users.Importing;
+using GRC.CAR;
 using GRC.CAR.CorrectiveActionNotification;
-using DocumentFormat.OpenXml.Spreadsheet;
+using GRC.CAR.Dtos;
+using GRC.CAR.Exporting;
+using GRC.DocumentControl;
+using GRC.Dto;
+using GRC.EntityFrameworkCore.StoreProcedure;
+using GRC.FileStorage;
+using GRC.Inspection;
+using GRC.Inspection.Dtos;
+using GRC.InternalAudit;
+using GRC.MOC;
+using GRC.MRM.Dtos;
+using GRC.MultiTenancy;
+using GRC.Notifications;
+using GRC.StoreProcedure;
+using GRC.WorkManagement;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.WindowsAzure.Storage.Blob;
+using Newtonsoft.Json;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Linq.Dynamic.Core;
+using System.Net.Mail;
+using System.Threading.Tasks;
+using Twilio.TwiML.Fax;
+using static Abp.Zero.Configuration.AbpZeroSettingNames;
 
 namespace GRC.CAR
 {
@@ -1977,7 +1979,13 @@ namespace GRC.CAR
                     input.ReassignmentHistory = JsonConvert.SerializeObject(reassignmentHistory, Formatting.Indented);
 
                     var user = await UserManager.GetUserByIdAsync(input.ReassignUserId.Value);
-                 await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "You have been assigned the role of administrator for a corrective action", NotificationSeverity.Info);
+                // await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "You have been assigned the role of administrator for a corrective action", NotificationSeverity.Info);
+                await _appNotifier.SendMessageAsync(
+                        user.ToUserIdentifier(),
+                        new LocalizableString("Youhavebeenassignedtheroleofadministratorforacorrectiveaction", GRCConsts.LocalizationSourceName),
+                        null,
+                        Abp.Notifications.NotificationSeverity.Success);
+
                 await BackgroundJobManager.EnqueueAsync<CANotificationJob, CANotificationJobArgs>(new CANotificationJobArgs
                 {
                     TenantId = (int?)AbpSession.TenantId,
@@ -2314,34 +2322,46 @@ namespace GRC.CAR
                         var user = await UserManager.GetUserByIdAsync(input.CreatorUserId.Value);
                         var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
                         input.Status = (int?)Status.ModuleStatusNames.CAR.Closed;
-                        await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is Closed", NotificationSeverity.Info);
-                        //MailMessage mail = new MailMessage
-                        //{
-                        //    Subject = "A Corective action is Closed",
-                        //    Body = "A Corective action is Closed",
-                        //    IsBodyHtml = true,
-                        //    To = { user.EmailAddress },
-                        //    From = new MailAddress(usermain.EmailAddress)
-                        //};
-                        //await _emailSender.SendAsync(mail);
-                    }
+                      //  await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is Closed", NotificationSeverity.Info);
+                    await _appNotifier.SendMessageAsync(
+                    user.ToUserIdentifier(),
+                    new LocalizableString("CorrectiveActionClosed", GRCConsts.LocalizationSourceName),
+                    null,
+                    Abp.Notifications.NotificationSeverity.Success);
+
+
+                    //MailMessage mail = new MailMessage
+                    //{
+                    //    Subject = "A Corective action is Closed",
+                    //    Body = "A Corective action is Closed",
+                    //    IsBodyHtml = true,
+                    //    To = { user.EmailAddress },
+                    //    From = new MailAddress(usermain.EmailAddress)
+                    //};
+                    //await _emailSender.SendAsync(mail);
+                }
                     else
                     {
 
                         var user = await UserManager.GetUserByIdAsync(input.CorrectiveActionImplementedBy.Value);
                         var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
                         input.Status = (int?)Status.ModuleStatusNames.CAR.CorrectiveActionImplementation;
-                        await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is Not Effective", NotificationSeverity.Info);
-                        //MailMessage mail = new MailMessage
-                        //{
-                        //    Subject = "A Corective action is Not Effective",
-                        //    Body = "A Corective action is Not Effective",
-                        //    IsBodyHtml = true,
-                        //    To = { user.EmailAddress },
-                        //    From = new MailAddress(usermain.EmailAddress)
-                        //};
-                        //await _emailSender.SendAsync(mail);
-                    }
+                   //   await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "A Corective action is Not Effective", NotificationSeverity.Info);
+                    await _appNotifier.SendMessageAsync(
+                 user.ToUserIdentifier(),
+                 new LocalizableString("CorrectiveActionNotEffective", GRCConsts.LocalizationSourceName),
+                 null,
+                 Abp.Notifications.NotificationSeverity.Success);
+                    //MailMessage mail = new MailMessage
+                    //{
+                    //    Subject = "A Corective action is Not Effective",
+                    //    Body = "A Corective action is Not Effective",
+                    //    IsBodyHtml = true,
+                    //    To = { user.EmailAddress },
+                    //    From = new MailAddress(usermain.EmailAddress)
+                    //};
+                    //await _emailSender.SendAsync(mail);
+                }
                     input.ActionVerfiedLastModifiedDate = DateTime.Now;
                     input.ActionVerfiedUserId = AbpSession.UserId;
 

@@ -1,38 +1,37 @@
-﻿using GRC.RiskManagement;
-					using System.Collections.Generic;
-
-
+﻿using Abp.Application.Services.Dto;
+using Abp.Authorization;
+using Abp.Domain.Repositories;
+using Abp.Domain.Uow;
+using Abp.Extensions;
+using Abp.Linq.Extensions;
+using Abp.Localization;
+using Abp.Notifications;
+using Abp.Organizations;
+using AutoMapper;
+using GRC.Authorization;
+using GRC.Authorization.Users;
+using GRC.Common;
+using GRC.Common.Dtos;
+using GRC.Dto;
+using GRC.Inspection;
+using GRC.Inspection.Dtos;
+using GRC.MRM.Dtos;
+using GRC.Notifications;
+using GRC.RiskManagement;
+using GRC.RiskManagement.Dtos;
+using GRC.RiskManagement.Exporting;
+using GRC.StoreProcedure;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json;
+using PayPalCheckoutSdk.Orders;
 using System;
+					using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Dynamic.Core;
-using Abp.Linq.Extensions;
-using System.Threading.Tasks;
-using Abp.Domain.Repositories;
-using GRC.RiskManagement.Exporting;
-using GRC.RiskManagement.Dtos;
-using GRC.Dto;
-using Abp.Application.Services.Dto;
-using GRC.Authorization;
-using Abp.Extensions;
-using Abp.Authorization;
-using Microsoft.EntityFrameworkCore;
-using Abp.Notifications;
-using GRC.Authorization.Users;
-using GRC.Notifications;
-using Microsoft.Data.SqlClient;
-using GRC.StoreProcedure;
-using AutoMapper;
-using Abp.Domain.Uow;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using GRC.MRM.Dtos;
-using Abp.Organizations;
-using PayPalCheckoutSdk.Orders;
-using GRC.Inspection.Dtos;
-using Newtonsoft.Json;
-using GRC.Inspection;
-using GRC.Common.Dtos;
-using GRC.Common;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 
 namespace GRC.RiskManagement
 {
@@ -632,9 +631,11 @@ namespace GRC.RiskManagement
 					await _riskHazardResponsibiltyRepository.InsertAsync(RiskHazardResponsibilty);
 					var user = await UserManager.GetUserByIdAsync((long)itm);
 					//await _userEmailer.(
-					await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "Hello", NotificationSeverity.Info);
-				}
-			}
+					//await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "Hello", NotificationSeverity.Info);
+                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), new LocalizableString("Hello", GRCConsts.LocalizationSourceName), null, Abp.Notifications.NotificationSeverity.Info);
+
+                }
+            }
 			//var agendas = (from mp in _managementReviewAgendaRepository.GetAll()
 			//						 where mp.ManagementReviewId == id
 			//						 select mp).ToList();

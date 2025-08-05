@@ -41,6 +41,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.WindowsAzure.Storage.Blob;
 using System.IO;
 using GRC.FileStorage;
+using Abp.Localization;
 
 namespace GRC.WorkManagement
 {
@@ -965,10 +966,12 @@ namespace GRC.WorkManagement
 				await CurrentUnitOfWork.SaveChangesAsync();
 
 					var user = await UserManager.GetUserByIdAsync(itm);
-					await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "shared with you", NotificationSeverity.Info);
-			}
+					//await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "shared with you", NotificationSeverity.Info);
+                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), new LocalizableString("sharedwithyou", GRCConsts.LocalizationSourceName), null, Abp.Notifications.NotificationSeverity.Info);
 
-		}
+            }
+
+        }
 
 
         public async Task ModalUpdateStartEndDate(CreateOrEditProjectDto input)

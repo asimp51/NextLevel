@@ -1216,6 +1216,9 @@ namespace GRC.Web.Areas.App.Controllers
                 UserId = AbpSession.UserId,
                 MyFiles = getIncidentForViewDto.MyFiles.Where(f => !f.FileName.Equals("map", StringComparison.OrdinalIgnoreCase)).ToList(),
                 MapURL = getIncidentForViewDto.MyFiles.FirstOrDefault(c => c.URL.Contains("map", StringComparison.OrdinalIgnoreCase))?.URL, 
+                ObservationInvolvedDataNames = getIncidentForViewDto.ObservationInvolvedDataNames,
+                ObservationWitnessDataNames = getIncidentForViewDto.ObservationWitnessDataNames,
+                ObservationCommunicationDataNames= getIncidentForViewDto.ObservationCommunicationDataNames,
                 IncidentInjury = getIncidentForViewDto.IncidentInjury.Select(injury => new IncidentInjuryDto
                 {
                     Id = injury.Id,
