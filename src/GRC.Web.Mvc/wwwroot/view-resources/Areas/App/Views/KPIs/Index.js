@@ -642,20 +642,38 @@
                     name: "userName3",
                     render: function (userName2, type, row, meta) {
                         var $container = $("<span/>");
-                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.kpi.assignedTo;
+                        if (row.kpi.assignedTo == null) {
+                            var profilePicture = "/Profile/GetFriendProfilePicture";
+                            if (profilePicture) {
+                                var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
+                                var $img = $("<img/>")
+                                    .addClass("profile-image-sm rounded-circle mr-2")
+                                    .attr("src", profilePicture);
 
-                        if (profilePicture) {
-                            var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
-                            var $img = $("<img/>")
-                                .addClass("profile-image-sm rounded-circle mr-2")
-                                .attr("src", profilePicture);
+                                $link.append($img);
+                                $container.append($link);
+                            }
 
-                            $link.append($img);
-                            $container.append($link);
+                            $container.append(userName2);
+                            return $container[0].outerHTML;
+                        }
+                        else {
+                            var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.kpi.assignedTo;
+
+                            if (profilePicture) {
+                                var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
+                                var $img = $("<img/>")
+                                    .addClass("profile-image-sm rounded-circle mr-2")
+                                    .attr("src", profilePicture);
+
+                                $link.append($img);
+                                $container.append($link);
+                            }
+
+                            $container.append(userName2);
+                            return $container[0].outerHTML;
                         }
 
-                        $container.append(userName2);
-                        return $container[0].outerHTML;
                     }
                 },
                 {

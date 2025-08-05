@@ -4695,6 +4695,5 @@
 	  <text name="CorrectiveActionID({0})ispastitsduedateImmediateactionisrequiredUpdatethestatusorrequestanextensionifneeded">Corrective Action ID ({0}) is past its due date. Immediate action is required. Update the status or request an extension if needed.</text>
 	  <text name="YouhavebeentaggedinacommunicationrelatedtoCorrectiveAction({0})">You have been tagged in a communication related to Corrective Action ({0}).</text>
 	  <text name="OneoftheassignedtasksrelatedtoCorrectiveAction({0})hasbeenmarkedascompletedby{1}ThetaskwillproceedwiththenextphaseoftheCAprocess">One of the assigned tasks related to Corrective Action ({0}) has been marked as completed by {1}. The task will proceed with the next phase of the CA process.</text>
-	  <text name=""></text>
   </texts>
 </localizationDictionary>
