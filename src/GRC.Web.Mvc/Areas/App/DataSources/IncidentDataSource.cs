@@ -161,6 +161,10 @@ namespace GRC.Web.Areas.App.DataSources
         public int? IncidentHarmDataMinorInjury { get; set; }
         public List<InvestigationEvidence> Evidence { get; set; }
         public virtual int? InvestigationRequiredVisible { get; set; }
+        public virtual string ObservationInvolvedDataNames { get; set; }
+        public virtual string ObservationWitnessDataNames { get; set; }
+        public virtual string ObservationCommunicationDataNames { get; set; }
+
 
     }
 }

@@ -4695,5 +4695,24 @@
 	  <text name="CorrectiveActionID({0})ispastitsduedateImmediateactionisrequiredUpdatethestatusorrequestanextensionifneeded">Corrective Action ID ({0}) is past its due date. Immediate action is required. Update the status or request an extension if needed.</text>
 	  <text name="YouhavebeentaggedinacommunicationrelatedtoCorrectiveAction({0})">You have been tagged in a communication related to Corrective Action ({0}).</text>
 	  <text name="OneoftheassignedtasksrelatedtoCorrectiveAction({0})hasbeenmarkedascompletedby{1}ThetaskwillproceedwiththenextphaseoftheCAprocess">One of the assigned tasks related to Corrective Action ({0}) has been marked as completed by {1}. The task will proceed with the next phase of the CA process.</text>
+  	  <text name="CorrectiveActionClosed">A Corective action is Closed</text>
+	   <text name="CorrectiveActionNotEffective">A Corective action is Not Effective</text>
+	   <text name="IncidentsinvesgationandRootcauseiscompletedwithId{0}">Incident's invesgation and Root cause is completed with Id {0}</text>
+	   <text name="AnincidentisreportedwithId{0}">An incident is reported with Id {0}</text>
+	   <text name="{0}needyourapproval">{0} need your approval</text>
+	   <text name="{0}isApproved">{0} is Approved</text>
+	   <text name="{0}isRejected">{0} is Rejected</text>
+	   <text name="AAuditplanhasbeenreceived">A Auditplan has been received</text>
+	   <text name="Ameetinghasbeencancelled">A meeting has been cancelled</text>
+	   <text name="Ameetinghasbeencreated">A meeting has been created</text>
+       <text name="ANewtask{0}hasbeenassignedtoyouby{1}">A New task {0} has been assigned to you by {1}</text>
+       <text name="Title{0}">{0}</text>
+       <text name="{0}Thistaskiscompleted">{0} (This task is completed)</text>
+       <text name="{0}Thistaskisopenagain">{0} (This task is open again)</text>
+       <text name="Hello">Hello</text>
+       
+       <text name="{0}isremovedfromyourapprovals">{0} is removed from your approvals</text>
+       <text name="sharedwithyou">shared with you</text>
+       
   </texts>
 </localizationDictionary>

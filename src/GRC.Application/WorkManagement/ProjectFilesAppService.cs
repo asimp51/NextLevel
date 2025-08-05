@@ -1,43 +1,42 @@
-﻿using GRC.WorkManagement;
-using System.Collections.Generic;
-
-
-using System;
-using System.Linq;
-using System.Linq.Dynamic.Core;
-using Abp.Linq.Extensions;
-using System.Threading.Tasks;
-using Abp.Domain.Repositories;
-using GRC.WorkManagement.Exporting;
-using GRC.WorkManagement.Dtos;
-using GRC.Dto;
+﻿using Abp;
 using Abp.Application.Services.Dto;
-using GRC.Authorization;
-using Abp.Extensions;
 using Abp.Authorization;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Data.SqlClient;
-using GRC.StoreProcedure;
-using Abp.Net.Mail;
-using GRC.Authorization.Users;
-using GRC.Notifications;
-using Abp.Notifications;
-using System.Net.Mail;
-using GRC.DocumentControl;
-using Abp.RealTime;
-using GRC.Chat;
-using Abp;
-using GRC.MOC;
-using GRC.MOC.Dtos;
-using GRC.HSE;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using Abp.Domain.Uow;
-using PayPalCheckoutSdk.Orders;
-using GRC.FileStorage;
-using GRC.MRM.Dtos;
 using Abp.BackgroundJobs;
+using Abp.Domain.Repositories;
+using Abp.Domain.Uow;
+using Abp.Extensions;
+using Abp.Linq.Extensions;
+using Abp.Localization;
+using Abp.Net.Mail;
+using Abp.Notifications;
+using Abp.RealTime;
+using GRC.Authorization;
+using GRC.Authorization.Users;
 using GRC.Authorization.Users.Dto;
 using GRC.Authorization.Users.Importing;
+using GRC.Chat;
+using GRC.DocumentControl;
+using GRC.Dto;
+using GRC.FileStorage;
+using GRC.HSE;
+using GRC.MOC;
+using GRC.MOC.Dtos;
+using GRC.MRM.Dtos;
+using GRC.Notifications;
+using GRC.StoreProcedure;
+using GRC.WorkManagement;
+using GRC.WorkManagement.Dtos;
+using GRC.WorkManagement.Exporting;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using PayPalCheckoutSdk.Orders;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Linq.Dynamic.Core;
+using System.Net.Mail;
+using System.Threading.Tasks;
 
 namespace GRC.WorkManagement
 {
@@ -992,9 +991,10 @@ namespace GRC.WorkManagement
             await _projectFileWorkflowRepository.UpdateAsync(projectFileWorkflow);
             var projectFile = await _projectFileRepository.FirstOrDefaultAsync((int)projectFileWorkflow.ProjectFileId);
 
-            await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), projectFile.FileName + " need your approval", NotificationSeverity.Info);
+          //  await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), projectFile.FileName + " need your approval", NotificationSeverity.Info);
+            await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), new LocalizableString("{0}needyourapproval", GRCConsts.LocalizationSourceName), new Dictionary<string, object> { { "0", projectFile.FileName } }, Abp.Notifications.NotificationSeverity.Info);
 
-                            MailMessage mail = new MailMessage
+            MailMessage mail = new MailMessage
                             {
                                 Subject = "File that need your approval",
                                 Body = "hello",//mailMessage.ToString(),
@@ -1154,7 +1154,8 @@ namespace GRC.WorkManagement
                     {
                         var user = await UserManager.GetUserByIdAsync((long)itm.UserId);
 
-                        await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), projectFile.FileName + "is removed from your approvals", NotificationSeverity.Info);
+                    //    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), projectFile.FileName + "is removed from your approvals", NotificationSeverity.Info);
+                        await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), new LocalizableString("{0}isremovedfromyourapprovals", GRCConsts.LocalizationSourceName), new Dictionary<string, object> { { "0", projectFile.FileName } }, Abp.Notifications.NotificationSeverity.Info);
 
                         MailMessage mail = new MailMessage
                         {

@@ -1,51 +1,52 @@
-﻿using GRC.Authorization.Users;
-using GRC.Inspection;
-using GRC.Inpection;
-using Abp.Organizations;
-using System;
-using System.Linq;
-using System.Linq.Dynamic.Core;
-using Abp.Linq.Extensions;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using Abp.Domain.Repositories;
-using GRC.Inspection.Exporting;
-using GRC.Inspection.Dtos;
-using GRC.Dto;
-using Abp.Application.Services.Dto;
-using GRC.Authorization;
-using Abp.Extensions;
+﻿using Abp.Application.Services.Dto;
 using Abp.Authorization;
-using Microsoft.EntityFrameworkCore;
-using GRC.StoreProcedure;
-using Microsoft.Data.SqlClient;
-using Abp.Net.Mail;
-using GRC.Notifications;
-using Abp.Notifications;
-using GRC.MOC;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using GRC.MRM.Dtos;
-using GRC.WorkManagement;
-using static Abp.Zero.Configuration.AbpZeroSettingNames;
-using Abp.Linq;
-using Abp.Timing;
-using Microsoft.AspNetCore.Http;
-using Microsoft.WindowsAzure.Storage.Blob;
-using System.IO;
-using GRC.FileStorage;
-using GRC.Authorization.Roles;
-using GRC.TrainingManagement.Dtos;
-using GRC.DocumentControl.Dtos;
-using GRC.MRM;
-using GRC.CAR.Dtos;
-using GRC.Authorization.Users.Dto;
-using IdentityServer4.Test;
+using Abp.Domain.Repositories;
 using Abp.Domain.Uow;
-using GRC.QMS.App.InternalAudit.Importing;
-using Newtonsoft.Json;
-using PayPalCheckoutSdk.Orders;
+using Abp.Extensions;
+using Abp.Linq;
+using Abp.Linq.Extensions;
+using Abp.Localization;
+using Abp.Net.Mail;
+using Abp.Notifications;
+using Abp.Organizations;
+using Abp.Timing;
+using GRC.Authorization;
+using GRC.Authorization.Roles;
+using GRC.Authorization.Users;
+using GRC.Authorization.Users.Dto;
+using GRC.CAR.Dtos;
+using GRC.DocumentControl.Dtos;
+using GRC.Dto;
+using GRC.FileStorage;
+using GRC.Inpection;
+using GRC.Inspection;
+using GRC.Inspection.Dtos;
+using GRC.Inspection.Exporting;
 using GRC.InternalAudit.Dtos;
 using GRC.LookUps;
+using GRC.MOC;
+using GRC.MRM;
+using GRC.MRM.Dtos;
+using GRC.Notifications;
+using GRC.QMS.App.InternalAudit.Importing;
+using GRC.StoreProcedure;
+using GRC.TrainingManagement.Dtos;
+using GRC.WorkManagement;
+using IdentityServer4.Test;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.WindowsAzure.Storage.Blob;
+using Newtonsoft.Json;
+using PayPalCheckoutSdk.Orders;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Linq.Dynamic.Core;
+using System.Threading.Tasks;
+using static Abp.Zero.Configuration.AbpZeroSettingNames;
 
 namespace GRC.Inspection
 {
@@ -1052,7 +1053,8 @@ namespace GRC.Inspection
                 {
                     var user = await UserManager.GetUserByIdAsync(itm.Id);
                     var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
-                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "Incident's invesgation and Root cause is completed with Id" + incident.AutoCode + "", NotificationSeverity.Info);
+                  //  await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "Incident's invesgation and Root cause is completed with Id" + incident.AutoCode + "", NotificationSeverity.Info);
+                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), new LocalizableString("IncidentsinvesgationandRootcauseiscompletedwithId{0}", GRCConsts.LocalizationSourceName), new Dictionary<string, object> { { "0", incident.AutoCode } }, Abp.Notifications.NotificationSeverity.Info);
 
                 }
             }
@@ -1142,7 +1144,8 @@ namespace GRC.Inspection
                 {
                     var user = await UserManager.GetUserByIdAsync(itm.Id);
                     var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
-                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "An incident is reported with Id" + incident.AutoCode, NotificationSeverity.Info);
+                 //   await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "An incident is reported with Id" + incident.AutoCode, NotificationSeverity.Info);
+                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), new LocalizableString("AnincidentisreportedwithId{0}", GRCConsts.LocalizationSourceName), new Dictionary<string, object> { { "0", incident.AutoCode } }, Abp.Notifications.NotificationSeverity.Info);
 
                 }
             }
@@ -1330,7 +1333,8 @@ namespace GRC.Inspection
                 {
                     var user = await UserManager.GetUserByIdAsync(itm.Id);
                     var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
-                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "An incident is reported with Id" + incident.AutoCode, NotificationSeverity.Info);
+                 //   await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "An incident is reported with Id" + incident.AutoCode, NotificationSeverity.Info);
+                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), new LocalizableString("AnincidentisreportedwithId{0}", GRCConsts.LocalizationSourceName), new Dictionary<string, object> { { "0", incident.AutoCode } }, Abp.Notifications.NotificationSeverity.Info);
 
                 }
             }
@@ -2996,6 +3000,60 @@ namespace GRC.Inspection
                     }
                 }
                 output.UnsafePracticeDataNames = string.Join(", ", unsafePraticeDataNames);
+            }
+            if (output.Incident.ObservationInvolved != null)
+            {
+                var observationInvolvedArray = output.Incident.ObservationInvolved.Split(',').Select(item => item.Trim()).ToArray();
+                var observationInvolvedDataNames = new List<string>();
+
+                foreach (var unsafePraticeId in observationInvolvedArray)
+                {
+                    if (int.TryParse(unsafePraticeId, out int unsafePraticeDataId))
+                    {
+                        var incidentunsafeParactice = await _lookup_userRepository.FirstOrDefaultAsync(unsafePraticeDataId);
+                        if (incidentunsafeParactice != null)
+                        {
+                            observationInvolvedDataNames.Add(incidentunsafeParactice.FullName.ToString());
+                        }
+                    }
+                }
+                output.ObservationInvolvedDataNames = string.Join(", ", observationInvolvedDataNames);
+            }
+            if (output.Incident.ObservationWintnessName != null)
+            {
+                var observationWitnessNameArray = output.Incident.ObservationWintnessName.Split(',').Select(item => item.Trim()).ToArray();
+                var observationWitnessNameDataNames = new List<string>();
+
+                foreach (var obwitnessId in observationWitnessNameArray)
+                {
+                    if (int.TryParse(obwitnessId, out int obwitnessDataId))
+                    {
+                        var obwitness = await _lookup_userRepository.FirstOrDefaultAsync(obwitnessDataId);
+                        if (obwitness != null)
+                        {
+                            observationWitnessNameDataNames.Add(obwitness.FullName.ToString());
+                        }
+                    }
+                }
+                output.ObservationWitnessDataNames = string.Join(", ", observationWitnessNameDataNames);
+            }
+            if (output.Incident.ObservationCommunicatedTo != null && output.Incident.ObservationCommunicated == 1)
+            {
+                var observationcommToNameArray = output.Incident.ObservationCommunicatedTo.Split(',').Select(item => item.Trim()).ToArray();
+                var observationcommToNameDataNames = new List<string>();
+
+                foreach (var obcomToId in observationcommToNameArray)
+                {
+                    if (int.TryParse(obcomToId, out int obcommToDataId))
+                    {
+                        var obwitness = await _lookup_userRepository.FirstOrDefaultAsync(obcommToDataId);
+                        if (obwitness != null)
+                        {
+                            observationcommToNameDataNames.Add(obwitness.FullName.ToString());
+                        }
+                    }
+                }
+                output.ObservationCommunicationDataNames = string.Join(", ", observationcommToNameDataNames);
             }
             if (output.Incident.IncidentHarmData != null)
             {

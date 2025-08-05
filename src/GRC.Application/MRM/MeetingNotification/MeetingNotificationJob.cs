@@ -1,43 +1,44 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+﻿using Abp;
 using Abp.Authorization.Users;
 using Abp.BackgroundJobs;
+using Abp.Configuration;
 using Abp.Dependency;
 using Abp.Domain.Uow;
 using Abp.Extensions;
 using Abp.IdentityFramework;
 using Abp.Localization;
 using Abp.Localization.Sources;
+using Abp.Net.Mail;
+using Abp.Notifications;
 using Abp.ObjectMapping;
+using Abp.Runtime.Session;
 using Abp.Threading;
+using Abp.Timing;
 using Abp.UI;
-using Microsoft.AspNetCore.Identity;
+using DocumentFormat.OpenXml.Spreadsheet;
 using GRC.Authorization.Roles;
 using GRC.Authorization.Users.Dto;
 using GRC.Authorization.Users.Importing.Dto;
+using GRC.MRM.Dtos;
 using GRC.Notifications;
 using GRC.Storage;
-using Abp.Net.Mail;
-using Abp.Notifications;
-using Abp.Runtime.Session;
+using Ical.Net;
 using Ical.Net.CalendarComponents;
 using Ical.Net.DataTypes;
 using Ical.Net.Serialization;
-using Ical.Net;
-using System.IO;
-using System.Net.Mail;
-using System.Text;
-using GRC.MRM.Dtos;
-using Abp;
-using PayPalCheckoutSdk.Orders;
-using System.Net.Sockets;
-using System.Globalization;
-using Abp.Timing;
+using Microsoft.AspNetCore.Identity;
 using NodaTime.Extensions;
-using Abp.Configuration;
 using NPOI.HPSF;
+using PayPalCheckoutSdk.Orders;
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Net.Mail;
+using System.Net.Sockets;
+using System.Text;
+using System.Threading.Tasks;
 
 namespace GRC.Authorization.Users.Importing
 {
@@ -171,7 +172,8 @@ namespace GRC.Authorization.Users.Importing
                             var userInfo = await UserManager.GetUserByIdAsync(itm);
 
                             Attendee attendee = new Attendee();
-                            AsyncHelper.RunSync(() => _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), "A meeting has been created", NotificationSeverity.Info));
+                         //   AsyncHelper.RunSync(() => _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), "A meeting has been created", NotificationSeverity.Info));
+                            AsyncHelper.RunSync(() => _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), new LocalizableString("Ameetinghasbeencreated", GRCConsts.LocalizationSourceName), null, Abp.Notifications.NotificationSeverity.Info));
                             attendee.AttendeeEmail = userInfo.EmailAddress;
                             attendee.AttendeeName = userInfo.FullName;
                             Attendees.Add(attendee);
@@ -438,7 +440,8 @@ namespace GRC.Authorization.Users.Importing
                             var userInfo = await UserManager.GetUserByIdAsync(itm);
 
                             Attendee attendee = new Attendee();
-                            AsyncHelper.RunSync(() => _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), "A meeting has been created", NotificationSeverity.Info));
+                          //  AsyncHelper.RunSync(() => _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), "A meeting has been created", NotificationSeverity.Info));
+                            AsyncHelper.RunSync(() => _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), new LocalizableString("Ameetinghasbeencreated", GRCConsts.LocalizationSourceName), null, Abp.Notifications.NotificationSeverity.Info));
                             attendee.AttendeeEmail = userInfo.EmailAddress;
                             attendee.AttendeeName = userInfo.FullName;
                             Attendees.Add(attendee);

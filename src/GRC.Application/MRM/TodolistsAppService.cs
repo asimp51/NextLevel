@@ -53,6 +53,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.WindowsAzure.Storage.Blob;
 using Newtonsoft.Json;
 using DocumentFormat.OpenXml.Presentation;
+using Abp.Localization;
 
 namespace GRC.MRM
 {
@@ -1132,7 +1133,8 @@ namespace GRC.MRM
                         //  await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), input.Title, NotificationSeverity.Info);
                         if (input.ParentId != null && itm == AbpSession.UserId)
                         {
-                            await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), input.Title, NotificationSeverity.Info);
+                          //  await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), input.Title, NotificationSeverity.Info);
+                            await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), new LocalizableString("Title{0}", GRCConsts.LocalizationSourceName), new Dictionary<string, object> { { "0", input.Title } }, Abp.Notifications.NotificationSeverity.Info);
 
                         }
                         else
@@ -1234,10 +1236,13 @@ namespace GRC.MRM
                             await _todoAssigneeRepository.InsertOrUpdateAsync(todoAssignee);
                             await _unitOfWorkManager.Current.SaveChangesAsync();
 
-                            await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), input.Title, NotificationSeverity.Info);
+                           // await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), input.Title, NotificationSeverity.Info);
+                            await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), new LocalizableString("Title{0}", GRCConsts.LocalizationSourceName), new Dictionary<string, object> { { "0", input.Title } }, Abp.Notifications.NotificationSeverity.Info);
+
                             if (input.ParentId != null && itm == AbpSession.UserId)
                             {
-                                await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), input.Title, NotificationSeverity.Info);
+                                //await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), input.Title, NotificationSeverity.Info);
+                                await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), new LocalizableString("Title{0}", GRCConsts.LocalizationSourceName), new Dictionary<string, object> { { "0", input.Title } }, Abp.Notifications.NotificationSeverity.Info);
 
                             }
                             else
@@ -1266,7 +1271,9 @@ namespace GRC.MRM
                 {
                     var user = await UserManager.GetUserByIdAsync(todolist.CreatorUserId.Value);
                     todolist.IsCompleted = true;
-                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), todolist.Title + " (This task is completed)", NotificationSeverity.Info);
+                  //  await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), todolist.Title + " (This task is completed)", NotificationSeverity.Info);
+                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), new LocalizableString("{0}Thistaskiscompleted", GRCConsts.LocalizationSourceName), new Dictionary<string, object> { { "0", todolist.Title } }, Abp.Notifications.NotificationSeverity.Info);
+
                     var moc = (from m in _managementOfChangeRepository.GetAll()
                                where m.Id == input.MasterRecordId && input.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.MOC
                                select m).FirstOrDefault();
@@ -1282,7 +1289,8 @@ namespace GRC.MRM
                     todolist.IsCompleted = true;
                     todolist.Completiondate = DateTime.Now;
 
-                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), todolist.Title + " (This task is completed)", NotificationSeverity.Info);
+                   // await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), todolist.Title + " (This task is completed)", NotificationSeverity.Info);
+                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), new LocalizableString("{0}Thistaskiscompleted", GRCConsts.LocalizationSourceName), new Dictionary<string, object> { { "0", todolist.Title } }, Abp.Notifications.NotificationSeverity.Info);
 
                 }
                 Id = input.Id.Value;
@@ -1426,14 +1434,19 @@ namespace GRC.MRM
                     todolist.IsCompleted = false;
                     todolist.Progress = 0;
 
-                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), todolist.Title + " (This task is open again)", NotificationSeverity.Info);
+                  //  await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), todolist.Title + " (This task is open again)", NotificationSeverity.Info);
+                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), new LocalizableString("{0}Thistaskisopenagain", GRCConsts.LocalizationSourceName), new Dictionary<string, object> { { "0", todolist.Title } }, Abp.Notifications.NotificationSeverity.Info);
 
                 }
                 todolist.Status = input.Status;
                 if (input.Status == 4 && todolist.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.MOC)
                 {
                     todolist.IsCompleted = true;
-                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), todolist.Title + " (This task is completed)", NotificationSeverity.Info);
+                   // await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), todolist.Title + " (This task is completed)", NotificationSeverity.Info);
+                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), new LocalizableString("{0}Thistaskiscompleted", GRCConsts.LocalizationSourceName), new Dictionary<string, object> { { "0", todolist.Title } }, Abp.Notifications.NotificationSeverity.Info);
+
+
+
                     var moc = (from m in _managementOfChangeRepository.GetAll()
                                where m.Id == todolist.MasterRecordId && todolist.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.MOC
                                select m).FirstOrDefault();
@@ -1449,8 +1462,8 @@ namespace GRC.MRM
                     todolist.IsCompleted = true;
                     todolist.Progress = 100;
 
-                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), todolist.Title + " (This task is completed)", NotificationSeverity.Info);
-
+                  //  await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), todolist.Title + " (This task is completed)", NotificationSeverity.Info);
+                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), new LocalizableString("{0}Thistaskiscompleted", GRCConsts.LocalizationSourceName), new Dictionary<string, object> { { "0", todolist.Title } }, Abp.Notifications.NotificationSeverity.Info);
                 }
 
                 //await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), todolist.Title + " (This task is completed)", NotificationSeverity.Info);
@@ -1506,7 +1519,8 @@ namespace GRC.MRM
                 todolist.Completiondate = DateTime.Now;
 
                 var user = await UserManager.GetUserByIdAsync(todolist.CreatorUserId.Value);
-                await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), todolist.Title + " (This task is completed)", NotificationSeverity.Info);
+             //   await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), todolist.Title + " (This task is completed)", NotificationSeverity.Info);
+                await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), new LocalizableString("{0}Thistaskiscompleted", GRCConsts.LocalizationSourceName), new Dictionary<string, object> { { "0", todolist.Title } }, Abp.Notifications.NotificationSeverity.Info);
 
             }
             await _todolistRepository.UpdateAsync(todolist);
@@ -1593,7 +1607,8 @@ namespace GRC.MRM
                         await _todoAssigneeRepository.InsertOrUpdateAsync(todoAssignee);
                         await _unitOfWorkManager.Current.SaveChangesAsync();
 
-                        await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), input.Title, NotificationSeverity.Info);
+                     //   await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), input.Title, NotificationSeverity.Info);
+                        await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), new LocalizableString("Title{0}", GRCConsts.LocalizationSourceName), new Dictionary<string, object> { { "0", input.Title } }, Abp.Notifications.NotificationSeverity.Info);
 
                         await BackgroundJobManager.EnqueueAsync<TaskNotificationJob, TaskNotificationJobArgs>(new TaskNotificationJobArgs
                         {
@@ -1676,7 +1691,8 @@ namespace GRC.MRM
                         await _todoAssigneeRepository.InsertOrUpdateAsync(todoAssignee);
                         await _unitOfWorkManager.Current.SaveChangesAsync();
 
-                        await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), input.Title, NotificationSeverity.Info);
+                      //  await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), input.Title, NotificationSeverity.Info);
+                        await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), new LocalizableString("Title{0}", GRCConsts.LocalizationSourceName), new Dictionary<string, object> { { "0", input.Title } }, Abp.Notifications.NotificationSeverity.Info);
 
                         await BackgroundJobManager.EnqueueAsync<TaskNotificationJob, TaskNotificationJobArgs>(new TaskNotificationJobArgs
                         {
