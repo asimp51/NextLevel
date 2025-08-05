@@ -1097,12 +1097,17 @@ namespace GRC.Inspection
             }
             if (input.ObservationInvolvedList != null)
             {
-                input.ObservationInvolved = string.Join(",", input.ObservationInvolvedList);
+                incident.ObservationInvolved = string.Join(",", input.ObservationInvolvedList);
 
             }
             if (input.ObservationWintnessList != null)
             {
-                input.ObservationWintnessName = string.Join(",", input.ObservationWintnessList);
+                incident.ObservationWintnessName = string.Join(",", input.ObservationWintnessList);
+
+            }
+            if (input.ObservationCommunicatedToList != null)
+            {
+                incident.ObservationCommunicatedTo = string.Join(",", input.ObservationCommunicatedToList);
 
             }
             if (input.UnsafePractices != null)
@@ -3001,42 +3006,8 @@ namespace GRC.Inspection
                 }
                 output.UnsafePracticeDataNames = string.Join(", ", unsafePraticeDataNames);
             }
-            if (output.Incident.ObservationInvolved != null)
-            {
-                var observationInvolvedArray = output.Incident.ObservationInvolved.Split(',').Select(item => item.Trim()).ToArray();
-                var observationInvolvedDataNames = new List<string>();
-
-                foreach (var unsafePraticeId in observationInvolvedArray)
-                {
-                    if (int.TryParse(unsafePraticeId, out int unsafePraticeDataId))
-                    {
-                        var incidentunsafeParactice = await _lookup_userRepository.FirstOrDefaultAsync(unsafePraticeDataId);
-                        if (incidentunsafeParactice != null)
-                        {
-                            observationInvolvedDataNames.Add(incidentunsafeParactice.FullName.ToString());
-                        }
-                    }
-                }
-                output.ObservationInvolvedDataNames = string.Join(", ", observationInvolvedDataNames);
-            }
-            if (output.Incident.ObservationWintnessName != null)
-            {
-                var observationWitnessNameArray = output.Incident.ObservationWintnessName.Split(',').Select(item => item.Trim()).ToArray();
-                var observationWitnessNameDataNames = new List<string>();
-
-                foreach (var obwitnessId in observationWitnessNameArray)
-                {
-                    if (int.TryParse(obwitnessId, out int obwitnessDataId))
-                    {
-                        var obwitness = await _lookup_userRepository.FirstOrDefaultAsync(obwitnessDataId);
-                        if (obwitness != null)
-                        {
-                            observationWitnessNameDataNames.Add(obwitness.FullName.ToString());
-                        }
-                    }
-                }
-                output.ObservationWitnessDataNames = string.Join(", ", observationWitnessNameDataNames);
-            }
+            
+            
             if (output.Incident.ObservationCommunicatedTo != null && output.Incident.ObservationCommunicated == 1)
             {
                 var observationcommToNameArray = output.Incident.ObservationCommunicatedTo.Split(',').Select(item => item.Trim()).ToArray();
