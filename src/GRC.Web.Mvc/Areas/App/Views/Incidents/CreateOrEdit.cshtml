@@ -839,7 +839,7 @@
                                                     <label class="custom-control-label" for="Incident_IsSafe2">@L("Both")</label>
                                                 </div>
                                             </div>
-                                            <div class="row mb-2">
+                                            <div class="row mb-2" @Html.Raw((Model.Incident.IsSafe == 2 || Model.Incident.IsSafe == 3) ? "" : "style=\"display:none\"")>
                                                 <div class="col-md-12" id="UnsafeConditionId">
                                                     <div class="form-group">
                                                         <label class="form-label" for="incidentUnsafeConditionId">@L("IncidentUnsafeCondition")</label>
@@ -850,7 +850,7 @@
 
                                                 </div>
                                             </div>
-                                                <div class="row mb-2">
+                                            <div class="row mb-2" @Html.Raw((Model.Incident.IsSafe == 1 || Model.Incident.IsSafe == 3) ? "" : "style=\" display:none\"")>
                                                 <div class="col-md-12" id="UnsafePeopleId">
                                                    
 
