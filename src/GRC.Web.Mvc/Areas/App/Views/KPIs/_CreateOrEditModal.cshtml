@@ -60,6 +60,143 @@
 .irs-bar { 
   background: #66b032;
 }
+
+/* KPI Badge Styles */
+.kpi-badge {
+    display: inline-flex;
+    align-items: center;
+    margin: 2px;
+    padding: 4px 8px;
+    border-radius: 15px;
+    background-color: #007bff !important;
+    color: white;
+    font-size: 12px;
+    font-weight: 500;
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    cursor: default;
+    position: relative;
+    z-index: 1;
+}
+
+.kpi-badge .kpi-remove {
+    margin-left: 5px;
+    font-size: 10px;
+    opacity: 0.8;
+    transition: opacity 0.2s;
+}
+
+.kpi-badge .kpi-remove:hover {
+    opacity: 1;
+    transform: scale(1.1);
+}
+
+#formulaEditor {
+    min-height: 80px;
+    padding: 10px;
+    border: 2px solid #e3e6f0;
+    border-radius: 5px;
+    background-color: #fff;
+    line-height: 1.5;
+}
+
+#formulaEditor:focus {
+    outline: none;
+    border-color: #80bdff;
+    box-shadow: 0 0 5px rgba(128, 189, 255, 0.5);
+}
+
+#formulaEditor.is-valid {
+    border-color: #28a745;
+}
+
+#formulaEditor.is-invalid {
+    border-color: #dc3545;
+}
+
+/* Formula Operator Buttons */
+.formula-operators {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+    border: 1px solid #e3e6f0;
+}
+
+.operator-buttons {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.kpi-formula-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    border: 2px solid transparent;
+    font-size: 16px;
+}
+
+.btn-operator {
+    background: linear-gradient(135deg, #007bff, #0056b3);
+    color: white;
+    box-shadow: 0 2px 4px rgba(0, 123, 255, 0.3);
+}
+
+.btn-operator:hover {
+    background: linear-gradient(135deg, #0056b3, #004085);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 123, 255, 0.4);
+    color: white;
+    text-decoration: none;
+}
+
+.btn-operator:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 4px rgba(0, 123, 255, 0.3);
+}
+
+.btn-parenthesis {
+    background: linear-gradient(135deg, #28a745, #1e7e34);
+    color: white;
+    box-shadow: 0 2px 4px rgba(40, 167, 69, 0.3);
+}
+
+.btn-parenthesis:hover {
+    background: linear-gradient(135deg, #1e7e34, #155724);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(40, 167, 69, 0.4);
+    color: white;
+    text-decoration: none;
+}
+
+.btn-parenthesis:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 4px rgba(40, 167, 69, 0.3);
+}
+
+.kpi-formula-button i {
+    font-size: 14px;
+}
+
+.kpi-formula-button span {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.kpi-formula-button:focus {
+    outline: none;
+    border-color: #80bdff;
+    box-shadow: 0 0 0 3px rgba(128, 189, 255, 0.25);
+}
 </style>
 
 
@@ -271,56 +408,7 @@
 			</div>
 
 
-			@*<div class="row mt-3">
-				<div class="col-md-12 ">
-					<div class="form-group">
-						<label class="form-label" for="KPI_Visualization">@L("Visualization")</label>
-						<div class="frame-wrap">
-							<div class="form-check-inline ml-auto">
-								<div class="custom-control custom-radio">
-									<input type="radio" id="customRadio3" value="1" name="visualization" class="custom-control-input" @Html.Raw((Model.KPI.Visualization == 1 || Model.KPI.Visualization == 0)? "checked=\"checked\"" : "")>
-									<label class="custom-control-label" for="customRadio3">@L("Growing")</label>
-								</div>
-							</div>
-							<div class="form-check-inline">
-								<div class="custom-control custom-radio">
-									<input type="radio" id="customRadio0" value="2" name="visualization" class="custom-control-input" @Html.Raw(Model.KPI.Visualization == 2 ? "checked=\"checked\"" : "")>
-									<label class="custom-control-label" for="customRadio0">@L("Horizontal")</label>
 
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-			<div class="row mt-3">
-				<div class="col-md-6">
-					<div class="form-group">
-						<label class="form-label" id="KPI_StartValuelbl" for="KPI_StartValue">@L("StartValue")*</label>
-						<input class="form-control m-input" id="KPI_StartValue" required value="@(Model.KPI.StartValue==null ? 0 :Model.KPI.StartValue)" type="number" name="startValue" />
-					</div>
-				</div>
-
-				<div class="col-md-6">
-
-					<div class="form-group">
-						<label class="form-label" id="KPI_TargetValuelbl" required for="KPI_TargetValue">@L("TargetValue")*</label>
-						<input class="form-control m-input" id="KPI_TargetValue" value="@(Model.KPI.TargetValue==null ? 100 :Model.KPI.TargetValue)" type="number" name="targetValue" />
-					</div>
-				</div>
-			</div>
-			<div class="row mt-3" id="Thresholds" @((Model.KPI.Visualization==1 || Model.KPI.Visualization==0) ? "style=display:none" : "")>
-				<div class="col-md-12 ">
-					<label class="form-label" for="KPI_Thresholds">@L("Thresholds")</label>
-					<input class="form-control m-input" id="KPI_Thresholds"  type="number" name="thresholds" />
-					<input  id="KPI_ThresholdsStart" value="@Model.KPI.ThresholdsStart" type="hidden" name="thresholdsStart" />
-					<input  id="KPI_ThresholdsEnd" value="@Model.KPI.ThresholdsEnd" type="hidden" name="thresholdsEnd" />
-
-					
-
-				</div>
-			</div>
-*@
 			       <div class="accordion accordion-clean" id="js_demo_accordion-2">
 						<div class="card">
 							<div class="card-header">
@@ -349,14 +437,27 @@
                 @Html.DropDownList("IsFormula", new SelectList(Model.KPIList, "Id", "DisplayName"),@L("NoKpiSelected"), new { @class = "form-control status-input" })
             </div>
             <div class="col-md-8">
-										<div class="blue mt-4">
-											
-											<a href="#" data-value="+" tabindex="12" class="kpi-formula-button" style="margin-left: 10px;">+</a>
-											<a href="#" data-value="-" tabindex="13" class="kpi-formula-button">-</a>
-											<a href="#" data-value="/" tabindex="14" class="kpi-formula-button">/</a>
-											<a href="#" data-value="*" tabindex="15" class="kpi-formula-button">*</a>
-											<a href="#" data-value="(" tabindex="16" class="kpi-formula-button">(</a>
-											<a href="#" data-value=")" tabindex="17" class="kpi-formula-button">)</a>
+
+										<div class="operator-buttons mt-4">
+												<a href="#" data-value="+" tabindex="12" class="kpi-formula-button btn-operator" title="Addition">
+													<i class="fas fa-plus"></i>
+												</a>
+												<a href="#" data-value="-" tabindex="13" class="kpi-formula-button btn-operator" title="Subtraction">
+													<i class="fas fa-minus"></i>
+												</a>
+												<a href="#" data-value="*" tabindex="14" class="kpi-formula-button btn-operator" title="Multiplication">
+													<i class="fas fa-times"></i>
+												</a>
+												<a href="#" data-value="/" tabindex="15" class="kpi-formula-button btn-operator" title="Division">
+													<i class="fas fa-divide"></i>
+												</a>
+												<a href="#" data-value="(" tabindex="16" class="kpi-formula-button btn-parenthesis" title="Opening Parenthesis">
+													<span>(</span>
+												</a>
+												<a href="#" data-value=")" tabindex="17" class="kpi-formula-button btn-parenthesis" title="Closing Parenthesis">
+													<span>)</span>
+												</a>
+											</div>
 											<i title="Calculated KPIs enable you to automatically create a KPI based on the values of two or more existing KPIs or add your own formulas similar to excel. For example Sales revenue / Number of sales would automatically display the average value per sale" class="ui-tooltip-icon">
 												<svg viewBox="0 0 18 18" class="init">
 													<path d="M14,1c0.6,0,1,0.4,1,1v12c0,0.6-0.4,1-1,1H2c-0.6,0-1-0.4-1-1V2c0-0.6,0.4-1,1-1H14 M14,0H2C0.9,0,0,0.9,0,2v12c0,1.1,0.9,2,2,2h12c1.1,0,2-0.9,2-2V2C16,0.9,15.1,0,14,0L14,0z" xmlns="http://www.w3.org/2000/svg"></path>
@@ -374,8 +475,8 @@
 													</g>
 												</svg>
 											</i>
-											<br>
-										</div>
+											
+										
             </div>
             
         </div>

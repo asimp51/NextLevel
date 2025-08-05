@@ -1,0 +1,723 @@
+﻿@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.KPIs
+@model CreateOrEditKPIModalViewModel
+@using Abp.Extensions
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditKPI")) : L("CreateNewKPI")))
+<style>
+
+
+
+
+	.weekDays-selector input {
+		display: none !important;
+	}
+
+		.weekDays-selector input[type=checkbox] + label {
+			display: inline-block;
+			border-radius: 6px;
+			background: #dddddd;
+			height: 40px;
+			width: 40px;
+			margin-right: 3px;
+			line-height: 40px;
+			text-align: center;
+			cursor: pointer;
+		}
+
+		.weekDays-selector input[type=checkbox]:checked + label {
+			background: #2AD705;
+			color: #ffffff;
+		}
+	.irs-line-left {
+  background: #FFBF00;
+  width: 40%;
+}
+
+.irs-line-mid {
+  background:#66b032 ;
+}
+
+.irs-line-mid:before {
+  content: '';
+  background-color: #52a8eccc;
+  position: absolute;
+  left: 54%;
+  top: 0;
+  right: 0;
+  bottom: 0;
+}
+
+.irs-line-right {
+  background: #52a8eccc;
+  width: 40%;
+}
+
+.irs-line-mid {
+  width: 0 !important;
+}
+
+.irs-bar { 
+  background: #66b032;
+}
+
+/* KPI Badge Styles */
+.kpi-badge {
+    display: inline-flex;
+    align-items: center;
+    margin: 2px;
+    padding: 4px 8px;
+    border-radius: 15px;
+    background-color: #007bff !important;
+    color: white;
+    font-size: 12px;
+    font-weight: 500;
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    cursor: default;
+    position: relative;
+    z-index: 1;
+}
+
+.kpi-badge .kpi-remove {
+    margin-left: 5px;
+    font-size: 10px;
+    opacity: 0.8;
+    transition: opacity 0.2s;
+}
+
+.kpi-badge .kpi-remove:hover {
+    opacity: 1;
+    transform: scale(1.1);
+}
+
+#formulaEditor {
+    min-height: 80px;
+    padding: 10px;
+    border: 2px solid #e3e6f0;
+    border-radius: 5px;
+    background-color: #fff;
+    line-height: 1.5;
+}
+
+#formulaEditor:focus {
+    outline: none;
+    border-color: #80bdff;
+    box-shadow: 0 0 5px rgba(128, 189, 255, 0.5);
+}
+
+#formulaEditor.is-valid {
+    border-color: #28a745;
+}
+
+#formulaEditor.is-invalid {
+    border-color: #dc3545;
+}
+
+/* Formula Operator Buttons */
+.formula-operators {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+    border: 1px solid #e3e6f0;
+}
+
+.operator-buttons {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.kpi-formula-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    border: 2px solid transparent;
+    font-size: 16px;
+}
+
+.btn-operator {
+    background: linear-gradient(135deg, #007bff, #0056b3);
+    color: white;
+    box-shadow: 0 2px 4px rgba(0, 123, 255, 0.3);
+}
+
+.btn-operator:hover {
+    background: linear-gradient(135deg, #0056b3, #004085);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 123, 255, 0.4);
+    color: white;
+    text-decoration: none;
+}
+
+.btn-operator:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 4px rgba(0, 123, 255, 0.3);
+}
+
+.btn-parenthesis {
+    background: linear-gradient(135deg, #28a745, #1e7e34);
+    color: white;
+    box-shadow: 0 2px 4px rgba(40, 167, 69, 0.3);
+}
+
+.btn-parenthesis:hover {
+    background: linear-gradient(135deg, #1e7e34, #155724);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(40, 167, 69, 0.4);
+    color: white;
+    text-decoration: none;
+}
+
+.btn-parenthesis:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 4px rgba(40, 167, 69, 0.3);
+}
+
+.kpi-formula-button i {
+    font-size: 14px;
+}
+
+.kpi-formula-button span {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.kpi-formula-button:focus {
+    outline: none;
+    border-color: #80bdff;
+    box-shadow: 0 0 0 3px rgba(128, 189, 255, 0.25);
+}
+</style>
+
+
+<div class="modal-body">
+	<div id="KPIInformationsTab">
+		<form name="KPIInformationsForm" role="form" novalidate class="form-validation">
+
+			@if (Model.IsEditMode)
+			{
+				<input type="hidden" name="id" id="id" value="@Model.KPI.Id" />
+			}
+
+			<div class="row">
+				<div class="col-md-6">
+					<div class="form-group">
+						<label class="form-label" for="KPI_KPIName">@L("KPIName")</label>
+						<input class="form-control" id="KPI_KPIName" value="@Model.KPI.KPIName" type="text" name="kpiName" required />
+					</div>
+				</div>
+				<div class="col-md-6">
+					<div class="form-group">
+						<label class="form-label" for="organizationUnitId">@L("OrganizationUnitDisplayName")</label>
+						@Html.DropDownList("organizationUnitId", new SelectList(Model.KPIOrganizationUnitList, "Value", "Text", @Model.KPI.OrganizationUnitId, "Group.Name"), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
+
+</div>
+				</div>
+			</div>
+
+				<div class="row mt-3">
+				<div class="col-md-6">
+					<div class="form-group">
+						<label class="form-label" for="organizationUnitId">@L("Responsibility")</label>
+
+						<ejs-dropdowntree  id="assignedTo" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+										  itemTemplate="${conditionalTemplate(data)}"
+										  valueTemplate="${valueTemplate(data)}">
+							<e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.KPIlistUserList" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
+						</ejs-dropdowntree>
+					</div>
+				</div>
+					<div class="col-md-6">
+						<div class="form-group">
+							<label class="form-label" for="organizationUnitId">@L("Perspective")</label>
+							@Html.DropDownList("perspective", new SelectList(Model.PerspectiveList, "Value", "Text", (Model.IsEditMode ? Model.KPI.Perspective.ToString() : "")), new { @class = "form-control", @required = "required" })
+
+							
+						</div>
+					</div>
+				</div>
+			<div class="row mt-3">
+				<div class="col-md-12">
+					<div class="form-group">
+						<label class="form-label" for="KPI_Description">@L("Description")</label>
+						<textarea class="form-control" id="KPI_Description" value="@Model.KPI.Description" type="text" name="description">@Model.KPI.Description</textarea>
+					</div>
+				</div>
+			</div>
+			<div class="row mt-3">
+				<div class="col-md-4">
+					<div class="form-group">
+						<label class="form-label" for="KPI_Frequency">@L("KPIFrequency") *</label>
+						@if(Model.IsEditMode)
+						{
+							<input type="hidden" id="frequency" name="frequency" value="@(Model.KPI.Frequency == 1 ? 1 : Model.KPI.Frequency == 2 ? 2 : Model.KPI.Frequency == 3 ? 3 : Model.KPI.Frequency == 4 ? 4 : 5)" />
+							<input type="text" class="form-control" readonly  value="@(Model.KPI.Frequency == 1 ? "Daily" : Model.KPI.Frequency == 2 ? "Weekly" : Model.KPI.Frequency == 3 ? "Monthly" : Model.KPI.Frequency == 4 ? "Quarterly" : "Yearly")" />
+
+						}
+						else
+						{
+						@Html.DropDownList("frequency", new SelectList(Model.FrequencyList, "Value", "Text", (Model.IsEditMode ? Model.KPI.Frequency.ToString() : "")), new { @class = "form-control" ,@required="required" })
+						}
+					</div>
+				</div>
+				<div class="col-md-3">
+					<div class="form-group">
+						<label class="form-label" for="KPI_Metric">@L("KPIFormat")</label>
+						@Html.DropDownList("metric", new SelectList(Model.MetricList, "Value", "Text", (Model.IsEditMode ? Model.KPI.Metric.ToString() : "")), new { @class = "form-control" })
+
+					</div>
+				</div>
+				<div class="col-md-3">
+					<div class="form-group">
+						<label class="form-label" for="KPI_MetricName">@L("Other")</label>
+						<input class="form-control m-input" id="KPI_MetricName" value="@Model.KPI.MetricName" type="text" name="metricName" />
+
+					</div>
+				</div>
+				
+			</div>
+
+			<div class="accordion accordion-clean" id="js_demo_accordion-1">
+				<div class="card">
+					<div class="card-header">
+						<a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-1a" aria-expanded="false">
+							<span class="mr-2">
+								<span class="collapsed-reveal">
+									<i class="fal fa-minus fs-xl"></i>
+								</span>
+								<span class="collapsed-hidden">
+									<i class="fal fa-plus fs-xl"></i>
+								</span>
+							</span>
+							@L("MoreOptions")
+						</a>
+					</div>
+					<div id="js_demo_accordion-1a" class="collapse" data-parent="#js_demo_accordion-1" style="">
+						<div class="card-body">
+							<div id="Pname">
+
+
+								<div class="row">
+									<div class="col-md-3 mb-3">
+
+										<div class="form-group">
+											<label class="form-label" id="KPI_TargetValuelbl" required for="KPI_TargetValue">@L("KPITarget")</label>
+											<input class="form-control m-input" id="KPI_TargetValue" value="@Model.KPI.TargetValue" type="number" name="targetValue" />
+										</div>
+									</div>
+									<div class="col-md-3 mb-3">
+										<label for="Project_Enddate" class="form-label">@L("KPIDirection")</label>
+										@Html.DropDownList("direction", new SelectList(Model.DirectionList, "Value", "Text", (Model.IsEditMode ? Model.KPI.Direction.ToString() : "")), new { @class = "form-control status-input" })
+									</div>
+									<div class="col-md-3 mb-3">
+										<label for="Project_Startdate" class="form-label">@L("Category")</label>
+										@Html.DropDownList("kPICategoryId", new SelectList(Model.KPICategoryList, "Id", "DisplayName", (Model.IsEditMode ? Model.KPI.KPICategoryId.ToString() : "")), new { @class = "form-control status-input" })
+									</div>
+									
+									<div class="col-md-3 mb-3">
+										<label for="Project_Color" class="form-label">@L("HowistheKPIaggregated")</label>
+										@Html.DropDownList("aggregated", new SelectList(Model.AggregatedList, "Value", "Text", (Model.IsEditMode ? Model.KPI.Aggregated.ToString() : "")), new { @class = "form-control status-input" })
+									</div>
+								</div>
+
+
+								<div class="row mb-3">
+
+								
+									<div class="col-md-8">
+										<label for="Project_Color" class="form-label">@L("KPIThresholds")</label>
+										<div class="blue">
+											<img src="/Images/rag_values.png" style="clear: both; display: block; margin: 0px 0px 3px 34px;">
+											<input data-type="RAG" id="RAG01" name="RAG01" value="@(Model.KPI.RAG01 == null ? 0 : Model.KPI.RAG01)" tabindex="20" type="text" style="width: 70px; margin-right: 33px; text-align: right;">
+											<input data-type="RAG" id="RAG02" name="RAG02" value="@(Model.KPI.RAG02 == null ? 75 : Model.KPI.RAG02)" tabindex="21" type="text" style="width: 70px; margin-right: 36px; text-align: right;">
+											<input data-type="RAG" id="RAG03" name="RAG03" value="@(Model.KPI.RAG03 == null ? 90 : Model.KPI.RAG03)" tabindex="22" type="text" style="width: 70px; margin-right: 33px; text-align: right;">
+											<input data-type="Rag" id="RAG04" name="RAG04" value="@(Model.KPI.RAG04 == null ? 100 : Model.KPI.RAG04)" tabindex="23" type="text" style="width: 70px; text-align: right;">
+											<i title="Enter the Red, Amber and Green thresholds to highlight actual values across the application." class="ui-tooltip-icon">
+												<svg viewBox="0 0 18 18" class="init">
+													<path d="M14,1c0.6,0,1,0.4,1,1v12c0,0.6-0.4,1-1,1H2c-0.6,0-1-0.4-1-1V2c0-0.6,0.4-1,1-1H14 M14,0H2C0.9,0,0,0.9,0,2v12c0,1.1,0.9,2,2,2h12c1.1,0,2-0.9,2-2V2C16,0.9,15.1,0,14,0L14,0z" xmlns="http://www.w3.org/2000/svg"></path>
+													<g xmlns="http://www.w3.org/2000/svg">
+														<rect x="7.5" y="6.5" width="1" height="6" class="info-svg"></rect>
+
+														<path d="M8,7v5V7 M9,6H7v7h2V6L9,6z"></path>
+
+													</g>
+													<g xmlns="http://www.w3.org/2000/svg">
+														<rect x="7.5" y="3.5" width="1" height="1" class="info-svg"></rect>
+
+														<polygon points="9,3 7,3 7,5 9,5 9,3"></polygon>
+
+													</g>
+												</svg>
+											</i>
+										</div>
+									</div>
+
+								</div>
+								<div class="row mb-3">
+									<div class="col-md-12">
+										<label class="form-label" id="KPI_StartValuelbl" for="KPI_StartValue">@L("Whatisyourworkingweek")</label>
+										<div class="weekDays-selector">
+
+											@if (!Model.IsEditMode)
+											{
+												@foreach (var itm in Model.Days)
+												{
+													<input type="checkbox" value="@itm.id" class="weekday" id="@itm.name" name="WorkingDays">
+													<label for="@itm.name">@itm.name.Substring(0, 3)</label>
+
+												}
+											}
+											else
+											{
+												@foreach (var itm in Model.Days)
+												{
+													if (Model.KPI.WorkingDaysList != null && Model.KPI.WorkingDaysList.Contains(itm.id))
+													{
+														<input type="checkbox" value="@itm.id" checked class="weekday" id="@itm.name" name="WorkingDays">
+														<label for="@itm.name">@itm.name.Substring(0, 3)</label>
+													}
+													else
+													{
+														<input type="checkbox" value="@itm.id" class="weekday" id="@itm.name" name="WorkingDays">
+														<label for="@itm.name">@itm.name.Substring(0, 3)</label>
+													}
+
+												}
+											}
+										</div>
+
+									</div>
+								</div>
+								
+							</div>
+
+						</div>
+					</div>
+				</div>
+
+			</div>
+
+
+
+			       <div class="accordion accordion-clean" id="js_demo_accordion-2">
+						<div class="card">
+							<div class="card-header">
+						<a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-2a" aria-expanded="false">
+									<span class="mr-2">
+										<span class="collapsed-reveal">
+											<i class="fal fa-minus fs-xl"></i>
+										</span>
+										<span class="collapsed-hidden">
+											<i class="fal fa-plus fs-xl"></i>
+										</span>
+									</span>
+							@L("CreateFormula")
+								</a>
+							</div>
+							<div id="js_demo_accordion-2a" class="collapse" data-parent="#js_demo_accordion-2" style="">
+								<div class="card-body">
+									           <div id="Pname">
+
+           
+                   
+                      <div class="row mb-3">
+
+            <div class="col-md-4">
+										<label for="Project_Color" class="form-label">@L("IsthisacalculatedKPI")</label>
+                @Html.DropDownList("IsFormula", new SelectList(Model.KPIList, "Id", "DisplayName"),@L("NoKpiSelected"), new { @class = "form-control status-input" })
+            </div>
+            <div class="col-md-8">
+										
+											<div class="operator-buttons mt-4">
+												<a href="#" data-value="+" tabindex="12" class="kpi-formula-button btn-operator" title="Addition">
+													<i class="fas fa-plus"></i>
+												</a>
+												<a href="#" data-value="-" tabindex="13" class="kpi-formula-button btn-operator" title="Subtraction">
+													<i class="fas fa-minus"></i>
+												</a>
+												<a href="#" data-value="*" tabindex="14" class="kpi-formula-button btn-operator" title="Multiplication">
+													<i class="fas fa-times"></i>
+												</a>
+												<a href="#" data-value="/" tabindex="15" class="kpi-formula-button btn-operator" title="Division">
+													<i class="fas fa-divide"></i>
+												</a>
+												<a href="#" data-value="(" tabindex="16" class="kpi-formula-button btn-parenthesis" title="Opening Parenthesis">
+													<span>(</span>
+												</a>
+												<a href="#" data-value=")" tabindex="17" class="kpi-formula-button btn-parenthesis" title="Closing Parenthesis">
+													<span>)</span>
+												</a>
+											</div>
+											<i title="Calculated KPIs enable you to automatically create a KPI based on the values of two or more existing KPIs or add your own formulas similar to excel. For example Sales revenue / Number of sales would automatically display the average value per sale" class="ui-tooltip-icon">
+												<svg viewBox="0 0 18 18" class="init">
+													<path d="M14,1c0.6,0,1,0.4,1,1v12c0,0.6-0.4,1-1,1H2c-0.6,0-1-0.4-1-1V2c0-0.6,0.4-1,1-1H14 M14,0H2C0.9,0,0,0.9,0,2v12c0,1.1,0.9,2,2,2h12c1.1,0,2-0.9,2-2V2C16,0.9,15.1,0,14,0L14,0z" xmlns="http://www.w3.org/2000/svg"></path>
+													<g xmlns="http://www.w3.org/2000/svg">
+														<rect x="7.5" y="6.5" width="1" height="6" class="info-svg"></rect>
+
+														<path d="M8,7v5V7 M9,6H7v7h2V6L9,6z"></path>
+
+													</g>
+													<g xmlns="http://www.w3.org/2000/svg">
+														<rect x="7.5" y="3.5" width="1" height="1" class="info-svg"></rect>
+
+														<polygon points="9,3 7,3 7,5 9,5 9,3"></polygon>
+
+													</g>
+												</svg>
+											</i>
+											
+										
+            </div>
+            
+        </div>
+                   <div class="row mb-3">
+									<div class="col-md-12">
+
+										<div  contenteditable="true" id="formulaEditor" name="formula">
+										</div>
+
+									</div>
+
+								</div>
+
+								<div class="row mb-3">
+									<div class="col-md-3">
+
+										<div class="form-group">
+											<label class="form-label" id="KPI_TargetValuelbl" required for="KPI_TargetValue">@L("CalculatedBy")</label>
+											@Html.DropDownList("calculatedBy", new SelectList(Model.CalculatedByList, "Value", "Text", (Model.IsEditMode ? Model.KPI.CalculatedBy.ToString() : "")), new { @class = "form-control status-input" })
+										</div>
+
+									</div>
+									<div class="col-md-3 mt-5">
+										<div class="form-group">
+											<div class="custom-control custom-switch">
+												<input id="AgendaMinute_AssignTask" class="custom-control-input" value="true" type="checkbox" name="isCalculatedTarget" @Html.Raw(Model.KPI.IsCalculatedTarget ? "checked=\"checked\"" : "")>
+
+												<label class="custom-control-label" for="AgendaMinute_AssignTask">@L("CalculatedThisTarget")</label>
+											</div>
+										</div>
+									</div>
+
+								</div>
+
+
+							</div>
+
+                                </div>
+							</div>
+						</div>
+                        
+                    </div>
+
+		</form>
+	</div>
+</div>
+<script type="text/javascript">
+
+	var data = @Html.Raw(Json.Serialize(Model.KPIlistUserList));
+
+	
+	function created() {
+		debugger;
+		var dropdownTree = document.getElementById("assignedTo").ej2_instances[0];
+		dropdownTree.treeObj.properties.nodeSelecting = function (args) {
+			if (args.node.classList.contains("e-level-1")) {
+				args.cancel = true;
+			}
+		}
+	}
+
+	$(document).ready(function () {
+		debugger;
+		var dropDownTreeInstance = ej.base.getComponent(document.getElementById('assignedTo'), 'dropdowntree');
+		var selectedItem = data.find(item => item.userId === '@Model.KPI.AssignedTo');
+
+		if (selectedItem) {
+			// Set the selected value based on the id of the matched item
+			dropDownTreeInstance.value = [selectedItem.id];
+			dropDownTreeInstance.dataBind();
+		}
+	});
+
+
+	$('#AuditReportScroll').slimScroll(
+		{
+			position: 'right',
+			height: '550px',
+			railVisible: true,
+			alwaysVisible: true,
+			//    start:'bottom'
+		});
+</script>
+@*<script>
+	var _$thresholds = $("#KPI_Thresholds");
+
+	if ($("#id").val()!=undefined)
+	{
+		_$thresholds.ionRangeSlider({
+		skin: "big",
+						type: "double",
+						min:@(Model.KPI.StartValue == null ? 0 : Model.KPI.StartValue) ,
+						max: @(Model.KPI.TargetValue == null ? 100 : Model.KPI.TargetValue),
+						from: @(Model.KPI.ThresholdsStart == null ? 40 : Model.KPI.ThresholdsStart),
+						to:@(Model.KPI.ThresholdsEnd == null ? 80 : Model.KPI.ThresholdsEnd) ,
+						//grid: true,
+						step: 1,
+						 onChange: function (data) {
+							 debugger;
+            var leftWidth = Math.ceil(data.from_percent);
+            var rightWidth = 100 - leftWidth;
+            // set left side width
+            $(".irs-line-left").width(leftWidth + "%" ); 
+			// set right side width
+            $(".irs-line-right").width(rightWidth + "%" ); 
+			$("#KPI_ThresholdsStart").val(data.from);
+			$("#KPI_ThresholdsEnd").val(data.to)
+
+        }
+		
+		
+	});
+			var _percentage= (Math.ceil($("#KPI_ThresholdsStart").val())/(Math.ceil($("#KPI_StartValue").val())+ Math.ceil($("#KPI_TargetValue").val())))*100;
+	 $(".irs-line-left").width(Math.ceil(_percentage)+"%"); 
+			// set right side width
+      $(".irs-line-right").width(Math.ceil((100-_percentage))+"%"); 
+	}
+	else
+	{
+		_$thresholds.ionRangeSlider({
+		skin: "big",
+						type: "double",
+						min: 0  ,
+						max: 100 ,
+						from: 40 ,
+						to: 80  ,
+					//	grid: true,
+						step: 1,
+						 onChange: function (data) {
+							 debugger;
+            var leftWidth = Math.ceil(data.from_percent);
+            var rightWidth = 100 - leftWidth;
+            // set left side width
+            $(".irs-line-left").width(leftWidth + "%" ); 
+			// set right side width
+            $(".irs-line-right").width(rightWidth + "%" ); 
+			$("#KPI_ThresholdsStart").val(data.from);
+			$("#KPI_ThresholdsEnd").val(data.to)
+
+        }
+  
+
+	});
+	}
+			    var _$thresholdsinstance = _$thresholds.data("ionRangeSlider");
+
+	$("#KPI_StartValue").on("focusout", function () {
+		_$thresholdsinstance.update({
+            min: $("#KPI_StartValue").val(),
+            max: $("#KPI_TargetValue").val(),
+         //   from: from,
+          //  to: to,
+            step: 1, 
+			onChange: function (data) {
+            var leftWidth = Math.ceil(data.from_percent);
+            var rightWidth = 100 - leftWidth;
+            // set left side width
+            $(".irs-line-left").width(leftWidth + "%" ); 
+			// set right side width
+            $(".irs-line-right").width(rightWidth + "%" ); 
+			$("#KPI_ThresholdsStart").val(data.from);
+			$("#KPI_ThresholdsEnd").val(data.to)
+										 debugger;
+
+		
+        }
+        });
+			var _percentage= (Math.ceil($("#KPI_ThresholdsStart").val())/(Math.ceil($("#KPI_StartValue").val())+ Math.ceil($("#KPI_TargetValue").val())))*100;
+	 $(".irs-line-left").width(Math.ceil(_percentage)+"%"); 
+			// set right side width
+      $(".irs-line-right").width(Math.ceil((100-_percentage))+"%"); 
+    });
+			$("#KPI_TargetValue").on("focusout", function () {
+				_$thresholdsinstance.update({
+            min: $("#KPI_StartValue").val(),
+            max: $("#KPI_TargetValue").val(),
+          //  from: from,
+         //   to: to,
+            step: 1,
+			 onChange: function (data) {
+							 debugger;
+            var leftWidth = Math.ceil(data.from_percent);
+            var rightWidth = 100 - leftWidth;
+            // set left side width
+            $(".irs-line-left").width(leftWidth + "%" ); 
+			// set right side width
+            $(".irs-line-right").width(rightWidth + "%" ); 
+			$("#KPI_ThresholdsStart").val(data.from);
+			$("#KPI_ThresholdsEnd").val(data.to)
+			
+        }
+
+		    });
+						var _percentage= (Math.ceil($("#KPI_ThresholdsStart").val())/(Math.ceil($("#KPI_StartValue").val())+ Math.ceil($("#KPI_TargetValue").val())))*100;
+	 $(".irs-line-left").width(Math.ceil(_percentage)+"%"); 
+			// set right side width
+      $(".irs-line-right").width(Math.ceil((100-_percentage))+"%"); 
+			});
+	  //var from = rand(min, min + 2000);
+   //     var to = rand(from, from + 5000);
+   //     var max = rand(to, to + 2000);
+   //     var num = rand(4, 15);
+   //     var step = rand(1, 100);
+    function rand (min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+</script>
+  
+
+    // var hierarchicalData = @Html.Raw(Json.Serialize(Model.TodolistUserList));
+    //     debugger;
+    // var dropdownTree = new ej.dropdowns.DropDownTree({
+    //     fields: {
+    //         dataSource: hierarchicalData,
+    //         id: 'userId',
+    //         parentValue:"parentId",
+    //         text: 'fullname',
+    //         child: '@ViewBag.child',
+    //         hasChildren:"hasTeam",
+    //         expanded:"expanded",
+    //         selectable:"selectable",
+    //         showCheckBox:"true",
+    //         iconCss:"icon" ,
+    //         imageURL:"/Profile/GetProfilePictureByUser?userId=${UserId}"
+
+    //     },
+    //     placeholder: 'Select an item',
+    //     popupHeight: '250px'
+    // });
+
+    // dropdownTree.appendTo('#dropdownTree');
+
+
+    $('#AuditReportScroll').slimScroll(
+            {
+                position: 'right',
+                height: '550px',
+                railVisible: true,
+                alwaysVisible: true,
+                //    start:'bottom'
+            });
+</script>
+*@@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
+<ejs-scripts></ejs-scripts>

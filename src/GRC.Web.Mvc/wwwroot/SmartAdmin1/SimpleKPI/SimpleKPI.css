@@ -9948,8 +9948,8 @@ table.kpis tbody td.target {
 a.kpi-formula-button {
     background-color: rgb(166, 222, 255);
     color: rgb(255, 255, 255);
-    display: inline-block;
-    font-size: 26px;
+/*    display: inline-block;
+*/    font-size: 26px;
     height: 32px;
     line-height: 28px;
     margin: 0px 5px;
