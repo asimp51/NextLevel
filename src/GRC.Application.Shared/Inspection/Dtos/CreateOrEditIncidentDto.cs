@@ -374,6 +374,7 @@ namespace GRC.Inspection.Dtos
 
         public List<string> IncidentWitnessNameList { get; set; }
 
+        public List<string> ObservationCommunicatedToList { get; set; }
 
         public string IncidentNotifiedName { get; set; }
 

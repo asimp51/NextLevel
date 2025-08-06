@@ -124,6 +124,11 @@
             this.xrLabel146 = new DevExpress.XtraReports.UI.XRLabel();
             this.xrLabel142 = new DevExpress.XtraReports.UI.XRLabel();
             this.GroupHeader1 = new DevExpress.XtraReports.UI.GroupHeaderBand();
+            this.xrLabel118 = new DevExpress.XtraReports.UI.XRLabel();
+            this.xrLabel116 = new DevExpress.XtraReports.UI.XRLabel();
+            this.xrLabel117 = new DevExpress.XtraReports.UI.XRLabel();
+            this.xrLabel115 = new DevExpress.XtraReports.UI.XRLabel();
+            this.xrRichText7 = new DevExpress.XtraReports.UI.XRRichText();
             this.xrLabel37 = new DevExpress.XtraReports.UI.XRLabel();
             this.xrLabel112 = new DevExpress.XtraReports.UI.XRLabel();
             this.xrLabel113 = new DevExpress.XtraReports.UI.XRLabel();
@@ -297,6 +302,8 @@
             this.xrLabel88 = new DevExpress.XtraReports.UI.XRLabel();
             this.DetailReport8 = new DevExpress.XtraReports.UI.DetailReportBand();
             this.Detail9 = new DevExpress.XtraReports.UI.DetailBand();
+            this.xrLabel119 = new DevExpress.XtraReports.UI.XRLabel();
+            this.xrLabel120 = new DevExpress.XtraReports.UI.XRLabel();
             this.xrLabel53 = new DevExpress.XtraReports.UI.XRLabel();
             this.xrPageBreak4 = new DevExpress.XtraReports.UI.XRPageBreak();
             this.xrLabel54 = new DevExpress.XtraReports.UI.XRLabel();
@@ -329,15 +336,9 @@
             this.Detail10 = new DevExpress.XtraReports.UI.DetailBand();
             this.DetailReport10 = new DevExpress.XtraReports.UI.DetailReportBand();
             this.Detail11 = new DevExpress.XtraReports.UI.DetailBand();
-            this.xrLabel115 = new DevExpress.XtraReports.UI.XRLabel();
-            this.xrRichText7 = new DevExpress.XtraReports.UI.XRRichText();
-            this.xrLabel116 = new DevExpress.XtraReports.UI.XRLabel();
-            this.xrLabel117 = new DevExpress.XtraReports.UI.XRLabel();
-            this.xrLabel118 = new DevExpress.XtraReports.UI.XRLabel();
-            this.xrLabel119 = new DevExpress.XtraReports.UI.XRLabel();
-            this.xrLabel120 = new DevExpress.XtraReports.UI.XRLabel();
             ((System.ComponentModel.ISupportInitialize)(this.objectDataSource2)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrRichText2)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.xrRichText7)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrRichText3)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrRichText4)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrTable7)).BeginInit();
@@ -349,7 +350,6 @@
             ((System.ComponentModel.ISupportInitialize)(this.xrRichText1)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrTable4)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrTable3)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.xrRichText7)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this)).BeginInit();
             // 
             // Detail
@@ -1674,14 +1674,74 @@
             this.xrPageBreak5});
             this.GroupHeader1.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Visible", "[Incident].[IncidentCategoryId] == 3 \n")});
-            this.GroupHeader1.HeightF = 566.8948F;
+            this.GroupHeader1.HeightF = 538.3483F;
             this.GroupHeader1.Name = "GroupHeader1";
+            // 
+            // xrLabel118
+            // 
+            this.xrLabel118.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "Iif([Incident].[ObservationWitness] = 1, \'Yes\', \n    Iif([Incident.ObservationWit" +
+                    "ness] = 2, \'No\',  null))\n")});
+            this.xrLabel118.Font = new System.Drawing.Font("Calibri", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.xrLabel118.LocationFloat = new DevExpress.Utils.PointFloat(624.6345F, 414.1761F);
+            this.xrLabel118.Multiline = true;
+            this.xrLabel118.Name = "xrLabel118";
+            this.xrLabel118.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
+            this.xrLabel118.SizeF = new System.Drawing.SizeF(74.87402F, 22.99979F);
+            this.xrLabel118.StylePriority.UseFont = false;
+            this.xrLabel118.Text = "yes";
+            // 
+            // xrLabel116
+            // 
+            this.xrLabel116.Font = new System.Drawing.Font("Calibri", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.xrLabel116.LocationFloat = new DevExpress.Utils.PointFloat(0.5702972F, 414.1758F);
+            this.xrLabel116.Multiline = true;
+            this.xrLabel116.Name = "xrLabel116";
+            this.xrLabel116.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
+            this.xrLabel116.SizeF = new System.Drawing.SizeF(624.0643F, 22.99998F);
+            this.xrLabel116.StylePriority.UseFont = false;
+            this.xrLabel116.Text = "- Did someone else also witnessed / observe the situation?";
+            // 
+            // xrLabel117
+            // 
+            this.xrLabel117.CanShrink = true;
+            this.xrLabel117.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "Iif([Incident].[ObservationWitness] == 1, [ObservationWitnessDataNames],\'\')\n")});
+            this.xrLabel117.LocationFloat = new DevExpress.Utils.PointFloat(11.95929F, 437.1758F);
+            this.xrLabel117.Multiline = true;
+            this.xrLabel117.Name = "xrLabel117";
+            this.xrLabel117.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
+            this.xrLabel117.SizeF = new System.Drawing.SizeF(676.7462F, 23F);
+            // 
+            // xrLabel115
+            // 
+            this.xrLabel115.Font = new System.Drawing.Font("Calibri", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.xrLabel115.LocationFloat = new DevExpress.Utils.PointFloat(0.9668562F, 482.1479F);
+            this.xrLabel115.Multiline = true;
+            this.xrLabel115.Name = "xrLabel115";
+            this.xrLabel115.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
+            this.xrLabel115.SizeF = new System.Drawing.SizeF(698.3832F, 24.68906F);
+            this.xrLabel115.StylePriority.UseFont = false;
+            this.xrLabel115.Text = "- Detailed observation description:";
+            // 
+            // xrRichText7
+            // 
+            this.xrRichText7.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Rtf", "[Incident].[WhatHappend]"),
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Html", "[Incident].[WhatHappend]")});
+            this.xrRichText7.Font = new System.Drawing.Font("Calibri", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.xrRichText7.LocationFloat = new DevExpress.Utils.PointFloat(13.85015F, 506.8373F);
+            this.xrRichText7.Name = "xrRichText7";
+            this.xrRichText7.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
+            this.xrRichText7.SerializableRtfString = resources.GetString("xrRichText7.SerializableRtfString");
+            this.xrRichText7.SizeF = new System.Drawing.SizeF(685.4999F, 22.73724F);
+            this.xrRichText7.StylePriority.UseFont = false;
             // 
             // xrLabel37
             // 
             this.xrLabel37.CanShrink = true;
             this.xrLabel37.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[ObservationCommunicationDataNames]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Incident].[ObservationCommunicatedTo]")});
             this.xrLabel37.LocationFloat = new DevExpress.Utils.PointFloat(211.0428F, 371.6652F);
             this.xrLabel37.Multiline = true;
             this.xrLabel37.Name = "xrLabel37";
@@ -1730,7 +1790,7 @@
             // 
             this.xrLabel111.CanShrink = true;
             this.xrLabel111.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[ObservationWitnessDataNames]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Incident].[ObservationWintnessName]")});
             this.xrLabel111.LocationFloat = new DevExpress.Utils.PointFloat(315.0269F, 307.2705F);
             this.xrLabel111.Multiline = true;
             this.xrLabel111.Name = "xrLabel111";
@@ -1801,7 +1861,7 @@
             // xrLabel108
             // 
             this.xrLabel108.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[ObservationInvolvedDataNames]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Incident].[ObservationInvolved]")});
             this.xrLabel108.LocationFloat = new DevExpress.Utils.PointFloat(246.4277F, 246.6221F);
             this.xrLabel108.Multiline = true;
             this.xrLabel108.Name = "xrLabel108";
@@ -3713,6 +3773,33 @@
             this.Detail9.HeightF = 573.4556F;
             this.Detail9.Name = "Detail9";
             // 
+            // xrLabel119
+            // 
+            this.xrLabel119.CanShrink = true;
+            this.xrLabel119.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "Iif([Incident].[IncidentCategoryId]==3,\'- Is formal root cause analysis required:" +
+                    "\' ,\'\' )")});
+            this.xrLabel119.Font = new System.Drawing.Font("Calibri", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.xrLabel119.LocationFloat = new DevExpress.Utils.PointFloat(2.69445F, 535.3766F);
+            this.xrLabel119.Multiline = true;
+            this.xrLabel119.Name = "xrLabel119";
+            this.xrLabel119.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
+            this.xrLabel119.SizeF = new System.Drawing.SizeF(347.073F, 23.00003F);
+            this.xrLabel119.StylePriority.UseFont = false;
+            this.xrLabel119.Text = "- Is formal root cause analysis required:";
+            // 
+            // xrLabel120
+            // 
+            this.xrLabel120.CanShrink = true;
+            this.xrLabel120.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "Iif([Incident].[RCA] = 1, \'Yes\', \n    Iif([Incident].[RCA] = 2, \'No\', null))\n")});
+            this.xrLabel120.LocationFloat = new DevExpress.Utils.PointFloat(613.7246F, 535.3767F);
+            this.xrLabel120.Multiline = true;
+            this.xrLabel120.Name = "xrLabel120";
+            this.xrLabel120.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
+            this.xrLabel120.SizeF = new System.Drawing.SizeF(85.78378F, 23F);
+            this.xrLabel120.Text = "Provide more detail";
+            // 
             // xrLabel53
             // 
             this.xrLabel53.CanGrow = false;
@@ -4124,93 +4211,6 @@
             this.Detail11.HeightF = 232.446F;
             this.Detail11.Name = "Detail11";
             // 
-            // xrLabel115
-            // 
-            this.xrLabel115.Font = new System.Drawing.Font("Calibri", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.xrLabel115.LocationFloat = new DevExpress.Utils.PointFloat(0.9668562F, 495.1479F);
-            this.xrLabel115.Multiline = true;
-            this.xrLabel115.Name = "xrLabel115";
-            this.xrLabel115.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.xrLabel115.SizeF = new System.Drawing.SizeF(698.3832F, 24.68906F);
-            this.xrLabel115.StylePriority.UseFont = false;
-            this.xrLabel115.Text = "- Detailed observation description:";
-            // 
-            // xrRichText7
-            // 
-            this.xrRichText7.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Rtf", "[Incident].[WhatHappend]"),
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Html", "[Incident].[WhatHappend]")});
-            this.xrRichText7.Font = new System.Drawing.Font("Calibri", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.xrRichText7.LocationFloat = new DevExpress.Utils.PointFloat(13.85015F, 519.8373F);
-            this.xrRichText7.Name = "xrRichText7";
-            this.xrRichText7.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.xrRichText7.SerializableRtfString = resources.GetString("xrRichText7.SerializableRtfString");
-            this.xrRichText7.SizeF = new System.Drawing.SizeF(685.4999F, 22.73724F);
-            this.xrRichText7.StylePriority.UseFont = false;
-            // 
-            // xrLabel116
-            // 
-            this.xrLabel116.Font = new System.Drawing.Font("Calibri", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.xrLabel116.LocationFloat = new DevExpress.Utils.PointFloat(0.5702972F, 421.1758F);
-            this.xrLabel116.Multiline = true;
-            this.xrLabel116.Name = "xrLabel116";
-            this.xrLabel116.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.xrLabel116.SizeF = new System.Drawing.SizeF(624.0643F, 22.99998F);
-            this.xrLabel116.StylePriority.UseFont = false;
-            this.xrLabel116.Text = "- Did someone else also witnessed / observe the situation?";
-            // 
-            // xrLabel117
-            // 
-            this.xrLabel117.CanShrink = true;
-            this.xrLabel117.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "Iif([Incident].[ObservationWitness] == 1, [ObservationWitnessDataNames],\'\')\n")});
-            this.xrLabel117.LocationFloat = new DevExpress.Utils.PointFloat(11.95929F, 444.1758F);
-            this.xrLabel117.Multiline = true;
-            this.xrLabel117.Name = "xrLabel117";
-            this.xrLabel117.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.xrLabel117.SizeF = new System.Drawing.SizeF(676.7462F, 23F);
-            // 
-            // xrLabel118
-            // 
-            this.xrLabel118.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "Iif([Incident].[ObservationWitness] = 1, \'Yes\', \n    Iif([Incident.ObservationWit" +
-                    "ness] = 2, \'No\',  null))\n")});
-            this.xrLabel118.Font = new System.Drawing.Font("Calibri", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.xrLabel118.LocationFloat = new DevExpress.Utils.PointFloat(624.6345F, 421.176F);
-            this.xrLabel118.Multiline = true;
-            this.xrLabel118.Name = "xrLabel118";
-            this.xrLabel118.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.xrLabel118.SizeF = new System.Drawing.SizeF(76.93555F, 22.99982F);
-            this.xrLabel118.StylePriority.UseFont = false;
-            this.xrLabel118.Text = "yes";
-            // 
-            // xrLabel119
-            // 
-            this.xrLabel119.CanShrink = true;
-            this.xrLabel119.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "Iif([Incident].[IncidentCategoryId]==3,\'- Is formal root cause analysis required:" +
-                    "\' ,\'\' )")});
-            this.xrLabel119.Font = new System.Drawing.Font("Calibri", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.xrLabel119.LocationFloat = new DevExpress.Utils.PointFloat(2.69445F, 535.3766F);
-            this.xrLabel119.Multiline = true;
-            this.xrLabel119.Name = "xrLabel119";
-            this.xrLabel119.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.xrLabel119.SizeF = new System.Drawing.SizeF(347.073F, 23.00003F);
-            this.xrLabel119.StylePriority.UseFont = false;
-            this.xrLabel119.Text = "- Is formal root cause analysis required:";
-            // 
-            // xrLabel120
-            // 
-            this.xrLabel120.CanShrink = true;
-            this.xrLabel120.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "Iif([Incident].[RCA] = 1, \'Yes\', \n    Iif([Incident].[RCA] = 2, \'No\', null))\n")});
-            this.xrLabel120.LocationFloat = new DevExpress.Utils.PointFloat(613.7246F, 535.3767F);
-            this.xrLabel120.Multiline = true;
-            this.xrLabel120.Name = "xrLabel120";
-            this.xrLabel120.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.xrLabel120.SizeF = new System.Drawing.SizeF(85.78378F, 23F);
-            this.xrLabel120.Text = "Provide more detail";
-            // 
             // IncidentReport
             // 
             this.Bands.AddRange(new DevExpress.XtraReports.UI.Band[] {
@@ -4265,6 +4265,7 @@
             this.Version = "22.1";
             ((System.ComponentModel.ISupportInitialize)(this.objectDataSource2)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrRichText2)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.xrRichText7)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrRichText3)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrRichText4)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrTable7)).EndInit();
@@ -4276,7 +4277,6 @@
             ((System.ComponentModel.ISupportInitialize)(this.xrRichText1)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrTable4)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrTable3)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.xrRichText7)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this)).EndInit();
 
         }
