@@ -1,6 +1,7 @@
 ﻿using Abp.Authorization.Users;
 using Abp.Domain.Repositories;
 using Abp.Organizations;
+using Antlr4.Runtime.Atn;
 using ChartJSCore.Helpers;
 using ChartJSCore.Models;
 using GRC.Authorization.Roles;
@@ -12,6 +13,7 @@ using GRC.Inspection;
 using GRC.InternalAudit;
 using GRC.InternalAudit.Dtos;
 using GRC.LookUps;
+using GRC.MRM;
 using GRC.MRM.Dtos;
 using GRC.QMS.App.InternalAudit;
 using GRC.QMS.App.InternalAudit.Dtos;
@@ -23,6 +25,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
+using OpenXmlPowerTools;
 using System;
 using System.Collections.Generic;
 using System.Dynamic;
@@ -43,8 +46,11 @@ namespace GRC.Web.Areas.App.Views.Incidents.Components.IncidentStats
         private readonly IRepository<User, long> _userRepository;
         private readonly IRepository<UserRole, long> _userRoleRepository;
         private readonly IRepository<Role> _roleRepository;
+        private readonly IRepository<Incident> _incidentRepository;
+        private readonly IRepository<Todolist> _todolistRepository;
 
-        public IncidentStatsViewComponent(IRepository<HSESite> hseSiteRepository,IRepository<HSEMain> hseMainRepository,IRepository<HSESub> hseSubRepository,IRepository<HSECategory> hseCategoryRepository,IRepository<Role> roleRepository, IRepository<UserRole, long> userRoleRepository, IPerRequestSessionCache sessionCache, IRepository<User, long> userRepository, IIncidentsAppService incidentsAppService)
+
+        public IncidentStatsViewComponent(IRepository<Todolist> todolistRepository,IRepository<Incident> incidentRepository,IRepository<HSESite> hseSiteRepository,IRepository<HSEMain> hseMainRepository,IRepository<HSESub> hseSubRepository,IRepository<HSECategory> hseCategoryRepository,IRepository<Role> roleRepository, IRepository<UserRole, long> userRoleRepository, IPerRequestSessionCache sessionCache, IRepository<User, long> userRepository, IIncidentsAppService incidentsAppService)
         {
             
             _userRepository = userRepository;
@@ -56,6 +62,8 @@ namespace GRC.Web.Areas.App.Views.Incidents.Components.IncidentStats
             _hseMainRepository = hseMainRepository;
             _hseSiteRepository = hseSiteRepository;
             _incidentsAppService = incidentsAppService;
+            _incidentRepository = incidentRepository;
+            _todolistRepository = todolistRepository;
         }
         public async Task<IViewComponentResult> InvokeAsync(DateTime? startDate,DateTime? endDate, List<int?> sites, List<int?> categories,bool IsFavorite=false)
         {
@@ -176,6 +184,183 @@ namespace GRC.Web.Areas.App.Views.Incidents.Components.IncidentStats
 
 
             }
+            // Month
+            IEnumerable<dynamic> monthIncident = await _incidentsAppService.GetMonthlyIncidentCounts();
+
+            if (monthIncident.Count() != 0)
+            {
+                var series = new List<Serie>();
+
+                foreach (var itm in monthIncident)
+                {
+
+                    foreach (var ser in itm)
+                    {
+                        if (ser.Key != "Month")
+                        {
+                            var serie = new Serie();
+                            serie.Name = ser.Key;
+                            serie.Data = ApexDataYTD(monthIncident, ser.Key);
+                            // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
+
+                            series.Add(serie);
+
+                        }
+                    }
+                    break;
+                }
+                ViewBag.MonthIncidentCategory = JsonConvert.SerializeObject(series);
+                ViewBag.MonthIncidentCategoryField = JsonConvert.SerializeObject(monthIncident.Select(c => c.Month).ToArray());
+            }
+            //Incident Category
+            IEnumerable<dynamic> inCategory = await _incidentsAppService.GetIncidentCategoryCounts();
+
+            if (inCategory.Count() != 0)
+            {
+                var series = new List<Serie>();
+
+                foreach (var itm in inCategory)
+                {
+
+                    foreach (var ser in itm)
+                    {
+                        if (ser.Key != "CategoryName")
+                        {
+                            var serie = new Serie();
+                            serie.Name = ser.Key;
+                            serie.Data = ApexDataYTD(inCategory, ser.Key);
+                            // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
+
+                            series.Add(serie);
+
+                        }
+                    }
+                    break;
+                }
+                ViewBag.InCategory = JsonConvert.SerializeObject(series);
+                ViewBag.InCategoryField = JsonConvert.SerializeObject(inCategory.Select(c => c.CategoryName).ToArray());
+            }
+            // Incident by Site 
+            IEnumerable<dynamic> sitCount = await _incidentsAppService.GetTotalIncidentCountsBySite();
+
+            if (sitCount.Count() != 0)
+            {
+                var series = new List<Serie>();
+
+                foreach (var itm in sitCount)
+                {
+
+                    foreach (var ser in itm)
+                    {
+                        if (ser.Key != "Site")
+                        {
+                            var serie = new Serie();
+                            serie.Name = ser.Key;
+                            serie.Data = ApexDataYTD(sitCount, ser.Key);
+                            // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
+
+                            series.Add(serie);
+
+                        }
+                    }
+                    break;
+                }
+                ViewBag.IncidentSite = JsonConvert.SerializeObject(series);
+                ViewBag.IncidentSiteField = JsonConvert.SerializeObject(sitCount.Select(c => c.Site).ToArray());
+            }
+            // Incident by Shift
+            IEnumerable<dynamic> shifCount = await _incidentsAppService.GetTotalIncidentCountsByShift();
+
+            if (shifCount.Count() != 0)
+            {
+                var series = new List<Serie>();
+
+                foreach (var itm in shifCount)
+                {
+
+                    foreach (var ser in itm)
+                    {
+                        if (ser.Key != "Shift")
+                        {
+                            var serie = new Serie();
+                            serie.Name = ser.Key;
+                            serie.Data = ApexDataYTD(shifCount, ser.Key);
+                            // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
+
+                            series.Add(serie);
+
+                        }
+                    }
+                    break;
+                }
+                ViewBag.IncidentShift = JsonConvert.SerializeObject(series);
+                ViewBag.IncidentShiftField = JsonConvert.SerializeObject(shifCount.Select(c => c.Shift).ToArray());
+            }
+            //  Incident Classification
+            IEnumerable<dynamic> calssification = await _incidentsAppService.GetTotalIncidentCountsByClassification();
+
+            if (calssification.Count() != 0)
+            {
+                var series = new List<Serie>();
+
+                foreach (var itm in calssification)
+                {
+
+                    foreach (var ser in itm)
+                    {
+                        if (ser.Key != "Name")
+                        {
+                            var serie = new Serie();
+                            serie.Name = ser.Key;
+                            serie.Data = ApexDataYTD(calssification, ser.Key);
+                            // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
+
+                            series.Add(serie);
+
+                        }
+                    }
+                    break;
+                }
+                ViewBag.IncidentClassification = JsonConvert.SerializeObject(series);
+                ViewBag.IncidentClassificationField = JsonConvert.SerializeObject(calssification.Select(c => c.Name).ToArray());
+            }
+            //  Incident Classification
+            IEnumerable<dynamic> task = await _incidentsAppService.GetIncidentTaskCountsByStatus();
+
+            if (task.Count() != 0)
+            {
+                var series = new List<Serie>();
+
+                foreach (var itm in task)
+                {
+
+                    foreach (var ser in itm)
+                    {
+                        if (ser.Key != "StatusName")
+                        {
+                            var serie = new Serie();
+                            serie.Name = ser.Key;
+                            serie.Data = ApexDataYTD(task, ser.Key);
+                            // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
+
+                            series.Add(serie);
+
+                        }
+                    }
+                    break;
+                }
+                ViewBag.IncidentTask = JsonConvert.SerializeObject(series);
+                ViewBag.IncidentTaskField = JsonConvert.SerializeObject(task.Select(c => c.StatusName).ToArray());
+            }
+            // Counts 
+            var incident =  await _incidentsAppService.GetIncidentDashboard();
+
+             
+
+            // Send values to View via ViewBag
+            ViewBag.IncidentTotalCount = incident.TotalIncidentCount;
+            ViewBag.TaskCount = incident.TaskCount;
+            ViewBag.LWD = incident.LWD;
 
             Chart chart = new Chart();
             Data datalist = new Data();

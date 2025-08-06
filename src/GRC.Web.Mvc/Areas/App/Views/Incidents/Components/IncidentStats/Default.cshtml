@@ -12,8 +12,27 @@
 
     var IncidentCategory = ViewBag.IncidentCategory == null ? null : JsonConvert.DeserializeObject(ViewBag.IncidentCategory);
     var IncidentCategoryField = ViewBag.IncidentCategoryField == null ? null : JsonConvert.DeserializeObject(ViewBag.IncidentCategoryField);
+     
+    var MonthIncidentCategory = ViewBag.MonthIncidentCategory == null ? null : JsonConvert.DeserializeObject(ViewBag.MonthIncidentCategory);
+    var MonthIncidentCategoryField = ViewBag.MonthIncidentCategoryField == null ? null : JsonConvert.DeserializeObject(ViewBag.MonthIncidentCategoryField);
+    
+    var InCategory = ViewBag.InCategory == null ? null : JsonConvert.DeserializeObject(ViewBag.InCategory);
+    var InCategoryField = ViewBag.InCategoryField == null ? null : JsonConvert.DeserializeObject(ViewBag.InCategoryField);
 
+    var IncidentSite = ViewBag.IncidentSite == null ? null : JsonConvert.DeserializeObject(ViewBag.IncidentSite);
+    var IncidentSiteField = ViewBag.IncidentSiteField == null ? null : JsonConvert.DeserializeObject(ViewBag.IncidentSiteField);
+    
+    var IncidentShift = ViewBag.IncidentShift == null ? null : JsonConvert.DeserializeObject(ViewBag.IncidentShift);
+    var IncidentShiftField = ViewBag.IncidentShiftField == null ? null : JsonConvert.DeserializeObject(ViewBag.IncidentShiftField);
 
+    var IncidentClassification = ViewBag.IncidentClassification == null ? null : JsonConvert.DeserializeObject(ViewBag.IncidentClassification);
+    var IncidentClassificationField = ViewBag.IncidentClassificationField == null ? null : JsonConvert.DeserializeObject(ViewBag.IncidentClassificationField);
+
+    var IncidentTask = ViewBag.IncidentTask == null ? null : JsonConvert.DeserializeObject(ViewBag.IncidentTask);
+    var IncidentTaskField = ViewBag.IncidentTaskField == null ? null : JsonConvert.DeserializeObject(ViewBag.IncidentTaskField);
+
+    
+    // k1
     // var ByDocCategoryCountField = ViewBag.ByDocCategoryCountField == null ? null : JsonConvert.DeserializeObject(ViewBag.ByDocCategoryCountField);
     // var ByDocCategoryCount = ViewBag.ByDocCategoryCount == null ? null : JsonConvert.DeserializeObject(ViewBag.ByDocCategoryCount);
 
@@ -24,7 +43,101 @@
     // var DocImplementationProgressField = ViewBag.DocImplementationProgressField == null ? "" : JsonConvert.DeserializeObject(ViewBag.DocImplementationProgressField);
 
 }
+<style>
+   
 
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .dashboard-title {
+        font-size: 24px;
+        font-weight: 500;
+        color: #341F97;
+    }
+
+    .dashboard-container {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 20px;
+    }
+
+    .card {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        padding: 15px;
+    }
+
+    .card-header {
+        font-size: 16px;
+        font-weight: 500;
+        margin-bottom: 15px;
+        color: #341F97;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 10px;
+    }
+
+    .chart-container {
+        width: 100%;
+        height: 100%;
+    }
+
+    .card-large {
+        grid-column: span 6;
+    }
+
+    .card-medium {
+        grid-column: span 4;
+    }
+
+    .card-small {
+        grid-column: span 3;
+    }
+
+    .kpi-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+    }
+
+    .kpi-value {
+        font-size: 28px;
+        font-weight: 500;
+        color: #341F97;
+        margin: 10px 0;
+    }
+
+    .kpi-label {
+        font-size: 14px;
+        color: #666;
+        text-align: center;
+    }
+
+    .trend-indicator {
+        display: flex;
+        align-items: center;
+        font-size: 14px;
+        margin-top: 5px;
+    }
+
+    .trend-up {
+        color: #e74c3c;
+    }
+
+    .trend-down {
+        color: #2ecc71;
+    }
+
+    .trend-icon {
+        margin-right: 5px;
+    }
+</style>
 
 <div class="row">
     <div class="col-lg-12">
@@ -77,6 +190,49 @@
 
             </div> *@
             <div class="tab-pane fade active show" id="tab_default-2" role="tabpanel">
+                <div class="dashboard-container">
+                    <!-- KPI Cards -->
+                    <div class="card card-small">
+                        <div class="kpi-container">
+                            <div class="kpi-label">Total Incidents</div>
+                            <div class="kpi-value">@ViewBag.IncidentTotalCount</div>
+                            <div class="trend-indicator trend-down">
+                                <span class="trend-icon">↓</span> 12% from last month
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card card-small">
+                        <div class="kpi-container">
+                            <div class="kpi-label">Open Tasks</div>
+                            <div class="kpi-value">@ViewBag.TaskCount</div>
+                            <div class="trend-indicator trend-up">
+                                <span class="trend-icon">↑</span> 5% from last month
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card card-small">
+                        <div class="kpi-container">
+                            <div class="kpi-label">Lost Workdays</div>
+                            <div class="kpi-value">@ViewBag.LWD</div>
+                            <div class="trend-indicator trend-down">
+                                <span class="trend-icon">↓</span> 22% from last month
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card card-small">
+                        <div class="kpi-container">
+                            <div class="kpi-label">Avg Resolution Time</div>
+                            <div class="kpi-value">4.2d</div>
+                            <div class="trend-indicator trend-up">
+                                <span class="trend-icon">↑</span> 0.8d from last month
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="row">
                    @*  <div class="col-lg-6 sortable-grid ui-sortable">
                         <div class="card">
@@ -123,7 +279,87 @@
                         </div>
                     </div>
                 </div>
+                <div class="row">
+                    <div class="col-lg-6 sortable-grid ui-sortable mt-4">
+                        <div class="card">
+                            <div class="card-body row row-bordered g-0">
+                                <div class="col-md-12">
+                                    <div style="background-color: inherit !important;" class="card-header">Incident Trends (Last 6 Months)</div>
+                                    <div id="incidentTrendChart">
 
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 sortable-grid ui-sortable mt-4">
+                        <div class="card">
+                            <div class="card-body row row-bordered g-0">
+                                <div class="col-md-12">
+                                    <div style="background-color: inherit !important;" class="card-header">Incidents by Category</div>
+
+                                    <div id="incidentCategoryChart">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="row">
+                    <div class="col-lg-6 sortable-grid ui-sortable mt-4">
+                        <div class="card">
+                            <div class="card-body row row-bordered g-0">
+                                <div class="col-md-12">
+                                    <div style="background-color: inherit !important;" class="card-header">Incidents by Site</div>
+
+                                    <div id="incidentSiteChart">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 sortable-grid ui-sortable mt-4">
+                        <div class="card">
+                            <div class="card-body row row-bordered g-0">
+                                <div class="col-md-12">
+                                    <div style="background-color: inherit !important;" class="card-header">Incidents by Shift</div>
+
+                                    <div id="incidentShiftChart">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="row">
+                    <div class="col-lg-6 sortable-grid ui-sortable mt-4">
+                        <div class="card">
+                            <div class="card-body row row-bordered g-0">
+                                <div class="col-md-12">
+                                    <div style="background-color: inherit !important;" class="card-header">Incident Classification</div>
+
+                                    <div id="incidentClassificationChart">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 sortable-grid ui-sortable mt-4">
+                        <div class="card">
+                            <div class="card-body row row-bordered g-0">
+                                <div class="col-md-12">
+                                    <div style="background-color: inherit !important;" class="card-header">Task Status Distribution</div>
+
+                                    <div id="taskStatusChart">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
             </div>
         </div>
 
@@ -141,6 +377,15 @@
 
     <script type="text/javascript">
             document.addEventListener('DOMContentLoaded', function() {
+                     // Color scheme
+            const primaryColor = '#341F97';
+            const colorVariations = [
+                '#4A36C7',
+                '#5F4EC8',
+                '#7566D9',
+                '#8B7EEA',
+                '#A196FB'
+            ];
                      var options7 = {
                       series:@Html.Raw(CategoryData),
                       chart: {
@@ -340,8 +585,307 @@
 
                             var chart15 = new ApexCharts(document.querySelector("#chart15"), options15);
                                 chart15.render();
+                                    var incidentTrendOptions = {
+                    // series: [{
+                    //     name: 'Incidents',
+                    //         data: 
+                    // }],
+                                 series:@Html.Raw(MonthIncidentCategory),
+                    chart: {
+                        height: 350,
+                        type: 'area',
+                        toolbar: {
+                            show: false
+                        }
+                    },
+
+                    colors: [primaryColor],
+                    dataLabels: {
+                        enabled: false
+                    },
+                    stroke: {
+                        curve: 'smooth',
+                        width: 2
+                    },
+                    fill: {
+                        type: 'gradient',
+                        gradient: {
+                            shadeIntensity: 1,
+                            opacityFrom: 0.7,
+                            opacityTo: 0.3,
+                            stops: [0, 100]
+                        }
+                    },
+                    xaxis: {
+                                categories: @Html.Raw(MonthIncidentCategoryField) ,
+                        axisBorder: {
+                            show: false
+                        },
+                        axisTicks: {
+                            show: false
+                        }
+                    },
+                    yaxis: {
+                        title: {
+                            text: 'Number of Incidents'
+                        }
+                    },
+                    tooltip: {
+                        y: {
+                            formatter: function (val) {
+                                return val + " incidents";
+                            }
+                        }
+                    }
+                };
+
+                var incidentTrendChart = new ApexCharts(document.querySelector("#incidentTrendChart"), incidentTrendOptions);
+                incidentTrendChart.render();
+
+                     // Incident by Category
+            var incidentCategoryOptions = {
+                // series: [{
+                //     // name: 'Incidents',
+                //         // data: 
+                // }],
+                             series:@Html.Raw(InCategory),
+                chart: {
+                    type: 'bar',
+                    height: 350,
+                    toolbar: {
+                        show: false
+                    }
+                },
+                plotOptions: {
+                    bar: {
+                        borderRadius: 4,
+                        horizontal: true,
+                    }
+                },
+                dataLabels: {
+                    enabled: false
+                },
+                colors: colorVariations,
+                xaxis: {
+                                categories: @Html.Raw(InCategoryField) ,
+                    title: {
+                        text: 'Number of Incidents'
+                    }
+                },
+                yaxis: {
+                    labels: {
+                        style: {
+                            fontSize: '12px'
+                        }
+                    }
+                },
+                tooltip: {
+                    y: {
+                        formatter: function (val) {
+                            return val + " incidents";
+                        }
+                    }
+                }
+            };
+            var incidentCategoryChart = new ApexCharts(document.querySelector("#incidentCategoryChart"), incidentCategoryOptions);
+            incidentCategoryChart.render();
+        var IncidentShift = @Html.Raw(ViewBag.IncidentShift);
+        var IncidentShiftField = @Html.Raw(ViewBag.IncidentShiftField);
+
+        // Extract the actual data array for donut chart
+        var seriesData = IncidentShift && IncidentShift.length > 0 ? IncidentShift[0].data : [];
+
+                 // Incident by Site
+            var incidentSiteOptions = {
+                        series:seriesData,
+                        labels: IncidentShiftField,
+                chart: {
+                    type: 'donut',
+                    height: 350,
+                },
+                        colors: [primaryColor, colorVariations[0], colorVariations[1], colorVariations[2],colorVariations[3],colorVariations[4]],
+                responsive: [{
+                    breakpoint: 480,
+                    options: {
+                        chart: {
+                            width: 200
+                        },
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }],
+                legend: {
+                    position: 'right',
+                },
+                dataLabels: {
+                    enabled: false
+                },
+                plotOptions: {
+                    pie: {
+                        donut: {
+                            labels: {
+                                show: true,
+                                total: {
+                                    show: true,
+                                    label: 'Total Incidents',
+                                    color: '#333',
+                                    formatter: function (w) {
+                                        return w.globals.seriesTotals.reduce((a, b) => {
+                                            return a + b
+                                        }, 0)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            };
+            var incidentSiteChart = new ApexCharts(document.querySelector("#incidentSiteChart"), incidentSiteOptions);
+            incidentSiteChart.render();
+                 // Incident by Shift
+            var incidentShiftOptions = {
+                // series: [{
+                //     name: 'Incidents',
+                //     data: [32, 45, 28, 12]
+                // }],
+                    series:@Html.Raw(IncidentShift),
+
+                chart: {
+                    type: 'bar',
+                    height: 350,
+                    toolbar: {
+                        show: false
+                    }
+                },
+                plotOptions: {
+                    bar: {
+                        borderRadius: 4,
+                        columnWidth: '45%',
+                    }
+                },
+                dataLabels: {
+                    enabled: false
+                },
+                colors: [primaryColor],
+                xaxis: {
+                            categories: @Html.Raw(IncidentShiftField) ,
+                    title: {
+                        text: 'Shift'
+                    }
+                },
+                yaxis: {
+                    title: {
+                        text: 'Number of Incidents'
+                    }
+                },
+                tooltip: {
+                    y: {
+                        formatter: function (val) {
+                            return val + " incidents";
+                        }
+                    }
+                }
+            };
+            var incidentShiftChart = new ApexCharts(document.querySelector("#incidentShiftChart"), incidentShiftOptions);
+            incidentShiftChart.render();
+                 // Incident Classification
+            var incidentClassificationOptions = {
+                // series: [{
+                //     name: 'Incidents',
+                //     data: [12, 19, 27, 84]
+                // }],
+                    series:@Html.Raw(IncidentClassification),
+                chart: {
+                    type: 'radar',
+                    height: 350,
+                    toolbar: {
+                        show: false
+                    }
+                },
+                colors: [primaryColor],
+                xaxis: {
+                            categories: @Html.Raw(IncidentClassificationField)
+                    },
+                yaxis: {
+                    show: false
+                },
+                markers: {
+                    size: 5,
+                    hover: {
+                        size: 7
+                    }
+                },
+                tooltip: {
+                    y: {
+                        formatter: function(val) {
+                            return val + " incidents";
+                        }
+                    }
+                }
+            };
+            var incidentClassificationChart = new ApexCharts(document.querySelector("#incidentClassificationChart"), incidentClassificationOptions);
+            incidentClassificationChart.render();
+
+               // Task Status
+            var taskStatusOptions = {
+                // series: [{
+                //     name: 'Tasks',
+                //     data: [38, 45, 24, 35]
+                // }],
+                    series:@Html.Raw(IncidentTask),
+
+                chart: {
+                    type: 'bar',
+                    height: 350,
+                    stacked: true,
+                    toolbar: {
+                        show: false
+                    }
+                },
+                plotOptions: {
+                    bar: {
+                        horizontal: true,
+                    },
+                },
+                colors: [primaryColor, colorVariations[0], colorVariations[1], colorVariations[2]],
+                xaxis: {
+                            categories: @Html.Raw(IncidentTaskField),
+                    title: {
+                        text: 'Number of Tasks'
+                    }
+                },
+                yaxis: {
+                    labels: {
+                        style: {
+                            fontSize: '12px'
+                        }
+                    }
+                },
+                legend: {
+                    position: 'top',
+                },
+                fill: {
+                    opacity: 1
+                },
+                tooltip: {
+                    y: {
+                        formatter: function (val) {
+                            return val + " tasks";
+                        }
+                    }
+                }
+            };
+            var taskStatusChart = new ApexCharts(document.querySelector("#taskStatusChart"), taskStatusOptions);
+            taskStatusChart.render();
+
+
+
+
 
                                   });
+
+                                       
      @*  Chart.plugins.register(ChartDataLabels); *@
 @* 
     @if (barChart != null)

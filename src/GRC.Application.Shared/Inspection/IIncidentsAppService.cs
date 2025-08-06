@@ -69,7 +69,16 @@ namespace GRC.Inspection
 
         Task<dynamic> IncidentByDepartmentChart();
         Task<dynamic> IncidentByType();
-       // Task<List<DepartmentIncidentCount>> IncidentByDepartmentChart();
+        // Task<List<DepartmentIncidentCount>> IncidentByDepartmentChart();
+        Task<dynamic> GetMonthlyIncidentCounts();
+        Task<dynamic> GetIncidentCategoryCounts();
+        Task<dynamic> GetTotalIncidentCountsBySite();
+        Task<dynamic> GetTotalIncidentCountsByShift();
+        Task<dynamic> GetTotalIncidentCountsByClassification();
+        Task<dynamic> GetIncidentTaskCountsByStatus();
+
+        Task<GetIncidentCountAndPercentageDto> GetIncidentDashboard();
+
 
     }
 }

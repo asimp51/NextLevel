@@ -3124,6 +3124,80 @@ namespace GRC.Inspection
 
             return data;
         }
+        public async Task<dynamic> GetMonthlyIncidentCounts()
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
 
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetMonthlyIncidentCounts", parameters);
+
+            return data;
+        }
+        public async Task<dynamic> GetIncidentCategoryCounts()
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetIncidentCategoryCounts", parameters);
+
+            return data;
+        }
+        public async Task<dynamic> GetTotalIncidentCountsBySite()
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetTotalIncidentCountsBySite", parameters);
+
+            return data;
+        }
+        public async Task<dynamic> GetTotalIncidentCountsByShift()
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetTotalIncidentCountsByShift", parameters);
+
+            return data;
+        }
+        public async Task<dynamic> GetTotalIncidentCountsByClassification()
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetTotalIncidentCountsByClassification", parameters);
+
+            return data;
+        }
+        public async Task<dynamic> GetIncidentTaskCountsByStatus()
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetIncidentTaskCountsByStatus", parameters);
+
+            return data;
+        }
+
+        public async Task<GetIncidentCountAndPercentageDto> GetIncidentDashboard()
+        {
+            var incident =  await _incidentRepository.GetAll().ToListAsync();
+
+            var result = new GetIncidentCountAndPercentageDto
+            {
+                TotalIncidentCount = incident.Count(),
+
+                TaskCount = _todolistRepository.GetAll().Where(c => !c.IsCompleted && c.Type == null && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Incident).Count(),
+
+                LWD = (double?)incident.Sum(x => x.LWD ?? 0)
+            };
+            return result;
+        }
     }
 }
