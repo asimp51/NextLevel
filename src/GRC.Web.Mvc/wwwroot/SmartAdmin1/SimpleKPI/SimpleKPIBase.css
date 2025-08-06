@@ -2145,9 +2145,9 @@ video {
 .bg-primary-50 {
   background-color: var(--primary-50);
 }
-.bg-primary-500 {
+/*.bg-primary-500 {
   background-color: var(--primary-500);
-}
+}*/
 .bg-red-100 {
   --tw-bg-opacity: 1;
   background-color: rgb(254 226 226 / var(--tw-bg-opacity, 1));

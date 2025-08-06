@@ -4,6 +4,7 @@
     {
         public static class Common
         {
+            public const string KPIFormulaDependencies = "KPIManagement.KPIFormulaDependencies";
             public const string MOCSubCategories = "MOC.MOCSubCategories";
             public const string MOCCategories = "MOC.MOCCategories";
             public const string ERMAssessments = "RiskManagement.ERMAssessments";

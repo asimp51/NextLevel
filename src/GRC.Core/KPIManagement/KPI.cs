@@ -25,7 +25,7 @@ namespace GRC.KPIManagement
 
         public virtual string Description { get; set; }
 
-        public virtual int? Frequency { get; set; }
+        public virtual int? Frequency { get; set; }  // 1=Daily, 2=Weekly, etc.  
         public virtual int? Perspective { get; set; }
 
         public virtual int? Metric { get; set; }
@@ -58,8 +58,8 @@ namespace GRC.KPIManagement
 		public User AssignedToFk { get; set; }
 
         public virtual int? KPICategoryId { get; set; }
-        public virtual int? Direction { get; set; }
-        public virtual int? Aggregated { get; set; }
+        public virtual int? Direction { get; set; }  // 1=Up, 2=Down 
+        public virtual int? Aggregated { get; set; } // 1=Sum, 2=Avg, 3=Last 
         public virtual int? CalculatedBy { get; set; }
         public virtual bool IsCalculatedTarget { get; set; }
 

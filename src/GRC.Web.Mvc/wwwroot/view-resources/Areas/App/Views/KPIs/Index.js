@@ -770,6 +770,40 @@
         $('#CreateNewKPIButton').click(function () {
             _createOrEditModal.open();
         });
+
+        // Recalculate All KPIs button handler
+        $('#RecalculateAllKPIsButton').click(function () {
+            abp.message.confirm(
+                'This will recalculate all KPI values and may take several minutes. Do you want to continue?',
+                'Recalculate All KPIs',
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        abp.ui.setBusy('#RecalculateAllKPIsButton');
+                        
+                        $.post('/App/KPIs/TriggerKPIRecalculation', { 
+                            forceRecalculation: true 
+                        })
+                        .done(function(response) {
+                            if(response.success) {
+                                abp.notify.success('KPI recalculation job has been queued successfully. Job ID: ' + response.jobId);
+                                // Optional: Refresh the KPI table after a delay
+                                setTimeout(function() {
+                                    dataTable.ajax.reload();
+                                }, 3000);
+                            } else {
+                                abp.notify.error(response.message || 'Failed to trigger KPI recalculation');
+                            }
+                        })
+                        .fail(function() {
+                            abp.notify.error('An error occurred while triggering KPI recalculation');
+                        })
+                        .always(function() {
+                            abp.ui.clearBusy('#RecalculateAllKPIsButton');
+                        });
+                    }
+                }
+            );
+        });
         $(document).on("click", '.EditKPIButton', function () {
             debugger
             _createOrEditModal.open({ id: this.id });

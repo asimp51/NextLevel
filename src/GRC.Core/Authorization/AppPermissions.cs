@@ -6,6 +6,11 @@
     /// </summary>
     public static class AppPermissions
     {
+        //public const string Pages_KPIFormulaDependencies = "Pages.KPIFormulaDependencies";
+        //public const string Pages_KPIFormulaDependencies_Create = "Pages.KPIFormulaDependencies.Create";
+        //public const string Pages_KPIFormulaDependencies_Edit = "Pages.KPIFormulaDependencies.Edit";
+        //public const string Pages_KPIFormulaDependencies_Delete = "Pages.KPIFormulaDependencies.Delete";
+
         public const string Pages_MOCSubCategories = "Pages.MOCSubCategories";
         public const string Pages_MOCSubCategories_Create = "Pages.MOCSubCategories.Create";
         public const string Pages_MOCSubCategories_Edit = "Pages.MOCSubCategories.Edit";

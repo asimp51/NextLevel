@@ -196,7 +196,7 @@ namespace GRC.Web.Areas.App.Controllers
 
     new UserChatMessage(
     $@"Generate 10 {Kpi}-related KPIs in the following HTML format :
-<div id=""panel-9"" class=""panel"">
+<div id=""panel-9"" class=""panel detail-card"">
                                     <div class=""panel-hdr"">
                                         <h2>
                                            [KPI Name]
@@ -2473,5 +2473,69 @@ Replace the placeholders [KPI Name], [Frequency], and [Description] with actual 
 //        DateTime test = sampleData[i].LastDayOfMonth_SpecialCase();
 //    }
 //    string.Format("{0} ms for LastDayOfMonth_SpecialCase()", sw.ElapsedMilliseconds).Dump();
+
+        /// <summary>
+        /// Manually trigger KPI recalculation background job
+        /// </summary>
+        [HttpPost]
+        public async Task<JsonResult> TriggerKPIRecalculation(bool forceRecalculation = false, int? specificKPIId = null)
+        {
+            try
+            {
+                var jobId = await _kpIsAppService.TriggerKPIRecalculation(forceRecalculation, specificKPIId);
+                return Json(new { 
+                    success = true, 
+                    jobId = jobId, 
+                    message = "KPI recalculation job has been queued successfully" 
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { 
+                    success = false, 
+                    message = $"Failed to trigger KPI recalculation: {ex.Message}" 
+                });
+            }
+        }
+
+        /// <summary>
+        /// Schedule recurring KPI calculations
+        /// </summary>
+        [HttpPost]
+        public async Task<JsonResult> ScheduleRecurringKPICalculation(int intervalMinutes = 60)
+        {
+            try
+            {
+                var interval = TimeSpan.FromMinutes(intervalMinutes);
+                var jobId = await _kpIsAppService.ScheduleRecurringKPICalculation(interval);
+                return Json(new { 
+                    success = true, 
+                    jobId = jobId, 
+                    message = $"Recurring KPI calculation scheduled every {intervalMinutes} minutes" 
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { 
+                    success = false, 
+                    message = $"Failed to schedule recurring KPI calculation: {ex.Message}" 
+                });
+            }
+        }
+
+        /// <summary>
+        /// Get KPI background job status and queue information
+        /// </summary>
+        [HttpGet]
+        public JsonResult GetKPIJobStatus()
+        {
+            // In ASP.NET Zero, background jobs are handled by Hangfire
+            // You can extend this to query job status if needed
+            return Json(new { 
+                success = true, 
+                message = "Check Hangfire dashboard for detailed job status",
+                hangfireUrl = "/hangfire" 
+            });
+        }
 
 //}

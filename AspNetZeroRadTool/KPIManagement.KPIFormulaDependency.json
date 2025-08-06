@@ -1,0 +1,54 @@
+{
+  "IsRegenerate": false,
+  "MenuPosition": "main",
+  "RelativeNamespace": "KPIManagement",
+  "EntityName": "KPIFormulaDependency",
+  "EntityNamePlural": "KPIFormulaDependencies",
+  "TableName": "KPIFormulaDependencies",
+  "PrimaryKeyType": "int",
+  "BaseClass": "Entity",
+  "EntityHistory": false,
+  "AutoMigration": true,
+  "UpdateDatabase": false,
+  "CreateUserInterface": true,
+  "CreateViewOnly": false,
+  "CreateExcelExport": false,
+  "IsNonModalCRUDPage": false,
+  "IsMasterDetailPage": false,
+  "PagePermission": {
+    "Host": true,
+    "Tenant": true
+  },
+  "Properties": [],
+  "NavigationProperties": [
+    {
+      "Namespace": "GRC.KPIManagement",
+      "ForeignEntityName": "KPI",
+      "IdType": "int",
+      "IsNullable": true,
+      "PropertyName": "ParentKPIId",
+      "DisplayPropertyName": "KPIName",
+      "DuplicationNumber": 0,
+      "RelationType": "single",
+      "ViewType": "Dropdown"
+    },
+    {
+      "Namespace": "GRC.KPIManagement",
+      "ForeignEntityName": "KPI",
+      "IdType": "int",
+      "IsNullable": true,
+      "PropertyName": "DependentKPIId",
+      "DisplayPropertyName": "KPIName",
+      "DuplicationNumber": 2,
+      "RelationType": "single",
+      "ViewType": "Dropdown"
+    }
+  ],
+  "NavigationPropertyOneToManyTables": [],
+  "EnumDefinitions": [],
+  "DbContext": {
+    "FullPath": "C:\\Users\\Asim Khan\\source\\repos\\asimp51\\NextLevel\\src\\GRC.EntityFrameworkCore\\EntityFrameworkCore\\GRCDbContext.cs",
+    "Namespace": "GRC.EntityFrameworkCore",
+    "Name": "GRCDbContext"
+  }
+}

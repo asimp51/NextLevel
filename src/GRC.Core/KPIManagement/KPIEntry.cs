@@ -14,7 +14,7 @@ namespace GRC.KPIManagement
     {
         public int? TenantId { get; set; }
 
-        public virtual decimal DataValue { get; set; }
+        public virtual decimal? DataValue { get; set; }
         public virtual decimal? TargetValue { get; set; }
 
         public virtual DateTime EntryDate { get; set; }

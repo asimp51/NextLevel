@@ -11194,6 +11194,33 @@ namespace GRC.Migrations
                     b.ToTable("KPIEntries");
                 });
 
+            modelBuilder.Entity("GRC.KPIManagement.KPIFormulaDependency", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<int?>("DependentKPIId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ParentKPIId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DependentKPIId");
+
+                    b.HasIndex("ParentKPIId");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("KPIFormulaDependencies");
+                });
+
             modelBuilder.Entity("GRC.LookUps.Country", b =>
                 {
                     b.Property<int>("Id")
@@ -20251,6 +20278,17 @@ namespace GRC.Migrations
                     b.HasOne("GRC.KPIManagement.KPI", "KPIFk")
                         .WithMany("KPIEntries")
                         .HasForeignKey("KPIId");
+                });
+
+            modelBuilder.Entity("GRC.KPIManagement.KPIFormulaDependency", b =>
+                {
+                    b.HasOne("GRC.KPIManagement.KPI", "DependentKPIFk")
+                        .WithMany()
+                        .HasForeignKey("DependentKPIId");
+
+                    b.HasOne("GRC.KPIManagement.KPI", "ParentKPIFk")
+                        .WithMany()
+                        .HasForeignKey("ParentKPIId");
                 });
 
             modelBuilder.Entity("GRC.LookUps.OrganizationalChart", b =>

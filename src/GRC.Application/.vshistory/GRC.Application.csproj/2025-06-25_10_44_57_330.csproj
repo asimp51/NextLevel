@@ -1,0 +1,71 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="..\..\common.props"></Import>
+
+  <PropertyGroup>
+    <TargetFramework>netcoreapp3.1</TargetFramework>
+    <AssetTargetFallback>$(AssetTargetFallback);portable-net45+win8+wp8+wpa81;</AssetTargetFallback>
+    <AssemblyName>GRC.Application</AssemblyName>
+    <PackageId>GRC.Application</PackageId>
+    <GenerateAssemblyTitleAttribute>false</GenerateAssemblyTitleAttribute>
+    <GenerateAssemblyDescriptionAttribute>false</GenerateAssemblyDescriptionAttribute>
+    <GenerateAssemblyConfigurationAttribute>false</GenerateAssemblyConfigurationAttribute>
+    <GenerateAssemblyCompanyAttribute>false</GenerateAssemblyCompanyAttribute>
+    <GenerateAssemblyProductAttribute>false</GenerateAssemblyProductAttribute>
+    <RootNamespace>GRC</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="DemoUiComponents\**" />
+    <Compile Remove="DocumentManagement\**" />
+    <Compile Remove="DynamicEntityParameters\**" />
+    <Compile Remove="FSMS\**" />
+    <Compile Remove="HSE\Master\**" />
+    <Compile Remove="HSE\Operations\**" />
+    <Compile Remove="ISMS\**" />
+    <Compile Remove="QMS\Master\**" />
+    <Compile Remove="WebHooks\**" />
+    <EmbeddedResource Remove="DemoUiComponents\**" />
+    <EmbeddedResource Remove="DocumentManagement\**" />
+    <EmbeddedResource Remove="DynamicEntityParameters\**" />
+    <EmbeddedResource Remove="FSMS\**" />
+    <EmbeddedResource Remove="HSE\Master\**" />
+    <EmbeddedResource Remove="HSE\Operations\**" />
+    <EmbeddedResource Remove="ISMS\**" />
+    <EmbeddedResource Remove="QMS\Master\**" />
+    <EmbeddedResource Remove="WebHooks\**" />
+    <None Remove="DemoUiComponents\**" />
+    <None Remove="DocumentManagement\**" />
+    <None Remove="DynamicEntityParameters\**" />
+    <None Remove="FSMS\**" />
+    <None Remove="HSE\Master\**" />
+    <None Remove="HSE\Operations\**" />
+    <None Remove="ISMS\**" />
+    <None Remove="QMS\Master\**" />
+    <None Remove="WebHooks\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Abp.EntityFrameworkCore.EFPlus" Version="5.9.0" />
+    <PackageReference Include="Azure.AI.OpenAI" Version="2.0.0-beta.2" />
+    <PackageReference Include="Azure.Storage.Blobs" Version="12.15.0" />
+    <PackageReference Include="CoreHtmlToImage" Version="1.0.6" />
+    <PackageReference Include="DocumentFormat.OpenXml" Version="3.3.0" />
+    <PackageReference Include="Ical.Net" Version="4.2.0" />
+    <PackageReference Include="NPOI" Version="2.5.1" />
+    <PackageReference Include="OpenAI" Version="2.0.0-beta.7" />
+    <PackageReference Include="PdfPig" Version="0.1.10" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\GRC.Application.Shared\GRC.Application.Shared.csproj" />
+    <ProjectReference Include="..\GRC.Core\GRC.Core.csproj" />
+    <ProjectReference Include="..\GRC.EntityFrameworkCore\GRC.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="..\GRC.FileStorage\GRC.FileStorage.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Properties\NonConformance\" />
+  </ItemGroup>
+
+</Project>

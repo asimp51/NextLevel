@@ -18,21 +18,29 @@ namespace GRC.Web.Areas.App.Startup
             menu
                 .AddItem(new MenuItemDefinition(AppPageNames.Host.Dashboard, L("Dashboard"), url: "App/HostDashboard", icon: "fas fa-chart-line", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Host_Dashboard)))
                 //.AddItem(new MenuItemDefinition(
-                //        AppPageNames.Common.MOCSubCategories,
-                //        L("MOCSubCategories"),
-                //        url: "App/MOCSubCategories",
+                //        AppPageNames.Common.KPIFormulaDependencies,
+                //        L("KPIFormulaDependencies"),
+                //        url: "App/KPIFormulaDependencies",
                 //        icon: "flaticon-more",
-                //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_MOCSubCategories)
+                //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_KPIFormulaDependencies)
                 //    )
                 //)
-                //.AddItem(new MenuItemDefinition(
-                //        AppPageNames.Common.MOCCategories,
-                //        L("MOCCategories"),
-                //        url: "App/MOCCategories",
-                //        icon: "flaticon-more",
-                //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_MOCCategories)
-                //    )
-                //)
+                         //.AddItem(new MenuItemDefinition(
+                         //        AppPageNames.Common.MOCSubCategories,
+                         //        L("MOCSubCategories"),
+                         //        url: "App/MOCSubCategories",
+                         //        icon: "flaticon-more",
+                         //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_MOCSubCategories)
+                         //    )
+                         //)
+                         //.AddItem(new MenuItemDefinition(
+                         //        AppPageNames.Common.MOCCategories,
+                         //        L("MOCCategories"),
+                         //        url: "App/MOCCategories",
+                         //        icon: "flaticon-more",
+                         //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_MOCCategories)
+                         //    )
+                         //)
                          //.AddItem(new MenuItemDefinition(
                          //        AppPageNames.Common.ERMAssessments,
                          //        L("ERMAssessments"),

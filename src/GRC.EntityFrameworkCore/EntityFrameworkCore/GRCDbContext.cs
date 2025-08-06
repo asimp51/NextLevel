@@ -67,6 +67,8 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<KPIFormulaDependency> KPIFormulaDependencies { get; set; }
+
         public virtual DbSet<MOCSubCategory> MOCSubCategories { get; set; }
 
         public virtual DbSet<MOCCategory> MOCCategories { get; set; }
@@ -876,10 +878,14 @@ namespace GRC.EntityFrameworkCore
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<MOCSubCategory>(m =>
+            modelBuilder.Entity<KPIFormulaDependency>(k =>
             {
-                m.HasIndex(e => new { e.TenantId });
+                k.HasIndex(e => new { e.TenantId });
             });
+            modelBuilder.Entity<MOCSubCategory>(m =>
+                       {
+                           m.HasIndex(e => new { e.TenantId });
+                       });
             modelBuilder.Entity<MOCCategory>(m =>
                        {
                            m.HasIndex(e => new { e.TenantId });

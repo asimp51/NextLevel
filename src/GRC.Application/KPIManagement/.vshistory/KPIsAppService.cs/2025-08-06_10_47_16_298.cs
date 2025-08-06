@@ -1,0 +1,1096 @@
+﻿using Abp.Application.Services.Dto;
+using Abp.Authorization;
+using Abp.Domain.Repositories;
+using Abp.Domain.Uow;
+using Abp.Extensions;
+using Abp.Linq.Extensions;
+using Abp.Organizations;
+using Abp.Runtime.Session;
+using Abp.UI;
+using GRC.Authorization;
+using GRC.Authorization.Users;
+using GRC.Common;
+using GRC.Dto;
+using GRC.KPIManagement.Dtos;
+using GRC.KPIManagement.Exporting;
+using GRC.MOC;
+using GRC.MRM;
+using GRC.MRM.Dtos;
+using GRC.Storage;
+using GRC.StoreProcedure;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Internal;
+using Newtonsoft.Json;
+using NPOI.SS.Formula.Functions;
+using NUglify.Helpers;
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Linq.Dynamic.Core;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
+
+namespace GRC.KPIManagement
+{
+    [AbpAuthorize(AppPermissions.Pages_Administration_KPIs)]
+    public class KPIsAppService : GRCAppServiceBase, IKPIsAppService
+    {
+        private readonly IRepository<KPI> _kpiRepository;
+		private readonly IRepository<KPIEntry> _kpiEntryRepository;
+		private readonly IStoreProcedureRepository _storeProcedureRepository;
+		private readonly IRepository<User, long> _lookup_userRepository;
+        private readonly IRepository<KPICategory> _kpiCategoryRepository;
+        private readonly IRepository<KPIRisk> _kpiRiskRepository;
+
+        private readonly IKPIsExcelExporter _kpIsExcelExporter;
+        private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
+        private readonly IUnitOfWorkManager _unitOfWorkManager;
+        private readonly IHttpContextAccessor _httpContextAccessor;
+
+        public KPIsAppService(IHttpContextAccessor httpContextAccessor,IUnitOfWorkManager unitOfWorkManager, IRepository<KPIRisk> kpiRiskRepository,IRepository<KPICategory> kpiCategoryRepository,IRepository<User, long> lookup_userRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<KPIEntry> kpiEntryRepository,IRepository<KPI> kpiRepository, IKPIsExcelExporter kpIsExcelExporter, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository)
+        {
+            _httpContextAccessor = httpContextAccessor;
+            _kpiRepository = kpiRepository;
+            _kpIsExcelExporter = kpIsExcelExporter;
+            _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
+            _kpiEntryRepository = kpiEntryRepository;
+            _storeProcedureRepository = storeProcedureRepository;
+            _lookup_userRepository = lookup_userRepository;
+            _kpiCategoryRepository = kpiCategoryRepository;
+            _kpiRiskRepository = kpiRiskRepository;
+            _unitOfWorkManager = unitOfWorkManager;
+
+        }
+
+        public async Task<PagedResultDto<GetKPIForViewDto>> GetAll(GetAllKPIsInput input)
+        {
+            if (await UserManager.IsInRoleAsync(await UserManager.FindByIdAsync(AbpSession.UserId.ToString()), "Admin"))
+            {
+
+                var filteredKPIs = _kpiRepository.GetAll()
+                           .Include(e => e.OrganizationUnitFk)
+                           .Include(e => e.AssignedToFk)
+                           .Include(c => c.KPICategoryFk)
+                           .Include(e => e.KPIEntries)
+                           .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.KPIName.Contains(input.Filter) || e.Description.Contains(input.Filter))
+                           .WhereIf(!string.IsNullOrWhiteSpace(input.KPINameFilter), e => e.KPIName == input.KPINameFilter)
+                           .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
+                           .WhereIf(input.MinFrequencyFilter != null, e => e.Frequency >= input.MinFrequencyFilter)
+                           .WhereIf(input.MaxFrequencyFilter != null, e => e.Frequency <= input.MaxFrequencyFilter)
+                           .WhereIf(input.MinMetricFilter != null, e => e.Metric >= input.MinMetricFilter)
+                           .WhereIf(input.MaxMetricFilter != null, e => e.Metric <= input.MaxMetricFilter)
+                           .WhereIf(input.MinVisualizationFilter != null, e => e.Visualization >= input.MinVisualizationFilter)
+                           .WhereIf(input.MaxVisualizationFilter != null, e => e.Visualization <= input.MaxVisualizationFilter)
+                           .WhereIf(input.MinStartValueFilter != null, e => e.StartValue >= input.MinStartValueFilter)
+                           .WhereIf(input.MaxStartValueFilter != null, e => e.StartValue <= input.MaxStartValueFilter)
+                           .WhereIf(input.MinTargetValueFilter != null, e => e.TargetValue >= input.MinTargetValueFilter)
+                           .WhereIf(input.MaxTargetValueFilter != null, e => e.TargetValue <= input.MaxTargetValueFilter)
+                           .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter);
+
+                var pagedAndFilteredKPIs = filteredKPIs
+                    .OrderBy(input.Sorting ?? "id asc")
+                    .PageBy(input);
+
+                var kpIs = from o in pagedAndFilteredKPIs
+                           join o1 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o1.Id into j1
+                           from s1 in j1.DefaultIfEmpty()
+                           join o2 in _lookup_userRepository.GetAll() on o.AssignedTo equals o2.Id into j2
+                           from s2 in j2.DefaultIfEmpty()
+                           join o3 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o3.Id into j3
+                           from s3 in j3.DefaultIfEmpty()
+                           join o4 in _kpiCategoryRepository.GetAll() on o.KPICategoryId equals o4.Id into j4
+                           from s4 in j4.DefaultIfEmpty()
+                           select new
+                           {
+
+                               o.KPIName,
+                               o.Description,
+                               o.Frequency,
+                               o.Metric,
+                               o.MetricName,
+                               o.Visualization,
+                               o.StartValue,
+                               o.TargetValue,
+                               Id = o.Id,
+                               CategoryName = s4 == null || s4.Name == null ? "" : s4.Name.ToString(),
+                               OrganizationUnitDisplayName = s1 == null || s1.DisplayName == null ? "" : s1.DisplayName.ToString(),
+                               Fullname = s2 == null || s2.FullName == null ? "" : s2.FullName.ToString(),
+                               o.CreationTime,
+                               o.CreatorUserId,
+                               o.AssignedTo,
+                               CreatorName = s3.FullName
+                           };
+
+                var totalCount = await filteredKPIs.CountAsync();
+
+                var dbList = await kpIs.ToListAsync();
+                var results = new List<GetKPIForViewDto>();
+
+                foreach (var o in dbList)
+                {
+                    var res = new GetKPIForViewDto()
+                    {
+                        KPI = new KPIDto
+                        {
+
+                            KPIName = o.KPIName,
+                            Description = o.Description,
+                            Frequency = o.Frequency,
+                            Metric = o.Metric,
+                            Visualization = o.Visualization,
+                            StartValue = o.StartValue,
+                            TargetValue = o.TargetValue,
+                            Id = o.Id,
+                            CreationTime = o.CreationTime,
+                            CreatorUserId = o.CreatorUserId,
+                            AssignedTo = o.AssignedTo,
+                            MetricName = o.MetricName
+                        },
+                        OrganizationUnitDisplayName = o.OrganizationUnitDisplayName,
+                        CategoryName = o.CategoryName,
+                        FullName = o.Fullname
+                    };
+
+                    results.Add(res);
+                }
+
+                return new PagedResultDto<GetKPIForViewDto>(
+                    totalCount,
+                    results
+                );
+
+            }
+            else
+            {
+                //using (_unitOfWorkManager.Current.EnableFilter("MayHaveOrganizationUnit"))
+                //{
+                var claims = _httpContextAccessor.HttpContext.User.Claims;
+
+                // Extract claims for Application_OrganizationUnits (array of numbers)
+                var organizationUnitsClaims = claims
+                    .Where(c => c.Type == "Application_OrganizationUnits")
+                    .Select(c => JsonConvert.DeserializeObject<IEnumerable<long>>(c.Value))
+                    .SelectMany(c => c);
+
+                // Extract claim for Application_OrganizationUnit (single number)
+                var singleUnitClaims = claims
+                    .Where(c => c.Type == "Application_OrganizationUnit")
+                    .Select(c => Convert.ToInt64(c.Value));
+
+                // Combine both lists
+                var organizationUnitIds = organizationUnitsClaims.Concat(singleUnitClaims).ToList();
+                var filteredKPIs = _kpiRepository.GetAll()
+                           .Include(e => e.OrganizationUnitFk)
+                           .Include(e => e.AssignedToFk)
+                           .Include(c => c.KPICategoryFk)
+                           .Include(e => e.KPIEntries)
+                           .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.KPIName.Contains(input.Filter) || e.Description.Contains(input.Filter))
+                           .WhereIf(!string.IsNullOrWhiteSpace(input.KPINameFilter), e => e.KPIName == input.KPINameFilter)
+                           .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
+                           .WhereIf(input.MinFrequencyFilter != null, e => e.Frequency >= input.MinFrequencyFilter)
+                           .WhereIf(input.MaxFrequencyFilter != null, e => e.Frequency <= input.MaxFrequencyFilter)
+                           .WhereIf(input.MinMetricFilter != null, e => e.Metric >= input.MinMetricFilter)
+                           .WhereIf(input.MaxMetricFilter != null, e => e.Metric <= input.MaxMetricFilter)
+                           .WhereIf(input.MinVisualizationFilter != null, e => e.Visualization >= input.MinVisualizationFilter)
+                           .WhereIf(input.MaxVisualizationFilter != null, e => e.Visualization <= input.MaxVisualizationFilter)
+                           .WhereIf(input.MinStartValueFilter != null, e => e.StartValue >= input.MinStartValueFilter)
+                           .WhereIf(input.MaxStartValueFilter != null, e => e.StartValue <= input.MaxStartValueFilter)
+                           .WhereIf(input.MinTargetValueFilter != null, e => e.TargetValue >= input.MinTargetValueFilter)
+                           .WhereIf(input.MaxTargetValueFilter != null, e => e.TargetValue <= input.MaxTargetValueFilter)
+                           .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
+                            .Where(c => organizationUnitIds.Contains((long)c.OrganizationUnitId));
+
+
+                var pagedAndFilteredKPIs = filteredKPIs
+                        .OrderBy(input.Sorting ?? "id asc")
+                        .PageBy(input);
+
+                    var kpIs = from o in pagedAndFilteredKPIs
+                               join o1 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o1.Id into j1
+                               from s1 in j1.DefaultIfEmpty()
+                               join o2 in _lookup_userRepository.GetAll() on o.AssignedTo equals o2.Id into j2
+                               from s2 in j2.DefaultIfEmpty()
+                               join o3 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o3.Id into j3
+                               from s3 in j3.DefaultIfEmpty()
+                               join o4 in _kpiCategoryRepository.GetAll() on o.KPICategoryId equals o4.Id into j4
+                               from s4 in j4.DefaultIfEmpty()
+                               select new
+                               {
+
+                                   o.KPIName,
+                                   o.Description,
+                                   o.Frequency,
+                                   o.Metric,
+                                   o.MetricName,
+                                   o.Visualization,
+                                   o.StartValue,
+                                   o.TargetValue,
+                                   Id = o.Id,
+                                   CategoryName = s4 == null || s4.Name == null ? "" : s4.Name.ToString(),
+                                   OrganizationUnitDisplayName = s1 == null || s1.DisplayName == null ? "" : s1.DisplayName.ToString(),
+                                   Fullname = s2 == null || s2.FullName == null ? "" : s2.FullName.ToString(),
+                                   o.CreationTime,
+                                   o.CreatorUserId,
+                                   o.AssignedTo,
+                                   CreatorName = s3.FullName
+                               };
+
+                    var totalCount = await filteredKPIs.CountAsync();
+
+                    var dbList = await kpIs.ToListAsync();
+                    var results = new List<GetKPIForViewDto>();
+
+                    foreach (var o in dbList)
+                    {
+                        var res = new GetKPIForViewDto()
+                        {
+                            KPI = new KPIDto
+                            {
+
+                                KPIName = o.KPIName,
+                                Description = o.Description,
+                                Frequency = o.Frequency,
+                                Metric = o.Metric,
+                                Visualization = o.Visualization,
+                                StartValue = o.StartValue,
+                                TargetValue = o.TargetValue,
+                                Id = o.Id,
+                                CreationTime = o.CreationTime,
+                                CreatorUserId = o.CreatorUserId,
+                                AssignedTo = o.AssignedTo,
+                                MetricName = o.MetricName
+                            },
+                            OrganizationUnitDisplayName = o.OrganizationUnitDisplayName,
+                            CategoryName = o.CategoryName,
+                            FullName = o.Fullname
+                        };
+
+                        results.Add(res);
+                    }
+
+                    return new PagedResultDto<GetKPIForViewDto>(
+                        totalCount,
+                        results
+                    );
+
+                }
+
+
+           // }
+
+
+        }
+
+        public async Task<PagedResultDto<GetKPIForViewDto>> GetAllRisk(GetAllKPIsInput input)
+        {
+            
+                var filteredKPIs = (from k in _kpiRepository.GetAll()
+                       .Include(e => e.OrganizationUnitFk)
+                       .Include(e => e.AssignedToFk)
+                       .Include(c => c.KPICategoryFk)
+                       .Include(e => e.KPIEntries)
+                                    join kr in _kpiRiskRepository.GetAll() on k.Id equals kr.KPIId
+                                    where kr.RiskId == input.RiskId
+                                    select k).AsQueryable();
+
+
+                var pagedAndFilteredKPIs = filteredKPIs
+                    .OrderBy(input.Sorting ?? "id asc")
+                    .PageBy(input);
+
+                var kpIs = from o in pagedAndFilteredKPIs
+                           join o1 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o1.Id into j1
+                           from s1 in j1.DefaultIfEmpty()
+                           join o2 in _lookup_userRepository.GetAll() on o.AssignedTo equals o2.Id into j2
+                           from s2 in j2.DefaultIfEmpty()
+                           join o3 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o3.Id into j3
+                           from s3 in j3.DefaultIfEmpty()
+                           join o4 in _kpiCategoryRepository.GetAll() on o.KPICategoryId equals o4.Id into j4
+                           from s4 in j4.DefaultIfEmpty()
+                           select new
+                           {
+
+                               o.KPIName,
+                               o.Description,
+                               o.Frequency,
+                               o.Metric,
+                               o.MetricName,
+                               o.Visualization,
+                               o.StartValue,
+                               o.TargetValue,
+                               Id = o.Id,
+                               CategoryName = s4 == null || s4.Name == null ? "" : s4.Name.ToString(),
+                               OrganizationUnitDisplayName = s1 == null || s1.DisplayName == null ? "" : s1.DisplayName.ToString(),
+                               Fullname = s2 == null || s2.FullName == null ? "" : s2.FullName.ToString(),
+                               o.CreationTime,
+                               o.CreatorUserId,
+                               o.AssignedTo,
+                               CreatorName = s3.FullName
+                           };
+
+                var totalCount = await filteredKPIs.CountAsync();
+
+                var dbList = await kpIs.ToListAsync();
+                var results = new List<GetKPIForViewDto>();
+
+                foreach (var o in dbList)
+                {
+                    var res = new GetKPIForViewDto()
+                    {
+                        KPI = new KPIDto
+                        {
+
+                            KPIName = o.KPIName,
+                            Description = o.Description,
+                            Frequency = o.Frequency,
+                            Metric = o.Metric,
+                            Visualization = o.Visualization,
+                            StartValue = o.StartValue,
+                            TargetValue = o.TargetValue,
+                            Id = o.Id,
+                            CreationTime = o.CreationTime,
+                            CreatorUserId = o.CreatorUserId,
+                            AssignedTo = o.AssignedTo,
+                            MetricName = o.MetricName
+                        },
+                        OrganizationUnitDisplayName = o.OrganizationUnitDisplayName,
+                        CategoryName = o.CategoryName,
+                        FullName = o.Fullname
+                    };
+
+                    results.Add(res);
+                }
+
+                return new PagedResultDto<GetKPIForViewDto>(
+                    totalCount,
+                    results
+                );
+                       
+
+        }
+
+        public async Task<List<KPIDto>> GetAllKPI(int? categoryid)
+        {
+           
+                if (categoryid == null)
+                {
+                    var filteredKPIs = ObjectMapper.Map<List<KPIDto>>(_kpiRepository.GetAll().OrderBy(c => c.Frequency));
+                    return filteredKPIs;
+
+                }
+                else
+                {
+                    var filteredKPIs = ObjectMapper.Map<List<KPIDto>>(_kpiRepository.GetAll().Where(c => c.KPICategoryId == categoryid).OrderBy(c => c.Frequency));
+                    return filteredKPIs;
+
+                }
+                       
+
+
+        }
+		public async Task<GetKPIForViewDto> GetAllKPIData(int? Freq, string[] entryDates)
+		{
+         
+                List<DateTime> dates = entryDates.Select(date => DateTime.ParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture)).ToList();
+
+                var filteredKPIs = ObjectMapper.Map<List<KPIDto>>(await _kpiRepository.GetAll()
+                                                                   .Include(c => c.KPIEntries)
+                                                                   .Where(c => c.Frequency == Freq).ToListAsync());
+                //  var filteredKPIEntries = ObjectMapper.Map<List<KPIEntryDto>>(await _kpiEntryRepository.GetAll().Where(c => dates.Contains(c.EntryDate)).ToListAsync());
+
+                var tenant = await TenantManager.GetByIdAsync(AbpSession.GetTenantId());
+
+                var output = new GetKPIForViewDto { KPIList = ObjectMapper.Map<List<KPIDto>>(filteredKPIs), FinancialYearMonth = tenant.FinancialYearMonth, StartDayOfWeek = tenant.StartDayOfWeek };
+
+                // var ent =await _kpiEntryRepository.GetAll().Where(c => dates.Contains(c.EntryDate)).ToListAsync();
+
+                return output;
+
+         
+
+        }
+		public async Task<GetKPIForViewDto> GetKPIForView(int id)
+        {
+            
+                var kpi = await _kpiRepository.GetAll()
+               .Include(c => c.KPIEntries)
+               .Where(c => c.Frequency == id).ToListAsync();
+
+                var output = new GetKPIForViewDto { KPIList = ObjectMapper.Map<List<KPIDto>>(kpi) };
+
+                if (output.KPI.OrganizationUnitId != null)
+                {
+                    var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.KPI.OrganizationUnitId);
+                    output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
+                }
+                if (output.KPI.KPICategoryId != null)
+                {
+                    var _KpiCategory = await _kpiCategoryRepository.FirstOrDefaultAsync((int)output.KPI.KPICategoryId);
+                    output.CategoryName = _KpiCategory?.Name?.ToString();
+                }
+
+                return output;
+            
+           
+        }
+
+        public async Task<GetKPIForViewDto> GetKPIForChart(int id)
+        {
+          
+                var kpi = await _kpiRepository.GetAll()
+                .Include(c => c.KPIEntries)
+                .Where(c => c.Id == id).FirstOrDefaultAsync();
+
+                var output = new GetKPIForViewDto { KPI = ObjectMapper.Map<KPIDto>(kpi) };
+
+                if (output.KPI.OrganizationUnitId != null)
+                {
+                    var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.KPI.OrganizationUnitId);
+                    output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
+                }
+                if (output.KPI.KPICategoryId != null)
+                {
+                    var _KpiCategory = await _kpiCategoryRepository.FirstOrDefaultAsync((int)output.KPI.KPICategoryId);
+                    output.CategoryName = _KpiCategory?.Name?.ToString();
+                }
+
+                return output;
+           
+            
+        }
+
+
+        [AbpAuthorize(AppPermissions.Pages_Administration_KPIs_Edit)]
+        public async Task<GetKPIForEditOutput> GetKPIForEdit(EntityDto input)
+        {
+        
+                var kpi = await _kpiRepository.FirstOrDefaultAsync(input.Id);
+
+                var output = new GetKPIForEditOutput { KPI = ObjectMapper.Map<CreateOrEditKPIDto>(kpi) };
+
+                if (output.KPI.OrganizationUnitId != null)
+                {
+                    var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.KPI.OrganizationUnitId);
+                    output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
+                }
+
+                return output;
+            
+          
+        }
+
+        public async Task CreateOrEdit(CreateOrEditKPIDto input)
+        {
+            if (input.Id == null)
+            {
+                await Create(input);
+            }
+            else
+            {
+                await Update(input);
+            }
+        }
+
+        public async Task AddKpis(List<CreateOrEditKPIDto> input)
+        {
+            foreach (var obj in input)
+            {
+                var kpi = ObjectMapper.Map<KPI>(obj);
+
+
+                if (AbpSession.TenantId != null)
+                {
+                    kpi.TenantId = (int?)AbpSession.TenantId;
+                }
+
+                await _kpiRepository.InsertAsync(kpi);
+
+                await _unitOfWorkManager.Current.SaveChangesAsync();
+
+              
+
+            }
+        }
+
+        public async Task UpdateActual(ActualKPIEntryDto input)
+        {
+            KPIEntry kpientry = null;
+            DateTime date = DateTime.ParseExact(input.EntryDate, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+            if(input.Frequency=="W")
+            {
+                const int daysInWeek = 7;
+                int days = 0;
+                if (input.StartDayOfWeek == 7)
+                {
+                    days = (daysInWeek - (int)DayOfWeek.Sunday + (int)date.DayOfWeek) % daysInWeek;
+                }
+                else if (input.StartDayOfWeek == 1)
+                {
+                    days = (daysInWeek - (int)DayOfWeek.Monday + (int)date.DayOfWeek) % daysInWeek;
+                }
+                else
+                {
+                    days = (daysInWeek - (int)DayOfWeek.Saturday + (int)date.DayOfWeek) % daysInWeek;
+
+                }
+
+                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => c.EntryDate >= date.AddDays(-days) && c.EntryDate < date.AddDays(-days).AddDays(daysInWeek) && c.Frequency == input.Frequency && c.KPIId==input.KPIId);
+
+            }
+            else if(input.Frequency == "M")
+            {
+                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => c.EntryDate.Month == date.Month && c.EntryDate.Year == date.Year && c.Frequency == input.Frequency && c.KPIId == input.KPIId);
+
+            }
+            else if (input.Frequency == "Q")
+            {
+                var start = getStartOfFinancialQtr(date, (int)input.FinancialYearMonth);
+                var end = start.AddMonths(3).AddDays(-1);
+                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => (c.EntryDate >= start && c.EntryDate <= end) && c.EntryDate.Year == date.Year && c.Frequency == input.Frequency && c.KPIId == input.KPIId);
+
+            }
+            else if(input.Frequency == "Y")
+                {
+                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => c.EntryDate.Year == date.Year && c.Frequency == input.Frequency && c.KPIId == input.KPIId);
+
+            }
+            else
+            {
+                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => c.EntryDate == date && c.Frequency == input.Frequency && c.KPIId == input.KPIId);
+
+            }
+            if (kpientry != null)
+            {
+
+                ObjectMapper.Map(input, kpientry);
+            }
+            else
+            {
+                var entry = ObjectMapper.Map<KPIEntry>(input);
+
+                if (AbpSession.TenantId != null)
+                {
+                    entry.TenantId = (int?)AbpSession.TenantId;
+                }
+                
+                await _kpiEntryRepository.InsertAsync(entry);
+            }
+
+        }
+
+        public async Task UpdateTarget(TargetKPIEntryDto input)
+        {
+            KPIEntry kpientry = null;
+            DateTime date = DateTime.ParseExact(input.EntryDate, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+            if (input.Frequency == "W")
+            {
+                const int daysInWeek = 7;
+                int days = 0;
+                if (input.StartDayOfWeek == 7)
+                {
+                    days = (daysInWeek - (int)DayOfWeek.Sunday + (int)date.DayOfWeek) % daysInWeek;
+                }
+                else if (input.StartDayOfWeek == 1)
+                {
+                    days = (daysInWeek - (int)DayOfWeek.Monday + (int)date.DayOfWeek) % daysInWeek;
+                }
+                else
+                {
+                    days = (daysInWeek - (int)DayOfWeek.Saturday + (int)date.DayOfWeek) % daysInWeek;
+
+                }
+
+                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => c.EntryDate >= date.AddDays(-days) && c.EntryDate < date.AddDays(-days).AddDays(daysInWeek) && c.Frequency == input.Frequency && c.KPIId == input.KPIId);
+
+            }
+            else if (input.Frequency == "M")
+            {
+                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => c.EntryDate.Month == date.Month && c.EntryDate.Year == date.Year && c.Frequency == input.Frequency && c.KPIId == input.KPIId);
+
+            }
+            else if (input.Frequency == "Q")
+            {
+                var start = getStartOfFinancialQtr(date, (int)input.FinancialYearMonth);
+                var end = start.AddMonths(3).AddDays(-1);
+
+                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => (c.EntryDate >= start && c.EntryDate <= end) && c.EntryDate.Year == date.Year && c.Frequency == input.Frequency && c.KPIId == input.KPIId);
+
+            }
+            else if (input.Frequency == "Y")
+            {
+                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => c.EntryDate.Year == date.Year && c.Frequency == input.Frequency && c.KPIId == input.KPIId);
+
+            }
+            else
+            {
+                kpientry = await _kpiEntryRepository.FirstOrDefaultAsync(c => c.EntryDate == date && c.Frequency == input.Frequency && c.KPIId == input.KPIId);
+
+            }
+            if (kpientry != null)
+            {
+                ObjectMapper.Map(input, kpientry);
+            }
+            else
+            {
+                var entry = ObjectMapper.Map<KPIEntry>(input);
+
+                if (AbpSession.TenantId != null)
+                {
+                    entry.TenantId = (int?)AbpSession.TenantId;
+                }
+
+                await _kpiEntryRepository.InsertAsync(entry);
+            }
+        }
+
+        static DateTime getStartOfFinancialQtr(DateTime date, int monthFinancialYearStartsOn)
+        {
+            var actualMonth = date.Month;
+            var financialYear = date.Year;
+            var difference = actualMonth - monthFinancialYearStartsOn;
+            if (difference < 0)
+            {
+                --financialYear;
+                difference += 12;
+            }
+            var quarter = difference / 3;
+
+            return new DateTime(financialYear, monthFinancialYearStartsOn, 1).AddMonths(quarter * 3);
+        }
+
+
+        [AbpAuthorize(AppPermissions.Pages_Administration_KPIs_Create)]
+        protected virtual async Task Create(CreateOrEditKPIDto input)
+        {
+            var kpi = ObjectMapper.Map<KPI>(input);
+
+            if (AbpSession.TenantId != null)
+            {
+                kpi.TenantId = (int?)AbpSession.TenantId;
+            }
+			if (input.WorkingDaysList.Count() != 0)
+				kpi.WorkingDays = string.Join(",", input.WorkingDaysList);
+			await _kpiRepository.InsertAndGetIdAsync(kpi);
+
+        }
+
+		[AbpAuthorize(AppPermissions.Pages_Administration_KPIs_Edit)]
+        protected virtual async Task Update(CreateOrEditKPIDto input)
+        {
+          
+                var kpi = await _kpiRepository.FirstOrDefaultAsync((int)input.Id);
+                if (input.WorkingDaysList.Count() != 0)
+                    input.WorkingDays = string.Join(",", input.WorkingDaysList);
+                ObjectMapper.Map(input, kpi);
+            
+            
+
+        }
+
+		[AbpAuthorize(AppPermissions.Pages_Administration_KPIs_Edit)]
+		public virtual async Task UpdateKPIEntry(CreateOrEditKPIEntryDto input)
+		{
+          
+                var kpi = await _kpiRepository.FirstOrDefaultAsync((int)input.KPIId);
+                var kpiEntry = await _kpiEntryRepository.GetAll().Where(c => c.KPIId == input.KPIId).OrderByDescending(m => m.Id).FirstOrDefaultAsync();
+                //DateTimeFormatInfo dfi = DateTimeFormatInfo.CurrentInfo;
+                //Calendar cal = dfi.Calendar;
+
+                if (kpi.Frequency == 1)
+                {
+                    if (DateTime.UtcNow.Date != kpiEntry.EntryDate.Date || DateTime.UtcNow.ToDayEnd() == kpiEntry.EntryDate.ToDayEnd())
+                    {
+                        var KPIEntry = new KPIEntry
+                        {
+
+                            DataValue = input.DataValue,
+                            EntryDate = DateTime.UtcNow,
+                            Frequency = (kpi.Frequency == 1 ? (DateTime.UtcNow.Day + "-" + DateTime.UtcNow.Year) : kpi.Frequency == 2 ? (DateTime.UtcNow.DayOfWeek + "-" + DateTime.UtcNow.Year) : kpi.Frequency == 3 ? (DateTime.UtcNow.DayOfWeek + "-" + DateTime.UtcNow.Year) : (DateTime.UtcNow.Month + "-" + DateTime.UtcNow.Year)),
+                            KPIId = input.KPIId.Value,
+                            TenantId = AbpSession.TenantId != null ? (int?)AbpSession.TenantId : null
+
+                        };
+
+                        await _kpiEntryRepository.InsertAsync(KPIEntry);
+                    }
+                    else
+                    {
+                        kpiEntry.DataValue = input.DataValue;
+                        await _kpiEntryRepository.UpdateAsync(kpiEntry);
+
+                    }
+                }
+                else if (kpi.Frequency == 2)
+                {
+                    if (System.Globalization.ISOWeek.GetWeekOfYear(DateTime.UtcNow) != System.Globalization.ISOWeek.GetWeekOfYear(kpiEntry.EntryDate))
+                    {
+                        var KPIEntry = new KPIEntry
+                        {
+
+                            DataValue = input.DataValue,
+                            EntryDate = DateTime.UtcNow,
+                            Frequency = (kpi.Frequency == 1 ? (DateTime.UtcNow.Day + "-" + DateTime.UtcNow.Year) : kpi.Frequency == 2 ? (DateTime.UtcNow.DayOfWeek + "-" + DateTime.UtcNow.Year) : kpi.Frequency == 3 ? (DateTime.UtcNow.DayOfWeek + "-" + DateTime.UtcNow.Year) : (DateTime.UtcNow.Month + "-" + DateTime.UtcNow.Year)),
+                            KPIId = input.KPIId.Value,
+                            TenantId = AbpSession.TenantId != null ? (int?)AbpSession.TenantId : null
+
+                        };
+
+                        await _kpiEntryRepository.InsertAsync(KPIEntry);
+                    }
+                    else
+                    {
+                        kpiEntry.DataValue = input.DataValue;
+                        await _kpiEntryRepository.UpdateAsync(kpiEntry);
+
+                    }
+                }
+                else if (kpi.Frequency == 3)
+                {
+                    if ((System.Globalization.ISOWeek.GetWeekOfYear(DateTime.UtcNow) != System.Globalization.ISOWeek.GetWeekOfYear(kpiEntry.EntryDate)) && System.Globalization.ISOWeek.GetWeekOfYear(DateTime.UtcNow) != System.Globalization.ISOWeek.GetWeekOfYear(kpiEntry.EntryDate.AddDays(-((int)kpiEntry.EntryDate.DayOfWeek + 6) % 7)))
+                    {
+                        var KPIEntry = new KPIEntry
+                        {
+
+                            DataValue = input.DataValue,
+                            EntryDate = DateTime.UtcNow,
+                            Frequency = (kpi.Frequency == 1 ? (DateTime.UtcNow.Day + "-" + DateTime.UtcNow.Year) : kpi.Frequency == 2 ? (DateTime.UtcNow.DayOfWeek + "-" + DateTime.UtcNow.Year) : kpi.Frequency == 3 ? (DateTime.UtcNow.DayOfWeek + "-" + DateTime.UtcNow.Year) : (DateTime.UtcNow.Month + "-" + DateTime.UtcNow.Year)),
+                            KPIId = input.KPIId.Value,
+                            TenantId = AbpSession.TenantId != null ? (int?)AbpSession.TenantId : null
+
+                        };
+
+                        await _kpiEntryRepository.InsertAsync(KPIEntry);
+                    }
+                    else
+                    {
+                        kpiEntry.DataValue = input.DataValue;
+                        await _kpiEntryRepository.UpdateAsync(kpiEntry);
+
+                    }
+                }
+                else if (kpi.Frequency == 4)
+                {
+                    if (DateTime.UtcNow.Month != kpiEntry.EntryDate.Month)
+                    {
+                        var KPIEntry = new KPIEntry
+                        {
+
+                            DataValue = input.DataValue,
+                            EntryDate = DateTime.UtcNow,
+                            Frequency = (kpi.Frequency == 1 ? (DateTime.UtcNow.Day + "-" + DateTime.UtcNow.Year) : kpi.Frequency == 2 ? (DateTime.UtcNow.DayOfWeek + "-" + DateTime.UtcNow.Year) : kpi.Frequency == 3 ? (DateTime.UtcNow.DayOfWeek + "-" + DateTime.UtcNow.Year) : (DateTime.UtcNow.Month + "-" + DateTime.UtcNow.Year)),
+                            KPIId = input.KPIId.Value,
+                            TenantId = AbpSession.TenantId != null ? (int?)AbpSession.TenantId : null
+
+                        };
+
+                        await _kpiEntryRepository.InsertAsync(KPIEntry);
+                    }
+                    else
+                    {
+                        kpiEntry.DataValue = input.DataValue;
+                        await _kpiEntryRepository.UpdateAsync(kpiEntry);
+
+                    }
+                }
+            
+			
+
+		}
+
+		[AbpAuthorize(AppPermissions.Pages_Administration_KPIs_Delete)]
+        public async Task Delete(EntityDto input)
+        {
+          
+                await _kpiRepository.DeleteAsync(input.Id);
+
+            
+        }
+
+        public async Task<decimal> CalculateFormula(string formula, DateTime calculationDate)                                                                                                                              
+     {                                                                                                                                                                                                      
+         if (string.IsNullOrEmpty(formula))                                                                                                                                                                 
+             return 0;                                                                                                                                                                                      
+                                                                                                                                                                                                            
+         // Step 1: Extract KPI references like [KPI_Name]                                                                                                                                                  
+         var kpiReferences = await ExtractKPIReferences(formula);                                                                                                                                                 
+         var calculatedFormula = formula;                                                                                                                                                                   
+                                                                                                                                                                                                            
+         // Step 2: Replace each KPI reference with actual value                                                                                                                                            
+         foreach (var kpiId in kpiReferences)                                                                                                                                                               
+         {                                                                                                                                                                                                  
+             var kpi =await _kpiRepository.GetAsync(kpiId);                                                                                                                                                           
+             var kpiValue = _kpiEntryRepository.GetAsync(kpiId,);                                                                                                                           
+                                                                                                                                                                                                            
+             calculatedFormula = calculatedFormula.Replace(                                                                                                                                                 
+                 $"[{kpi.KPIName}]",                                                                                                                                                                        
+                 kpiValue.ToString()                                                                                                                                                                        
+             );                                                                                                                                                                                             
+         }                                                                                                                                                                                                  
+                                                                                                                                                                                                            
+         // Step 3: Evaluate mathematical expression safely                                                                                                                                                 
+         return await EvaluateSafeMathExpression(calculatedFormula);                                                                                                                                              
+     }                                                                                                                                                                                                      
+                                                                                                                                                                                                            
+     public async Task<List<int>> ExtractKPIReferences(string formula)                                                                                                                                                  
+     {                                                                                                                                                                                                      
+         var kpiIds = new List<int>();                                                                                                                                                                      
+         var regex = new Regex(@"\[([^\]]+)\]");                                                                                                                                                            
+         var matches = regex.Matches(formula);                                                                                                                                                              
+                                                                                                                                                                                                            
+         foreach (System.Text.RegularExpressions.Match match in matches)                                                                                                                                                                   
+         {                                                                                                                                                                                                  
+             var kpiName = match.Groups[1].Value;                                                                                                                                                           
+             var kpi = await _kpiRepository.FirstOrDefaultAsync(k => k.KPIName == kpiName);                                                                                                                            
+             if (kpi != null)                                                                                                                                                                               
+                 kpiIds.Add(kpi.Id);                                                                                                                                                                        
+         }                                                                                                                                                                                                  
+                                                                                                                                                                                                            
+         return kpiIds;                                                                                                                                                                                     
+     }                                                                                                                                                                                                      
+                                                                                                                                                                                                            
+     private async Task<decimal> EvaluateSafeMathExpression(string expression)                                                                                                                                          
+     {                                                                                                                                                                                                      
+         // Use NCalc or similar library for safe evaluation                                                                                                                                                
+         var e = new NCalc.Expression(expression);                                                                                                                                                          
+         return Convert.ToDecimal(e.Evaluate());                                                                                                                                                            
+     }
+
+
+
+        public RAGStatus CalculateRAGStatus(KPI kpi, decimal currentValue)                                                                                                                                     
+     {                                                                                                                                                                                                      
+         var percentage = CalculatePerformancePercentage(kpi, currentValue);                                                                                                                                
+                                                                                                                                                                                                            
+         if (percentage >= kpi.RAG04) return RAGStatus.Excellent;  // Blue                                                                                                                                  
+         if (percentage >= kpi.RAG03) return RAGStatus.Green;      // Green                                                                                                                                 
+         if (percentage >= kpi.RAG02) return RAGStatus.Amber;      // Amber                                                                                                                                 
+         return RAGStatus.Red;                                     // Red                                                                                                                                   
+     }                                                                                                                                                                                                      
+                                                                                                                                                                                                            
+     private decimal CalculatePerformancePercentage(KPI kpi, decimal currentValue)                                                                                                                          
+     {                                                                                                                                                                                                      
+         if (kpi.TargetValue == 0) return 0;                                                                                                                                                                
+                                                                                                                                                                                                            
+         if (kpi.Direction == (int) KPIDirection.HigherIsBetter)                                                                                                                                             
+         {                                                                                                                                                                                                  
+             // Higher is better: 80/100 = 80%                                                                                                                                                              
+             return (currentValue / kpi.TargetValue.Value) * 100;                                                                                                                                           
+         }                                                                                                                                                                                                  
+         else                                                                                                                                                                                               
+         {                                                                                                                                                                                                  
+             // Lower is better: 80/100 = 20% performance (100-80)                                                                                                                                          
+             return (1 - (currentValue / kpi.TargetValue.Value)) * 100;                                                                                                                                     
+         }                                                                                                                                                                                                  
+     }                                                                                                                                                                                                      
+ }
+    public enum KPIDirection                                                                                                                                                                                   
+ {                                                                                                                                                                                                          
+     HigherIsBetter = 1,  // 👍 Revenue: $50K → $60K = Good                                                                                                                                                 
+     LowerIsBetter = 2    // 👍 Costs: $10K → $8K = Good                                                                                                                                                    
+ }
+public enum RAGStatus                                                                                                                                                                                      
+ {                                                                                                                                                                                                          
+     Red = 1,      // Poor performance                                                                                                                                                                      
+     Amber = 2,    // Warning                                                                                                                                                                               
+     Green = 3,    // Good                                                                                                                                                                                  
+     Excellent = 4 // Outstanding                                                                                                                                                                           
+ }                                                                                                                                                                                                          
+                                                                                                                                                                                                      
+                                                                                                                                                                                                            
+ //**RAG Color Mapping**                                                                                                                                                                                  
+                                                                                                                                                                                                  
+ public static class RAGColors                                                                                                                                                                              
+ {                                                                                                                                                                                                          
+     public static string GetColor(RAGStatus status)                                                                                                                                                        
+     {                                                                                                                                                                                                      
+         return status switch                                                                                                                                                                               
+         {                                                                                                                                                                                                  
+             RAGStatus.Red => "#dc3545",      // Bootstrap danger                                                                                                                                           
+             RAGStatus.Amber => "#ffc107",    // Bootstrap warning                                                                                                                                          
+             RAGStatus.Green => "#28a745",    // Bootstrap success                                                                                                                                          
+             RAGStatus.Excellent => "#007bff", // Bootstrap primary                                                                                                                                         
+             _ => "#6c757d"                   // Bootstrap secondary                                                                                                                                        
+         };                                                                                                                                                                                                 
+     }                                                                                                                                                                                                      
+
+}
+
+		public async Task<IEnumerable<Employee>> UserListWithDepartment()
+		{
+			var parameters = new SqlParameter[] {
+				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+            var data = ObjectMapper.Map<List<Employee>>(await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters));
+            var groupedData = data.GroupBy(c => new { c.DisplayName, c.Id, c.ParentId }).ToList();
+            List<Employee> result = new List<Employee>();
+
+            foreach (var group in groupedData)
+            {
+                var parentNode = new Employee
+                {
+                    Id = group.Key.Id,
+                    ParentId = group.Key.ParentId,
+                    Fullname = group.Key.DisplayName,
+                    Icon = "home",
+                    Expanded = true,
+                    HasTeam = true,
+                    selectable = false,
+                };
+                result.Add(parentNode);
+                if (group.Key.ParentId != null)
+                {
+                    foreach (var itm in group)
+                    {
+                        var childNode = new Employee
+                        {
+                            Id = (itm.Id + "-" + itm.UserId),
+                            ParentId = group.Key.Id,
+                            UserId = itm.UserId,
+                            Fullname = itm.Fullname,
+                            DesignationTitle = itm.DesignationTitle,
+                            Expanded = true,
+                            HasTeam = true,
+                            selectable = true,
+                        };
+                        result.Add(childNode);
+                    }
+                }
+
+            }
+            return result;
+        }
+
+        public async Task<IEnumerable<SelectListItem>> KPIWithCategory(string frequency)
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0),
+                new  SqlParameter("@frequency", frequency)
+
+            };
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllKPIWithCategory", parameters);
+            var selectListGroups = data
+                  .Select(i => i.Category)
+                  .Distinct()
+                  .ToDictionary(i => i,
+                      i => new SelectListGroup
+                      {
+                          Name = i
+                      });
+            return data
+                       .Select(kpi => new SelectListItem
+                       {
+                           Value = kpi.Id.ToString(),
+                           Text = kpi == null || kpi.KPI == null ? "" : kpi.KPI.ToString(),
+                           Group = selectListGroups[kpi.Category],
+                       });
+
+
+        }
+
+        public async Task<FileDto> GetKPIsToExcel(GetAllKPIsForExcelInput input)
+        {
+
+            var filteredKPIs = _kpiRepository.GetAll()
+                        .Include(e => e.OrganizationUnitFk)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.KPIName.Contains(input.Filter) || e.Description.Contains(input.Filter))
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.KPINameFilter), e => e.KPIName == input.KPINameFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
+                        .WhereIf(input.MinFrequencyFilter != null, e => e.Frequency >= input.MinFrequencyFilter)
+                        .WhereIf(input.MaxFrequencyFilter != null, e => e.Frequency <= input.MaxFrequencyFilter)
+                        .WhereIf(input.MinMetricFilter != null, e => e.Metric >= input.MinMetricFilter)
+                        .WhereIf(input.MaxMetricFilter != null, e => e.Metric <= input.MaxMetricFilter)
+                        .WhereIf(input.MinVisualizationFilter != null, e => e.Visualization >= input.MinVisualizationFilter)
+                        .WhereIf(input.MaxVisualizationFilter != null, e => e.Visualization <= input.MaxVisualizationFilter)
+                        .WhereIf(input.MinStartValueFilter != null, e => e.StartValue >= input.MinStartValueFilter)
+                        .WhereIf(input.MaxStartValueFilter != null, e => e.StartValue <= input.MaxStartValueFilter)
+                        .WhereIf(input.MinTargetValueFilter != null, e => e.TargetValue >= input.MinTargetValueFilter)
+                        .WhereIf(input.MaxTargetValueFilter != null, e => e.TargetValue <= input.MaxTargetValueFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter);
+
+            var query = (from o in filteredKPIs
+                         join o1 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o1.Id into j1
+                         from s1 in j1.DefaultIfEmpty()
+
+                         select new GetKPIForViewDto()
+                         {
+                             KPI = new KPIDto
+                             {
+                                 KPIName = o.KPIName,
+                                 Description = o.Description,
+                                 Frequency = o.Frequency,
+                                 Metric = o.Metric,
+                                 Visualization = o.Visualization,
+                                 StartValue = o.StartValue,
+                                 TargetValue = o.TargetValue,
+                                 Id = o.Id
+                             },
+                             OrganizationUnitDisplayName = s1 == null || s1.DisplayName == null ? "" : s1.DisplayName.ToString()
+                         });
+
+            var kpiListDtos = await query.ToListAsync();
+
+            return _kpIsExcelExporter.ExportToFile(kpiListDtos);
+        }
+
+        public async Task<IEnumerable<SelectListItem>> GetAllOrganizationUnitForTableDropdown()
+        {
+            {
+                var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+                var data = await _storeProcedureRepository.GetStoreProcedureService("GetAllDepartmentByCompany", parameters);
+
+
+                var selectListGroups = data
+                .Where(c => c.ParentId == null)
+                .Select(i => new
+                {
+                    Code = i.Code,
+                    Group = new SelectListGroup { Name = i.DisplayName }
+                })
+                .ToDictionary(x => x.Code, x => x.Group);
+
+                // Create the SelectListItems with appropriate groups  
+                var selectListItems = data
+                .Where(user => user.ParentId != null) // Exclude parent items from the dropdown  
+                .Select(user => new SelectListItem
+                {
+                    Value = user.Id.ToString(),
+                    Text = user.DisplayName,
+                    Group = selectListGroups.FirstOrDefault(g => user.Code.StartsWith(g.Key)).Value
+                })
+                .ToList();
+
+                return selectListItems;
+            }
+        }
+
+        public async Task<List<KPIOrganizationUnitLookupTableDto>> GetAllKPICategoryForTableDropdown()
+        {
+            return await _kpiCategoryRepository.GetAll()
+                .Select(organizationUnit => new KPIOrganizationUnitLookupTableDto
+                {
+                    Id = organizationUnit.Id,
+                    DisplayName = organizationUnit == null || organizationUnit.Name == null ? "" : organizationUnit.Name.ToString()
+                }).ToListAsync();
+        }
+
+        public async Task<List<KPIOrganizationUnitLookupTableDto>> GetAllKPITableDropdown()
+        {
+      
+                return await _kpiRepository.GetAll()
+               .Select(organizationUnit => new KPIOrganizationUnitLookupTableDto
+               {
+                   Id = organizationUnit.Id,
+                   DisplayName = organizationUnit == null || organizationUnit.KPIName == null ? "" : organizationUnit.KPIName.ToString()
+               }).ToListAsync();
+            
+           
+        }
+
+    }
+}

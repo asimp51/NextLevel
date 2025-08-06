@@ -1,6 +1,13 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>
+  <texts>    <text name="KPIFormulaDependency">K p i formula dependency</text>
+    <text name="GRC.KPIManagement.KPIFormulaDependency">KPIFormulaDependency</text>
+    <text name="KPIFormulaDependenciesHeaderInfo">K p i formula dependencies header info</text>
+    <text name="CreateNewKPIFormulaDependency">Create new k p i formula dependency</text>
+    <text name="EditKPIFormulaDependency">Edit k p i formula dependency</text>
+    <text name="DeleteKPIFormulaDependency">Delete k p i formula dependency</text>
+    <text name="KPIFormulaDependencies">K p i formula dependencies</text>
+
     <text name="MOCSubCategory">M o c sub category</text>
     <text name="GRC.MOC.MOCSubCategory">MOCSubCategory</text>
     <text name="MOCSubCategoriesHeaderInfo">M o c sub categories header info</text>

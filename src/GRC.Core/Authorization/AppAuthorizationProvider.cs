@@ -32,7 +32,10 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
-          
+            //var kpiFormulaDependencies = pages.CreateChildPermission(AppPermissions.Pages_KPIFormulaDependencies, L("KPIFormulaDependencies"));
+            //kpiFormulaDependencies.CreateChildPermission(AppPermissions.Pages_KPIFormulaDependencies_Create, L("CreateNewKPIFormulaDependency"));
+            //kpiFormulaDependencies.CreateChildPermission(AppPermissions.Pages_KPIFormulaDependencies_Edit, L("EditKPIFormulaDependency"));
+            //kpiFormulaDependencies.CreateChildPermission(AppPermissions.Pages_KPIFormulaDependencies_Delete, L("DeleteKPIFormulaDependency"));
 
             //var biVendors = pages.CreateChildPermission(AppPermissions.Pages_BIVendors, L("BIVendors"));
             //biVendors.CreateChildPermission(AppPermissions.Pages_BIVendors_Create, L("CreateNewBIVendor"));

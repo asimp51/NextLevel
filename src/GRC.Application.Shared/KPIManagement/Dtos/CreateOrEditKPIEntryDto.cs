@@ -20,7 +20,7 @@ namespace GRC.KPIManagement.Dtos
     public class ActualKPIEntryDto 
     {
 
-        public decimal DataValue { get; set; }
+        public decimal? DataValue { get; set; }
         public decimal? TargetValue { get; set; }
         public int? FinancialYearMonth { get; set; }
         public int? StartDayOfWeek { get; set; }

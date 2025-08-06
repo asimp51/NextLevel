@@ -1,0 +1,48 @@
+using Abp.BackgroundJobs;
+using Abp.Dependency;
+using Abp.Domain.Repositories;
+using Abp.Domain.Uow;
+using Abp.Runtime.Session;
+using Abp.Threading;
+using GRC.MultiTenancy;
+using System;
+using System.Threading.Tasks;
+
+namespace GRC.KPIManagement.BackgroundJobs
+{
+    /// <summary>
+    /// Background job for calculating all KPIs automatically
+    /// Runs periodically to update KPI values and trigger notifications
+    /// </summary>
+    public class KPICalculationJob : BackgroundJob<KPICalculationJobArgs>, ITransientDependency
+    {
+        private readonly KPIsAppService _kpiService;
+
+        public KPICalculationJob(KPIsAppService kpiService)
+        {
+            _kpiService = kpiService;
+
+        }
+
+        [UnitOfWork]
+        public override void Execute(KPICalculationJobArgs args)
+        {
+
+            AsyncHelper.RunSync(async () =>
+            {
+                await _kpiService.RecalculateAllKPIs();
+            });
+        }
+    }
+
+    /// <summary>
+    /// Arguments for KPI calculation background job
+    /// </summary>
+    public class KPICalculationJobArgs
+    {
+        public DateTime CalculationDate { get; set; } = DateTime.Now;
+        public bool ForceRecalculation { get; set; } = false;
+        public int? TenantId { get; set; }
+        public int? SpecificKPIId { get; set; } // Optional: calculate only specific KPI
+    }
+}

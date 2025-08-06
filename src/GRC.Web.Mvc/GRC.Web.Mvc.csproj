@@ -2200,7 +2200,7 @@
     <PackageReference Include="Microsoft.Web.LibraryManager.Build" Version="2.1.175" />
     <PackageReference Include="morelinq" Version="3.3.2" />
     <PackageReference Include="NAudio" Version="2.2.1" />
-    <PackageReference Include="NCalcSync" Version="3.8.0" />
+    <PackageReference Include="NCalcSync" Version="3.0.0" />
     <PackageReference Include="OpenAI" Version="2.0.0-beta.7" />
     <PackageReference Include="OpenXmlPowerTools-NetStandard" Version="4.4.21" />
     <PackageReference Include="PdfPig" Version="0.1.10" />

@@ -130,6 +130,8 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditKPIFormulaDependencyDto, KPIFormulaDependency>().ReverseMap();
+            configuration.CreateMap<KPIFormulaDependencyDto, KPIFormulaDependency>().ReverseMap();
             configuration.CreateMap<CreateOrEditMOCSubCategoryDto, MOCSubCategory>().ReverseMap();
             configuration.CreateMap<MOCSubCategoryDto, MOCSubCategory>().ReverseMap();
             configuration.CreateMap<CreateOrEditMOCCategoryDto, MOCCategory>().ReverseMap();

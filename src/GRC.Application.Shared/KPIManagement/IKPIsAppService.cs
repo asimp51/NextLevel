@@ -38,5 +38,10 @@ namespace GRC.KPIManagement
         Task<IEnumerable<Employee>> UserListWithDepartment();
         Task<IEnumerable<SelectListItem>> KPIWithCategory(string frequency);
 
+    //    Task<decimal> CalculateFormula(string formula, DateTime calculationDate);                                                                                                                                    │ │
+    //Task<List<int>> ExtractKPIReferences(string formula);                                                                                                                                                        │ │
+    // Task<bool> ValidateFormula(string formula);                                                                                                                                                                  │ │
+    // Task<string> ParseFormulaForDisplay(string formula);
+
     }
 }
