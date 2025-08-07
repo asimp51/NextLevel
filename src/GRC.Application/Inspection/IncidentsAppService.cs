@@ -3188,15 +3188,35 @@ namespace GRC.Inspection
         public async Task<GetIncidentCountAndPercentageDto> GetIncidentDashboard()
         {
             var incident =  await _incidentRepository.GetAll().ToListAsync();
+            var now = DateTime.Now;
+            var lastMonth = now.AddMonths(-1);
 
-            var result = new GetIncidentCountAndPercentageDto
+            int lastMonthIncidents = incident.Count(x => x.IncidentDate.HasValue && x.IncidentDate.Value.Month == lastMonth.Month && x.IncidentDate.Value.Year == lastMonth.Year);
+            int thisMonthIncidents = incident.Count(x => x.IncidentDate.HasValue && x.IncidentDate.Value.Month == now.Month && x.IncidentDate.Value.Year == now.Year);
+            double incidentPercentage = 0.0;
+            int isArrow ; 
+            if (lastMonthIncidents > thisMonthIncidents) 
             {
-                TotalIncidentCount = incident.Count(),
+                isArrow = 1; 
+            }
+            else if (lastMonthIncidents < thisMonthIncidents) 
+            {
+                isArrow = 2;
+            }
+            else
+            {
+                isArrow = 0; 
+            }
+                var result = new GetIncidentCountAndPercentageDto
+                {
+                    TotalIncidentCount = incident.Count(),
 
-                TaskCount = _todolistRepository.GetAll().Where(c => !c.IsCompleted && c.Type == null && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Incident).Count(),
+                    TaskCount = _todolistRepository.GetAll().Where(c => !c.IsCompleted && c.Type == null && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Incident).Count(),
 
-                LWD = (double?)incident.Sum(x => x.LWD ?? 0)
-            };
+                    LWD = (double?)incident.Sum(x => x.LWD ?? 0),
+                    IsArrow = isArrow,
+                    IncidentPercentage = ((thisMonthIncidents - lastMonthIncidents) / (double)lastMonthIncidents) * 100,
+                };
             return result;
         }
     }
