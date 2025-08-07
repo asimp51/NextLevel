@@ -8,6 +8,7 @@ using Abp.Runtime.Security;
 using Abp.Runtime.Session;
 using Abp.Timing;
 using Abp.UI;
+using Abp.Web.Models;
 using Azure;
 using Azure.AI.OpenAI;
 using Azure.Core.GeoJson;
@@ -1335,6 +1336,64 @@ namespace GRC.Web.Areas.App.Controllers
         public ActionResult TestAnnotation()
         {
             return View();
+        }
+        [HttpGet]
+        public async Task<JsonResult> GetKpi1Data(string filterType)
+        {
+            try
+            {
+                GetIncidentCountAndPercentageDto result;
+
+                switch (filterType)
+                {
+                    case "lastmonth":
+                        result = await _incidentsAppService.IncidentfilterData(filterType);
+                        break;
+                    case "ytd":
+                        result = await _incidentsAppService.IncidentfilterData(filterType);
+                        break;
+                    case "all":
+                    default:
+                        result = await _incidentsAppService.IncidentfilterData(filterType);
+                        break;
+                }
+
+                return Json(result);
+            }
+            catch (Exception ex)
+            {
+                Logger.Error(ex.Message, ex);
+                return Json(new AjaxResponse(new ErrorInfo(ex.Message)));
+            }
+        }
+        [HttpPost]
+        public async Task<JsonResult> GetKpi1Data1(string filterType)
+        {
+            try
+            {
+                GetIncidentCountAndPercentageDto result;
+
+                switch (filterType)
+                {
+                    case "lastmonth":
+                        result = await _incidentsAppService.IncidentfilterData(filterType);
+                        break;
+                    case "ytd":
+                        result = await _incidentsAppService.IncidentfilterData(filterType);
+                        break;
+                    case "all":
+                    default:
+                        result = await _incidentsAppService.IncidentfilterData(filterType);
+                        break;
+                }
+
+                return Json(result);
+            }
+            catch (Exception ex)
+            {
+                Logger.Error(ex.Message, ex);
+                return Json(new AjaxResponse(new ErrorInfo(ex.Message)));
+            }
         }
     }
    

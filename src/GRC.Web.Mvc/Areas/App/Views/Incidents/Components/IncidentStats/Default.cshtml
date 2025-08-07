@@ -44,7 +44,6 @@
 
 }
 <style>
-   
 
     .dashboard-header {
         display: flex;
@@ -73,6 +72,9 @@
     }
 
     .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
         font-size: 16px;
         font-weight: 500;
         margin-bottom: 15px;
@@ -103,7 +105,7 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        height: 100%;
+        height: 50%;
     }
 
     .kpi-value {
@@ -137,6 +139,46 @@
     .trend-icon {
         margin-right: 5px;
     }
+
+    .filter-container {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        padding: 15px;
+        margin-bottom: 20px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+        min-width: 150px;
+    }
+
+    .filter-label {
+        font-size: 12px;
+        color: #666;
+        margin-bottom: 5px;
+    }
+
+    select {
+        padding: 8px 12px;
+        border-radius: 4px;
+        border: 1px solid #ddd;
+        font-family: 'Roboto', sans-serif;
+        font-size: 14px;
+    }
+
+    .card-filter {
+        font-size: 12px;
+    }
+
+        .card-filter select {
+            padding: 5px 8px;
+            font-size: 12px;
+        }
 </style>
 
 <div class="row">
@@ -193,32 +235,89 @@
                 <div class="dashboard-container">
                     <!-- KPI Cards -->
                     <div class="card card-small">
+                        <div class="card-header" style="background-color:#fff;padding:0px 0px">
+                            <div>Total Incidents</div>
+                            <select class="card-filter" id="kpi1-filter">
+                                <option></option>
+                                <option value="all">All</option>
+                                <option value="lastmonth">Last Month</option>
+                                <option value="ytd">YTD</option>
+                            </select>
+                        </div>
                         <div class="kpi-container">
-                            <div class="kpi-label">Total Incidents</div>
-                            <div class="kpi-value">@ViewBag.IncidentTotalCount</div>
-                            <div class="trend-indicator trend-down">
-                                <span class="trend-icon">↓</span> 12% from last month
+                            <div id="incidentCount" class="kpi-value">@ViewBag.IncidentTotalCount</div>
+                            <div id="incidentPercentage">
+                                @if (ViewBag.IsArrow == 1)
+                                {
+                                    <div class="trend-indicator trend-down">
+                                        <span class="trend-icon">↓</span> @ViewBag.IncidentPercentage% from last month
+                                    </div>
+                                }
+                                else if (ViewBag.IsArrow == 2)
+                                {
+                                    <div class="trend-indicator trend-up">
+                                        <span class="trend-icon">↑</span> @ViewBag.IncidentPercentage% from last month
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="trend-indicator trend-up">
+                                        <span class="trend-icon"> → </span> @ViewBag.IncidentPercentage%  from last month
+                                    </div>
+                                }
                             </div>
+                        
                         </div>
                     </div>
+                   
 
                     <div class="card card-small">
                         <div class="kpi-container">
                             <div class="kpi-label">Open Tasks</div>
                             <div class="kpi-value">@ViewBag.TaskCount</div>
-                            <div class="trend-indicator trend-up">
-                                <span class="trend-icon">↑</span> 5% from last month
-                            </div>
+                            @if (ViewBag.IsTaskArrow == 1)
+                            {
+                                <div class="trend-indicator trend-down">
+                                    <span class="trend-icon">↓</span> @ViewBag.IncidentTaskPercentage% from last month
+                                </div>
+                            }
+                            else if (ViewBag.IsTaskArrow == 2)
+                            {
+                                <div class="trend-indicator trend-up">
+                                    <span class="trend-icon">↑</span> @ViewBag.IncidentTaskPercentage% from last month
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="trend-indicator trend-up">
+                                    <span class="trend-icon"> → </span> @ViewBag.IncidentTaskPercentage%  from last month
+                                </div>
+                            }
                         </div>
                     </div>
 
                     <div class="card card-small">
                         <div class="kpi-container">
                             <div class="kpi-label">Lost Workdays</div>
-                            <div class="kpi-value">@ViewBag.LWD</div>
-                            <div class="trend-indicator trend-down">
-                                <span class="trend-icon">↓</span> 22% from last month
-                            </div>
+                            <div class="kpi-value" >@ViewBag.LWD</div>
+                            @if (ViewBag.IsLWDArrow == 1)
+                            {
+                                <div class="trend-indicator trend-down">
+                                    <span class="trend-icon">↓</span> @ViewBag.IncidentLWDPercentage% from last month
+                                </div>
+                            }
+                            else if (ViewBag.IsLWDArrow == 2)
+                            {
+                                <div class="trend-indicator trend-up">
+                                    <span class="trend-icon">↑</span> @ViewBag.IncidentLWDPercentage% from last month
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="trend-indicator trend-up">
+                                    <span class="trend-icon"> → </span> @ViewBag.IncidentLWDPercentage%  from last month
+                                </div>
+                            }
                         </div>
                     </div>
 
@@ -876,14 +975,65 @@
                     }
                 }
             };
-            var taskStatusChart = new ApexCharts(document.querySelector("#taskStatusChart"), taskStatusOptions);
-            taskStatusChart.render();
+              var taskStatusChart = new ApexCharts(document.querySelector("#taskStatusChart"), taskStatusOptions);
+              taskStatusChart.render();
+                   $('#kpi1-filter').select2({
+                            placeholder: "Select filter...",  // Placeholder text
+                            allowClear: true,
+                                 templateResult: function(data) {
+                                   if (!data.id) { // Placeholder
+                                        return $('<span style="font-size: 12px; color: #6c757d;">').text(data.text);
+                                   }
+                                   return data.text;
+                             },
+                                 templateSelection: function(data) {
+                                 return $('<span style="font-size: 12px; color: #495057;">').text(data.text);
+                               }
+                       });
+
+                $('#kpi1-filter').change(function() {
+                    debugger;
+                              var filterType = $(this).val();
+
+           
+                 abp.ajax({
+                       url: abp.appPath + 'App/Incidents/GetKpi1Data',
+                       type: 'GET',
+                       data: { filterType: filterType },
+                       contentType: 'application/json',
+                       success: function (response) {
+
+                          debugger
+                              $('#incidentCount').text(response.totalIncidentCount);
+                         var formattedPercentage = parseFloat(response.incidentPercentage).toFixed(2);
+
+                // Update incident percentage with appropriate arrow and styling
+                var trendClass = 'trend-indicator';
+                var arrowIcon = '→';
+
+                if (response.incidentPercentage > 0) {
+                    trendClass = 'trend-indicator trend-up';
+                    arrowIcon = '↑';
+                } else if (response.incidentPercentage < 0) {
+                    trendClass = 'trend-indicator trend-down';
+                    arrowIcon = '↓';
+                }
+
+                $('#incidentPercentage').html(
+                    '<div class="' + trendClass + '">' +
+                    '<span class="trend-icon">' + arrowIcon + '</span> ' +
+                        Math.abs(formattedPercentage) + '% from last month' +
+                    '</div>'
+                );
+                    },
+                     error: function (xhr, status, error) {
+                         abp.notify.error("Error: " + error);
+                     }
+                });
+               });
 
 
-
-
-
-                                  });
+            });
 
                                        
      @*  Chart.plugins.register(ChartDataLabels); *@
