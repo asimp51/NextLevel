@@ -74,11 +74,11 @@ namespace GRC.KPIManagement
             IStoreProcedureRepository storeProcedureRepository,
             IRepository<KPIEntry> kpiEntryRepository,
             IRepository<KPI> kpiRepository, 
-            IKPIsExcelExporter kpIsExcelExporter, 
+            IKPIsExcelExporter kpIsExcelExporter,
+             TenantManager tenantManager,
+            IBackgroundJobManager backgroundJobManager,
             IRepository<OrganizationUnit, long> lookup_organizationUnitRepository,
-            IKPISignalRService signalRService = null, 
-            TenantManager tenantManager,
-            IBackgroundJobManager backgroundJobManager)
+            IKPISignalRService signalRService = null)
         {
             _httpContextAccessor = httpContextAccessor;
             _kpiRepository = kpiRepository;
@@ -101,44 +101,49 @@ namespace GRC.KPIManagement
             if (await UserManager.IsInRoleAsync(await UserManager.FindByIdAsync(AbpSession.UserId.ToString()), "Admin"))
             {
 
+                // Base query with all your original Includes and WhereIf conditions
                 var filteredKPIs = _kpiRepository.GetAll()
-                           .Include(e => e.OrganizationUnitFk)
-                           .Include(e => e.AssignedToFk)
-                           .Include(c => c.KPICategoryFk)
-                           .Include(e => e.KPIEntries)
-                           .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.KPIName.Contains(input.Filter) || e.Description.Contains(input.Filter))
-                           .WhereIf(!string.IsNullOrWhiteSpace(input.KPINameFilter), e => e.KPIName == input.KPINameFilter)
-                           .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
-                           .WhereIf(input.MinFrequencyFilter != null, e => e.Frequency >= input.MinFrequencyFilter)
-                           .WhereIf(input.MaxFrequencyFilter != null, e => e.Frequency <= input.MaxFrequencyFilter)
-                           .WhereIf(input.MinMetricFilter != null, e => e.Metric >= input.MinMetricFilter)
-                           .WhereIf(input.MaxMetricFilter != null, e => e.Metric <= input.MaxMetricFilter)
-                           .WhereIf(input.MinVisualizationFilter != null, e => e.Visualization >= input.MinVisualizationFilter)
-                           .WhereIf(input.MaxVisualizationFilter != null, e => e.Visualization <= input.MaxVisualizationFilter)
-                           .WhereIf(input.MinStartValueFilter != null, e => e.StartValue >= input.MinStartValueFilter)
-                           .WhereIf(input.MaxStartValueFilter != null, e => e.StartValue <= input.MaxStartValueFilter)
-                           .WhereIf(input.MinTargetValueFilter != null, e => e.TargetValue >= input.MinTargetValueFilter)
-                           .WhereIf(input.MaxTargetValueFilter != null, e => e.TargetValue <= input.MaxTargetValueFilter)
-                           .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter);
-
+                    .AsNoTracking()  // Added for performance
+                    .Include(e => e.OrganizationUnitFk)
+                    .Include(e => e.AssignedToFk)
+                    .Include(c => c.KPICategoryFk)
+                    .Include(e => e.KPIEntries)
+                    .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.KPIName.Contains(input.Filter) || e.Description.Contains(input.Filter))
+                    .WhereIf(!string.IsNullOrWhiteSpace(input.KPINameFilter), e => e.KPIName == input.KPINameFilter)
+                    .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
+                    .WhereIf(input.MinFrequencyFilter != null, e => e.Frequency >= input.MinFrequencyFilter)
+                    .WhereIf(input.MaxFrequencyFilter != null, e => e.Frequency <= input.MaxFrequencyFilter)
+                    .WhereIf(input.MinMetricFilter != null, e => e.Metric >= input.MinMetricFilter)
+                    .WhereIf(input.MaxMetricFilter != null, e => e.Metric <= input.MaxMetricFilter)
+                    .WhereIf(input.MinVisualizationFilter != null, e => e.Visualization >= input.MinVisualizationFilter)
+                    .WhereIf(input.MaxVisualizationFilter != null, e => e.Visualization <= input.MaxVisualizationFilter)
+                    .WhereIf(input.MinStartValueFilter != null, e => e.StartValue >= input.MinStartValueFilter)
+                    .WhereIf(input.MaxStartValueFilter != null, e => e.StartValue <= input.MaxStartValueFilter)
+                    .WhereIf(input.MinTargetValueFilter != null, e => e.TargetValue >= input.MinTargetValueFilter)
+                    .WhereIf(input.MaxTargetValueFilter != null, e => e.TargetValue <= input.MaxTargetValueFilter)
+                    .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter);
+             
+                
                 var pagedAndFilteredKPIs = filteredKPIs
                     .OrderBy(input.Sorting ?? "id asc")
                     .PageBy(input);
 
                 var kpIs = from o in pagedAndFilteredKPIs
-                           join o1 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o1.Id into j1
+                           join o1 in _lookup_organizationUnitRepository.GetAll().AsNoTracking() on o.OrganizationUnitId equals o1.Id into j1
                            from s1 in j1.DefaultIfEmpty()
-                           join o2 in _lookup_userRepository.GetAll() on o.AssignedTo equals o2.Id into j2
+                           join o2 in _lookup_userRepository.GetAll().AsNoTracking() on o.AssignedTo equals o2.Id into j2
                            from s2 in j2.DefaultIfEmpty()
-                           join o3 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o3.Id into j3
+                           join o3 in _lookup_userRepository.GetAll().AsNoTracking() on o.CreatorUserId equals o3.Id into j3
                            from s3 in j3.DefaultIfEmpty()
-                           join o4 in _kpiCategoryRepository.GetAll() on o.KPICategoryId equals o4.Id into j4
+                           join o4 in _kpiCategoryRepository.GetAll().AsNoTracking() on o.KPICategoryId equals o4.Id into j4
                            from s4 in j4.DefaultIfEmpty()
                            select new
                            {
 
                                o.KPIName,
                                o.Description,
+                               o.Direction,
+                               o.Formula,
                                o.Frequency,
                                o.Metric,
                                o.MetricName,
@@ -168,6 +173,8 @@ namespace GRC.KPIManagement
                         {
 
                             KPIName = o.KPIName,
+                            Formula=o.Formula,
+                            Direction=o.Direction,
                             Description = o.Description,
                             Frequency = o.Frequency,
                             Metric = o.Metric,
@@ -429,7 +436,7 @@ namespace GRC.KPIManagement
 
                 var filteredKPIs = ObjectMapper.Map<List<KPIDto>>(await _kpiRepository.GetAll()
                                                                    .Include(c => c.KPIEntries)
-                                                                   .Where(c => c.Frequency == Freq).ToListAsync());
+                                                                   .Where(c => c.Frequency == Freq && c.Formula==null).ToListAsync());
                 //  var filteredKPIEntries = ObjectMapper.Map<List<KPIEntryDto>>(await _kpiEntryRepository.GetAll().Where(c => dates.Contains(c.EntryDate)).ToListAsync());
 
                 var tenant = await TenantManager.GetByIdAsync(AbpSession.GetTenantId());

@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_KPIFormulaDependencies)]
     public class KPIFormulaDependenciesController : GRCControllerBase
     {
         private readonly IKPIFormulaDependenciesAppService _kpiFormulaDependenciesAppService;
@@ -34,7 +33,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
-        [AbpMvcAuthorize(AppPermissions.Pages_KPIFormulaDependencies_Create, AppPermissions.Pages_KPIFormulaDependencies_Edit)]
         public async Task<PartialViewResult> CreateOrEditModal(int? id)
         {
             GetKPIFormulaDependencyForEditOutput getKPIFormulaDependencyForEditOutput;
