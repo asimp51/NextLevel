@@ -19,7 +19,6 @@ using GRC.Storage;
 
 namespace GRC.KPIManagement
 {
-    [AbpAuthorize(AppPermissions.Pages_KPIFormulaDependencies)]
     public class KPIFormulaDependenciesAppService : GRCAppServiceBase, IKPIFormulaDependenciesAppService
     {
         private readonly IRepository<KPIFormulaDependency> _kpiFormulaDependencyRepository;
@@ -89,7 +88,6 @@ namespace GRC.KPIManagement
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_KPIFormulaDependencies_Edit)]
         public async Task<GetKPIFormulaDependencyForEditOutput> GetKPIFormulaDependencyForEdit(EntityDto input)
         {
             var kpiFormulaDependency = await _kpiFormulaDependencyRepository.FirstOrDefaultAsync(input.Id);
@@ -123,7 +121,6 @@ namespace GRC.KPIManagement
             }
         }
 
-        [AbpAuthorize(AppPermissions.Pages_KPIFormulaDependencies_Create)]
         protected virtual async Task Create(CreateOrEditKPIFormulaDependencyDto input)
         {
             var kpiFormulaDependency = ObjectMapper.Map<KPIFormulaDependency>(input);
@@ -137,7 +134,6 @@ namespace GRC.KPIManagement
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_KPIFormulaDependencies_Edit)]
         protected virtual async Task Update(CreateOrEditKPIFormulaDependencyDto input)
         {
             var kpiFormulaDependency = await _kpiFormulaDependencyRepository.FirstOrDefaultAsync((int)input.Id);
@@ -145,12 +141,10 @@ namespace GRC.KPIManagement
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_KPIFormulaDependencies_Delete)]
         public async Task Delete(EntityDto input)
         {
             await _kpiFormulaDependencyRepository.DeleteAsync(input.Id);
         }
-        [AbpAuthorize(AppPermissions.Pages_KPIFormulaDependencies)]
         public async Task<List<KPIFormulaDependencyKPILookupTableDto>> GetAllKPIForTableDropdown()
         {
             return await _lookup_kpiRepository.GetAll()

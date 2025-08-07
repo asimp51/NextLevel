@@ -3,6 +3,7 @@ using Abp.Dependency;
 using Abp.RealTime;
 using Abp.Runtime.Session;
 using Microsoft.AspNetCore.SignalR;
+using System;
 using System.Threading.Tasks;
 
 namespace GRC.Web.KPI
@@ -13,9 +14,9 @@ namespace GRC.Web.KPI
     /// </summary>
     public class KPIHub : AbpHubBase, ITransientDependency
     {
-        public KPIHub(IAbpSession abpSession) : base(abpSession)
-        {
-        }
+        //public KPIHub(IAbpSession abpSession) : base(abpSession)
+        //{
+        //}
 
         /// <summary>
         /// Client joins a specific KPI group to receive updates

@@ -10,7 +10,8 @@
 
 }
 
-
+@if(modal.Count()!=0)
+{
 <ul class="nav nav-tabs" id="FreqUl" role="tablist">
     @foreach (var itm in modal)
     {
@@ -69,7 +70,7 @@
  
 </div>
 
-     <script type="text/javascript">
+ <script type="text/javascript">
 
                  var _kpIsService = abp.services.app.kPIs;
 
@@ -529,3 +530,13 @@
                         });     
         }); 
      </script>
+}
+else
+{
+    <div class="bg-white pt-16">
+        <div class="mx-auto flex max-w-[780px] flex-col justify-center">
+            <h2 class="text-center text-3xl font-medium">Before entering data you will need some KPIs to enter against.</h2><!--!-->
+            <!--!--><a href="KPIs" class="button-save mx-auto my-12 inline-flex w-60 items-center justify-center text-lg">Add KPIs</a><!--!--><img src="~/Images/data-entry-promo.svg" alt="KPI Data Entry">
+        </div>
+    </div>
+}

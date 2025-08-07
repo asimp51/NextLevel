@@ -5,7 +5,7 @@ namespace GRC.KPIManagement.Dtos
 {
     public class KPIEntryDto : EntityDto
     {
-        public decimal DataValue { get; set; }
+        public decimal? DataValue { get; set; }
         public decimal? TargetValue { get; set; }
 
         public DateTime EntryDate { get; set; }
