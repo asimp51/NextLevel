@@ -38,6 +38,7 @@ using GRC.WorkManagement;
 using GRC.WorkManagement.Dtos;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.CodeAnalysis;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
@@ -54,7 +55,9 @@ using System.Net.Http;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using UglyToad.PdfPig.Filters;
 using static Abp.Zero.Configuration.AbpZeroSettingNames;
+using static GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats.AuditStatsViewComponent;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
@@ -1343,21 +1346,14 @@ namespace GRC.Web.Areas.App.Controllers
             try
             {
                 GetIncidentCountAndPercentageDto result;
-
-                switch (filterType)
+                if (filterType != null)
                 {
-                    case "lastmonth":
-                        result = await _incidentsAppService.IncidentfilterData(filterType);
-                        break;
-                    case "ytd":
-                        result = await _incidentsAppService.IncidentfilterData(filterType);
-                        break;
-                    case "all":
-                    default:
-                        result = await _incidentsAppService.IncidentfilterData(filterType);
-                        break;
+                    result = await _incidentsAppService.IncidentfilterData(filterType);
                 }
-
+                else
+                {
+                    result = await _incidentsAppService.GetIncidentDashboard();
+                }
                 return Json(result);
             }
             catch (Exception ex)
@@ -1366,28 +1362,90 @@ namespace GRC.Web.Areas.App.Controllers
                 return Json(new AjaxResponse(new ErrorInfo(ex.Message)));
             }
         }
-        [HttpPost]
-        public async Task<JsonResult> GetKpi1Data1(string filterType)
+        [HttpGet]
+        public async Task<JsonResult> OpenIncidentTask(string openfilter)
         {
             try
             {
-                GetIncidentCountAndPercentageDto result;
+             
+                GetIncidentCountAndPercentageDto result = null;
 
-                switch (filterType)
+                if(openfilter != null)
                 {
-                    case "lastmonth":
-                        result = await _incidentsAppService.IncidentfilterData(filterType);
+                    result = await _incidentsAppService.IncidentOpenfilterData(openfilter);
+                }
+                else
+                {
+                    result = await _incidentsAppService.GetIncidentDashboard();
+                }
+                return Json(result);
+            }
+            catch (Exception ex)
+            {
+                Logger.Error(ex.Message, ex);
+                return Json(new AjaxResponse(new ErrorInfo(ex.Message)));
+            }
+        }
+        [HttpGet]
+        public async Task<JsonResult> IncidentLwdTask(string lwdfilter)
+        {
+            try
+            {
+
+                GetIncidentCountAndPercentageDto result = null;
+
+                if (lwdfilter != null)
+                {
+                    result = await _incidentsAppService.IncidentLwdfilterData(lwdfilter);
+                }
+                else
+                {
+                    result = await _incidentsAppService.GetIncidentDashboard();
+                }
+                return Json(result);
+            }
+            catch (Exception ex)
+            {
+                Logger.Error(ex.Message, ex);
+                return Json(new AjaxResponse(new ErrorInfo(ex.Message)));
+            }
+        }
+        [HttpGet]
+        public async Task<JsonResult> check(string lwdfilter1)
+        {
+            try
+            {
+                IEnumerable<dynamic> monthIncident = await _incidentsAppService.GetMonthlyIncidentCounts();
+
+                if (monthIncident.Count() != 0)
+                {
+                    var series = new List<Serie>();
+
+                    foreach (var itm in monthIncident)
+                    {
+                        foreach (var ser in itm)
+                        {
+                            if (ser.Key != "Month")
+                            {
+                                var serie = new Serie();
+                                serie.Name = ser.Key;
+                                serie.Data = ApexDataYTD(monthIncident, ser.Key);
+                                series.Add(serie);
+                            }
+                        }
                         break;
-                    case "ytd":
-                        result = await _incidentsAppService.IncidentfilterData(filterType);
-                        break;
-                    case "all":
-                    default:
-                        result = await _incidentsAppService.IncidentfilterData(filterType);
-                        break;
+                    }
+
+                    var result = new
+                    {
+                        SeriesData = JsonConvert.SerializeObject(series),
+                        MonthData = JsonConvert.SerializeObject(monthIncident.Select(c => c.Month).ToArray())
+                    };
+
+                    return Json(result);
                 }
 
-                return Json(result);
+                return Json(new { success = false, message = "No data available" });
             }
             catch (Exception ex)
             {
@@ -1396,7 +1454,7 @@ namespace GRC.Web.Areas.App.Controllers
             }
         }
     }
-   
+
     public class SearchResult
     { 
         public string Name { get; set; } 

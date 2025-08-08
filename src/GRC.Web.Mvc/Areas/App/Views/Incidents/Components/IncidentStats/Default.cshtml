@@ -109,16 +109,18 @@
     }
 
     .kpi-value {
-        font-size: 28px;
+        font-size: 38px;
         font-weight: 500;
         color: #341F97;
-        margin: 10px 0;
+        margin: 0px 0;
     }
 
     .kpi-label {
-        font-size: 14px;
-        color: #666;
-        text-align: center;
+/*         font-size: 14px;
+ */        color: #666;
+        text-align: left;
+        font-weight: 500;
+        font-size: .8125rem;
     }
 
     .trend-indicator {
@@ -136,6 +138,9 @@
         color: #2ecc71;
     }
 
+    .trend-square {
+        color: #1DD1A1;
+    }
     .trend-icon {
         margin-right: 5px;
     }
@@ -235,8 +240,10 @@
                 <div class="dashboard-container">
                     <!-- KPI Cards -->
                     <div class="card card-small">
-                        <div class="card-header" style="background-color:#fff;padding:0px 0px">
-                            <div>Total Incidents</div>
+                        <div class="card-header" style="background-color:#fff;padding:7px 0px">
+                            <div></div>
+                            <div class="kpi-label">Total Incidents</div>
+
                             <select class="card-filter" id="kpi1-filter">
                                 <option></option>
                                 <option value="all">All</option>
@@ -261,7 +268,7 @@
                                 }
                                 else
                                 {
-                                    <div class="trend-indicator trend-up">
+                                    <div class="trend-indicator trend-square">
                                         <span class="trend-icon"> → </span> @ViewBag.IncidentPercentage%  from last month
                                     </div>
                                 }
@@ -272,9 +279,22 @@
                    
 
                     <div class="card card-small">
-                        <div class="kpi-container">
+                        <div class="card-header" style="background-color:#fff;padding:7px 0px">
                             <div class="kpi-label">Open Tasks</div>
-                            <div class="kpi-value">@ViewBag.TaskCount</div>
+                            <select class="card-filter" id="Open-filter">
+                                <option></option>
+                                <option value="all">All</option>
+                                <option value="1">New</option>
+                                <option value="2">In Progress</option>
+                                <option value="3">On Hold</option>
+                                <option value="4">Completed</option>
+                                <option value="5">Overdue</option>
+                            </select>
+                        </div>
+                        <div class="kpi-container">
+                            
+                            <div id="taskcount" class="kpi-value">@ViewBag.TaskCount</div>
+                            <div id="taskpercentage">
                             @if (ViewBag.IsTaskArrow == 1)
                             {
                                 <div class="trend-indicator trend-down">
@@ -289,17 +309,28 @@
                             }
                             else
                             {
-                                <div class="trend-indicator trend-up">
+                                    <div class="trend-indicator trend-square">
                                     <span class="trend-icon"> → </span> @ViewBag.IncidentTaskPercentage%  from last month
                                 </div>
                             }
+                            </div>
                         </div>
                     </div>
 
                     <div class="card card-small">
-                        <div class="kpi-container">
+                        <div class="card-header" style="background-color:#fff;padding:7px 0px">
                             <div class="kpi-label">Lost Workdays</div>
-                            <div class="kpi-value" >@ViewBag.LWD</div>
+                            <select class="card-filter" id="lwd-filter">
+                                <option></option>
+                                <option value="all">All</option>
+                                <option value="lastmonth">Last Month</option>
+                                <option value="ytd">YTD</option>
+                            </select>
+                        </div>
+                        <div class="kpi-container">
+                            
+                            <div id="lwdCount" class="kpi-value" >@ViewBag.LWD</div>
+                            <div id="lwdpercentage">
                             @if (ViewBag.IsLWDArrow == 1)
                             {
                                 <div class="trend-indicator trend-down">
@@ -318,13 +349,23 @@
                                     <span class="trend-icon"> → </span> @ViewBag.IncidentLWDPercentage%  from last month
                                 </div>
                             }
+                            </div>
                         </div>
                     </div>
 
                     <div class="card card-small">
-                        <div class="kpi-container">
+                        <div class="card-header" style="background-color:#fff;padding:0px 0px">
                             <div class="kpi-label">Avg Resolution Time</div>
-                            <div class="kpi-value">4.2d</div>
+                            <select class="card-filter" id="kpi1-filter">
+                                <option></option>
+                                <option value="all">All</option>
+                                <option value="lastmonth">Last Month</option>
+                                <option value="ytd">YTD</option>
+                            </select>
+                        </div>
+                        <div class="kpi-container">
+@*                             <div class="kpi-label">Avg Resolution Time</div>
+ *@                            <div class="kpi-value">4.2d</div>
                             <div class="trend-indicator trend-up">
                                 <span class="trend-icon">↑</span> 0.8d from last month
                             </div>
@@ -381,10 +422,21 @@
                 <div class="row">
                     <div class="col-lg-6 sortable-grid ui-sortable mt-4">
                         <div class="card">
+                            <div class="card-header" style="background-color:#fff;padding:7px 0px">
+                                
+                                <div style="background-color: inherit !important; class="card-header">Incident Trends (Last 6 Months)</div>
+
+                                <select class="card-filter" id="incidentGraphfilter">
+                                    <option></option>
+                                    <option value="all">All</option>
+                                    <option value="lastmonth">Last Month</option>
+                                    <option value="ytd">YTD</option>
+                                </select>
+                            </div>
                             <div class="card-body row row-bordered g-0">
                                 <div class="col-md-12">
-                                    <div style="background-color: inherit !important;" class="card-header">Incident Trends (Last 6 Months)</div>
-                                    <div id="incidentTrendChart">
+                                    <!--     <div style="background-color: inherit !important;" class="card-header">Incident Trends (Last 6 Months)</div> -->
+                                  <div id="incidentTrendChart">
 
                                     </div>
                                 </div>
@@ -990,6 +1042,33 @@
                                  return $('<span style="font-size: 12px; color: #495057;">').text(data.text);
                                }
                        });
+                                $('#Open-filter').select2({
+                                placeholder: "Select filter...",  // Placeholder text
+                                allowClear: true,
+                                     templateResult: function(data) {
+                                       if (!data.id) { // Placeholder
+                                            return $('<span style="font-size: 12px; color: #6c757d;">').text(data.text);
+                                       }
+                                       return data.text;
+                                 },
+                                     templateSelection: function(data) {
+                                     return $('<span style="font-size: 12px; color: #495057;">').text(data.text);
+                                   }
+                           });
+                                $('#lwd-filter').select2({
+                                    placeholder: "Select filter...",  // Placeholder text
+                                    allowClear: true,
+                                         templateResult: function(data) {
+                                           if (!data.id) { // Placeholder
+                                                return $('<span style="font-size: 12px; color: #6c757d;">').text(data.text);
+                                           }
+                                           return data.text;
+                                     },
+                                         templateSelection: function(data) {
+                                         return $('<span style="font-size: 12px; color: #495057;">').text(data.text);
+                                       }
+                               });
+                           
 
                 $('#kpi1-filter').change(function() {
                     debugger;
@@ -1005,24 +1084,50 @@
 
                           debugger
                               $('#incidentCount').text(response.totalIncidentCount);
-                         var formattedPercentage = parseFloat(response.incidentPercentage).toFixed(2);
+                         var formattedPercentage = parseFloat(response.incidentPercentage).toFixed(0);
 
                 // Update incident percentage with appropriate arrow and styling
-                var trendClass = 'trend-indicator';
-                var arrowIcon = '→';
+                          var trendClass = 'trend-square';
+                          var arrowIcon = '→';
+                          var htmltext = '';
+                              if(filterType === 'ytd')
+                              {
+                                   htmltext = '% current year to date'
+                              }
+                              if(filterType === 'all')
+                              {
+                                   htmltext = '% all incidents'
+                              }
+                                  if(filterType === 'lastmonth')
+                              {
+                                 htmltext = '% from last month'
+                              }
 
-                if (response.incidentPercentage > 0) {
-                    trendClass = 'trend-indicator trend-up';
-                    arrowIcon = '↑';
-                } else if (response.incidentPercentage < 0) {
-                    trendClass = 'trend-indicator trend-down';
-                    arrowIcon = '↓';
-                }
-
-                $('#incidentPercentage').html(
+                                 if (response.incidentPercentage > 0 && response.isArrow === 0 && filterType != '') {
+                                         trendClass = 'trend-indicator trend-up';
+                                         arrowIcon = '↑';
+                                     } else if (response.incidentPercentage === 0 && response.isArrow === 0 && filterType != '') {
+                                            trendClass = 'trend-indicator trend-square';
+                                            arrowIcon = '→';
+                                 
+                             } else if (response.isArrow === 1) {
+                                         trendClass = 'trend-indicator trend-down';
+                                         arrowIcon = '↓';
+                                         htmltext  = '% from last month';
+                             } else if (response.isArrow === 2) {
+                               trendClass = 'trend-indicator trend-up';
+                               arrowIcon = '↑';
+                               htmltext  = '% from last month';
+                             }else if (response.isArrow === 0) {
+                                       trendClass = 'trend-indicator trend-square';
+                                   arrowIcon = '→';
+                                   htmltext  = '% from last month';
+                             }
+                                 
+                    $('#incidentPercentage').html(
                     '<div class="' + trendClass + '">' +
                     '<span class="trend-icon">' + arrowIcon + '</span> ' +
-                        Math.abs(formattedPercentage) + '% from last month' +
+                            Math.abs(formattedPercentage) + htmltext +
                     '</div>'
                 );
                     },
@@ -1031,9 +1136,218 @@
                      }
                 });
                });
+               // Open
+
+                    $('#Open-filter').change(function() {
+                        debugger;
+                        var selectedopenfilter = $(this).val();
+                            const selectedAsArray = Array.isArray(selectedopenfilter) ? selectedopenfilter : [selectedopenfilter];
+                            const openfilter = selectedAsArray.join(', ');
+                     abp.ajax({
+                               url: abp.appPath + 'App/Incidents/OpenIncidentTask',
+                               type: 'GET',
+                               data: { openfilter: openfilter },
+                               contentType: 'application/json',
+                               success: function (response) {
+
+                               debugger
+                               $('#taskcount').text(response.taskCount);
+                                 var formattedTaskPercentage = parseFloat(response.incidentTaskPercentage).toFixed(0);
+
+                              // Update incident percentage with appropriate arrow and styling
+                                   var trendClass = 'trend-square';
+                                   var arrowIcon = '→';
+                                   var htmltext = '';
 
 
-            });
+                                         if (response.incidentTaskPercentage > 0 && response.isTaskArrow === null) {
+                                             trendClass = 'trend-indicator trend-up';
+                                             arrowIcon = '↑';
+                                             } else if (response.incidentTaskPercentage === 0 && response.isTaskArrow === null ) {
+                                                trendClass = 'trend-indicator trend-square';
+                                                arrowIcon = '→';
+
+                                         } else if (response.isTaskArrow === 1) {
+                                             trendClass = 'trend-indicator trend-down';
+                                             arrowIcon = '↓';
+                                             htmltext  = '% from last month';
+                                         } else if (response.isTaskArrow === 2) {
+                                        trendClass = 'trend-indicator trend-up';
+                                        arrowIcon = '↑';
+                                        htmltext  = '% from last month';
+                                         }else if (response.isTaskArrow === 0) {
+                                           trendClass = 'trend-indicator trend-square';
+                                       arrowIcon = '→';
+                                       htmltext  = '% from last month';
+                                     }
+                            $('#taskpercentage').html(
+                                      '<div class="' + trendClass + '">' +
+                                        '<span class="trend-icon">' + arrowIcon + '</span> ' +
+                                                      Math.abs(formattedTaskPercentage) + '% from last month' +
+                                      '</div>'
+                              );
+                          },
+                              error: function (xhr, status, error) {
+                                abp.notify.error("Error: " + error);
+                             }
+                    });
+                   });
+                        // LWD
+
+                            $('#lwd-filter').change(function() {
+                            debugger;
+                                var selectedlwdfilter = $(this).val();
+                                const selectedAsArray = Array.isArray(selectedlwdfilter) ? selectedlwdfilter : [selectedlwdfilter];
+                                const lwdfilter = selectedAsArray.join(', ');
+                         abp.ajax({
+                                       url: abp.appPath + 'App/Incidents/IncidentLwdTask',
+                                   type: 'GET',
+                                   data: { lwdfilter: lwdfilter },
+                                   contentType: 'application/json',
+                                   success: function (response) {
+
+                                   debugger
+                                           $('#lwdCount').text(response.lwd);
+                                        var formattedlwdPercentage = parseFloat(response.incidentLWDPercentage).toFixed(0);
+
+                                  // Update incident percentage with appropriate arrow and styling
+                                       var trendClass = 'trend-square';
+                                       var arrowIcon = '→';
+                                       var htmltext = '';
+                                               if(lwdfilter === 'ytd')
+                                           {
+                                             htmltext = '% current year to date'
+                                           }
+                                               if(lwdfilter === 'all')
+                                           {
+                                             htmltext = '% all lost workdays'
+                                           }
+                                               if(lwdfilter === 'lastmonth')
+                                           {
+                                             htmltext = '% from last month'
+                                           }
+
+                                                           if (response.incidentLWDPercentage > 0 && response.isLwdArrow === 0 && lwdfilter != '') {
+                                                 trendClass = 'trend-indicator trend-up';
+                                                 arrowIcon = '↑';
+                                                               } else if (response.incidentLWDPercentage === 0 && response.isLwdArrow === 0 && lwdfilter != '') {
+                                                    trendClass = 'trend-indicator trend-square';
+                                                    arrowIcon = '→';
+
+                                               } else if (response.isLwdArrow === 1) {
+                                                 trendClass = 'trend-indicator trend-down';
+                                                 arrowIcon = '↓';
+                                                 htmltext  = '% from last month';
+                                               } else if (response.isLwdArrow === 2) {
+                                            trendClass = 'trend-indicator trend-up';
+                                            arrowIcon = '↑';
+                                            htmltext  = '% from last month';
+                                               }else if (response.isLwdArrow === 0) {
+                                           trendClass = 'trend-indicator trend-square';
+                                           arrowIcon = '→';
+                                           htmltext  = '% from last month';
+                                         }
+                                    $('#lwdpercentage').html(
+                                          '<div class="' + trendClass + '">' +
+                                            '<span class="trend-icon">' + arrowIcon + '</span> ' +
+                                                              Math.abs(formattedlwdPercentage) + htmltext +
+                                          '</div>'
+                                  );
+                              },
+                                  error: function (xhr, status, error) {
+                                    abp.notify.error("Error: " + error);
+                                 }
+                        });
+                       });
+//////
+            $('#incidentGraphfilter').change(function() {
+        debugger;
+        var selectedopenfilter = $(this).val();
+        const selectedAsArray = Array.isArray(selectedopenfilter) ? selectedopenfilter : [selectedopenfilter];
+        const openfilter = selectedAsArray.join(', ');
+
+        abp.ajax({
+                url: abp.appPath + 'App/Incidents/check',
+            type: 'GET',
+            data: { openfilter: openfilter },
+            contentType: 'application/json',
+            success: function (response) {
+                // Parse the JSON data from the response
+                var seriesData = JSON.parse(response.seriesData);
+                var monthData = JSON.parse(response.monthData);
+
+                // Destroy previous chart instance if it exists
+                if (window.incidentTrendChart) {
+                    window.incidentTrendChart.destroy();
+                }
+
+                // Create new chart options
+                var incidentTrendOptions = {
+                    series: seriesData,
+                    chart: {
+                        height: 350,
+                        type: 'area',
+                        toolbar: {
+                            show: false
+                        },
+                        animations: {
+                            enabled: true
+                        }
+                    },
+                    colors: [primaryColor],
+                    dataLabels: {
+                        enabled: false
+                    },
+                    stroke: {
+                        curve: 'smooth',
+                        width: 2
+                    },
+                    fill: {
+                        type: 'gradient',
+                        gradient: {
+                            shadeIntensity: 1,
+                            opacityFrom: 0.7,
+                            opacityTo: 0.3,
+                            stops: [0, 100]
+                        }
+                    },
+                    xaxis: {
+                        categories: monthData,
+                        axisBorder: {
+                            show: false
+                        },
+                        axisTicks: {
+                            show: false
+                        }
+                    },
+                    yaxis: {
+                        title: {
+                            text: 'Number of Incidents'
+                        },
+                        min: 0
+                    },
+                    tooltip: {
+                        y: {
+                            formatter: function (val) {
+                                return val + " incidents";
+                            }
+                        }
+                    }
+                };
+
+                // Create and render the chart
+                window.incidentTrendChart = new ApexCharts(
+                    document.querySelector("#incidentTrendChart"),
+                    incidentTrendOptions
+                );
+                incidentTrendChart.render();
+            },
+            error: function (xhr, status, error) {
+                abp.notify.error("Error: " + error);
+            }
+        });
+    });
+                });
 
                                        
      @*  Chart.plugins.register(ChartDataLabels); *@
