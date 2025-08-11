@@ -78,7 +78,9 @@ namespace GRC.Inspection
         Task<dynamic> GetIncidentTaskCountsByStatus();
 
         Task<GetIncidentCountAndPercentageDto> GetIncidentDashboard();
-
+        Task<GetIncidentCountAndPercentageDto> IncidentfilterData(string filterType);
+        Task<GetIncidentCountAndPercentageDto> IncidentOpenfilterData(string openfilter);
+        Task<GetIncidentCountAndPercentageDto> IncidentLwdfilterData(string lwdfilter);
 
     }
 }

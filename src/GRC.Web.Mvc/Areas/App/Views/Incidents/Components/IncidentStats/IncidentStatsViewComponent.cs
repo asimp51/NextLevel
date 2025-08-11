@@ -361,6 +361,13 @@ namespace GRC.Web.Areas.App.Views.Incidents.Components.IncidentStats
             ViewBag.IncidentTotalCount = incident.TotalIncidentCount;
             ViewBag.TaskCount = incident.TaskCount;
             ViewBag.LWD = incident.LWD;
+            ViewBag.IncidentPercentage = incident.IncidentPercentage;
+            ViewBag.IsArrow = incident.IsArrow;
+            ViewBag.IncidentTaskPercentage = incident.IncidentTaskPercentage;
+            ViewBag.IsTaskArrow = incident.IsTaskArrow;
+            ViewBag.IncidentLWDPercentage = incident.IncidentLWDPercentage;
+            ViewBag.IsLWDArrow = incident.IsLwdArrow;
+
 
             Chart chart = new Chart();
             Data datalist = new Data();

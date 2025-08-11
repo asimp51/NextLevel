@@ -39,6 +39,7 @@ using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.WindowsAzure.Storage.Blob;
 using Newtonsoft.Json;
+using NPOI.SS.Formula.Functions;
 using PayPalCheckoutSdk.Orders;
 using System;
 using System.Collections.Generic;
@@ -3188,16 +3189,204 @@ namespace GRC.Inspection
         public async Task<GetIncidentCountAndPercentageDto> GetIncidentDashboard()
         {
             var incident =  await _incidentRepository.GetAll().ToListAsync();
+            var now = DateTime.Now;
+            var lastMonth = now.AddMonths(-1);
+
+            int lastMonthIncidents = incident.Count(x => x.IncidentDate.HasValue && x.IncidentDate.Value.Month == lastMonth.Month && x.IncidentDate.Value.Year == lastMonth.Year);
+            int thisMonthIncidents = incident.Count(x => x.IncidentDate.HasValue && x.IncidentDate.Value.Month == now.Month && x.IncidentDate.Value.Year == now.Year);
+            
+            int lastMonthTask = _todolistRepository.GetAll().Count(c =>
+                !c.IsCompleted &&
+                c.Type == null &&
+                c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Incident &&
+                c.CreationTime.Month == lastMonth.Month &&
+                c.CreationTime.Year == lastMonth.Year);
+
+            int thisMonthTask = _todolistRepository.GetAll().Count(c =>
+                !c.IsCompleted &&
+                c.Type == null &&
+                c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Incident &&
+                c.CreationTime.Month == now.Month &&
+                c.CreationTime.Year == now.Year);
+            // LWD
+            double lastMonthLwd = (double)incident.Where(x => x.IncidentDate.HasValue &&
+                                  x.IncidentDate.Value.Month == lastMonth.Month &&
+                                  x.IncidentDate.Value.Year == lastMonth.Year).Sum(x => x.LWD ?? 0);
+
+            double thisMonthLwd = (double)incident.Where(x => x.IncidentDate.HasValue &&
+                                  x.IncidentDate.Value.Month == now.Month &&
+                                  x.IncidentDate.Value.Year == now.Year).Sum(x => x.LWD ?? 0);
+
+            double incidentPercentage = 0.0;
+            double incidentTaskPercentage = 0.0;
+            double incidentLWDPercentage = 0.0;
+            int isArrow ;
+            int isTaskArrow;
+            int isLWDArrow;
+            incidentTaskPercentage = lastMonthTask != 0? Math.Abs(((thisMonthTask - lastMonthTask) / (double)lastMonthTask) * 100) : 0;
+            incidentLWDPercentage = lastMonthLwd != 0 ? Math.Round(((thisMonthLwd - lastMonthLwd) / lastMonthLwd) * 100, 2) : 0;
+            
+            isArrow = lastMonthIncidents > thisMonthIncidents ? 1 :
+                      lastMonthIncidents < thisMonthIncidents ? 2 : 0;
+
+            isTaskArrow = lastMonthTask > thisMonthTask ? 1 :
+                          lastMonthTask < thisMonthTask ? 2 : 0;
+
+            isLWDArrow = lastMonthLwd > thisMonthLwd ? 1 :
+                         lastMonthLwd < thisMonthLwd ? 2 : 0;
+
 
             var result = new GetIncidentCountAndPercentageDto
-            {
-                TotalIncidentCount = incident.Count(),
+                {
+                    TotalIncidentCount = incident.Count(),
 
-                TaskCount = _todolistRepository.GetAll().Where(c => !c.IsCompleted && c.Type == null && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Incident).Count(),
+                    TaskCount = _todolistRepository.GetAll().Where(c => !c.IsCompleted && c.Type == null && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Incident).Count(),
 
-                LWD = (double?)incident.Sum(x => x.LWD ?? 0)
+                    LWD = (double?)incident.Sum(x => x.LWD ?? 0),
+                    IsArrow = isArrow,
+                    IncidentPercentage = ((thisMonthIncidents - lastMonthIncidents) / (double)lastMonthIncidents) * 100,
+                    IncidentTaskPercentage = incidentTaskPercentage,
+                    IsTaskArrow = isTaskArrow,
+                    IncidentLWDPercentage = incidentLWDPercentage,
+                    IsLwdArrow = isLWDArrow
             };
             return result;
         }
+        public async Task<GetIncidentCountAndPercentageDto> IncidentfilterData(string filterType)
+        {
+            var incident = await _incidentRepository.GetAll().ToListAsync();
+            if(filterType == "lastmonth")
+            {
+                var lastMonthStart = DateTime.UtcNow.AddMonths(-1).Date;
+                var lastMonthEnd = DateTime.UtcNow.Date.AddDays(-DateTime.UtcNow.Day);
+
+                var lastmontdata = incident.Where(k => k.IncidentDate >= lastMonthStart && k.IncidentDate <= lastMonthEnd);
+
+                return new GetIncidentCountAndPercentageDto
+                {
+                    TotalIncidentCount = lastmontdata.Count(),
+                    IncidentPercentage = lastmontdata.Count() > 0 ? ((double)lastmontdata.Count() / incident.Count()) * 100 : 0,
+
+                };
+            }else if (filterType == "ytd")
+            {
+                var utcNow = DateTime.UtcNow; 
+                var firstDayOfYear = new DateTime(utcNow.Year, 1, 1);
+
+                var ytdData = incident.Where(k => k.IncidentDate >= firstDayOfYear && k.IncidentDate <= utcNow);
+                return new GetIncidentCountAndPercentageDto
+                {
+                    TotalIncidentCount = ytdData.Count(),
+                    IncidentPercentage = ytdData.Count() > 0 ? ((double)ytdData.Count() / incident.Count()) * 100 : 0,
+
+                };
+            }
+            else 
+            {
+
+                return new GetIncidentCountAndPercentageDto
+                {
+                    TotalIncidentCount = incident.Count(),
+                    IncidentPercentage = 100, 
+
+                };
+            }
+
+        }
+        
+        public async Task<GetIncidentCountAndPercentageDto> IncidentOpenfilterData(string openfilter)
+        {
+            var incident = await _incidentRepository.GetAll().ToListAsync();
+            if (openfilter == "all")
+            {
+                var openTask = _todolistRepository.GetAll().Where(c =>
+                !c.IsCompleted &&
+                c.Type == null &&
+                c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Incident);
+
+                return new GetIncidentCountAndPercentageDto
+                {
+                    TaskCount = openTask.Count(),
+                    IncidentTaskPercentage = openTask.Count() > 0 ? ((double)openTask.Count() / incident.Count()) * 100 : 0,
+
+                };
+            }
+            else
+            {
+                var allStatus = _todolistRepository.GetAll().Where(c =>
+                !c.IsCompleted &&
+                c.Type == null &&
+                c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Incident);
+                var statusesToInclude = openfilter.Split(',')
+                                      .Select(s => int.TryParse(s, out int num) ? num : (int?)null)
+                                      .Where(num => num.HasValue)
+                                      .Select(num => num.Value)
+                                      .ToList();
+                int.TryParse(openfilter, out int status);
+                var openTask = allStatus.Where(c =>
+                !c.IsCompleted &&
+                c.Type == null &&
+                c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Incident && statusesToInclude.Contains((int)c.Status));
+
+                return new GetIncidentCountAndPercentageDto
+                {
+                    TaskCount = openTask.Count(),
+                    IncidentPercentage = openTask.Count() > 0 ? ((double)openTask.Count() / incident.Count()) * 100 : 0,
+
+                };
+            }
+
+
+        }
+        public async Task<GetIncidentCountAndPercentageDto> IncidentLwdfilterData(string lwdfilter)
+        {
+            var incident = await _incidentRepository.GetAll().ToListAsync();
+            
+          
+            if (lwdfilter == "lastmonth")
+            {
+                var lastMonthStart = DateTime.UtcNow.AddMonths(-1).Date;
+                var lastMonthEnd = DateTime.UtcNow.Date.AddDays(-DateTime.UtcNow.Day);
+
+                var totallwddata = (double)incident.Sum(x => x.LWD ?? 0);
+
+                var lastmonthlwddata = (double)incident.Where(k => k.IncidentDate >= lastMonthStart && k.IncidentDate <= lastMonthEnd).Sum(x=>x.LWD ?? 0);
+
+
+                return new GetIncidentCountAndPercentageDto
+                {
+                    LWD = lastmonthlwddata,
+                    IncidentLWDPercentage =  ((double)lastmonthlwddata / totallwddata) * 100,
+
+                };
+            }
+            else if (lwdfilter == "ytd")
+            {
+                var utcNow = DateTime.UtcNow;
+                var firstDayOfYear = new DateTime(utcNow.Year, 1, 1);
+
+                var totallwddata = (double)incident.Sum(x => x.LWD ?? 0);
+                var ytdLWDData = incident.Where(k => k.IncidentDate >= firstDayOfYear && k.IncidentDate <= utcNow).Sum(x => x.LWD ?? 0);
+                return new GetIncidentCountAndPercentageDto
+                {
+                    LWD = totallwddata,
+                    IncidentLWDPercentage = ytdLWDData > 0 ? ((double)ytdLWDData / totallwddata) * 100 : 0,
+                };
+            }
+            else 
+            {
+
+                return new GetIncidentCountAndPercentageDto
+                {
+                    LWD = (double?)incident.Sum(x => x.LWD ?? 0),
+                    IncidentLWDPercentage = 100,
+
+                };
+            }
+
+        }
+
+
+
     }
 }
