@@ -3385,8 +3385,67 @@ namespace GRC.Inspection
             }
 
         }
+      
+        public async Task<dynamic> GetIncidentTrend(string timeRange)
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0),
+                new SqlParameter("@TimeRange", timeRange)
+            };
 
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetIncidentCountsByTimeRange", parameters);
 
+            return data;
+
+        }
+        public async Task<dynamic> GetIncidentCategory(string incidentcategory)
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0),
+                new SqlParameter("@category", incidentcategory)
+            };
+
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetIncidentCategoryByOwnCounts", parameters);
+
+            return data;
+
+        }
+        public async Task<dynamic> GetIncidentCountBySite(string incidentSite)
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0),
+                new SqlParameter("@Site", incidentSite)
+            };
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetTotalIncidentCountsByOwnSite", parameters);
+            return data;
+        }
+        public async Task<dynamic> GetIncidentCountByShift(string incidentShift)
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0),
+                new SqlParameter("@Shift", incidentShift)
+            };
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetTotalIncidentCountsByOwnShift", parameters);
+            return data;
+        }
+        public async Task<dynamic> GetIncidentCountByClassification(string incidentClassification)
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0),
+                new SqlParameter("@Calasification", incidentClassification)
+            };
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetTotalIncidentCountsByOwnClassification", parameters);
+            return data;
+        }
+        public async Task<dynamic> GetIncidentCountByStatus(string incidentStatus)
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0),
+                new SqlParameter("@Status", incidentStatus)
+            };
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetTotalIncidentCountsByOwnStatus", parameters);
+            return data;
+        }
 
     }
 }

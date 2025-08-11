@@ -15,6 +15,7 @@ using Azure.Core.GeoJson;
 using Azure.Maps.Rendering;
 using DevExpress.DashboardWeb;
 using DevExpress.Map.Native;
+using DevExpress.Office;
 using DevExpress.Office.Utils;
 using DocumentFormat.OpenXml.Bibliography;
 using DocumentFormat.OpenXml.Drawing.Charts;
@@ -1410,57 +1411,273 @@ namespace GRC.Web.Areas.App.Controllers
                 return Json(new AjaxResponse(new ErrorInfo(ex.Message)));
             }
         }
-        //[HttpGet]
-        //public async Task<JsonResult> check(string lwdfilter1)
-        //{
-        //    try
-        //    {
-        //        IEnumerable<dynamic> monthIncident = await _incidentsAppService.GetMonthlyIncidentCounts();
+        [HttpGet]
+        public async Task<JsonResult> IncidentTrendGraph(string incidenttrendFilter)
+        {
+            try
+            {
+                IEnumerable<dynamic> monthIncident = await _incidentsAppService.GetIncidentTrend(incidenttrendFilter);
 
-        //        if (monthIncident.Count() != 0)
-        //        {
-        //            var series = new List<Serie>();
+                if (monthIncident.Count() != 0)
+                {
+                    var series = new List<Serie>();
 
-        //            foreach (var itm in monthIncident)
-        //            {
-        //                foreach (var ser in itm)
-        //                {
-        //                    if (ser.Key != "Month")
-        //                    {
-        //                        var serie = new Serie();
-        //                        serie.Name = ser.Key;
-        //                        serie.Data = ApexDataYTD(monthIncident, ser.Key);
-        //                        series.Add(serie);
-        //                    }
-        //                }
-        //                break;
-        //            }
+                    foreach (var itm in monthIncident)
+                    {
+                        foreach (var ser in itm)
+                        {
+                            if (ser.Key != "Month")
+                            {
+                                var serie = new Serie();
+                                serie.Name = ser.Key;
+                                serie.Data = ApexDataYTD(monthIncident, ser.Key);
+                                series.Add(serie);
+                            }
+                        }
+                        break;
+                    }
 
-        //            var result = new
-        //            {
-        //                SeriesData = JsonConvert.SerializeObject(series),
-        //                MonthData = JsonConvert.SerializeObject(monthIncident.Select(c => c.Month).ToArray())
-        //            };
+                    var result = new
+                    {
+                        SeriesData = JsonConvert.SerializeObject(series),
+                        MonthData = JsonConvert.SerializeObject(monthIncident.Select(c => c.Month).ToArray())
+                    };
 
-        //            return Json(result);
-        //        }
+                    return Json(result);
+                }
 
-        //        return Json(new { success = false, message = "No data available" });
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        Logger.Error(ex.Message, ex);
-        //        return Json(new AjaxResponse(new ErrorInfo(ex.Message)));
-        //    }
-        //}
-   
-    }
+                return Json(new { success = false, message = "No data available" });
+            }
+            catch (Exception ex)
+            {
+                Logger.Error(ex.Message, ex);
+                return Json(new AjaxResponse(new ErrorInfo(ex.Message)));
+            }
+        }
+        [HttpGet]
+        public async Task<JsonResult> IncidentCategoryGraph(string incidentCategoryFilter)
+        {
+            try
+            {
+                IEnumerable<dynamic> inCategory = await _incidentsAppService.GetIncidentCategory(incidentCategoryFilter);
 
-    public class SearchResult
-    { 
-        public string Name { get; set; } 
-        public string Address { get; set; }
-        public double Latitude { get; set; } 
-        public double Longitude { get; set; } 
+                if (inCategory.Count() != 0)
+                {
+                    var series = new List<Serie>();
+
+                    foreach (var itm in inCategory)
+                    {
+
+                        foreach (var ser in itm)
+                        {
+                            if (ser.Key != "CategoryName")
+                            {
+                                var serie = new Serie();
+                                serie.Name = ser.Key;
+                                serie.Data = ApexDataYTD(inCategory, ser.Key);
+                                // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
+
+                                series.Add(serie);
+
+                            }
+                        }
+                        break;
+                    }
+                    var result = new
+                    {
+                        SeriesData = JsonConvert.SerializeObject(series),
+                        CategoryData = JsonConvert.SerializeObject(inCategory.Select(c => c.CategoryName).ToArray())
+                    };
+
+                    return Json(result);
+                }
+                return Json(new { success = false, message = "No data available" });
+            }
+            catch (Exception ex)
+            {
+                Logger.Error(ex.Message, ex);
+                return Json(new AjaxResponse(new ErrorInfo(ex.Message)));
+            }
+        }
+        [HttpGet]
+        public async Task<JsonResult> IncidentSiteGraph(string incidentSiteFilter)
+        {
+            try
+            {
+                IEnumerable<dynamic> sitCount = await _incidentsAppService.GetIncidentCountBySite(incidentSiteFilter);
+                if (sitCount.Count() != 0)
+                {
+                    var series = new List<Serie>();
+
+                    foreach (var itm in sitCount)
+                    {
+
+                        foreach (var ser in itm)
+                        {
+                            if (ser.Key != "Site")
+                            {
+                                var serie = new Serie();
+                                serie.Name = ser.Key;
+                                serie.Data = ApexDataYTD(sitCount, ser.Key);
+                                // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
+
+                                series.Add(serie);
+
+                            }
+                        }
+                        break;
+                    }
+                    var result = new
+                    {
+                        SiteSeriesData = JsonConvert.SerializeObject(series),
+                        IncidentSiteData = JsonConvert.SerializeObject(sitCount.Select(c => c.Site).ToArray())
+                    };
+                    return Json(result);
+                  }
+                    return Json(new { success = false, message = "No data available" });
+                }
+                catch (Exception ex)
+                 {
+                    Logger.Error(ex.Message, ex);
+                    return Json(new AjaxResponse(new ErrorInfo(ex.Message)));
+                 }
+            }
+        [HttpGet]
+        public async Task<JsonResult> IncidentShiftGraph(string incidentShiftFilter)
+        {
+            try
+            {
+                IEnumerable<dynamic> shifCount = await _incidentsAppService.GetIncidentCountByShift(incidentShiftFilter);
+                if (shifCount.Count() != 0)
+                {
+                    var series = new List<Serie>();
+
+                    foreach (var itm in shifCount)
+                    {
+
+                        foreach (var ser in itm)
+                        {
+                            if (ser.Key != "Shift")
+                            {
+                                var serie = new Serie();
+                                serie.Name = ser.Key;
+                                serie.Data = ApexDataYTD(shifCount, ser.Key);
+                                // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
+
+                                series.Add(serie);
+
+                            }
+                        }
+                        break;
+                    }
+                    var result = new
+                    {
+                        ShiftSeriesData = JsonConvert.SerializeObject(series),
+                        IncidentShiftData = JsonConvert.SerializeObject(shifCount.Select(c => c.Shift).ToArray())
+                    };
+                    return Json(result);
+                }
+                return Json(new { success = false, message = "No data available" });
+            }
+            catch (Exception ex)
+            {
+                Logger.Error(ex.Message, ex);
+                return Json(new AjaxResponse(new ErrorInfo(ex.Message)));
+            }
+        }
+        [HttpGet]
+        public async Task<JsonResult> IncidentClassificationGraph(string incidentClassificationFilter)
+        {
+            try
+            {
+                IEnumerable<dynamic> calssification = await _incidentsAppService.GetIncidentCountByClassification(incidentClassificationFilter);
+                if (calssification.Count() != 0)
+                {
+                    var series = new List<Serie>();
+
+                    foreach (var itm in calssification)
+                    {
+
+                        foreach (var ser in itm)
+                        {
+                            if (ser.Key != "Name")
+                            {
+                                var serie = new Serie();
+                                serie.Name = ser.Key;
+                                serie.Data = ApexDataYTD(calssification, ser.Key);
+                               
+                                series.Add(serie);
+
+                            }
+                        }
+                        break;
+                    }
+                    var result = new
+                    {
+                        CalssificationSeriesData = JsonConvert.SerializeObject(series),
+                        IncidentCalssificationData = JsonConvert.SerializeObject(calssification.Select(c => c.Name).ToArray())
+                    };
+                    return Json(result);
+                }
+                return Json(new { success = false, message = "No data available" });
+            }
+            catch (Exception ex)
+            {
+                Logger.Error(ex.Message, ex);
+                return Json(new AjaxResponse(new ErrorInfo(ex.Message)));
+            }
+        }
+        [HttpGet]
+        public async Task<JsonResult> IncidentStatusGraph(string incidentStatusFilter)
+        {
+            try
+            {
+                IEnumerable<dynamic> task = await _incidentsAppService.GetIncidentCountByStatus(incidentStatusFilter);
+                if (task.Count() != 0)
+                {
+                    var series = new List<Serie>();
+
+                    foreach (var itm in task)
+                    {
+
+                        foreach (var ser in itm)
+                        {
+                            if (ser.Key != "StatusName")
+                            {
+                                var serie = new Serie();
+                                serie.Name = ser.Key;
+                                serie.Data = ApexDataYTD(task, ser.Key);
+
+                                series.Add(serie);
+
+                            }
+                        }
+                        break;
+                    }
+                    var result = new
+                    {
+                        TaskSeriesData = JsonConvert.SerializeObject(series),
+                        IncidentTaskData = JsonConvert.SerializeObject(task.Select(c => c.StatusName).ToArray())
+                    };
+                    return Json(result);
+                }
+                return Json(new { success = false, message = "No data available" });
+            }
+            catch (Exception ex)
+            {
+                Logger.Error(ex.Message, ex);
+                return Json(new AjaxResponse(new ErrorInfo(ex.Message)));
+            }
+        }
+        public class SearchResult
+        {
+            public string Name { get; set; }
+            public string Address { get; set; }
+            public double Latitude { get; set; }
+            public double Longitude { get; set; }
+        }
     }
 }
+
+    
+
