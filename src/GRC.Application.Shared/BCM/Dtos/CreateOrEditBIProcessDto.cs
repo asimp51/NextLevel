@@ -23,5 +23,9 @@ namespace GRC.BCM.Dtos
         public virtual string RTO { get; set; }
         public virtual string MTPD { get; set; }
         public virtual string MBCO { get; set; }
+        
+        public virtual string UpstreamDependenciesJson { get; set; }
+        
+        public virtual string DownstreamDependenciesJson { get; set; }
     }
 }
