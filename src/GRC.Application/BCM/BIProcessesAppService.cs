@@ -249,21 +249,22 @@ namespace GRC.BCM
 
         public async Task<object> GetProcessesGroupedByDepartment(long[] departmentIds)
         {
-            var processesWithDepartments = from biProcess in _biProcessRepository.GetAll()
-                                         join orgUnit in _lookup_organizationUnitRepository.GetAll() 
-                                         on biProcess.OrganizationUnitId equals orgUnit.Id into ouJoin
-                                         from ou in ouJoin.DefaultIfEmpty()
-                                         where departmentIds.Contains(biProcess.OrganizationUnitId ?? 0)
-                                         select new
-                                         {
-                                             ProcessId = biProcess.Id,
-                                             ProcessTitle = biProcess.Title,
-                                             ProcessDescription = biProcess.Description,
-                                             DepartmentId = ou.Id,
-                                             DepartmentName = ou.DisplayName
-                                         };
+            var processesWithDepartments = await _biProcessRepository.GetAll()
+     .Where(biProcess => departmentIds.Contains(biProcess.OrganizationUnitId ?? 0))
+     .Select(biProcess => new
+     {
+         ProcessId = biProcess.Id,
+         ProcessTitle = biProcess.Title,
+         ProcessDescription = biProcess.Description,
+         DepartmentId = biProcess.OrganizationUnitId,
+         DepartmentName = _lookup_organizationUnitRepository.GetAll()
+             .Where(ou => ou.Id == biProcess.OrganizationUnitId)
+             .Select(ou => ou.DisplayName)
+             .FirstOrDefault()
+     })
+     .ToListAsync();
 
-            var result = await processesWithDepartments
+            var result = processesWithDepartments
                 .GroupBy(x => new { x.DepartmentId, x.DepartmentName })
                 .Select(g => new
                 {
@@ -275,7 +276,8 @@ namespace GRC.BCM
                         Title = p.ProcessTitle,
                         Description = p.ProcessDescription
                     }).ToList()
-                }).ToListAsync();
+                })
+                .ToList();
 
             return result;
         }
