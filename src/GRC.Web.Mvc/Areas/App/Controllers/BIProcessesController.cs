@@ -180,5 +180,19 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("AddOrEdit", viewModel);
         }
 
+        [HttpPost]
+        public async Task<JsonResult> GetProcessesGroupedByDepartment(long[] departmentIds)
+        {
+            try
+            {
+                var result = await _biProcessesAppService.GetProcessesGroupedByDepartment(departmentIds);
+                return Json(new { success = true, data = result });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
     }
 }

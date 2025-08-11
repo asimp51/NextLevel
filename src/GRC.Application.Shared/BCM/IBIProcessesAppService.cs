@@ -20,5 +20,6 @@ namespace GRC.BCM
 
         Task<List<BIProcessOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown();
         Task<List<BIProcessBusinessImpactLookupTableDto>> GetAllBusinessImpactForTableDropdown();
+        Task<object> GetProcessesGroupedByDepartment(long[] departmentIds);
     }
 }

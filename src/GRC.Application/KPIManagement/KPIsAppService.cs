@@ -56,6 +56,7 @@ namespace GRC.KPIManagement
 		private readonly IRepository<User, long> _lookup_userRepository;
         private readonly IRepository<KPICategory> _kpiCategoryRepository;
         private readonly IRepository<KPIRisk> _kpiRiskRepository;
+        private readonly IRepository<KPIFormulaDependency> _kpiFormulaDependencyRepository;
 
         private readonly IKPIsExcelExporter _kpIsExcelExporter;
         private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
@@ -70,6 +71,7 @@ namespace GRC.KPIManagement
             IUnitOfWorkManager unitOfWorkManager, 
             IRepository<KPIRisk> kpiRiskRepository,
             IRepository<KPICategory> kpiCategoryRepository,
+            IRepository<KPIFormulaDependency> kpiFormulaDependencyRepository,
             IRepository<User, long> lookup_userRepository,
             IStoreProcedureRepository storeProcedureRepository,
             IRepository<KPIEntry> kpiEntryRepository,
@@ -89,6 +91,7 @@ namespace GRC.KPIManagement
             _lookup_userRepository = lookup_userRepository;
             _kpiCategoryRepository = kpiCategoryRepository;
             _kpiRiskRepository = kpiRiskRepository;
+            _kpiFormulaDependencyRepository = kpiFormulaDependencyRepository;
             _unitOfWorkManager = unitOfWorkManager;
             _signalRService = signalRService;
             _tenantManager = tenantManager;
@@ -836,7 +839,13 @@ namespace GRC.KPIManagement
             }
 			if (input.WorkingDaysList.Count() != 0)
 				kpi.WorkingDays = string.Join(",", input.WorkingDaysList);
-			await _kpiRepository.InsertAndGetIdAsync(kpi);
+			var newKpiId = await _kpiRepository.InsertAndGetIdAsync(kpi);
+
+            // Update formula dependencies if KPI has a formula
+            if (!string.IsNullOrEmpty(input.Formula))
+            {
+                await UpdateKPIFormulaDependencies(newKpiId, input.Formula);
+            }
 
         }
 
@@ -847,9 +856,17 @@ namespace GRC.KPIManagement
                 var kpi = await _kpiRepository.FirstOrDefaultAsync((int)input.Id);
                 if (input.WorkingDaysList.Count() != 0)
                     input.WorkingDays = string.Join(",", input.WorkingDaysList);
+                
+                // Check if formula changed
+                var formulaChanged = kpi.Formula != input.Formula;
+                
                 ObjectMapper.Map(input, kpi);
             
-            
+                // Update formula dependencies if formula changed
+                if (formulaChanged)
+                {
+                    await UpdateKPIFormulaDependencies((int)input.Id, input.Formula);
+                }
 
         }
 
@@ -968,32 +985,20 @@ namespace GRC.KPIManagement
         [AbpAuthorize(AppPermissions.Pages_Administration_KPIs_Delete)]
         public async Task Delete(EntityDto input)
         {
-          
-                await _kpiRepository.DeleteAsync(input.Id);
+            await _kpiEntryRepository.DeleteAsync(c=>c.KPIId==input.Id);
+
+            await _kpiRepository.DeleteAsync(input.Id);
 
             
         }
 
-        public async Task<decimal> CalculateFormula(string formula, DateTime calculationDate, int? StartDayOfWeek, int? FinancialYearMonth)                                                                                                                              
+        public async Task<decimal> CalculateFormula(int currentKPIId, string formula, DateTime calculationDate, int? StartDayOfWeek, int? FinancialYearMonth)                                                                                                                              
      {                                                                                                                                                                                                      
          if (string.IsNullOrEmpty(formula))                                                                                                                                                                 
              return 0;                                                                                                                                                                                      
                                                                                                                                                                                                             
-         // Step 1: Extract KPI references like [KPI_Name]                                                                                                                                                  
-         var kpiReferences = await ExtractKPIReferences(formula);                                                                                                                                                 
-         var calculatedFormula = formula;                                                                                                                                                                   
-                                                                                                                                                                                                            
-         // Step 2: Replace each KPI reference with actual value                                                                                                                                            
-         foreach (var kpiId in kpiReferences)                                                                                                                                                               
-         {                                                                                                                                                                                                  
-             var kpi =await _kpiRepository.GetAsync(kpiId);                                                                                                                                                           
-             var kpiValue = GetKPIValue(kpiId, calculationDate,StartDayOfWeek,FinancialYearMonth);                                                                                                                           
-                                                                                                                                                                                                            
-             calculatedFormula = calculatedFormula.Replace(                                                                                                                                                 
-                 $"[{kpi.KPIName}]",                                                                                                                                                                        
-                 kpiValue.ToString()                                                                                                                                                                        
-             );                                                                                                                                                                                             
-         }                                                                                                                                                                                                  
+         // 🔥 OPTIMIZED: Use KPIFormulaDependency table for faster lookups
+         var calculatedFormula = await GetOptimizedCalculatedFormula(currentKPIId, formula, calculationDate, StartDayOfWeek, FinancialYearMonth);                                                                                                                                                                                                  
                                                                                                                                                                                                             
          // Step 3: Evaluate mathematical expression safely                                                                                                                                                 
          return await EvaluateSafeMathExpression(calculatedFormula);                                                                                                                                              
@@ -1014,7 +1019,138 @@ namespace GRC.KPIManagement
          }                                                                                                                                                                                                  
                                                                                                                                                                                                             
          return kpiIds;                                                                                                                                                                                     
-     }                                                                                                                                                                                                      
+     }
+
+        /// <summary>
+        /// Optimized formula calculation using KPIFormulaDependency table
+        /// </summary>
+        private async Task<string> GetOptimizedCalculatedFormula(int currentKPIId, string formula, DateTime calculationDate, int? StartDayOfWeek, int? FinancialYearMonth)
+        {
+            // Get dependencies from table instead of parsing
+            var dependencies = await _kpiFormulaDependencyRepository.GetAllListAsync(
+                d => d.ParentKPIId == currentKPIId
+            );
+
+            var calculatedFormula = formula;
+
+            // Replace each KPI reference with actual value
+            foreach (var dep in dependencies)
+            {
+                if (dep.DependentKPIId.HasValue)
+                {
+                    var dependentKPI = await _kpiRepository.GetAsync(dep.DependentKPIId.Value);
+                    var kpiValue = GetKPIValue(dep.DependentKPIId.Value, calculationDate, StartDayOfWeek, FinancialYearMonth);
+
+                    calculatedFormula = calculatedFormula.Replace(
+                        $"[{dependentKPI.KPIName}]",
+                        kpiValue.ToString()
+                    );
+                }
+            }
+
+            return calculatedFormula;
+        }
+
+        /// <summary>
+        /// Update KPI formula dependencies in database table for optimized lookups
+        /// </summary>
+        public async Task UpdateKPIFormulaDependencies(int kpiId, string formula)
+        {
+            try 
+            {
+                // 1. Remove existing dependencies for this KPI
+                var existingDeps = await _kpiFormulaDependencyRepository.GetAllListAsync(
+                    d => d.ParentKPIId == kpiId
+                );
+                
+                foreach (var dep in existingDeps)
+                {
+                    await _kpiFormulaDependencyRepository.DeleteAsync(dep);
+                }
+
+                // 2. Extract new dependencies from formula
+                if (!string.IsNullOrEmpty(formula))
+                {
+                    var dependentKPIIds = await ExtractKPIReferences(formula);
+                    
+                    // 3. Validate for circular dependencies before saving
+                    if (await HasCircularDependency(kpiId, dependentKPIIds))
+                    {
+                        throw new UserFriendlyException("Circular dependency detected in KPI formula. Please review your formula references.");
+                    }
+
+                    // 4. Save new dependencies to table
+                    foreach (var depKPIId in dependentKPIIds)
+                    {
+                        var dependency = new KPIFormulaDependency
+                        {
+                            ParentKPIId = kpiId,
+                            DependentKPIId = depKPIId,
+                            TenantId = AbpSession.TenantId
+                        };
+                        
+                        await _kpiFormulaDependencyRepository.InsertAsync(dependency);
+                    }
+                }
+
+                Logger.Info($"Updated formula dependencies for KPI {kpiId}: {formula}");
+            }
+            catch (Exception ex)
+            {
+                Logger.Error($"Error updating KPI dependencies: {ex.Message}", ex);
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Check for circular dependencies before saving
+        /// </summary>
+        private async Task<bool> HasCircularDependency(int parentKPIId, List<int> newDependencies)
+        {
+            var visited = new HashSet<int>();
+            var visiting = new HashSet<int>();
+
+            foreach (var depId in newDependencies)
+            {
+                if (await CheckCircularDependencyRecursive(parentKPIId, depId, visited, visiting))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private async Task<bool> CheckCircularDependencyRecursive(int targetKPIId, int currentKPIId, HashSet<int> visited, HashSet<int> visiting)
+        {
+            if (currentKPIId == targetKPIId)
+                return true; // Circular dependency found
+
+            if (visited.Contains(currentKPIId))
+                return false;
+
+            if (visiting.Contains(currentKPIId))
+                return true; // Circular dependency in progress
+
+            visiting.Add(currentKPIId);
+
+            // Get dependencies for current KPI from database
+            var dependencies = await _kpiFormulaDependencyRepository.GetAllListAsync(
+                d => d.ParentKPIId == currentKPIId
+            );
+
+            foreach (var dep in dependencies)
+            {
+                if (dep.DependentKPIId.HasValue && 
+                    await CheckCircularDependencyRecursive(targetKPIId, dep.DependentKPIId.Value, visited, visiting))
+                {
+                    return true;
+                }
+            }
+
+            visiting.Remove(currentKPIId);
+            visited.Add(currentKPIId);
+            return false;
+        }                                                                                                                                                                                                      
                                                                                                                                                                                                             
      private async Task<decimal> EvaluateSafeMathExpression(string expression)                                                                                                                                          
      {                                                                                                                                                                                                      
@@ -1080,7 +1216,7 @@ namespace GRC.KPIManagement
          // If it's a formula KPI, calculate from formula                                                                                                                                                   
          if (!string.IsNullOrEmpty(kpi.Formula))                                                                                                                                                            
          {                                                                                                                                                                                                  
-             return await CalculateFormula(kpi.Formula, calculationDate, StartDayOfWeek, FinancialYearMonth);                                                                                                                         
+             return await CalculateFormula(kpi.Id, kpi.Formula, calculationDate, StartDayOfWeek, FinancialYearMonth);                                                                                                                         
          }                                                                                                                                                                                                  
                                                                                                                                                                                                             
          // Get raw entries based on frequency                                                                                                                                                              
@@ -1298,7 +1434,7 @@ namespace GRC.KPIManagement
              if (!string.IsNullOrEmpty(kpi.Formula))                                                                                                                                                        
              {                                                                                                                                                                                              
                  // Formula-based KPI                                                                                                                                                                       
-                 currentValue = await CalculateFormula(kpi.Formula, calculationDate,StartDayOfWeek,FinancialYearMonth);                                                                                                             
+                 currentValue = await CalculateFormula(kpi.Id, kpi.Formula, calculationDate,StartDayOfWeek,FinancialYearMonth);                                                                                                             
              }                                                                                                                                                                                              
              else                                                                                                                                                                                           
              {                                                                                                                                                                                              
@@ -1627,7 +1763,7 @@ namespace GRC.KPIManagement
             await _kpiEntryRepository.InsertAsync(snapshot);
         }
 
-        // Missing Method: TopologicalSort for formula dependencies
+        // Optimized TopologicalSort using KPIFormulaDependency table for performance
         private List<KPI> TopologicalSort(List<KPI> kpis)
         {
             var visited = new HashSet<int>();
@@ -1659,13 +1795,16 @@ namespace GRC.KPIManagement
 
             visiting.Add(kpi.Id);
 
-            // Process dependencies (KPIs referenced in formula)
-            if (!string.IsNullOrEmpty(kpi.Formula))
+            // 🔥 OPTIMIZED: Use KPIFormulaDependency table instead of parsing formula
+            var dependencies = _kpiFormulaDependencyRepository.GetAllList(
+                d => d.ParentKPIId == kpi.Id
+            );
+            
+            foreach (var dep in dependencies)
             {
-                var dependencies = ExtractKPIReferences(kpi.Formula).Result;
-                foreach (var depId in dependencies)
+                if (dep.DependentKPIId.HasValue)
                 {
-                    var depKpi = allKpis.FirstOrDefault(k => k.Id == depId);
+                    var depKpi = allKpis.FirstOrDefault(k => k.Id == dep.DependentKPIId.Value);
                     if (depKpi != null)
                     {
                         TopologicalSortUtil(depKpi, allKpis, visited, visiting, result);
@@ -1683,14 +1822,13 @@ namespace GRC.KPIManagement
         {
             try
             {
-                // Find all KPIs that have formulas referencing this KPI
-                var changedKPI = await _kpiRepository.GetAsync(changedKPIId);
-                var allKPIs = await _kpiRepository.GetAllListAsync();
-                
-                var dependentKPIs = allKPIs.Where(k => 
-                    !string.IsNullOrEmpty(k.Formula) && 
-                    (k.Formula.Contains($"[{changedKPI.KPIName}]") || k.Formula.Contains(changedKPI.Id.ToString()))
-                ).ToList();
+                // 🔥 OPTIMIZED: Use KPIFormulaDependency table for fast lookup
+                var dependentKPIDependencies = await _kpiFormulaDependencyRepository.GetAllListAsync(
+                    d => d.DependentKPIId == changedKPIId
+                );
+
+                var dependentKPIIds = dependentKPIDependencies.Select(d => d.ParentKPIId).Where(id => id.HasValue).Select(id => id.Value).ToList();
+                var dependentKPIs = await _kpiRepository.GetAllListAsync(k => dependentKPIIds.Contains(k.Id));
 
                 foreach (var dependentKPI in dependentKPIs)
                 {

@@ -247,5 +247,38 @@ namespace GRC.BCM
                 }).ToListAsync();
         }
 
+        public async Task<object> GetProcessesGroupedByDepartment(long[] departmentIds)
+        {
+            var processesWithDepartments = from biProcess in _biProcessRepository.GetAll()
+                                         join orgUnit in _lookup_organizationUnitRepository.GetAll() 
+                                         on biProcess.OrganizationUnitId equals orgUnit.Id into ouJoin
+                                         from ou in ouJoin.DefaultIfEmpty()
+                                         where departmentIds.Contains(biProcess.OrganizationUnitId ?? 0)
+                                         select new
+                                         {
+                                             ProcessId = biProcess.Id,
+                                             ProcessTitle = biProcess.Title,
+                                             ProcessDescription = biProcess.Description,
+                                             DepartmentId = ou.Id,
+                                             DepartmentName = ou.DisplayName
+                                         };
+
+            var result = await processesWithDepartments
+                .GroupBy(x => new { x.DepartmentId, x.DepartmentName })
+                .Select(g => new
+                {
+                    DepartmentId = g.Key.DepartmentId,
+                    DepartmentName = g.Key.DepartmentName,
+                    Processes = g.Select(p => new
+                    {
+                        Id = p.ProcessId,
+                        Title = p.ProcessTitle,
+                        Description = p.ProcessDescription
+                    }).ToList()
+                }).ToListAsync();
+
+            return result;
+        }
+
     }
 }

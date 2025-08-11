@@ -92,10 +92,10 @@
                     $("#kpilist").html("");
                     $("#kpilist").html(cleanHtml);
 
-                    $('#AuditReportScroll').slimScroll(
+                    $('#kpilist').slimScroll(
                         {
                             position: 'right',
-                            height: '500px',
+                            height: '300px',
                             railVisible: true,
                             alwaysVisible: false,
                             //    start:'bottom'
@@ -182,8 +182,8 @@
             serverSide: true,
             processing: false,
             bFilter: false,
-            pageLength: 20,
-            order: [[9, 'asc']],
+            pageLength: 15,
+            order: [[8, 'asc']],
             listAction: {
                 ajaxFunction: _kpIsService.getAll,
                 inputFilter: function () {
@@ -228,108 +228,18 @@
 
                     // Add category name to the <tr>. NOTE: Hardcoded colspan
                     return $('<tr/>')
-                        .append('<td colspan="10" style="font-weight:700;color:#000">' + (group == "" ? "No Category" : group) + ' (' + rows.count() + ')</td>')
+                        .append('<td colspan="9" style="font-weight:700;color:#000">' + (group == "" ? "No Category" : group) + ' (' + rows.count() + ')</td>')
                         .attr('data-name', group)
                         .toggleClass('collapsed', collapsed);
                 }
             },
 
-            dom:
-                /*	--- Layout Structure 
-                    --- Options
-                    l	-	length changing input control
-                    f	-	filtering input
-                    t	-	The table!
-                    i	-	Table information summary
-                    p	-	pagination control
-                    r	-	processing display element
-                    B	-	buttons
-                    R	-	ColReorder
-                    S	-	Select
 
-                    --- Markup
-                    < and >				- div element
-                    <"class" and >		- div with a class
-                    <"#id" and >		- div with an ID
-                    <"#id.class" and >	- div with an ID and a class
-
-                    --- Further reading
-                    https://datatables.net/reference/option/dom
-                    --------------------------------------
-                 */
-                "<'row mb-3'<'col-sm-12 col-md-6 d-flex align-items-center justify-content-start'f><'col-sm-12 col-md-6 d-flex align-items-center justify-content-end'B>>" +
-                "<'row'<'col-sm-12'tr>>" +
-                "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
-            buttons: [
-                //{
-                //    text: app.localize('CreateNewDocument'),
-                //    titleAttr: app.localize('CreateNewDocument'),
-                //    className: 'btn btn-success btn-sm mr-1 create'
-                //},
-                {
-                    extend: 'colvis',
-                    text: 'Column Visibility',
-                    titleAttr: 'Col visibility',
-                    className: 'btn-outline-default'
-                },
-                {
-                    extend: 'pdfHtml5',
-                    text: 'PDF',
-                    titleAttr: 'Generate PDF',
-                    className: 'btn-outline-danger btn-sm mr-1'
-                },
-                {
-                    extend: 'excelHtml5',
-                    text: 'Excel',
-                    titleAttr: 'Generate Excel',
-                    className: 'btn-outline-success btn-sm mr-1'
-                },
-                //{
-                //    extend: 'csvHtml5',
-                //    text: 'CSV',
-                //    titleAttr: 'Generate CSV',
-                //    className: 'btn-outline-primary btn-sm mr-1'
-                //},
-                //{
-                //    extend: 'copyHtml5',
-                //    text: 'Copy',
-                //    titleAttr: 'Copy to clipboard',
-                //    className: 'btn-outline-primary btn-sm mr-1'
-                //},
-                {
-                    extend: 'print',
-                    text: 'Print',
-                    titleAttr: 'Print Table',
-                    className: 'btn-outline-primary btn-sm'
-                }
-
-            ],
-
-            //rowGroup: {
-            //    // Uses the 'row group' plugin
-            //    dataSrc: "objectiveLevelLevelName",
-            //    startRender: function (rows, group) {
-            //        var collapsed = !!collapsedGroups[group];
-
-            //        rows.nodes().each(function (r) {
-            //            r.style.display = 'none';
-            //            if (collapsed) {
-            //                r.style.display = '';
-            //            }
-            //        });
-
-            //        // Add category name to the <tr>. NOTE: Hardcoded colspan
-            //        return $('<tr/>')
-            //            .append('<td colspan="8">' + group + ' (' + rows.count() + ')</td>')
-            //            .attr('data-name', group)
-            //            .toggleClass('collapsed', collapsed);
-            //    }
-            //},
             columnDefs: [
 
                 {
                     //   width: 120,
-                    targets: 10,
+                    targets: 9,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -346,61 +256,8 @@
                                        </button></div >\
                 ';
                     },
-                    //                 rowAction: {
-                    //                    cssClass: '',
-                    //                     text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
-                    //                     items: [
-                    ////			{
-                    //           //                  text: app.localize('View'),
-                    //             //                iconStyle: 'far fa-eye mr-2',
-                    //               //              action: function (data) {
-                    //                 //                _viewKPIModal.open({ id: data.record.kpi.id });
-                    //                   //          }
-                    //                   //  },
-                    //			{
-                    //                         text: app.localize('Edit'),
-                    //                         iconStyle: 'far fa-edit mr-2',
-                    //                         visible: function () {
-                    //                             return _permissions.edit;
-                    //                         },
-                    //                         action: function (data) {
-                    //                         _createOrEditModal.open({ id: data.record.kpi.id });                                
-                    //                         }
-                    //                     },
-                    //   //                  {
-                    //   //                      text: app.localize('History'),
-                    //   //                      iconStyle: 'fas fa-history mr-2',
-                    //   //                      visible: function () {
-                    //   //                          return entityHistoryIsEnabled();
-                    //   //                      },
-                    //   //                      action: function (data) {
-                    //   //                          _entityTypeHistoryModal.open({
-                    //   //                              entityTypeFullName: _entityTypeFullName,
-                    //   //                              entityId: data.record.kpi.id
-                    //   //                          });
-                    //   //                      }
-                    //			//}, 
-                    //			{
-                    //                         text: app.localize('Delete'),
-                    //                         iconStyle: 'far fa-trash-alt mr-2',
-                    //                         visible: function () {
-                    //                             return _permissions.delete;
-                    //                         },
-                    //                         action: function (data) {
-                    //                             deleteKPI(data.record.kpi);
-                    //                         }
-                    //                     }]
-                    //                 }
                 },
-                //   {
-                //    'targets': 0,
-                //    "class": 'details-control',
-                //    "orderable": false,
-                //    "data": null,
-                //    "defaultContent": ''
 
-
-                //},
 
                 {
                     targets: 0,
@@ -409,8 +266,14 @@
                 },
                 {
                     targets: 1,
-                    data: "kpi.description",
-                    name: "description"
+                    data: "kpi.formula",
+                    name: "formula",
+                    render: function (formula) {
+                        if (formula)
+                            return '<span title="Calculated KPI"><i class="fas fa-calculator-alt"></i></span> ';
+                        else
+                            return '<span title="Granular KPIs allow users to contribute their own values towards the total"><i class="fas fa-user-circle"></i></span>'
+                    }
                 },
                 {
                     targets: 2,
@@ -595,49 +458,53 @@
                         return '<span class="' + Metric[data].class + '">' + Metric[data].title + '</span>';
                     }
                 },
-                //{
-                //	targets: 4,
-                //	 data: "kpi.visualization",
-                //	 name: "visualization"   ,
-                //                    	render: (data, type, row, meta) => {
-                //		var Type = {
-                //			1:
-                //			{
-                //				'title': 'Growing',
-                //			//	'class': 'label kt-badge kt-badge--warning kt-badge--inline'
-                //			},
-                //			2:
-                //			{
-                //				'title': 'Horizontal',
-                //			//	'class': 'label kt-badge kt-badge--success kt-badge--inline'
-                //			},
-
-
-                //		};
-
-                //		return '<span class="' + Type[data].class + '">' + Type[data].title + '</span>';
-
-
-                //	}
-                //},
-                //{
-                //	targets: 5,
-                //	 data: "kpi.startValue",
-                //	 name: "startValue"   
-                //},
                 {
                     targets: 4,
+                    data: "kpi.direction",
+                    name: "direction",
+                    render: (data, type, row, meta) => {
+                        var Type = {
+                            1:
+                            {
+                                'title': 'Up',
+                                'class': 'label kt-badge kt-badge--warning kt-badge--inline'
+                            },
+                            2:
+                            {
+                                'title': 'Down',
+                                'class': 'label kt-badge kt-badge--success kt-badge--inline'
+                            },
+                            3:
+                            {
+                                'title': 'None',
+                                'class': 'label kt-badge kt-badge--danger kt-badge--inline'
+                            },
+
+
+
+
+                        };
+                        if (typeof Type[data] === 'undefined') {
+                            return data;
+                        }
+                        return '<span class="' + Type[data].class + '">' + Type[data].title + '</span>';
+
+
+                    }
+                },
+                {
+                    targets: 5,
                     data: "kpi.targetValue",
                     name: "targetValue"
                 },
 
                 {
-                    targets: 5,
+                    targets: 6,
                     data: "organizationUnitDisplayName",
                     name: "organizationUnitFk.displayName"
                 },
                 {
-                    targets: 6,
+                    targets: 7,
                     data: "userName3",
                     name: "userName3",
                     render: function (userName2, type, row, meta) {
@@ -676,39 +543,39 @@
 
                     }
                 },
-                {
-                    targets: 7,
-                    data: "userName3",
-                    name: "userName3",
-                    render: function (userName2, type, row, meta) {
-                        var $container = $("<span/>");
-                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.kpi.creatorUserId;
+                //                	{
+                //	targets: 7,
+                //	data: "userName3",
+                //	name: "userName3",
+                //	render: function (userName2, type, row, meta) {
+                //		var $container = $("<span/>");
+                //		var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.kpi.creatorUserId;
 
-                        if (profilePicture) {
-                            var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
-                            var $img = $("<img/>")
-                                .addClass("profile-image-sm rounded-circle mr-2")
-                                .attr("src", profilePicture);
+                //		if (profilePicture) {
+                //			var $link = $("<a/>").attr("href", profilePicture).attr("target", "_blank");
+                //			var $img = $("<img/>")
+                //				.addClass("profile-image-sm rounded-circle mr-2")
+                //				.attr("src", profilePicture);
 
-                            $link.append($img);
-                            $container.append($link);
-                        }
+                //			$link.append($img);
+                //			$container.append($link);
+                //		}
 
-                        $container.append(userName2);
-                        return $container[0].outerHTML;
-                    }
-                },
+                //		$container.append(userName2);
+                //		return $container[0].outerHTML;
+                //	}
+                //},
+                //{
+                //	targets: 8,
+                //	data: "kpi.creationTime",
+                //	render: function (creationTime) {
+                //		return moment.utc(creationTime).local().format('L');
+
+                //		//return moment(creationTime).format('L LT');
+                //	}
+                //            },
                 {
                     targets: 8,
-                    data: "kpi.creationTime",
-                    render: function (creationTime) {
-                        return moment.utc(creationTime).local().format('L');
-
-                        //return moment(creationTime).format('L LT');
-                    }
-                },
-                {
-                    targets: 9,
                     data: "categoryName",
                     name: "kPICategoryFk.name",
                     visible: false
@@ -769,40 +636,6 @@
 
         $('#CreateNewKPIButton').click(function () {
             _createOrEditModal.open();
-        });
-
-        // Recalculate All KPIs button handler
-        $('#RecalculateAllKPIsButton').click(function () {
-            abp.message.confirm(
-                'This will recalculate all KPI values and may take several minutes. Do you want to continue?',
-                'Recalculate All KPIs',
-                function (isConfirmed) {
-                    if (isConfirmed) {
-                        abp.ui.setBusy('#RecalculateAllKPIsButton');
-                        
-                        $.post('/App/KPIs/TriggerKPIRecalculation', { 
-                            forceRecalculation: true 
-                        })
-                        .done(function(response) {
-                            if(response.success) {
-                                abp.notify.success('KPI recalculation job has been queued successfully. Job ID: ' + response.jobId);
-                                // Optional: Refresh the KPI table after a delay
-                                setTimeout(function() {
-                                    dataTable.ajax.reload();
-                                }, 3000);
-                            } else {
-                                abp.notify.error(response.message || 'Failed to trigger KPI recalculation');
-                            }
-                        })
-                        .fail(function() {
-                            abp.notify.error('An error occurred while triggering KPI recalculation');
-                        })
-                        .always(function() {
-                            abp.ui.clearBusy('#RecalculateAllKPIsButton');
-                        });
-                    }
-                }
-            );
         });
         $(document).on("click", '.EditKPIButton', function () {
             debugger

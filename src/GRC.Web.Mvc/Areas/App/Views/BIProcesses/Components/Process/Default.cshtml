@@ -2017,93 +2017,161 @@ else
                             </div>
 
                             <div class="tab-pane fade" id="js_pill_border_icon-6" role="tabpanel">
-                                <div  id="dependeny">
-                                        <ul class="nav nav-tabs nav-fill" role="tablist">
-                                                    <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#tab_justified-1" role="tab" aria-selected="true">External</a></li>
-                                                    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_justified-2" role="tab" aria-selected="false">Upstream</a></li>
-                                                    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_justified-3" role="tab" aria-selected="false">Downstream</a></li>
-                                                  
-                                                </ul>
-                                                    <div class="tab-content p-3">
-                                                    <div class="tab-pane fade active show" id="tab_justified-1" role="tabpanel">
-                                                 <div class=row>
-                                                     <div class="col-md-6">
-                                                    <label for="BCDependency_Vendors">@L("Vendors")</label>
-
-                                                    @Html.ListBoxFor(model => model.BIGeneral.VendorsList, new SelectList(Model.BIVendorVendorList, "Id", "DisplayName"), new { @class = "form-control select2-employee", @multiple = "multiple", @id = "Vendors" })
-
-                                                     </div>
-                                                     <div class="col-md-6">
-                                                    <div class="form-group">
-                                                        <label for="BCDependency_EActivity">@L("Activity")</label>
-                                                        <input class="form-control" id="BCDependency_EActivity" value="@Model.BIGeneral.EActivity" type="text" name="eActivity" />
+                                <div id="dependeny">
+                                    <!-- Horizontal tabs for Dependencies -->
+                                    <ul class="nav nav-tabs" role="tablist">
+                                        <li class="nav-item">
+                                            <a class="nav-link active" data-toggle="tab" href="#add-dependency-tab" role="tab" aria-selected="true">@L("Add Dependency")</a>
+                                        </li>
+                                        <li class="nav-item">
+                                            <a class="nav-link" data-toggle="tab" href="#dashboard-tab" role="tab" aria-selected="false">@L("Dashboard")</a>
+                                        </li>
+                                    </ul>
+                                    
+                                    <div class="tab-content p-3">
+                                        <!-- Add Dependency Tab Content -->
+                                        <div class="tab-pane fade active show" id="add-dependency-tab" role="tabpanel">
+                                            <div class="row">
+                                                <!-- Vertical tabs for Upstream, Downstream, External -->
+                                                <div class="col-md-3">
+                                                    <div class="nav flex-column nav-pills" id="v-pills-dependency-tab" role="tablist" aria-orientation="vertical">
+                                                       
+                                                        <a class="nav-link" id="v-pills-upstream-tab" data-toggle="tab" href="#v-pills-upstream" role="tab" aria-controls="v-pills-upstream" aria-selected="false">
+                                                            <i class="fal fa-arrow-up"></i>
+                                                            <span class="hidden-sm-down ml-1">@L("Upstream")</span>
+                                                        </a>
+                                                        <a class="nav-link" id="v-pills-downstream-tab" data-toggle="tab" href="#v-pills-downstream" role="tab" aria-controls="v-pills-downstream" aria-selected="false">
+                                                            <i class="fal fa-arrow-down"></i>
+                                                            <span class="hidden-sm-down ml-1">@L("Downstream")</span>
+                                                        </a>
+                                                        <a class="nav-link active" id="v-pills-external-tab" data-toggle="tab" href="#v-pills-external" role="tab" aria-controls="v-pills-external" aria-selected="true">
+                                                            <i class="fal fa-external-link-alt"></i>
+                                                            <span class="hidden-sm-down ml-1">@L("External")</span>
+                                                        </a>
                                                     </div>
-                                                     </div>
-                                                 </div>
-                                                 <div class=row>
-                                                     <div class="col-md-12">
-                                                    <div class="form-group">
-                                                        <label for="BCDependency_EComments">@L("Comments")</label>
-                                                        <input class="form-control" id="BCDependency_EComments" value="@Model.BIGeneral.EComments" type="text" name="eComments" />
-                                                    </div>
-                                                   
-                                                     </div>
-                                                 </div>
-                                                    </div>
-                                                   
-                                                    <div class="tab-pane fade" id="tab_justified-2" role="tabpanel">
-                                            <div class=row>
-                                                <div class="col-md-12">
-                                                    <label for="BCDependency_UpDepartments">@L("Departments")</label>
-
-                                                    @Html.ListBoxFor(c => c.BIGeneral.DepartmentList, (IEnumerable<SelectListItem>)Model.BusinessImpactOrganizationUnitList, new { @class = "form-control select2-employee", @multiple = "multiple", @id = "UpDepartments" })
-
                                                 </div>
-                                                @* <div class="col-md-6">
-                                                    <div class="form-group">
-                                                        <label for="BCDependency_UActivity">@L("Activity")</label>
-                                                        <input class="form-control" id="BCDependency_UActivity" value="@Model.BIGeneral.UActivity" type="text" name="uActivity" />
+                                                
+                                                <div class="col-md-9">
+                                                    <div class="tab-content" id="v-pills-dependency-tabContent">
+                                                        <!-- External Tab -->
+                                                        <div class="tab-pane fade active show" id="v-pills-external" role="tabpanel" aria-labelledby="v-pills-external-tab">
+                                                            <div class="row">
+                                                                <div class="col-md-6">
+                                                                    <label for="BCDependency_Vendors">@L("Vendors")</label>
+                                                                    @Html.ListBoxFor(model => model.BIGeneral.VendorsList, new SelectList(Model.BIVendorVendorList, "Id", "DisplayName"), new { @class = "form-control select2-employee", @multiple = "multiple", @id = "Vendors" })
+                                                                </div>
+                                                                <div class="col-md-6">
+                                                                    <div class="form-group">
+                                                                        <label for="BCDependency_EActivity">@L("Activity")</label>
+                                                                        <input class="form-control" id="BCDependency_EActivity" value="@Model.BIGeneral.EActivity" type="text" name="eActivity" />
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row">
+                                                                <div class="col-md-12">
+                                                                    <div class="form-group">
+                                                                        <label for="BCDependency_EComments">@L("Comments")</label>
+                                                                        <input class="form-control" id="BCDependency_EComments" value="@Model.BIGeneral.EComments" type="text" name="eComments" />
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        
+                                                        <!-- Upstream Tab -->
+                                                        <div class="tab-pane fade" id="v-pills-upstream" role="tabpanel" aria-labelledby="v-pills-upstream-tab">
+                                                            <div class="row">
+                                                                <div class="col-md-12">
+                                                                    <label for="BCDependency_UpDepartments">@L("Departments")</label>
+                                                                    @Html.ListBoxFor(c => c.BIGeneral.DepartmentList, (IEnumerable<SelectListItem>)Model.BusinessImpactOrganizationUnitList, new { @class = "form-control select2-employee", @multiple = "multiple", @id = "UpDepartments" })
+                                                                </div>
+                                                            </div>
+                                                            <div class="row mt-3">
+                                                                <div class="col-md-12">
+                                                                    <label for="BCDependency_UpProcesses">@L("Processes")</label>
+                                                                    <select class="form-control select2-employee" multiple="multiple" id="UpProcesses" name="upProcesses" disabled="disabled">
+                                                                        <option value="">@L("SelectDepartmentsFirst")</option>
+                                                                    </select>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row">
+                                                                <div class="col-md-12" id="upD">
+                                                                    @* Additional upstream dependency content can be added here *@
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        
+                                                        <!-- Downstream Tab -->
+                                                        <div class="tab-pane fade" id="v-pills-downstream" role="tabpanel" aria-labelledby="v-pills-downstream-tab">
+                                                            <div class="row">
+                                                                <div class="col-md-12">
+                                                                    <label for="BCDependency_DnDepartments">@L("Departments")</label>
+                                                                    @Html.ListBoxFor(c => c.BIGeneral.DepartmentList1, (IEnumerable<SelectListItem>)Model.BusinessImpactOrganizationUnitList, new { @class = "form-control select2-employee", @multiple = "multiple", @id = "dnDepartments" })
+                                                                </div>
+                                                            </div>
+                                                            <div class="row mt-3">
+                                                                <div class="col-md-12">
+                                                                    <label for="BCDependency_DnProcesses">@L("Processes")</label>
+                                                                    <select class="form-control select2-employee" multiple="multiple" id="DnProcesses" name="dnProcesses" disabled="disabled">
+                                                                        <option value="">@L("SelectDepartmentsFirst")</option>
+                                                                    </select>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row">
+                                                                <div class="col-md-12" id="dnD">
+                                                                    @* Additional downstream dependency content can be added here *@
+                                                                </div>
+                                                            </div>
+                                                        </div>
                                                     </div>
-                                                </div> *@
-                                            </div>
-                                            <div class=row>
-                                                <div class="col-md-12" id="upD">
-                                                   @*  <div class="form-group">
-                                                        <label for="BCDependency_UComments">@L("Comments")</label>
-                                                        <input class="form-control" id="BCDependency_UComments" value="@Model.BIGeneral.UComments" type="text" name="uComments" />
-                                                    </div> *@
-
                                                 </div>
                                             </div>
                                         </div>
-                                                    
-                                                    <div class="tab-pane fade" id="tab_justified-3" role="tabpanel">
-                                            <div class=row>
+                                        
+                                        <!-- Dashboard Tab Content -->
+                                        <div class="tab-pane fade" id="dashboard-tab" role="tabpanel">
+                                            <div class="row">
                                                 <div class="col-md-12">
-                                                    <label for="BCDependency_UpDepartments">@L("Departments")</label>
-
-                                                    @Html.ListBoxFor(c => c.BIGeneral.DepartmentList1, (IEnumerable<SelectListItem>)Model.BusinessImpactOrganizationUnitList, new { @class = "form-control select2-employee", @multiple = "multiple", @id = "dnDepartments" })
-
-                                                </div>
-                                                @* <div class="col-md-6">
-                                                    <div class="form-group">
-                                                        <label for="BCDependency_UActivity">@L("Activity")</label>
-                                                        <input class="form-control" id="BCDependency_UActivity" value="@Model.BIGeneral.DActivity" type="text" name="dActivity" />
+                                                    <div class="panel panel-default">
+                                                        <div class="panel-body">
+                                                            <h5>@L("Dependency Dashboard")</h5>
+                                                            <p class="text-muted">Dashboard content for dependency analysis and visualization will be displayed here.</p>
+                                                            
+                                                            <!-- Placeholder for dashboard content -->
+                                                            <div class="row">
+                                                             
+                                                                <div class="col-md-4">
+                                                                    <div class="card">
+                                                                        <div class="card-body text-center">
+                                                                            <h6 class="card-title">@L("Upstream Dependencies")</h6>
+                                                                            <h3 class="text-success">0</h3>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-md-4">
+                                                                    <div class="card">
+                                                                        <div class="card-body text-center">
+                                                                            <h6 class="card-title">@L("Downstream Dependencies")</h6>
+                                                                            <h3 class="text-warning">0</h3>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-md-4">
+                                                                    <div class="card">
+                                                                        <div class="card-body text-center">
+                                                                            <h6 class="card-title">@L("External Dependencies")</h6>
+                                                                            <h3 class="text-primary">0</h3>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            
+                                                            <!-- Future: Add charts, graphs, or detailed dependency analysis here -->
+                                                        </div>
                                                     </div>
-                                                </div> *@
-                                            </div>
-                                            <div class=row>
-                                                <div class="col-md-12" id="dnD">
-                                                   @*  <div class="form-group">
-                                                        <label for="BCDependency_UComments">@L("Comments")</label>
-                                                        <input class="form-control" id="BCDependency_UComments" value="@Model.BIGeneral.DComments" type="text" name="dComments" />
-                                                    </div> *@
-
                                                 </div>
                                             </div>
                                         </div>
-                                                </div>
-                            
+                                    </div>
                                 </div>
                             </div>
 
@@ -2276,27 +2344,38 @@ else
 
              <script>
 
-              $("#dnDepartments,#UpDepartments,#Vendors").select2();
+              $("#dnDepartments,#UpDepartments,#Vendors,#UpProcesses,#DnProcesses").select2();
 
 
-                       $('#UpDepartments').on('change', function () {
-                debugger;
-                var selectedOptions = $(this).find(':selected').map(function ()
-                {
-                    return $(this).val();
-                }).get().join(', ');
-                console.log('Selected options:', selectedOptions);
-                abp.event.trigger('app.UpdateDependencyProcess', { departments: selectedOptions,Type:1 })
+            //            $('#UpDepartments').on('change', function () {
+            //     debugger;
+            //     var selectedOptions = $(this).find(':selected').map(function ()
+            //     {
+            //         return $(this).val();
+            //     }).get().join(', ');
+            //     console.log('Selected options:', selectedOptions);
+            //     abp.event.trigger('app.UpdateDependencyProcess', { departments: selectedOptions,Type:1 })
+            // });
+
+            //   $('#dnDepartments').on('change', function () {
+            //     debugger;
+            //     var selectedOptions = $(this).find(':selected').map(function ()
+            //     {
+            //         return $(this).val();
+            //     }).get().join(', ');
+            //     console.log('Selected options:', selectedOptions);
+            //     abp.event.trigger('app.UpdateDependencyProcess', { departments: selectedOptions,Type:2 })
+            // });
+            
+            // Separate handlers for process dropdowns
+            $('#UpDepartments').on('change', function () {
+                var selectedDepartments = $(this).val();
+                populateProcessDropdown(selectedDepartments, 'UpProcesses');
             });
 
-              $('#dnDepartments').on('change', function () {
-                debugger;
-                var selectedOptions = $(this).find(':selected').map(function ()
-                {
-                    return $(this).val();
-                }).get().join(', ');
-                console.log('Selected options:', selectedOptions);
-                abp.event.trigger('app.UpdateDependencyProcess', { departments: selectedOptions,Type:2 })
+            $('#dnDepartments').on('change', function () {
+                var selectedDepartments = $(this).val();
+                populateProcessDropdown(selectedDepartments, 'DnProcesses');
             });
 
               abp.event.on('app.UpdateDependencyProcess', function (input) {
@@ -2307,6 +2386,7 @@ else
                 $.get(abp.appPath + "App/BIProcesses/UpdateDependency",
                     { Departments: input.departments, Type:input.Type },
                     function (data) {
+                        debugger
                         if(type==1)
                         {
                             $("#upD").html(" ");
@@ -2509,6 +2589,56 @@ else
 
             // };
             $(document).off('focusin.modal');
+
+            // Department selection change handlers for process dropdowns
+            function populateProcessDropdown(departmentIds, processDropdownId) {
+                var $processDropdown = $('#' + processDropdownId);
+                
+                if (departmentIds && departmentIds.length > 0) {
+                    // Enable the dropdown and show loading
+                    $processDropdown.prop('disabled', false);
+                    $processDropdown.html('<option value="">@L("Loading")</option>');
+                    
+                    // Make AJAX call to get processes grouped by department
+                    $.ajax({
+                        url: abp.appPath + 'App/BIProcesses/GetProcessesGroupedByDepartment',
+                        type: 'POST',
+                        data: { departmentIds: departmentIds },
+                        success: function(result) {
+                            if (result.success && result.data) {
+                                var options = '<option value="">@L("SelectProcesses")</option>';
+                                
+                                // Group processes by department
+                                $.each(result.data, function(index, department) {
+                                    if (department.Processes && department.Processes.length > 0) {
+                                        options += '<optgroup label="' + department.DepartmentName + '">';
+                                        $.each(department.Processes, function(pIndex, process) {
+                                            options += '<option value="' + process.Id + '">' + process.Title + '</option>';
+                                        });
+                                        options += '</optgroup>';
+                                    }
+                                });
+                                
+                                $processDropdown.html(options);
+                                
+                                // Reinitialize select2 if it exists
+                                if ($processDropdown.hasClass('select2-employee')) {
+                                    $processDropdown.select2();
+                                }
+                            } else {
+                                $processDropdown.html('<option value="">@L("NoProcessesFound")</option>');
+                            }
+                        },
+                        error: function() {
+                            $processDropdown.html('<option value="">@L("ErrorLoadingProcesses")</option>');
+                        }
+                    });
+                } else {
+                    // Disable dropdown if no departments selected
+                    $processDropdown.prop('disabled', true);
+                    $processDropdown.html('<option value="">@L("SelectDepartmentsFirst")</option>');
+                }
+            }
 
         </script> 
 
