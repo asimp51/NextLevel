@@ -1410,49 +1410,50 @@ namespace GRC.Web.Areas.App.Controllers
                 return Json(new AjaxResponse(new ErrorInfo(ex.Message)));
             }
         }
-        [HttpGet]
-        public async Task<JsonResult> check(string lwdfilter1)
-        {
-            try
-            {
-                IEnumerable<dynamic> monthIncident = await _incidentsAppService.GetMonthlyIncidentCounts();
+        //[HttpGet]
+        //public async Task<JsonResult> check(string lwdfilter1)
+        //{
+        //    try
+        //    {
+        //        IEnumerable<dynamic> monthIncident = await _incidentsAppService.GetMonthlyIncidentCounts();
 
-                if (monthIncident.Count() != 0)
-                {
-                    var series = new List<Serie>();
+        //        if (monthIncident.Count() != 0)
+        //        {
+        //            var series = new List<Serie>();
 
-                    foreach (var itm in monthIncident)
-                    {
-                        foreach (var ser in itm)
-                        {
-                            if (ser.Key != "Month")
-                            {
-                                var serie = new Serie();
-                                serie.Name = ser.Key;
-                                serie.Data = ApexDataYTD(monthIncident, ser.Key);
-                                series.Add(serie);
-                            }
-                        }
-                        break;
-                    }
+        //            foreach (var itm in monthIncident)
+        //            {
+        //                foreach (var ser in itm)
+        //                {
+        //                    if (ser.Key != "Month")
+        //                    {
+        //                        var serie = new Serie();
+        //                        serie.Name = ser.Key;
+        //                        serie.Data = ApexDataYTD(monthIncident, ser.Key);
+        //                        series.Add(serie);
+        //                    }
+        //                }
+        //                break;
+        //            }
 
-                    var result = new
-                    {
-                        SeriesData = JsonConvert.SerializeObject(series),
-                        MonthData = JsonConvert.SerializeObject(monthIncident.Select(c => c.Month).ToArray())
-                    };
+        //            var result = new
+        //            {
+        //                SeriesData = JsonConvert.SerializeObject(series),
+        //                MonthData = JsonConvert.SerializeObject(monthIncident.Select(c => c.Month).ToArray())
+        //            };
 
-                    return Json(result);
-                }
+        //            return Json(result);
+        //        }
 
-                return Json(new { success = false, message = "No data available" });
-            }
-            catch (Exception ex)
-            {
-                Logger.Error(ex.Message, ex);
-                return Json(new AjaxResponse(new ErrorInfo(ex.Message)));
-            }
-        }
+        //        return Json(new { success = false, message = "No data available" });
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        Logger.Error(ex.Message, ex);
+        //        return Json(new AjaxResponse(new ErrorInfo(ex.Message)));
+        //    }
+        //}
+   
     }
 
     public class SearchResult
