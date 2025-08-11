@@ -12,7 +12,7 @@
             public const string BIGenerals = "BCM.BIGenerals";
             public const string BIProcesses = "BCM.BIProcesses";
             public const string BIDepartments = "BCM.BIDepartments";
-            public const string BusinessImpacts = "BCM.BusinessImpacts";
+            public const string BusinessImpacts = "Business Impact Analysis";
             public const string BCMatrixes = "BCM.BCMatrixes";
             public const string BCCriticalities = "BCM.BCCriticalities";
             public const string BCRecoveryPointObjectives = "BCM.BCRecoveryPointObjectives";

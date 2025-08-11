@@ -181,7 +181,7 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
         [HttpPost]
-        public async Task<JsonResult> GetProcessesGroupedByDepartment(long[] departmentIds)
+        public async Task<JsonResult> GetProcessesForDependencyDropdown(long[] departmentIds)
         {
             try
             {

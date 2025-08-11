@@ -32,12 +32,7 @@
     color: white;
     }
 
-    input {
-    border: none;
-    text-align: center;
-    width: 100%;
-    box-sizing: border-box;
-    }
+ 
 </style>
 @if (IsRisk)
 {
@@ -2601,19 +2596,20 @@ else
                     
                     // Make AJAX call to get processes grouped by department
                     $.ajax({
-                        url: abp.appPath + 'App/BIProcesses/GetProcessesGroupedByDepartment',
+                        url: abp.appPath + 'App/BIProcesses/GetProcessesForDependencyDropdown',
                         type: 'POST',
                         data: { departmentIds: departmentIds },
-                        success: function(result) {
-                            if (result.success && result.data) {
+                        success: function(response) {
+                            debugger
+                            if (response.success && response.result) {
                                 var options = '<option value="">@L("SelectProcesses")</option>';
                                 
                                 // Group processes by department
-                                $.each(result.data, function(index, department) {
-                                    if (department.Processes && department.Processes.length > 0) {
-                                        options += '<optgroup label="' + department.DepartmentName + '">';
-                                        $.each(department.Processes, function(pIndex, process) {
-                                            options += '<option value="' + process.Id + '">' + process.Title + '</option>';
+                                $.each(response.result.data, function(index, department) {
+                                    if (department.processes && department.processes.length > 0) {
+                                        options += '<optgroup label="' + department.departmentName + '">';
+                                        $.each(department.processes, function(pIndex, process) {
+                                            options += '<option value="' + process.id + '">' + process.title + '</option>';
                                         });
                                         options += '</optgroup>';
                                     }
