@@ -7,7 +7,79 @@
     </h4>
     <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
 </div>
-
+<div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="bi bi-journal-text me-2"></i>@L("CreateNewSalesVisit")</h5>
+    </div>
+    <div class="card-body">
+        <form id="visitForm" name="SalesVisitInformationsForm" role="form" novalidate class="form-validation">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label for="visitDate" class="form-label">Date</label>
+                    <input  class="form-control" type="text" name="visitDate" id="SalesVisit_VisitDate" required maxlength="@SalesVisitConsts.MaxVisitDateLength" value="@Model.SalesVisit.VisitDate.ToString("yyyy-MM-dd")">
+                </div>
+                <div class="col-md-6">
+                    <label for="area" class="form-label">Area</label>
+                    <select class="form-select" id="area" required>
+                        <option value="">Select Area</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label for="SalesVisit_SalesUserId" class="form-label">@L("Company")</label>
+                    <select class="form-select" name="salesCompanyId" id="SalesVisit_SalesCompanyId" required>
+                        
+                          <option value="">@L("SelectSalesUser")</option>
+                           @foreach (var user in Model.SalesUsers.Items)
+                           {
+                              <option value="@user.Id" @(user.Id == Model.SalesVisit.SalesUserId ? "selected" : "")>@user.UserName</option>
+                           }
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label for="SalesVisit_VisitType" class="form-label">@L("VisitType")</label>
+                    <select class="form-select" name="visitType" id="SalesVisit_VisitType" required>
+                            <option value="">@L("SelectVisitType")</option>
+                                <option value="New" @(Model.SalesVisit.VisitType == "New" ? "selected" : "")>@L("NewVisit")</option>
+                                <option value="Follow-up" @(Model.SalesVisit.VisitType == "Follow-up" ? "selected" : "")>@L("FollowUp")</option>
+                                <option value="Presentation" @(Model.SalesVisit.VisitType == "Presentation" ? "selected" : "")>@L("Presentation")</option>
+                                <option value="Closing" @(Model.SalesVisit.VisitType == "Closing" ? "selected" : "")>@L("Closing")</option>
+                           
+                    </select>
+                </div>
+                <div class="col-md-12">
+                    <label for="SalesVisit_Outcome" class="form-label">@L("Outcome")</label>
+                    <select class="form-select" name="outcome" id="SalesVisit_Outcome" required>
+                              <option value="">@L("SelectOutcome")</option>
+                                <option value="0" @(Model.SalesVisit.Outcome == 0 ? "selected" : "")>@L("NoInterest") (0%)</option>
+                                <option value="20" @(Model.SalesVisit.Outcome == 20 ? "selected" : "")>@L("LowInterest") (20%)</option>
+                                <option value="40" @(Model.SalesVisit.Outcome == 40 ? "selected" : "")>@L("ModerateInterest") (40%)</option>
+                                <option value="60" @(Model.SalesVisit.Outcome == 60 ? "selected" : "")>@L("HighInterest") (60%)</option>
+                                <option value="80" @(Model.SalesVisit.Outcome == 80 ? "selected" : "")>@L("VeryHighInterest") (80%)</option>
+                                <option value="100" @(Model.SalesVisit.Outcome == 100 ? "selected" : "")>@L("Closed") (100%)</option>
+                           
+                    </select>
+                </div>
+                <div class="col-md-12">
+                    <label for="SalesVisit_Services" class="form-label">@L("Services")</label>
+                    <select class="form-select select2-multiple" name="serviceIds" id="SalesVisit_Services" multiple>
+                          @foreach (var service in Model.SalesServices.Items)
+                                {
+                                    <option value="@service.Id" @(Model.SalesVisit.ServiceIds != null && Model.SalesVisit.ServiceIds.Contains(service.Id) ? "selected" : "")>@service.Name</option>
+                                }
+                    </select>
+                </div>
+                <div class="col-md-12">
+                    <label for="SalesVisit_Notes" class="form-label">@L("Notes")</label>
+                    <textarea class="form-control" name="notes" id="SalesVisit_Notes" rows="4" maxlength="@SalesVisitConsts.MaxNotesLength">@Model.SalesVisit.Notes</textarea>
+                </div>
+                <div class="col-12">
+                    <a href="#" class="btn btn-primary" id="SaveSalesVisitButton"><i class="bi bi-save me-1"></i>Save Visit</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+<!--
 <form name="SalesVisitInformationsForm" role="form" novalidate class="form-validation">
     <div class="modal-body">
         <div class="kt-portlet__body">
@@ -20,7 +92,7 @@
                         </div>
                     </div>
                     <div class="col-md-6">
-                        <div class="form-group">
+                       @*  <div class="form-group">
                             <label for="SalesVisit_SalesUserId">@L("SalesUser") <span class="text-danger">*</span></label>
                             <select class="form-control" name="salesUserId" id="SalesVisit_SalesUserId" required>
                                 <option value="">@L("SelectSalesUser")</option>
@@ -29,26 +101,26 @@
                                     <option value="@user.Id" @(user.Id == Model.SalesVisit.SalesUserId ? "selected" : "")>@user.UserName</option>
                                 }
                             </select>
-                        </div>
+                        </div> *@
                     </div>
                 </div>
                 
                 <div class="row">
                     <div class="col-md-6">
                         <div class="form-group">
-                            <label for="SalesVisit_SalesCompanyId">@L("Company") <span class="text-danger">*</span></label>
+                           @*  <label for="SalesVisit_SalesCompanyId">@L("Company") <span class="text-danger">*</span></label>
                             <select class="form-control" name="salesCompanyId" id="SalesVisit_SalesCompanyId" required>
                                 <option value="">@L("SelectCompany")</option>
                                 @foreach (var company in Model.SalesCompanies.Items)
                                 {
                                     <option value="@company.Id" @(company.Id == Model.SalesVisit.SalesCompanyId ? "selected" : "")>@company.Name</option>
                                 }
-                            </select>
+                            </select> *@
                         </div>
                     </div>
                     <div class="col-md-6">
                         <div class="form-group">
-                            <label for="SalesVisit_VisitType">@L("VisitType") <span class="text-danger">*</span></label>
+                      @*       <label for="SalesVisit_VisitType">@L("VisitType") <span class="text-danger">*</span></label>
                             <select class="form-control" name="visitType" id="SalesVisit_VisitType" required>
                                 <option value="">@L("SelectVisitType")</option>
                                 <option value="New" @(Model.SalesVisit.VisitType == "New" ? "selected" : "")>@L("NewVisit")</option>
@@ -56,12 +128,12 @@
                                 <option value="Presentation" @(Model.SalesVisit.VisitType == "Presentation" ? "selected" : "")>@L("Presentation")</option>
                                 <option value="Closing" @(Model.SalesVisit.VisitType == "Closing" ? "selected" : "")>@L("Closing")</option>
                             </select>
-                        </div>
+                        </div> *@
                     </div>
                 </div>
                 
                 <div class="row">
-                    <div class="col-md-6">
+                   @*  <div class="col-md-6">
                         <div class="form-group">
                             <label for="SalesVisit_Outcome">@L("Outcome") <span class="text-danger">*</span></label>
                             <select class="form-control" name="outcome" id="SalesVisit_Outcome" required>
@@ -74,15 +146,15 @@
                                 <option value="100" @(Model.SalesVisit.Outcome == 100 ? "selected" : "")>@L("Closed") (100%)</option>
                             </select>
                         </div>
-                    </div>
+                    </div> *@
                     <div class="col-md-6">
                         <div class="form-group">
-                            <label for="SalesVisit_Services">@L("Services")</label>
+@*  <label for="SalesVisit_Services">@L("Services")</label>
                             <select class="form-control" name="serviceIds" id="SalesVisit_Services" multiple>
-                                @foreach (var service in Model.SalesServices.Items)
+                              @foreach (var service in Model.SalesServices.Items)
                                 {
                                     <option value="@service.Id" @(Model.SalesVisit.ServiceIds != null && Model.SalesVisit.ServiceIds.Contains(service.Id) ? "selected" : "")>@service.Name</option>
-                                }
+                                } *@
                             </select>
                         </div>
                     </div>
@@ -91,15 +163,15 @@
                 <div class="row">
                     <div class="col-md-12">
                         <div class="form-group">
-                            <label for="SalesVisit_Notes">@L("Notes")</label>
-                            <textarea class="form-control" name="notes" id="SalesVisit_Notes" rows="4" maxlength="@SalesVisitConsts.MaxNotesLength">@Model.SalesVisit.Notes</textarea>
-                        </div>
+@*                             <label for="SalesVisit_Notes">@L("Notes")</label>
+                         <textarea class="form-control" name="notes" id="SalesVisit_Notes" rows="4" maxlength="@SalesVisitConsts.MaxNotesLength">@Model.SalesVisit.Notes</textarea>
+                        </div>*@    
                     </div>
                 </div>
             </div>
         </div>
     </div>
-    <div class="modal-footer">
+   @*  <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-dismiss="modal">@L("Cancel")</button>
         <button type="submit" class="btn btn-primary blue" id="SaveSalesVisitButton">
             <span class="indicator-label">@L("Save")</span>
@@ -107,9 +179,9 @@
                 <span class="spinner-border spinner-border-sm align-middle ms-2"></span>
             </span>
         </button>
-    </div>
+    </div> *@
 </form>
-
+-->
 <input type="hidden" name="salesVisitId" id="SalesVisit_Id" value="@Model.SalesVisit.Id" />
 
 <script type="text/javascript">
@@ -132,4 +204,5 @@
             minimumResultsForSearch: -1
         });
     });
+   
 </script>

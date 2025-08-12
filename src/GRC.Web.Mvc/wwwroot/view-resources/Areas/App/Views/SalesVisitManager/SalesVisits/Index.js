@@ -240,6 +240,7 @@
 
         // Event handlers
         $('#CreateNewSalesVisitButton').click(function () {
+            debugger;
             _createOrEditModal.open();
         });
 
