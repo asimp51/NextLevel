@@ -207,5 +207,39 @@ namespace GRC.SalesVisitManager
                 return "Low";
             return "None";
         }
+        public async Task<ListResultDto<SalesCompanyDto>> GetSalesCompaniesLookup1()
+        {
+            var query = _salesCompanyRepository.GetAll()
+                .Include(c => c.SalesArea)
+                .Where(c => c.IsActive)
+                .OrderBy(c => c.Name);
+
+            // First get the data from database
+            var companies = await query
+                .Select(c => new
+                {
+                    c.Id,
+                    c.Name,
+                    c.SalesAreaId,
+                    SalesAreaName = c.SalesArea.Name,
+                    c.InterestLevel
+                })
+                .ToListAsync();
+
+            // Then project in memory
+            var result = companies
+                .Select(c => new SalesCompanyDto
+                {
+                    Id = c.Id,
+                    Name = c.Name,
+                    SalesAreaId = c.SalesAreaId,
+                    SalesAreaName = c.SalesAreaName,
+                    InterestLevel = c.InterestLevel,
+                    InterestLevelText = GetInterestLevelText(c.InterestLevel)
+                })
+                .ToList();
+
+            return new ListResultDto<SalesCompanyDto>(result);
+        }
     }
 }

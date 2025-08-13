@@ -51,10 +51,11 @@ namespace GRC.Web.Areas.App.Controllers
                 };
             }
 
-            model.SalesCompanies = await _salesCompaniesAppService.GetSalesCompaniesLookup();
+       //   model.SalesCompanies = await _salesCompaniesAppService.GetSalesCompaniesLookup();
             model.SalesServices = await _salesServicesAppService.GetSalesServicesLookup();
             model.SalesUsers = await _salesVisitsAppService.GetUsersLookup();
-
+            model.SalesCompanies = await _salesCompaniesAppService.GetSalesCompaniesLookup1();
+            
             return PartialView("_CreateOrEditModal", model);
         }
 
