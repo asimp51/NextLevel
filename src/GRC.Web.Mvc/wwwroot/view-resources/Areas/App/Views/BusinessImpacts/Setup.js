@@ -62,7 +62,7 @@
                 //    targets: 0
                 //},
                 {
-                    width: 120,
+                    //   width: 120,
                     targets: 1,
                     data: null,
                     orderable: false,
@@ -238,7 +238,7 @@
                 },
                 {
                     //   width: 120,
-                    targets:4 ,
+                    targets: 4,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -297,11 +297,11 @@
         // Add row reorder event handler
         dataTable1.on('row-reorder', function (e, diff, edit) {
             if (diff.length === 0) return;
-            
+
             var swapData = [];
-            
+
             // Get the two rows that were swapped and their priorities
-            diff.forEach(function(change) {
+            diff.forEach(function (change) {
                 var rowData = dataTable1.row(change.node).data();
                 swapData.push({
                     id: rowData.bcCriticality.id,
@@ -309,7 +309,7 @@
                     newPosition: change.newPosition + 1
                 });
             });
-            
+
             if (swapData.length === 2) {
                 // Swap the priorities between the two records
                 var swap = {
@@ -318,11 +318,11 @@
                     id2: swapData[1].id,
                     priority2: swapData[0].currentPriority
                 };
-                
-                _bcCriticalitiesService.swapPriorities(swap).done(function() {
+
+                _bcCriticalitiesService.swapPriorities(swap).done(function () {
                     abp.notify.success(app.localize('PrioritiesSwapped'));
                     getBCCriticalities();
-                }).fail(function() {
+                }).fail(function () {
                     abp.notify.error(app.localize('ErrorSwappingPriorities'));
                     getBCCriticalities(); // Refresh to revert changes
                 });
@@ -569,7 +569,7 @@
                     defaultContent: '',
                     rowAction: {
                         cssClass: '',
-                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
                             {
                                 text: app.localize('Edit'),
@@ -779,7 +779,7 @@
                     defaultContent: '',
                     rowAction: {
                         cssClass: '',
-                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
                             {
                                 text: app.localize('Edit'),
@@ -1310,7 +1310,7 @@
                     defaultContent: '',
                     rowAction: {
                         cssClass: '',
-                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
                             {
                                 text: app.localize('Edit'),
@@ -1480,7 +1480,7 @@
                     defaultContent: '',
                     rowAction: {
                         cssClass: '',
-                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
                             {
                                 text: app.localize('Edit'),
@@ -1667,7 +1667,7 @@
                     defaultContent: '',
                     rowAction: {
                         cssClass: '',
-                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
                             {
                                 text: app.localize('Edit'),

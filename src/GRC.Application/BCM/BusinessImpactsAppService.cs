@@ -21,6 +21,7 @@ using GRC.RiskManagement;
 using GRC.Inspection;
 using GRC.ObjectiveManagement.Dtos;
 using GRC.LookUps;
+using Abp.Organizations;
 
 namespace GRC.BCM
 {
@@ -31,13 +32,15 @@ namespace GRC.BCM
         private readonly IStoreProcedureRepository _storeProcedureRepository;
         private readonly IRepository<BIDepartment> _biDepartmentRepository;
         private readonly IRepository<TblTeam, int> _lookup_tblTeamRepository;
+        private readonly IRepository<OrganizationUnit, long> _organizationUnitRepository;
 
-        public BusinessImpactsAppService(IRepository<TblTeam, int> lookup_tblTeamRepository,IRepository<BIDepartment> biDepartmentRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<BusinessImpact> businessImpactRepository)
+        public BusinessImpactsAppService(IRepository<TblTeam, int> lookup_tblTeamRepository,IRepository<BIDepartment> biDepartmentRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<BusinessImpact> businessImpactRepository, IRepository<OrganizationUnit, long> organizationUnitRepository)
         {
             _businessImpactRepository = businessImpactRepository;
             _storeProcedureRepository = storeProcedureRepository;
             _biDepartmentRepository = biDepartmentRepository;
             _lookup_tblTeamRepository = lookup_tblTeamRepository;
+            _organizationUnitRepository = organizationUnitRepository;
         }
 
         public async Task<PagedResultDto<GetBusinessImpactForViewDto>> GetAll(GetAllBusinessImpactsInput input)
@@ -77,6 +80,24 @@ namespace GRC.BCM
 
             foreach (var o in dbList)
             {
+                // Convert comma-separated organization unit IDs to names
+                string organizationUnitNames = "";
+                if (!string.IsNullOrWhiteSpace(o.OrganizationUnits))
+                {
+                    var orgUnitIds = o.OrganizationUnits.Split(',').Where(id => !string.IsNullOrWhiteSpace(id)).ToList();
+                    if (orgUnitIds.Any())
+                    {
+                        var longIds = orgUnitIds.Where(id => long.TryParse(id.Trim(), out _))
+                                               .Select(id => long.Parse(id.Trim())).ToList();
+                        
+                        var orgUnits = await _organizationUnitRepository.GetAll()
+                                            .Where(ou => longIds.Contains(ou.Id))
+                                            .Select(ou => ou.DisplayName)
+                                            .ToListAsync();
+                        organizationUnitNames = string.Join(", ", orgUnits);
+                    }
+                }
+
                 var res = new GetBusinessImpactForViewDto()
                 {
                     BusinessImpact = new BusinessImpactDto
@@ -87,7 +108,7 @@ namespace GRC.BCM
                         Methodology = o.Methodology,
                         Purpose = o.Purpose,
                         Steps = o.Steps,
-                        OrganizationUnits = o.OrganizationUnits,
+                        OrganizationUnits = organizationUnitNames,
                         Id = o.Id,
                     }
                 };

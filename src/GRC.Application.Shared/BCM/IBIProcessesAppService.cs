@@ -10,6 +10,7 @@ namespace GRC.BCM
 {
     public interface IBIProcessesAppService : IApplicationService
     {
+        Task UpdateGeneral(CreateOrEditBIProcessDto input);
         Task<PagedResultDto<GetBIProcessForViewDto>> GetAll(GetAllBIProcessesInput input);
         Task<GetBIProcessForEditOutput> GetAllBIProcess(long[] Departments, int? type);
             Task<GetBIProcessForEditOutput> GetBIProcessForEdit(EntityDto input);

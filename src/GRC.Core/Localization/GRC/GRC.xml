@@ -174,7 +174,9 @@
     <text name="VendorSupplierName">Vendor supplier name</text>
     <text name="PickVendor">Pick vendor</text>
     <text name="BCDependency">B c dependency</text>
-    <text name="GRC.BCM.BCDependency">BCDependency</text>
+	  <text name="AddDependency">Add Dependency</text>
+
+	  <text name="GRC.BCM.BCDependency">BCDependency</text>
     <text name="DependencyType">Dependency type</text>
     <text name="BCDependenciesHeaderInfo">B c dependencies header info</text>
     <text name="CreateNewBCDependency">Create new b c dependency</text>
@@ -579,8 +581,10 @@
     <text name="CompanyDetails">Company Details</text>
     <text name="Startofyourfinancialyear">Start of your financial year</text>
     <text name="Startdayofyourweek">Start day of your week</text>
+	  <text name="RTO">RTO</text>
+	  <text name="MTPD">MTPD</text>
 
-    <text name="FormBuilderFormName">Form builder form name</text>
+	  <text name="FormBuilderFormName">Form builder form name</text>
     <text name="PickFormBuilder">Pick form builder</text>
     <text name="SelectAFormBuilder">Select a form builder</text>
     <text name="GRC.DocumentControl.FormBuilder">FormBuilder</text>
@@ -3376,8 +3380,10 @@
     <text name="ProfilePicture_Change_Error">Your profile picture could not be changed.</text>
     <text name="ProfilePicture_Warn_SizeLimit">Picture size must be smaller than {0}MB. Please select another file.</text>
     <text name="ProfilePicture_Warn_FileType">You can only select JPG/JPEG file. Please select another file.</text>
-    <text name="Dashboard">BI Dashboard</text>
-    <text name="DashboardHeaderInfo">statistics and reports</text>
+    <text name="BI Dashboard">BI Dashboard</text>
+	  <text name="Dashboard">Dashboard</text>
+
+	  <text name="DashboardHeaderInfo">statistics and reports</text>
     <text name="GoToApplication">Go to application</text>
     <text name="GoToSpace">Go to Space</text>
     <text name="Board">Board</text>

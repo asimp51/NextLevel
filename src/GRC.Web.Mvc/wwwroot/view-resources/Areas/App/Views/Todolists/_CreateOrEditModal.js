@@ -129,14 +129,13 @@
             //        div.appendChild(label);
             //    };
             //});
+            let data = [];
 
 
             $(document).on("click", ".AIbutton", function (e) {
                 debugger;
-                let data = [];
                 var id = this.id;
                 var masterId = $(this).attr("data-id");
-
 
                 e.stopImmediatePropagation();
 
@@ -145,53 +144,85 @@
                     { MasterId: masterId },
                     null, // getResultCallback
                     function (modal) { // onShownCallback - this runs AFTER modal is fully opened
-                        debugger
+                        debugger;
                         // Start the stream only after modal is opened
                         var source = new EventSource(`${abp.appPath}App/Todolists/GetActionPlan?Task=${id}`);
                         var eventList = document.getElementById("actionplan");
 
-                        source.onmessage = function (event) {
-                            var val = event.data;
+                        // Create a closure to maintain state between messages
+                        var messageProcessor = (function () {
+                            var currentTextGroup = "";
+                            var isBulletPoint = false;
+                            var checkboxCreated = false;
 
-                            if (["lengthC", "stopC"].includes(val)) {
-                                source.close();
-                                return;
-                            }
+                            return function (event) {
+                                var val = event.data;
 
-                            var isNumeric = $.isNumeric(val);
+                                if (["lengthC", "stopC"].includes(val)) {
+                                    // Before closing, add any remaining text to the current label
+                                    if (currentTextGroup && checkboxCreated) {
+                                        var labels = eventList.querySelectorAll('label');
+                                        if (labels.length > 0) {
+                                            labels[labels.length - 1].textContent += currentTextGroup;
+                                        }
+                                        currentTextGroup = "";
+                                    }
+                                    source.close();
+                                    return;
+                                }
 
-                            if (isNumeric) {
-                                var linebreak = document.createElement("br");
-                                eventList.appendChild(linebreak);
-                            }
+                                var isNumeric = $.isNumeric(val);
 
-                            var div = document.createElement("div");
-                            div.classList.add("custom-control", "custom-checkbox");
-                            eventList.appendChild(div);
+                                if (isNumeric) {
+                                    // Create checkbox container
+                                    var div = document.createElement("div");
+                                    div.classList.add("custom-control", "custom-checkbox");
+                                    eventList.appendChild(div);
 
-                            var checkbox = document.createElement("input");
-                            checkbox.type = "checkbox";
-                            checkbox.name = "name";
-                            checkbox.value = val;
-                            checkbox.id = "default" + val;
-                            checkbox.classList.add("custom-control-input", "form-check-input");
-                            div.appendChild(checkbox);
+                                    // Create checkbox
+                                    var checkbox = document.createElement("input");
+                                    checkbox.type = "checkbox";
+                                    checkbox.name = "name";
+                                    checkbox.value = val;
+                                    checkbox.id = "default" + val;
+                                    checkbox.classList.add("custom-control-input", "form-check-input");
+                                    div.appendChild(checkbox);
 
-                            var label = document.createElement("label");
-                            label.setAttribute("for", "default" + val);
-                            label.classList.add("custom-control-label");
+                                    // Create empty label (text will be added later)
+                                    var label = document.createElement("label");
+                                    label.setAttribute("for", "default" + val);
+                                    label.classList.add("custom-control-label");
+                                    div.appendChild(label);
 
-                            // Filter out unwanted characters
-                            if (!isNumeric && val !== "." && val !== ' "') {
-                                label.textContent = val;
-                            }
+                                    // Add line break after the checkbox div
+                                    var linebreak = document.createElement("br");
+                                    eventList.appendChild(linebreak);
 
-                            div.appendChild(label);
-                        };
+                                    checkboxCreated = true;
+                                    currentTextGroup = ""; // Reset text group for this checkbox
+                                }
+                                else if (val !== "." && val !== ' "') {
+                                    // Accumulate text for the current label
+                                    currentTextGroup += val;
+
+                                    // If we have a checkbox, update its label
+                                    if (checkboxCreated) {
+                                        var labels = eventList.querySelectorAll('label');
+                                        if (labels.length > 0) {
+                                            // Remove any leading/trailing whitespace and "-" from the text
+                                            labels[labels.length - 1].textContent = currentTextGroup
+                                                .replace(/^-/, '') // Remove leading "-"
+                                                .trim(); // Remove whitespace
+                                        }
+                                    }
+                                }
+                            };
+                        })();
+
+                        source.onmessage = messageProcessor;
                     }
                 );
             });
-
 
     $(document).on('change', ".form-check-input", function (e) {
        

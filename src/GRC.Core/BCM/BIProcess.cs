@@ -32,7 +32,9 @@ namespace GRC.BCM
         public virtual List<BIGeneral> BIGenerals { get; set; }
 
         public virtual List<BIVendor> BIVendors { get; set; }
-        
+        public virtual string DependenciesJson { get; set; }
+
+
         public virtual string UpstreamDependenciesJson { get; set; }
         
         public virtual string DownstreamDependenciesJson { get; set; }

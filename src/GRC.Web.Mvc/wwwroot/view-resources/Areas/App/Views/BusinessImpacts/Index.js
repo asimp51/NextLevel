@@ -65,8 +65,8 @@
                     autoWidth: false,
                     defaultContent: '',
                     rowAction: {
-                        cssClass: 'btn btn-brand dropdown-toggle',
-                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
                             {
                                 text: app.localize('Edit'),
@@ -125,7 +125,17 @@
                 {
                     targets: 5,
                     data: "businessImpact.organizationUnits",
-                    name: "organizationUnits"
+                    name: "organizationUnits",
+                    render: function (organizationUnits) {
+                        if (organizationUnits) {
+                            // Split by comma and create badges for each organization unit
+                            var units = organizationUnits.split(',').map(function (unit) {
+                                return '<span class="badge1 badge-secondary mr-1">' + unit.trim() + '</span>';
+                            });
+                            return units.join('');
+                        }
+                        return "";
+                    }
                 }
             ]
         });
