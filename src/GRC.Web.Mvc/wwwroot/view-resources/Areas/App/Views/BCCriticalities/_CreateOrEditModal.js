@@ -21,6 +21,12 @@
 
             _$bcCriticalityInformationForm = _modalManager.getModal().find('form[name=BCCriticalityInformationsForm]');
             _$bcCriticalityInformationForm.validate();
+
+            // Auto-populate priority for new records
+            var args = _modalManager.getArgs();
+            if (args && args.nextPriority && !args.id) {
+                $('#BCCriticality_Priority').val(args.nextPriority);
+            }
         };
 
 		  

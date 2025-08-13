@@ -899,8 +899,8 @@
                        Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.Rejected)) ||
                     (Model.CorrectiveAction.IsMR && Model.IsEditMode))
                 {
-                <div class="card @((Model.CorrectiveAction.CorrectionAssignedTo == AbpSession.UserId || Model.CorrectiveAction.InvestigationUserId == AbpSession.UserId) && Model.CorrectiveAction.CreatorUserId != AbpSession.UserId ? "panel-restricted" : "")">
-                    @if ((Model.CorrectiveAction.CorrectionAssignedTo == AbpSession.UserId || Model.CorrectiveAction.InvestigationUserId == AbpSession.UserId) && Model.CorrectiveAction.CreatorUserId != AbpSession.UserId)
+                <div class="card @((Model.CorrectiveAction.CorrectionAssignedTo == AbpSession.UserId || Model.CorrectiveAction.InvestigationUserId == AbpSession.UserId) && Model.CorrectiveAction.CreatorUserId != AbpSession.UserId && !IsGranted(AppPermissions.Pages_Administration) ? "panel-restricted" : "")">
+                    @if ((Model.CorrectiveAction.CorrectionAssignedTo == AbpSession.UserId || Model.CorrectiveAction.InvestigationUserId == AbpSession.UserId) && Model.CorrectiveAction.CreatorUserId != AbpSession.UserId && !IsGranted(AppPermissions.Pages_Administration))
                     {
                         <div class="panel-overlay">
                             <div class="panel-overlay-message">
@@ -1293,8 +1293,8 @@
                     !Model.CorrectiveAction.IsMR) ||
                     (Model.CorrectiveAction.IsMR && (Model.CorrectiveAction.CorrectionAssignedTo == AbpSession.UserId || Model.CorrectiveAction.InvestigationUserId == AbpSession.UserId))))
                 {
-                <div class="card @(Model.CorrectiveAction.InvestigationUserId == AbpSession.UserId && Model.CorrectiveAction.CorrectionAssignedTo != AbpSession.UserId && Model.CorrectiveAction.CreatorUserId != AbpSession.UserId ? "panel-restricted" : "")">
-                    @if (Model.CorrectiveAction.InvestigationUserId == AbpSession.UserId && Model.CorrectiveAction.CorrectionAssignedTo != AbpSession.UserId && Model.CorrectiveAction.CreatorUserId != AbpSession.UserId)
+                <div class="card @(Model.CorrectiveAction.InvestigationUserId == AbpSession.UserId && Model.CorrectiveAction.CorrectionAssignedTo != AbpSession.UserId && Model.CorrectiveAction.CreatorUserId != AbpSession.UserId && !IsGranted(AppPermissions.Pages_Administration) ? "panel-restricted" : "")">
+                    @if (Model.CorrectiveAction.InvestigationUserId == AbpSession.UserId && Model.CorrectiveAction.CorrectionAssignedTo != AbpSession.UserId && Model.CorrectiveAction.CreatorUserId != AbpSession.UserId && !IsGranted(AppPermissions.Pages_Administration))
                     {
                         <div class="panel-overlay">
                             <div class="panel-overlay-message">
@@ -1619,8 +1619,8 @@
                     !Model.CorrectiveAction.IsMR) ||
                     (Model.CorrectiveAction.IsMR && (Model.CorrectiveAction.CorrectionAssignedTo == AbpSession.UserId || Model.CorrectiveAction.InvestigationUserId == AbpSession.UserId))))
                 {
-                <div class="card @(Model.CorrectiveAction.CorrectionAssignedTo == AbpSession.UserId && Model.CorrectiveAction.InvestigationUserId != AbpSession.UserId && Model.CorrectiveAction.CreatorUserId != AbpSession.UserId ? "panel-restricted" : "")">
-                    @if (Model.CorrectiveAction.CorrectionAssignedTo == AbpSession.UserId && Model.CorrectiveAction.InvestigationUserId != AbpSession.UserId && Model.CorrectiveAction.CreatorUserId != AbpSession.UserId)
+                <div class="card @(Model.CorrectiveAction.CorrectionAssignedTo == AbpSession.UserId && Model.CorrectiveAction.InvestigationUserId != AbpSession.UserId && Model.CorrectiveAction.CreatorUserId != AbpSession.UserId && !IsGranted(AppPermissions.Pages_Administration) ? "panel-restricted" : "")">
+                    @if (Model.CorrectiveAction.CorrectionAssignedTo == AbpSession.UserId && Model.CorrectiveAction.InvestigationUserId != AbpSession.UserId && Model.CorrectiveAction.CreatorUserId != AbpSession.UserId && !IsGranted(AppPermissions.Pages_Administration))
                     {
                         <div class="panel-overlay">
                             <div class="panel-overlay-message">
@@ -1945,8 +1945,8 @@
 
                             <div class="row" @(Model.CorrectiveAction.Status <= 5 ? "style=display:none" : " ")>
                                 <div class="col-md-12 mb-3">
-                                    <div class="card border mb-g @(Model.CorrectiveAction.ReviewAndApproveUserId != AbpSession.UserId ? "panel-restricted" : "")">
-                                        @if (Model.CorrectiveAction.ReviewAndApproveUserId != AbpSession.UserId)
+                                    <div class="card border mb-g @(Model.CorrectiveAction.ReviewAndApproveUserId != AbpSession.UserId && !IsGranted(AppPermissions.Pages_Administration) ? "panel-restricted" : "")">
+                                        @if (Model.CorrectiveAction.ReviewAndApproveUserId != AbpSession.UserId && !IsGranted(AppPermissions.Pages_Administration))
                                         {
                                             <div class="panel-overlay">
                                                 <div class="panel-overlay-message">
@@ -2080,8 +2080,8 @@
                     !Model.CorrectiveAction.IsMR) ||
                     (Model.CorrectiveAction.IsMR && (Model.CorrectiveAction.CorrectiveUserId == AbpSession.UserId || Model.CorrectiveAction.ReviewAndVerificationUserId == AbpSession.UserId))))
                 {
-                <div class="card @((Model.CorrectiveAction.CorrectionAssignedTo == AbpSession.UserId || Model.CorrectiveAction.InvestigationUserId == AbpSession.UserId) && Model.CorrectiveAction.CreatorUserId != AbpSession.UserId ? "panel-restricted" : "")">
-                    @if ((Model.CorrectiveAction.CorrectionAssignedTo == AbpSession.UserId || Model.CorrectiveAction.InvestigationUserId == AbpSession.UserId) && Model.CorrectiveAction.CreatorUserId != AbpSession.UserId)
+                <div class="card @((Model.CorrectiveAction.CorrectionAssignedTo == AbpSession.UserId || Model.CorrectiveAction.InvestigationUserId == AbpSession.UserId) && Model.CorrectiveAction.CreatorUserId != AbpSession.UserId && !IsGranted(AppPermissions.Pages_Administration) ? "panel-restricted" : "")">
+                    @if ((Model.CorrectiveAction.CorrectionAssignedTo == AbpSession.UserId || Model.CorrectiveAction.InvestigationUserId == AbpSession.UserId) && Model.CorrectiveAction.CreatorUserId != AbpSession.UserId && !IsGranted(AppPermissions.Pages_Administration))
                     {
                         <div class="panel-overlay">
                             <div class="panel-overlay-message">
@@ -2283,8 +2283,8 @@
                            @*  <div class="row" @(Model.CorrectiveAction.Status <= 8 ? "style=display:none" : " ")> *@
                                 <div class="row" @(Model.CorrectiveAction.Status <= 8 ? "style=display:none" : " ")>
                                 <div class="col-md-12 mb-3">
-                                    <div class="card border mb-g @(Model.CorrectiveAction.ReviewAndVerificationUserId != AbpSession.UserId ? "panel-restricted" : "")">
-                                        @if (Model.CorrectiveAction.ReviewAndVerificationUserId != AbpSession.UserId)
+                                    <div class="card border mb-g @(Model.CorrectiveAction.ReviewAndVerificationUserId != AbpSession.UserId && !IsGranted(AppPermissions.Pages_Administration) ? "panel-restricted" : "")">
+                                        @if (Model.CorrectiveAction.ReviewAndVerificationUserId != AbpSession.UserId && !IsGranted(AppPermissions.Pages_Administration))
                                         {
                                             <div class="panel-overlay">
                                                 <div class="panel-overlay-message">

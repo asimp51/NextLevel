@@ -2081,8 +2081,8 @@ else
                                                 <!-- Vertical tabs for Upstream, Downstream, External -->
                                                 <div class="col-md-3">
                                                     <div class="nav flex-column nav-pills" id="v-pills-dependency-tab" role="tablist" aria-orientation="vertical">
-                                                       
-                                                        <a class="nav-link" id="v-pills-upstream-tab" data-toggle="tab" href="#v-pills-upstream" role="tab" aria-controls="v-pills-upstream" aria-selected="false">
+
+                                                        <a class="nav-link active" id="v-pills-upstream-tab" data-toggle="tab" href="#v-pills-upstream" role="tab" aria-controls="v-pills-upstream" aria-selected="false">
                                                             <i class="fal fa-arrow-up"></i>
                                                             <span class="hidden-sm-down ml-1">@L("Upstream")</span>
                                                         </a>
@@ -2090,7 +2090,7 @@ else
                                                             <i class="fal fa-arrow-down"></i>
                                                             <span class="hidden-sm-down ml-1">@L("Downstream")</span>
                                                         </a>
-                                                        <a class="nav-link active" id="v-pills-external-tab" data-toggle="tab" href="#v-pills-external" role="tab" aria-controls="v-pills-external" aria-selected="true">
+                                                        <a class="nav-link" id="v-pills-external-tab" data-toggle="tab" href="#v-pills-external" role="tab" aria-controls="v-pills-external" aria-selected="true">
                                                             <i class="fal fa-external-link-alt"></i>
                                                             <span class="hidden-sm-down ml-1">@L("External")</span>
                                                         </a>
@@ -2100,7 +2100,7 @@ else
                                                 <div class="col-md-9">
                                                     <div class="tab-content" id="v-pills-dependency-tabContent">
                                                         <!-- External Tab -->
-                                                        <div class="tab-pane fade active show" id="v-pills-external" role="tabpanel" aria-labelledby="v-pills-external-tab">
+                                                        <div class="tab-pane fade" id="v-pills-external" role="tabpanel" aria-labelledby="v-pills-external-tab">
                                                             <div class="row">
                                                                 <div class="col-md-6">
                                                                     <label for="BCDependency_Vendors">@L("Vendors")</label>
@@ -2124,7 +2124,7 @@ else
                                                         </div>
                                                         
                                                         <!-- Upstream Tab -->
-                                                        <div class="tab-pane fade" id="v-pills-upstream" role="tabpanel" aria-labelledby="v-pills-upstream-tab">
+                                                        <div class="tab-pane fade active show" id="v-pills-upstream" role="tabpanel" aria-labelledby="v-pills-upstream-tab">
                                                             <div class="row">
                                                                 <div class="col-md-12">
                                                                     <label for="BCDependency_UpDepartments">@L("Departments")</label>
@@ -2146,8 +2146,8 @@ else
                                                                         <table class="table table-bordered" id="upstreamDependencyTable">
                                                                             <thead class="thead-light">
                                                                                 <tr>
-                                                                                    <th width="25%">@L("Department")</th>
-                                                                                    <th width="45%">@L("Process")</th>
+                                                                                    <th width="25%">@L("Department") <span class="badge1 badge-primary" id="upstreamDeptCount">0</span></th>
+                                                                                    <th width="45%">@L("Process") <span class="badge1 badge-success" id="upstreamProcessCount">0</span></th>
                                                                                     <th width="30%">@L("DependencyLevel")</th>
                                                                                 </tr>
                                                                             </thead>
@@ -2187,8 +2187,8 @@ else
                                                                         <table class="table table-bordered" id="downstreamDependencyTable">
                                                                             <thead class="thead-light">
                                                                                 <tr>
-                                                                                    <th width="25%">@L("Department")</th>
-                                                                                    <th width="45%">@L("Process")</th>
+                                                                                    <th width="25%">@L("Department") <span class="badge1 badge-primary" id="downstreamDeptCount">0</span></th>
+                                                                                    <th width="45%">@L("Process") <span class="badge1 badge-success" id="downstreamProcessCount">0</span></th>
                                                                                     <th width="30%">@L("DependencyLevel")</th>
                                                                                 </tr>
                                                                             </thead>
@@ -2457,6 +2457,10 @@ else
                 // Store current value for next comparison
                 $(this).data('previous-value', selectedDepartments);
                 
+                // Update badge counts and tab levels
+                updateDependencyBadgeCounts();
+                setTimeout(updateTabHighestLevel, 100); // Small delay to ensure sliders are initialized
+                
                 // Save current matrix state before updating processes
                 var currentUpstreamData = null;
                 if ($('#upstreamTableContainer').is(':visible')) {
@@ -2477,6 +2481,7 @@ else
                             restoreUpstreamDependencies(filteredData);
                         } else {
                             $('#upstreamTableContainer').hide();
+                    updateTabHighestLevel();
                         }
                     });
                 } else {
@@ -2484,6 +2489,7 @@ else
                     populateProcessDropdown(selectedDepartments, 'UpProcesses');
                     $('#UpProcesses').val(null).trigger('change');
                     $('#upstreamTableContainer').hide();
+                    updateTabHighestLevel();
                 }
             });
 
@@ -2493,6 +2499,10 @@ else
                 
                 // Store current value for next comparison
                 $(this).data('previous-value', selectedDepartments);
+                
+                // Update badge counts and tab levels
+                updateDependencyBadgeCounts();
+                setTimeout(updateTabHighestLevel, 100); // Small delay to ensure sliders are initialized
                 
                 // Save current matrix state before updating processes
                 var currentDownstreamData = null;
@@ -2514,6 +2524,7 @@ else
                             restoreDownstreamDependencies(filteredData);
                         } else {
                             $('#downstreamTableContainer').hide();
+                    updateTabHighestLevel();
                         }
                     });
                 } else {
@@ -2521,6 +2532,7 @@ else
                     populateProcessDropdown(selectedDepartments, 'DnProcesses');
                     $('#DnProcesses').val(null).trigger('change');
                     $('#downstreamTableContainer').hide();
+                    updateTabHighestLevel();
                 }
             });
 
@@ -2530,6 +2542,10 @@ else
                 if (window.isRestoringDependencies) {
                     return;
                 }
+                
+                // Update badge counts and tab levels
+                updateDependencyBadgeCounts();
+                setTimeout(updateTabHighestLevel, 100); // Small delay to ensure sliders are initialized
                 
                 var selectedProcesses = $(this).val();
                 var selectedDepartments = $('#dnDepartments').val();
@@ -2550,6 +2566,7 @@ else
                     populateDownstreamDependencyTableWithLevels(selectedDepartments, selectedProcesses, currentLevels);
                 } else {
                     $('#downstreamTableContainer').hide();
+                    updateTabHighestLevel();
                 }
             });
 
@@ -2559,6 +2576,10 @@ else
                 if (window.isRestoringDependencies) {
                     return;
                 }
+                
+                // Update badge counts and tab levels
+                updateDependencyBadgeCounts();
+                setTimeout(updateTabHighestLevel, 100); // Small delay to ensure sliders are initialized
                 
                 var selectedProcesses = $(this).val();
                 var selectedDepartments = $('#UpDepartments').val();
@@ -2579,6 +2600,7 @@ else
                     populateUpstreamDependencyTableWithLevels(selectedDepartments, selectedProcesses, currentLevels);
                 } else {
                     $('#upstreamTableContainer').hide();
+                    updateTabHighestLevel();
                 }
             });
 
@@ -2978,9 +3000,9 @@ else
                                                value="1" 
                                                data-process-id="${processData.processId}">
                                         <div class="slider-labels mt-1">
-                                            <span class="badge badge-success level-low active">Low</span>
-                                            <span class="badge badge-warning level-medium">Medium</span>
-                                            <span class="badge badge-danger level-high">High</span>
+                                            <span class="badge1 badge-success level-low active">Low</span>
+                                            <span class="badge1 badge-warning level-medium">Medium</span>
+                                            <span class="badge1 badge-danger level-high">High</span>
                                         </div>
                                     </div>
                                 </td>
@@ -3081,9 +3103,9 @@ else
                                                value="${preservedLevel}" 
                                                data-process-id="${processData.processId}">
                                         <div class="slider-labels mt-1">
-                                            <span class="badge badge-success level-low ${preservedLevel == 1 ? 'active' : ''}">Low</span>
-                                            <span class="badge badge-warning level-medium ${preservedLevel == 2 ? 'active' : ''}">Medium</span>
-                                            <span class="badge badge-danger level-high ${preservedLevel == 3 ? 'active' : ''}">High</span>
+                                            <span class="badge1 badge-success level-low ${preservedLevel == 1 ? 'active' : ''}">Low</span>
+                                            <span class="badge1 badge-warning level-medium ${preservedLevel == 2 ? 'active' : ''}">Medium</span>
+                                            <span class="badge1 badge-danger level-high ${preservedLevel == 3 ? 'active' : ''}">High</span>
                                         </div>
                                     </div>
                                 </td>
@@ -3127,6 +3149,9 @@ else
                     // Save current state as JSON whenever level changes
                     window.currentUpstreamDependenciesJson = saveUpstreamDependencies();
                     $('#hiddenUpstreamDependenciesJson').val(window.currentUpstreamDependenciesJson);
+                    
+                    // Update upstream tab badge with highest level
+                    updateTabHighestLevel('upstream');
                 });
             }
 
@@ -3186,6 +3211,99 @@ else
                 }
             }
             
+            // Function to update badge counts for department and process selections
+            function updateDependencyBadgeCounts() {
+                // Update upstream counts
+                var upstreamDeptCount = $('#UpDepartments option:selected').length;
+                var upstreamProcessCount = $('#UpProcesses option:selected').length;
+                $('#upstreamDeptCount').text(upstreamDeptCount);
+                $('#upstreamProcessCount').text(upstreamProcessCount);
+                
+                // Update downstream counts  
+                var downstreamDeptCount = $('#dnDepartments option:selected').length;
+                var downstreamProcessCount = $('#DnProcesses option:selected').length;
+                $('#downstreamDeptCount').text(downstreamDeptCount);
+                $('#downstreamProcessCount').text(downstreamProcessCount);
+            }
+            
+            // Function to find highest dependency level in table and update tab badge
+            function updateTabHighestLevel(specificType) {
+                if (!specificType || specificType === 'upstream') {
+                    // Update upstream tab
+                    var upstreamHighest = getHighestLevelInTable('upstream');
+                    updateTabBadge('upstream', upstreamHighest);
+                }
+                
+                if (!specificType || specificType === 'downstream') {
+                    // Update downstream tab
+                    var downstreamHighest = getHighestLevelInTable('downstream');
+                    updateTabBadge('downstream', downstreamHighest);
+                }
+            }
+            
+            // Function to get highest dependency level from a table
+            function getHighestLevelInTable(type) {
+                var tableSelector = type === 'upstream' ? '#upstreamTableBody' : '#downstreamTableBody';
+                var containerSelector = type === 'upstream' ? '#upstreamTableContainer' : '#downstreamTableContainer';
+                var sliderClass = type === 'upstream' ? '.dependency-slider' : '.downstream-dependency-slider';
+                
+                // Check if table container is visible and has content
+                if (!$(containerSelector).is(':visible') || $(tableSelector + ' tr').length === 0) {
+                    return 0; // No dependencies or table is hidden
+                }
+                
+                var highestLevel = 0;
+                $(tableSelector + ' ' + sliderClass).each(function() {
+                    var level = parseInt($(this).val());
+                    if (level > highestLevel) {
+                        highestLevel = level;
+                    }
+                });
+                
+                return highestLevel;
+            }
+            
+            // Function to update tab with badge showing highest level
+            function updateTabBadge(type, level) {
+                var tabId = type === 'upstream' ? '#v-pills-upstream-tab' : '#v-pills-downstream-tab';
+                var baseText = type === 'upstream' ? '@L("Upstream")' : '@L("Downstream")';
+                var badgeId = type === 'upstream' ? 'upstreamLevelBadge' : 'downstreamLevelBadge';
+                
+                // Get or create the badge element
+                var $tab = $(tabId);
+                var $existingBadge = $tab.find('#' + badgeId);
+                
+                if (level > 0) {
+                    var levelText = '';
+                    var badgeClass = '';
+                    
+                    if (level === 3) {
+                        levelText = 'High';
+                        badgeClass = 'badge-danger';
+                    } else if (level === 2) {
+                        levelText = 'Medium';
+                        badgeClass = 'badge-warning';
+                    } else if (level === 1) {
+                        levelText = 'Low';
+                        badgeClass = 'badge-success';
+                    }
+                    
+                    if ($existingBadge.length > 0) {
+                        // Update existing badge
+                        $existingBadge.removeClass('badge-success badge-warning badge-danger').addClass(badgeClass).text(levelText);
+                    } else {
+                        // Create new badge
+                        var badgeHtml = ` <span class="badge badge-sm ${badgeClass}" id="${badgeId}">${levelText}</span>`;
+                        $tab.find('span.hidden-sm-down').append(badgeHtml);
+                    }
+                } else {
+                    // Remove badge if level is 0 (no dependencies)
+                    if ($existingBadge.length > 0) {
+                        $existingBadge.remove();
+                    }
+                }
+            }
+            
             // Function to restore upstream dependencies without clearing dropdown selections
             function restoreUpstreamDependencies(dependencies) {
                 if (!dependencies || dependencies.length === 0) return;
@@ -3236,9 +3354,9 @@ else
                                                value="${dep.dependencyLevel}" 
                                                data-process-id="${dep.processId}">
                                         <div class="slider-labels mt-1">
-                                            <span class="badge badge-success level-low ${dep.dependencyLevel == 1 ? 'active' : ''}">Low</span>
-                                            <span class="badge badge-warning level-medium ${dep.dependencyLevel == 2 ? 'active' : ''}">Medium</span>
-                                            <span class="badge badge-danger level-high ${dep.dependencyLevel == 3 ? 'active' : ''}">High</span>
+                                            <span class="badge1 badge-success level-low ${dep.dependencyLevel == 1 ? 'active' : ''}">Low</span>
+                                            <span class="badge1 badge-warning level-medium ${dep.dependencyLevel == 2 ? 'active' : ''}">Medium</span>
+                                            <span class="badge1 badge-danger level-high ${dep.dependencyLevel == 3 ? 'active' : ''}">High</span>
                                         </div>
                                     </div>
                                 </td>
@@ -3269,6 +3387,12 @@ else
                 
                 // Clear restoration flag
                 window.isRestoringDependencies = false;
+                
+                // Update badge counts after restoration
+                updateDependencyBadgeCounts();
+                
+                // Update tab highest level after restoration
+                updateTabHighestLevel();
             }
             
             // Function to restore downstream dependencies without clearing dropdown selections
@@ -3321,9 +3445,9 @@ else
                                                value="${dep.dependencyLevel}" 
                                                data-process-id="${dep.processId}">
                                         <div class="slider-labels mt-1">
-                                            <span class="badge badge-success level-low ${dep.dependencyLevel == 1 ? 'active' : ''}">Low</span>
-                                            <span class="badge badge-warning level-medium ${dep.dependencyLevel == 2 ? 'active' : ''}">Medium</span>
-                                            <span class="badge badge-danger level-high ${dep.dependencyLevel == 3 ? 'active' : ''}">High</span>
+                                            <span class="badge1 badge-success level-low ${dep.dependencyLevel == 1 ? 'active' : ''}">Low</span>
+                                            <span class="badge1 badge-warning level-medium ${dep.dependencyLevel == 2 ? 'active' : ''}">Medium</span>
+                                            <span class="badge1 badge-danger level-high ${dep.dependencyLevel == 3 ? 'active' : ''}">High</span>
                                         </div>
                                     </div>
                                 </td>
@@ -3354,6 +3478,12 @@ else
                 
                 // Clear restoration flag
                 window.isRestoringDependencies = false;
+                
+                // Update badge counts after restoration
+                updateDependencyBadgeCounts();
+                
+                // Update tab highest level after restoration
+                updateTabHighestLevel();
             }
 
             // Function to load and populate upstream dependencies from JSON
@@ -3383,9 +3513,9 @@ else
                                                    value="${dep.dependencyLevel}" 
                                                    data-process-id="${dep.processId}">
                                             <div class="slider-labels mt-1">
-                                                <span class="badge badge-success level-low ${dep.dependencyLevel === 1 ? 'active' : ''}">Low</span>
-                                                <span class="badge badge-warning level-medium ${dep.dependencyLevel === 2 ? 'active' : ''}">Medium</span>
-                                                <span class="badge badge-danger level-high ${dep.dependencyLevel === 3 ? 'active' : ''}">High</span>
+                                                <span class="badge1 badge-success level-low ${dep.dependencyLevel === 1 ? 'active' : ''}">Low</span>
+                                                <span class="badge1 badge-warning level-medium ${dep.dependencyLevel === 2 ? 'active' : ''}">Medium</span>
+                                                <span class="badge1 badge-danger level-high ${dep.dependencyLevel === 3 ? 'active' : ''}">High</span>
                                             </div>
                                         </div>
                                     </td>
@@ -3402,6 +3532,11 @@ else
                         
                         // Also select the corresponding departments and processes in dropdowns
                         populateDropdownsFromDependencies(dependencies);
+                        
+                        // Update tab highest level after loading existing data
+                        setTimeout(function() {
+                            updateTabHighestLevel();
+                        }, 500); // Small delay to ensure sliders are initialized
                     }
                     
                 } catch (e) {
@@ -3510,9 +3645,9 @@ else
                                                value="1" 
                                                data-process-id="${processData.processId}">
                                         <div class="slider-labels mt-1">
-                                            <span class="badge badge-success level-low active">Low</span>
-                                            <span class="badge badge-warning level-medium">Medium</span>
-                                            <span class="badge badge-danger level-high">High</span>
+                                            <span class="badge1 badge-success level-low active">Low</span>
+                                            <span class="badge1 badge-warning level-medium">Medium</span>
+                                            <span class="badge1 badge-danger level-high">High</span>
                                         </div>
                                     </div>
                                 </td>
@@ -3613,9 +3748,9 @@ else
                                                value="${preservedLevel}" 
                                                data-process-id="${processData.processId}">
                                         <div class="slider-labels mt-1">
-                                            <span class="badge badge-success level-low ${preservedLevel == 1 ? 'active' : ''}">Low</span>
-                                            <span class="badge badge-warning level-medium ${preservedLevel == 2 ? 'active' : ''}">Medium</span>
-                                            <span class="badge badge-danger level-high ${preservedLevel == 3 ? 'active' : ''}">High</span>
+                                            <span class="badge1 badge-success level-low ${preservedLevel == 1 ? 'active' : ''}">Low</span>
+                                            <span class="badge1 badge-warning level-medium ${preservedLevel == 2 ? 'active' : ''}">Medium</span>
+                                            <span class="badge1 badge-danger level-high ${preservedLevel == 3 ? 'active' : ''}">High</span>
                                         </div>
                                     </div>
                                 </td>
@@ -3659,6 +3794,9 @@ else
                     // Save current state as JSON whenever level changes
                     window.currentDownstreamDependenciesJson = saveDownstreamDependencies();
                     $('#hiddenDownstreamDependenciesJson').val(window.currentDownstreamDependenciesJson);
+                    
+                    // Update downstream tab badge with highest level
+                    updateTabHighestLevel('downstream');
                 });
             }
 
@@ -3719,9 +3857,9 @@ else
                                                    value="${dep.dependencyLevel}" 
                                                    data-process-id="${dep.processId}">
                                             <div class="slider-labels mt-1">
-                                                <span class="badge badge-success level-low ${dep.dependencyLevel === 1 ? 'active' : ''}">Low</span>
-                                                <span class="badge badge-warning level-medium ${dep.dependencyLevel === 2 ? 'active' : ''}">Medium</span>
-                                                <span class="badge badge-danger level-high ${dep.dependencyLevel === 3 ? 'active' : ''}">High</span>
+                                                <span class="badge1 badge-success level-low ${dep.dependencyLevel === 1 ? 'active' : ''}">Low</span>
+                                                <span class="badge1 badge-warning level-medium ${dep.dependencyLevel === 2 ? 'active' : ''}">Medium</span>
+                                                <span class="badge1 badge-danger level-high ${dep.dependencyLevel === 3 ? 'active' : ''}">High</span>
                                             </div>
                                         </div>
                                     </td>
@@ -3738,6 +3876,11 @@ else
                         
                         // Also select the corresponding departments and processes in dropdowns
                         populateDownstreamDropdownsFromDependencies(dependencies);
+                        
+                        // Update tab highest level after loading existing data
+                        setTimeout(function() {
+                            updateTabHighestLevel();
+                        }, 500); // Small delay to ensure sliders are initialized
                     }
                     
                 } catch (e) {
@@ -3791,6 +3934,12 @@ else
                         loadDownstreamDependencies(existingDownstreamJson);
                     }, 2500); // Wait a bit more for upstream to load first
                 }
+                
+                // Initialize badge counts and tab levels on page load
+                setTimeout(function() {
+                    updateDependencyBadgeCounts();
+                    updateTabHighestLevel();
+                }, 3000); // Wait for all initializations to complete
             });
 
         </script> 

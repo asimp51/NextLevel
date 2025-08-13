@@ -45,6 +45,10 @@
             serverSide: true,
             processing: true,
             bFilter: false,
+            rowReorder: {
+                selector: 'tr',
+                dataSrc: 'bcCriticality.priority'
+            },
             listAction: {
                 ajaxFunction: _bcCriticalitiesService.getAll,
                 inputFilter: function () {
@@ -145,7 +149,13 @@
         });
 
         $('#CreateNewBCCriticalityButton').click(function () {
-            _createOrEditModal.open();
+            // Get next priority number before opening modal
+            _bcCriticalitiesService.getAll({
+                maxResultCount: 1
+            }).done(function (result) {
+                var nextPriority = (result.totalCount || 0) + 1;
+                _createOrEditModal.open({ nextPriority: nextPriority });
+            });
         });
 
 

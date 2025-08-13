@@ -16,6 +16,8 @@ namespace GRC.BCM
         Task<GetBCCriticalityForEditOutput> GetAllBCCriticality();
         Task CreateOrEdit(CreateOrEditBCCriticalityDto input);
         Task UpdateCriticality(List<UpdateBCCriticalityDto> input);
+        Task UpdatePrioritize(UpdatePrioritizeDto input);
+        Task SwapPriorities(SwapPrioritiesDto input);
         Task Delete(EntityDto input);
 
     }

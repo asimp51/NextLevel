@@ -12,5 +12,7 @@ namespace GRC.BCM.Dtos
 
         public string DescriptionFilter { get; set; }
 
+        public bool? PrioritizeFilter { get; set; }
+
     }
 }

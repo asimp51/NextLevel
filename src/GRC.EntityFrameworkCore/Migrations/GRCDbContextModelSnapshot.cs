@@ -2051,6 +2051,9 @@ namespace GRC.Migrations
                     b.Property<int?>("MTPDSign")
                         .HasColumnType("int");
 
+                    b.Property<bool>("Prioritize")
+                        .HasColumnType("bit");
+
                     b.Property<int>("Priority")
                         .HasColumnType("int");
 

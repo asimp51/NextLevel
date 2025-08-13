@@ -72,8 +72,14 @@
 							//},
 							{
 								text: app.localize('Edit'),
-								visible: function () {
-									return _permissions.edit;
+								visible: function (data) {
+									return _permissions.edit || 
+										   data.record.correctiveAction.creatorUserId === abp.session.userId ||
+										   data.record.correctiveAction.correctionAssignedTo === abp.session.userId ||
+										   data.record.correctiveAction.investigationUserId === abp.session.userId ||
+										   data.record.correctiveAction.correctiveUserId === abp.session.userId ||
+										   data.record.correctiveAction.reviewAndVerificationUserId === abp.session.userId ||
+										   data.record.correctiveAction.reviewAndApproveUserId === abp.session.userId;
 								},
 								action: function (data) {
 									window.location = "/App/CorrectiveActions/CreateOrEdit/" + data.record.correctiveAction.id;

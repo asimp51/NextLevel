@@ -1,0 +1,353 @@
+﻿@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Features;
+@using GRC.Web.Areas.App.Models.BIProcesses
+@using GRC.Web.Areas.App.Startup
+@model CreateOrEditBIProcessModalViewModel
+
+<div class="modal-body">
+    <div class="row mb-3">
+    </div>
+    <div id="RiskHazardInformationsTab">
+        <form name="BIProcessInformationsForm" id="BIProcessInformationsForm" role="form" novalidate class="form-validation">
+
+
+            <input type="hidden" id="OrganizationUnitId" name="OrganizationUnitId" value="@Model.RiskActivityId" />
+            <input type="hidden" id="riskActivity" name="riskActivity" value="@Model.RiskActivityActivity" />
+
+            <div class="form-row">
+                <div class="col-md-12 mb-3">
+
+                    <div id="kt_repeater_2">
+
+                        <div data-repeater-list="Repeated" class="repeat">
+                            <h4 style="color:#666"><i class="fas fa-key pr-2 mb-3"></i>@L("KeyProcessesAndActivities")</h4>
+
+                            @if (Model.BIProcesses.Count > 0)
+
+                            {
+                                int i = 1;
+
+                                @foreach (var itm in Model.BIProcesses)
+                                {
+                                    <div data-repeater-item="">
+                                        <input type="hidden" id="BIProcessId" name="BIProcessId" value="@itm.Id" />
+                                        <div class="form-row">
+                                            
+                                            <div class="col-md-12 mb-3">
+                                                <div class="form-group">
+                                                    <div class="input-group">
+                                                        <div class="input-group-prepend">
+                                                            <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
+                                                                <span class="icon-stack fs-xxl">
+                                                                    <i class="base-2 icon-stack-3x color-fusion-50"></i>
+                                                                    <span id="incrementH" name="incrementH" class="icon-stack-1x text-white">@i</span>
+                                                                </span>
+                                                            </span>
+                                                        </div>
+                                                        <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" id="Title" type="text" maxlength="50" name="Title">@itm.Title</textarea>
+                                                        <div class="input-group-append" id="@itm.Id" data-repeater-delete="">
+                                                            <span class="input-group-text bg-transparent border-left-0">
+                                                                <i class="fal fa-trash"></i>
+                                                            </span>
+                                                        </div>
+
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            @*<div class="col-md-1 mb-3">
+                                                    <div class="form-group">
+                                                        <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
+                                                            <strong><i class="fal fa-trash-alt"></i></strong>
+                                                        </a>
+                                                    </div>
+                                                </div>*@
+
+                                        </div>
+                                    </div>
+                                    i = i + 1;
+
+                                }
+                            }
+                            else
+                            {
+                                <div data-repeater-item="">
+                                    <input type="hidden" id="BIProcessId" name="BIProcessId" value="" />
+
+                                    <div class="form-row">
+                                        <div class="col-md-12 mb-3">
+                                            <div class="form-group">
+                                                <div class="input-group">
+                                                    <div class="input-group-prepend">
+                                                        <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
+                                                            <span class="icon-stack fs-xxl">
+                                                                <i class="base-2 icon-stack-3x color-fusion-50"></i>
+                                                                <span id="incrementH" name="incrementH" class="icon-stack-1x text-white">1</span>
+                                                            </span>
+                                                        </span>
+                                                    </div>
+                                                    <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" id="RiskHazard_Description" maxlength="50" type="text" name="Title"></textarea>
+                                                    <div class="input-group-append" id=" " data-repeater-delete="">
+                                                        <span class="input-group-text bg-transparent border-left-0">
+                                                            <i class="fal fa-trash"></i>
+                                                        </span>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        @*<div class="col-md-1 mb-3">
+                                                <div class="form-group">
+                                                    <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
+                                                        <strong><i class="fal fa-trash-alt"></i></strong>
+                                                    </a>
+                                                </div>
+                                            </div>*@
+
+                                    </div>
+                                </div>
+
+                            }
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div data-repeater-create="" id="addHazard10" style="float:right" class="deletebutton btn btn-sm btn-primary">
+                                    <i class="la la-plus"></i>@L("Add")
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                </div>
+            </div>
+
+
+
+
+
+        </form>
+    </div>
+</div>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-sm btn-success save-button"><i class="fa fa-save"></i> <span>Save</span></button>
+</div>
+
+<script>
+            var _biProcessesService = abp.services.app.bIProcesses;
+
+    _$biProcessInformationForm = $('form[name=BIProcessInformationsForm]');
+                  _$biProcessInformationForm.validate();
+
+                          $(document).on("click", ".save-button", function (event) {
+                                event.stopImmediatePropagation();
+
+            if (!_$biProcessInformationForm.valid()) {
+                return;
+            }
+            if ($('#BIProcess_BIDepartmentId').prop('required') && $('#BIProcess_BIDepartmentId').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('BIDepartment')));
+                return;
+            }
+
+
+
+            var biProcess = _$biProcessInformationForm.serializeFormToObject();
+
+            Processes = [];
+            for (i in biProcess.Repeated) {
+                debugger;
+                var json = {};
+                json["Id"] = biProcess.Repeated[i].BIProcessId || '0';
+                json["Title"] = biProcess.Repeated[i].Title || '';
+
+                Processes.push(json);
+            }
+
+            biProcess.BIProcesses = Processes;
+
+
+            abp.ui.setBusy();
+            _biProcessesService.createOrEdit(
+                biProcess
+            ).done(function () {
+                abp.notify.info(app.localize('SavedSuccessfully'));
+              //  GetDepartments($('#organizationUnitId').val());
+                // _modalManager.close();
+                //  abp.event.trigger('app.createOrEditBIProcessModalSaved');
+                // abp.event.trigger('app.UpdateActivity', { id: $("#id").val() });
+                // location.reload();
+
+            }).always(function () {
+                abp.ui.clearBusy();
+            });
+        })
+
+</script>
+
+@* @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
+ *@
+
+
+@* <div class="row">
+    @foreach (var itm in ViewBag.Issue)
+    {
+        if (itm.IssueTypeId == 1)
+        {
+            <div class="col-xl-6">
+                <div id="panel-1" class="panel">
+                    <div class="panel-hdr">
+                        <h2>
+                            Internal  <span class="fw-300"><i>Context</i></span>
+                        </h2>
+
+                    </div>
+                    <div class="panel-container show">
+                        <div class="panel-content">
+                            <table id="InternalCon" class="table table-sm table-bordered table-hover table-striped w-100">
+                                <thead class="bg-primary-500">
+                                    <tr>
+                                       
+                                        <th class="min-w-250px">Issues</th>
+                                       
+                                    </tr>
+                                </thead>
+                                <tbody class="fw-bold text-gray-600">
+                                    @if (itm.ContextImpactList.Count > 0)
+                                    {
+                                    @foreach (var itm1 in itm.ContextImpactList)
+                                    {
+                                        <tr><td>@itm1.PositiveImapct</td></tr>
+                                    }
+                                    }
+                                    else
+                                    {
+                                    <tr><td colspan="1" style="text-align:center">No record found</td></tr>
+                                    }
+                                </tbody>
+                            </table>
+
+                           
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        }
+        else
+        {
+            <div class="col-xl-6">
+                <div id="panel-6" class="panel">
+                    <div class="panel-hdr">
+                        <h2>
+                            External <span class="fw-300"><i>Context</i></span>
+                        </h2>
+                    </div>
+                    <div class="panel-container show">
+                        <div class="panel-content">
+                            <table id="ExternalCon" class="table table-sm table-bordered table-hover table-striped w-100">
+                                <thead class="bg-primary-500">
+                                    <tr>
+
+                                        <th class="min-w-250px">Issues</th>
+
+                                    </tr>
+                                </thead>
+                                <tbody class="fw-bold text-gray-600">
+                                    @if (itm.ContextImpactList.Count > 0)
+                                    {
+                                        @foreach (var itm1 in itm.ContextImpactList)
+                                        {
+                                            <tr><td>@itm1.PositiveImapct</td></tr>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <tr><td colspan="1" style="text-align:center">No record found</td></tr>
+                                    }
+                                </tbody>
+                            </table>
+
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+          
+        }
+
+    }
+
+</div>
+
+<div class="row">
+   
+          <div class="col-xl-12">
+                <div id="panel-1" class="panel">
+                    <div class="panel-hdr">
+                        <h2>
+                            Interested  <span class="fw-300"><i>Parties</i></span>
+                        </h2>
+
+                    </div>
+                    <div class="panel-container show">
+                        <div class="panel-content">
+                            <table id="InternalCon" class="table table-sm table-bordered table-hover table-striped w-100">
+                                <thead class="bg-primary-500">
+                                    <tr>
+                                        <th class="min-w-250px">@L("InterestedPartyName")</th>
+
+                                        <th class="min-w-250px">@L("Need")</th>
+                                        <th class="min-w-250px ">@L("NegativeIssue")</th>
+                                        <th class="min-w-250px ">@L("PossitiveIssue")</th>
+
+                                    </tr>
+                                </thead>
+                                <tbody class="fw-bold text-gray-600">
+                                    @foreach (var itm in ViewBag.Parties)
+    {
+                                    @if (itm.InterestedPartyIssueList.Count > 0)
+                                    {
+                                    <tr>
+                                        <td>@itm.InterestedPartyName</td>
+
+                                        @foreach (var itm1 in itm.InterestedPartyIssueList)
+                                        {
+                                        <td>@itm1.Needs</td>
+                                        <td>@itm1.Risk</td>
+                                        <td>@itm1.Opportunity</td>
+
+
+                                        }
+                                    </tr>
+                                        }
+                                        else
+                                        {
+                                    <tr><td colspan="4" style="text-align:center">No record found</td></tr>
+                                        }
+                                      }
+                                </tbody>
+                            </table>
+
+
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+       
+
+  
+
+</div> *@

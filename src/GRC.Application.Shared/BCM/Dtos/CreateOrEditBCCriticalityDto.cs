@@ -23,6 +23,9 @@ namespace GRC.BCM.Dtos
         public virtual int? MTPDSign { get; set; }
 
         public virtual int? MTPDRange { get; set; }
+
+        public bool Prioritize { get; set; }
+
         public List<BCSoftwareVendorLookupTableDto> Range = new List<BCSoftwareVendorLookupTableDto>
 {
     new BCSoftwareVendorLookupTableDto{ DisplayName = "Seconds", Id=1 },
