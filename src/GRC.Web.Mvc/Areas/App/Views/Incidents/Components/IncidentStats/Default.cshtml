@@ -374,52 +374,6 @@
                 </div>
 
                 <div class="row">
-                   @*  <div class="col-lg-6 sortable-grid ui-sortable">
-                        <div class="card">
-                            <div class="card-body row row-bordered g-0">
-                                <div class="col-md-12">
-                                    <div id="chart7">
-                                    </div>
-
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-lg-6 sortable-grid ui-sortable">
-                        <div class="card">
-                            <div class="card-body row row-bordered g-0">
-                                <div class="col-md-12">
-                                    <div id="chart8">
-                                    </div>
-
-                                </div>
-                            </div>
-                        </div>
-                    </div> *@
-                    <div class="col-lg-6 sortable-grid ui-sortable mt-4">
-                        <div class="card">
-                            <div class="card-body row row-bordered g-0">
-                                <div class="col-md-12">
-                                    <div id="chart14">
-                                    </div>
-
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-lg-6 sortable-grid ui-sortable mt-4">
-                        <div class="card">
-                            <div class="card-body row row-bordered g-0">
-                                <div class="col-md-12">
-                                    <div id="chart15">
-                                    </div>
-
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
                     <div class="col-lg-6 sortable-grid ui-sortable mt-4">
                         <div class="card">
                             <div class="card-header" style="background-color:#fff;padding:7px 0px">
@@ -548,7 +502,7 @@
                         <div class="card">
                             <div class="card-header" style="background-color:#fff;padding:7px 0px">
 
-                                <div style="background-color: inherit !important; class="card-header">Incidents Classification</div>
+                                <div style="background-color: inherit !important; class="card-header">Task Status Distribution</div>
 
                                 <select class="card-filter" id="incidentStatusGraphfilter">
                                     <option></option>
@@ -559,7 +513,6 @@
                             </div>
                             <div class="card-body row row-bordered g-0">
                                 <div class="col-md-12">
-                                    <div style="background-color: inherit !important;" class="card-header">Task Status Distribution</div>
 
                                     <div id="taskStatusChart">
                                     </div>
@@ -569,6 +522,66 @@
                     </div>
 
                 </div>
+
+                <div class="row">
+                    @*  <div class="col-lg-6 sortable-grid ui-sortable">
+                        <div class="card">
+                            <div class="card-body row row-bordered g-0">
+                                <div class="col-md-12">
+                                    <div id="chart7">
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 sortable-grid ui-sortable">
+                        <div class="card">
+                            <div class="card-body row row-bordered g-0">
+                                <div class="col-md-12">
+                                    <div id="chart8">
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div> *@
+                    <div class="col-lg-6 sortable-grid ui-sortable mt-4">
+                        <div class="card">
+                            <div class="card-header" style="background-color:#fff;padding:7px 0px">
+
+                                <div style="background-color: inherit !important; class="card-header">Incidents by Department</div>
+
+                                <select id="departmentDropdown" class="form-control">
+                                    <option value="">-- Select Department --</option>
+                                    @foreach (var dept in ViewBag.Department as List<GRC.InternalAudit.Dtos.DepartmentDto>)
+                                    {
+                                        <option value="@dept.Id">@dept.DisplayName</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="card-body row row-bordered g-0">
+                                <div class="col-md-12">
+                                    <div id="chart14">
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                   @*  <div class="col-lg-6 sortable-grid ui-sortable mt-4">
+                        <div class="card">
+                            <div class="card-body row row-bordered g-0">
+                                <div class="col-md-12">
+                                    <div id="chart15">
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div> *@
+                </div>
+            
             </div>
         </div>
 
@@ -594,8 +607,9 @@
                 let incidentShiftChart = null;
                 let incidentClassificationChart = null;
                 let taskStatusChart = null;
-                    
-                    
+                let chart14 = null;
+
+                        
                             
             const colorVariations = [
                 '#4A36C7',
@@ -703,58 +717,7 @@
                     var chart8 = new ApexCharts(document.querySelector("#chart8"), options8);
                     chart8.render();
                   
-                    debugger
-                     var options14 = {
-                                  series:@Html.Raw(DepartmentType),
-                          chart: {
-                          type: 'bar',
-                          height: 350,
-                                toolbar: {
-                                    show: true
-                                },
-                                zoom: {
-                                    enabled: true
-                                }
-                        },
-                        plotOptions: {
-                          bar: {
-                            horizontal: false,
-                            columnWidth: '55%',
-                            endingShape: 'rounded'
-
-                          },
-                        },
-                        dataLabels: {
-                          enabled: true
-                        },
-                        stroke: {
-                          show: true,
-                          width: 2,
-                          colors: ['transparent']
-                        },
-                        xaxis: {
-                              categories:@Html.Raw(DepartmentTypeField) ,
-                        },
-                        yaxis: {
-                          title: {
-                            text: 'Count'
-                          }
-                        },
-                        fill: {
-                          opacity: 1
-                        },
-
-                        tooltip: {
-                          y: {
-                            //formatter: function (val) {
-                            //  return "$ " + val + " thousands"
-                            //}
-                          }
-                        }
-                        };
-
-                        var chart14 = new ApexCharts(document.querySelector("#chart14"), options14);
-                            chart14.render();
+                   
 
                                  debugger
                          var options15 = {
@@ -844,8 +807,112 @@
                                          return $('<span style="font-size: 12px; color: #495057;">').text(data.text);
                                        }
                                });
-                           
 
+        $('#incidentStatusGraphfilter').select2({
+                                placeholder: "Select filter...",  // Placeholder text
+                                allowClear: true,
+                                     templateResult: function(data) {
+                                       if (!data.id) { // Placeholder
+                                            return $('<span style="font-size: 12px; color: #6c757d;">').text(data.text);
+                                       }
+                                       return data.text;
+                                 },
+                                     templateSelection: function(data) {
+                                     return $('<span style="font-size: 12px; color: #495057;">').text(data.text);
+                                   }
+                           });
+                                   $('#incidentClassificationGraphfilter').select2({
+                                    placeholder: "Select filter...",  // Placeholder text
+                                    allowClear: true,
+                                         templateResult: function(data) {
+                                           if (!data.id) { // Placeholder
+                                                return $('<span style="font-size: 12px; color: #6c757d;">').text(data.text);
+                                           }
+                                           return data.text;
+                                     },
+                                         templateSelection: function(data) {
+                                         return $('<span style="font-size: 12px; color: #495057;">').text(data.text);
+                                       }
+                               });
+                                   $('#incidentShiftGraphfilter').select2({
+                                        placeholder: "Select filter...",  // Placeholder text
+                                        allowClear: true,
+                                             templateResult: function(data) {
+                                               if (!data.id) { // Placeholder
+                                                    return $('<span style="font-size: 12px; color: #6c757d;">').text(data.text);
+                                               }
+                                               return data.text;
+                                         },
+                                             templateSelection: function(data) {
+                                             return $('<span style="font-size: 12px; color: #495057;">').text(data.text);
+                                           }
+                                   });
+                                                $('#incidentSitGraphfilter').select2({
+                                            placeholder: "Select filter...",  // Placeholder text
+                                            allowClear: true,
+                                                 templateResult: function(data) {
+                                                   if (!data.id) { // Placeholder
+                                                        return $('<span style="font-size: 12px; color: #6c757d;">').text(data.text);
+                                                   }
+                                                   return data.text;
+                                             },
+                                                 templateSelection: function(data) {
+                                                 return $('<span style="font-size: 12px; color: #495057;">').text(data.text);
+                                               }
+                                       });
+                                             $('#incidentSitGraphfilter').select2({
+                                                placeholder: "Select filter...",  // Placeholder text
+                                                allowClear: true,
+                                                     templateResult: function(data) {
+                                                       if (!data.id) { // Placeholder
+                                                            return $('<span style="font-size: 12px; color: #6c757d;">').text(data.text);
+                                                       }
+                                                       return data.text;
+                                                 },
+                                                     templateSelection: function(data) {
+                                                     return $('<span style="font-size: 12px; color: #495057;">').text(data.text);
+                                                   }
+                                           });
+                                                   $('#incidentCategoryfilter').select2({
+                                                    placeholder: "Select filter...",  // Placeholder text
+                                                    allowClear: true,
+                                                         templateResult: function(data) {
+                                                           if (!data.id) { // Placeholder
+                                                                return $('<span style="font-size: 12px; color: #6c757d;">').text(data.text);
+                                                           }
+                                                           return data.text;
+                                                     },
+                                                         templateSelection: function(data) {
+                                                         return $('<span style="font-size: 12px; color: #495057;">').text(data.text);
+                                                       }
+                                               });
+                                                        $('#incidentGraphfilter').select2({
+                                                        placeholder: "Select filter...",  // Placeholder text
+                                                        allowClear: true,
+                                                             templateResult: function(data) {
+                                                               if (!data.id) { // Placeholder
+                                                                    return $('<span style="font-size: 12px; color: #6c757d;">').text(data.text);
+                                                               }
+                                                               return data.text;
+                                                         },
+                                                             templateSelection: function(data) {
+                                                             return $('<span style="font-size: 12px; color: #495057;">').text(data.text);
+                                                           }
+                                                   });
+                                                            $('#departmentDropdown').select2({
+                                                            placeholder: "Select filter...",  // Placeholder text
+                                                            allowClear: true,
+                                                                 templateResult: function(data) {
+                                                                   if (!data.id) { // Placeholder
+                                                                        return $('<span style="font-size: 12px; color: #6c757d;">').text(data.text);
+                                                                   }
+                                                                   return data.text;
+                                                             },
+                                                                 templateSelection: function(data) {
+                                                                 return $('<span style="font-size: 12px; color: #495057;">').text(data.text);
+                                                               }
+                                                       });
+                                               
                 $('#kpi1-filter').change(function() {
                     debugger;
                               var filterType = $(this).val();
@@ -1456,6 +1523,84 @@
                                 }
                             });
                         }
+
+                             // load department Graph
+                                               function loaddepartment(filterValue) {
+                                abp.ajax({
+                                                url: abp.appPath + 'App/Incidents/IncidentDepartmentGraph',
+                                    type: 'GET',
+                                            data: { incidentDepartmentFilter: filterValue },
+                                    contentType: 'application/json',
+                                    success: function (response) {
+                                                                var departmentSerires = JSON.parse(response.departmentSeriesData);
+                                                                var incidentdepartmentData = JSON.parse(response.incidentDepartmentData);
+
+                                                        if (chart14) {
+                                            // Update chart
+                                                                chart14.updateOptions({
+                                                                    xaxis: { categories: incidentdepartmentData }
+                                            });
+                                                                                chart14.updateSeries(departmentSerires);
+                                        } else {
+                                        debugger
+                         var options14 = {
+                                          series:departmentSerires,
+                              chart: {
+                              type: 'bar',
+                              height: 350,
+                                    toolbar: {
+                                        show: true
+                                    },
+                                    zoom: {
+                                        enabled: true
+                                    }
+                            },
+                            plotOptions: {
+                              bar: {
+                                horizontal: false,
+                                columnWidth: '55%',
+                                endingShape: 'rounded'
+
+                              },
+                            },
+                            dataLabels: {
+                              enabled: true
+                            },
+                            stroke: {
+                              show: true,
+                              width: 2,
+                              colors: ['transparent']
+                            },
+                            xaxis: {
+                                categories:incidentdepartmentData,
+                            },
+                            yaxis: {
+                              title: {
+                                text: 'Count'
+                              }
+                            },
+                            fill: {
+                              opacity: 1
+                            },
+
+                            tooltip: {
+                              y: {
+                                //formatter: function (val) {
+                                //  return "$ " + val + " thousands"
+                                //}
+                              }
+                            }
+                            };
+
+                             chart14 = new ApexCharts(document.querySelector("#chart14"), options14);
+                                chart14.render();
+                                        }
+                                    },
+                                    error: function (xhr, status, error) {
+                                        abp.notify.error("Error: " + error);
+                                    }
+                                });
+                            }
        // On page load - load default chart without selecting dropdown
 
          $('#incidentGraphfilter').change(function () {
@@ -1488,7 +1633,11 @@
                                  loadStatus(selectedFilter);
                         });
                      loadStatus('');
-                
+                          $('#departmentDropdown').change(function () {
+                                 var selectedFilter = $(this).val() || '';
+                                         loaddepartment(selectedFilter);
+                            });
+                         loaddepartment('');
             
 
 });

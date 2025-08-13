@@ -87,6 +87,8 @@ namespace GRC.Inspection
         Task<dynamic> GetIncidentCountByShift(string incidentShift);
         Task<dynamic> GetIncidentCountByClassification(string incidentClassification);
         Task<dynamic> GetIncidentCountByStatus(string incidentStatus);
+        Task<List<DepartmentDto>> GetIncidentDepartment();
+        Task<dynamic> GetIncidentCountByDepartment(string incidentDepartment);
 
     }
 }

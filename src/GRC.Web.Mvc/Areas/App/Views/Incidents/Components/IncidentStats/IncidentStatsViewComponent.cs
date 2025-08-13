@@ -355,9 +355,10 @@ namespace GRC.Web.Areas.App.Views.Incidents.Components.IncidentStats
             // Counts 
             var incident =  await _incidentsAppService.GetIncidentDashboard();
 
-             
+
 
             // Send values to View via ViewBag
+            ViewBag.Department = await _incidentsAppService.GetIncidentDepartment();
             ViewBag.IncidentTotalCount = incident.TotalIncidentCount;
             ViewBag.TaskCount = incident.TaskCount;
             ViewBag.LWD = incident.LWD;

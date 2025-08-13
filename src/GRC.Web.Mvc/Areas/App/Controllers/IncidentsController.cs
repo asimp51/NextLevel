@@ -1669,6 +1669,49 @@ namespace GRC.Web.Areas.App.Controllers
                 return Json(new AjaxResponse(new ErrorInfo(ex.Message)));
             }
         }
+        [HttpGet]
+        public async Task<JsonResult> IncidentDepartmentGraph(string incidentDepartmentFilter)
+        {
+            try
+            {
+                IEnumerable<dynamic> DepartmentType = await _incidentsAppService.GetIncidentCountByDepartment(incidentDepartmentFilter);
+                if (DepartmentType.Count() != 0)
+                {
+                    var series = new List<Serie>();
+
+                    foreach (var itm in DepartmentType)
+                    {
+
+                        foreach (var ser in itm)
+                        {
+                            if (ser.Key != "DisplayName")
+                            {
+                                var serie = new Serie();
+                                serie.Name = ser.Key;
+                                serie.Data = ApexDataYTD(DepartmentType, ser.Key);
+                                // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
+
+                                series.Add(serie);
+
+                            }
+                        }
+                        break;
+                    }
+                    var result = new
+                    {
+                        DepartmentSeriesData = JsonConvert.SerializeObject(series),
+                        IncidentDepartmentData = JsonConvert.SerializeObject(DepartmentType.Select(c => c.DisplayName).ToArray())
+                    };
+                    return Json(result);
+                }
+                return Json(new { success = false, message = "No data available" });
+            }
+            catch (Exception ex)
+            {
+                Logger.Error(ex.Message, ex);
+                return Json(new AjaxResponse(new ErrorInfo(ex.Message)));
+            }
+        }
         public class SearchResult
         {
             public string Name { get; set; }

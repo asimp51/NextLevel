@@ -40,6 +40,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.WindowsAzure.Storage.Blob;
 using Newtonsoft.Json;
 using NPOI.SS.Formula.Functions;
+using NUglify.Helpers;
 using PayPalCheckoutSdk.Orders;
 using System;
 using System.Collections.Generic;
@@ -3247,7 +3248,7 @@ namespace GRC.Inspection
                     IncidentPercentage = ((thisMonthIncidents - lastMonthIncidents) / (double)lastMonthIncidents) * 100,
                     IncidentTaskPercentage = incidentTaskPercentage,
                     IsTaskArrow = isTaskArrow,
-                    IncidentLWDPercentage = incidentLWDPercentage,
+                    IncidentLWDPercentage = Math.Abs(incidentLWDPercentage),
                     IsLwdArrow = isLWDArrow
             };
             return result;
@@ -3392,11 +3393,8 @@ namespace GRC.Inspection
                 new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0),
                 new SqlParameter("@TimeRange", timeRange)
             };
-
             var data = await _storeProcedureRepository.GetStoreProcedureService("GetIncidentCountsByTimeRange", parameters);
-
             return data;
-
         }
         public async Task<dynamic> GetIncidentCategory(string incidentcategory)
         {
@@ -3404,11 +3402,8 @@ namespace GRC.Inspection
                 new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0),
                 new SqlParameter("@category", incidentcategory)
             };
-
             var data = await _storeProcedureRepository.GetStoreProcedureService("GetIncidentCategoryByOwnCounts", parameters);
-
             return data;
-
         }
         public async Task<dynamic> GetIncidentCountBySite(string incidentSite)
         {
@@ -3446,6 +3441,26 @@ namespace GRC.Inspection
             var data = await _storeProcedureRepository.GetStoreProcedureService("GetTotalIncidentCountsByOwnStatus", parameters);
             return data;
         }
-
+        public async Task<List<DepartmentDto>> GetIncidentDepartment()
+        {
+            var department = await (from c in _incidentRepository.GetAll()
+                                    join d in _organizationUnitRepository.GetAll()
+                                    on c.OrganizationUnitId equals d.Id
+                                    select new DepartmentDto
+                                    {
+                                       Id = d.Id,
+                                       DisplayName = d.DisplayName 
+                                    }).Distinct().ToListAsync();
+            return department;
+        }
+        public async Task<dynamic> GetIncidentCountByDepartment(string incidentDepartment)
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0),
+                new SqlParameter("@Department", incidentDepartment)
+            };
+            var data = await _storeProcedureRepository.GetStoreProcedureService("GetIncidentDepartmentCounts", parameters);
+            return data;
+        }
     }
 }
