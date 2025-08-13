@@ -20,12 +20,15 @@ namespace GRC.BCM
         public virtual int? RTOSign { get; set; }
 
         public virtual int? RRORange { get; set; }
+        public virtual bool RTOPrioritize { get; set; }
 
         public virtual int? MTPDNumber { get; set; }
 
         public virtual int? MTPDSign { get; set; }
 
         public virtual int? MTPDRange { get; set; }
+        public virtual bool MTPDPrioritize { get; set; }
+
         public virtual bool Prioritize { get; set; }
 
 
