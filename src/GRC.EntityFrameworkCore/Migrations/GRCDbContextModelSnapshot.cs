@@ -2051,6 +2051,9 @@ namespace GRC.Migrations
                     b.Property<int?>("MTPDSign")
                         .HasColumnType("int");
 
+                    b.Property<bool>("Prioritize")
+                        .HasColumnType("bit");
+
                     b.Property<int>("Priority")
                         .HasColumnType("int");
 
@@ -2630,6 +2633,9 @@ namespace GRC.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("DownstreamDependenciesJson")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
@@ -2646,6 +2652,9 @@ namespace GRC.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Title")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UpstreamDependenciesJson")
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
@@ -11152,7 +11161,7 @@ namespace GRC.Migrations
                     b.Property<long?>("CreatorUserId")
                         .HasColumnType("bigint");
 
-                    b.Property<decimal>("DataValue")
+                    b.Property<decimal?>("DataValue")
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<long?>("DeleterUserId")

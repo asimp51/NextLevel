@@ -26,6 +26,7 @@ namespace GRC.BCM
         public virtual int? MTPDSign { get; set; }
 
         public virtual int? MTPDRange { get; set; }
+        public virtual bool Prioritize { get; set; }
 
 
     }

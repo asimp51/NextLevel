@@ -145,7 +145,7 @@
                     { MasterId: masterId },
                     null, // getResultCallback
                     function (modal) { // onShownCallback - this runs AFTER modal is fully opened
-
+                        debugger
                         // Start the stream only after modal is opened
                         var source = new EventSource(`${abp.appPath}App/Todolists/GetActionPlan?Task=${id}`);
                         var eventList = document.getElementById("actionplan");

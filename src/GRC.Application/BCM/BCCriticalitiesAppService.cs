@@ -34,7 +34,8 @@ namespace GRC.BCM
                         .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Description.Contains(input.Filter))
                         .WhereIf(input.MinPriorityFilter != null, e => e.Priority >= input.MinPriorityFilter)
                         .WhereIf(input.MaxPriorityFilter != null, e => e.Priority <= input.MaxPriorityFilter)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter);
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
+                        .WhereIf(input.PrioritizeFilter != null, e => e.Prioritize == input.PrioritizeFilter);
 
             var pagedAndFilteredBCCriticalities = filteredBCCriticalities
                 .OrderBy(input.Sorting ?? "id asc")
@@ -46,6 +47,7 @@ namespace GRC.BCM
 
                                       o.Priority,
                                       o.Description,
+                                      o.Prioritize,
                                       Id = o.Id
                                   };
 
@@ -63,6 +65,7 @@ namespace GRC.BCM
 
                         Priority = o.Priority,
                         Description = o.Description,
+                        Prioritize = o.Prioritize,
                         Id = o.Id,
                     }
                 };
@@ -157,6 +160,25 @@ namespace GRC.BCM
         public async Task Delete(EntityDto input)
         {
             await _bcCriticalityRepository.DeleteAsync(input.Id);
+        }
+
+        public async Task UpdatePrioritize(UpdatePrioritizeDto input)
+        {
+            var bcCriticality = await _bcCriticalityRepository.GetAsync(input.Id);
+            bcCriticality.Prioritize = input.Prioritize;
+            await _bcCriticalityRepository.UpdateAsync(bcCriticality);
+        }
+
+        public async Task SwapPriorities(SwapPrioritiesDto input)
+        {
+            var bcCriticality1 = await _bcCriticalityRepository.GetAsync(input.Id1);
+            var bcCriticality2 = await _bcCriticalityRepository.GetAsync(input.Id2);
+            
+            bcCriticality1.Priority = input.Priority1;
+            bcCriticality2.Priority = input.Priority2;
+            
+            await _bcCriticalityRepository.UpdateAsync(bcCriticality1);
+            await _bcCriticalityRepository.UpdateAsync(bcCriticality2);
         }
 
     }

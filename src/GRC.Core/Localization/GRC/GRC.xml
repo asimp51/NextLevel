@@ -107,7 +107,13 @@
     <text name="GRC.BCM.BusinessImpact">BusinessImpact</text>
     <text name="Methodology">Methodology</text>
     <text name="Purpose">Purpose</text>
-    <text name="Steps">Steps</text>
+	  <text name="DependencyLevel">Dependency Level</text>
+	  <text name="Upstream">Upstream</text>
+	  <text name="Downstream">Downstream</text>
+	  <text name="DependencyMatrix">Dependency Matrix</text>
+	  <text name="KeyProcessesAndActivities">Key Processes and Activities (Supporting Provision of Products and Services)</text>
+
+	  <text name="Steps">Steps</text>
 	  <text name="PrimaryChampionName">Primary Champion Name</text>
 	  <text name="SecondaryChampionName">Secondary Champion Name</text>
 
@@ -2809,8 +2815,9 @@
     <text name="OperationalRisk">Operational Risk</text>
     <text name="ProjectRisk">Project Risk</text>
     <text name="RiskAppetiteSummary">Risk Appetite Summary</text>
+	  <text name="Prioritize">Prioritize</text>
 
-    <text name="DepartmentalRisk">Departmental Risk</text>
+	  <text name="DepartmentalRisk">Departmental Risk</text>
     <text name="EnterpriseRisk">Enterprise Risk</text>
 
     <text name="OperationalRiskDescription">Identify and prioritize operational risks that can threaten the execution of your project</text>

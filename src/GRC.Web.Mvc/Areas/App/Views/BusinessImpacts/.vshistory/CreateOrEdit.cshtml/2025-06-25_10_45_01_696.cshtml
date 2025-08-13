@@ -1,0 +1,224 @@
+﻿
+@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.BusinessImpacts
+@using GRC.Web.Areas.App.Startup
+@using GRC.Web.Areas.App.Views.BusinessImpacts.Components.BusinessImpactDepartments
+@model CreateOrEditBusinessImpactViewModel
+@using Abp.Extensions
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.BusinessImpacts;
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/BusinessImpacts/CreateOrEdit.js" asp-append-version="true"></script>
+}
+
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fas fa-business-time"></i> @L("BusinessImpacts")
+
+        <small>
+            @(Model.IsEditMode ? (L("EditBusinessImpact")) : L("CreateNewBusinessImpact"))
+        </small>
+    </h1>
+    <a href="\App\BusinessImpacts\Index" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fal fa-arrow-left"></i> @L("Home")</a>
+
+</div>
+
+<div class="row border">
+    <div class="col-lg-12">
+
+
+        <form name="BusinessImpactInformationsForm" role="form" novalidate class="form-validation">
+        @if (Model.IsEditMode)
+        {
+                <input type="hidden" name="id" value="@Model.BusinessImpact.Id" />
+        }
+            else
+            {
+                <input type="hidden" id="id" name="id" value="" />
+
+            }
+          
+
+            <div class="panel-content mt-3">
+
+                <div class="row">
+                    @* <div class="col-md-2">
+                        <label class="form-label" for="InternalAuditSchedule_AuditCode">@L("RiskCode")*</label>
+                        <input class="form-control form-control-sm" id="Risk_AuditCode" placeholder="Auto Generated" readonly value="@Model.BusinessImpact.AutoCode" type="text" name="riskCode" />
+                    </div> *@
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label" for="ManagementReview_MeetingType">@L("Title")<span class="text-danger">*</span></label>
+                        <input class="form-control" id="BusinessImpact_Title" value="@Model.BusinessImpact.Title" type="text" name="title" required />
+
+
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label" for="validationCustom01">@L("NextReviewDate")* </label>
+                        <input class="form-control m-input date-picker" id="BusinessImpact_NextReviewDate" type="text" name="nextReviewDate" value="@Model.BusinessImpact.NextReviewDate" />
+
+                   
+@*                         @Html.DropDownList("organizationUnits", (IEnumerable<SelectListItem>)Model.BusinessImpactOrganizationUnitList, @L("SelectAOrganizationUnit"), new { @class = "form-control", @id = "organizationUnitId", @required = "required" })
+ *@                    </div>
+  <div class="col-md-5 mb-3">
+                        <label class="form-label" for="validationCustom01">@L("Teams") <span class="text-danger">*</span> </label>
+                        @Html.ListBoxFor(model => model.Teams, new SelectList(Model.BusinessImpactTblTeamList, "Id", "DisplayName"), new { @class = "form-control select2-employee", @multiple = "multiple", @id = "teams" })
+
+                    </div>
+
+
+                </div>
+                <div class="row">
+         
+                    <div class="col-md-12 mb-3">
+                        <label for="BusinessImpact_Methodology">@L("Methodology")</label>
+                        <textarea class="form-control" id="BusinessImpact_Methodology" value="@Model.BusinessImpact.Methodology" type="text" name="methodology">@Model.BusinessImpact.Methodology</textarea>
+                    </div>
+
+
+                </div>
+
+                 <div class="row">
+         
+                    <div class="col-md-12 mb-3">
+                        <label for="BusinessImpact_Purpose">@L("Purpose")</label>
+                        <textarea class="form-control" id="BusinessImpact_Purpose" value="@Model.BusinessImpact.Purpose" type="text" name="purpose">@Model.BusinessImpact.Purpose</textarea>
+
+                    </div>
+
+
+                </div>
+
+                <div class="row">
+
+                    <div class="col-md-12 mb-3">
+                        <label for="BusinessImpact_Steps">@L("Steps")</label>
+                        <textarea class="form-control" id="BusinessImpact_Steps" value="@Model.BusinessImpact.Steps" type="text" name="steps">@Model.BusinessImpact.Steps</textarea>
+
+                    </div>
+
+
+                </div>
+
+                <div class="row">
+
+                    <div class="col-md-12 mb-3">
+                        <label class="form-label" for="validationCustom01">@L("Department") <span class="text-danger">*</span> </label>
+
+                    @Html.ListBoxFor(c => c.OrganizationUnits, (IEnumerable<SelectListItem>)Model.BusinessImpactOrganizationUnitList, new { @class = "form-control select2-employee", @multiple = "multiple", @id = "organizationUnits" })
+
+                    </div>
+
+
+                </div>
+
+                <div class="form-row mt-3">
+                    <div class="col-md-12 mb-3 RiskActivity">
+                        @{
+                            long[] Departments = Model.OrganizationUnits;
+                        }
+                        @if(Departments!=null)
+                        {
+                            @await Component.InvokeAsync(typeof(BusinessImpactDepartmentsViewComponent), new { Departments = Departments, businessImpactId = @Model.BusinessImpact.Id })
+
+                        }
+                    </div>
+                </div>
+
+            </div>
+            <button type="button" id="saveBtn" class="btn btn-success mb-4 mr-3 float-right"><i class="fa fa-save"></i> @L("Save")</button>
+
+        </form>
+
+
+    </div>
+</div>
+
+@* <div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor"> 
+
+
+                <div class="kt-subheader kt-grid__item">
+                  <div class="@(await GetContainerClass())">
+                    <div class="kt-subheader__main">
+                        <h3 class="kt-subheader__title">
+                            <span>@(Model.IsEditMode ? (L("EditBusinessImpact")) : L("CreateNewBusinessImpact"))</span>
+                        </h3>
+                        <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                        <div class="kt-subheader__breadcrumbs">
+                            <a href="/App/BusinessImpacts" class="kt-subheader__breadcrumbs-home"><i class="flaticon2-shelter"></i>&thinsp;@L("BusinessImpacts")</a>
+                            <span class="kt-subheader__breadcrumbs-separator"></span>
+                            <a href="javascript:;" class="kt-subheader__breadcrumbs-link kt-subheader__breadcrumbs-link--active">
+                               @(Model.IsEditMode ? (L("Edit")) : L("Create"))
+                            </a>
+                        </div>
+                    </div>
+                  </div>
+                </div>
+            
+
+<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
+    <div class="kt-portlet kt-portlet--mobile">
+        <form name="BusinessImpactInformationsForm" role="form" novalidate class="form-validation">
+            <div class="kt-portlet__body">
+                <div class="kt-form">
+                     <div id="BusinessImpactInformationsTab">   
+                            @if (Model.IsEditMode)
+                            {
+                                <input type="hidden" name="id" value="@Model.BusinessImpact.Id" />
+                            }
+
+				            
+                            
+				            
+								<div class="form-group">
+									<label for="BusinessImpact_Title">@L("Title")</label>
+									<input class="form-control" id="BusinessImpact_Title" value="@Model.BusinessImpact.Title" type="text" name="title"  required    />
+								</div>
+					
+								<div class="form-group position-relative">
+									<label for="BusinessImpact_NextReviewDate">@L("NextReviewDate")</label>
+									<input class="form-control m-input date-picker" id="BusinessImpact_NextReviewDate" type="text" name="nextReviewDate" value="@Model.BusinessImpact.NextReviewDate" />
+								</div>
+					
+								<div class="form-group">
+									<label for="BusinessImpact_Methodology">@L("Methodology")</label>
+									<input class="form-control" id="BusinessImpact_Methodology" value="@Model.BusinessImpact.Methodology" type="text" name="methodology"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="BusinessImpact_Purpose">@L("Purpose")</label>
+									<input class="form-control" id="BusinessImpact_Purpose" value="@Model.BusinessImpact.Purpose" type="text" name="purpose"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="BusinessImpact_Steps">@L("Steps")</label>
+									<input class="form-control" id="BusinessImpact_Steps" value="@Model.BusinessImpact.Steps" type="text" name="steps"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="BusinessImpact_OrganizationUnits">@L("OrganizationUnits")</label>
+									<input class="form-control" id="BusinessImpact_OrganizationUnits" value="@Model.BusinessImpact.OrganizationUnits" type="text" name="organizationUnits"     />
+								</div>
+					
+                            
+                    </div>
+			    </div>            
+            </div>
+            <div class="kt-portlet__foot">
+			    <div class="row align-items-center">
+				    <div class="col-lg-12">
+					    <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+					    @if (!Model.IsEditMode)
+                        {
+					        <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
+					    }
+				    </div>
+			    </div>
+		    </div>
+         </form>
+    </div>
+  </div>
+</div> *@

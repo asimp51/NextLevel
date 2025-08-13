@@ -69,8 +69,9 @@
                     autoWidth: false,
                     defaultContent: '',
                     rowAction: {
-                        cssClass: 'btn btn-brand dropdown-toggle',
-                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+
                         items: [
                             {
                                 text: app.localize('Edit'),
@@ -210,6 +211,11 @@
             serverSide: true,
             processing: true,
             bFilter: false,
+            rowReorder: {
+                selector: 'td:first-child',
+                dataSrc: 'bcCriticality.priority'
+            },
+            order: [[1, 'asc']], // Order by priority column by default
             listAction: {
                 ajaxFunction: _bcCriticalitiesService.getAll,
                 inputFilter: function () {
@@ -222,24 +228,24 @@
                 }
             },
             columnDefs: [
-                //{
-                //    className: 'control responsive',
-                //    orderable: false,
-                //    render: function () {
-                //        return '';
-                //    },
-                //    targets: 0
-                //},
                 {
-                    width: 120,
-                    targets: 2,
+                    className: 'reorder',
+                    targets: 0,
+                    orderable: false,
+                    data: null,
+                    defaultContent: '<i class="fa fa-grip-vertical"></i>',
+                    width: 30
+                },
+                {
+                    //   width: 120,
+                    targets:4 ,
                     data: null,
                     orderable: false,
                     autoWidth: false,
                     defaultContent: '',
                     rowAction: {
-                        cssClass: 'btn btn-brand dropdown-toggle',
-                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
                             {
                                 text: app.localize('Edit'),
@@ -264,16 +270,81 @@
                     }
                 },
                 {
-                    targets: 0,
+                    targets: 1,
                     data: "bcCriticality.priority",
                     name: "priority"
                 },
                 {
-                    targets: 1,
+                    targets: 2,
                     data: "bcCriticality.description",
                     name: "description"
+                },
+                {
+                    targets: 3,
+                    data: null,
+                    orderable: false,
+                    render: function (data, type, row) {
+                        var checked = row.bcCriticality.prioritize ? 'checked' : '';
+                        return '<div class="custom-control custom-switch">' +
+                            '<input id="prioritize' + row.bcCriticality.id + '" class="custom-control-input prioritize-toggle" data-id="' + row.bcCriticality.id + '" type="checkbox" ' + checked + '>' +
+                            '<label class="custom-control-label" for="prioritize' + row.bcCriticality.id + '"></label>' +
+                            '</div>';
+                    }
                 }
             ]
+        });
+
+        // Add row reorder event handler
+        dataTable1.on('row-reorder', function (e, diff, edit) {
+            if (diff.length === 0) return;
+            
+            var swapData = [];
+            
+            // Get the two rows that were swapped and their priorities
+            diff.forEach(function(change) {
+                var rowData = dataTable1.row(change.node).data();
+                swapData.push({
+                    id: rowData.bcCriticality.id,
+                    currentPriority: rowData.bcCriticality.priority,
+                    newPosition: change.newPosition + 1
+                });
+            });
+            
+            if (swapData.length === 2) {
+                // Swap the priorities between the two records
+                var swap = {
+                    id1: swapData[0].id,
+                    priority1: swapData[1].currentPriority,
+                    id2: swapData[1].id,
+                    priority2: swapData[0].currentPriority
+                };
+                
+                _bcCriticalitiesService.swapPriorities(swap).done(function() {
+                    abp.notify.success(app.localize('PrioritiesSwapped'));
+                    getBCCriticalities();
+                }).fail(function() {
+                    abp.notify.error(app.localize('ErrorSwappingPriorities'));
+                    getBCCriticalities(); // Refresh to revert changes
+                });
+            }
+        });
+
+        // Add prioritize toggle event handler
+        $(document).on('change', '.prioritize-toggle', function () {
+            var $toggle = $(this);
+            var id = $toggle.data('id');
+            var prioritize = $toggle.is(':checked');
+
+            _bcCriticalitiesService.updatePrioritize({
+                id: id,
+                prioritize: prioritize
+            }).done(function () {
+                abp.notify.success(app.localize('SavedSuccessfully'));
+            }).fail(function () {
+                // Revert toggle on failure
+                $toggle.prop('checked', !prioritize);
+                abp.notify.error(app.localize('ErrorSavingData'));
+            });
         });
 
         getAllBCCriticalities();
@@ -388,7 +459,13 @@
         });
 
         $('#CreateNewBCCriticalityButton').click(function () {
-            _createOrEditModal1.open();
+            // Get next priority number before opening modal
+            _bcCriticalitiesService.getAll({
+                maxResultCount: 1
+            }).done(function (result) {
+                var nextPriority = (result.totalCount || 0) + 1;
+                _createOrEditModal1.open({ nextPriority: nextPriority });
+            });
         });
 
 
@@ -491,7 +568,7 @@
                     autoWidth: false,
                     defaultContent: '',
                     rowAction: {
-                        cssClass: 'btn btn-brand dropdown-toggle',
+                        cssClass: '',
                         text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
                         items: [
                             {
@@ -701,7 +778,7 @@
                     autoWidth: false,
                     defaultContent: '',
                     rowAction: {
-                        cssClass: 'btn btn-brand dropdown-toggle',
+                        cssClass: '',
                         text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
                         items: [
                             {
@@ -1050,7 +1127,7 @@
         //                    autoWidth: false,
         //                    defaultContent: '',
         //                    rowAction: {
-        //                        cssClass: 'btn btn-brand dropdown-toggle',
+        //                        cssClass: '',
         //                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
         //                        items: [
         //                            {
@@ -1232,7 +1309,7 @@
                     autoWidth: false,
                     defaultContent: '',
                     rowAction: {
-                        cssClass: 'btn btn-brand dropdown-toggle',
+                        cssClass: '',
                         text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
                         items: [
                             {
@@ -1402,7 +1479,7 @@
                     autoWidth: false,
                     defaultContent: '',
                     rowAction: {
-                        cssClass: 'btn btn-brand dropdown-toggle',
+                        cssClass: '',
                         text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
                         items: [
                             {
@@ -1589,7 +1666,7 @@
                     autoWidth: false,
                     defaultContent: '',
                     rowAction: {
-                        cssClass: 'btn btn-brand dropdown-toggle',
+                        cssClass: '',
                         text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
                         items: [
                             {
