@@ -429,12 +429,13 @@
                                 <select class="card-filter" id="incidentGraphfilter">
                                     <option></option>
                                     <option value="all">All</option>
-                                    <option value="lastmonth">Last Month</option>
+                                    <option value="last6Month">Last 6 Month</option>
                                     <option value="ytd">YTD</option>
                                 </select>
                             </div>
                             <div class="card-body row row-bordered g-0">
                                 <div class="col-md-12">
+
                                     <!--     <div style="background-color: inherit !important;" class="card-header">Incident Trends (Last 6 Months)</div> -->
                                   <div id="incidentTrendChart">
 
@@ -445,10 +446,22 @@
                     </div>
                     <div class="col-lg-6 sortable-grid ui-sortable mt-4">
                         <div class="card">
+                            <div class="card-header" style="background-color:#fff;padding:7px 0px">
+
+                                <div style="background-color: inherit !important; class="card-header">Incidents by Category</div>
+
+                                <select class="card-filter" id="incidentCategoryfilter">
+                                    <option></option>
+                                    <option value="all">All</option>
+                                    <option value="1">Accident</option>
+                                    <option value="2">Near Miss</option>
+                                    <option value="3">Observation</option>
+                                </select>
+                            </div>
                             <div class="card-body row row-bordered g-0">
                                 <div class="col-md-12">
-                                    <div style="background-color: inherit !important;" class="card-header">Incidents by Category</div>
-
+@*                                     <div style="background-color: inherit !important;" class="card-header">Incidents by Category</div>
+ *@
                                     <div id="incidentCategoryChart">
                                     </div>
                                 </div>
@@ -460,10 +473,21 @@
                 <div class="row">
                     <div class="col-lg-6 sortable-grid ui-sortable mt-4">
                         <div class="card">
+                            <div class="card-header" style="background-color:#fff;padding:7px 0px">
+
+                                <div style="background-color: inherit !important; class="card-header">Incidents by Site</div>
+
+                                <select class="card-filter" id="incidentSitGraphfilter">
+                                    <option></option>
+                                    <option value="all">All</option>
+                                    <option value="last6Month">Last 6 Month</option>
+                                    <option value="ytd">YTD</option>
+                                </select>
+                            </div>
                             <div class="card-body row row-bordered g-0">
                                 <div class="col-md-12">
-                                    <div style="background-color: inherit !important;" class="card-header">Incidents by Site</div>
-
+@*                                     <div style="background-color: inherit !important;" class="card-header">Incidents by Site</div>
+ *@
                                     <div id="incidentSiteChart">
                                     </div>
                                 </div>
@@ -472,10 +496,22 @@
                     </div>
                     <div class="col-lg-6 sortable-grid ui-sortable mt-4">
                         <div class="card">
-                            <div class="card-body row row-bordered g-0">
-                                <div class="col-md-12">
-                                    <div style="background-color: inherit !important;" class="card-header">Incidents by Shift</div>
+                            <div class="card-header" style="background-color:#fff;padding:7px 0px">
 
+                                <div style="background-color: inherit !important; class="card-header">Incidents by Shift</div>
+
+                                <select class="card-filter" id="incidentShiftGraphfilter">
+                                    <option></option>
+                                    <option value="all">All</option>
+                                    <option value="last6Month">Last 6 Month</option>
+                                    <option value="ytd">YTD</option>
+                                </select>
+                            </div>
+                            <div class="card-body row row-bordered g-0">
+                              
+                                <div class="col-md-12">
+@*                                     <div style="background-color: inherit !important;" class="card-header">Incidents by Shift</div>
+ *@
                                     <div id="incidentShiftChart">
                                     </div>
                                 </div>
@@ -487,10 +523,21 @@
                 <div class="row">
                     <div class="col-lg-6 sortable-grid ui-sortable mt-4">
                         <div class="card">
+                            <div class="card-header" style="background-color:#fff;padding:7px 0px">
+
+                                <div style="background-color: inherit !important; class="card-header">Incidents Classification</div>
+
+                                <select class="card-filter" id="incidentClassificationGraphfilter">
+                                    <option></option>
+                                    <option value="all">All</option>
+                                    <option value="last6Month">Last 6 Month</option>
+                                    <option value="ytd">YTD</option>
+                                </select>
+                            </div>
                             <div class="card-body row row-bordered g-0">
                                 <div class="col-md-12">
-                                    <div style="background-color: inherit !important;" class="card-header">Incident Classification</div>
-
+@*                                     <div style="background-color: inherit !important;" class="card-header">Incident Classification</div>
+ *@
                                     <div id="incidentClassificationChart">
                                     </div>
                                 </div>
@@ -499,6 +546,17 @@
                     </div>
                     <div class="col-lg-6 sortable-grid ui-sortable mt-4">
                         <div class="card">
+                            <div class="card-header" style="background-color:#fff;padding:7px 0px">
+
+                                <div style="background-color: inherit !important; class="card-header">Incidents Classification</div>
+
+                                <select class="card-filter" id="incidentStatusGraphfilter">
+                                    <option></option>
+                                    <option value="all">All</option>
+                                    <option value="last6Month">Last 6 Month</option>
+                                    <option value="ytd">YTD</option>
+                                </select>
+                            </div>
                             <div class="card-body row row-bordered g-0">
                                 <div class="col-md-12">
                                     <div style="background-color: inherit !important;" class="card-header">Task Status Distribution</div>
@@ -530,6 +588,15 @@
             document.addEventListener('DOMContentLoaded', function() {
                      // Color scheme
             const primaryColor = '#341F97';
+                let incidentTrendChart = null;
+                let incidentCategoryChart = null;
+                let incidentSiteChart = null;
+                let incidentShiftChart = null;
+                let incidentClassificationChart = null;
+                let taskStatusChart = null;
+                    
+                    
+                            
             const colorVariations = [
                 '#4A36C7',
                 '#5F4EC8',
@@ -736,299 +803,8 @@
 
                             var chart15 = new ApexCharts(document.querySelector("#chart15"), options15);
                                 chart15.render();
-                                    var incidentTrendOptions = {
-                    // series: [{
-                    //     name: 'Incidents',
-                    //         data: 
-                    // }],
-                                 series:@Html.Raw(MonthIncidentCategory),
-                    chart: {
-                        height: 350,
-                        type: 'area',
-                        toolbar: {
-                            show: false
-                        }
-                    },
+               
 
-                    colors: [primaryColor],
-                    dataLabels: {
-                        enabled: false
-                    },
-                    stroke: {
-                        curve: 'smooth',
-                        width: 2
-                    },
-                    fill: {
-                        type: 'gradient',
-                        gradient: {
-                            shadeIntensity: 1,
-                            opacityFrom: 0.7,
-                            opacityTo: 0.3,
-                            stops: [0, 100]
-                        }
-                    },
-                    xaxis: {
-                                categories: @Html.Raw(MonthIncidentCategoryField) ,
-                        axisBorder: {
-                            show: false
-                        },
-                        axisTicks: {
-                            show: false
-                        }
-                    },
-                    yaxis: {
-                        title: {
-                            text: 'Number of Incidents'
-                        }
-                    },
-                    tooltip: {
-                        y: {
-                            formatter: function (val) {
-                                return val + " incidents";
-                            }
-                        }
-                    }
-                };
-
-                var incidentTrendChart = new ApexCharts(document.querySelector("#incidentTrendChart"), incidentTrendOptions);
-                incidentTrendChart.render();
-
-                     // Incident by Category
-            var incidentCategoryOptions = {
-                // series: [{
-                //     // name: 'Incidents',
-                //         // data: 
-                // }],
-                             series:@Html.Raw(InCategory),
-                chart: {
-                    type: 'bar',
-                    height: 350,
-                    toolbar: {
-                        show: false
-                    }
-                },
-                plotOptions: {
-                    bar: {
-                        borderRadius: 4,
-                        horizontal: true,
-                    }
-                },
-                dataLabels: {
-                    enabled: false
-                },
-                colors: colorVariations,
-                xaxis: {
-                                categories: @Html.Raw(InCategoryField) ,
-                    title: {
-                        text: 'Number of Incidents'
-                    }
-                },
-                yaxis: {
-                    labels: {
-                        style: {
-                            fontSize: '12px'
-                        }
-                    }
-                },
-                tooltip: {
-                    y: {
-                        formatter: function (val) {
-                            return val + " incidents";
-                        }
-                    }
-                }
-            };
-            var incidentCategoryChart = new ApexCharts(document.querySelector("#incidentCategoryChart"), incidentCategoryOptions);
-            incidentCategoryChart.render();
-        var IncidentShift = @Html.Raw(ViewBag.IncidentShift);
-        var IncidentShiftField = @Html.Raw(ViewBag.IncidentShiftField);
-
-        // Extract the actual data array for donut chart
-        var seriesData = IncidentShift && IncidentShift.length > 0 ? IncidentShift[0].data : [];
-
-                 // Incident by Site
-            var incidentSiteOptions = {
-                        series:seriesData,
-                        labels: IncidentShiftField,
-                chart: {
-                    type: 'donut',
-                    height: 350,
-                },
-                        colors: [primaryColor, colorVariations[0], colorVariations[1], colorVariations[2],colorVariations[3],colorVariations[4]],
-                responsive: [{
-                    breakpoint: 480,
-                    options: {
-                        chart: {
-                            width: 200
-                        },
-                        legend: {
-                            position: 'bottom'
-                        }
-                    }
-                }],
-                legend: {
-                    position: 'right',
-                },
-                dataLabels: {
-                    enabled: false
-                },
-                plotOptions: {
-                    pie: {
-                        donut: {
-                            labels: {
-                                show: true,
-                                total: {
-                                    show: true,
-                                    label: 'Total Incidents',
-                                    color: '#333',
-                                    formatter: function (w) {
-                                        return w.globals.seriesTotals.reduce((a, b) => {
-                                            return a + b
-                                        }, 0)
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            };
-            var incidentSiteChart = new ApexCharts(document.querySelector("#incidentSiteChart"), incidentSiteOptions);
-            incidentSiteChart.render();
-                 // Incident by Shift
-            var incidentShiftOptions = {
-                // series: [{
-                //     name: 'Incidents',
-                //     data: [32, 45, 28, 12]
-                // }],
-                    series:@Html.Raw(IncidentShift),
-
-                chart: {
-                    type: 'bar',
-                    height: 350,
-                    toolbar: {
-                        show: false
-                    }
-                },
-                plotOptions: {
-                    bar: {
-                        borderRadius: 4,
-                        columnWidth: '45%',
-                    }
-                },
-                dataLabels: {
-                    enabled: false
-                },
-                colors: [primaryColor],
-                xaxis: {
-                            categories: @Html.Raw(IncidentShiftField) ,
-                    title: {
-                        text: 'Shift'
-                    }
-                },
-                yaxis: {
-                    title: {
-                        text: 'Number of Incidents'
-                    }
-                },
-                tooltip: {
-                    y: {
-                        formatter: function (val) {
-                            return val + " incidents";
-                        }
-                    }
-                }
-            };
-            var incidentShiftChart = new ApexCharts(document.querySelector("#incidentShiftChart"), incidentShiftOptions);
-            incidentShiftChart.render();
-                 // Incident Classification
-            var incidentClassificationOptions = {
-                // series: [{
-                //     name: 'Incidents',
-                //     data: [12, 19, 27, 84]
-                // }],
-                    series:@Html.Raw(IncidentClassification),
-                chart: {
-                    type: 'radar',
-                    height: 350,
-                    toolbar: {
-                        show: false
-                    }
-                },
-                colors: [primaryColor],
-                xaxis: {
-                            categories: @Html.Raw(IncidentClassificationField)
-                    },
-                yaxis: {
-                    show: false
-                },
-                markers: {
-                    size: 5,
-                    hover: {
-                        size: 7
-                    }
-                },
-                tooltip: {
-                    y: {
-                        formatter: function(val) {
-                            return val + " incidents";
-                        }
-                    }
-                }
-            };
-            var incidentClassificationChart = new ApexCharts(document.querySelector("#incidentClassificationChart"), incidentClassificationOptions);
-            incidentClassificationChart.render();
-
-               // Task Status
-            var taskStatusOptions = {
-                // series: [{
-                //     name: 'Tasks',
-                //     data: [38, 45, 24, 35]
-                // }],
-                    series:@Html.Raw(IncidentTask),
-
-                chart: {
-                    type: 'bar',
-                    height: 350,
-                    stacked: true,
-                    toolbar: {
-                        show: false
-                    }
-                },
-                plotOptions: {
-                    bar: {
-                        horizontal: true,
-                    },
-                },
-                colors: [primaryColor, colorVariations[0], colorVariations[1], colorVariations[2]],
-                xaxis: {
-                            categories: @Html.Raw(IncidentTaskField),
-                    title: {
-                        text: 'Number of Tasks'
-                    }
-                },
-                yaxis: {
-                    labels: {
-                        style: {
-                            fontSize: '12px'
-                        }
-                    }
-                },
-                legend: {
-                    position: 'top',
-                },
-                fill: {
-                    opacity: 1
-                },
-                tooltip: {
-                    y: {
-                        formatter: function (val) {
-                            return val + " tasks";
-                        }
-                    }
-                }
-            };
-              var taskStatusChart = new ApexCharts(document.querySelector("#taskStatusChart"), taskStatusOptions);
-              taskStatusChart.render();
                    $('#kpi1-filter').select2({
                             placeholder: "Select filter...",  // Placeholder text
                             allowClear: true,
@@ -1260,71 +1036,125 @@
                         });
                        });
 //////
-            $('#incidentGraphfilter').change(function() {
-        debugger;
-        var selectedopenfilter = $(this).val();
-        const selectedAsArray = Array.isArray(selectedopenfilter) ? selectedopenfilter : [selectedopenfilter];
-        const openfilter = selectedAsArray.join(', ');
+    
+              function loadIncidentTrend(filterValue) {
+            abp.ajax({
+                url: abp.appPath + 'App/Incidents/IncidentTrendGraph',
+                type: 'GET',
+                data: { incidenttrendFilter: filterValue },
+                contentType: 'application/json',
+                success: function (response) {
+                    var seriesData = JSON.parse(response.seriesData);
+                    var monthData = JSON.parse(response.monthData);
 
-        abp.ajax({
-                url: abp.appPath + 'App/Incidents/check',
-            type: 'GET',
-            data: { openfilter: openfilter },
-            contentType: 'application/json',
-            success: function (response) {
-                // Parse the JSON data from the response
-                var seriesData = JSON.parse(response.seriesData);
-                var monthData = JSON.parse(response.monthData);
+                    if (incidentTrendChart) {
+                        // Update chart
+                        incidentTrendChart.updateOptions({
+                            xaxis: { categories: monthData }
+                        });
+                        incidentTrendChart.updateSeries(seriesData);
+                    } else {
+                        // Create chart first time
+                        var options = {
+                            series: seriesData,
+                            chart: {
+                                height: 350,
+                                type: 'area',
+                                toolbar: { show: false },
+                                animations: { enabled: true }
+                            },
+                            colors: [primaryColor],
+                            dataLabels: { enabled: false },
+                            stroke: { curve: 'smooth', width: 2 },
+                            fill: {
+                                type: 'gradient',
+                                gradient: {
+                                    shadeIntensity: 1,
+                                    opacityFrom: 0.7,
+                                    opacityTo: 0.3,
+                                    stops: [0, 100]
+                                }
+                            },
+                            xaxis: {
+                                categories: monthData,
+                                axisBorder: { show: false },
+                                axisTicks: { show: false }
+                            },
+                            yaxis: {
+                                title: { text: 'Number of Incidents' },
+                                min: 0
+                            },
+                            tooltip: {
+                                y: {
+                                    formatter: function (val) {
+                                        return val + " incidents";
+                                    }
+                                }
+                            }
+                        };
 
-                // Destroy previous chart instance if it exists
-                if (window.incidentTrendChart) {
-                    window.incidentTrendChart.destroy();
+                        incidentTrendChart = new ApexCharts(
+                            document.querySelector("#incidentTrendChart"),
+                            options
+                        );
+                        incidentTrendChart.render();
+                    }
+                },
+                error: function (xhr, status, error) {
+                    abp.notify.error("Error: " + error);
                 }
+            });
+        }
+                  function loadIncidentCategory(filterValue) {
+                abp.ajax({
+                    url: abp.appPath + 'App/Incidents/IncidentCategoryGraph',
+                    type: 'GET',
+                    data: { incidentCategoryFilter: filterValue },
+                    contentType: 'application/json',
+                    success: function (response) {
+                        var seriesData = JSON.parse(response.seriesData);
+                        var categoryData = JSON.parse(response.categoryData);
 
-                // Create new chart options
-                var incidentTrendOptions = {
-                    series: seriesData,
+                            if (incidentCategoryChart) {
+                            // Update chart
+                                incidentCategoryChart.updateOptions({
+                                    xaxis: { categories: categoryData }
+                            });
+                                incidentCategoryChart.updateSeries(seriesData);
+                        } else {
+                            
+                 var options = {
+
+                        series:seriesData,
                     chart: {
+                        type: 'bar',
                         height: 350,
-                        type: 'area',
                         toolbar: {
                             show: false
-                        },
-                        animations: {
-                            enabled: true
                         }
                     },
-                    colors: [primaryColor],
+                    plotOptions: {
+                        bar: {
+                            borderRadius: 4,
+                            horizontal: true,
+                        }
+                    },
                     dataLabels: {
                         enabled: false
                     },
-                    stroke: {
-                        curve: 'smooth',
-                        width: 2
-                    },
-                    fill: {
-                        type: 'gradient',
-                        gradient: {
-                            shadeIntensity: 1,
-                            opacityFrom: 0.7,
-                            opacityTo: 0.3,
-                            stops: [0, 100]
-                        }
-                    },
+                    colors: colorVariations,
                     xaxis: {
-                        categories: monthData,
-                        axisBorder: {
-                            show: false
-                        },
-                        axisTicks: {
-                            show: false
+                             categories: categoryData ,
+                        title: {
+                            text: 'Number of Incidents'
                         }
                     },
                     yaxis: {
-                        title: {
-                            text: 'Number of Incidents'
-                        },
-                        min: 0
+                        labels: {
+                            style: {
+                                fontSize: '12px'
+                            }
+                        }
                     },
                     tooltip: {
                         y: {
@@ -1334,20 +1164,334 @@
                         }
                     }
                 };
-
-                // Create and render the chart
-                window.incidentTrendChart = new ApexCharts(
-                    document.querySelector("#incidentTrendChart"),
-                    incidentTrendOptions
-                );
-                incidentTrendChart.render();
-            },
-            error: function (xhr, status, error) {
-                abp.notify.error("Error: " + error);
-            }
-        });
-    });
+                     incidentCategoryChart = new ApexCharts(document.querySelector("#incidentCategoryChart"), options);
+                incidentCategoryChart.render();
+                        }   
+                    },
+                    error: function (xhr, status, error) {
+                        abp.notify.error("Error: " + error);
+                    }
                 });
+            }
+            // loadSite Graph
+                      function loadSite(filterValue) {
+                    abp.ajax({
+                            url: abp.appPath + 'App/Incidents/IncidentSiteGraph',
+                        type: 'GET',
+                            data: { incidentSiteFilter: filterValue },
+                        contentType: 'application/json',
+                        success: function (response) {
+                                    var sitSeriesData = JSON.parse(response.siteSeriesData);
+                                    var siteData = JSON.parse(response.incidentSiteData);
+                                            var IncidentShift = sitSeriesData;
+                                            var IncidentShiftField = siteData;
+                                             // Extract the actual data array for donut chart
+                                        var seriesData = IncidentShift && IncidentShift.length > 0 ? IncidentShift[0].data : [];
+                                    if (incidentSiteChart) {
+                                // Update chart
+                                        incidentSiteChart.updateOptions({
+                                                    xaxis: { categories: IncidentShiftField }
+                                });
+                                                        incidentSiteChart.updateSeries(seriesData);
+                            } else {
+                
+
+           
+
+                     // Incident by Site
+                var incidentSiteOptions = {
+                            series:seriesData,
+                            labels: IncidentShiftField,
+                    chart: {
+                        type: 'donut',
+                        height: 350,
+                    },
+                            colors: [primaryColor, colorVariations[0], colorVariations[1], colorVariations[2],colorVariations[3],colorVariations[4]],
+                    responsive: [{
+                        breakpoint: 480,
+                        options: {
+                            chart: {
+                                width: 200
+                            },
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }],
+                    legend: {
+                        position: 'right',
+                    },
+                    dataLabels: {
+                        enabled: false
+                    },
+                    plotOptions: {
+                        pie: {
+                            donut: {
+                                labels: {
+                                    show: true,
+                                    total: {
+                                        show: true,
+                                        label: 'Total Incidents',
+                                        color: '#333',
+                                        formatter: function (w) {
+                                            return w.globals.seriesTotals.reduce((a, b) => {
+                                                return a + b
+                                            }, 0)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                };
+                     incidentSiteChart = new ApexCharts(document.querySelector("#incidentSiteChart"), incidentSiteOptions);
+                    incidentSiteChart.render();
+                    
+                            }
+                        },
+                        error: function (xhr, status, error) {
+                            abp.notify.error("Error: " + error);
+                        }
+                    });
+                }
+                // load Shift Graph
+                       function loadShift(filterValue) {
+                    abp.ajax({
+                        url: abp.appPath + 'App/Incidents/IncidentShiftGraph',
+                        type: 'GET',
+                            data: { incidentShiftFilter: filterValue },
+                        contentType: 'application/json',
+                        success: function (response) {
+                                var seriesshiftData = JSON.parse(response.shiftSeriesData);
+                                var shiftData = JSON.parse(response.incidentShiftData);
+
+                                    if (incidentShiftChart) {
+                                // Update chart
+                                        incidentShiftChart.updateOptions({
+                                            xaxis: { categories: shiftData }
+                                });
+                                            incidentShiftChart.updateSeries(seriesshiftData);
+                            } else {
+
+
+                     // Incident by Shift
+                var incidentShiftOptions = {
+                   
+                            series:seriesshiftData,
+
+                    chart: {
+                        type: 'bar',
+                        height: 350,
+                        toolbar: {
+                            show: false
+                        }
+                    },
+                    plotOptions: {
+                        bar: {
+                            borderRadius: 4,
+                            columnWidth: '45%',
+                        }
+                    },
+                    dataLabels: {
+                        enabled: false
+                    },
+                    colors: [primaryColor],
+                    xaxis: {
+                        categories: shiftData ,
+                        title: {
+                            text: 'Shift'
+                        }
+                    },
+                    yaxis: {
+                        title: {
+                            text: 'Number of Incidents'
+                        }
+                    },
+                    tooltip: {
+                        y: {
+                            formatter: function (val) {
+                                return val + " incidents";
+                            }
+                        }
+                    }
+                };
+                 incidentShiftChart = new ApexCharts(document.querySelector("#incidentShiftChart"), incidentShiftOptions);
+                incidentShiftChart.render();
+                            }
+                        },
+                        error: function (xhr, status, error) {
+                            abp.notify.error("Error: " + error);
+                        }
+                    });
+                }
+                     // load Classification Graph
+                               function loadClassification(filterValue) {
+                        abp.ajax({
+                                url: abp.appPath + 'App/Incidents/IncidentClassificationGraph',
+                            type: 'GET',
+                                data: { incidentClassificationFilter: filterValue },
+                            contentType: 'application/json',
+                            success: function (response) {
+                                            var calssificationSeriesData = JSON.parse(response.calssificationSeriesData);
+                                            var calssificationData = JSON.parse(response.incidentCalssificationData);
+
+                                        if (incidentClassificationChart) {
+                                    // Update chart
+                                                incidentClassificationChart.updateOptions({
+                                                    xaxis: { categories: calssificationData }
+                                    });
+                                                        incidentClassificationChart.updateSeries(calssificationSeriesData);
+                                } else {
+    // Incident Classification
+                var incidentClassificationOptions = {
+                    
+                            series:calssificationSeriesData,
+                    chart: {
+                        type: 'radar',
+                        height: 350,
+                        toolbar: {
+                            show: false
+                        }
+                    },
+                    colors: [primaryColor],
+                    xaxis: {
+                                    categories: calssificationData
+                        },
+                    yaxis: {
+                        show: false
+                    },
+                    markers: {
+                        size: 5,
+                        hover: {
+                            size: 7
+                        }
+                    },
+                    tooltip: {
+                        y: {
+                            formatter: function(val) {
+                                return val + " incidents";
+                            }
+                        }
+                    }
+                };
+                 incidentClassificationChart = new ApexCharts(document.querySelector("#incidentClassificationChart"), incidentClassificationOptions);
+                incidentClassificationChart.render();
+                                }
+                            },
+                            error: function (xhr, status, error) {
+                                abp.notify.error("Error: " + error);
+                            }
+                        });
+                    }
+                        // load Status Graph
+                                       function loadStatus(filterValue) {
+                            abp.ajax({
+                                        url: abp.appPath + 'App/Incidents/IncidentStatusGraph',
+                                type: 'GET',
+                                    data: { incidentStatusFilter: filterValue },
+                                contentType: 'application/json',
+                                success: function (response) {
+                                                        var taskSeriesData = JSON.parse(response.taskSeriesData);
+                                                        var incidentTaskData = JSON.parse(response.incidentTaskData);
+
+                                                if (taskStatusChart) {
+                                        // Update chart
+                                                        taskStatusChart.updateOptions({
+                                                            xaxis: { categories: incidentTaskData }
+                                        });
+                                                                    taskStatusChart.updateSeries(taskSeriesData);
+                                    } else {
+                                // Task Status
+                var taskStatusOptions = {
+
+                            series:taskSeriesData,
+
+                    chart: {
+                        type: 'bar',
+                        height: 350,
+                        stacked: true,
+                        toolbar: {
+                            show: false
+                        }
+                    },
+                    plotOptions: {
+                        bar: {
+                            horizontal: true,
+                        },
+                    },
+                    colors: [primaryColor, colorVariations[0], colorVariations[1], colorVariations[2]],
+                    xaxis: {
+                                    categories: incidentTaskData,
+                        title: {
+                            text: 'Number of Tasks'
+                        }
+                    },
+                    yaxis: {
+                        labels: {
+                            style: {
+                                fontSize: '12px'
+                            }
+                        }
+                    },
+                    legend: {
+                        position: 'top',
+                    },
+                    fill: {
+                        opacity: 1
+                    },
+                    tooltip: {
+                        y: {
+                            formatter: function (val) {
+                                return val + " tasks";
+                            }
+                        }
+                    }
+                };
+                   taskStatusChart = new ApexCharts(document.querySelector("#taskStatusChart"), taskStatusOptions);
+                  taskStatusChart.render();
+                                    }
+                                },
+                                error: function (xhr, status, error) {
+                                    abp.notify.error("Error: " + error);
+                                }
+                            });
+                        }
+       // On page load - load default chart without selecting dropdown
+
+         $('#incidentGraphfilter').change(function () {
+                var selectedFilter = $(this).val() || '';
+                loadIncidentTrend(selectedFilter);
+            });
+         loadIncidentTrend('');
+            $('#incidentCategoryfilter').change(function () {
+                    var selectedFilter = $(this).val() || '';
+                        loadIncidentCategory(selectedFilter);
+            });
+         loadIncidentCategory('');
+                  $('#incidentSitGraphfilter').change(function () {
+                                var selectedFilter = $(this).val() || '';
+                                        loadSite(selectedFilter);
+                        });
+                             loadSite('');
+                  $('#incidentShiftGraphfilter').change(function () {
+                        var selectedFilter = $(this).val() || '';
+                                loadShift(selectedFilter);
+                });
+                 loadShift('');
+                 $('#incidentClassificationGraphfilter').change(function () {
+                            var selectedFilter = $(this).val() || '';
+                                        loadClassification(selectedFilter);
+                    });
+                     loadClassification('');
+                          $('#incidentStatusGraphfilter').change(function () {
+                             var selectedFilter = $(this).val() || '';
+                                 loadStatus(selectedFilter);
+                        });
+                     loadStatus('');
+                
+            
+
+});
 
                                        
      @*  Chart.plugins.register(ChartDataLabels); *@
