@@ -97,7 +97,7 @@
     }
 
     .card-small {
-        grid-column: span 3;
+        grid-column: span 4;
     }
 
     .kpi-container {
@@ -184,6 +184,9 @@
             padding: 5px 8px;
             font-size: 12px;
         }
+        .colr{
+            color: #212529 !important;
+        }
 </style>
 
 <div class="row">
@@ -240,10 +243,8 @@
                 <div class="dashboard-container">
                     <!-- KPI Cards -->
                     <div class="card card-small">
-                        <div class="card-header" style="background-color:#fff;padding:7px 0px">
-                            <div></div>
-                            <div class="kpi-label">Total Incidents</div>
-
+                        <div class="kpi-label colr">Total Incidents</div>
+                        <div class="mt-1">
                             <select class="card-filter" id="kpi1-filter">
                                 <option></option>
                                 <option value="all">All</option>
@@ -251,6 +252,7 @@
                                 <option value="ytd">YTD</option>
                             </select>
                         </div>
+                        
                         <div class="kpi-container">
                             <div id="incidentCount" class="kpi-value">@ViewBag.IncidentTotalCount</div>
                             <div id="incidentPercentage">
@@ -279,18 +281,19 @@
                    
 
                     <div class="card card-small">
-                        <div class="card-header" style="background-color:#fff;padding:7px 0px">
-                            <div class="kpi-label">Open Tasks</div>
-                            <select class="card-filter" id="Open-filter">
-                                <option></option>
-                                <option value="all">All</option>
-                                <option value="1">New</option>
-                                <option value="2">In Progress</option>
-                                <option value="3">On Hold</option>
-                                <option value="4">Completed</option>
-                                <option value="5">Overdue</option>
-                            </select>
-                        </div>
+                          <div class="kpi-label colr">Open Tasks</div>
+                          <div class="mt-1">
+                                <select class="card-filter" id="Open-filter">
+                                    <option></option>
+                                    <option value="all">All</option>
+                                    <option value="1">New</option>
+                                    <option value="2">In Progress</option>
+                                    <option value="3">On Hold</option>
+                                    <option value="4">Completed</option>
+                                    <option value="5">Overdue</option>
+                                </select>
+                            </div>
+                           
                         <div class="kpi-container">
                             
                             <div id="taskcount" class="kpi-value">@ViewBag.TaskCount</div>
@@ -318,15 +321,16 @@
                     </div>
 
                     <div class="card card-small">
-                        <div class="card-header" style="background-color:#fff;padding:7px 0px">
-                            <div class="kpi-label">Lost Workdays</div>
-                            <select class="card-filter" id="lwd-filter">
-                                <option></option>
-                                <option value="all">All</option>
-                                <option value="lastmonth">Last Month</option>
-                                <option value="ytd">YTD</option>
-                            </select>
-                        </div>
+                        <div class="kpi-label colr">Lost Workdays</div>
+                            <div class="mt-1">
+                                <select class="card-filter" id="lwd-filter">
+                                    <option></option>
+                                    <option value="all">All</option>
+                                    <option value="lastmonth">Last Month</option>
+                                    <option value="ytd">YTD</option>
+                                </select>
+                            </div>
+                           
                         <div class="kpi-container">
                             
                             <div id="lwdCount" class="kpi-value" >@ViewBag.LWD</div>
@@ -353,40 +357,23 @@
                         </div>
                     </div>
 
-                    <div class="card card-small">
-                        <div class="card-header" style="background-color:#fff;padding:0px 0px">
-                            <div class="kpi-label">Avg Resolution Time</div>
-                            <select class="card-filter" id="kpi1-filter">
-                                <option></option>
-                                <option value="all">All</option>
-                                <option value="lastmonth">Last Month</option>
-                                <option value="ytd">YTD</option>
-                            </select>
-                        </div>
-                        <div class="kpi-container">
-@*                             <div class="kpi-label">Avg Resolution Time</div>
- *@                            <div class="kpi-value">4.2d</div>
-                            <div class="trend-indicator trend-up">
-                                <span class="trend-icon">↑</span> 0.8d from last month
-                            </div>
-                        </div>
-                    </div>
+                   
                 </div>
 
                 <div class="row">
                     <div class="col-lg-6 sortable-grid ui-sortable mt-4">
                         <div class="card">
-                            <div class="card-header" style="background-color:#fff;padding:7px 0px">
-                                
-                                <div style="background-color: inherit !important; class="card-header">Incident Trends (Last 6 Months)</div>
+                            <label class="form-label colr">Incident Trends (Last 6 Months)</label>
 
-                                <select class="card-filter" id="incidentGraphfilter">
-                                    <option></option>
-                                    <option value="all">All</option>
-                                    <option value="last6Month">Last 6 Month</option>
-                                    <option value="ytd">YTD</option>
-                                </select>
-                            </div>
+                            <div class="mt-1">
+                                    <select class="card-filter" id="incidentGraphfilter">
+                                        <option></option>
+                                        <option value="all">All</option>
+                                        <option value="last6Month">Last 6 Month</option>
+                                        <option value="ytd">YTD</option>
+                                    </select>
+                                </div>
+                                
                             <div class="card-body row row-bordered g-0">
                                 <div class="col-md-12">
 
@@ -400,18 +387,18 @@
                     </div>
                     <div class="col-lg-6 sortable-grid ui-sortable mt-4">
                         <div class="card">
-                            <div class="card-header" style="background-color:#fff;padding:7px 0px">
+                            <label class="form-label colr">Incidents by Category</label>
 
-                                <div style="background-color: inherit !important; class="card-header">Incidents by Category</div>
-
-                                <select class="card-filter" id="incidentCategoryfilter">
-                                    <option></option>
-                                    <option value="all">All</option>
-                                    <option value="1">Accident</option>
-                                    <option value="2">Near Miss</option>
-                                    <option value="3">Observation</option>
-                                </select>
-                            </div>
+                             <div class="mt-1">
+                                    <select class="card-filter" id="incidentCategoryfilter">
+                                        <option></option>
+                                        <option value="all">All</option>
+                                        <option value="1">Accident</option>
+                                        <option value="2">Near Miss</option>
+                                        <option value="3">Observation</option>
+                                    </select>
+                                </div>
+                                
                             <div class="card-body row row-bordered g-0">
                                 <div class="col-md-12">
 @*                                     <div style="background-color: inherit !important;" class="card-header">Incidents by Category</div>
@@ -427,17 +414,16 @@
                 <div class="row">
                     <div class="col-lg-6 sortable-grid ui-sortable mt-4">
                         <div class="card">
-                            <div class="card-header" style="background-color:#fff;padding:7px 0px">
+                            <label class="form-label colr">Incidents by Site</label>
 
-                                <div style="background-color: inherit !important; class="card-header">Incidents by Site</div>
-
-                                <select class="card-filter" id="incidentSitGraphfilter">
-                                    <option></option>
-                                    <option value="all">All</option>
-                                    <option value="last6Month">Last 6 Month</option>
-                                    <option value="ytd">YTD</option>
-                                </select>
-                            </div>
+                           <div class="mt-1" style="margin-bottom:95px">
+                                    <select class="card-filter" id="incidentSitGraphfilter">
+                                        <option></option>
+                                        <option value="all">All</option>
+                                        <option value="last6Month">Last 6 Month</option>
+                                        <option value="ytd">YTD</option>
+                                    </select>
+                                </div>
                             <div class="card-body row row-bordered g-0">
                                 <div class="col-md-12">
 @*                                     <div style="background-color: inherit !important;" class="card-header">Incidents by Site</div>
@@ -450,17 +436,16 @@
                     </div>
                     <div class="col-lg-6 sortable-grid ui-sortable mt-4">
                         <div class="card">
-                            <div class="card-header" style="background-color:#fff;padding:7px 0px">
+                            <label class="form-label colr">Incidents by Shift</label>
 
-                                <div style="background-color: inherit !important; class="card-header">Incidents by Shift</div>
-
-                                <select class="card-filter" id="incidentShiftGraphfilter">
-                                    <option></option>
-                                    <option value="all">All</option>
-                                    <option value="last6Month">Last 6 Month</option>
-                                    <option value="ytd">YTD</option>
-                                </select>
-                            </div>
+                           <div class="mt-1">
+                                    <select class="card-filter" id="incidentShiftGraphfilter">
+                                        <option></option>
+                                        <option value="all">All</option>
+                                        <option value="last6Month">Last 6 Month</option>
+                                        <option value="ytd">YTD</option>
+                                    </select>
+                                </div>
                             <div class="card-body row row-bordered g-0">
                               
                                 <div class="col-md-12">
@@ -477,17 +462,16 @@
                 <div class="row">
                     <div class="col-lg-6 sortable-grid ui-sortable mt-4">
                         <div class="card">
-                            <div class="card-header" style="background-color:#fff;padding:7px 0px">
+                            <label class="form-label colr">Incidents Classification</label>
 
-                                <div style="background-color: inherit !important; class="card-header">Incidents Classification</div>
-
-                                <select class="card-filter" id="incidentClassificationGraphfilter">
-                                    <option></option>
-                                    <option value="all">All</option>
-                                    <option value="last6Month">Last 6 Month</option>
-                                    <option value="ytd">YTD</option>
-                                </select>
-                            </div>
+                           <div class="mt-1">
+                                    <select class="card-filter" id="incidentClassificationGraphfilter">
+                                        <option></option>
+                                        <option value="all">All</option>
+                                        <option value="last6Month">Last 6 Month</option>
+                                        <option value="ytd">YTD</option>
+                                    </select>
+                                </div>
                             <div class="card-body row row-bordered g-0">
                                 <div class="col-md-12">
 @*                                     <div style="background-color: inherit !important;" class="card-header">Incident Classification</div>
@@ -500,17 +484,17 @@
                     </div>
                     <div class="col-lg-6 sortable-grid ui-sortable mt-4">
                         <div class="card">
-                            <div class="card-header" style="background-color:#fff;padding:7px 0px">
+                            <label class="form-label colr">Task Status Distribution</label>
 
-                                <div style="background-color: inherit !important; class="card-header">Task Status Distribution</div>
-
+                            <div class="mt-1">
                                 <select class="card-filter" id="incidentStatusGraphfilter">
                                     <option></option>
                                     <option value="all">All</option>
                                     <option value="last6Month">Last 6 Month</option>
                                     <option value="ytd">YTD</option>
                                 </select>
-                            </div>
+                             </div>
+                                
                             <div class="card-body row row-bordered g-0">
                                 <div class="col-md-12">
 
@@ -548,10 +532,9 @@
                     </div> *@
                     <div class="col-lg-6 sortable-grid ui-sortable mt-4">
                         <div class="card">
-                            <div class="card-header" style="background-color:#fff;padding:7px 0px">
-
-                                <div style="background-color: inherit !important; class="card-header">Incidents by Department</div>
-
+                            <label class="form-label colr">Incidents by Department</label>
+                            
+                            <div class="mt-1">
                                 <select id="departmentDropdown" class="form-control">
                                     <option value="">-- Select Department --</option>
                                     @foreach (var dept in ViewBag.Department as List<GRC.InternalAudit.Dtos.DepartmentDto>)
@@ -560,6 +543,8 @@
                                     }
                                 </select>
                             </div>
+                                
+                            
                             <div class="card-body row row-bordered g-0">
                                 <div class="col-md-12">
                                     <div id="chart14">
