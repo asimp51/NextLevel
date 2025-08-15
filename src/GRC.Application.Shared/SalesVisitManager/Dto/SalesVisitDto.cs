@@ -8,6 +8,7 @@ namespace GRC.SalesVisitManager.Dto
 {
     public class SalesVisitDto : EntityDto
     {
+        public const int MaxVisitTypeLength = 50;
         [Required]
         public DateTime VisitDate { get; set; }
 
