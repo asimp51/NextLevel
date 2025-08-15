@@ -58,6 +58,8 @@ namespace GRC.BCM.Dtos
         public int[] VendorsList { get; set; }
         public long[] DepartmentList { get; set; }
         public long[] DepartmentList1 { get; set; }
+        public int[] UpProcessesList { get; set; }
+        public int[] DownProcessesList { get; set; }
 
         public virtual string Rationale { get; set; }
 
@@ -66,5 +68,8 @@ namespace GRC.BCM.Dtos
         public virtual string MBCO { get; set; }
 
         public virtual string WorsePossibleTimeOfDisruption { get; set; }
+        
+        public virtual string UpProcesses { get; set; }
+        public virtual string DNProcesses { get; set; }
     }
 }

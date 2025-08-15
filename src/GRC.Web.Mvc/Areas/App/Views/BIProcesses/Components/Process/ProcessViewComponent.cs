@@ -49,73 +49,6 @@ namespace GRC.Web.Areas.App.Views.BIProcesses.Components.Process
             ViewBag.IsRisk = IsRisk;
             ViewBag.Type = Type;
 
-            if (IsRisk)
-            {
-                if (Type == 1)
-                {
-                    List<CreateOrEditBIVendorDto> getBIVendorForEditOutput;
-                    getBIVendorForEditOutput = await _biGeneralsAppService.GetVendors(Id);
-
-                    var viewModel = new CreateOrEditBIProcessModalViewModel()
-                    {
-                        BIProcess = new CreateOrEditBIProcessDto { Id = Id, Vendor = getBIVendorForEditOutput },
-
-                        BIVendorVendorList = await _biGeneralsAppService.GetAllVendorForTableDropdown(),
-
-                    };
-                    return View(viewModel);
-                }
-                //else if (Type == 2)
-                //{
-                //    List<CreateOrEditRiskPostMitigationDto> getRiskHazardForEditOutput;
-                //    getRiskHazardForEditOutput = await _riskHazardsAppService.GetRiskPostMitigation(Id, Type);
-
-                //    var viewModel = new CreateOrEditRiskHazardModalViewModel()
-                //    {
-                //        RiskHazard = new CreateOrEditRiskHazardDto { Id = Id, Consequence = getRiskHazardForEditOutput },
-
-                //    };
-                //    return View(viewModel);
-                //}
-                //else if (Type == 3)
-                //{
-                //    List<CreateOrEditRiskPostMitigationDto> getRiskHazardForEditOutput;
-                //    getRiskHazardForEditOutput = await _riskHazardsAppService.GetRiskPostMitigation(Id, Type);
-
-                //    var viewModel = new CreateOrEditRiskHazardModalViewModel()
-                //    {
-                //        RiskHazard = new CreateOrEditRiskHazardDto { Id = Id, PostMitigation = getRiskHazardForEditOutput },
-
-                //    };
-                //    return View(viewModel);
-                //}
-                //else if (Type == 4)
-                //{
-                //    List<CreateOrEditRiskControlDto> getRiskHazardForEditOutput;
-                //    getRiskHazardForEditOutput = await _riskHazardsAppService.GetRiskControl(Id);
-
-                //    var viewModel = new CreateOrEditRiskHazardModalViewModel()
-                //    {
-                //        RiskHazard = new CreateOrEditRiskHazardDto { Id = Id, Control = getRiskHazardForEditOutput },
-
-                //    };
-                //    return View(viewModel);
-                //}
-                //else
-                //{
-                //    List<CreateOrEditRiskMitigationDto> getRiskHazardForEditOutput;
-                //    getRiskHazardForEditOutput = await _riskHazardsAppService.GetRiskMitigation(Id);
-
-                //    var viewModel = new CreateOrEditRiskHazardModalViewModel()
-                //    {
-                //        RiskHazard = new CreateOrEditRiskHazardDto { Id = Id, Mitigation = getRiskHazardForEditOutput },
-
-                //    };
-                return View();
-                //}
-            }
-            else
-            {
                 GetBIProcessForEditOutput getBIProcessForEditOutput;
                 getBIProcessForEditOutput = await _biProcessesAppService.GetProcessForView(Id);
                 var headers = await _biGeneralsAppService.GetAllBCCriticality();
@@ -171,7 +104,7 @@ namespace GRC.Web.Areas.App.Views.BIProcesses.Components.Process
 
                 };
                 return View(viewModel);
-            }
+            
         }
 
       

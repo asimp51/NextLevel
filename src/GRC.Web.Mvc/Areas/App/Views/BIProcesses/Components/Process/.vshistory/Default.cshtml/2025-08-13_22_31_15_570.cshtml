@@ -1,0 +1,2104 @@
+﻿@using GRC.Web.Areas.App.Models.BIProcesses
+@using Abp.Timing
+@using Abp.Configuration
+@using Abp.Extensions
+@using GRC.Web.Areas.App.Models.Common.Modals
+
+@using System.Globalization
+@using GRC.Common.Dtos
+@model CreateOrEditBIProcessModalViewModel
+@{
+    bool IsRisk = ViewBag.IsRisk;
+    int Type = ViewBag.Type;
+ 
+
+}
+<style>
+    table {
+    border-collapse: collapse;
+    width: 100%;
+    }
+
+    th, td {
+    border: 1px solid black;
+    text-align: center;
+    padding: 4px !important;
+    }
+
+    th {
+    background-color: #0b3e6f;
+    color: white;
+    }
+
+    /* Dependency Level Slider Styles */
+    /* .dependency-level-container {
+        padding: 10px;
+    } */
+    
+    .dependency-slider {
+        width: 100%;
+        margin-bottom: 5px;
+    }
+    
+    .slider-labels {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .slider-labels .badge {
+        opacity: 0.5;
+        transition: opacity 0.3s ease;
+        cursor: pointer;
+        font-size: 0.8em;
+        padding: 4px 8px;
+    }
+    
+    .slider-labels .badge.active {
+        opacity: 1;
+        font-weight: bold;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+    
+    .level-low {
+        background-color: #28a745 !important;
+    }
+    
+    .level-medium {
+        background-color: #ffc107 !important;
+        color: #212529 !important;
+    }
+    
+    .level-high {
+        background-color: #dc3545 !important;
+    }
+    
+    #upstreamDependencyTable tbody tr:hover,
+    #downstreamDependencyTable tbody tr:hover {
+        background-color: #f8f9fa;
+    }
+ 
+</style>
+
+    <div class="tab-content" id="v-pills-tabContent">
+
+        <div class="tab-pane fade active show" id="v-pills-H" role="tabpanel" aria-labelledby="v-pills">
+            <div class="panel-content">
+                <div class="row mb-2">
+
+
+                </div>
+
+                <div class="border px-3 pt-3 pb-0 rounded">
+
+                    <ul class="nav nav-pills" role="tablist">
+                        <li class="nav-item"><a class="nav-link active" data-toggle="tab" id="js1" data-id="1" href="#js_pill_border_icon-1">@L("General")</a></li>
+                        <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js2" data-id="2" href="#js_pill_border_icon-2">@L("Vendors")</a></li>
+                        <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js3" data-id="3" href="#js_pill_border_icon-3">@L("StaffDetail")</a></li>
+                        <li class="nav-item"><a class="nav-link " data-toggle="tab" data-id="4" id="js4" href="#js_pill_border_icon-4">@L("DepartmentDetails")</a></li>
+                        <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js5" data-id="5" href="#js_pill_border_icon-5">@L("Resources")</a></li>
+                        <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js6" data-id="6" href="#js_pill_border_icon-6">@L("Dependencies")</a></li>
+                        <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js7" data-id="7" href="#js_pill_border_icon-7">@L("ImpactAnalysis")</a></li>
+
+                    </ul>
+                    <form name="BIGeneralInformationsForm" role="form" novalidate class="form-validation">
+
+                        <input type="hidden" name="biProcessId" value="@Model.BIProcess.Id" />
+                        
+                        <!-- Hidden fields for storing dependency JSON data -->
+                        <input type="hidden" id="hiddenUpstreamDependenciesJson" name="upstreamDependenciesJson" value="@Model.BIProcess?.UpstreamDependenciesJson" />
+                        <input type="hidden" id="hiddenDownstreamDependenciesJson" name="downstreamDependenciesJson" value="@Model.BIProcess?.DownstreamDependenciesJson" />
+
+                        <div class="tab-content py-3">
+                            <div class="tab-pane fade active show" id="js_pill_border_icon-1" role="tabpanel">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="BIGeneral_Description">@L("Description")</label>
+                                            <textarea rows="2" class="form-control" id="BIGeneral_Description" value="@Model.BIGeneral.Description" type="text" name="description">@Model.BIGeneral.Description</textarea>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="BIGeneral_Description">@L("ProcessOwner")</label>
+
+                                        <ejs-dropdowntree name="processOwner" id="processOwner" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                        itemTemplate="${conditionalTemplate(data)}"
+                                        valueTemplate="${valueTemplate(data)}">
+                                            <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.BIGeneralUserList" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
+                                        </ejs-dropdowntree>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="form-group">
+                                            <label for="BIGeneral_PrimaryLocation">@L("PrimaryLocation")</label>
+                                            <input class="form-control" id="BIGeneral_PrimaryLocation" value="@Model.BIGeneral.PrimaryLocation" type="text" name="primaryLocation"     />
+                                        </div>
+                                    </div>
+                                </div>
+
+
+                                <div class="row mt-2">
+                                    <div class="col-md-3">
+                                        <div class="form-group">
+                                            <label for="BIGeneral_PeakPeriod">@L("PeakPeriod")</label>
+                                            <input class="form-control" id="BIGeneral_PeakPeriod" value="@Model.BIGeneral.PeakPeriod" type="text" name="peakPeriod"     />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="form-group">
+                                            <label for="BIGeneral_MinimumLevel">@L("MinimumLevel")</label>
+                                            <input class="form-control" id="BIGeneral_MinimumLevel" value="@Model.BIGeneral.MinimumLevel" type="text" name="minimumLevel"     />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="BIGeneral_MinimumLevel">@L("IsRemoteWorkPosibble")</label>
+
+                                        <div class="frame-wrap demo">
+                                            <div class="frame-wrap">
+                                                <div class="custom-control custom-radio custom-control-inline">
+                                                    <input id="BIGeneral_IsRemoteWorkPosibble" class="custom-control-input" value="1" type="checkbox" name="isRemoteWorkPosibble" @Html.Raw(Model.BIGeneral.IsRemoteWorkPosibble==1 ? "checked=\"checked\"" : "")>
+                                                    <label class="custom-control-label" for="BIGeneral_IsRemoteWorkPosibble">Yes</label>
+                                                </div>
+                                                <div class="custom-control custom-radio custom-control-inline">
+                                                    <input id="BIGeneral_IsRemoteWorkPosibble1" class="custom-control-input" value="2" type="checkbox" name="isRemoteWorkPosibble" @Html.Raw(Model.BIGeneral.IsRemoteWorkPosibble==2 ? "checked=\"checked\"" : "")>
+                                                    <label class="custom-control-label" for="BIGeneral_IsRemoteWorkPosibble1">No</label>
+                                                </div>
+
+
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+                                </div>
+
+
+                            </div>
+
+
+                            <div class="tab-pane fade" id="js_pill_border_icon-2" role="tabpanel">
+
+                            </div>
+
+                            <div class="tab-pane fade" id="js_pill_border_icon-3" role="tabpanel">
+
+                            </div>
+
+
+                            <div class="tab-pane fade" id="js_pill_border_icon-4" role="tabpanel">
+
+
+
+
+                            </div>
+                            <div class="tab-pane fade" id="js_pill_border_icon-5" role="tabpanel">
+                                @{
+                                    int i = 1;
+                                }
+                                <div class="accordion accordion-outline" id="js_demo_accordion-3">
+                                    @foreach (var itm in Model.BCResources)
+                                    {
+                                        <div class="card">
+                                            <div class="card-header">
+                                                <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3@(i)" aria-expanded="false">
+                                                    <img class="width-2 fs-xl mr-2" width="45px" src="/Images/@(itm.ResourceCategory).png" />
+                                                    @itm.ResourceCategory
+                                                    <span class="ml-auto">
+                                                        <span class="collapsed-reveal">
+                                                            <i class="fal fa-minus fs-xl"></i>
+                                                        </span>
+                                                        <span class="collapsed-hidden">
+                                                            <i class="fal fa-plus fs-xl"></i>
+                                                        </span>
+                                                    </span>
+                                                </a>
+                                            </div>
+                                            <div id="js_demo_accordion-3@(i)" class="collapse" data-parent="#js_demo_accordion-3" style="">
+                                                <div class="card-body">
+                                                    Anim pariatur cliche reprehenderit, enim eiusmod high life accusamus terry richardson ad squid. 3 wolf moon officia aute, non cupidatat skateboard dolor brunch. Food truck quinoa nesciunt laborum eiusmod. Brunch 3 wolf moon tempor, sunt aliqua put a bird on it squid single-origin coffee nulla assumenda shoreditch et. Nihil anim keffiyeh helvetica, craft beer labore wes anderson cred nesciunt sapiente ea proident. Ad vegan excepteur butcher vice lomo. Leggings occaecat craft beer farm-to-table, raw denim aesthetic synth nesciunt you probably haven't heard of them accusamus labore sustainable VHS.
+                                                </div>
+                                            </div>
+                                        </div>
+                                        i = i + 1;
+                                    }
+                                   
+                                    
+                                    </div>
+                              
+                            </div>
+
+                            <div class="tab-pane fade" id="js_pill_border_icon-6" role="tabpanel">
+                                <div id="dependeny">
+                                    <!-- Horizontal tabs for Dependencies -->
+                                    <ul class="nav nav-tabs" role="tablist">
+                                        <li class="nav-item">
+                                            <a class="nav-link active" data-toggle="tab" href="#add-dependency-tab" role="tab" aria-selected="true">@L("AddDependency")</a>
+                                        </li>
+                                        <li class="nav-item">
+                                            <a class="nav-link" data-toggle="tab" href="#dashboard-tab" role="tab" aria-selected="false">@L("Dashboard")</a>
+                                        </li>
+                                    </ul>
+                                    
+                                    <div class="tab-content p-3">
+                                        <!-- Add Dependency Tab Content -->
+                                        <div class="tab-pane fade active show" id="add-dependency-tab" role="tabpanel">
+                                            <div class="row">
+                                                <!-- Vertical tabs for Upstream, Downstream, External -->
+                                                <div class="col-md-3">
+                                                    <div class="nav flex-column nav-pills" id="v-pills-dependency-tab" role="tablist" aria-orientation="vertical">
+
+                                                        <a class="nav-link active" id="v-pills-upstream-tab" data-toggle="tab" href="#v-pills-upstream" role="tab" aria-controls="v-pills-upstream" aria-selected="false">
+                                                            <i class="fal fa-arrow-up"></i>
+                                                            <span class="hidden-sm-down ml-1">@L("Upstream")</span>
+                                                        </a>
+                                                        <a class="nav-link" id="v-pills-downstream-tab" data-toggle="tab" href="#v-pills-downstream" role="tab" aria-controls="v-pills-downstream" aria-selected="false">
+                                                            <i class="fal fa-arrow-down"></i>
+                                                            <span class="hidden-sm-down ml-1">@L("Downstream")</span>
+                                                        </a>
+                                                        <a class="nav-link" id="v-pills-external-tab" data-toggle="tab" href="#v-pills-external" role="tab" aria-controls="v-pills-external" aria-selected="true">
+                                                            <i class="fal fa-external-link-alt"></i>
+                                                            <span class="hidden-sm-down ml-1">@L("External")</span>
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                                
+                                                <div class="col-md-9">
+                                                    <div class="tab-content" id="v-pills-dependency-tabContent">
+                                                        <!-- External Tab -->
+                                                        <div class="tab-pane fade" id="v-pills-external" role="tabpanel" aria-labelledby="v-pills-external-tab">
+                                                            <div class="row">
+                                                                <div class="col-md-6">
+                                                                    <label for="BCDependency_Vendors">@L("Vendors")</label>
+                                                                    @Html.ListBoxFor(model => model.BIGeneral.VendorsList, new SelectList(Model.BIVendorVendorList, "Id", "DisplayName"), new { @class = "form-control select2-employee", @multiple = "multiple", @id = "Vendors" })
+                                                                </div>
+                                                                <div class="col-md-6">
+                                                                    <div class="form-group">
+                                                                        <label for="BCDependency_EActivity">@L("Activity")</label>
+                                                                        <input class="form-control" id="BCDependency_EActivity" value="@Model.BIGeneral.EActivity" type="text" name="eActivity" />
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row">
+                                                                <div class="col-md-12">
+                                                                    <div class="form-group">
+                                                                        <label for="BCDependency_EComments">@L("Comments")</label>
+                                                                        <input class="form-control" id="BCDependency_EComments" value="@Model.BIGeneral.EComments" type="text" name="eComments" />
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        
+                                                        <!-- Upstream Tab -->
+                                                        <div class="tab-pane fade active show" id="v-pills-upstream" role="tabpanel" aria-labelledby="v-pills-upstream-tab">
+                                                            <div class="row">
+                                                                <div class="col-md-12">
+                                                                    <label for="BCDependency_UpDepartments">@L("Departments")</label>
+                                                                    @Html.ListBoxFor(c => c.BIGeneral.DepartmentList, (IEnumerable<SelectListItem>)Model.BusinessImpactOrganizationUnitList, new { @class = "form-control select2-employee", @multiple = "multiple", @id = "UpDepartments" })
+                                                                </div>
+                                                            </div>
+                                                            <div class="row mt-3">
+                                                                <div class="col-md-12">
+                                                                    <label for="BCDependency_UpProcesses">@L("Processes")</label>
+                                                                    <select class="form-control select2-employee" multiple="multiple" id="UpProcesses" name="upProcesses" disabled="disabled">
+                                                                        <option value="">@L("SelectDepartmentsFirst")</option>
+                                                                    </select>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row mt-4" id="upstreamTableContainer" style="display: none;">
+                                                                <div class="col-md-12">
+                                                                    <h6>@L("DependencyMatrix")</h6>
+                                                                    <div class="table-responsive">
+                                                                        <table class="table table-bordered" id="upstreamDependencyTable">
+                                                                            <thead class="thead-light">
+                                                                                <tr>
+                                                                                    <th width="25%">@L("Department") <span class="badge1 badge-primary" id="upstreamDeptCount">0</span></th>
+                                                                                    <th width="45%">@L("Process") <span class="badge1 badge-success" id="upstreamProcessCount">0</span></th>
+                                                                                    <th width="30%">@L("DependencyLevel")</th>
+                                                                                </tr>
+                                                                            </thead>
+                                                                            <tbody id="upstreamTableBody">
+                                                                            </tbody>
+                                                                        </table>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row">
+                                                                <div class="col-md-12" id="upD">
+                                                                    @* Additional upstream dependency content can be added here *@
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        
+                                                        <!-- Downstream Tab -->
+                                                        <div class="tab-pane fade" id="v-pills-downstream" role="tabpanel" aria-labelledby="v-pills-downstream-tab">
+                                                            <div class="row">
+                                                                <div class="col-md-12">
+                                                                    <label for="BCDependency_DnDepartments">@L("Departments")</label>
+                                                                    @Html.ListBoxFor(c => c.BIGeneral.DepartmentList1, (IEnumerable<SelectListItem>)Model.BusinessImpactOrganizationUnitList, new { @class = "form-control select2-employee", @multiple = "multiple", @id = "dnDepartments" })
+                                                                </div>
+                                                            </div>
+                                                            <div class="row mt-3">
+                                                                <div class="col-md-12">
+                                                                    <label for="BCDependency_DnProcesses">@L("Processes")</label>
+                                                                    <select class="form-control select2-employee" multiple="multiple" id="DnProcesses" name="dnProcesses" disabled="disabled">
+                                                                        <option value="">@L("SelectDepartmentsFirst")</option>
+                                                                    </select>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row mt-4" id="downstreamTableContainer" style="display: none;">
+                                                                <div class="col-md-12">
+                                                                    <h6>@L("DependencyMatrix")</h6>
+                                                                    <div class="table-responsive">
+                                                                        <table class="table table-bordered" id="downstreamDependencyTable">
+                                                                            <thead class="thead-light">
+                                                                                <tr>
+                                                                                    <th width="25%">@L("Department") <span class="badge1 badge-primary" id="downstreamDeptCount">0</span></th>
+                                                                                    <th width="45%">@L("Process") <span class="badge1 badge-success" id="downstreamProcessCount">0</span></th>
+                                                                                    <th width="30%">@L("DependencyLevel")</th>
+                                                                                </tr>
+                                                                            </thead>
+                                                                            <tbody id="downstreamTableBody">
+                                                                            </tbody>
+                                                                        </table>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row">
+                                                                <div class="col-md-12" id="dnD">
+                                                                    @* Additional downstream dependency content can be added here *@
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Dashboard Tab Content -->
+                                        <div class="tab-pane fade" id="dashboard-tab" role="tabpanel">
+                                            <div class="row">
+                                                <div class="col-md-12">
+                                                    <div class="panel panel-default">
+                                                        <div class="panel-body">
+                                                            <h5>@L("Dependency Dashboard")</h5>
+                                                            <p class="text-muted">Dashboard content for dependency analysis and visualization will be displayed here.</p>
+                                                            
+                                                            <!-- Placeholder for dashboard content -->
+                                                            <div class="row">
+                                                             
+                                                                <div class="col-md-4">
+                                                                    <div class="card">
+                                                                        <div class="card-body text-center">
+                                                                            <h6 class="card-title">@L("Upstream Dependencies")</h6>
+                                                                            <h3 class="text-success">0</h3>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-md-4">
+                                                                    <div class="card">
+                                                                        <div class="card-body text-center">
+                                                                            <h6 class="card-title">@L("Downstream Dependencies")</h6>
+                                                                            <h3 class="text-warning">0</h3>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-md-4">
+                                                                    <div class="card">
+                                                                        <div class="card-body text-center">
+                                                                            <h6 class="card-title">@L("External Dependencies")</h6>
+                                                                            <h3 class="text-primary">0</h3>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            
+                                                            <!-- Future: Add charts, graphs, or detailed dependency analysis here -->
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="tab-pane fade" id="js_pill_border_icon-7" role="tabpanel">
+
+                                <table id="impactTable">
+                                    <thead id="tableHeader">
+                                        <!-- Headers will be dynamically added here -->
+                                    </thead>
+                                    <tbody id="tableBody">
+                                        <!-- Rows will be dynamically added here -->
+                                    </tbody>
+                                </table>
+
+                                <div class="row mt-2">
+                                    <div class="col-md-12">
+                                        <div class="form-group">
+                                            <label for="BIGeneral_PeakPeriod">@L("Rationale")</label>
+                                            <textarea class="form-control" id="BIGeneral_PeakPeriod" value="@Model.BIGeneral.Rationale" type="text" name="rationale">@Model.BIGeneral.Rationale</textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row mt-2">
+                                    <div class="col-md-3">
+                                        <div class="form-group">
+                                            <label for="BIGeneral_MinimumLevel">@L("RTO")</label>
+                                            <input class="form-control" id="BIGeneral_MinimumLevel" value="@Model.BIGeneral.RTO" type="text" name="rTO" />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="form-group">
+                                            <label for="BIGeneral_MinimumLevel">@L("MTPD")</label>
+                                            <input class="form-control" id="BIGeneral_MinimumLevel" value="@Model.BIGeneral.MTPD" type="text" name="mTPD" />
+                                        </div>
+                                    </div>
+                                      @* <div class="col-md-3">
+                                        <div class="form-group">
+                                            <label for="BIGeneral_MinimumLevel">@L("MinimumLevel")</label>
+                                            <input class="form-control" id="BIGeneral_MinimumLevel" value="@Model.BIGeneral.MinimumLevel" type="text" name="minimumLevel" />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="form-group">
+                                            <label for="BIGeneral_MinimumLevel">@L("MinimumLevel")</label>
+                                            <input class="form-control" id="BIGeneral_MinimumLevel" value="@Model.BIGeneral.MinimumLevel" type="text" name="minimumLevel" />
+                                        </div>
+                                    </div> *@
+                                </div>
+                                <script>
+
+                                    // Get data from ViewBag
+                                    debugger;
+                                    var data = @Html.Raw(ViewBag.Data);
+                                    var headers = @Html.Raw(ViewBag.Headers);
+                                    var colorMapping = @Html.Raw(ViewBag.ColorMapping);
+
+                                    // Function to get color based on level using colorMapping
+                                    function getColor(level) {
+                                        return colorMapping[level] || 'white';
+                                    }
+
+                                    // Function to create table headers
+                                    function createTableHeaders(headers) {
+                                        const tableHeader = document.getElementById('tableHeader');
+                                        const headerRow = document.createElement('tr');
+                                         const th = document.createElement('th');
+                                            th.textContent = "Type of Impact";
+                                            headerRow.appendChild(th);
+                                        headers.forEach(header => {
+                                            const th = document.createElement('th');
+                                            th.textContent = header;
+                                            headerRow.appendChild(th);
+                                        });
+
+                                        tableHeader.appendChild(headerRow);
+                                    }
+
+                                    // Function to create table rows
+                                    function createTableRows(data) {
+                                        const tableBody = document.getElementById('tableBody');
+                                        tableBody.innerHTML = '';
+
+                                        data.forEach(item => {
+                                            const row = document.createElement('tr');
+
+                                            // Create the first cell for the ConsequenceType
+                                            const consequenceCell = document.createElement('td');
+                                            consequenceCell.textContent = item.ConsequenceType;
+                                            row.appendChild(consequenceCell);
+
+                                                                              // Calculate min and max from Scores array
+                                    var minScore = Math.min(item.Scores1);
+                                    var maxScore = Math.max(item.Scores1);
+                                                                              // Create cells for each level
+                                            item.Scores.forEach((level, index) => {
+                                                const cell = document.createElement('td');
+                                                cell.style.backgroundColor = getColor(level.toString());
+                                                const input = document.createElement('input');
+                                                input.type = 'number';
+                                                input.value = level;
+                                                input.min = 1;
+                                                input.max = 5;
+                                                input.id = `score_${item.ConsequenceType.replace(/\s+/g, '_')}_${index}`;
+                                                input.name = `scores[${item.ConsequenceType}][${index}]`;
+                                                
+                                                // Style the input
+                                                input.style.fontWeight = 'bold';
+                                                input.style.border = 'none';
+                                                input.style.outline = 'none';
+                                                input.style.background = 'transparent';
+                                                input.style.textAlign = 'center';
+                                                input.style.width = '100%';
+
+                                                // Add event listener to change color and validate min/max
+                                                input.addEventListener('input', (event) => {
+                                                    let value = parseInt(event.target.value);
+                                                    
+                                                    // Enforce min/max restrictions
+                                                    if (value < 1) {
+                                                        event.target.value = 1;
+                                                        value = 1;
+                                                    } else if (value > 5) {
+                                                        event.target.value = 5;
+                                                        value = 5;
+                                                    }
+                                                    
+                                                    input.style.backgroundColor = getColor(value.toString());
+                                                    cell.style.backgroundColor = getColor(value.toString());
+                                                });
+
+                                                // Add focusout event listener to set default value of 1 when empty
+                                                input.addEventListener('focusout', (event) => {
+                                                    if (!event.target.value || event.target.value.trim() === '') {
+                                                        event.target.value = 1;
+                                                        input.style.backgroundColor = getColor('1');
+                                                        cell.style.backgroundColor = getColor('1');
+                                                    }
+                                                });
+
+                                                cell.appendChild(input);
+                                                row.appendChild(cell);
+                                            });
+
+                                            tableBody.appendChild(row);
+                                        });
+                                    }
+
+                                    // Initialize the table with headers and data from ViewBag
+                                    createTableHeaders(headers);
+                                    createTableRows(data);
+                                </script>
+                            </div>
+
+
+                            <div class="tab-pane fade" id="js_pill_border_icon-8" role="tabpanel">
+
+                                
+                             
+                                </div>
+                             
+
+
+                            </div>
+
+                       
+                    </form> 
+
+                </div>
+            </div>
+            <div class="panel-content py-2 rounded-bottom border-faded border-left-0 border-right-0 border-bottom-0 text-muted d-flex">
+                <span class="mr-2">
+                    @L("LastModifiedBy") :
+
+              @*   </span>
+                @if (Model.RiskHazard.LastModifierUserId != null)
+                {
+                    var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + Model.RiskHazard.LastModifierUserId;
+
+                    <img src="@profilePicture" alt="me" class="profile-image-sm rounded-circle" />
+
+                } *@
+
+                <span class=" ml-auto mr-2">
+                    @L("LastModificationTime") :
+                </span>
+             @*    @if (Model.RiskHazard.LastModificationTime != null)
+                {
+
+                    <span>@Model.RiskHazard.LastModificationTime.Value.ToLocalTime()</span>
+
+                }
+ *@
+            </div>
+
+            <button type="button" id="@Model.BIProcess.Id" class="btn btn-success float-right mt-4 edithazard"><i class="fa fa-save"></i> @L("Save")</button>
+
+        </div>
+
+             <script>
+                         var _biProcessesService = abp.services.app.bIProcesses;
+
+              $('.edithazard').click(function (e) {
+            e.stopImmediatePropagation();
+            debugger;
+            var id = this.id;
+        
+            save(id);
+
+            
+        });
+
+
+          function save(id) {
+                debugger;
+                 _$biGeneralInformationForm = $('form[name="BIGeneralInformationsForm"]');
+                                                                _$biGeneralInformationForm.validate();
+                if (!_$biGeneralInformationForm.valid()) {
+                    return;
+                }
+                var biGeneral = _$biGeneralInformationForm.serializeFormToObject();
+                
+                // Collect dependency data and create JSON structure
+                var processId = $("#CId").val();
+                var processName = $("#Htitle").text().trim();
+                var processDepartment = $("#Htitle").data("department") || "Unknown"; // You may need to add department data
+                
+                // Collect upstream dependencies
+                var upstreamDependencies = [];
+                $('#upstreamTableBody tr').each(function() {
+                    var $row = $(this);
+                    var depProcessId = $row.data('process-id');
+                    var departmentName = $row.find('td strong').text().trim();
+                    var levelValue = parseInt($row.find('.dependency-slider').val());
+                    
+                    var levelName = 'Low';
+                    if (levelValue === 2) levelName = 'Medium';
+                    else if (levelValue === 3) levelName = 'High';
+                    
+                    if (depProcessId) {
+                        upstreamDependencies.push({
+                            processId: "process-" + depProcessId,
+                            department: departmentName,
+                            dependencyLevel: levelName
+                        });
+                    }
+                });
+                
+                // Collect downstream dependencies
+                var downstreamDependencies = [];
+                $('#downstreamTableBody tr').each(function() {
+                    var $row = $(this);
+                    var depProcessId = $row.data('process-id');
+                    var departmentName = $row.find('td strong').text().trim();
+                    var levelValue = parseInt($row.find('.downstream-dependency-slider').val());
+                    
+                    var levelName = 'Low';
+                    if (levelValue === 2) levelName = 'Medium';
+                    else if (levelValue === 3) levelName = 'High';
+                    
+                    if (depProcessId) {
+                        downstreamDependencies.push({
+                            processId: "process-" + depProcessId,
+                            department: departmentName,
+                            dependencyLevel: levelName
+                        });
+                    }
+                });
+                
+                // Create the main dependency JSON structure
+                var dependencyJson = {
+                    id: "process-" + processId,
+                    name: processName,
+                    department: processDepartment,
+                    dependencies: {
+                        upstream: upstreamDependencies,
+                        downstream: downstreamDependencies
+                    }
+                };
+                
+                // Add dependency JSON to biGeneral object
+                biGeneral.DependenciesJson = JSON.stringify(dependencyJson);
+                biGeneral.UpstreamDependenciesJson = JSON.stringify(upstreamDependencies.map(dep => ({
+                    processId: parseInt(dep.processId.replace('process-', '')),
+                    processTitle: dep.processId, // You may want to get actual title
+                    departmentId: 0, // You may want to get actual department ID
+                    departmentName: dep.department,
+                    dependencyLevel: dep.dependencyLevel === 'Low' ? 1 : dep.dependencyLevel === 'Medium' ? 2 : 3,
+                    type: 'Upstream'
+                })));
+                biGeneral.DownstreamDependenciesJson = JSON.stringify(downstreamDependencies.map(dep => ({
+                    processId: parseInt(dep.processId.replace('process-', '')),
+                    processTitle: dep.processId, // You may want to get actual title
+                    departmentId: 0, // You may want to get actual department ID
+                    departmentName: dep.department,
+                    dependencyLevel: dep.dependencyLevel === 'Low' ? 1 : dep.dependencyLevel === 'Medium' ? 2 : 3,
+                    type: 'Downstream'
+                })));
+
+                abp.ui.setBusy();
+                _biProcessesService.updateGeneral(
+                    biGeneral).done(function (data) {
+                        debugger;
+                        abp.notify.info(app.localize('SavedSuccessfully'));
+                        abp.event.trigger('app.UpdateProcessVC', { Id: id });
+
+           
+                        debugger;
+                 
+                    }).always(function () {
+                        abp.ui.clearBusy();
+                    });
+
+
+
+            };
+            $(document).off('focusin.modal');
+
+              $("#dnDepartments,#UpDepartments,#Vendors,#UpProcesses,#DnProcesses").select2();
+
+
+            //            $('#UpDepartments').on('change', function () {
+            //     debugger;
+            //     var selectedOptions = $(this).find(':selected').map(function ()
+            //     {
+            //         return $(this).val();
+            //     }).get().join(', ');
+            //     console.log('Selected options:', selectedOptions);
+            //     abp.event.trigger('app.UpdateDependencyProcess', { departments: selectedOptions,Type:1 })
+            // });
+
+            //   $('#dnDepartments').on('change', function () {
+            //     debugger;
+            //     var selectedOptions = $(this).find(':selected').map(function ()
+            //     {
+            //         return $(this).val();
+            //     }).get().join(', ');
+            //     console.log('Selected options:', selectedOptions);
+            //     abp.event.trigger('app.UpdateDependencyProcess', { departments: selectedOptions,Type:2 })
+            // });
+            
+            // Separate handlers for process dropdowns
+            $('#UpDepartments').on('change', function () {
+                var selectedDepartments = $(this).val();
+                var previouslySelectedDepartments = $(this).data('previous-value') || [];
+                
+                // Store current value for next comparison
+                $(this).data('previous-value', selectedDepartments);
+                
+                // Update badge counts and tab levels
+                updateDependencyBadgeCounts();
+                setTimeout(function() { updateTabHighestLevel('upstream'); }, 100); // Small delay to ensure sliders are initialized
+                
+                // Save current matrix state before updating processes
+                var currentUpstreamData = null;
+                if ($('#upstreamTableContainer').is(':visible')) {
+                    currentUpstreamData = saveUpstreamDependencies();
+                }
+                
+                // Handle matrix updates based on department changes
+                if (selectedDepartments && selectedDepartments.length > 0) {
+                    // Filter out processes from deleted departments first
+                    var filteredData = null;
+                    if (currentUpstreamData) {
+                        filteredData = filterDependenciesByDepartments(currentUpstreamData, selectedDepartments, 'Upstream');
+                    }
+                    
+                    // Populate dropdown and restore matrix
+                    populateProcessDropdownWithCallback(selectedDepartments, 'UpProcesses', function() {
+                        if (filteredData && filteredData.length > 0) {
+                            restoreUpstreamDependencies(filteredData);
+                        } else {
+                            $('#upstreamTableContainer').hide();
+                    updateTabHighestLevel('upstream');
+                        }
+                    });
+                } else {
+                    // No departments selected, hide table
+                    populateProcessDropdown(selectedDepartments, 'UpProcesses');
+                    $('#UpProcesses').val(null).trigger('change');
+                    $('#upstreamTableContainer').hide();
+                    updateTabHighestLevel('upstream');
+                }
+            });
+
+            $('#dnDepartments').on('change', function () {
+                var selectedDepartments = $(this).val();
+                var previouslySelectedDepartments = $(this).data('previous-value') || [];
+                
+                // Store current value for next comparison
+                $(this).data('previous-value', selectedDepartments);
+                
+                // Update badge counts and tab levels
+                updateDependencyBadgeCounts();
+                setTimeout(function() { updateTabHighestLevel('downstream'); }, 100); // Small delay to ensure sliders are initialized
+                
+                // Save current matrix state before updating processes
+                var currentDownstreamData = null;
+                if ($('#downstreamTableContainer').is(':visible')) {
+                    currentDownstreamData = saveDownstreamDependencies();
+                }
+                
+                // Handle matrix updates based on department changes
+                if (selectedDepartments && selectedDepartments.length > 0) {
+                    // Filter out processes from deleted departments first
+                    var filteredData = null;
+                    if (currentDownstreamData) {
+                        filteredData = filterDependenciesByDepartments(currentDownstreamData, selectedDepartments, 'Downstream');
+                    }
+                    
+                    // Populate dropdown and restore matrix
+                    populateProcessDropdownWithCallback(selectedDepartments, 'DnProcesses', function() {
+                        if (filteredData && filteredData.length > 0) {
+                            restoreDownstreamDependencies(filteredData);
+                        } else {
+                            $('#downstreamTableContainer').hide();
+                    updateTabHighestLevel('downstream');
+                        }
+                    });
+                } else {
+                    // No departments selected, hide table
+                    populateProcessDropdown(selectedDepartments, 'DnProcesses');
+                    $('#DnProcesses').val(null).trigger('change');
+                    $('#downstreamTableContainer').hide();
+                    updateTabHighestLevel('downstream');
+                }
+            });
+
+            // Handler for downstream process selection to populate dependency table
+            $('#DnProcesses').on('change', function () {
+                // Skip if we're currently restoring data
+                if (window.isRestoringDependencies) {
+                    return;
+                }
+                
+                // Update badge counts and tab levels
+                updateDependencyBadgeCounts();
+                setTimeout(function() { updateTabHighestLevel('downstream'); }, 100); // Small delay to ensure sliders are initialized
+                
+                var selectedProcesses = $(this).val();
+                var selectedDepartments = $('#dnDepartments').val();
+                
+                if (selectedProcesses && selectedProcesses.length > 0 && selectedDepartments && selectedDepartments.length > 0) {
+                    // Save current dependency levels before repopulating
+                    var currentLevels = {};
+                    if ($('#downstreamTableContainer').is(':visible')) {
+                        var currentData = saveDownstreamDependencies();
+                        if (currentData) {
+                            var dependencies = JSON.parse(currentData);
+                            $.each(dependencies, function(index, dep) {
+                                currentLevels[dep.processId] = dep.dependencyLevel;
+                            });
+                        }
+                    }
+                    
+                    populateDownstreamDependencyTableWithLevels(selectedDepartments, selectedProcesses, currentLevels);
+                } else {
+                    $('#downstreamTableContainer').hide();
+                    updateTabHighestLevel('downstream');
+                }
+            });
+
+            // Handler for process selection to populate dependency table
+            $('#UpProcesses').on('change', function () {
+                // Skip if we're currently restoring data
+                if (window.isRestoringDependencies) {
+                    return;
+                }
+                
+                // Update badge counts and tab levels
+                updateDependencyBadgeCounts();
+                setTimeout(function() { updateTabHighestLevel('upstream'); }, 100); // Small delay to ensure sliders are initialized
+                
+                var selectedProcesses = $(this).val();
+                var selectedDepartments = $('#UpDepartments').val();
+                
+                if (selectedProcesses && selectedProcesses.length > 0 && selectedDepartments && selectedDepartments.length > 0) {
+                    // Save current dependency levels before repopulating
+                    var currentLevels = {};
+                    if ($('#upstreamTableContainer').is(':visible')) {
+                        var currentData = saveUpstreamDependencies();
+                        if (currentData) {
+                            var dependencies = JSON.parse(currentData);
+                            $.each(dependencies, function(index, dep) {
+                                currentLevels[dep.processId] = dep.dependencyLevel;
+                            });
+                        }
+                    }
+                    
+                    populateUpstreamDependencyTableWithLevels(selectedDepartments, selectedProcesses, currentLevels);
+                } else {
+                    $('#upstreamTableContainer').hide();
+                    updateTabHighestLevel('upstream');
+                }
+            });
+
+              abp.event.on('app.UpdateDependencyProcess', function (input) {
+
+                abp.ui.setBusy();
+                //   e.preventDefault()
+                var type=input.Type;
+                $.get(abp.appPath + "App/BIProcesses/UpdateDependency",
+                    { Departments: input.departments, Type:input.Type },
+                    function (data) {
+                        debugger
+                        if(type==1)
+                        {
+                            $("#upD").html(" ");
+                        debugger
+                        $("#upD").html(data);
+                        }
+                        else{
+                            $("#dnD").html(" ");
+                        debugger
+                        $("#dnD").html(data);
+                        }
+                        
+
+                    }).always(function () {
+                        abp.ui.clearBusy();
+                    });
+
+            });
+
+
+
+            // Department selection change handlers for process dropdowns
+            // Enhanced function with callback for coordination
+            function populateProcessDropdownWithCallback(departmentIds, processDropdownId, callback) {
+                var $processDropdown = $('#' + processDropdownId);
+                
+                if (departmentIds && departmentIds.length > 0) {
+                    // Enable the dropdown and show loading
+                    $processDropdown.prop('disabled', false);
+                    $processDropdown.html('<option value="">@L("Loading")</option>');
+                    
+                    // Make AJAX call to get processes grouped by department
+                    $.ajax({
+                        url: abp.appPath + 'App/BIProcesses/GetProcessesForDependencyDropdown',
+                        type: 'POST',
+                        data: { departmentIds: departmentIds },
+                        success: function(response) {
+                            if (response.success && response.result) {
+                                var options = '<option value="">@L("SelectProcesses")</option>';
+                                
+                                // Group processes by department
+                                $.each(response.result.data, function(index, department) {
+                                    if (department.processes && department.processes.length > 0) {
+                                        options += '<optgroup label="' + department.departmentName + '">';
+                                        $.each(department.processes, function(pIndex, process) {
+                                            options += '<option value="' + process.id + '">' + process.title + '</option>';
+                                        });
+                                        options += '</optgroup>';
+                                    }
+                                });
+                                
+                                $processDropdown.html(options);
+                                
+                                // Reinitialize select2 if it exists
+                                if ($processDropdown.hasClass('select2-employee')) {
+                                    $processDropdown.select2();
+                                }
+                                
+                                // Execute callback after dropdown is populated
+                                if (callback && typeof callback === 'function') {
+                                    // Small delay to ensure DOM is updated
+                                    setTimeout(callback, 100);
+                                }
+                            } else {
+                                $processDropdown.html('<option value="">@L("NoProcessesFound")</option>');
+                                if (callback) callback();
+                            }
+                        },
+                        error: function() {
+                            $processDropdown.html('<option value="">@L("ErrorLoadingProcesses")</option>');
+                            if (callback) callback();
+                        }
+                    });
+                } else {
+                    // Disable dropdown if no departments selected
+                    $processDropdown.prop('disabled', true);
+                    $processDropdown.html('<option value="">@L("SelectDepartmentsFirst")</option>');
+                    if (callback) callback();
+                }
+            }
+
+            function populateProcessDropdown(departmentIds, processDropdownId) {
+                var $processDropdown = $('#' + processDropdownId);
+                
+                if (departmentIds && departmentIds.length > 0) {
+                    // Enable the dropdown and show loading
+                    $processDropdown.prop('disabled', false);
+                    $processDropdown.html('<option value="">@L("Loading")</option>');
+                    
+                    // Make AJAX call to get processes grouped by department
+                    $.ajax({
+                        url: abp.appPath + 'App/BIProcesses/GetProcessesForDependencyDropdown',
+                        type: 'POST',
+                        data: { departmentIds: departmentIds },
+                        success: function(response) {
+                            debugger
+                            if (response.success && response.result) {
+                                var options = '<option value="">@L("SelectProcesses")</option>';
+                                
+                                // Group processes by department
+                                $.each(response.result.data, function(index, department) {
+                                    if (department.processes && department.processes.length > 0) {
+                                        options += '<optgroup label="' + department.departmentName + '">';
+                                        $.each(department.processes, function(pIndex, process) {
+                                            options += '<option value="' + process.id + '">' + process.title + '</option>';
+                                        });
+                                        options += '</optgroup>';
+                                    }
+                                });
+                                
+                                $processDropdown.html(options);
+                                
+                                // Reinitialize select2 if it exists
+                                if ($processDropdown.hasClass('select2-employee')) {
+                                    $processDropdown.select2();
+                                }
+                            } else {
+                                $processDropdown.html('<option value="">@L("NoProcessesFound")</option>');
+                            }
+                        },
+                        error: function() {
+                            $processDropdown.html('<option value="">@L("ErrorLoadingProcesses")</option>');
+                        }
+                    });
+                } else {
+                    // Disable dropdown if no departments selected
+                    $processDropdown.prop('disabled', true);
+                    $processDropdown.html('<option value="">@L("SelectDepartmentsFirst")</option>');
+                }
+            }
+
+            // Function to populate upstream dependency table
+            function populateUpstreamDependencyTable(departmentIds, processIds) {
+                // Get department and process data from the dropdowns
+                var departments = {};
+                var processes = {};
+                
+                // Build department mapping
+                $('#UpDepartments option:selected').each(function() {
+                    departments[$(this).val()] = $(this).text();
+                });
+                
+                // Build process mapping  
+                $('#UpProcesses option:selected').each(function() {
+                    processes[$(this).val()] = {
+                        title: $(this).text(),
+                        departmentId: $(this).closest('optgroup').attr('label') || 'Unknown'
+                    };
+                });
+                
+                // Group processes by department
+                var departmentGroups = {};
+                $.each(processIds, function(index, processId) {
+                    var process = processes[processId];
+                    if (process) {
+                        var departmentName = process.departmentId;
+                        
+                        // Find actual department name from departments object
+                        $.each(departments, function(deptId, deptName) {
+                            if (departmentName === deptName || departmentName.includes(deptName)) {
+                                departmentName = deptName;
+                                return false;
+                            }
+                        });
+                        
+                        if (!departmentGroups[departmentName]) {
+                            departmentGroups[departmentName] = [];
+                        }
+                        
+                        departmentGroups[departmentName].push({
+                            processId: processId,
+                            processTitle: process.title,
+                            departmentId: departmentIds[0]
+                        });
+                    }
+                });
+                
+                var tableBody = $('#upstreamTableBody');
+                tableBody.empty();
+                
+                var rowIndex = 0;
+                
+                // Create table rows grouped by department
+                $.each(departmentGroups, function(departmentName, processList) {
+                    $.each(processList, function(index, processData) {
+                        var departmentCell = '';
+                        if (index === 0) {
+                            // Show department name only in first row of each group with hidden department ID field
+                            departmentCell = `<td class="align-middle" rowspan="${processList.length}">
+                                <strong>${departmentName}</strong>
+                                <input type="hidden" name="upstream_department_id_${processData.departmentId}" value="${processData.departmentId}">
+                            </td>`;
+                        }
+                        
+                        var row = `
+                            <tr data-process-id="${processData.processId}" data-department-id="${processData.departmentId}" data-department-name="${departmentName}">
+                                ${departmentCell}
+                                <td class="align-middle">
+                                    ${processData.processTitle}
+                                    <input type="hidden" name="upstream_process_id_${processData.processId}" value="${processData.processId}">
+                                </td>
+                                <td class="text-center">
+                                    <div class="dependency-level-container">
+                                        <input type="range" 
+                                               class="form-control-range dependency-slider" 
+                                               id="slider_${rowIndex}" 
+                                               min="1" 
+                                               max="3" 
+                                               value="1" 
+                                               data-process-id="${processData.processId}">
+                                        <div class="slider-labels mt-1">
+                                            <span class="badge1 badge-success level-low active">Low</span>
+                                            <span class="badge1 badge-warning level-medium">Medium</span>
+                                            <span class="badge1 badge-danger level-high">High</span>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>`;
+                        
+                        tableBody.append(row);
+                        rowIndex++;
+                    });
+                });
+                
+                // Show the table
+                $('#upstreamTableContainer').show();
+                
+                // Initialize slider event handlers
+                initializeDependencySliders();
+                
+                // Save current state as JSON
+                window.currentUpstreamDependenciesJson = saveUpstreamDependencies();
+                $('#hiddenUpstreamDependenciesJson').val(window.currentUpstreamDependenciesJson);
+            }
+            
+            // Enhanced upstream function that preserves dependency levels
+            function populateUpstreamDependencyTableWithLevels(departmentIds, processIds, currentLevels) {
+                // Get department and process data from the dropdowns
+                var departments = {};
+                var processes = {};
+                
+                // Build department mapping
+                $('#UpDepartments option:selected').each(function() {
+                    departments[$(this).val()] = $(this).text();
+                });
+                
+                // Build process mapping  
+                $('#UpProcesses option:selected').each(function() {
+                    processes[$(this).val()] = {
+                        title: $(this).text(),
+                        departmentId: $(this).closest('optgroup').attr('label') || 'Unknown'
+                    };
+                });
+                
+                var tableBody = $('#upstreamTableBody');
+                tableBody.empty();
+                
+                // Group processes by department
+                var departmentGroups = {};
+                
+                $.each(processIds, function(index, processId) {
+                    var process = processes[processId];
+                    if (process) {
+                        var departmentName = process.departmentId;
+                        var processTitle = process.title;
+                        
+                        // Find actual department name from departments object
+                        $.each(departments, function(deptId, deptName) {
+                            if (departmentName === deptName || departmentName.includes(deptName)) {
+                                departmentName = deptName;
+                                return false;
+                            }
+                        });
+                        
+                        if (!departmentGroups[departmentName]) {
+                            departmentGroups[departmentName] = [];
+                        }
+                        
+                        departmentGroups[departmentName].push({
+                            processId: processId,
+                            processTitle: processTitle,
+                            departmentId: departmentIds[0]
+                        });
+                    }
+                });
+                
+                var rowIndex = 0;
+                
+                // Create table rows grouped by department
+                $.each(departmentGroups, function(departmentName, processList) {
+                    $.each(processList, function(index, processData) {
+                        var departmentCell = '';
+                        if (index === 0) {
+                            // Show department name only in first row of each group with hidden department ID field
+                            departmentCell = `<td class="align-middle" rowspan="${processList.length}">
+                                <strong>${departmentName}</strong>
+                                <input type="hidden" name="upstream_department_id_${processData.departmentId}" value="${processData.departmentId}">
+                            </td>`;
+                        }
+                        
+                        // Use preserved level or default to 1 (Low)
+                        var preservedLevel = currentLevels[processData.processId] || 1;
+                        
+                        var row = `
+                            <tr data-process-id="${processData.processId}" data-department-id="${processData.departmentId}" data-department-name="${departmentName}">
+                                ${departmentCell}
+                                <td class="align-middle">
+                                    ${processData.processTitle}
+                                    <input type="hidden" name="upstream_process_id_${processData.processId}" value="${processData.processId}">
+                                </td>
+                                <td class="text-center">
+                                    <div class="dependency-level-container">
+                                        <input type="range" 
+                                               class="form-control-range dependency-slider" 
+                                               id="slider_${rowIndex}" 
+                                               min="1" 
+                                               max="3" 
+                                               value="${preservedLevel}" 
+                                               data-process-id="${processData.processId}">
+                                        <div class="slider-labels mt-1">
+                                            <span class="badge1 badge-success level-low ${preservedLevel == 1 ? 'active' : ''}">Low</span>
+                                            <span class="badge1 badge-warning level-medium ${preservedLevel == 2 ? 'active' : ''}">Medium</span>
+                                            <span class="badge1 badge-danger level-high ${preservedLevel == 3 ? 'active' : ''}">High</span>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>`;
+                        
+                        tableBody.append(row);
+                        rowIndex++;
+                    });
+                });
+                
+                // Show the table
+                $('#upstreamTableContainer').show();
+                
+                // Initialize slider event handlers
+                initializeDependencySliders();
+                
+                // Save current state as JSON
+                window.currentUpstreamDependenciesJson = saveUpstreamDependencies();
+                $('#hiddenUpstreamDependenciesJson').val(window.currentUpstreamDependenciesJson);
+            }
+            
+            // Function to initialize dependency level sliders
+            function initializeDependencySliders() {
+                $('.dependency-slider').off('input').on('input', function() {
+                    var value = parseInt($(this).val());
+                    var container = $(this).closest('.dependency-level-container');
+                    var badges = container.find('.badge');
+                    
+                    // Reset all badges
+                    badges.removeClass('active');
+                    
+                    // Activate appropriate badge based on value
+                    if (value === 1) {
+                        container.find('.level-low').addClass('active');
+                    } else if (value === 2) {
+                        container.find('.level-medium').addClass('active');
+                    } else if (value === 3) {
+                        container.find('.level-high').addClass('active');
+                    }
+                    
+                    // Save current state as JSON whenever level changes
+                    window.currentUpstreamDependenciesJson = saveUpstreamDependencies();
+                    $('#hiddenUpstreamDependenciesJson').val(window.currentUpstreamDependenciesJson);
+                    
+                    // Update upstream tab badge with highest level
+                    updateTabHighestLevel('upstream');
+                });
+            }
+
+            // Function to save upstream dependencies as JSON
+            function saveUpstreamDependencies() {
+                var dependencies = [];
+                
+                $('#upstreamTableBody tr').each(function() {
+                    var $row = $(this);
+                    var processId = $row.data('process-id');
+                    var departmentId = $row.data('department-id');
+                    var departmentName = $row.data('department-name') || $row.find('td strong').text();
+                    var processTitle = $row.find('td').filter(function() { return !$(this).find('strong').length && !$(this).find('.dependency-level-container').length; }).text();
+                    var levelValue = parseInt($row.find('.dependency-slider').val());
+                    
+                    var levelName = 'Low';
+                    if (levelValue === 2) levelName = 'Medium';
+                    else if (levelValue === 3) levelName = 'High';
+                    
+                    dependencies.push({
+                        processId: processId,
+                        departmentId: departmentId,
+                        departmentName: departmentName,
+                        processTitle: processTitle,
+                        dependencyLevel: levelValue,
+                        dependencyLevelName: levelName,
+                        type: 'Upstream'
+                    });
+                });
+                
+                return JSON.stringify(dependencies);
+            }
+
+            // Function to filter dependencies by selected departments
+            function filterDependenciesByDepartments(jsonData, selectedDepartmentIds, type) {
+                if (!jsonData || !selectedDepartmentIds || selectedDepartmentIds.length === 0) return [];
+                
+                try {
+                    var dependencies = JSON.parse(jsonData);
+                    
+                    // Get selected department names for comparison
+                    var selectedDepartmentNames = [];
+                    var dropdownSelector = type === 'Upstream' ? '#UpDepartments' : '#dnDepartments';
+                    $(dropdownSelector + ' option:selected').each(function() {
+                        selectedDepartmentNames.push($(this).text().trim());
+                    });
+                    
+                    // Filter dependencies using department name as the primary match
+                    var filteredDependencies = dependencies.filter(function(dep) {
+                        return dep.type === type && selectedDepartmentNames.includes(dep.departmentName);
+                    });
+                    
+                    return filteredDependencies;
+                } catch (e) {
+                    console.error('Error filtering dependencies:', e);
+                    return [];
+                }
+            }
+            
+            // Function to update badge counts for department and process selections
+            function updateDependencyBadgeCounts() {
+                // Update upstream counts
+                var upstreamDeptCount = $('#UpDepartments option:selected').length;
+                var upstreamProcessCount = $('#UpProcesses option:selected').length;
+                $('#upstreamDeptCount').text(upstreamDeptCount);
+                $('#upstreamProcessCount').text(upstreamProcessCount);
+                
+                // Update downstream counts  
+                var downstreamDeptCount = $('#dnDepartments option:selected').length;
+                var downstreamProcessCount = $('#DnProcesses option:selected').length;
+                $('#downstreamDeptCount').text(downstreamDeptCount);
+                $('#downstreamProcessCount').text(downstreamProcessCount);
+            }
+            
+            // Function to find highest dependency level in table and update tab badge
+            function updateTabHighestLevel(specificType) {
+                if (!specificType || specificType === 'upstream') {
+                    // Update upstream tab
+                    var upstreamHighest = getHighestLevelInTable('upstream');
+                    updateTabBadge('upstream', upstreamHighest);
+                }
+                
+                if (!specificType || specificType === 'downstream') {
+                    // Update downstream tab
+                    var downstreamHighest = getHighestLevelInTable('downstream');
+                    updateTabBadge('downstream', downstreamHighest);
+                }
+            }
+            
+            // Function to get highest dependency level from a table
+            function getHighestLevelInTable(type) {
+                var tableSelector = type === 'upstream' ? '#upstreamTableBody' : '#downstreamTableBody';
+                var containerSelector = type === 'upstream' ? '#upstreamTableContainer' : '#downstreamTableContainer';
+                var sliderClass = type === 'upstream' ? '.dependency-slider' : '.downstream-dependency-slider';
+                
+                // Check if table container is visible and has content
+                if (!$(containerSelector).is(':visible') || $(tableSelector + ' tr').length === 0) {
+                    return 0; // No dependencies or table is hidden
+                }
+                
+                var highestLevel = 0;
+                $(tableSelector + ' ' + sliderClass).each(function() {
+                    var level = parseInt($(this).val());
+                    if (level > highestLevel) {
+                        highestLevel = level;
+                    }
+                });
+                
+                return highestLevel;
+            }
+            
+            // Function to update tab with badge showing highest level
+            function updateTabBadge(type, level) {
+                var tabId = type === 'upstream' ? '#v-pills-upstream-tab' : '#v-pills-downstream-tab';
+                var baseText = type === 'upstream' ? '@L("Upstream")' : '@L("Downstream")';
+                var badgeId = type === 'upstream' ? 'upstreamLevelBadge' : 'downstreamLevelBadge';
+                
+                // Get or create the badge element
+                var $tab = $(tabId);
+                var $existingBadge = $tab.find('#' + badgeId);
+                
+                if (level > 0) {
+                    var levelText = '';
+                    var badgeClass = '';
+                    
+                    if (level === 3) {
+                        levelText = 'High';
+                        badgeClass = 'badge-danger';
+                    } else if (level === 2) {
+                        levelText = 'Medium';
+                        badgeClass = 'badge-warning';
+                    } else if (level === 1) {
+                        levelText = 'Low';
+                        badgeClass = 'badge-success';
+                    }
+                    
+                    if ($existingBadge.length > 0) {
+                        // Update existing badge
+                        $existingBadge.removeClass('badge-success badge-warning badge-danger').addClass(badgeClass).text(levelText);
+                    } else {
+                        // Create new badge
+                        var badgeHtml = ` <span class="badge1 badge-sm ${badgeClass}" id="${badgeId}">${levelText}</span>`;
+                        $tab.find('span.hidden-sm-down').append(badgeHtml);
+                    }
+                } else {
+                    // Remove badge if level is 0 (no dependencies)
+                    if ($existingBadge.length > 0) {
+                        $existingBadge.remove();
+                    }
+                }
+            }
+            
+            // Function to restore upstream dependencies without clearing dropdown selections
+            function restoreUpstreamDependencies(dependencies) {
+                if (!dependencies || dependencies.length === 0) return;
+                
+                window.isRestoringDependencies = true;
+                
+                var tableBody = $('#upstreamTableBody');
+                tableBody.empty();
+                
+                // Group dependencies by department
+                var departmentGroups = {};
+                var processIds = [];
+                var departmentIds = [];
+                
+                $.each(dependencies, function(index, dep) {
+                    if (!departmentGroups[dep.departmentName]) {
+                        departmentGroups[dep.departmentName] = [];
+                    }
+                    departmentGroups[dep.departmentName].push(dep);
+                    processIds.push(dep.processId.toString());
+                    if (departmentIds.indexOf(dep.departmentId) === -1) {
+                        departmentIds.push(dep.departmentId);
+                    }
+                });
+                
+                var rowIndex = 0;
+                
+                // Create table rows grouped by department
+                $.each(departmentGroups, function(departmentName, processList) {
+                    $.each(processList, function(index, dep) {
+                        var departmentCell = '';
+                        if (index === 0) {
+                            // Show department name only in first row of each department group
+                            departmentCell = `<td class="align-middle" rowspan="${processList.length}"><strong>${departmentName}</strong></td>`;
+                        }
+                        
+                        var row = `
+                            <tr data-process-id="${dep.processId}" data-department-id="${dep.departmentId}" data-department-name="${departmentName}">
+                                ${departmentCell}
+                                <td class="align-middle">${dep.processTitle}</td>
+                                <td class="text-center">
+                                    <div class="dependency-level-container">
+                                        <input type="range" 
+                                               class="form-control-range dependency-slider" 
+                                               id="slider_${rowIndex}" 
+                                               min="1" 
+                                               max="3" 
+                                               value="${dep.dependencyLevel}" 
+                                               data-process-id="${dep.processId}">
+                                        <div class="slider-labels mt-1">
+                                            <span class="badge1 badge-success level-low ${dep.dependencyLevel == 1 ? 'active' : ''}">Low</span>
+                                            <span class="badge1 badge-warning level-medium ${dep.dependencyLevel == 2 ? 'active' : ''}">Medium</span>
+                                            <span class="badge1 badge-danger level-high ${dep.dependencyLevel == 3 ? 'active' : ''}">High</span>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>`;
+                        
+                        tableBody.append(row);
+                        rowIndex++;
+                    });
+                });
+                
+                // Update dropdown selections to match restored data (without triggering change event)
+                $('#UpProcesses').val(processIds);
+                
+                // Trigger select2 update if it exists to show the selections visually
+                if ($('#UpProcesses').hasClass('select2-employee')) {
+                    $('#UpProcesses').trigger('change.select2');
+                }
+                
+                // Show the table
+                $('#upstreamTableContainer').show();
+                
+                // Initialize slider event handlers
+                initializeDependencySliders();
+                
+                // Update hidden field
+                window.currentUpstreamDependenciesJson = JSON.stringify(dependencies);
+                $('#hiddenUpstreamDependenciesJson').val(window.currentUpstreamDependenciesJson);
+                
+                // Clear restoration flag
+                window.isRestoringDependencies = false;
+                
+                // Update badge counts after restoration
+                updateDependencyBadgeCounts();
+                
+                // Update tab highest level after restoration
+                updateTabHighestLevel('upstream');
+            }
+            
+            // Function to restore downstream dependencies without clearing dropdown selections
+            function restoreDownstreamDependencies(dependencies) {
+                if (!dependencies || dependencies.length === 0) return;
+                
+                window.isRestoringDependencies = true;
+                
+                var tableBody = $('#downstreamTableBody');
+                tableBody.empty();
+                
+                // Group dependencies by department
+                var departmentGroups = {};
+                var processIds = [];
+                var departmentIds = [];
+                
+                $.each(dependencies, function(index, dep) {
+                    if (!departmentGroups[dep.departmentName]) {
+                        departmentGroups[dep.departmentName] = [];
+                    }
+                    departmentGroups[dep.departmentName].push(dep);
+                    processIds.push(dep.processId.toString());
+                    if (departmentIds.indexOf(dep.departmentId) === -1) {
+                        departmentIds.push(dep.departmentId);
+                    }
+                });
+                
+                var rowIndex = 0;
+                
+                // Create table rows grouped by department
+                $.each(departmentGroups, function(departmentName, processList) {
+                    $.each(processList, function(index, dep) {
+                        var departmentCell = '';
+                        if (index === 0) {
+                            // Show department name only in first row of each department group
+                            departmentCell = `<td class="align-middle" rowspan="${processList.length}"><strong>${departmentName}</strong></td>`;
+                        }
+                        
+                        var row = `
+                            <tr data-process-id="${dep.processId}" data-department-id="${dep.departmentId}" data-department-name="${departmentName}">
+                                ${departmentCell}
+                                <td class="align-middle">${dep.processTitle}</td>
+                                <td class="text-center">
+                                    <div class="dependency-level-container">
+                                        <input type="range" 
+                                               class="form-control-range downstream-dependency-slider" 
+                                               id="downstream_slider_${rowIndex}" 
+                                               min="1" 
+                                               max="3" 
+                                               value="${dep.dependencyLevel}" 
+                                               data-process-id="${dep.processId}">
+                                        <div class="slider-labels mt-1">
+                                            <span class="badge1 badge-success level-low ${dep.dependencyLevel == 1 ? 'active' : ''}">Low</span>
+                                            <span class="badge1 badge-warning level-medium ${dep.dependencyLevel == 2 ? 'active' : ''}">Medium</span>
+                                            <span class="badge1 badge-danger level-high ${dep.dependencyLevel == 3 ? 'active' : ''}">High</span>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>`;
+                        
+                        tableBody.append(row);
+                        rowIndex++;
+                    });
+                });
+                
+                // Update dropdown selections to match restored data (without triggering change event)
+                $('#DnProcesses').val(processIds);
+                
+                // Trigger select2 update if it exists to show the selections visually
+                if ($('#DnProcesses').hasClass('select2-employee')) {
+                    $('#DnProcesses').trigger('change.select2');
+                }
+                
+                // Show the table
+                $('#downstreamTableContainer').show();
+                
+                // Initialize slider event handlers
+                initializeDownstreamDependencySliders();
+                
+                // Update hidden field
+                window.currentDownstreamDependenciesJson = JSON.stringify(dependencies);
+                $('#hiddenDownstreamDependenciesJson').val(window.currentDownstreamDependenciesJson);
+                
+                // Clear restoration flag
+                window.isRestoringDependencies = false;
+                
+                // Update badge counts after restoration
+                updateDependencyBadgeCounts();
+                
+                // Update tab highest level after restoration
+                updateTabHighestLevel('downstream');
+            }
+
+            // Function to load and populate upstream dependencies from JSON
+            function loadUpstreamDependencies(jsonData) {
+                if (!jsonData) return;
+                
+                try {
+                    var dependencies = JSON.parse(jsonData);
+                    var tableBody = $('#upstreamTableBody');
+                    tableBody.empty();
+                    
+                    var rowIndex = 0;
+                    
+                    $.each(dependencies, function(index, dep) {
+                        if (dep.type === 'Upstream') {
+                            var row = `
+                                <tr data-process-id="${dep.processId}" data-department-id="${dep.departmentId}">
+                                    <td class="align-middle"><strong>${dep.departmentName}</strong></td>
+                                    <td class="align-middle">${dep.processTitle}</td>
+                                    <td class="text-center">
+                                        <div class="dependency-level-container">
+                                            <input type="range" 
+                                                   class="form-control-range dependency-slider" 
+                                                   id="slider_${rowIndex}" 
+                                                   min="1" 
+                                                   max="3" 
+                                                   value="${dep.dependencyLevel}" 
+                                                   data-process-id="${dep.processId}">
+                                            <div class="slider-labels mt-1">
+                                                <span class="badge1 badge-success level-low ${dep.dependencyLevel === 1 ? 'active' : ''}">Low</span>
+                                                <span class="badge1 badge-warning level-medium ${dep.dependencyLevel === 2 ? 'active' : ''}">Medium</span>
+                                                <span class="badge1 badge-danger level-high ${dep.dependencyLevel === 3 ? 'active' : ''}">High</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>`;
+                            
+                            tableBody.append(row);
+                            rowIndex++;
+                        }
+                    });
+                    
+                    if (dependencies.length > 0) {
+                        $('#upstreamTableContainer').show();
+                        initializeDependencySliders();
+                        
+                        // Also select the corresponding departments and processes in dropdowns
+                        populateDropdownsFromDependencies(dependencies);
+                        
+                        // Update badge counts and tab highest level after loading existing data
+                        setTimeout(function() {
+                            updateDependencyBadgeCounts();
+                            updateTabHighestLevel('upstream');
+                        }, 500); // Small delay to ensure sliders are initialized
+                    }
+                    
+                } catch (e) {
+                    console.error('Error loading upstream dependencies:', e);
+                }
+            }
+
+            // Function to populate dropdowns from loaded dependencies
+            function populateDropdownsFromDependencies(dependencies) {
+                var departmentIds = [];
+                var processIds = [];
+                
+                $.each(dependencies, function(index, dep) {
+                    if (dep.type === 'Upstream') {
+                        if (departmentIds.indexOf(dep.departmentId) === -1) {
+                            departmentIds.push(dep.departmentId);
+                        }
+                        if (processIds.indexOf(dep.processId) === -1) {
+                            processIds.push(dep.processId);
+                        }
+                    }
+                });
+                
+                // Set selected departments
+                $('#UpDepartments').val(departmentIds).trigger('change');
+                
+                // Wait for process dropdown to populate, then set selected processes
+                setTimeout(function() {
+                    $('#UpProcesses').val(processIds).trigger('change');
+                }, 1000);
+            }
+
+            // Function to populate downstream dependency table
+            function populateDownstreamDependencyTable(departmentIds, processIds) {
+                // Get department and process data from the dropdowns
+                var departments = {};
+                var processes = {};
+                
+                // Build department mapping
+                $('#dnDepartments option:selected').each(function() {
+                    departments[$(this).val()] = $(this).text();
+                });
+                
+                // Build process mapping  
+                $('#DnProcesses option:selected').each(function() {
+                    processes[$(this).val()] = {
+                        title: $(this).text(),
+                        departmentId: $(this).closest('optgroup').attr('label') || 'Unknown'
+                    };
+                });
+                
+                var tableBody = $('#downstreamTableBody');
+                tableBody.empty();
+                
+                // Group processes by department
+                var departmentGroups = {};
+                
+                $.each(processIds, function(index, processId) {
+                    var process = processes[processId];
+                    if (process) {
+                        var departmentName = process.departmentId;
+                        var processTitle = process.title;
+                        
+                        // Find actual department name from departments object
+                        $.each(departments, function(deptId, deptName) {
+                            if (departmentName === deptName || departmentName.includes(deptName)) {
+                                departmentName = deptName;
+                                return false;
+                            }
+                        });
+                        
+                        if (!departmentGroups[departmentName]) {
+                            departmentGroups[departmentName] = [];
+                        }
+                        
+                        departmentGroups[departmentName].push({
+                            processId: processId,
+                            processTitle: processTitle,
+                            departmentId: departmentIds[0]
+                        });
+                    }
+                });
+                
+                var rowIndex = 0;
+                
+                // Create table rows grouped by department
+                $.each(departmentGroups, function(departmentName, processList) {
+                    $.each(processList, function(index, processData) {
+                        var departmentCell = '';
+                        if (index === 0) {
+                            // Show department name only in first row of each department group with hidden department ID field
+                            departmentCell = `<td class="align-middle" rowspan="${processList.length}">
+                                <strong>${departmentName}</strong>
+                                <input type="hidden" name="downstream_department_id_${processData.departmentId}" value="${processData.departmentId}">
+                            </td>`;
+                        }
+                        
+                        var row = `
+                            <tr data-process-id="${processData.processId}" data-department-id="${processData.departmentId}" data-department-name="${departmentName}">
+                                ${departmentCell}
+                                <td class="align-middle">
+                                    ${processData.processTitle}
+                                    <input type="hidden" name="downstream_process_id_${processData.processId}" value="${processData.processId}">
+                                </td>
+                                <td class="text-center">
+                                    <div class="dependency-level-container">
+                                        <input type="range" 
+                                               class="form-control-range downstream-dependency-slider" 
+                                               id="downstream_slider_${rowIndex}" 
+                                               min="1" 
+                                               max="3" 
+                                               value="1" 
+                                               data-process-id="${processData.processId}">
+                                        <div class="slider-labels mt-1">
+                                            <span class="badge1 badge-success level-low active">Low</span>
+                                            <span class="badge1 badge-warning level-medium">Medium</span>
+                                            <span class="badge1 badge-danger level-high">High</span>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>`;
+                        
+                        tableBody.append(row);
+                        rowIndex++;
+                    });
+                });
+                
+                // Show the table
+                $('#downstreamTableContainer').show();
+                
+                // Initialize slider event handlers
+                initializeDownstreamDependencySliders();
+                
+                // Save current state as JSON
+                window.currentDownstreamDependenciesJson = saveDownstreamDependencies();
+                $('#hiddenDownstreamDependenciesJson').val(window.currentDownstreamDependenciesJson);
+            }
+            
+            // Enhanced downstream function that preserves dependency levels
+            function populateDownstreamDependencyTableWithLevels(departmentIds, processIds, currentLevels) {
+                // Get department and process data from the dropdowns
+                var departments = {};
+                var processes = {};
+                
+                // Build department mapping
+                $('#dnDepartments option:selected').each(function() {
+                    departments[$(this).val()] = $(this).text();
+                });
+                
+                // Build process mapping  
+                $('#DnProcesses option:selected').each(function() {
+                    processes[$(this).val()] = {
+                        title: $(this).text(),
+                        departmentId: $(this).closest('optgroup').attr('label') || 'Unknown'
+                    };
+                });
+                
+                var tableBody = $('#downstreamTableBody');
+                tableBody.empty();
+                
+                // Group processes by department
+                var departmentGroups = {};
+                
+                $.each(processIds, function(index, processId) {
+                    var process = processes[processId];
+                    if (process) {
+                        var departmentName = process.departmentId;
+                        var processTitle = process.title;
+                        
+                        // Find actual department name from departments object
+                        $.each(departments, function(deptId, deptName) {
+                            if (departmentName === deptName || departmentName.includes(deptName)) {
+                                departmentName = deptName;
+                                return false;
+                            }
+                        });
+                        
+                        if (!departmentGroups[departmentName]) {
+                            departmentGroups[departmentName] = [];
+                        }
+                        
+                        departmentGroups[departmentName].push({
+                            processId: processId,
+                            processTitle: processTitle,
+                            departmentId: departmentIds[0]
+                        });
+                    }
+                });
+                
+                var rowIndex = 0;
+                
+                // Create table rows grouped by department
+                $.each(departmentGroups, function(departmentName, processList) {
+                    $.each(processList, function(index, processData) {
+                        var departmentCell = '';
+                        if (index === 0) {
+                            // Show department name only in first row of each group with hidden department ID field
+                            departmentCell = `<td class="align-middle" rowspan="${processList.length}">
+                                <strong>${departmentName}</strong>
+                                <input type="hidden" name="downstream_department_id_${processData.departmentId}" value="${processData.departmentId}">
+                            </td>`;
+                        }
+                        
+                        // Use preserved level or default to 1 (Low)
+                        var preservedLevel = currentLevels[processData.processId] || 1;
+                        
+                        var row = `
+                            <tr data-process-id="${processData.processId}" data-department-id="${processData.departmentId}" data-department-name="${departmentName}">
+                                ${departmentCell}
+                                <td class="align-middle">
+                                    ${processData.processTitle}
+                                    <input type="hidden" name="downstream_process_id_${processData.processId}" value="${processData.processId}">
+                                </td>
+                                <td class="text-center">
+                                    <div class="dependency-level-container">
+                                        <input type="range" 
+                                               class="form-control-range downstream-dependency-slider" 
+                                               id="downstream_slider_${rowIndex}" 
+                                               min="1" 
+                                               max="3" 
+                                               value="${preservedLevel}" 
+                                               data-process-id="${processData.processId}">
+                                        <div class="slider-labels mt-1">
+                                            <span class="badge1 badge-success level-low ${preservedLevel == 1 ? 'active' : ''}">Low</span>
+                                            <span class="badge1 badge-warning level-medium ${preservedLevel == 2 ? 'active' : ''}">Medium</span>
+                                            <span class="badge1 badge-danger level-high ${preservedLevel == 3 ? 'active' : ''}">High</span>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>`;
+                        
+                        tableBody.append(row);
+                        rowIndex++;
+                    });
+                });
+                
+                // Show the table
+                $('#downstreamTableContainer').show();
+                
+                // Initialize slider event handlers
+                initializeDownstreamDependencySliders();
+                
+                // Save current state as JSON
+                window.currentDownstreamDependenciesJson = saveDownstreamDependencies();
+                $('#hiddenDownstreamDependenciesJson').val(window.currentDownstreamDependenciesJson);
+            }
+
+            // Function to initialize downstream dependency level sliders
+            function initializeDownstreamDependencySliders() {
+                $('.downstream-dependency-slider').off('input').on('input', function() {
+                    var value = parseInt($(this).val());
+                    var container = $(this).closest('.dependency-level-container');
+                    var badges = container.find('.badge');
+                    
+                    // Reset all badges
+                    badges.removeClass('active');
+                    
+                    // Activate appropriate badge based on value
+                    if (value === 1) {
+                        container.find('.level-low').addClass('active');
+                    } else if (value === 2) {
+                        container.find('.level-medium').addClass('active');
+                    } else if (value === 3) {
+                        container.find('.level-high').addClass('active');
+                    }
+                    
+                    // Save current state as JSON whenever level changes
+                    window.currentDownstreamDependenciesJson = saveDownstreamDependencies();
+                    $('#hiddenDownstreamDependenciesJson').val(window.currentDownstreamDependenciesJson);
+                    
+                    // Update downstream tab badge with highest level
+                    updateTabHighestLevel('downstream');
+                });
+            }
+
+            // Function to save downstream dependencies as JSON
+            function saveDownstreamDependencies() {
+                var dependencies = [];
+                
+                $('#downstreamTableBody tr').each(function() {
+                    var $row = $(this);
+                    var processId = $row.data('process-id');
+                    var departmentId = $row.data('department-id');
+                    var departmentName = $row.data('department-name');
+                    var processTitle = $row.find('td').last().prev().text(); // Get process title from second-to-last td
+                    var levelValue = parseInt($row.find('.downstream-dependency-slider').val());
+                    
+                    var levelName = 'Low';
+                    if (levelValue === 2) levelName = 'Medium';
+                    else if (levelValue === 3) levelName = 'High';
+                    
+                    dependencies.push({
+                        processId: processId,
+                        departmentId: departmentId,
+                        departmentName: departmentName,
+                        processTitle: processTitle,
+                        dependencyLevel: levelValue,
+                        dependencyLevelName: levelName,
+                        type: 'Downstream'
+                    });
+                });
+                
+                return JSON.stringify(dependencies);
+            }
+
+            // Function to load and populate downstream dependencies from JSON
+            function loadDownstreamDependencies(jsonData) {
+                if (!jsonData) return;
+                
+                try {
+                    var dependencies = JSON.parse(jsonData);
+                    var tableBody = $('#downstreamTableBody');
+                    tableBody.empty();
+                    
+                    var rowIndex = 0;
+                    
+                    $.each(dependencies, function(index, dep) {
+                        if (dep.type === 'Downstream') {
+                            var row = `
+                                <tr data-process-id="${dep.processId}" data-department-id="${dep.departmentId}">
+                                    <td class="align-middle"><strong>${dep.departmentName}</strong></td>
+                                    <td class="align-middle">${dep.processTitle}</td>
+                                    <td class="text-center">
+                                        <div class="dependency-level-container">
+                                            <input type="range" 
+                                                   class="form-control-range downstream-dependency-slider" 
+                                                   id="downstream_slider_${rowIndex}" 
+                                                   min="1" 
+                                                   max="3" 
+                                                   value="${dep.dependencyLevel}" 
+                                                   data-process-id="${dep.processId}">
+                                            <div class="slider-labels mt-1">
+                                                <span class="badge1 badge-success level-low ${dep.dependencyLevel === 1 ? 'active' : ''}">Low</span>
+                                                <span class="badge1 badge-warning level-medium ${dep.dependencyLevel === 2 ? 'active' : ''}">Medium</span>
+                                                <span class="badge1 badge-danger level-high ${dep.dependencyLevel === 3 ? 'active' : ''}">High</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>`;
+                            
+                            tableBody.append(row);
+                            rowIndex++;
+                        }
+                    });
+                    
+                    if (dependencies.length > 0) {
+                        $('#downstreamTableContainer').show();
+                        initializeDownstreamDependencySliders();
+                        
+                        // Also select the corresponding departments and processes in dropdowns
+                        populateDownstreamDropdownsFromDependencies(dependencies);
+                        
+                        // Update tab highest level after loading existing data
+                        setTimeout(function() {
+                            updateTabHighestLevel('downstream');
+                        }, 500); // Small delay to ensure sliders are initialized
+                    }
+                    
+                } catch (e) {
+                    console.error('Error loading downstream dependencies:', e);
+                }
+            }
+
+            // Function to populate downstream dropdowns from loaded dependencies
+            function populateDownstreamDropdownsFromDependencies(dependencies) {
+                var departmentIds = [];
+                var processIds = [];
+                
+                $.each(dependencies, function(index, dep) {
+                    if (dep.type === 'Downstream') {
+                        if (departmentIds.indexOf(dep.departmentId) === -1) {
+                            departmentIds.push(dep.departmentId);
+                        }
+                        if (processIds.indexOf(dep.processId) === -1) {
+                            processIds.push(dep.processId);
+                        }
+                    }
+                });
+                
+                // Set selected departments
+                $('#dnDepartments').val(departmentIds).trigger('change');
+                
+                // Wait for process dropdown to populate, then set selected processes
+                setTimeout(function() {
+                    $('#DnProcesses').val(processIds).trigger('change');
+                }, 1000);
+            }
+
+            // Global variables to store current dependencies JSON
+            window.currentUpstreamDependenciesJson = null;
+            window.currentDownstreamDependenciesJson = null;
+
+            // Initialize dependencies on page load if data exists
+            $(document).ready(function() {
+                // Check if we have existing upstream dependencies data
+                var existingUpstreamJson = '@Html.Raw(Model.BIProcess?.UpstreamDependenciesJson ?? "")';
+                if (existingUpstreamJson && existingUpstreamJson !== '') {
+                    setTimeout(function() {
+                        loadUpstreamDependencies(existingUpstreamJson);
+                    }, 2000); // Wait for dropdowns to initialize
+                }
+                
+                // Check if we have existing downstream dependencies data
+                var existingDownstreamJson = '@Html.Raw(Model.BIProcess?.DownstreamDependenciesJson ?? "")';
+                if (existingDownstreamJson && existingDownstreamJson !== '') {
+                    setTimeout(function() {
+                        loadDownstreamDependencies(existingDownstreamJson);
+                    }, 2500); // Wait a bit more for upstream to load first
+                }
+                
+                // Initialize badge counts and tab levels on page load
+                setTimeout(function() {
+                    updateDependencyBadgeCounts();
+                    updateTabHighestLevel('upstream');
+                    updateTabHighestLevel('downstream');
+                }, 3000); // Wait for all initializations to complete
+            });
+
+        </script> 
+
+        
+        <ejs-scripts></ejs-scripts>
+
+
+</div>

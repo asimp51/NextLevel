@@ -93,21 +93,28 @@
 
                     <ul class="nav nav-pills" role="tablist">
                         <li class="nav-item"><a class="nav-link active" data-toggle="tab" id="js1" data-id="1" href="#js_pill_border_icon-1">@L("General")</a></li>
+                        <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js7" data-id="7" href="#js_pill_border_icon-7">@L("ImpactAnalysis")</a></li>
+                    <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js6" data-id="6" href="#js_pill_border_icon-6">@L("Dependencies")</a></li>
+
                         <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js2" data-id="2" href="#js_pill_border_icon-2">@L("Vendors")</a></li>
                         <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js3" data-id="3" href="#js_pill_border_icon-3">@L("StaffDetail")</a></li>
                         <li class="nav-item"><a class="nav-link " data-toggle="tab" data-id="4" id="js4" href="#js_pill_border_icon-4">@L("DepartmentDetails")</a></li>
                         <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js5" data-id="5" href="#js_pill_border_icon-5">@L("Resources")</a></li>
-                        <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js6" data-id="6" href="#js_pill_border_icon-6">@L("Dependencies")</a></li>
-                        <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js7" data-id="7" href="#js_pill_border_icon-7">@L("ImpactAnalysis")</a></li>
 
                     </ul>
                     <form name="BIGeneralInformationsForm" role="form" novalidate class="form-validation">
 
-                        <input type="hidden" name="biProcessId" value="@Model.BIProcess.Id" />
+                        <input type="hidden" name="id" value="@Model.BIProcess.Id" />
                         
                         <!-- Hidden fields for storing dependency JSON data -->
                         <input type="hidden" id="hiddenUpstreamDependenciesJson" name="upstreamDependenciesJson" value="@Model.BIProcess?.UpstreamDependenciesJson" />
                         <input type="hidden" id="hiddenDownstreamDependenciesJson" name="downstreamDependenciesJson" value="@Model.BIProcess?.DownstreamDependenciesJson" />
+                        
+                        <!-- Hidden fields for comma-separated values -->
+                        <input type="hidden" id="BIGeneral_UpDepartments" name="upDepartments" value="@(Model.BIGeneral?.UpDepartments)" />
+                        <input type="hidden" id="BIGeneral_DNDepartments" name="dnDepartments" value="@(Model.BIGeneral?.DNDepartments)" />
+                        <input type="hidden" id="BIGeneral_UpProcesses" name="upProcesses" value="@(Model.BIGeneral?.UpProcesses)" />
+                        <input type="hidden" id="BIGeneral_DNProcesses" name="dnProcesses" value="@(Model.BIGeneral?.DNProcesses)" />
 
                         <div class="tab-content py-3">
                             <div class="tab-pane fade active show" id="js_pill_border_icon-1" role="tabpanel">
@@ -531,7 +538,7 @@
                                                 input.style.textAlign = 'center';
                                                 input.style.width = '100%';
 
-                                                // Add event listener to change color and validate min/max
+                                                // Add event listener to change color and validate min/max with cascading logic
                                                 input.addEventListener('input', (event) => {
                                                     let value = parseInt(event.target.value);
                                                     
@@ -544,6 +551,35 @@
                                                         value = 5;
                                                     }
                                                     
+                                                    // Get current row and column information
+                                                    const currentRow = event.target.closest('tr');
+                                                    const allInputsInRow = currentRow.querySelectorAll('input[type="number"]');
+                                                    const currentIndex = Array.from(allInputsInRow).indexOf(event.target);
+                                                    
+                                                    // Enforce cascading minimum values (forward propagation)
+                                                    for (let i = 0; i < allInputsInRow.length; i++) {
+                                                        if (i < currentIndex) {
+                                                            // Previous columns - check if current value violates minimum constraint
+                                                            const prevValue = parseInt(allInputsInRow[i].value) || 1;
+                                                            if (value < prevValue) {
+                                                                // Current value is less than previous column, set to previous value
+                                                                event.target.value = prevValue;
+                                                                value = prevValue;
+                                                                break;
+                                                            }
+                                                        } else if (i > currentIndex) {
+                                                            // Subsequent columns - update if their value is less than current
+                                                            const nextValue = parseInt(allInputsInRow[i].value) || 1;
+                                                            if (nextValue < value) {
+                                                                allInputsInRow[i].value = value;
+                                                                // Update color for the next input
+                                                                allInputsInRow[i].style.backgroundColor = getColor(value.toString());
+                                                                allInputsInRow[i].closest('td').style.backgroundColor = getColor(value.toString());
+                                                            }
+                                                        }
+                                                    }
+                                                    
+                                                    // Update current cell color
                                                     input.style.backgroundColor = getColor(value.toString());
                                                     cell.style.backgroundColor = getColor(value.toString());
                                                 });
@@ -637,6 +673,7 @@
                 if (!_$biGeneralInformationForm.valid()) {
                     return;
                 }
+                      
                 var biGeneral = _$biGeneralInformationForm.serializeFormToObject();
                 
                 // Collect dependency data and create JSON structure
@@ -644,77 +681,114 @@
                 var processName = $("#Htitle").text().trim();
                 var processDepartment = $("#Htitle").data("department") || "Unknown"; // You may need to add department data
                 
-                // Collect upstream dependencies
-                var upstreamDependencies = [];
-                $('#upstreamTableBody tr').each(function() {
-                    var $row = $(this);
-                    var depProcessId = $row.data('process-id');
-                    var departmentName = $row.find('td strong').text().trim();
-                    var levelValue = parseInt($row.find('.dependency-slider').val());
+                // Helper function to group dependencies by department
+                function groupDependenciesByDepartment(tableBodyId, sliderClass) {
+                    var dependencyGroups = {};
+                    var lastDepartmentName = '';
+                    var lastDepartmentId = '';
                     
-                    var levelName = 'Low';
-                    if (levelValue === 2) levelName = 'Medium';
-                    else if (levelValue === 3) levelName = 'High';
+                    $(tableBodyId + ' tr').each(function() {
+                        var $row = $(this);
+                        var depProcessId = $row.data('process-id');
+                        var depDepartmentId = $row.data('department-id') || '';
+                        
+                        // Handle rowspan: use department from current row or previous row
+                        var departmentName = $row.find('td strong').text().trim();
+                        if (!departmentName && depDepartmentId === lastDepartmentId) {
+                            // This row doesn't have department cell due to rowspan, use previous
+                            departmentName = lastDepartmentName;
+                        } else if (departmentName) {
+                            // This row has department cell, update our tracking
+                            lastDepartmentName = departmentName;
+                            lastDepartmentId = depDepartmentId;
+                        }
+                        
+                        // Get process title - handle different table structures
+                        var processTitle = '';
+                        if ($row.find('td strong').length > 0) {
+                            // Row with department cell - process is in 2nd td
+                            processTitle = $row.find('td').eq(1).text().trim();
+                        } else {
+                            // Row without department cell (rowspan) - process is in 1st td
+                            processTitle = $row.find('td').eq(0).text().trim();
+                        }
+                        
+                        var levelValue = parseInt($row.find(sliderClass).val());
+                        
+                        var levelName = 'Low';
+                        if (levelValue === 2) levelName = 'Medium';
+                        else if (levelValue === 3) levelName = 'High';
+                        
+                        if (depProcessId && departmentName && processTitle) {
+                            var departmentKey = depDepartmentId + '_' + departmentName;
+                            
+                            if (!dependencyGroups[departmentKey]) {
+                                dependencyGroups[departmentKey] = {
+                                    departmentId: depDepartmentId.toString(),
+                                    departmentName: departmentName,
+                                    processes: []
+                                };
+                            }
+                            
+                            dependencyGroups[departmentKey].processes.push({
+                                processId: depProcessId.toString(),
+                                processName: processTitle,
+                                dependencyLevel: levelValue,
+                                dependencyLevelName: levelName
+                            });
+                        }
+                    });
                     
-                    if (depProcessId) {
-                        upstreamDependencies.push({
-                            processId: "process-" + depProcessId,
-                            department: departmentName,
-                            dependencyLevel: levelName
-                        });
-                    }
-                });
+                    return Object.values(dependencyGroups);
+                }
                 
-                // Collect downstream dependencies
-                var downstreamDependencies = [];
-                $('#downstreamTableBody tr').each(function() {
-                    var $row = $(this);
-                    var depProcessId = $row.data('process-id');
-                    var departmentName = $row.find('td strong').text().trim();
-                    var levelValue = parseInt($row.find('.downstream-dependency-slider').val());
-                    
-                    var levelName = 'Low';
-                    if (levelValue === 2) levelName = 'Medium';
-                    else if (levelValue === 3) levelName = 'High';
-                    
-                    if (depProcessId) {
-                        downstreamDependencies.push({
-                            processId: "process-" + depProcessId,
-                            department: departmentName,
-                            dependencyLevel: levelName
-                        });
-                    }
-                });
+                // Collect upstream and downstream dependencies grouped by department
+                var upstreamDependencies = groupDependenciesByDepartment('#upstreamTableBody', '.dependency-slider');
+                var downstreamDependencies = groupDependenciesByDepartment('#downstreamTableBody', '.downstream-dependency-slider');
                 
                 // Create the main dependency JSON structure
                 var dependencyJson = {
-                    id: "process-" + processId,
-                    name: processName,
-                    department: processDepartment,
+                    processId: processId,
+                    processName: processName,
                     dependencies: {
                         upstream: upstreamDependencies,
                         downstream: downstreamDependencies
                     }
                 };
                 
+                // Add department only if it's not "Unknown"
+                if (processDepartment && processDepartment !== "Unknown") {
+                    dependencyJson.departmentName = processDepartment;
+                }
+                
+                // Helper function to flatten grouped dependencies for backward compatibility
+                function flattenDependencies(groupedDeps, type) {
+                    var flatDeps = [];
+                    groupedDeps.forEach(function(dept) {
+                        // Skip departments with empty names
+                        if (!dept.departmentName || dept.departmentName.trim() === '') {
+                            return;
+                        }
+                        
+                        dept.processes.forEach(function(process) {
+                            flatDeps.push({
+                                processId: parseInt(process.processId),
+                                processTitle: process.processName,
+                                departmentId: parseInt(dept.departmentId) || 0,
+                                departmentName: dept.departmentName,
+                                dependencyLevel: process.dependencyLevel,
+                                dependencyLevelName: process.dependencyLevelName,
+                                type: type
+                            });
+                        });
+                    });
+                    return flatDeps;
+                }
+                
                 // Add dependency JSON to biGeneral object
                 biGeneral.DependenciesJson = JSON.stringify(dependencyJson);
-                biGeneral.UpstreamDependenciesJson = JSON.stringify(upstreamDependencies.map(dep => ({
-                    processId: parseInt(dep.processId.replace('process-', '')),
-                    processTitle: dep.processId, // You may want to get actual title
-                    departmentId: 0, // You may want to get actual department ID
-                    departmentName: dep.department,
-                    dependencyLevel: dep.dependencyLevel === 'Low' ? 1 : dep.dependencyLevel === 'Medium' ? 2 : 3,
-                    type: 'Upstream'
-                })));
-                biGeneral.DownstreamDependenciesJson = JSON.stringify(downstreamDependencies.map(dep => ({
-                    processId: parseInt(dep.processId.replace('process-', '')),
-                    processTitle: dep.processId, // You may want to get actual title
-                    departmentId: 0, // You may want to get actual department ID
-                    departmentName: dep.department,
-                    dependencyLevel: dep.dependencyLevel === 'Low' ? 1 : dep.dependencyLevel === 'Medium' ? 2 : 3,
-                    type: 'Downstream'
-                })));
+                biGeneral.UpstreamDependenciesJson = JSON.stringify(flattenDependencies(upstreamDependencies, 'Upstream'));
+                biGeneral.DownstreamDependenciesJson = JSON.stringify(flattenDependencies(downstreamDependencies, 'Downstream'));
 
                 abp.ui.setBusy();
                 _biProcessesService.updateGeneral(
@@ -766,6 +840,9 @@
                 // Store current value for next comparison
                 $(this).data('previous-value', selectedDepartments);
                 
+                // Update hidden field with comma-separated department values
+                $('#BIGeneral_UpDepartments').val(selectedDepartments ? selectedDepartments.join(',') : '');
+                
                 // Update badge counts and tab levels
                 updateDependencyBadgeCounts();
                 setTimeout(function() { updateTabHighestLevel('upstream'); }, 100); // Small delay to ensure sliders are initialized
@@ -808,6 +885,9 @@
                 
                 // Store current value for next comparison
                 $(this).data('previous-value', selectedDepartments);
+                
+                // Update hidden field with comma-separated department values
+                $('#BIGeneral_DNDepartments').val(selectedDepartments ? selectedDepartments.join(',') : '');
                 
                 // Update badge counts and tab levels
                 updateDependencyBadgeCounts();
@@ -852,6 +932,10 @@
                     return;
                 }
                 
+                // Update hidden field with comma-separated process values
+                var selectedProcesses = $(this).val();
+                $('#BIGeneral_DNProcesses').val(selectedProcesses ? selectedProcesses.join(',') : '');
+                
                 // Update badge counts and tab levels
                 updateDependencyBadgeCounts();
                 setTimeout(function() { updateTabHighestLevel('downstream'); }, 100); // Small delay to ensure sliders are initialized
@@ -885,6 +969,10 @@
                 if (window.isRestoringDependencies) {
                     return;
                 }
+                
+                // Update hidden field with comma-separated process values
+                var selectedProcesses = $(this).val();
+                $('#BIGeneral_UpProcesses').val(selectedProcesses ? selectedProcesses.join(',') : '');
                 
                 // Update badge counts and tab levels
                 updateDependencyBadgeCounts();

@@ -54,7 +54,9 @@ namespace GRC.BCM
         public virtual string UpDepartments { get; set; }
 
         public virtual string DNDepartments { get; set; }
+        public virtual string UpProcesses { get; set; }
 
+        public virtual string DNProcesses { get; set; }
         public virtual string EActivity { get; set; }
 
         public virtual string UActivity { get; set; }
@@ -71,6 +73,7 @@ namespace GRC.BCM
         public virtual string RTO { get; set; }
         public virtual string MTPD { get; set; }
         public virtual string MBCO { get; set; }
+        public virtual string ImpactMatrix { get; set; }
 
         public virtual string WorsePossibleTimeOfDisruption { get; set; }
 

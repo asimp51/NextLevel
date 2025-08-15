@@ -54,6 +54,10 @@ namespace GRC.BCM.Dtos
         public virtual string RTO { get; set; }
         public virtual string MTPD { get; set; }
         public virtual string MBCO { get; set; }
+        public virtual string Rationale { get; set; }
+        public virtual string WorsePossibleTimeOfDisruption { get; set; }
+        public virtual string UpProcesses { get; set; }
+        public virtual string DNProcesses { get; set; }
 
     }
 }

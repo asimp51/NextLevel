@@ -29,13 +29,15 @@ namespace GRC.BCM
         private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
         private readonly IRepository<BusinessImpact, int> _lookup_businessImpactRepository;
         private readonly IRepository<BIGeneral> _biGeneralRepository;
+        private readonly IBIGeneralsAppService _biGeneralsAppService;
 
-        public BIProcessesAppService(IRepository<BIGeneral> biGeneralRepository,IRepository<BIProcess> biProcessRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<BusinessImpact, int> lookup_businessImpactRepository)
+        public BIProcessesAppService(IRepository<BIGeneral> biGeneralRepository,IRepository<BIProcess> biProcessRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<BusinessImpact, int> lookup_businessImpactRepository, IBIGeneralsAppService biGeneralsAppService)
         {
             _biProcessRepository = biProcessRepository;
             _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
             _lookup_businessImpactRepository = lookup_businessImpactRepository;
             _biGeneralRepository = biGeneralRepository;
+            _biGeneralsAppService = biGeneralsAppService;
         }
 
         public async Task<PagedResultDto<GetBIProcessForViewDto>> GetAll(GetAllBIProcessesInput input)
@@ -146,14 +148,14 @@ namespace GRC.BCM
 
         public async Task<GetBIProcessForEditOutput> GetProcessForView(int id)
         {
-            var riskHazard = (from rh in _biProcessRepository.GetAll().Include(c => c.BIGenerals)
-                              .Include(c => c.BIVendors)
+            var biProcess = (from rh in _biProcessRepository.GetAll()//.Include(c => c.BIGenerals)
+                           //   .Include(c => c.BIVendors)
                             //  .Include(c => c.RiskHazardResponsibilties)
                               where rh.Id == id
                               select rh).FirstOrDefault();
 
 
-            var output = new GetBIProcessForEditOutput { BIProcess = ObjectMapper.Map<CreateOrEditBIProcessDto>(riskHazard) };
+            var output = new GetBIProcessForEditOutput { BIProcess = ObjectMapper.Map<CreateOrEditBIProcessDto>(biProcess)/*,BIGenerals= biProcess.BIGenerals.Count() != 0 ? ObjectMapper.Map<BIGeneralDto>(biProcess.BIGenerals.FirstOrDefault()) : new BIGeneralDto()*/ };
         
             return output;
         }
@@ -190,40 +192,70 @@ namespace GRC.BCM
             }
 
         }
-        public async Task UpdateGeneral(CreateOrEditBIProcessDto input)
+        public async Task UpdateGeneral(dynamic input)
         {
-            var biProcess = await _biProcessRepository.FirstOrDefaultAsync((int)input.Id);
+            // Convert dynamic input to proper structure
+            var processId = Convert.ToInt32(input.id ?? input.Id);
             
-            // Update basic process information
-            ObjectMapper.Map(input, biProcess);
-            
-            // Save dependency JSON data to BIProcess fields
-            if (!string.IsNullOrWhiteSpace(input.DependenciesJson))
+            // Create BIGeneralDto from the flat input structure
+            var biGeneralDto = new CreateOrEditBIGeneralDto
             {
-                biProcess.DependenciesJson = input.DependenciesJson;
+                BIProcessId = processId,
+                Description = input.description,
+                PeakPeriod = input.peakPeriod,
+                MinimumLevel = input.minimumLevel,
+                PrimaryLocation = input.primaryLocation,
+                IsRemoteWorkPosibble = input.isRemoteWorkPosibble,
+                Teams = input.teams,
+                FTEMax = input.fTEMax,
+                FTEMin = input.fTEMin,
+                ProcessOwner = input.processOwner,
+                UpDepartments = input.upDepartments,
+                DNDepartments = input.dnDepartments,
+                UpProcesses = input.upProcesses,
+                DNProcesses = input.dnProcesses,
+                EActivity = input.eActivity,
+                EComments = input.eComments,
+                Rationale = input.rationale,
+                RTO = input.rTO,
+                MTPD = input.mTPD,
+                MBCO = input.mBCO
+            };
+            
+            // Handle BIGenerals data
+            await _biGeneralsAppService.CreateOrEdit(biGeneralDto);
+            
+            var biProcess = await _biProcessRepository.FirstOrDefaultAsync(processId);
+            
+            // Save dependency JSON data to BIProcess fields  
+            if (!string.IsNullOrWhiteSpace(Convert.ToString(input.UpstreamDependenciesJson)))
+            {
+                biProcess.UpstreamDependenciesJson = Convert.ToString(input.UpstreamDependenciesJson);
             }
             
-            if (!string.IsNullOrWhiteSpace(input.UpstreamDependenciesJson))
+            if (!string.IsNullOrWhiteSpace(Convert.ToString(input.DownstreamDependenciesJson)))
             {
-                biProcess.UpstreamDependenciesJson = input.UpstreamDependenciesJson;
+                biProcess.DownstreamDependenciesJson = Convert.ToString(input.DownstreamDependenciesJson);
             }
             
-            if (!string.IsNullOrWhiteSpace(input.DownstreamDependenciesJson))
+            if (!string.IsNullOrWhiteSpace(Convert.ToString(input.DependenciesJson)))
             {
-                biProcess.DownstreamDependenciesJson = input.DownstreamDependenciesJson;
+                biProcess.DependenciesJson = Convert.ToString(input.DependenciesJson);
             }
             
             await _biProcessRepository.UpdateAsync(biProcess);
             
             // Handle bidirectional dependency synchronization if dependency data is provided
-            if (!string.IsNullOrWhiteSpace(input.UpstreamDependenciesJson) || !string.IsNullOrWhiteSpace(input.DownstreamDependenciesJson))
+            string upstreamJson = Convert.ToString(input.UpstreamDependenciesJson);
+            string downstreamJson = Convert.ToString(input.DownstreamDependenciesJson);
+            
+            if (!string.IsNullOrWhiteSpace(upstreamJson) || !string.IsNullOrWhiteSpace(downstreamJson))
             {
-                // Use the BIGeneralsAppService for dependency sync
-                var biGeneralsService = IocManager.Resolve<IBIGeneralsAppService>();
-                await biGeneralsService.UpdateProcessDependencies(
+                // Use the injected BIGeneralsAppService for dependency sync
+                await _biGeneralsAppService.UpdateProcessDependencies(
                     biProcess.Id, 
-                    input.UpstreamDependenciesJson ?? string.Empty, 
-                    input.DownstreamDependenciesJson ?? string.Empty
+                    upstreamJson ?? string.Empty, 
+                    downstreamJson ?? string.Empty
                 );
             }
         }

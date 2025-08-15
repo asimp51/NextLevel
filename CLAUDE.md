@@ -114,3 +114,78 @@ Domain areas organized by module (e.g., RiskManagement/, Inspection/, InternalAu
 - **SignalR** for real-time notifications
 - Database supports **SQL Server** via Entity Framework Core
 - File uploads handled through **Azure Blob Storage** integration
+
+## CorrectiveAction Module Workflow Modifications
+
+### Overview
+The CorrectiveAction module was enhanced to allow creators and administrators better access to workflow sections while maintaining proper access controls for regular users.
+
+### Key Changes Made
+
+#### 1. Index Datatable Edit Visibility Fix
+**File**: `src/GRC.Web.Mvc/wwwroot/view-resources/Areas/App/Views/CorrectiveActions/Index.js`
+- **Lines 75-82**: Enhanced edit button visibility condition to allow creators and assigned users to see edit options
+- **Logic**: Users can see edit button if they have general edit permissions OR are the creator OR are assigned to any workflow step
+
+#### 2. Workflow Section Access Control
+**File**: `src/GRC.Web.Mvc/Areas/App/Views/CorrectiveActions/CreateOrEdit.cshtml`
+
+##### Panel Overlay Admin Exceptions
+Added `!IsGranted(AppPermissions.Pages_Administration)` to all panel overlay conditions:
+- **Line 902**: Containment section overlay condition  
+- **Line 1296**: Investigation section overlay condition
+- **Line 1622**: Correction section overlay condition  
+- **Line 1948**: Review and Approve section overlay condition
+- **Line 2083**: Implementation section overlay condition
+- **Line 2286**: Review and Verification section overlay condition
+
+##### Creator Participation in Workflow
+Enhanced workflow conditions to allow creators to participate when they have appropriate roles:
+- **Lines 2651-2663**: Modified Save button conditions to allow creator participation
+- **Lines 1287-1294**: Fixed containment section visibility for MR creators
+- **Lines 1613-1620**: Fixed investigation section visibility for assigned creators
+- **Lines 2074-2081**: Fixed implementation section visibility for assigned creators
+
+### Access Control Behavior
+
+#### Regular Users
+- Can only work on workflow sections they're specifically assigned to
+- Other sections show overlay restrictions with access denied messages
+- Must have appropriate workflow assignments to participate
+
+#### Admin Users (Pages_Administration permission)
+- Have unrestricted access to all workflow sections regardless of assignments
+- No overlay restrictions applied
+- Can edit and modify any CorrectiveAction at any workflow stage
+
+#### Creator/Initiator Users  
+- Can see edit buttons in Index datatable for their own CARs
+- Can participate in workflow sections when assigned appropriate roles
+- Management Representatives (MR) can access MR functions on their own CARs
+- Can access workflow sections when assigned (containment, investigation, etc.)
+
+### Technical Implementation Details
+
+#### Permission Checks Used
+- `IsGranted(AppPermissions.Pages_Administration)` for admin bypass
+- `AbpSession.UserId` comparisons for creator and assignment checks
+- Role-based checks for Management Representative (IsMR)
+
+#### Workflow Status Integration
+- Status progression: WaitingForApproval → ReviewedAndAssigned → Containment → Investigation → Implementation → etc.
+- Section visibility tied to workflow status progression
+- Assignment-based access control integrated with status checks
+
+### Files Modified
+1. `src/GRC.Web.Mvc/wwwroot/view-resources/Areas/App/Views/CorrectiveActions/Index.js`
+2. `src/GRC.Web.Mvc/Areas/App/Views/CorrectiveActions/CreateOrEdit.cshtml`
+
+### Key Workflow Assignments
+- `CreatorUserId` - Original CAR initiator
+- `CorrectionAssignedTo` - Containment/Correction team member
+- `InvestigationUserId` - Investigation/Cause Analysis team member  
+- `CorrectiveUserId` - Corrective Action implementation team member
+- `ReviewAndApproveUserId` - Review and approval team member
+- `ReviewAndVerificationUserId` - Final verification team member
+
+This implementation ensures proper segregation of duties while providing administrative flexibility and creator participation when appropriately assigned.

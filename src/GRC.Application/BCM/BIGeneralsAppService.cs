@@ -192,7 +192,9 @@ namespace GRC.BCM
             var  BIGeneral = ObjectMapper.Map<CreateOrEditBIGeneralDto>(biGeneral) ?? new CreateOrEditBIGeneralDto();
             BIGeneral.VendorsList = BIGeneral.Vendors != null ? BIGeneral.Vendors.Split(',').Select(item => { int.TryParse(item, out int id); return id; }).ToArray() : null;
             BIGeneral.DepartmentList = BIGeneral.UpDepartments != null ? BIGeneral.UpDepartments.Split(',').Select(item => { long.TryParse(item, out long id); return id; }).ToArray() : null; 
-            BIGeneral.DepartmentList1 = BIGeneral.DNDepartments != null ? BIGeneral.DNDepartments.Split(',').Select(item => { long.TryParse(item, out long id); return id; }).ToArray() : null; 
+            BIGeneral.DepartmentList1 = BIGeneral.DNDepartments != null ? BIGeneral.DNDepartments.Split(',').Select(item => { long.TryParse(item, out long id); return id; }).ToArray() : null;
+            BIGeneral.UpProcessesList = BIGeneral.UpProcesses != null ? BIGeneral.UpProcesses.Split(',').Select(item => { int.TryParse(item, out int id); return id; }).ToArray() : null;
+            BIGeneral.DownProcessesList = BIGeneral.DNProcesses != null ? BIGeneral.DNProcesses.Split(',').Select(item => { int.TryParse(item, out int id); return id; }).ToArray() : null;
 
 
 

@@ -2516,6 +2516,9 @@ namespace GRC.Migrations
                     b.Property<string>("DNDepartments")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("DNProcesses")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<long?>("DeleterUserId")
                         .HasColumnType("bigint");
 
@@ -2542,6 +2545,9 @@ namespace GRC.Migrations
 
                     b.Property<int?>("FTEMin")
                         .HasColumnType("int");
+
+                    b.Property<string>("ImpactMatrix")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
@@ -2595,6 +2601,9 @@ namespace GRC.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("UpDepartments")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UpProcesses")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Vendors")

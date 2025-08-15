@@ -8,6 +8,8 @@ namespace GRC.BCM.Dtos
     public class GetBIProcessForEditOutput
     {
         public CreateOrEditBIProcessDto BIProcess { get; set; }
+        public virtual BIGeneralDto BIGenerals { get; set; }
+
         public List<CreateOrEditBIProcessDto> BIProcesses { get; set; }
 
         public string OrganizationUnitDisplayName { get; set; }
