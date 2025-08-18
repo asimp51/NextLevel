@@ -38,20 +38,34 @@ namespace GRC.SalesVisitManager
             var pagedAndFilteredCompanyTypes = filteredCompanyTypes
                 .OrderBy(input.Sorting ?? "name asc")
                 .PageBy(input);
-
-            var companyTypes = from o in pagedAndFilteredCompanyTypes
-                              select new SalesCompanyTypeDto
-                              {
-                                  Id = o.Id,
-                                  Name = o.Name,
-                                  Description = o.Description,
-                                  IsActive = o.IsActive,
-                                  CompanyCount = _salesCompanyRepository.Count(c => c.SalesCompanyTypeId == o.Id)
-                              };
+            var companyTypes = await pagedAndFilteredCompanyTypes
+              .Select(o => new
+              {
+                  o.Id,
+                  o.Name,
+                  o.Description,
+                  o.IsActive
+              }).ToListAsync();
+            //var companyTypes = from o in pagedAndFilteredCompanyTypes
+            //                  select new SalesCompanyTypeDto
+            //                  {
+            //                      Id = o.Id,
+            //                      Name = o.Name,
+            //                      Description = o.Description,
+            //                      IsActive = o.IsActive,
+            //                      CompanyCount = _salesCompanyRepository.Count(c => c.SalesCompanyTypeId == o.Id)
+            //                  };
 
             var totalCount = await filteredCompanyTypes.CountAsync();
-            var dbList = await companyTypes.ToListAsync();
-
+            //  var dbList = await companyTypes.ToListAsync();
+            var dbList = companyTypes.Select(o => new SalesCompanyTypeDto
+            {
+                Id = o.Id,
+                Name = o.Name,
+                Description = o.Description,
+                IsActive = o.IsActive,
+                CompanyCount = _salesCompanyRepository.Count(c => c.SalesCompanyTypeId == o.Id)
+            }).ToList();
             return new PagedResultDto<SalesCompanyTypeDto>(totalCount, dbList);
         }
 

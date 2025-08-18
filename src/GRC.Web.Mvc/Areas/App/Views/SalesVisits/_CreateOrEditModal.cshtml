@@ -458,6 +458,7 @@
     <div class="card-body">
         <form id="visitForm" name="SalesVisitInformationsForm" role="form" novalidate class="form-validation">
             <div class="row g-3">
+                <input type="hidden" name="salesVisitId" id="SalesVisit_Id" value="@Model.SalesVisit.Id" />
                 <div class="col-md-6">
                     <label for="visitDate my-2" class="form-label">Date</label>
                     <input class="form-control date-picker" type="text" name="visitDate" id="SalesVisit_VisitDate" required value="@Model.SalesVisit.VisitDate.ToString("yyyy-MM-dd")">
@@ -481,7 +482,7 @@
                 </div>
                 <div class="col-md-6">
                     <label for="SalesVisit_SalesUserId" class="form-label my-2">@L("Company")</label>
-                    <select class="form-select" name="salesCompanyId" id="SalesVisit_SalesCompanyId" required>
+                    <select class="form-select" name="salesCompanyId" id="SalesVisit_SalesCompanyId" >
                         
                         <option value="">@L("SelectCompany")</option>
                          @foreach (var company in Model.SalesCompanies.Items)
@@ -592,7 +593,7 @@
     </div>
 </div> 
 
-<input type="hidden" name="salesVisitId" id="SalesVisit_Id" value="@Model.SalesVisit.Id" />
+
 @*
 <form name="SalesVisitInformationsForm" role="form" novalidate class="form-validation">
     <div class="modal-body">
@@ -773,8 +774,7 @@
     </div>
 </form>*@
 
-
-<script type="text/javascript">
+ <script type="text/javascript">
     $(function () {
         // Initialize date picker
         $('.date-picker').datepicker({
@@ -793,6 +793,7 @@
         $('#SalesVisit_SalesUserId, #SalesVisit_SalesCompanyId, #SalesVisit_VisitType, #SalesVisit_Outcome').select2({
             minimumResultsForSearch: -1
         });
+        
     });
    
-</script>
+</script> 

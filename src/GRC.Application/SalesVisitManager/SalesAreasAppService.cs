@@ -38,20 +38,34 @@ namespace GRC.SalesVisitManager
             var pagedAndFilteredSalesAreas = filteredSalesAreas
                 .OrderBy(input.Sorting ?? "name asc")
                 .PageBy(input);
-
-            var salesAreas = from o in pagedAndFilteredSalesAreas
-                           select new SalesAreaDto
-                           {
-                               Id = o.Id,
-                               Name = o.Name,
-                               Description = o.Description,
-                               IsActive = o.IsActive,
-                               CompanyCount = _salesCompanyRepository.Count(c => c.SalesAreaId == o.Id)
-                           };
+            var salesAreas = await pagedAndFilteredSalesAreas
+                .Select(o => new
+                {
+                 o.Id,
+                 o.Name,
+                 o.Description,
+                 o.IsActive
+                }).ToListAsync();
+            //var salesAreas = from o in pagedAndFilteredSalesAreas
+            //               select new SalesAreaDto
+            //               {
+            //                   Id = o.Id,
+            //                   Name = o.Name,
+            //                   Description = o.Description,
+            //                   IsActive = o.IsActive,
+            //                   CompanyCount = _salesCompanyRepository.Count(c => c.SalesAreaId == o.Id)
+            //               };
 
             var totalCount = await filteredSalesAreas.CountAsync();
-            var dbList = await salesAreas.ToListAsync();
-
+            // var dbList = await salesAreas.ToListAsync();
+            var dbList = salesAreas.Select(o => new SalesAreaDto
+            {
+                Id = o.Id,
+                Name = o.Name,
+                Description = o.Description,
+                IsActive = o.IsActive,
+                CompanyCount = _salesCompanyRepository.Count(c => c.SalesAreaId == o.Id)
+            }).ToList();
             return new PagedResultDto<SalesAreaDto>(totalCount, dbList);
         }
 

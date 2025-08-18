@@ -134,7 +134,9 @@ namespace GRC.SalesVisitManager
                 Notes = input.Notes
             };
 
-            var createdVisit = await _salesVisitRepository.InsertAsync(visit);
+            //var createdVisit = await _salesVisitRepository.InsertAsync(visit);
+            var createdVisit = await _salesVisitRepository.InsertAndGetIdAsync(visit);
+
             await CurrentUnitOfWork.SaveChangesAsync();
 
             // Add services
@@ -144,7 +146,8 @@ namespace GRC.SalesVisitManager
                 {
                     var visitService = new SalesVisitService
                     {
-                        SalesVisitId = createdVisit.Id,
+                        //SalesVisitId = createdVisit.Id,
+                        SalesVisitId = createdVisit,
                         SalesServiceId = serviceId,
                         IsDiscussed = true
                     };
@@ -162,7 +165,8 @@ namespace GRC.SalesVisitManager
             }
             await _salesCompanyRepository.UpdateAsync(company);
 
-            return await GetSalesVisit(createdVisit.Id);
+            //return await GetSalesVisit(createdVisit.Id);
+            return await GetSalesVisit(createdVisit);
         }
 
         public async Task<SalesVisitDto> UpdateSalesVisit(SalesVisitDto input)

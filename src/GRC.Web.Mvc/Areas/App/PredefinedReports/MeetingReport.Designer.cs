@@ -108,8 +108,8 @@
             this.detailBand5 = new DevExpress.XtraReports.UI.DetailBand();
             this.reportHeaderBand5 = new DevExpress.XtraReports.UI.ReportHeaderBand();
             this.xrPageBreak2 = new DevExpress.XtraReports.UI.XRPageBreak();
-            this.ReportFooter = new DevExpress.XtraReports.UI.ReportFooterBand();
             this.xrPdfSignature1 = new DevExpress.XtraReports.UI.XRPdfSignature();
+            this.ReportFooter1 = new DevExpress.XtraReports.UI.ReportFooterBand();
             ((System.ComponentModel.ISupportInitialize)(this.xrTable4)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrRichText2)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrTable3)).BeginInit();
@@ -151,10 +151,11 @@
             // xrTable4
             // 
             this.xrTable4.BackColor = System.Drawing.Color.Transparent;
-            this.xrTable4.BorderColor = System.Drawing.Color.LightGray;
+            this.xrTable4.BorderColor = System.Drawing.Color.Gainsboro;
             this.xrTable4.Borders = ((DevExpress.XtraPrinting.BorderSide)((((DevExpress.XtraPrinting.BorderSide.Left | DevExpress.XtraPrinting.BorderSide.Top) 
             | DevExpress.XtraPrinting.BorderSide.Right) 
             | DevExpress.XtraPrinting.BorderSide.Bottom)));
+            this.xrTable4.Font = new System.Drawing.Font("Calibri", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.xrTable4.LocationFloat = new DevExpress.Utils.PointFloat(0F, 0F);
             this.xrTable4.Name = "xrTable4";
             this.xrTable4.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 96F);
@@ -164,6 +165,7 @@
             this.xrTable4.StylePriority.UseBackColor = false;
             this.xrTable4.StylePriority.UseBorderColor = false;
             this.xrTable4.StylePriority.UseBorders = false;
+            this.xrTable4.StylePriority.UseFont = false;
             // 
             // xrTableRow4
             // 
@@ -311,9 +313,11 @@
             // xrTable3
             // 
             this.xrTable3.BackColor = System.Drawing.Color.LightGray;
+            this.xrTable3.BorderColor = System.Drawing.Color.Gainsboro;
             this.xrTable3.Borders = ((DevExpress.XtraPrinting.BorderSide)((((DevExpress.XtraPrinting.BorderSide.Left | DevExpress.XtraPrinting.BorderSide.Top) 
             | DevExpress.XtraPrinting.BorderSide.Right) 
             | DevExpress.XtraPrinting.BorderSide.Bottom)));
+            this.xrTable3.Font = new System.Drawing.Font("Calibri", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.xrTable3.LocationFloat = new DevExpress.Utils.PointFloat(0F, 74.49137F);
             this.xrTable3.Name = "xrTable3";
             this.xrTable3.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 96F);
@@ -321,7 +325,9 @@
             this.xrTableRow3});
             this.xrTable3.SizeF = new System.Drawing.SizeF(650F, 43.86302F);
             this.xrTable3.StylePriority.UseBackColor = false;
+            this.xrTable3.StylePriority.UseBorderColor = false;
             this.xrTable3.StylePriority.UseBorders = false;
+            this.xrTable3.StylePriority.UseFont = false;
             // 
             // xrTableRow3
             // 
@@ -1011,10 +1017,11 @@
             // 
             this.DetailReport3.Bands.AddRange(new DevExpress.XtraReports.UI.Band[] {
             this.detailBand5,
-            this.reportHeaderBand5,
-            this.ReportFooter});
+            this.reportHeaderBand5});
             this.DetailReport3.DataMember = "Task";
             this.DetailReport3.DataSource = this.objectDataSource3;
+            this.DetailReport3.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Visible", "Iif(IsNullOrEmpty([Task].[Id]), false, true)")});
             this.DetailReport3.Level = 2;
             this.DetailReport3.Name = "DetailReport3";
             // 
@@ -1039,19 +1046,19 @@
             this.xrPageBreak2.LocationFloat = new DevExpress.Utils.PointFloat(0F, 0F);
             this.xrPageBreak2.Name = "xrPageBreak2";
             // 
-            // ReportFooter
-            // 
-            this.ReportFooter.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
-            this.xrPdfSignature1});
-            this.ReportFooter.HeightF = 134.1664F;
-            this.ReportFooter.Name = "ReportFooter";
-            // 
             // xrPdfSignature1
             // 
-            this.xrPdfSignature1.LocationFloat = new DevExpress.Utils.PointFloat(10.00016F, 24.16636F);
+            this.xrPdfSignature1.LocationFloat = new DevExpress.Utils.PointFloat(8.334817F, 24.65474F);
             this.xrPdfSignature1.Name = "xrPdfSignature1";
             this.xrPdfSignature1.Padding = new DevExpress.XtraPrinting.PaddingInfo(8, 8, 8, 8, 100F);
             this.xrPdfSignature1.SizeF = new System.Drawing.SizeF(200F, 100F);
+            // 
+            // ReportFooter1
+            // 
+            this.ReportFooter1.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
+            this.xrPdfSignature1});
+            this.ReportFooter1.HeightF = 136.5516F;
+            this.ReportFooter1.Name = "ReportFooter1";
             // 
             // MeetingReport
             // 
@@ -1063,7 +1070,8 @@
             this.DetailReport,
             this.DetailReport1,
             this.PageFooter,
-            this.DetailReport3});
+            this.DetailReport3,
+            this.ReportFooter1});
             this.ComponentStorage.AddRange(new System.ComponentModel.IComponent[] {
             this.objectDataSource3});
             this.DataSource = this.objectDataSource3;
@@ -1170,7 +1178,6 @@
         private DevExpress.XtraReports.UI.DetailReportBand DetailReport3;
         private DevExpress.XtraReports.UI.DetailBand detailBand5;
         private DevExpress.XtraReports.UI.ReportHeaderBand reportHeaderBand5;
-        private DevExpress.XtraReports.UI.ReportFooterBand ReportFooter;
         private DevExpress.XtraReports.UI.XRPdfSignature xrPdfSignature1;
         private DevExpress.XtraReports.UI.XRPageBreak xrPageBreak2;
         private DevExpress.DataAccess.ObjectBinding.ObjectDataSource objectDataSource3;
@@ -1189,5 +1196,6 @@
         private DevExpress.XtraReports.UI.XRPageBreak xrPageBreak3;
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell20;
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell19;
+        private DevExpress.XtraReports.UI.ReportFooterBand ReportFooter1;
     }
 }
