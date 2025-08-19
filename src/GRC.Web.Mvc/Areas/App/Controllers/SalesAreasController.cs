@@ -1,15 +1,19 @@
+﻿using System;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using Abp.Application.Services.Dto;
 using Abp.AspNetCore.Mvc.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using GRC.Web.Areas.App.Models.SalesAreas;
 using GRC.Web.Controllers;
+using GRC.Authorization;
 using GRC.SalesVisitManager;
-using GRC.SalesVisitManager.Dto;
+using GRC.SalesVisitManager.Dtos;
+using Abp.Application.Services.Dto;
+using Abp.Extensions;
 
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize]
+    [AbpMvcAuthorize(AppPermissions.Pages_SalesAreas)]
     public class SalesAreasController : GRCControllerBase
     {
         private readonly ISalesAreasAppService _salesAreasAppService;
@@ -17,76 +21,44 @@ namespace GRC.Web.Areas.App.Controllers
         public SalesAreasController(ISalesAreasAppService salesAreasAppService)
         {
             _salesAreasAppService = salesAreasAppService;
+
         }
 
-        public IActionResult Index()
+        public ActionResult Index()
         {
-            return View();
+            var model = new SalesAreasViewModel
+            {
+                FilterText = ""
+            };
+
+            return View(model);
         }
 
-        public async Task<IActionResult> CreateOrEditModal(int? id)
+        [AbpMvcAuthorize(AppPermissions.Pages_SalesAreas_Create, AppPermissions.Pages_SalesAreas_Edit)]
+        public async Task<PartialViewResult> CreateOrEditModal(int? id)
         {
-            var model = new CreateOrEditSalesAreaModalViewModel();
-            
+            GetSalesAreaForEditOutput getSalesAreaForEditOutput;
+
             if (id.HasValue)
             {
-                var area = await _salesAreasAppService.GetSalesAreaForEdit(new EntityDto(id.Value));
-                model.SalesArea = new CreateOrEditSalesAreaDto
-                {
-                    Id = area.Id,
-                    Name = area.Name,
-                    Description = area.Description,
-                    IsActive = area.IsActive
-                };
+                getSalesAreaForEditOutput = await _salesAreasAppService.GetSalesAreaForEdit(new EntityDto { Id = (int)id });
             }
             else
             {
-                model.SalesArea = new CreateOrEditSalesAreaDto
+                getSalesAreaForEditOutput = new GetSalesAreaForEditOutput
                 {
-                    IsActive = true
+                    SalesArea = new CreateOrEditSalesAreaDto()
                 };
             }
 
-            return PartialView("_CreateOrEditModal", model);
+            var viewModel = new CreateOrEditSalesAreaModalViewModel()
+            {
+                SalesArea = getSalesAreaForEditOutput.SalesArea,
+
+            };
+
+            return PartialView("_CreateOrEditModal", viewModel);
         }
 
-        public async Task<IActionResult> ViewModal(int id)
-        {
-            var area = await _salesAreasAppService.GetSalesAreaForView(id);
-            return PartialView("_ViewModal", area);
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> CreateOrEdit(CreateOrEditSalesAreaDto input)
-        {
-            await _salesAreasAppService.CreateOrEdit(input);
-            return Json(new { success = true });
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> Delete(int id)
-        {
-            await _salesAreasAppService.Delete(new EntityDto(id));
-            return Json(new { success = true });
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> GetSalesAreas(GetAllSalesAreasInput input)
-        {
-            var result = await _salesAreasAppService.GetAll(input);
-            return Json(result);
-        }
-
-        [HttpGet]
-        public async Task<IActionResult> GetSalesAreasLookup()
-        {
-            var result = await _salesAreasAppService.GetSalesAreasLookup();
-            return Json(result);
-        }
-    }
-
-    public class CreateOrEditSalesAreaModalViewModel
-    {
-        public CreateOrEditSalesAreaDto SalesArea { get; set; }
     }
 }

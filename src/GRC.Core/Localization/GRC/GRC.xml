@@ -1,6 +1,25 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="KPIFormulaDependency">K p i formula dependency</text>
+  <texts>    <text name="SalesTeamMember">Sales team member</text>
+    <text name="GRC.SalesVisitManager.SalesTeamMember">SalesTeamMember</text>
+    <text name="SalesTeamMembersHeaderInfo">Sales team members header info</text>
+    <text name="CreateNewSalesTeamMember">Create new sales team member</text>
+    <text name="EditSalesTeamMember">Edit sales team member</text>
+    <text name="DeleteSalesTeamMember">Delete sales team member</text>
+    <text name="SalesTeamMembers">Sales team members</text>
+    <text name="SalesTeamName">Sales team name</text>
+    <text name="PickSalesTeam">Pick sales team</text>
+    <text name="SelectASalesTeam">Select a sales team</text>
+    <text name="GRC.SalesVisitManager.SalesTeam">SalesTeam</text>
+    <text name="SalesTeamsHeaderInfo">Sales teams header info</text>
+    <text name="GRC.SalesVisitManager.SalesService">SalesService</text>
+    <text name="SalesServicesHeaderInfo">Sales services header info</text>
+    <text name="GRC.SalesVisitManager.SalesCompanyType">SalesCompanyType</text>
+    <text name="SalesCompanyTypesHeaderInfo">Sales company types header info</text>
+    <text name="GRC.SalesVisitManager.SalesArea">SalesArea</text>
+    <text name="NotIsActive">Not is active</text>
+    <text name="SalesAreasHeaderInfo">Sales areas header info</text>
+    <text name="KPIFormulaDependency">K p i formula dependency</text>
     <text name="GRC.KPIManagement.KPIFormulaDependency">KPIFormulaDependency</text>
     <text name="KPIFormulaDependenciesHeaderInfo">K p i formula dependencies header info</text>
     <text name="CreateNewKPIFormulaDependency">Create new k p i formula dependency</text>
@@ -175,6 +194,10 @@
     <text name="PickVendor">Pick vendor</text>
     <text name="BCDependency">B c dependency</text>
 	  <text name="AddDependency">Add Dependency</text>
+	  <text name="DependencyDashboard">Dependency Dashboard</text>
+	  <text name="UpstreamDependencies">Upstream Dependencies</text>
+	  <text name="DownstreamDependencies">Downstream Dependencies</text>
+	  <text name="ExternalDependencies">External Dependencies</text>
 
 	  <text name="GRC.BCM.BCDependency">BCDependency</text>
     <text name="DependencyType">Dependency type</text>

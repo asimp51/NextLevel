@@ -18,6 +18,7 @@ namespace GRC.Web.Areas.App.Models.BCMatrixes
         public string ConsequenceType { get; set; }
         public List<int> Scores { get; set; }
         public List<int> Scores1 { get; set; }
+        public bool HasRTO { get; set; } = false;
 
     }
     public class MatrixData
@@ -25,6 +26,7 @@ namespace GRC.Web.Areas.App.Models.BCMatrixes
         public int Score { get; set; }
         public string Level { get; set; }
         public string Color { get; set; }
+        public bool RTO { get; set; } = false;
         public List<Consequence> Consequences { get; set; }
         public List<int> Scores { get; set; }
 

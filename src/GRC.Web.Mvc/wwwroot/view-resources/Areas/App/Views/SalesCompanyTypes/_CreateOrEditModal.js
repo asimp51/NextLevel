@@ -1,45 +1,54 @@
-(function () {
-    $(function () {
+﻿(function ($) {
+    app.modals.CreateOrEditSalesCompanyTypeModal = function () {
+
         var _salesCompanyTypesService = abp.services.app.salesCompanyTypes;
-        var _modalManager = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/SalesVisitManager/SalesCompanyTypes/CreateOrEditModal',
-            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/SalesVisitManager/SalesCompanyTypes/_CreateOrEditModal.js',
-            modalClass: 'CreateOrEditSalesCompanyTypeModal'
-        });
 
-        var _$salesCompanyTypeInformationForm = $('form[name=salesCompanyTypeInformationForm]');
+        var _modalManager;
+        var _$salesCompanyTypeInformationForm = null;
 
-        function save() {
+		
+		
+		
+
+        this.init = function (modalManager) {
+            _modalManager = modalManager;
+
+			var modal = _modalManager.getModal();
+            modal.find('.date-picker').datetimepicker({
+                locale: abp.localization.currentLanguage.name,
+                format: 'L'
+            });
+
+            _$salesCompanyTypeInformationForm = _modalManager.getModal().find('form[name=SalesCompanyTypeInformationsForm]');
+            _$salesCompanyTypeInformationForm.validate();
+        };
+
+		  
+
+        this.save = function () {
             if (!_$salesCompanyTypeInformationForm.valid()) {
                 return;
             }
 
+            
+
             var salesCompanyType = _$salesCompanyTypeInformationForm.serializeFormToObject();
-
-            abp.ui.setBusy(_$salesCompanyTypeInformationForm);
-            _salesCompanyTypesService.createOrUpdateSalesCompanyType(salesCompanyType).done(function () {
-                abp.notify.info(app.localize('SavedSuccessfully'));
-                _modalManager.close();
-                abp.event.trigger('app.createOrEditSalesCompanyTypeModalSaved');
-            }).always(function () {
-                abp.ui.clearBusy(_$salesCompanyTypeInformationForm);
-            });
-        }
-
-        $('#btnSave').click(function (e) {
-            e.preventDefault();
-            save();
-        });
-
-        _$salesCompanyTypeInformationForm.find('input').on('keypress', function (e) {
-            if (e.which === 13) {
-                e.preventDefault();
-                save();
-            }
-        });
-
-        $('.modal').on('shown.bs.modal', function () {
-            _$salesCompanyTypeInformationForm.find('input[type=text]:first').focus();
-        });
-    });
-})();
+            
+            
+            
+			
+			 _modalManager.setBusy(true);
+			 _salesCompanyTypesService.createOrEdit(
+				salesCompanyType
+			 ).done(function () {
+               abp.notify.info(app.localize('SavedSuccessfully'));
+               _modalManager.close();
+               abp.event.trigger('app.createOrEditSalesCompanyTypeModalSaved');
+			 }).always(function () {
+               _modalManager.setBusy(false);
+			});
+        };
+        
+        
+    };
+})(jQuery);

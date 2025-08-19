@@ -1,15 +1,19 @@
+﻿using System;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using Abp.Application.Services.Dto;
 using Abp.AspNetCore.Mvc.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using GRC.Web.Areas.App.Models.SalesServices;
 using GRC.Web.Controllers;
+using GRC.Authorization;
 using GRC.SalesVisitManager;
-using GRC.SalesVisitManager.Dto;
+using GRC.SalesVisitManager.Dtos;
+using Abp.Application.Services.Dto;
+using Abp.Extensions;
 
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize]
+    [AbpMvcAuthorize(AppPermissions.Pages_SalesServices)]
     public class SalesServicesController : GRCControllerBase
     {
         private readonly ISalesServicesAppService _salesServicesAppService;
@@ -17,77 +21,44 @@ namespace GRC.Web.Areas.App.Controllers
         public SalesServicesController(ISalesServicesAppService salesServicesAppService)
         {
             _salesServicesAppService = salesServicesAppService;
+
         }
 
-        public IActionResult Index()
+        public ActionResult Index()
         {
-            return View();
+            var model = new SalesServicesViewModel
+            {
+                FilterText = ""
+            };
+
+            return View(model);
         }
 
-        public async Task<IActionResult> CreateOrEditModal(int? id)
+        [AbpMvcAuthorize(AppPermissions.Pages_SalesServices_Create, AppPermissions.Pages_SalesServices_Edit)]
+        public async Task<PartialViewResult> CreateOrEditModal(int? id)
         {
-            var model = new CreateOrEditSalesServiceModalViewModel();
-            
+            GetSalesServiceForEditOutput getSalesServiceForEditOutput;
+
             if (id.HasValue)
             {
-                var service = await _salesServicesAppService.GetSalesServiceForEdit(new EntityDto(id.Value));
-                model.SalesService = new CreateOrEditSalesServiceDto
-                {
-                    Id = service.Id,
-                    Name = service.Name,
-                    Description = service.Description,
-                    Category = service.Category,
-                    IsActive = service.IsActive
-                };
+                getSalesServiceForEditOutput = await _salesServicesAppService.GetSalesServiceForEdit(new EntityDto { Id = (int)id });
             }
             else
             {
-                model.SalesService = new CreateOrEditSalesServiceDto
+                getSalesServiceForEditOutput = new GetSalesServiceForEditOutput
                 {
-                    IsActive = true
+                    SalesService = new CreateOrEditSalesServiceDto()
                 };
             }
 
-            return PartialView("_CreateOrEditModal", model);
+            var viewModel = new CreateOrEditSalesServiceModalViewModel()
+            {
+                SalesService = getSalesServiceForEditOutput.SalesService,
+
+            };
+
+            return PartialView("_CreateOrEditModal", viewModel);
         }
 
-        public async Task<IActionResult> ViewModal(int id)
-        {
-            var service = await _salesServicesAppService.GetSalesServiceForView(id);
-            return PartialView("_ViewModal", service);
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> CreateOrEdit(CreateOrEditSalesServiceDto input)
-        {
-            await _salesServicesAppService.CreateOrEdit(input);
-            return Json(new { success = true });
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> Delete(int id)
-        {
-            await _salesServicesAppService.Delete(new EntityDto(id));
-            return Json(new { success = true });
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> GetSalesServices(GetAllSalesServicesInput input)
-        {
-            var result = await _salesServicesAppService.GetAll(input);
-            return Json(result);
-        }
-
-        [HttpGet]
-        public async Task<IActionResult> GetSalesServicesLookup()
-        {
-            var result = await _salesServicesAppService.GetSalesServicesLookup();
-            return Json(result);
-        }
-    }
-
-    public class CreateOrEditSalesServiceModalViewModel
-    {
-        public CreateOrEditSalesServiceDto SalesService { get; set; }
     }
 }

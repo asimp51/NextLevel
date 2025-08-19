@@ -1,72 +1,93 @@
+﻿using System;
 using System.Linq;
-using System.Threading.Tasks;
 using System.Linq.Dynamic.Core;
-using Abp.Application.Services.Dto;
-using Abp.Domain.Repositories;
 using Abp.Linq.Extensions;
-using Microsoft.EntityFrameworkCore;
-using GRC.SalesVisitManager.Dto;
-using Abp.AutoMapper;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Abp.Domain.Repositories;
+using GRC.SalesVisitManager.Dtos;
 using GRC.Dto;
+using Abp.Application.Services.Dto;
+using GRC.Authorization;
+using Abp.Extensions;
+using Abp.Authorization;
+using Microsoft.EntityFrameworkCore;
+using Abp.UI;
+using GRC.Storage;
 
 namespace GRC.SalesVisitManager
 {
+    [AbpAuthorize(AppPermissions.Pages_SalesCompanyTypes)]
     public class SalesCompanyTypesAppService : GRCAppServiceBase, ISalesCompanyTypesAppService
     {
         private readonly IRepository<SalesCompanyType> _salesCompanyTypeRepository;
-        private readonly IRepository<SalesCompany> _salesCompanyRepository;
 
-        public SalesCompanyTypesAppService(
-            IRepository<SalesCompanyType> salesCompanyTypeRepository,
-            IRepository<SalesCompany> salesCompanyRepository)
+        public SalesCompanyTypesAppService(IRepository<SalesCompanyType> salesCompanyTypeRepository)
         {
             _salesCompanyTypeRepository = salesCompanyTypeRepository;
-            _salesCompanyRepository = salesCompanyRepository;
+
         }
 
-        public async Task<PagedResultDto<SalesCompanyTypeDto>> GetAll(GetAllSalesCompanyTypesInput input)
+        public async Task<PagedResultDto<GetSalesCompanyTypeForViewDto>> GetAll(GetAllSalesCompanyTypesInput input)
         {
-            var filteredCompanyTypes = _salesCompanyTypeRepository.GetAll()
-                .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => 
-                    e.Name.Contains(input.Filter) || 
-                    e.Description.Contains(input.Filter))
-                .WhereIf(!string.IsNullOrWhiteSpace(input.NameFilter), e => 
-                    e.Name.Contains(input.NameFilter))
-                .WhereIf(input.IsActiveFilter.HasValue && input.IsActiveFilter > -1, e => 
-                    (input.IsActiveFilter == 1 && e.IsActive) || (input.IsActiveFilter == 0 && !e.IsActive));
 
-            var pagedAndFilteredCompanyTypes = filteredCompanyTypes
-                .OrderBy(input.Sorting ?? "name asc")
+            var filteredSalesCompanyTypes = _salesCompanyTypeRepository.GetAll()
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Name.Contains(input.Filter) || e.Description.Contains(input.Filter))
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.NameFilter), e => e.Name == input.NameFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
+                        .WhereIf(input.IsActiveFilter.HasValue && input.IsActiveFilter > -1, e => (input.IsActiveFilter == 1 && e.IsActive) || (input.IsActiveFilter == 0 && !e.IsActive));
+
+            var pagedAndFilteredSalesCompanyTypes = filteredSalesCompanyTypes
+                .OrderBy(input.Sorting ?? "id asc")
                 .PageBy(input);
 
-            var companyTypes = from o in pagedAndFilteredCompanyTypes
-                              select new SalesCompanyTypeDto
-                              {
-                                  Id = o.Id,
-                                  Name = o.Name,
-                                  Description = o.Description,
-                                  IsActive = o.IsActive,
-                                  CompanyCount = _salesCompanyRepository.Count(c => c.SalesCompanyTypeId == o.Id)
-                              };
+            var salesCompanyTypes = from o in pagedAndFilteredSalesCompanyTypes
+                                    select new
+                                    {
 
-            var totalCount = await filteredCompanyTypes.CountAsync();
-            var dbList = await companyTypes.ToListAsync();
+                                        o.Name,
+                                        o.Description,
+                                        o.IsActive,
+                                        Id = o.Id
+                                    };
 
-            return new PagedResultDto<SalesCompanyTypeDto>(totalCount, dbList);
+            var totalCount = await filteredSalesCompanyTypes.CountAsync();
+
+            var dbList = await salesCompanyTypes.ToListAsync();
+            var results = new List<GetSalesCompanyTypeForViewDto>();
+
+            foreach (var o in dbList)
+            {
+                var res = new GetSalesCompanyTypeForViewDto()
+                {
+                    SalesCompanyType = new SalesCompanyTypeDto
+                    {
+
+                        Name = o.Name,
+                        Description = o.Description,
+                        IsActive = o.IsActive,
+                        Id = o.Id,
+                    }
+                };
+
+                results.Add(res);
+            }
+
+            return new PagedResultDto<GetSalesCompanyTypeForViewDto>(
+                totalCount,
+                results
+            );
+
         }
 
-        public async Task<SalesCompanyTypeDto> GetSalesCompanyTypeForView(int id)
+        [AbpAuthorize(AppPermissions.Pages_SalesCompanyTypes_Edit)]
+        public async Task<GetSalesCompanyTypeForEditOutput> GetSalesCompanyTypeForEdit(EntityDto input)
         {
-            var companyType = await _salesCompanyTypeRepository.GetAsync(id);
-            var output = ObjectMapper.Map<SalesCompanyTypeDto>(companyType);
-            output.CompanyCount = _salesCompanyRepository.Count(c => c.SalesCompanyTypeId == companyType.Id);
+            var salesCompanyType = await _salesCompanyTypeRepository.FirstOrDefaultAsync(input.Id);
+
+            var output = new GetSalesCompanyTypeForEditOutput { SalesCompanyType = ObjectMapper.Map<CreateOrEditSalesCompanyTypeDto>(salesCompanyType) };
+
             return output;
-        }
-
-        public async Task<SalesCompanyTypeDto> GetSalesCompanyTypeForEdit(EntityDto input)
-        {
-            var companyType = await _salesCompanyTypeRepository.FirstOrDefaultAsync(input.Id);
-            return ObjectMapper.Map<SalesCompanyTypeDto>(companyType);
         }
 
         public async Task CreateOrEdit(CreateOrEditSalesCompanyTypeDto input)
@@ -81,87 +102,33 @@ namespace GRC.SalesVisitManager
             }
         }
 
+        [AbpAuthorize(AppPermissions.Pages_SalesCompanyTypes_Create)]
         protected virtual async Task Create(CreateOrEditSalesCompanyTypeDto input)
         {
-            var companyType = ObjectMapper.Map<SalesCompanyType>(input);
+            var salesCompanyType = ObjectMapper.Map<SalesCompanyType>(input);
 
             if (AbpSession.TenantId != null)
             {
-                companyType.TenantId = (int?)AbpSession.TenantId;
+                salesCompanyType.TenantId = (int?)AbpSession.TenantId;
             }
 
-            await _salesCompanyTypeRepository.InsertAsync(companyType);
+            await _salesCompanyTypeRepository.InsertAsync(salesCompanyType);
+
         }
 
+        [AbpAuthorize(AppPermissions.Pages_SalesCompanyTypes_Edit)]
         protected virtual async Task Update(CreateOrEditSalesCompanyTypeDto input)
         {
-            var companyType = await _salesCompanyTypeRepository.FirstOrDefaultAsync((int)input.Id);
-            ObjectMapper.Map(input, companyType);
-            await _salesCompanyTypeRepository.UpdateAsync(companyType);
+            var salesCompanyType = await _salesCompanyTypeRepository.FirstOrDefaultAsync((int)input.Id);
+            ObjectMapper.Map(input, salesCompanyType);
+
         }
 
+        [AbpAuthorize(AppPermissions.Pages_SalesCompanyTypes_Delete)]
         public async Task Delete(EntityDto input)
         {
-            // Check if company type has companies
-            var hasCompanies = await _salesCompanyRepository.CountAsync(c => c.SalesCompanyTypeId == input.Id) > 0;
-            if (hasCompanies)
-            {
-                throw new Abp.UI.UserFriendlyException(L("CannotDeleteCompanyTypeWithCompanies"));
-            }
-
             await _salesCompanyTypeRepository.DeleteAsync(input.Id);
         }
 
-        public async Task<FileDto> GetSalesCompanyTypesToExcel(GetAllSalesCompanyTypesInput input)
-        {
-            var filteredCompanyTypes = _salesCompanyTypeRepository.GetAll()
-                .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => 
-                    e.Name.Contains(input.Filter) || 
-                    e.Description.Contains(input.Filter))
-                .WhereIf(!string.IsNullOrWhiteSpace(input.NameFilter), e => 
-                    e.Name.Contains(input.NameFilter))
-                .WhereIf(input.IsActiveFilter.HasValue && input.IsActiveFilter > -1, e => 
-                    (input.IsActiveFilter == 1 && e.IsActive) || (input.IsActiveFilter == 0 && !e.IsActive));
-
-            var query = from o in filteredCompanyTypes
-                       select new SalesCompanyTypeDto
-                       {
-                           Id = o.Id,
-                           Name = o.Name,
-                           Description = o.Description,
-                           IsActive = o.IsActive
-                       };
-
-            var companyTypeListDtos = await query.ToListAsync();
-
-            return _salesCompanyTypesExcelExporter?.ExportToFile(companyTypeListDtos) ?? new FileDto("SalesCompanyTypes.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-        }
-
-        // Note: _salesCompanyTypesExcelExporter would need to be injected if Excel export is needed
-        // For now, returning null to avoid compilation errors
-        private readonly ISalesCompanyTypesExcelExporter _salesCompanyTypesExcelExporter = null;
-
-        public async Task<ListResultDto<SalesCompanyTypeDto>> GetSalesCompanyTypesLookup()
-        {
-            var companyTypes = await _salesCompanyTypeRepository.GetAll()
-                .Where(ct => ct.IsActive)
-                .OrderBy(ct => ct.Name)
-                .Select(ct => new SalesCompanyTypeDto
-                {
-                    Id = ct.Id,
-                    Name = ct.Name,
-                    Description = ct.Description,
-                    IsActive = ct.IsActive
-                })
-                .ToListAsync();
-
-            return new ListResultDto<SalesCompanyTypeDto>(companyTypes);
-        }
-    }
-
-    // Excel exporter interface - would need to be implemented
-    public interface ISalesCompanyTypesExcelExporter
-    {
-        FileDto ExportToFile(System.Collections.Generic.List<SalesCompanyTypeDto> companyTypeListDtos);
     }
 }

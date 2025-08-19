@@ -1,4 +1,5 @@
-﻿using GRC.MOC;
+﻿using GRC.SalesVisitManager;
+using GRC.MOC;
 using GRC.KPIManagement;
 using GRC.WorkManagement;
 using GRC.DocumentControl;
@@ -26,6 +27,9 @@ namespace GRC.EntityHistory
 
         public static readonly Type[] HostSideTrackedTypes =
         {
+            typeof(SalesService),
+            typeof(SalesCompanyType),
+            typeof(SalesArea),
             typeof(MOCSubCategory),
             typeof(MOCCategory),
             typeof(ERMAssessment),
@@ -71,6 +75,9 @@ namespace GRC.EntityHistory
 
         public static readonly Type[] TenantSideTrackedTypes =
         {
+            typeof(SalesService),
+            typeof(SalesCompanyType),
+            typeof(SalesArea),
             typeof(MOCSubCategory),
             typeof(MOCCategory),
             typeof(ERMAssessment),

@@ -11,7 +11,13 @@
         let matrixData = [];
         if ($("#JsonData").val() != undefined) {
              matrixData = JSON.parse($("#JsonData").val());
-
+             
+             // Handle backward compatibility: ensure RTO field exists and defaults to false
+             matrixData.forEach(levelData => {
+                 if (levelData.rto === undefined || levelData.rto === null) {
+                     levelData.rto = false;
+                 }
+             });
         }
 
         this.init = function (modalManager) {
@@ -51,6 +57,13 @@
                             <div contenteditable="true" class="level-text" data-level-index="${levelIndex}" style="border: none;">${levelData.level}</div>  
                             <input type="text" class="color-input" value="${levelData.color}" data-level-index="${levelIndex}" style="background-color: ${levelData.color}; border: none; margin-top: 5px;">  
                         </td>` : ''}  
+                        ${isFirstConsequence ? `  
+                        <td rowspan="${levelData.consequences.length}" class="text-center align-middle">  
+                            <div class="custom-control custom-switch">  
+                                <input id="rto${levelIndex}" class="custom-control-input rto-toggle" data-level-index="${levelIndex}" type="checkbox" ${levelData.rto ? 'checked' : ''} />  
+                                <label class="custom-control-label" for="rto${levelIndex}"></label>  
+                            </div>  
+                        </td>` : ''}  
                         <td class="editable-cell"><div contenteditable="true" class="consequence-type" data-level-index="${levelIndex}" data-consequence-index="${consequenceIndex}" style="border: none;">${consequence.consequenceType}</div></td>  
                         <td class="editable-cell"><div contenteditable="true" data-level-index="${levelIndex}" data-consequence-index="${consequenceIndex}" data-field="impact" style="border: none;">${consequence.impact}</div></td>  
                     </tr>  
@@ -84,6 +97,29 @@
                     $(`tr[data-level-index="${levelIndex}"] .score-cell`).css('background-color', selectedColor);
                     $(`tr[data-level-index="${levelIndex}"] .level-cell`).css('background-color', selectedColor);
                 });
+                
+                // Ensure only one RTO can be true at a time after rendering
+                ensureOnlyOneRTO();
+            };
+
+            // Helper function to ensure only one MTPD is true
+            const ensureOnlyOneRTO = () => {
+                let trueCount = 0;
+                let lastTrueIndex = -1;
+                
+                matrixData.forEach((levelData, index) => {
+                    if (levelData.rto) {
+                        trueCount++;
+                        lastTrueIndex = index;
+                    }
+                });
+                
+                // If more than one MTPD is true, keep only the last one
+                if (trueCount > 1) {
+                    matrixData.forEach((levelData, index) => {
+                        levelData.rto = (index === lastTrueIndex);
+                    });
+                }
             };
 
             $('#add-level').click(function () {
@@ -93,10 +129,31 @@
                     score: newScore,
                     level: "New Level",
                     color: "Choose Color",
+                    rto: false,
                     consequences: firstLevelConsequences.map(consequence => ({ ...consequence }))
                 };
                 matrixData.push(newLevel);
                 renderTable();
+            });
+
+            $('#delete-level').click(function () {
+                if (matrixData.length > 1) {
+                    // Show confirmation dialog
+                    abp.message.confirm(
+                        'Are you sure you want to delete the last level?',
+                        'Delete Level',
+                        function (isConfirmed) {
+                            if (isConfirmed) {
+                                // Remove the last level
+                                matrixData.pop();
+                                renderTable();
+                                abp.notify.success('Level deleted successfully');
+                            }
+                        }
+                    );
+                } else {
+                    abp.notify.warn('Cannot delete the last remaining level');
+                }
             });
 
             $('#add-consequence').click(function () {
@@ -120,6 +177,29 @@
             $('#matrix').on('input', '.level-text', function () {
                 const levelIndex = $(this).data('level-index');
                 matrixData[levelIndex].level = $(this).text();
+            });
+
+            // MTPD toggle event handler - only one can be true at a time
+            $('#matrix').on('change', '.rto-toggle', function () {
+                const levelIndex = $(this).data('level-index');
+                const isChecked = $(this).is(':checked');
+                
+                if (isChecked) {
+                    // If this toggle is being turned ON, turn OFF all others
+                    matrixData.forEach((levelData, index) => {
+                        if (index !== levelIndex) {
+                            levelData.rto = false;
+                        } else {
+                            levelData.rto = true;
+                        }
+                    });
+                    
+                    // Update UI - uncheck all other toggles
+                    $('.rto-toggle').not(this).prop('checked', false);
+                } else {
+                    // If this toggle is being turned OFF, just set it to false
+                    matrixData[levelIndex].rto = false;
+                }
             });
 
             $('#matrix').on('input', '.editable-cell div', function () {
@@ -159,9 +239,24 @@
                 return;
             }
 
+            // Ensure all MTPD toggle states are synced with matrixData before saving
+            $('.rto-toggle').each(function() {
+                const levelIndex = $(this).data('level-index');
+                const isChecked = $(this).is(':checked');
+                if (matrixData[levelIndex]) {
+                    matrixData[levelIndex].rto = isChecked;
+                }
+            });
+            
+            // Ensure only one MTPD is true (final validation)
+            ensureOnlyOneRTO();
             
             var matrixJson = JSON.stringify(matrixData);
             var bcMatrix = _$bcMatrixInformationForm.serializeFormToObject();
+            
+            // Debug: Log the matrix data with MTPD values
+            console.log('Matrix data being saved:', matrixData);
+            console.log('Matrix JSON:', matrixJson);
             
             bcMatrix.JsonData = matrixJson
 

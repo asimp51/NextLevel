@@ -35,12 +35,13 @@ namespace GRC.Web.Areas.App.Views.BIProcesses.Components.Process
     {
         private readonly IBIGeneralsAppService _biGeneralsAppService;
         private readonly IBIProcessesAppService _biProcessesAppService;
+        private readonly IBCResourcesAppService _bcResourcesAppService;
 
-        public ProcessViewComponent(IBIProcessesAppService biProcessesAppService,IBIGeneralsAppService biGeneralsAppService)
+        public ProcessViewComponent(IBIProcessesAppService biProcessesAppService, IBIGeneralsAppService biGeneralsAppService, IBCResourcesAppService bcResourcesAppService)
         {
             _biGeneralsAppService = biGeneralsAppService;
             _biProcessesAppService = biProcessesAppService;
-
+            _bcResourcesAppService = bcResourcesAppService;
         }
         public async Task<IViewComponentResult> InvokeAsync(int Id, int Type, bool IsRisk = false)
         {
@@ -55,22 +56,28 @@ namespace GRC.Web.Areas.App.Views.BIProcesses.Components.Process
                 var Matrix = JsonConvert.DeserializeObject<List<MatrixData>>(await _biGeneralsAppService.GetBCMatrix());
                 int numberOfColumns = headers.Count; // Based on the number of columns in your result table  
 
+                // Find the RTO level (the level where RTO = true)
+                var rtoLevel = Matrix.FirstOrDefault(m => m.RTO);
+                int rtoScore = rtoLevel?.Score ?? 0;
+
                 var data = Matrix
             .GroupBy(c => c.Consequences)
             .Select(g => new MatrixData
             {
                 Consequences = g.Key,
-                Scores = g.OrderBy(c => c.Score).Select(c => c.Score).ToList()
+                Scores = g.OrderBy(c => c.Score).Select(c => c.Score).ToList(),
+                RTO = g.Any(c => c.RTO) // Mark if this group contains the RTO level
             })
             .ToList();
                 var result = data
-           .SelectMany(md => md.Consequences.Select(c => new { c.ConsequenceType, Score = md.Scores.FirstOrDefault() }))
+           .SelectMany(md => md.Consequences.Select(c => new { c.ConsequenceType, Score = md.Scores.FirstOrDefault(), HasRTO = md.RTO }))
            .GroupBy(x => x.ConsequenceType)
            .Select(g => new ResultData
            {
                ConsequenceType = g.Key.Trim(),
                Scores = g.OrderBy(x => x.Score).Select(x => (int)x.Score).ToList(),
-               Scores1 = g.OrderBy(x => x.Score).Select(x => (int)x.Score).ToList()
+               Scores1 = g.OrderBy(x => x.Score).Select(x => (int)x.Score).ToList(),
+               HasRTO = g.Any(x => x.HasRTO)
            })
            .ToList();
 
@@ -78,23 +85,60 @@ namespace GRC.Web.Areas.App.Views.BIProcesses.Components.Process
                 {
                     ConsequenceType = d.ConsequenceType,
                     Scores = Enumerable.Repeat(1, numberOfColumns).ToList(),
-                    Scores1=d.Scores1
+                    Scores1=d.Scores1,
+                    HasRTO = d.HasRTO
                 }).ToList();
                 var colorMapping = Matrix
            .Select(c => new { c.Score, c.Color })
            .Distinct()
            .ToDictionary(c => c.Score, c => c.Color);
+                
+                // Add RTO information to ViewBag
+                var rtoInfo = new { Score = rtoScore, Level = rtoLevel?.Level ?? "", HasRTO = rtoLevel != null };
+                
                 var jsonData = JsonConvert.SerializeObject(result1);
                 var jsonHeaders = JsonConvert.SerializeObject(headers);
                 var jsonColorMapping = JsonConvert.SerializeObject(colorMapping);
+                var jsonRtoInfo = JsonConvert.SerializeObject(rtoInfo);
 
                 ViewBag.Data = jsonData;
                 ViewBag.Headers = jsonHeaders;
                 ViewBag.ColorMapping = jsonColorMapping;
+                ViewBag.RTOInfo = jsonRtoInfo;
+                
+                // Get BIGeneral data for edit mode
+                var biGeneralData = await _biGeneralsAppService.GetBIGeneralForEdit(Id);
+                
+                // Check if we have existing ResourcesJson data (edit mode) or need to load subcategories (new mode)
+                if (!string.IsNullOrEmpty(biGeneralData.ResourcesJson))
+                {
+                    // Edit mode: Use saved ResourcesJson data
+                    ViewBag.ResourcesJsonData = biGeneralData.ResourcesJson;
+                    ViewBag.IsEditMode = true;
+                }
+                else
+                {
+                    // New mode: Get subcategories for all resource categories
+                    var bcResources = await _biGeneralsAppService.GetBCAllResource();
+                    var allResourceSubcategories = new Dictionary<string, List<string>>();
+                    
+                    foreach (var resource in bcResources)
+                    {
+                        if (!string.IsNullOrEmpty(resource.ResourceCategory))
+                        {
+                            var subcategories = await _bcResourcesAppService.GetSubcategoriesByResourceCategory(resource.ResourceCategory);
+                            allResourceSubcategories[resource.ResourceCategory] = subcategories;
+                        }
+                    }
+                    
+                    ViewBag.AllResourceSubcategories = JsonConvert.SerializeObject(allResourceSubcategories);
+                    ViewBag.IsEditMode = false;
+                }
+                
                 var viewModel = new CreateOrEditBIProcessModalViewModel()
                 {
                     BIProcess = getBIProcessForEditOutput.BIProcess,
-                    BIGeneral = await _biGeneralsAppService.GetBIGeneralForEdit(Id) ,
+                    BIGeneral = biGeneralData,
                     BIGeneralUserList = await _biGeneralsAppService.GetAllUserForTableDropdown(),
                     BIGeneralTeamList = await _biGeneralsAppService.GetAllTblTeamForTableDropdown(),
                     BIVendorVendorList = await _biGeneralsAppService.GetAllVendorForTableDropdown(),

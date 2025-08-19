@@ -77,6 +77,7 @@ namespace GRC.BCM
 
         public virtual string WorsePossibleTimeOfDisruption { get; set; }
 
+        public virtual string ResourcesJson { get; set; }
 
     }
 }

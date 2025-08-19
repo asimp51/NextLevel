@@ -920,10 +920,8 @@
 
         $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
             var target = $(e.target).attr("href");// activated tab
-            debugger;
 
             if (target == "#tab_direction-7") {
-
                 abp.ui.setBusy();
 
                 $.ajax({
@@ -931,137 +929,123 @@
                     url: abp.appPath + 'App/BCResources/GetResources',
                     dataType: "html",
                     data: { id: target },
-                    async: false,
                     success: function (data) {
-                        //debugger
                         abp.ui.clearBusy();
 
-                        $("#Resources").html("");
-                        $("#Resources").html(data);
-                        // record= data;
-                        GetBcResourceForm($('div#myTab  a.active').attr('id'))
-
+                        if (data && data.trim()) {
+                            $("#Resources").html(data);
+                            GetBcResourceForm($('div#myTab a.active').attr('id'));
+                        } else {
+                            $("#Resources").html('<p>No resources available.</p>');
+                        }
                     },
-                    error: function (data) {
-
-                    },
+                    error: function (xhr, status, error) {
+                        abp.ui.clearBusy();
+                        abp.notify.error('Failed to load resources');
+                        console.error('Resource loading error:', error);
+                    }
                 });
-
             }
-
-
         });
 
 
 
         var _$bcResourceInformationForm = null;
 
+        // Cache to prevent loading same form multiple times
+        var loadedForms = {};
+
         function GetBcResourceForm(target) {
-            debugger;
-            $.ajax({
+            const $targetContainer = $("#v-pills-home" + target);
+
+            // Check if form is already loaded for this target
+            if (loadedForms[target] && $targetContainer.children().length > 0) {
+                console.log('Form already loaded for target:', target);
+                return Promise.resolve();
+            }
+
+            return $.ajax({
                 type: "POST",
                 url: abp.appPath + 'App/BCResources/CreateOrEditModal',
                 dataType: "html",
                 data: { id: target },
-                async: false,
                 success: function (data) {
-                    //debugger
                     abp.ui.clearBusy();
 
-                    $("#v-pills-home" + target).html("");
-                    $("#v-pills-home" + target).html(data);
-                    _$bcResourceInformationForm = $('form[name=BCResourceInformationsForm]');
-                    _$bcResourceInformationForm.validate();
-                    $('#kt_repeater_2').repeater({
-                        initEmpty: false,
+                    if (data && data.trim()) {
+                        $targetContainer.html(data);
 
-                        defaultValues: {
-                            'text-input': 'foo'
-                        },
+                        // Mark this form as loaded
+                        loadedForms[target] = true;
 
-                        show: function () {
-                            debugger;
-                            $(this).find("div[id='ion'").hide();
-
-                            var repeaterItems = $('span[id="incrementH"]').length;
-                            $(this).find("span[id='incrementH'").text(repeaterItems);
-                            $(this).slideDown();
-                        },
-
-                        hide: function (deleteElement) {
-                            var params = [this];
-                            debugger
-                            var id = "";
-                            if ($(this).find("input").length != 0) {
-                                id = $(this).find("input").val();
-                            }
-                            if (id != "") {
-                                abp.message.confirm(
-                                    '',
-                                    app.localize('AreYouSure'),
-                                    function (isConfirmed) {
-                                        if (isConfirmed) {
-                                            _riskHazardsService.delete({
-                                                id: id
-                                            }).done(function () {
-                                                $(this).slideUp(deleteElement);
-                                                abp.notify.success(app.localize('SuccessfullyDeleted'));
-                                                abp.event.trigger('app.UpdateActivity', { id: $("#id").val() });
-
-                                                var repeaterItems = $(".repeat").find('span[id="incrementH"]').length;
-
-                                                for (let i = 0; i < repeaterItems; i++) {
-                                                    if ((parseInt(this.innerText) - 1) == i) {
-                                                        //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
-
-                                                    }
-                                                    else if ((parseInt(this.innerText) - 1) < i) {
-                                                        $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
-                                                        $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i);
-
-                                                    }
-                                                    else {
-                                                        $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
-                                                        $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i + 1);
-
-                                                    }
-                                                    // $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
-                                                }
-                                            });
-                                        }
-                                    }
-                                );
-                            }
-                            else {
-                                $(this).slideUp(deleteElement);
-                                var repeaterItems = $(".repeat").find('span[id="incrementH"]').length;
-
-                                for (let i = 0; i < repeaterItems; i++) {
-                                    if ((parseInt(this.innerText) - 1) == i) {
-                                        //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
-
-                                    }
-                                    else if ((parseInt(this.innerText) - 1) < i) {
-                                        $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
-                                        $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i);
-
-                                    }
-                                    else {
-                                        $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
-                                        $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i + 1);
-
-                                    }
-                                }
-                            }
+                        // Initialize form validation
+                        _$bcResourceInformationForm = $('form[name=BCResourceInformationsForm]');
+                        if (_$bcResourceInformationForm.length) {
+                            _$bcResourceInformationForm.validate();
                         }
-                    });
 
-                },
-                error: function (data) {
+                        // Initialize repeater if element exists
+                        const $repeater = $('#kt_repeater_2');
+                        if ($repeater.length) {
+                            // Remove any existing repeater instance
+                            if ($repeater.hasClass('repeater-initialized')) {
+                                $repeater.removeData('repeater');
+                                $repeater.removeClass('repeater-initialized');
+                            }
 
+                            initializeBCResourceRepeater($repeater);
+                            $repeater.addClass('repeater-initialized');
+                        }
+                    } else {
+                        $targetContainer.html('<p>No resource form available.</p>');
+                    }
                 },
+                error: function (xhr, status, error) {
+                    abp.ui.clearBusy();
+                    abp.notify.error('Failed to load resource form');
+                    console.error('GetBcResourceForm error:', error);
+                }
             });
+        }
 
+        // Separate function for repeater initialization
+        function initializeBCResourceRepeater($repeater) {
+            $repeater.repeater({
+                initEmpty: false,
+                defaultValues: {
+                    'text-input': 'foo'
+                },
+                show: function () {
+                    $(this).find("div[id='ion']").hide();
+
+                    // Update increment numbers when adding new item
+                    setTimeout(() => {
+                        updateRepeaterIncrements();
+                    }, 100);
+
+                    $(this).slideDown();
+                },
+                hide: function (deleteElement) {
+                    // Hide the element instead of removing it to prevent hidden values in form submission
+                    $(this).slideUp(deleteElement);
+
+                    // Update increment numbers after hiding
+                    setTimeout(() => {
+                        updateRepeaterIncrements();
+                    }, 100);
+                }
+            });
+        }
+
+        // Helper function to update repeater increment numbers
+        function updateRepeaterIncrements() {
+            let visibleIndex = 1;
+            $('#kt_repeater_2 [data-repeater-item]').each(function () {
+                if ($(this).is(':visible')) {
+                    $(this).find('span[id="incrementH"]').text(visibleIndex);
+                    visibleIndex++;
+                }
+            });
         }
 
         var _$bcResourceInformationForm = null;
@@ -1813,6 +1797,16 @@
             }
         });
 
+        $(document).on('shown.bs.tab', 'a[data-toggle="pill"]', function (e) {
+            var target = $(e.target).attr("id");// activated tab
+
+            // Clear all other pill tabs first
+            loadedForms = {};
+            $('[id^="v-pills-home"]:not(#v-pills-home' + target + ')').empty();
+
+            // Now load content for the current tab using the improved function
+            GetBcResourceForm(target);
+        });
 
 
 

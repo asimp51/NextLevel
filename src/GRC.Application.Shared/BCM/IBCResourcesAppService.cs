@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Abp.Application.Services;
 using Abp.Application.Services.Dto;
@@ -17,6 +18,8 @@ namespace GRC.BCM
         Task CreateOrEdit(CreateOrEditBCResourceDto input);
 
         Task Delete(EntityDto input);
+
+        Task<List<string>> GetSubcategoriesByResourceCategory(string resourceCategory);
 
     }
 }

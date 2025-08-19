@@ -1,4 +1,5 @@
-﻿using GRC.BCM;
+﻿using GRC.SalesVisitManager;
+using GRC.BCM;
 using GRC.TrainingManagement;
 using GRC.KPIManagement;
 using GRC.WorkManagement;
@@ -12,7 +13,6 @@ using GRC.RiskManagement;
 using GRC.Improvement;
 using GRC.Common;
 using GRC.Lookups;
-using GRC.SalesVisitManager;
 using GRC.QMS.InternalAudit.Question;
 using GRC.Inspection;
 using GRC.QMS.App.InternalAudit;
@@ -67,6 +67,16 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<SalesTeamMember> SalesTeamMembers { get; set; }
+
+        public virtual DbSet<SalesTeam> SalesTeams { get; set; }
+
+        public virtual DbSet<SalesService> SalesServices { get; set; }
+
+        public virtual DbSet<SalesCompanyType> SalesCompanyTypes { get; set; }
+
+        public virtual DbSet<SalesArea> SalesAreas { get; set; }
+
         public virtual DbSet<KPIFormulaDependency> KPIFormulaDependencies { get; set; }
 
         public virtual DbSet<MOCSubCategory> MOCSubCategories { get; set; }
@@ -862,26 +872,35 @@ namespace GRC.EntityFrameworkCore
         public virtual DbSet<UserDelegation> UserDelegations { get; set; }
 
         // Sales Visit Manager entities
-        public virtual DbSet<SalesTeam> SalesTeams { get; set; }
-        public virtual DbSet<SalesTeamMember> SalesTeamMembers { get; set; }
-        public virtual DbSet<SalesArea> SalesAreas { get; set; }
-        public virtual DbSet<SalesCompanyType> SalesCompanyTypes { get; set; }
-        public virtual DbSet<SalesService> SalesServices { get; set; }
-        public virtual DbSet<SalesCompany> SalesCompanies { get; set; }
-        public virtual DbSet<SalesVisit> SalesVisits { get; set; }
-        public virtual DbSet<SalesVisitService> SalesVisitServices { get; set; }
-        public virtual DbSet<SalesWeeklyPlan> SalesWeeklyPlans { get; set; }
-        public virtual DbSet<SalesWeeklyPlanItem> SalesWeeklyPlanItems { get; set; }
-        public virtual DbSet<SalesTarget> SalesTargets { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<KPIFormulaDependency>(k =>
+            modelBuilder.Entity<SalesTeamMember>(s =>
             {
-                k.HasIndex(e => new { e.TenantId });
+                s.HasIndex(e => new { e.TenantId });
             });
+            modelBuilder.Entity<SalesTeam>(s =>
+                       {
+                           s.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<SalesService>(s =>
+                       {
+                           s.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<SalesCompanyType>(s =>
+                       {
+                           s.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<SalesArea>(s =>
+                       {
+                           s.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<KPIFormulaDependency>(k =>
+                       {
+                           k.HasIndex(e => new { e.TenantId });
+                       });
             modelBuilder.Entity<MOCSubCategory>(m =>
                        {
                            m.HasIndex(e => new { e.TenantId });
@@ -2088,53 +2107,6 @@ namespace GRC.EntityFrameworkCore
             {
                 b.HasIndex(e => new { e.TenantId, e.SourceUserId });
                 b.HasIndex(e => new { e.TenantId, e.TargetUserId });
-            });
-
-            // Sales Visit Manager entities configuration
-            modelBuilder.Entity<SalesTeam>(b =>
-            {
-                b.HasIndex(e => new { e.TenantId });
-            });
-            modelBuilder.Entity<SalesTeamMember>(b =>
-            {
-                b.HasIndex(e => new { e.TenantId });
-                b.HasIndex(e => new { e.UserId, e.SalesTeamId }).IsUnique();
-            });
-            modelBuilder.Entity<SalesArea>(b =>
-            {
-                b.HasIndex(e => new { e.TenantId });
-            });
-            modelBuilder.Entity<SalesCompanyType>(b =>
-            {
-                b.HasIndex(e => new { e.TenantId });
-            });
-            modelBuilder.Entity<SalesService>(b =>
-            {
-                b.HasIndex(e => new { e.TenantId });
-            });
-            modelBuilder.Entity<SalesCompany>(b =>
-            {
-                b.HasIndex(e => new { e.TenantId });
-            });
-            modelBuilder.Entity<SalesVisit>(b =>
-            {
-                b.HasIndex(e => new { e.TenantId });
-            });
-            modelBuilder.Entity<SalesVisitService>(b =>
-            {
-                b.HasIndex(e => new { e.TenantId });
-            });
-            modelBuilder.Entity<SalesWeeklyPlan>(b =>
-            {
-                b.HasIndex(e => new { e.TenantId });
-            });
-            modelBuilder.Entity<SalesWeeklyPlanItem>(b =>
-            {
-                b.HasIndex(e => new { e.TenantId });
-            });
-            modelBuilder.Entity<SalesTarget>(b =>
-            {
-                b.HasIndex(e => new { e.TenantId });
             });
 
             modelBuilder.ConfigurePersistedGrantEntity();

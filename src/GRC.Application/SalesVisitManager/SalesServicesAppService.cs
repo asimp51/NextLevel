@@ -1,70 +1,96 @@
+﻿using System;
 using System.Linq;
-using System.Threading.Tasks;
 using System.Linq.Dynamic.Core;
-using Abp.Application.Services.Dto;
-using Abp.Domain.Repositories;
 using Abp.Linq.Extensions;
-using Microsoft.EntityFrameworkCore;
-using GRC.SalesVisitManager.Dto;
-using Abp.AutoMapper;
-using GRC.Dto;
 using System.Collections.Generic;
+using System.Threading.Tasks;
+using Abp.Domain.Repositories;
+using GRC.SalesVisitManager.Dtos;
+using GRC.Dto;
+using Abp.Application.Services.Dto;
+using GRC.Authorization;
+using Abp.Extensions;
+using Abp.Authorization;
+using Microsoft.EntityFrameworkCore;
+using Abp.UI;
+using GRC.Storage;
 
 namespace GRC.SalesVisitManager
 {
+    [AbpAuthorize(AppPermissions.Pages_SalesServices)]
     public class SalesServicesAppService : GRCAppServiceBase, ISalesServicesAppService
     {
         private readonly IRepository<SalesService> _salesServiceRepository;
 
-        public SalesServicesAppService(
-            IRepository<SalesService> salesServiceRepository)
+        public SalesServicesAppService(IRepository<SalesService> salesServiceRepository)
         {
             _salesServiceRepository = salesServiceRepository;
+
         }
 
-        public async Task<PagedResultDto<SalesServiceDto>> GetAll(GetAllSalesServicesInput input)
+        public async Task<PagedResultDto<GetSalesServiceForViewDto>> GetAll(GetAllSalesServicesInput input)
         {
-            var filteredServices = _salesServiceRepository.GetAll()
-                .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => 
-                    e.Name.Contains(input.Filter) || 
-                    e.Description.Contains(input.Filter))
-                .WhereIf(!string.IsNullOrWhiteSpace(input.NameFilter), e => 
-                    e.Name.Contains(input.NameFilter))
-                .WhereIf(!string.IsNullOrWhiteSpace(input.CategoryFilter), e => 
-                    e.Category.Contains(input.CategoryFilter))
-                .WhereIf(input.IsActiveFilter.HasValue && input.IsActiveFilter > -1, e => 
-                    (input.IsActiveFilter == 1 && e.IsActive) || (input.IsActiveFilter == 0 && !e.IsActive));
 
-            var pagedAndFilteredServices = filteredServices
-                .OrderBy(input.Sorting ?? "name asc")
+            var filteredSalesServices = _salesServiceRepository.GetAll()
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Name.Contains(input.Filter) || e.Category.Contains(input.Filter) || e.Description.Contains(input.Filter))
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.NameFilter), e => e.Name == input.NameFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.CategoryFilter), e => e.Category == input.CategoryFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
+                        .WhereIf(input.IsActiveFilter.HasValue && input.IsActiveFilter > -1, e => (input.IsActiveFilter == 1 && e.IsActive) || (input.IsActiveFilter == 0 && !e.IsActive));
+
+            var pagedAndFilteredSalesServices = filteredSalesServices
+                .OrderBy(input.Sorting ?? "id asc")
                 .PageBy(input);
 
-            var services = from o in pagedAndFilteredServices
-                          select new SalesServiceDto
-                          {
-                              Id = o.Id,
-                              Name = o.Name,
-                              Description = o.Description,
-                              Category = o.Category,
-                              IsActive = o.IsActive
-                          };
+            var salesServices = from o in pagedAndFilteredSalesServices
+                                select new
+                                {
 
-            var totalCount = await filteredServices.CountAsync();
-            var dbList = await services.ToListAsync();
+                                    o.Name,
+                                    o.Category,
+                                    o.Description,
+                                    o.IsActive,
+                                    Id = o.Id
+                                };
 
-            return new PagedResultDto<SalesServiceDto>(totalCount, dbList);
+            var totalCount = await filteredSalesServices.CountAsync();
+
+            var dbList = await salesServices.ToListAsync();
+            var results = new List<GetSalesServiceForViewDto>();
+
+            foreach (var o in dbList)
+            {
+                var res = new GetSalesServiceForViewDto()
+                {
+                    SalesService = new SalesServiceDto
+                    {
+
+                        Name = o.Name,
+                        Category = o.Category,
+                        Description = o.Description,
+                        IsActive = o.IsActive,
+                        Id = o.Id,
+                    }
+                };
+
+                results.Add(res);
+            }
+
+            return new PagedResultDto<GetSalesServiceForViewDto>(
+                totalCount,
+                results
+            );
+
         }
 
-        public async Task<SalesServiceDto> GetSalesServiceForView(int id)
+        [AbpAuthorize(AppPermissions.Pages_SalesServices_Edit)]
+        public async Task<GetSalesServiceForEditOutput> GetSalesServiceForEdit(EntityDto input)
         {
-            var service = await _salesServiceRepository.GetAsync(id);
-            return ObjectMapper.Map<SalesServiceDto>(service);
-        }
+            var salesService = await _salesServiceRepository.FirstOrDefaultAsync(input.Id);
 
-        public async Task<SalesServiceDto> GetSalesServiceForEdit(EntityDto input)
-        {
-            var service = await _salesServiceRepository.FirstOrDefaultAsync(input.Id);
-            return ObjectMapper.Map<SalesServiceDto>(service);
+            var output = new GetSalesServiceForEditOutput { SalesService = ObjectMapper.Map<CreateOrEditSalesServiceDto>(salesService) };
+
+            return output;
         }
 
         public async Task CreateOrEdit(CreateOrEditSalesServiceDto input)
@@ -79,73 +105,33 @@ namespace GRC.SalesVisitManager
             }
         }
 
+        [AbpAuthorize(AppPermissions.Pages_SalesServices_Create)]
         protected virtual async Task Create(CreateOrEditSalesServiceDto input)
         {
-            var service = ObjectMapper.Map<SalesService>(input);
+            var salesService = ObjectMapper.Map<SalesService>(input);
 
             if (AbpSession.TenantId != null)
             {
-                service.TenantId = (int?)AbpSession.TenantId;
+                salesService.TenantId = (int?)AbpSession.TenantId;
             }
 
-            await _salesServiceRepository.InsertAsync(service);
+            await _salesServiceRepository.InsertAsync(salesService);
+
         }
 
+        [AbpAuthorize(AppPermissions.Pages_SalesServices_Edit)]
         protected virtual async Task Update(CreateOrEditSalesServiceDto input)
         {
-            var service = await _salesServiceRepository.FirstOrDefaultAsync((int)input.Id);
-            ObjectMapper.Map(input, service);
-            await _salesServiceRepository.UpdateAsync(service);
+            var salesService = await _salesServiceRepository.FirstOrDefaultAsync((int)input.Id);
+            ObjectMapper.Map(input, salesService);
+
         }
 
+        [AbpAuthorize(AppPermissions.Pages_SalesServices_Delete)]
         public async Task Delete(EntityDto input)
         {
             await _salesServiceRepository.DeleteAsync(input.Id);
         }
 
-        //public async Task<FileDto> GetSalesServicesToExcel(GetAllSalesServicesInput input)
-        //{
-        //    var filteredServices = _salesServiceRepository.GetAll()
-        //        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => 
-        //            e.Name.Contains(input.Filter) || 
-        //            e.Description.Contains(input.Filter))
-        //        .WhereIf(!string.IsNullOrWhiteSpace(input.NameFilter), e => 
-        //            e.Name.Contains(input.NameFilter))
-        //        .WhereIf(!string.IsNullOrWhiteSpace(input.CategoryFilter), e => 
-        //            e.Category.Contains(input.CategoryFilter))
-        //        .WhereIf(input.IsActiveFilter.HasValue && input.IsActiveFilter > -1, e => 
-        //            (input.IsActiveFilter == 1 && e.IsActive) || (input.IsActiveFilter == 0 && !e.IsActive));
-
-        //    var query = from o in filteredServices
-        //               select new SalesServiceDto
-        //               {
-        //                   Id = o.Id,
-        //                   Name = o.Name,
-        //                   Description = o.Description,
-        //                   Category = o.Category,
-        //                   IsActive = o.IsActive
-        //               };
-
-        //    var serviceListDtos = await query.ToListAsync();
-
-        //    return _salesServicesExcelExporter?.ExportToFile(serviceListDtos) ?? new FileDto("SalesServices.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-        //}
-
-        public async Task<ListResultDto<SalesServiceDto>> GetSalesServicesLookup()
-        {
-            var services = await _salesServiceRepository.GetAll()
-                .Where(s => s.IsActive)
-                .OrderBy(s => s.Name)
-                .Select(s => new SalesServiceDto
-                {
-                    Id = s.Id,
-                    Name = s.Name,
-                    Description = s.Description,
-                    IsActive = s.IsActive
-                })
-                .ToListAsync();
-
-            return new ListResultDto<SalesServiceDto>(services);
-        }
     }
 }
