@@ -1,0 +1,70 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.SalesWeeklyPlans
+@model CreateOrEditSalesWeeklyPlanModalViewModel
+@using Abp.Extensions
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditSalesWeeklyPlan")) : L("CreateNewSalesWeeklyPlan")))
+
+<div class="modal-body">
+        <div id="SalesWeeklyPlanInformationsTab">
+            <form name="SalesWeeklyPlanInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.SalesWeeklyPlan.Id" />
+                }
+
+				            
+						<div class="form-group">
+							<label for="userId">@L("User")</label>
+							@Html.DropDownList("userId", new SelectList(Model.SalesWeeklyPlanUserList,"Id","DisplayName", (Model.IsEditMode ? Model.SalesWeeklyPlan.UserId.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
+						</div>
+
+                
+				
+								<div class="form-group">
+									<label for="SalesWeeklyPlan_WeekStartDate">@L("WeekStartDate")</label>
+									<input class="form-control m-input date-picker" id="SalesWeeklyPlan_WeekStartDate" type="text" name="weekStartDate" value="@Model.SalesWeeklyPlan.WeekStartDate"/>
+								</div>
+					
+								<div class="form-group">
+									<label for="SalesWeeklyPlan_WeekEndDate">@L("WeekEndDate")</label>
+									<input class="form-control m-input date-picker" id="SalesWeeklyPlan_WeekEndDate" type="text" name="weekEndDate" value="@Model.SalesWeeklyPlan.WeekEndDate"/>
+								</div>
+					
+								<div class="form-group">
+									<label for="SalesWeeklyPlan_DailyVisitTarget">@L("DailyVisitTarget")</label>
+									<input class="form-control m-input" id="SalesWeeklyPlan_DailyVisitTarget" value="@Model.SalesWeeklyPlan.DailyVisitTarget?.ToString(CultureInfo.InvariantCulture)" type="number" name="dailyVisitTarget"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="SalesWeeklyPlan_NewVisitRatio">@L("NewVisitRatio")</label>
+									<input class="form-control m-input" id="SalesWeeklyPlan_NewVisitRatio" value="@Model.SalesWeeklyPlan.NewVisitRatio?.ToString(CultureInfo.InvariantCulture)" type="number" name="newVisitRatio"  />
+								</div>
+					
+								<div class="m-checkbox-list">
+									<label for="SalesWeeklyPlan_OptimizeRoute" class="kt-checkbox">
+										<input id="SalesWeeklyPlan_OptimizeRoute" type="checkbox" name="optimizeRoute" value="true" @Html.Raw(Model.SalesWeeklyPlan.OptimizeRoute ?"checked=\"checked\"":"") />
+										@L("OptimizeRoute")
+										<span></span>
+									</label>
+								</div>
+					
+								<div class="form-group">
+									<label for="SalesWeeklyPlan_Status">@L("Status")</label>
+									<input class="form-control m-input" id="SalesWeeklyPlan_Status" value="@Model.SalesWeeklyPlan.Status?.ToString(CultureInfo.InvariantCulture)" type="number" name="status"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="SalesWeeklyPlan_Notes">@L("Notes")</label>
+									<input class="form-control" id="SalesWeeklyPlan_Notes" value="@Model.SalesWeeklyPlan.Notes" type="text" name="notes"     />
+								</div>
+					
+                
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

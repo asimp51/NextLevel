@@ -1,0 +1,218 @@
+﻿using GRC.SalesVisitManager;
+
+using System;
+using System.Linq;
+using System.Linq.Dynamic.Core;
+using Abp.Linq.Extensions;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Abp.Domain.Repositories;
+using GRC.SalesVisitManager.Dtos;
+using GRC.Dto;
+using Abp.Application.Services.Dto;
+using GRC.Authorization;
+using Abp.Extensions;
+using Abp.Authorization;
+using Microsoft.EntityFrameworkCore;
+using Abp.UI;
+using GRC.Storage;
+
+namespace GRC.SalesVisitManager
+{
+    [AbpAuthorize(AppPermissions.Pages_SalesCompanies)]
+    public class SalesCompaniesAppService : GRCAppServiceBase, ISalesCompaniesAppService
+    {
+        private readonly IRepository<SalesCompany> _salesCompanyRepository;
+        private readonly IRepository<SalesArea, int> _lookup_salesAreaRepository;
+        private readonly IRepository<SalesCompanyType, int> _lookup_salesCompanyTypeRepository;
+
+        public SalesCompaniesAppService(IRepository<SalesCompany> salesCompanyRepository, IRepository<SalesArea, int> lookup_salesAreaRepository, IRepository<SalesCompanyType, int> lookup_salesCompanyTypeRepository)
+        {
+            _salesCompanyRepository = salesCompanyRepository;
+            _lookup_salesAreaRepository = lookup_salesAreaRepository;
+            _lookup_salesCompanyTypeRepository = lookup_salesCompanyTypeRepository;
+
+        }
+
+        public async Task<PagedResultDto<GetSalesCompanyForViewDto>> GetAll(GetAllSalesCompaniesInput input)
+        {
+
+            var filteredSalesCompanies = _salesCompanyRepository.GetAll()
+                        .Include(e => e.SalesAreaFk)
+                        .Include(e => e.SalesCompanyTypeFk)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Name.Contains(input.Filter) || e.Address.Contains(input.Filter) || e.ContactPerson.Contains(input.Filter) || e.Designation.Contains(input.Filter) || e.Phone.Contains(input.Filter) || e.Email.Contains(input.Filter) || e.Notes.Contains(input.Filter))
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.NameFilter), e => e.Name == input.NameFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.AddressFilter), e => e.Address == input.AddressFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.ContactPersonFilter), e => e.ContactPerson == input.ContactPersonFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.DesignationFilter), e => e.Designation == input.DesignationFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.PhoneFilter), e => e.Phone == input.PhoneFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.EmailFilter), e => e.Email == input.EmailFilter)
+                        .WhereIf(input.MinInterestLevelFilter != null, e => e.InterestLevel >= input.MinInterestLevelFilter)
+                        .WhereIf(input.MaxInterestLevelFilter != null, e => e.InterestLevel <= input.MaxInterestLevelFilter)
+                        .WhereIf(input.MinLatitudeFilter != null, e => e.Latitude >= input.MinLatitudeFilter)
+                        .WhereIf(input.MaxLatitudeFilter != null, e => e.Latitude <= input.MaxLatitudeFilter)
+                        .WhereIf(input.MinLongitudeFilter != null, e => e.Longitude >= input.MinLongitudeFilter)
+                        .WhereIf(input.MaxLongitudeFilter != null, e => e.Longitude <= input.MaxLongitudeFilter)
+                        .WhereIf(input.MinLastVisitDateFilter != null, e => e.LastVisitDate >= input.MinLastVisitDateFilter)
+                        .WhereIf(input.MaxLastVisitDateFilter != null, e => e.LastVisitDate <= input.MaxLastVisitDateFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.NotesFilter), e => e.Notes == input.NotesFilter)
+                        .WhereIf(input.IsActiveFilter.HasValue && input.IsActiveFilter > -1, e => (input.IsActiveFilter == 1 && e.IsActive) || (input.IsActiveFilter == 0 && !e.IsActive))
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.SalesAreaNameFilter), e => e.SalesAreaFk != null && e.SalesAreaFk.Name == input.SalesAreaNameFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.SalesCompanyTypeNameFilter), e => e.SalesCompanyTypeFk != null && e.SalesCompanyTypeFk.Name == input.SalesCompanyTypeNameFilter);
+
+            var pagedAndFilteredSalesCompanies = filteredSalesCompanies
+                .OrderBy(input.Sorting ?? "id asc")
+                .PageBy(input);
+
+            var salesCompanies = from o in pagedAndFilteredSalesCompanies
+                                 join o1 in _lookup_salesAreaRepository.GetAll() on o.SalesAreaId equals o1.Id into j1
+                                 from s1 in j1.DefaultIfEmpty()
+
+                                 join o2 in _lookup_salesCompanyTypeRepository.GetAll() on o.SalesCompanyTypeId equals o2.Id into j2
+                                 from s2 in j2.DefaultIfEmpty()
+
+                                 select new
+                                 {
+
+                                     o.Name,
+                                     o.Address,
+                                     o.ContactPerson,
+                                     o.Designation,
+                                     o.Phone,
+                                     o.Email,
+                                     o.InterestLevel,
+                                     o.Latitude,
+                                     o.Longitude,
+                                     o.LastVisitDate,
+                                     o.Notes,
+                                     o.IsActive,
+                                     Id = o.Id,
+                                     SalesAreaName = s1 == null || s1.Name == null ? "" : s1.Name.ToString(),
+                                     SalesCompanyTypeName = s2 == null || s2.Name == null ? "" : s2.Name.ToString()
+                                 };
+
+            var totalCount = await filteredSalesCompanies.CountAsync();
+
+            var dbList = await salesCompanies.ToListAsync();
+            var results = new List<GetSalesCompanyForViewDto>();
+
+            foreach (var o in dbList)
+            {
+                var res = new GetSalesCompanyForViewDto()
+                {
+                    SalesCompany = new SalesCompanyDto
+                    {
+
+                        Name = o.Name,
+                        Address = o.Address,
+                        ContactPerson = o.ContactPerson,
+                        Designation = o.Designation,
+                        Phone = o.Phone,
+                        Email = o.Email,
+                        InterestLevel = o.InterestLevel,
+                        Latitude = o.Latitude,
+                        Longitude = o.Longitude,
+                        LastVisitDate = o.LastVisitDate,
+                        Notes = o.Notes,
+                        IsActive = o.IsActive,
+                        Id = o.Id,
+                    },
+                    SalesAreaName = o.SalesAreaName,
+                    SalesCompanyTypeName = o.SalesCompanyTypeName
+                };
+
+                results.Add(res);
+            }
+
+            return new PagedResultDto<GetSalesCompanyForViewDto>(
+                totalCount,
+                results
+            );
+
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_SalesCompanies_Edit)]
+        public async Task<GetSalesCompanyForEditOutput> GetSalesCompanyForEdit(EntityDto input)
+        {
+            var salesCompany = await _salesCompanyRepository.FirstOrDefaultAsync(input.Id);
+
+            var output = new GetSalesCompanyForEditOutput { SalesCompany = ObjectMapper.Map<CreateOrEditSalesCompanyDto>(salesCompany) };
+
+            if (output.SalesCompany.SalesAreaId != null)
+            {
+                var _lookupSalesArea = await _lookup_salesAreaRepository.FirstOrDefaultAsync((int)output.SalesCompany.SalesAreaId);
+                output.SalesAreaName = _lookupSalesArea?.Name?.ToString();
+            }
+
+            if (output.SalesCompany.SalesCompanyTypeId != null)
+            {
+                var _lookupSalesCompanyType = await _lookup_salesCompanyTypeRepository.FirstOrDefaultAsync((int)output.SalesCompany.SalesCompanyTypeId);
+                output.SalesCompanyTypeName = _lookupSalesCompanyType?.Name?.ToString();
+            }
+
+            return output;
+        }
+
+        public async Task CreateOrEdit(CreateOrEditSalesCompanyDto input)
+        {
+            if (input.Id == null)
+            {
+                await Create(input);
+            }
+            else
+            {
+                await Update(input);
+            }
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_SalesCompanies_Create)]
+        protected virtual async Task Create(CreateOrEditSalesCompanyDto input)
+        {
+            var salesCompany = ObjectMapper.Map<SalesCompany>(input);
+
+            if (AbpSession.TenantId != null)
+            {
+                salesCompany.TenantId = (int?)AbpSession.TenantId;
+            }
+
+            await _salesCompanyRepository.InsertAsync(salesCompany);
+
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_SalesCompanies_Edit)]
+        protected virtual async Task Update(CreateOrEditSalesCompanyDto input)
+        {
+            var salesCompany = await _salesCompanyRepository.FirstOrDefaultAsync((int)input.Id);
+            ObjectMapper.Map(input, salesCompany);
+
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_SalesCompanies_Delete)]
+        public async Task Delete(EntityDto input)
+        {
+            await _salesCompanyRepository.DeleteAsync(input.Id);
+        }
+        [AbpAuthorize(AppPermissions.Pages_SalesCompanies)]
+        public async Task<List<SalesCompanySalesAreaLookupTableDto>> GetAllSalesAreaForTableDropdown()
+        {
+            return await _lookup_salesAreaRepository.GetAll()
+                .Select(salesArea => new SalesCompanySalesAreaLookupTableDto
+                {
+                    Id = salesArea.Id,
+                    DisplayName = salesArea == null || salesArea.Name == null ? "" : salesArea.Name.ToString()
+                }).ToListAsync();
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_SalesCompanies)]
+        public async Task<List<SalesCompanySalesCompanyTypeLookupTableDto>> GetAllSalesCompanyTypeForTableDropdown()
+        {
+            return await _lookup_salesCompanyTypeRepository.GetAll()
+                .Select(salesCompanyType => new SalesCompanySalesCompanyTypeLookupTableDto
+                {
+                    Id = salesCompanyType.Id,
+                    DisplayName = salesCompanyType == null || salesCompanyType.Name == null ? "" : salesCompanyType.Name.ToString()
+                }).ToListAsync();
+        }
+
+    }
+}

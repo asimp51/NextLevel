@@ -4,6 +4,12 @@
     {
         public static class Common
         {
+            public const string SalesVisitServices = "SalesVisitManager.SalesVisitServices";
+            public const string SalesWeeklyPlanItems = "SalesVisitManager.SalesWeeklyPlanItems";
+            public const string SalesVisits = "SalesVisitManager.SalesVisits";
+            public const string SalesWeeklyPlans = "SalesVisitManager.SalesWeeklyPlans";
+            public const string SalesTargets = "SalesVisitManager.SalesTargets";
+            public const string SalesCompanies = "SalesVisitManager.SalesCompanies";
             public const string SalesTeamMembers = "SalesVisitManager.SalesTeamMembers";
             public const string SalesTeams = "SalesVisitManager.SalesTeams";
             public const string SalesServices = "SalesVisitManager.SalesServices";

@@ -67,6 +67,18 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<SalesVisitService> SalesVisitServices { get; set; }
+
+        public virtual DbSet<SalesWeeklyPlanItem> SalesWeeklyPlanItems { get; set; }
+
+        public virtual DbSet<SalesVisit> SalesVisits { get; set; }
+
+        public virtual DbSet<SalesWeeklyPlan> SalesWeeklyPlans { get; set; }
+
+        public virtual DbSet<SalesTarget> SalesTargets { get; set; }
+
+        public virtual DbSet<SalesCompany> SalesCompanies { get; set; }
+
         public virtual DbSet<SalesTeamMember> SalesTeamMembers { get; set; }
 
         public virtual DbSet<SalesTeam> SalesTeams { get; set; }
@@ -877,10 +889,34 @@ namespace GRC.EntityFrameworkCore
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<SalesTeamMember>(s =>
+            modelBuilder.Entity<SalesVisitService>(s =>
             {
                 s.HasIndex(e => new { e.TenantId });
             });
+            modelBuilder.Entity<SalesWeeklyPlanItem>(s =>
+                       {
+                           s.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<SalesVisit>(s =>
+                       {
+                           s.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<SalesWeeklyPlan>(s =>
+                       {
+                           s.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<SalesTarget>(s =>
+                       {
+                           s.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<SalesCompany>(s =>
+                       {
+                           s.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<SalesTeamMember>(s =>
+                       {
+                           s.HasIndex(e => new { e.TenantId });
+                       });
             modelBuilder.Entity<SalesTeam>(s =>
                        {
                            s.HasIndex(e => new { e.TenantId });

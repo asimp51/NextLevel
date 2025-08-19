@@ -1,0 +1,27 @@
+﻿using System;
+using System.Threading.Tasks;
+using Abp.Application.Services;
+using Abp.Application.Services.Dto;
+using GRC.SalesVisitManager.Dtos;
+using GRC.Dto;
+using System.Collections.Generic;
+using System.Collections.Generic;
+
+namespace GRC.SalesVisitManager
+{
+    public interface ISalesVisitsAppService : IApplicationService
+    {
+        Task<PagedResultDto<GetSalesVisitForViewDto>> GetAll(GetAllSalesVisitsInput input);
+
+        Task<GetSalesVisitForEditOutput> GetSalesVisitForEdit(EntityDto input);
+
+        Task CreateOrEdit(CreateOrEditSalesVisitDto input);
+
+        Task Delete(EntityDto input);
+
+        Task<List<SalesVisitUserLookupTableDto>> GetAllUserForTableDropdown();
+
+        Task<List<SalesVisitSalesCompanyLookupTableDto>> GetAllSalesCompanyForTableDropdown();
+
+    }
+}

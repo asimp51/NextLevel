@@ -40,14 +40,7 @@ namespace GRC.SalesVisitManager
             var pagedAndFilteredSalesAreas = filteredSalesAreas
                 .OrderBy(input.Sorting ?? "id asc")
                 .PageBy(input);
-            //var salesAreas = await pagedAndFilteredSalesAreas
-            //    .Select(o => new
-            //    {
-            //     o.Id,
-            //     o.Name,
-            //     o.Description,
-            //     o.IsActive
-            //    }).ToListAsync();
+          
             //var salesAreas = from o in pagedAndFilteredSalesAreas
             //               select new SalesAreaDto
             //               {

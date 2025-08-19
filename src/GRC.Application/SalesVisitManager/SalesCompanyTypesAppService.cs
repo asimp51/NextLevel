@@ -40,7 +40,7 @@ namespace GRC.SalesVisitManager
             var pagedAndFilteredSalesCompanyTypes = filteredSalesCompanyTypes
                 .OrderBy(input.Sorting ?? "id asc")
                 .PageBy(input);
-         
+           
             //var companyTypes = from o in pagedAndFilteredCompanyTypes
             //                  select new SalesCompanyTypeDto
             //                  {
