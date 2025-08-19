@@ -753,151 +753,28 @@
                                 chart15.render();
                
 
-                   $('#kpi1-filter').select2({
-                            placeholder: "Select filter...",  // Placeholder text
-                            allowClear: true,
-                                 templateResult: function(data) {
-                                   if (!data.id) { // Placeholder
-                                        return $('<span style="font-size: 12px; color: #6c757d;">').text(data.text);
-                                   }
-                                   return data.text;
-                             },
-                                 templateSelection: function(data) {
-                                 return $('<span style="font-size: 12px; color: #495057;">').text(data.text);
-                               }
-                       });
-                                $('#Open-filter').select2({
-                                placeholder: "Select filter...",  // Placeholder text
-                                allowClear: true,
-                                     templateResult: function(data) {
-                                       if (!data.id) { // Placeholder
-                                            return $('<span style="font-size: 12px; color: #6c757d;">').text(data.text);
-                                       }
-                                       return data.text;
-                                 },
-                                     templateSelection: function(data) {
-                                     return $('<span style="font-size: 12px; color: #495057;">').text(data.text);
-                                   }
-                           });
-                                $('#lwd-filter').select2({
-                                    placeholder: "Select filter...",  // Placeholder text
-                                    allowClear: true,
-                                         templateResult: function(data) {
-                                           if (!data.id) { // Placeholder
-                                                return $('<span style="font-size: 12px; color: #6c757d;">').text(data.text);
-                                           }
-                                           return data.text;
-                                     },
-                                         templateSelection: function(data) {
-                                         return $('<span style="font-size: 12px; color: #495057;">').text(data.text);
-                                       }
-                               });
+                               function initSelect2(element, options = {}) {
+                                              const defaults = {
+                                               placeholder: "Select filter...",
+                                               allowClear: true,
+                                               templateResult: data => !data.id? $('<span style="font-size: 12px; color: #6c757d;">').text(data.text): data.text,
+                                               templateSelection: data => $('<span style="font-size: 12px; color: #495057;">').text(data.text)
+                                               };
+                                       $(element).select2({...defaults, ...options});
+                                }
+                                debugger;
+                                 initSelect2('#kpi1-filter');
+                                 initSelect2('#Open-filter');
+                                 initSelect2('#lwd-filter');
+                                 initSelect2('#incidentStatusGraphfilter');
+                                 initSelect2('#incidentClassificationGraphfilter');
+                                 initSelect2('#incidentShiftGraphfilter');
+                                     initSelect2('#incidentSitGraphfilter');
+        initSelect2('#incidentCategoryfilter');
+                        initSelect2('#incidentGraphfilter');
+                                                        initSelect2('#departmentDropdown');
 
-        $('#incidentStatusGraphfilter').select2({
-                                placeholder: "Select filter...",  // Placeholder text
-                                allowClear: true,
-                                     templateResult: function(data) {
-                                       if (!data.id) { // Placeholder
-                                            return $('<span style="font-size: 12px; color: #6c757d;">').text(data.text);
-                                       }
-                                       return data.text;
-                                 },
-                                     templateSelection: function(data) {
-                                     return $('<span style="font-size: 12px; color: #495057;">').text(data.text);
-                                   }
-                           });
-                                   $('#incidentClassificationGraphfilter').select2({
-                                    placeholder: "Select filter...",  // Placeholder text
-                                    allowClear: true,
-                                         templateResult: function(data) {
-                                           if (!data.id) { // Placeholder
-                                                return $('<span style="font-size: 12px; color: #6c757d;">').text(data.text);
-                                           }
-                                           return data.text;
-                                     },
-                                         templateSelection: function(data) {
-                                         return $('<span style="font-size: 12px; color: #495057;">').text(data.text);
-                                       }
-                               });
-                                   $('#incidentShiftGraphfilter').select2({
-                                        placeholder: "Select filter...",  // Placeholder text
-                                        allowClear: true,
-                                             templateResult: function(data) {
-                                               if (!data.id) { // Placeholder
-                                                    return $('<span style="font-size: 12px; color: #6c757d;">').text(data.text);
-                                               }
-                                               return data.text;
-                                         },
-                                             templateSelection: function(data) {
-                                             return $('<span style="font-size: 12px; color: #495057;">').text(data.text);
-                                           }
-                                   });
-                                                $('#incidentSitGraphfilter').select2({
-                                            placeholder: "Select filter...",  // Placeholder text
-                                            allowClear: true,
-                                                 templateResult: function(data) {
-                                                   if (!data.id) { // Placeholder
-                                                        return $('<span style="font-size: 12px; color: #6c757d;">').text(data.text);
-                                                   }
-                                                   return data.text;
-                                             },
-                                                 templateSelection: function(data) {
-                                                 return $('<span style="font-size: 12px; color: #495057;">').text(data.text);
-                                               }
-                                       });
-                                             $('#incidentSitGraphfilter').select2({
-                                                placeholder: "Select filter...",  // Placeholder text
-                                                allowClear: true,
-                                                     templateResult: function(data) {
-                                                       if (!data.id) { // Placeholder
-                                                            return $('<span style="font-size: 12px; color: #6c757d;">').text(data.text);
-                                                       }
-                                                       return data.text;
-                                                 },
-                                                     templateSelection: function(data) {
-                                                     return $('<span style="font-size: 12px; color: #495057;">').text(data.text);
-                                                   }
-                                           });
-                                                   $('#incidentCategoryfilter').select2({
-                                                    placeholder: "Select filter...",  // Placeholder text
-                                                    allowClear: true,
-                                                         templateResult: function(data) {
-                                                           if (!data.id) { // Placeholder
-                                                                return $('<span style="font-size: 12px; color: #6c757d;">').text(data.text);
-                                                           }
-                                                           return data.text;
-                                                     },
-                                                         templateSelection: function(data) {
-                                                         return $('<span style="font-size: 12px; color: #495057;">').text(data.text);
-                                                       }
-                                               });
-                                                        $('#incidentGraphfilter').select2({
-                                                        placeholder: "Select filter...",  // Placeholder text
-                                                        allowClear: true,
-                                                             templateResult: function(data) {
-                                                               if (!data.id) { // Placeholder
-                                                                    return $('<span style="font-size: 12px; color: #6c757d;">').text(data.text);
-                                                               }
-                                                               return data.text;
-                                                         },
-                                                             templateSelection: function(data) {
-                                                             return $('<span style="font-size: 12px; color: #495057;">').text(data.text);
-                                                           }
-                                                   });
-                                                            $('#departmentDropdown').select2({
-                                                            placeholder: "Select filter...",  // Placeholder text
-                                                            allowClear: true,
-                                                                 templateResult: function(data) {
-                                                                   if (!data.id) { // Placeholder
-                                                                        return $('<span style="font-size: 12px; color: #6c757d;">').text(data.text);
-                                                                   }
-                                                                   return data.text;
-                                                             },
-                                                                 templateSelection: function(data) {
-                                                                 return $('<span style="font-size: 12px; color: #495057;">').text(data.text);
-                                                               }
-                                                       });
-                                               
+                                           
                 $('#kpi1-filter').change(function() {
                     debugger;
                               var filterType = $(this).val();
@@ -988,10 +865,10 @@
                                    var htmltext = '';
 
 
-                                         if (response.incidentTaskPercentage > 0 && response.isTaskArrow === null) {
+                                                 if (response.incidentTaskPercentage > 0 && response.isTaskArrow === 0 && openfilter != '') {
                                              trendClass = 'trend-indicator trend-up';
                                              arrowIcon = '↑';
-                                             } else if (response.incidentTaskPercentage === 0 && response.isTaskArrow === null ) {
+                                                     } else if (response.incidentTaskPercentage === 0 && response.isTaskArrow === 0 && openfilter != '') {
                                                 trendClass = 'trend-indicator trend-square';
                                                 arrowIcon = '→';
 
