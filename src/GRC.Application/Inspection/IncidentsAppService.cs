@@ -3332,7 +3332,7 @@ namespace GRC.Inspection
                 return new GetIncidentCountAndPercentageDto
                 {
                     TaskCount = openTask.Count(),
-                    IncidentPercentage = openTask.Count() > 0 ? ((double)openTask.Count() / incident.Count()) * 100 : 0,
+                    IncidentTaskPercentage = openTask.Count() > 0 ? ((double)openTask.Count() / incident.Count()) * 100 : 0,
 
                 };
             }
