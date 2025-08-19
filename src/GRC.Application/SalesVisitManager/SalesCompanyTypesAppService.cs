@@ -40,6 +40,23 @@ namespace GRC.SalesVisitManager
             var pagedAndFilteredSalesCompanyTypes = filteredSalesCompanyTypes
                 .OrderBy(input.Sorting ?? "id asc")
                 .PageBy(input);
+            var companyTypes = await pagedAndFilteredCompanyTypes
+              .Select(o => new
+              {
+                  o.Id,
+                  o.Name,
+                  o.Description,
+                  o.IsActive
+              }).ToListAsync();
+            //var companyTypes = from o in pagedAndFilteredCompanyTypes
+            //                  select new SalesCompanyTypeDto
+            //                  {
+            //                      Id = o.Id,
+            //                      Name = o.Name,
+            //                      Description = o.Description,
+            //                      IsActive = o.IsActive,
+            //                      CompanyCount = _salesCompanyRepository.Count(c => c.SalesCompanyTypeId == o.Id)
+            //                  };
 
             var salesCompanyTypes = from o in pagedAndFilteredSalesCompanyTypes
                                     select new
