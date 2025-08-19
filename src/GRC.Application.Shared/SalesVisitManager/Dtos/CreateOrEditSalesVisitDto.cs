@@ -1,0 +1,23 @@
+﻿using System;
+using Abp.Application.Services.Dto;
+using System.ComponentModel.DataAnnotations;
+
+namespace GRC.SalesVisitManager.Dtos
+{
+    public class CreateOrEditSalesVisitDto : EntityDto<int?>
+    {
+
+        public DateTime? VisitDate { get; set; }
+
+        public int? VisitType { get; set; }
+
+        public int? Outcome { get; set; }
+
+        public string Notes { get; set; }
+
+        public long? UserId { get; set; }
+
+        public int? SalesCompanyId { get; set; }
+
+    }
+}

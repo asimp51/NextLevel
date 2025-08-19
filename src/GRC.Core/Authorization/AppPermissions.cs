@@ -6,6 +6,36 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_SalesVisitServices = "Pages.SalesVisitServices";
+        public const string Pages_SalesVisitServices_Create = "Pages.SalesVisitServices.Create";
+        public const string Pages_SalesVisitServices_Edit = "Pages.SalesVisitServices.Edit";
+        public const string Pages_SalesVisitServices_Delete = "Pages.SalesVisitServices.Delete";
+
+        public const string Pages_SalesWeeklyPlanItems = "Pages.SalesWeeklyPlanItems";
+        public const string Pages_SalesWeeklyPlanItems_Create = "Pages.SalesWeeklyPlanItems.Create";
+        public const string Pages_SalesWeeklyPlanItems_Edit = "Pages.SalesWeeklyPlanItems.Edit";
+        public const string Pages_SalesWeeklyPlanItems_Delete = "Pages.SalesWeeklyPlanItems.Delete";
+
+        public const string Pages_SalesVisits = "Pages.SalesVisits";
+        public const string Pages_SalesVisits_Create = "Pages.SalesVisits.Create";
+        public const string Pages_SalesVisits_Edit = "Pages.SalesVisits.Edit";
+        public const string Pages_SalesVisits_Delete = "Pages.SalesVisits.Delete";
+
+        public const string Pages_SalesWeeklyPlans = "Pages.SalesWeeklyPlans";
+        public const string Pages_SalesWeeklyPlans_Create = "Pages.SalesWeeklyPlans.Create";
+        public const string Pages_SalesWeeklyPlans_Edit = "Pages.SalesWeeklyPlans.Edit";
+        public const string Pages_SalesWeeklyPlans_Delete = "Pages.SalesWeeklyPlans.Delete";
+
+        public const string Pages_SalesTargets = "Pages.SalesTargets";
+        public const string Pages_SalesTargets_Create = "Pages.SalesTargets.Create";
+        public const string Pages_SalesTargets_Edit = "Pages.SalesTargets.Edit";
+        public const string Pages_SalesTargets_Delete = "Pages.SalesTargets.Delete";
+
+        public const string Pages_SalesCompanies = "Pages.SalesCompanies";
+        public const string Pages_SalesCompanies_Create = "Pages.SalesCompanies.Create";
+        public const string Pages_SalesCompanies_Edit = "Pages.SalesCompanies.Edit";
+        public const string Pages_SalesCompanies_Delete = "Pages.SalesCompanies.Delete";
+
         public const string Pages_SalesTeamMembers = "Pages.SalesTeamMembers";
         public const string Pages_SalesTeamMembers_Create = "Pages.SalesTeamMembers.Create";
         public const string Pages_SalesTeamMembers_Edit = "Pages.SalesTeamMembers.Edit";

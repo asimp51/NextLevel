@@ -1,0 +1,100 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.SalesCompanies
+@model CreateOrEditSalesCompanyModalViewModel
+@using Abp.Extensions
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditSalesCompany")) : L("CreateNewSalesCompany")))
+
+<div class="modal-body">
+        <div id="SalesCompanyInformationsTab">
+            <form name="SalesCompanyInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.SalesCompany.Id" />
+                }
+
+				            
+						<div class="form-group">
+							<label for="salesAreaId">@L("SalesArea")</label>
+							@Html.DropDownList("salesAreaId", new SelectList(Model.SalesCompanySalesAreaList,"Id","DisplayName", (Model.IsEditMode ? Model.SalesCompany.SalesAreaId.ToString() : "")),@L("SelectASalesArea"), new { @class = "form-control"   })
+						</div>
+            
+						<div class="form-group">
+							<label for="salesCompanyTypeId">@L("SalesCompanyType")</label>
+							@Html.DropDownList("salesCompanyTypeId", new SelectList(Model.SalesCompanySalesCompanyTypeList,"Id","DisplayName", (Model.IsEditMode ? Model.SalesCompany.SalesCompanyTypeId.ToString() : "")),@L("SelectASalesCompanyType"), new { @class = "form-control"   })
+						</div>
+
+                
+				
+								<div class="form-group">
+									<label for="SalesCompany_Name">@L("Name")</label>
+									<input class="form-control" id="SalesCompany_Name" value="@Model.SalesCompany.Name" type="text" name="name"  required    />
+								</div>
+					
+								<div class="form-group">
+									<label for="SalesCompany_Address">@L("Address")</label>
+									<input class="form-control" id="SalesCompany_Address" value="@Model.SalesCompany.Address" type="text" name="address"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="SalesCompany_ContactPerson">@L("ContactPerson")</label>
+									<input class="form-control" id="SalesCompany_ContactPerson" value="@Model.SalesCompany.ContactPerson" type="text" name="contactPerson"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="SalesCompany_Designation">@L("Designation")</label>
+									<input class="form-control" id="SalesCompany_Designation" value="@Model.SalesCompany.Designation" type="text" name="designation"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="SalesCompany_Phone">@L("Phone")</label>
+									<input class="form-control" id="SalesCompany_Phone" value="@Model.SalesCompany.Phone" type="text" name="phone"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="SalesCompany_Email">@L("Email")</label>
+									<input class="form-control" id="SalesCompany_Email" value="@Model.SalesCompany.Email" type="text" name="email"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="SalesCompany_InterestLevel">@L("InterestLevel")</label>
+									<input class="form-control m-input" id="SalesCompany_InterestLevel" value="@Model.SalesCompany.InterestLevel?.ToString(CultureInfo.InvariantCulture)" type="number" name="interestLevel"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="SalesCompany_Latitude">@L("Latitude")</label>
+									<input class="form-control m-input" id="SalesCompany_Latitude" value="@Model.SalesCompany.Latitude?.ToString(CultureInfo.InvariantCulture)" type="number" name="latitude"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="SalesCompany_Longitude">@L("Longitude")</label>
+									<input class="form-control m-input" id="SalesCompany_Longitude" value="@Model.SalesCompany.Longitude?.ToString(CultureInfo.InvariantCulture)" type="number" name="longitude"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="SalesCompany_LastVisitDate">@L("LastVisitDate")</label>
+									<input class="form-control m-input date-picker" id="SalesCompany_LastVisitDate" type="text" name="lastVisitDate" value="@Model.SalesCompany.LastVisitDate"/>
+								</div>
+					
+								<div class="form-group">
+									<label for="SalesCompany_Notes">@L("Notes")</label>
+									<input class="form-control" id="SalesCompany_Notes" value="@Model.SalesCompany.Notes" type="text" name="notes"     />
+								</div>
+					
+								<div class="m-checkbox-list">
+									<label for="SalesCompany_IsActive" class="kt-checkbox">
+										<input id="SalesCompany_IsActive" type="checkbox" name="isActive" value="true" @Html.Raw(Model.SalesCompany.IsActive ?"checked=\"checked\"":"") />
+										@L("IsActive")
+										<span></span>
+									</label>
+								</div>
+					
+                
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

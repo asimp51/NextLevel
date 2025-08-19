@@ -1,0 +1,25 @@
+﻿using System;
+using Abp.Application.Services.Dto;
+
+namespace GRC.SalesVisitManager.Dtos
+{
+    public class SalesWeeklyPlanDto : EntityDto
+    {
+        public DateTime? WeekStartDate { get; set; }
+
+        public DateTime? WeekEndDate { get; set; }
+
+        public int? DailyVisitTarget { get; set; }
+
+        public int? NewVisitRatio { get; set; }
+
+        public bool OptimizeRoute { get; set; }
+
+        public int? Status { get; set; }
+
+        public string Notes { get; set; }
+
+        public long? UserId { get; set; }
+
+    }
+}

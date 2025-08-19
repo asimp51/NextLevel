@@ -17121,6 +17121,91 @@ namespace GRC.Migrations
                     b.ToTable("SalesAreas");
                 });
 
+            modelBuilder.Entity("GRC.SalesVisitManager.SalesCompany", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("Address")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ContactPerson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Designation")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("InterestLevel")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("LastVisitDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<double?>("Latitude")
+                        .HasColumnType("float");
+
+                    b.Property<double?>("Longitude")
+                        .HasColumnType("float");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Phone")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("SalesAreaId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SalesCompanyTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SalesAreaId");
+
+                    b.HasIndex("SalesCompanyTypeId");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("SalesCompanies");
+                });
+
             modelBuilder.Entity("GRC.SalesVisitManager.SalesCompanyType", b =>
                 {
                     b.Property<int>("Id")
@@ -17218,6 +17303,90 @@ namespace GRC.Migrations
                     b.HasIndex("TenantId");
 
                     b.ToTable("SalesServices");
+                });
+
+            modelBuilder.Entity("GRC.SalesVisitManager.SalesTarget", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("From")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("LeadAchieved")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("LeadTarget")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("Period")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal?>("RevenueAchieved")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("RevenueTarget")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("SalesTeamId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TargetType")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("To")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("VisitAchieved")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("VisitTarget")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SalesTeamId");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("SalesTargets");
                 });
 
             modelBuilder.Entity("GRC.SalesVisitManager.SalesTeam", b =>
@@ -17322,6 +17491,252 @@ namespace GRC.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("SalesTeamMembers");
+                });
+
+            modelBuilder.Entity("GRC.SalesVisitManager.SalesVisit", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("Outcome")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SalesCompanyId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<long?>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("VisitDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("VisitType")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SalesCompanyId");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("SalesVisits");
+                });
+
+            modelBuilder.Entity("GRC.SalesVisitManager.SalesVisitService", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDiscussed")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("SalesServiceId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SalesVisitId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SalesServiceId");
+
+                    b.HasIndex("SalesVisitId");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("SalesVisitServices");
+                });
+
+            modelBuilder.Entity("GRC.SalesVisitManager.SalesWeeklyPlan", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("DailyVisitTarget")
+                        .HasColumnType("int");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("NewVisitRatio")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("OptimizeRoute")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<long?>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("WeekEndDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("WeekStartDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("SalesWeeklyPlans");
+                });
+
+            modelBuilder.Entity("GRC.SalesVisitManager.SalesWeeklyPlanItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsCompleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("PlannedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("PlannedTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("SalesCompanyId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SalesVisitId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SalesWeeklyPlanId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("VisitType")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SalesCompanyId");
+
+                    b.HasIndex("SalesVisitId");
+
+                    b.HasIndex("SalesWeeklyPlanId");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("SalesWeeklyPlanItems");
                 });
 
             modelBuilder.Entity("GRC.Storage.BinaryObject", b =>
@@ -20412,6 +20827,30 @@ namespace GRC.Migrations
                         .HasForeignKey("RiskTypeId");
                 });
 
+            modelBuilder.Entity("GRC.SalesVisitManager.SalesCompany", b =>
+                {
+                    b.HasOne("GRC.SalesVisitManager.SalesArea", "SalesAreaFk")
+                        .WithMany()
+                        .HasForeignKey("SalesAreaId");
+
+                    b.HasOne("GRC.SalesVisitManager.SalesCompanyType", "SalesCompanyTypeFk")
+                        .WithMany()
+                        .HasForeignKey("SalesCompanyTypeId");
+                });
+
+            modelBuilder.Entity("GRC.SalesVisitManager.SalesTarget", b =>
+                {
+                    b.HasOne("GRC.SalesVisitManager.SalesTeam", "SalesTeamFk")
+                        .WithMany()
+                        .HasForeignKey("SalesTeamId");
+
+                    b.HasOne("GRC.Authorization.Users.User", "UserFk")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("GRC.SalesVisitManager.SalesTeam", b =>
                 {
                     b.HasOne("GRC.Authorization.Users.User", "ManagerFk")
@@ -20432,6 +20871,50 @@ namespace GRC.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("GRC.SalesVisitManager.SalesVisit", b =>
+                {
+                    b.HasOne("GRC.SalesVisitManager.SalesCompany", "SalesCompanyFk")
+                        .WithMany()
+                        .HasForeignKey("SalesCompanyId");
+
+                    b.HasOne("GRC.Authorization.Users.User", "UserFk")
+                        .WithMany()
+                        .HasForeignKey("UserId");
+                });
+
+            modelBuilder.Entity("GRC.SalesVisitManager.SalesVisitService", b =>
+                {
+                    b.HasOne("GRC.SalesVisitManager.SalesService", "SalesServiceFk")
+                        .WithMany()
+                        .HasForeignKey("SalesServiceId");
+
+                    b.HasOne("GRC.SalesVisitManager.SalesVisit", "SalesVisitFk")
+                        .WithMany()
+                        .HasForeignKey("SalesVisitId");
+                });
+
+            modelBuilder.Entity("GRC.SalesVisitManager.SalesWeeklyPlan", b =>
+                {
+                    b.HasOne("GRC.Authorization.Users.User", "UserFk")
+                        .WithMany()
+                        .HasForeignKey("UserId");
+                });
+
+            modelBuilder.Entity("GRC.SalesVisitManager.SalesWeeklyPlanItem", b =>
+                {
+                    b.HasOne("GRC.SalesVisitManager.SalesCompany", "SalesCompanyFk")
+                        .WithMany()
+                        .HasForeignKey("SalesCompanyId");
+
+                    b.HasOne("GRC.SalesVisitManager.SalesVisit", "SalesVisitFk")
+                        .WithMany()
+                        .HasForeignKey("SalesVisitId");
+
+                    b.HasOne("GRC.SalesVisitManager.SalesWeeklyPlan", "SalesWeeklyPlanFk")
+                        .WithMany()
+                        .HasForeignKey("SalesWeeklyPlanId");
                 });
 
             modelBuilder.Entity("GRC.TrainingManagement.SkillSet", b =>

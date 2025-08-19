@@ -130,6 +130,18 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditSalesVisitServiceDto, SalesVisitService>().ReverseMap();
+            configuration.CreateMap<SalesVisitServiceDto, SalesVisitService>().ReverseMap();
+            configuration.CreateMap<CreateOrEditSalesWeeklyPlanItemDto, SalesWeeklyPlanItem>().ReverseMap();
+            configuration.CreateMap<SalesWeeklyPlanItemDto, SalesWeeklyPlanItem>().ReverseMap();
+            configuration.CreateMap<CreateOrEditSalesVisitDto, SalesVisit>().ReverseMap();
+            configuration.CreateMap<SalesVisitDto, SalesVisit>().ReverseMap();
+            configuration.CreateMap<CreateOrEditSalesWeeklyPlanDto, SalesWeeklyPlan>().ReverseMap();
+            configuration.CreateMap<SalesWeeklyPlanDto, SalesWeeklyPlan>().ReverseMap();
+            configuration.CreateMap<CreateOrEditSalesTargetDto, SalesTarget>().ReverseMap();
+            configuration.CreateMap<SalesTargetDto, SalesTarget>().ReverseMap();
+            configuration.CreateMap<CreateOrEditSalesCompanyDto, SalesCompany>().ReverseMap();
+            configuration.CreateMap<SalesCompanyDto, SalesCompany>().ReverseMap();
             configuration.CreateMap<CreateOrEditSalesTeamMemberDto, SalesTeamMember>().ReverseMap();
             configuration.CreateMap<SalesTeamMemberDto, SalesTeamMember>().ReverseMap();
             configuration.CreateMap<CreateOrEditSalesTeamDto, SalesTeam>().ReverseMap();

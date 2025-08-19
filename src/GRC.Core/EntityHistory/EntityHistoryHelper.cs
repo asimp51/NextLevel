@@ -27,6 +27,12 @@ namespace GRC.EntityHistory
 
         public static readonly Type[] HostSideTrackedTypes =
         {
+            typeof(SalesVisitService),
+            typeof(SalesWeeklyPlanItem),
+            typeof(SalesVisit),
+            typeof(SalesWeeklyPlan),
+            typeof(SalesTarget),
+            typeof(SalesCompany),
             typeof(SalesService),
             typeof(SalesCompanyType),
             typeof(SalesArea),
@@ -75,6 +81,12 @@ namespace GRC.EntityHistory
 
         public static readonly Type[] TenantSideTrackedTypes =
         {
+            typeof(SalesVisitService),
+            typeof(SalesWeeklyPlanItem),
+            typeof(SalesVisit),
+            typeof(SalesWeeklyPlan),
+            typeof(SalesTarget),
+            typeof(SalesCompany),
             typeof(SalesService),
             typeof(SalesCompanyType),
             typeof(SalesArea),
