@@ -194,32 +194,54 @@ namespace GRC.BCM
         }
         public async Task UpdateGeneral(dynamic input)
         {
-            // Convert dynamic input to proper structure
-            var processId = Convert.ToInt32(input.id ?? input.Id);
+            // Helper method for safe integer conversion
+            int? SafeConvertToInt(dynamic value)
+            {
+                if (value == null) return null;
+                var stringValue = Convert.ToString(value);
+                if (string.IsNullOrWhiteSpace(stringValue)) return null;
+                if (int.TryParse(stringValue, out int result)) return result;
+                return null;
+            }
+            
+            // Helper method for safe long conversion
+            long? SafeConvertToLong(dynamic value)
+            {
+                if (value == null) return null;
+                var stringValue = Convert.ToString(value);
+                if (string.IsNullOrWhiteSpace(stringValue)) return null;
+                if (long.TryParse(stringValue, out long result)) return result;
+                return null;
+            }
+            
+            // Convert dynamic input to proper structure with safe conversion
+            var processIdValue = input.id ?? input.Id;
+            var processId = SafeConvertToInt(processIdValue) ?? 0;
             
             // Create BIGeneralDto from the flat input structure
             var biGeneralDto = new CreateOrEditBIGeneralDto
             {
                 BIProcessId = processId,
-                Description = input.description,
-                PeakPeriod = input.peakPeriod,
-                MinimumLevel = input.minimumLevel,
-                PrimaryLocation = input.primaryLocation,
-                IsRemoteWorkPosibble = input.isRemoteWorkPosibble,
-                Teams = input.teams,
-                FTEMax = input.fTEMax,
-                FTEMin = input.fTEMin,
-                ProcessOwner = input.processOwner,
-                UpDepartments = input.upDepartments,
-                DNDepartments = input.dnDepartments,
-                UpProcesses = input.upProcesses,
-                DNProcesses = input.dnProcesses,
-                EActivity = input.eActivity,
-                EComments = input.eComments,
-                Rationale = input.rationale,
-                RTO = input.rTO,
-                MTPD = input.mTPD,
-                MBCO = input.mBCO
+                Description = Convert.ToString(input.description),
+                PeakPeriod = Convert.ToString(input.peakPeriod),
+                MinimumLevel = Convert.ToString(input.minimumLevel),
+                PrimaryLocation = Convert.ToString(input.primaryLocation),
+                IsRemoteWorkPosibble = SafeConvertToInt(input.isRemoteWorkPosibble),
+                Teams = Convert.ToString(input.teams),
+                FTEMax = SafeConvertToInt(input.fTEMax),
+                FTEMin = SafeConvertToInt(input.fTEMin),
+                ProcessOwner = SafeConvertToLong(input.processOwner),
+                UpDepartments = Convert.ToString(input.upDepartments),
+                DNDepartments = Convert.ToString(input.dnDepartments),
+                UpProcesses = Convert.ToString(input.upProcesses),
+                DNProcesses = Convert.ToString(input.dnProcesses),
+                EActivity = Convert.ToString(input.eActivity),
+                EComments = Convert.ToString(input.eComments),
+                Rationale = Convert.ToString(input.rationale),
+                RTO = Convert.ToString(input.rTO),
+                MTPD = Convert.ToString(input.mTPD),
+                MBCO = Convert.ToString(input.mBCO),
+                ResourcesJson = Convert.ToString(input.resourcesJson)
             };
             
             // Handle BIGenerals data

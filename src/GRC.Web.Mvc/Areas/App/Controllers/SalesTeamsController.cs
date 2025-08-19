@@ -1,15 +1,19 @@
+﻿using System;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using Abp.Application.Services.Dto;
 using Abp.AspNetCore.Mvc.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using GRC.Web.Areas.App.Models.SalesTeams;
 using GRC.Web.Controllers;
+using GRC.Authorization;
 using GRC.SalesVisitManager;
-using GRC.SalesVisitManager.Dto;
+using GRC.SalesVisitManager.Dtos;
+using Abp.Application.Services.Dto;
+using Abp.Extensions;
 
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize]
+    [AbpMvcAuthorize(AppPermissions.Pages_SalesTeams)]
     public class SalesTeamsController : GRCControllerBase
     {
         private readonly ISalesTeamsAppService _salesTeamsAppService;
@@ -17,68 +21,46 @@ namespace GRC.Web.Areas.App.Controllers
         public SalesTeamsController(ISalesTeamsAppService salesTeamsAppService)
         {
             _salesTeamsAppService = salesTeamsAppService;
+
         }
 
-        public IActionResult Index()
+        public ActionResult Index()
         {
-            return View();
+            var model = new SalesTeamsViewModel
+            {
+                FilterText = ""
+            };
+
+            return View(model);
         }
 
-        public async Task<IActionResult> CreateOrEditModal(int? id)
+        [AbpMvcAuthorize(AppPermissions.Pages_SalesTeams_Create, AppPermissions.Pages_SalesTeams_Edit)]
+        public async Task<PartialViewResult> CreateOrEditModal(int? id)
         {
-            var model = new CreateOrEditSalesTeamModalViewModel();
-            
+            GetSalesTeamForEditOutput getSalesTeamForEditOutput;
+
             if (id.HasValue)
             {
-                model.SalesTeam = await _salesTeamsAppService.GetSalesTeam(id.Value);
+                getSalesTeamForEditOutput = await _salesTeamsAppService.GetSalesTeamForEdit(new EntityDto { Id = (int)id });
             }
             else
             {
-                model.SalesTeam = new SalesTeamDto();
+                getSalesTeamForEditOutput = new GetSalesTeamForEditOutput
+                {
+                    SalesTeam = new CreateOrEditSalesTeamDto()
+                };
             }
 
-            return PartialView("_CreateOrEditModal", model);
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> CreateOrEdit(SalesTeamDto input)
-        {
-            if (input.Id == 0)
+            var viewModel = new CreateOrEditSalesTeamModalViewModel()
             {
-                await _salesTeamsAppService.CreateSalesTeam(input);
-            }
-            else
-            {
-                await _salesTeamsAppService.UpdateSalesTeam(input);
-            }
+                SalesTeam = getSalesTeamForEditOutput.SalesTeam,
+                UserName = getSalesTeamForEditOutput.UserName,
+                SalesTeamUserList = await _salesTeamsAppService.GetAllUserForTableDropdown(),
 
-            return Json(new { success = true });
+            };
+
+            return PartialView("_CreateOrEditModal", viewModel);
         }
 
-        [HttpPost]
-        public async Task<IActionResult> Delete(int id)
-        {
-            await _salesTeamsAppService.DeleteSalesTeam(id);
-            return Json(new { success = true });
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> GetSalesTeams(PagedAndSortedResultRequestDto input)
-        {
-            var result = await _salesTeamsAppService.GetSalesTeams(input);
-            return Json(result);
-        }
-
-        [HttpGet]
-        public async Task<IActionResult> GetSalesTeamsLookup()
-        {
-            var result = await _salesTeamsAppService.GetSalesTeamsLookup();
-            return Json(result);
-        }
-    }
-
-    public class CreateOrEditSalesTeamModalViewModel
-    {
-        public SalesTeamDto SalesTeam { get; set; }
     }
 }

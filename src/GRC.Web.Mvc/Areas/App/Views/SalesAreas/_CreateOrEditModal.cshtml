@@ -1,39 +1,45 @@
-@using GRC.Web.Areas.App.Models.SalesVisitManager.SalesAreas
+﻿
+@using System.Globalization
 @using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.SalesAreas
 @model CreateOrEditSalesAreaModalViewModel
-
-@{
-    ViewBag.CurrentPageName = AppPageNames.Common.SalesAreas;
-}
-
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.SalesArea.Id == null ? L("CreateNewSalesArea") : L("EditSalesArea")))
+@using Abp.Extensions
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditSalesArea")) : L("CreateNewSalesArea")))
 
 <div class="modal-body">
-    <form name="salesAreaInformationForm" role="form" novalidate class="form-validation" autocomplete="off">
-        
-        @if (Model.SalesArea.Id != null)
-        {
-            <input type="hidden" name="id" value="@Model.SalesArea.Id" />
-        }
+        <div id="SalesAreaInformationsTab">
+            <form name="SalesAreaInformationsForm" role="form" novalidate class="form-validation">
 
-        <div class="form-group">
-            <label for="SalesArea_Name" class="form-label">@L("SalesAreaName") *</label>
-            <input class="form-control" id="SalesArea_Name" value="@Model.SalesArea.Name" type="text" name="name" required maxlength="@GRC.SalesVisitManager.SalesArea.MaxNameLength" />
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.SalesArea.Id" />
+                }
+
+				
+                
+				
+								<div class="form-group">
+									<label for="SalesArea_Name">@L("Name")</label>
+									<input class="form-control" id="SalesArea_Name" value="@Model.SalesArea.Name" type="text" name="name"  required    />
+								</div>
+					
+								<div class="form-group">
+									<label for="SalesArea_Description">@L("Description")</label>
+									<input class="form-control" id="SalesArea_Description" value="@Model.SalesArea.Description" type="text" name="description"     />
+								</div>
+					
+								<div class="m-checkbox-list">
+									<label for="SalesArea_IsActive" class="kt-checkbox">
+										<input id="SalesArea_IsActive" type="checkbox" name="isActive" value="true" @Html.Raw(Model.SalesArea.IsActive ?"checked=\"checked\"":"") />
+										@L("IsActive")
+										<span></span>
+									</label>
+								</div>
+					
+                
+
+            </form>
         </div>
-
-        <div class="form-group">
-            <label for="SalesArea_Description" class="form-label">@L("Description")</label>
-            <textarea class="form-control" id="SalesArea_Description" name="description" rows="3" maxlength="@GRC.SalesVisitManager.SalesArea.MaxDescriptionLength">@Model.SalesArea.Description</textarea>
-        </div>
-
-        <div class="form-group">
-            <div class="custom-control custom-switch">
-                <input type="checkbox" class="custom-control-input" id="SalesArea_IsActive" name="isActive" value="true" @(Model.SalesArea.IsActive ? "checked" : "") />
-                <label class="custom-control-label" for="SalesArea_IsActive">@L("IsActive")</label>
-            </div>
-        </div>
-
-    </form>
 </div>
 
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

@@ -186,5 +186,22 @@ namespace GRC.BCM
             await _bcResourceRepository.DeleteAsync(input.Id);
         }
 
+        public async Task<List<string>> GetSubcategoriesByResourceCategory(string resourceCategory)
+        {
+            var resource = await _bcResourceRepository.FirstOrDefaultAsync(r => r.ResourceCategory == resourceCategory);
+            
+            if (resource == null || string.IsNullOrWhiteSpace(resource.Subcategory))
+            {
+                return new List<string>();
+            }
+            
+            // Split comma-separated subcategories and clean them
+            return resource.Subcategory
+                .Split(',')
+                .Select(s => s.Trim())
+                .Where(s => !string.IsNullOrWhiteSpace(s))
+                .ToList();
+        }
+
     }
 }

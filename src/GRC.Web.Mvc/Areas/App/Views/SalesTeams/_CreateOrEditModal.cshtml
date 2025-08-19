@@ -1,107 +1,50 @@
-@using GRC.SalesVisitManager.Dto
-@model GRC.Web.Areas.App.Controllers.SalesVisitManager.CreateOrEditSalesTeamModalViewModel
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.SalesTeams
+@model CreateOrEditSalesTeamModalViewModel
+@using Abp.Extensions
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditSalesTeam")) : L("CreateNewSalesTeam")))
 
-<div class="modal-header">
-    <h4 class="modal-title">
-        @if (Model.SalesTeam.Id == 0)
-        {
-            <span>@L("CreateNewSalesTeam")</span>
-        }
-        else
-        {
-            <span>@L("EditSalesTeam")</span>
-        }
-    </h4>
-    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+<div class="modal-body">
+        <div id="SalesTeamInformationsTab">
+            <form name="SalesTeamInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.SalesTeam.Id" />
+                }
+
+				            
+						<div class="form-group">
+							<label for="managerId">@L("User")</label>
+							@Html.DropDownList("managerId", new SelectList(Model.SalesTeamUserList,"Id","DisplayName", (Model.IsEditMode ? Model.SalesTeam.ManagerId.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
+						</div>
+
+                
+				
+								<div class="form-group">
+									<label for="SalesTeam_Name">@L("Name")</label>
+									<input class="form-control" id="SalesTeam_Name" value="@Model.SalesTeam.Name" type="text" name="name"  required    />
+								</div>
+					
+								<div class="form-group">
+									<label for="SalesTeam_Description">@L("Description")</label>
+									<input class="form-control" id="SalesTeam_Description" value="@Model.SalesTeam.Description" type="text" name="description"     />
+								</div>
+					
+								<div class="m-checkbox-list">
+									<label for="SalesTeam_IsActive" class="kt-checkbox">
+										<input id="SalesTeam_IsActive" type="checkbox" name="isActive" value="true" @Html.Raw(Model.SalesTeam.IsActive ?"checked=\"checked\"":"") />
+										@L("IsActive")
+										<span></span>
+									</label>
+								</div>
+					
+                
+
+            </form>
+        </div>
 </div>
 
-<form name="SalesTeamInformationsForm" role="form" novalidate class="form-validation">
-    <div class="modal-body">
-        <div class="kt-portlet__body">
-            <div class="kt-form">
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label for="SalesTeam_Name">@L("TeamName") <span class="text-danger">*</span></label>
-                            <input class="form-control" type="text" name="name" id="SalesTeam_Name" required maxlength="@SalesTeamConsts.MaxNameLength" value="@Model.SalesTeam.Name" />
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label for="SalesTeam_ManagerId">@L("Manager")</label>
-                            <select class="form-control" name="managerId" id="SalesTeam_ManagerId">
-                                <option value="">@L("SelectManager")</option>
-                                @foreach (var manager in Model.Managers.Items)
-                                {
-                                    <option value="@manager.Id" @(manager.Id == Model.SalesTeam.ManagerId ? "selected" : "")>@manager.Name @manager.Surname</option>
-                                }
-                            </select>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="row">
-                    <div class="col-md-12">
-                        <div class="form-group">
-                            <label for="SalesTeam_Description">@L("Description")</label>
-                            <textarea class="form-control" name="description" id="SalesTeam_Description" rows="3" maxlength="@SalesTeamConsts.MaxDescriptionLength">@Model.SalesTeam.Description</textarea>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="row">
-                    <div class="col-md-12">
-                        <div class="form-group">
-                            <label for="SalesTeam_TeamMembers">@L("TeamMembers")</label>
-                            <select class="form-control" name="teamMemberIds" id="SalesTeam_TeamMembers" multiple>
-                                @foreach (var user in Model.SalesUsers.Items)
-                                {
-                                    <option value="@user.Id" @(Model.SalesTeam.TeamMemberIds != null && Model.SalesTeam.TeamMemberIds.Contains(user.Id) ? "selected" : "")>@user.UserName</option>
-                                }
-                            </select>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="row">
-                    <div class="col-md-12">
-                        <div class="form-group">
-                            <label class="kt-checkbox kt-checkbox--bold kt-checkbox--brand">
-                                <input type="checkbox" name="isActive" @(Model.SalesTeam.IsActive ? "checked" : "") />
-                                @L("IsActive")
-                                <span></span>
-                            </label>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-dismiss="modal">@L("Cancel")</button>
-        <button type="submit" class="btn btn-primary blue" id="SaveSalesTeamButton">
-            <span class="indicator-label">@L("Save")</span>
-            <span class="indicator-progress">@L("Please_Wait")
-                <span class="spinner-border spinner-border-sm align-middle ms-2"></span>
-            </span>
-        </button>
-    </div>
-</form>
-
-<input type="hidden" name="salesTeamId" id="SalesTeam_Id" value="@Model.SalesTeam.Id" />
-
-<script type="text/javascript">
-    $(function () {
-        // Initialize select2 for team members
-        $('#SalesTeam_TeamMembers').select2({
-            placeholder: '@L("SelectTeamMembers")',
-            allowClear: true
-        });
-        
-        // Initialize select2 for manager
-        $('#SalesTeam_ManagerId').select2({
-            placeholder: '@L("SelectManager")',
-            allowClear: true
-        });
-    });
-</script>
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

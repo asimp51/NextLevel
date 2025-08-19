@@ -1,9 +1,14 @@
 ﻿(function () {
     $(function () {
 
+        var _$salesAreasTable = $('#SalesAreasTable');
         var _salesAreasService = abp.services.app.salesAreas;
-        var _$salesAreasTable = $("#SalesAreasTable");
-        var _$salesAreasTableFilter = $('#SalesAreasTableFilter');
+		var _entityTypeFullName = 'GRC.SalesVisitManager.SalesArea';
+        
+        $('.date-picker').datetimepicker({
+            locale: abp.localization.currentLanguage.name,
+            format: 'L'
+        });
 
         var _permissions = {
             create: abp.auth.hasPermission('Pages.SalesAreas.Create'),
@@ -11,91 +16,128 @@
             'delete': abp.auth.hasPermission('Pages.SalesAreas.Delete')
         };
 
-        var _createOrEditModal = new app.ModalManager({
-            viewUrl: abp.appPath + "App/SalesAreas/CreateOrEditModal",
-            scriptUrl: abp.appPath + "view-resources/Areas/App/Views/SalesAreas/_CreateOrEditModal.js",
-            modalClass: "CreateOrEditSalesAreaModal"
-        });
+         var _createOrEditModal = new app.ModalManager({
+                    viewUrl: abp.appPath + 'App/SalesAreas/CreateOrEditModal',
+                    scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/SalesAreas/_CreateOrEditModal.js',
+                    modalClass: 'CreateOrEditSalesAreaModal'
+                });
+                   
+
+
+		        var _entityTypeHistoryModal = app.modals.EntityTypeHistoryModal.create();
+		        function entityHistoryIsEnabled() {
+            return abp.auth.hasPermission('Pages.Administration.AuditLogs') &&
+                abp.custom.EntityHistory &&
+                abp.custom.EntityHistory.IsEnabled &&
+                _.filter(abp.custom.EntityHistory.EnabledEntities, entityType => entityType === _entityTypeFullName).length === 1;
+        }
+
+        var getDateFilter = function (element) {
+            if (element.data("DateTimePicker").date() == null) {
+                return null;
+            }
+            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z"); 
+        }
+        
+        var getMaxDateFilter = function (element) {
+            if (element.data("DateTimePicker").date() == null) {
+                return null;
+            }
+            return element.data("DateTimePicker").date().format("YYYY-MM-DDT23:59:59Z"); 
+        }
 
         var dataTable = _$salesAreasTable.DataTable({
             paging: true,
             serverSide: true,
             processing: true,
-            bFilter: false,
-            responsive: true,
             listAction: {
                 ajaxFunction: _salesAreasService.getAll,
                 inputFilter: function () {
                     return {
-                        filter: _$salesAreasTableFilter.val()
+					filter: $('#SalesAreasTableFilter').val(),
+					nameFilter: $('#NameFilterId').val(),
+					descriptionFilter: $('#DescriptionFilterId').val(),
+					isActiveFilter: $('#IsActiveFilterId').val()
                     };
                 }
             },
             columnDefs: [
                 {
-                    targets: 0,
-                    data: "salesArea.name",
-                    name: "name"
+                    className: 'control responsive',
+                    orderable: false,
+                    render: function () {
+                        return '';
+                    },
+                    targets: 0
                 },
                 {
+                    width: 120,
                     targets: 1,
-                    data: "salesArea.description",
-                    name: "description"
-                },
-                {
-                    targets: 2,
-                    data: "salesArea.isActive",
-                    name: "isActive",
-                    render: function (isActive) {
-                        if (isActive) {
-                            return '<div class="text-center"><i class="fa fa-check-circle text-success" title="' + app.localize('Yes') + '"></i></div>';
-                        }
-                        return '<div class="text-center"><i class="fa fa-times-circle text-danger" title="' + app.localize('No') + '"></i></div>';
-                    }
-                },
-                {
-                    targets: 3,
-                    data: "salesArea.creationTime",
-                    name: "creationTime",
-                    render: function (creationTime) {
-                        if (creationTime) {
-                            return moment(creationTime).format('L');
-                        }
-                        return "";
-                    }
-                },
-                {
-                    targets: 4,
                     data: null,
                     orderable: false,
                     autoWidth: false,
                     defaultContent: '',
                     rowAction: {
-                        cssClass: '',
-                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+                        cssClass: 'btn btn-brand dropdown-toggle',
+                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
                         items: [
-                            {
-                                text: app.localize('Edit'),
-                                iconStyle: 'fas fa-edit pr-2',
-                                visible: function () {
-                                    return _permissions.edit;
-                                },
-                                action: function (data) {
-                                    _createOrEditModal.open({ id: data.record.salesArea.id });
-                                }
+						{
+                            text: app.localize('Edit'),
+                            iconStyle: 'far fa-edit mr-2',
+                            visible: function () {
+                                return _permissions.edit;
                             },
-                            {
-                                text: app.localize('Delete'),
-                                iconStyle: 'fas fa-trash-alt pr-2',
-                                visible: function () {
-                                    return _permissions.delete;
-                                },
-                                action: function (data) {
-                                    deleteSalesArea(data.record.salesArea);
-                                }
-                            }]
+                            action: function (data) {
+                            _createOrEditModal.open({ id: data.record.salesArea.id });                                
+                            }
+                        },
+                        {
+                            text: app.localize('History'),
+                            iconStyle: 'fas fa-history mr-2',
+                            visible: function () {
+                                return entityHistoryIsEnabled();
+                            },
+                            action: function (data) {
+                                _entityTypeHistoryModal.open({
+                                    entityTypeFullName: _entityTypeFullName,
+                                    entityId: data.record.salesArea.id
+                                });
+                            }
+						}, 
+						{
+                            text: app.localize('Delete'),
+                            iconStyle: 'far fa-trash-alt mr-2',
+                            visible: function () {
+                                return _permissions.delete;
+                            },
+                            action: function (data) {
+                                deleteSalesArea(data.record.salesArea);
+                            }
+                        }]
                     }
-                }
+                },
+					{
+						targets: 2,
+						 data: "salesArea.name",
+						 name: "name"   
+					},
+					{
+						targets: 3,
+						 data: "salesArea.description",
+						 name: "description"   
+					},
+					{
+						targets: 4,
+						 data: "salesArea.isActive",
+						 name: "isActive"  ,
+						render: function (isActive) {
+							if (isActive) {
+								return '<div class="text-center"><i class="fa fa-check kt--font-success" title="True"></i></div>';
+							}
+							return '<div class="text-center"><i class="fa fa-times-circle" title="False"></i></div>';
+					}
+			 
+					}
             ]
         });
 
@@ -120,7 +162,7 @@
             );
         }
 
-        $('#ShowAdvancedFiltersSpan').click(function () {
+		$('#ShowAdvancedFiltersSpan').click(function () {
             $('#ShowAdvancedFiltersSpan').hide();
             $('#HideAdvancedFiltersSpan').show();
             $('#AdvacedAuditFiltersArea').slideDown();
@@ -134,31 +176,26 @@
 
         $('#CreateNewSalesAreaButton').click(function () {
             _createOrEditModal.open();
-        });
+        });        
 
-        $('#ExportToExcelButton').click(function () {
-            _salesAreasService
-                .getSalesAreasToExcel({
-                    filter: _$salesAreasTableFilter.val()
-                })
-                .done(function (result) {
-                    app.downloadTempFile(result);
-                });
-        });
+		
 
         abp.event.on('app.createOrEditSalesAreaModalSaved', function () {
             getSalesAreas();
         });
 
-        $('#GetSalesAreasButton').click(function (e) {
+		$('#GetSalesAreasButton').click(function (e) {
             e.preventDefault();
             getSalesAreas();
         });
 
-        $(document).keypress(function (e) {
-            if (e.which === 13) {
-                getSalesAreas();
-            }
-        });
+		$(document).keypress(function(e) {
+		  if(e.which === 13) {
+			getSalesAreas();
+		  }
+		});
+		
+		
+		
     });
 })();

@@ -64,34 +64,3 @@
 
 
 </div>
-<script>
-    $('a[data-toggle="pill"]').on('shown.bs.tab', function (e) {
-          var target = $(e.target).attr("id");// activated tab
-          debugger;
-
-          abp.ui.setBusy();
-
-          $.ajax({
-              type: "POST",
-              url: abp.appPath + 'App/BCResources/CreateOrEditModal',
-              dataType: "html",
-              data: { id: target },
-              async: false,
-              success: function (data) {
-                  //debugger
-                  abp.ui.clearBusy();
-
-                  $("#v-pills-home" + target).html("");
-                  $("#v-pills-home" + target).html(data);
-
-              },
-              error: function (data) {
-
-              },
-          });
-
-
-
-
-      });
-</script>

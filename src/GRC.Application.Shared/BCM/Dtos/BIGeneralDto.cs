@@ -58,6 +58,7 @@ namespace GRC.BCM.Dtos
         public virtual string WorsePossibleTimeOfDisruption { get; set; }
         public virtual string UpProcesses { get; set; }
         public virtual string DNProcesses { get; set; }
+        public virtual string ResourcesJson { get; set; }
 
     }
 }
