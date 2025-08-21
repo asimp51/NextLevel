@@ -11,6 +11,7 @@ namespace GRC.BCM.Dtos
         public virtual BIGeneralDto BIGenerals { get; set; }
 
         public List<CreateOrEditBIProcessDto> BIProcesses { get; set; }
+        public List<BIProcessDto> Processes { get; set; }
 
         public string OrganizationUnitDisplayName { get; set; }
         public string BusinessImpactTitle { get; set; }

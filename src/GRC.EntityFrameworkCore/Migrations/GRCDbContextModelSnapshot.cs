@@ -2261,6 +2261,105 @@ namespace GRC.Migrations
                     b.ToTable("BCMatrixes");
                 });
 
+            modelBuilder.Entity("GRC.BCM.BCPlan", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<int?>("BCRevoveryStrategyId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("BIProcessId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Criteria")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DisruptionJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FileExtension")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FileName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FilePath")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("FileSize")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsAttachment")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("LinkedProcess")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Objective")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RecoveryStrategies")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Responsibilities")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Scope")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("TblTeamId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Teams")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BCRevoveryStrategyId");
+
+                    b.HasIndex("BIProcessId");
+
+                    b.HasIndex("TblTeamId");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("BCPlans");
+                });
+
             modelBuilder.Entity("GRC.BCM.BCRecoveryPointObjective", b =>
                 {
                     b.Property<int>("Id")
@@ -2366,6 +2465,51 @@ namespace GRC.Migrations
                     b.HasIndex("TenantId");
 
                     b.ToTable("BCResources");
+                });
+
+            modelBuilder.Entity("GRC.BCM.BCRevoveryStrategy", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("BCRevoveryStrategies");
                 });
 
             modelBuilder.Entity("GRC.BCM.BCSoftware", b =>
@@ -2525,6 +2669,9 @@ namespace GRC.Migrations
                     b.Property<DateTime?>("DeletionTime")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("DependenciesJson")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("DependencyDescription")
                         .HasColumnType("nvarchar(max)");
 
@@ -2532,6 +2679,9 @@ namespace GRC.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DownstreamDependenciesJson")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("EActivity")
@@ -2607,6 +2757,9 @@ namespace GRC.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("UpProcesses")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UpstreamDependenciesJson")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Vendors")
@@ -10273,8 +10426,7 @@ namespace GRC.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<string>("SubClause")
-                        .HasColumnType("nvarchar(100)")
-                        .HasMaxLength(100);
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
@@ -19366,6 +19518,21 @@ namespace GRC.Migrations
                     b.HasOne("GRC.BCM.BIProcess", "BIProcessFk")
                         .WithMany()
                         .HasForeignKey("BIProcessId");
+                });
+
+            modelBuilder.Entity("GRC.BCM.BCPlan", b =>
+                {
+                    b.HasOne("GRC.BCM.BCRevoveryStrategy", "BCRevoveryStrategyFk")
+                        .WithMany()
+                        .HasForeignKey("BCRevoveryStrategyId");
+
+                    b.HasOne("GRC.BCM.BIProcess", "BIProcessFk")
+                        .WithMany()
+                        .HasForeignKey("BIProcessId");
+
+                    b.HasOne("GRC.LookUps.TblTeam", "TblTeamFk")
+                        .WithMany()
+                        .HasForeignKey("TblTeamId");
                 });
 
             modelBuilder.Entity("GRC.BCM.BCSoftware", b =>

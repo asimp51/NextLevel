@@ -1,0 +1,156 @@
+﻿@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.BusinessImpacts
+@using GRC.Web.Areas.App.Startup
+@model BusinessImpactsViewModel
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.BCDependencies;
+    int i = 1;
+    int j = 1;
+}
+
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/BusinessImpacts/Dependency.js" asp-append-version="true"></script>
+}
+
+@section Styles
+{
+    <style>
+        /* Department Navigation Styles */
+        .nav-pills .nav-link {
+            border-radius: 0.25rem;
+            background-color: transparent;
+            border: 1px solid #e9ecef;
+            color: #495057;
+            margin-bottom: 0.5rem;
+            transition: all 0.15s ease-in-out;
+        }
+
+        .nav-pills .nav-link.active {
+            background-color: #007bff;
+            border-color: #007bff;
+            color: #fff;
+        }
+
+        .nav-pills .nav-link:hover {
+            background-color: #f8f9fa;
+            border-color: #dee2e6;
+        }
+
+        .badge1 {
+            display: inline-block;
+            padding: 0.25em 0.4em;
+            font-size: 75%;
+            font-weight: 700;
+            line-height: 1;
+            text-align: center;
+            white-space: nowrap;
+            vertical-align: baseline;
+            border-radius: 0.25rem;
+            float: right;
+        }
+
+        .badge-warning {
+            color: #212529;
+            background-color: #ffc107;
+        }
+
+        .fw-400 {
+            font-weight: 400;
+        }
+
+        .l-h-n {
+            line-height: normal;
+        }
+
+        /* Tab Content Styles */
+        .tab-content {
+            min-height: 400px;
+            background-color: #fff;
+            border: 1px solid #dee2e6;
+            border-radius: 0.25rem;
+            padding: 1rem;
+        }
+
+        .dependency-content {
+            padding: 20px 0;
+        }
+
+        .dependency-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .dependency-header h3 {
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .dependency-header p {
+            margin: 8px 0 0 0;
+            opacity: 0.9;
+        }
+    </style>
+}
+
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fas fa-exchange-alt"></i>@L("Dependency")
+        <small>
+            Business Continuity Dependencies Analysis
+        </small>
+    </h1>
+</div>
+
+<div class="row">
+    <div class="col-md-3 mb-3">
+        <label class="form-label" for="organizationUnitId">@L("Company")</label>
+        @Html.DropDownList("organizationUnitId", new SelectList(Model.OrganizationUnits, "Id", "DisplayName"), new { @class = "form-control" })
+
+    </div>
+    <div class="col-md-3 mb-3">
+    </div>
+    <div class="col-md-3 mb-3">
+    </div>
+    <div class="col-md-3 mt-4">
+        <label class="form-label"></label>
+        <button class="btn btn-success ml-auto waves-effect waves-themed mb-3" id="exportReport" style="float:right" type="button">
+            <i class="fas fa-file-export mr-1"></i>Export Dependencies Report
+        </button>
+    </div>
+</div>
+
+<div class="row border">
+    <div class="col-lg-12 mt-4 mb-4">
+        <div id="panel-1" class="">
+            <div class="panel-container show">
+                <div class="panel-content">
+                    <div class="dependency-header">
+                        <h3><i class="fas fa-sitemap mr-2"></i>Department Dependencies</h3>
+                        <p>Analyze dependencies and interconnections between departments for business continuity planning</p>
+                    </div>
+                    
+                    <div id="departmentContainer">
+                        <!-- Departments will be loaded here via AJAX -->
+                        <div class="text-center p-4">
+                            <div class="spinner-border" role="status" aria-hidden="true"></div>
+                            <span class="sr-only">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Include Dependency Modal -->
+@await Html.PartialAsync("_DependencyModal")
+
+<script>
+    // Page initialization will be handled by Dependency.js
+</script>

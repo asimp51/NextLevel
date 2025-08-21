@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using GRC.LookUps;
 using Abp.Organizations;
-using GRC.Dto;
+using GRC.Organizations.Dto;
 using GRC.Authorization.Users;
 using GRC.Authorization.Users.Dto;
 using GRC.Web.Session;
@@ -47,7 +47,7 @@ namespace GRC.Web.Areas.App.Views.BusinessImpacts.Components.BusinessImpactDepar
             
             var model = new BusinessImpactsViewModel()
         {
-                OrganizationUnits = OrganizationUnits,
+                DepartmentList = OrganizationUnits,
                 BusinessImpactId = businessImpactId
 
         };

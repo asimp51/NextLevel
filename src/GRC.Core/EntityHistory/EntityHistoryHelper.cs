@@ -1,4 +1,5 @@
-﻿using GRC.SalesVisitManager;
+﻿using GRC.BCM;
+using GRC.SalesVisitManager;
 using GRC.MOC;
 using GRC.KPIManagement;
 using GRC.WorkManagement;
@@ -27,6 +28,8 @@ namespace GRC.EntityHistory
 
         public static readonly Type[] HostSideTrackedTypes =
         {
+            typeof(BCPlan),
+            typeof(BCRevoveryStrategy),
             typeof(SalesVisitService),
             typeof(SalesWeeklyPlanItem),
             typeof(SalesVisit),
@@ -81,6 +84,8 @@ namespace GRC.EntityHistory
 
         public static readonly Type[] TenantSideTrackedTypes =
         {
+            typeof(BCPlan),
+            typeof(BCRevoveryStrategy),
             typeof(SalesVisitService),
             typeof(SalesWeeklyPlanItem),
             typeof(SalesVisit),

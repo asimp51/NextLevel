@@ -1,27 +1,29 @@
-﻿using System;
-using System.Linq;
-using System.Linq.Dynamic.Core;
-using Abp.Linq.Extensions;
-using System.Collections.Generic;
-using System.Threading.Tasks;
+﻿using Abp.Application.Services.Dto;
+using Abp.Authorization;
 using Abp.Domain.Repositories;
+using Abp.Extensions;
+using Abp.Linq.Extensions;
+using Abp.Organizations;
+using Abp.UI;
+using GRC.Authorization;
 using GRC.BCM.Dtos;
 using GRC.Dto;
-using Abp.Application.Services.Dto;
-using GRC.Authorization;
-using Abp.Extensions;
-using Abp.Authorization;
-using Microsoft.EntityFrameworkCore;
-using Abp.UI;
+using GRC.Inspection;
+using GRC.LookUps;
+using GRC.ObjectiveManagement.Dtos;
+using GRC.Organizations.Dto;
+using GRC.RiskManagement;
+using GRC.RiskManagement.Dtos;
 using GRC.Storage;
+using GRC.StoreProcedure;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Data.SqlClient;
-using GRC.StoreProcedure;
-using GRC.RiskManagement;
-using GRC.Inspection;
-using GRC.ObjectiveManagement.Dtos;
-using GRC.LookUps;
-using Abp.Organizations;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Linq.Dynamic.Core;
+using System.Threading.Tasks;
 
 namespace GRC.BCM
 {
@@ -33,14 +35,18 @@ namespace GRC.BCM
         private readonly IRepository<BIDepartment> _biDepartmentRepository;
         private readonly IRepository<TblTeam, int> _lookup_tblTeamRepository;
         private readonly IRepository<OrganizationUnit, long> _organizationUnitRepository;
+        private readonly IRepository<BIProcess> _biProcessRepository;
+        private readonly IRepository<BIGeneral> _biGeneralRepository;
 
-        public BusinessImpactsAppService(IRepository<TblTeam, int> lookup_tblTeamRepository,IRepository<BIDepartment> biDepartmentRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<BusinessImpact> businessImpactRepository, IRepository<OrganizationUnit, long> organizationUnitRepository)
+        public BusinessImpactsAppService(IRepository<TblTeam, int> lookup_tblTeamRepository,IRepository<BIDepartment> biDepartmentRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<BusinessImpact> businessImpactRepository, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<BIProcess> biProcessRepository, IRepository<BIGeneral> biGeneralRepository)
         {
             _businessImpactRepository = businessImpactRepository;
             _storeProcedureRepository = storeProcedureRepository;
             _biDepartmentRepository = biDepartmentRepository;
             _lookup_tblTeamRepository = lookup_tblTeamRepository;
             _organizationUnitRepository = organizationUnitRepository;
+            _biProcessRepository = biProcessRepository;
+            _biGeneralRepository = biGeneralRepository;
         }
 
         public async Task<PagedResultDto<GetBusinessImpactForViewDto>> GetAll(GetAllBusinessImpactsInput input)
@@ -132,6 +138,52 @@ namespace GRC.BCM
 
             return output;
         }
+        public async Task<List<RiskOrganizationUnitLookupTableDto>> GetAllOrganizationUnitProcessesForTableDropdown(long Id)
+        {
+            var organizationUnitProcessCounts = await _biProcessRepository.GetAll()
+           .GroupBy(x => x.OrganizationUnitId)
+           .Select(groupedUsers => new
+           {
+               organizationUnitId = groupedUsers.Key,
+               count = groupedUsers.Count()
+           }).ToDictionaryAsync(x => x.organizationUnitId, y => y.count);
+            //  if (await UserManager.IsInRoleAsync(await UserManager.FindByIdAsync(AbpSession.UserId.ToString()), "Admin"))
+            //   {
+            var Departments = await GetAllChildAndInnerChildEntities(Id);
+            return Departments
+             .Select(organizationUnit => new RiskOrganizationUnitLookupTableDto
+             {
+                 Id = organizationUnit.Id,
+                 DisplayName = organizationUnit == null || organizationUnit.DisplayName == null ? "" : organizationUnit.DisplayName.ToString(),
+                 ProcessCount = organizationUnitProcessCounts.ContainsKey(organizationUnit.Id) ? organizationUnitProcessCounts[organizationUnit.Id] : 0
+
+             }).ToList();
+
+        }
+        public async Task<List<OrganizationUnit>> GetAllChildAndInnerChildEntities(long parentId)
+        {
+            var allChildEntities = new List<OrganizationUnit>();
+
+            // Recursive function to get all child and inner child entities  
+            async Task GetChildEntities(long parentId)
+            {
+                var childEntities = await _organizationUnitRepository.GetAll()
+                    .Where(c => c.ParentId == parentId)
+                    .ToListAsync();
+
+                if (childEntities.Any())
+                {
+                    allChildEntities.AddRange(childEntities);
+                    foreach (var childEntity in childEntities)
+                    {
+                        await GetChildEntities(childEntity.Id); // Recursively get child entities of the current child entities  
+                    }
+                }
+            }
+
+            await GetChildEntities(parentId);
+            return allChildEntities;
+        }
 
         public async Task<IEnumerable<SelectListItem>> GetAllOrganizationUnitForTableDropdown()
         {
@@ -171,6 +223,18 @@ namespace GRC.BCM
             //    .ToList();
 
             return selectListItems;
+        }
+
+
+        public async Task<List<RiskOrganizationUnitLookupTableDto>> GetCompanies()
+        {
+            return await _organizationUnitRepository.GetAll().Where(c => c.ParentId == null)
+                .Select(organizationUnit => new RiskOrganizationUnitLookupTableDto
+                {
+                    Id = organizationUnit.Id,
+                    DisplayName = organizationUnit == null || organizationUnit.DisplayName == null ? "" : organizationUnit.DisplayName.ToString()
+                }).ToListAsync();
+
         }
 
         public async Task<object> CreateOrEdit(CreateOrEditBusinessImpactDto input)
@@ -272,6 +336,103 @@ namespace GRC.BCM
         public async Task Delete(EntityDto input)
         {
             await _businessImpactRepository.DeleteAsync(input.Id);
+        }
+
+        // Dependency page methods implementation
+        public async Task<List<OrganizationUnitDto>> GetAllOrganizationUnitDepartmentsForTableDropdown(long companyId)
+        {
+            return await _organizationUnitRepository.GetAll()
+                .Where(ou => ou.ParentId == companyId)
+                .Select(ou => new OrganizationUnitDto
+                {
+                    Id = ou.Id,
+                    DisplayName = ou.DisplayName
+                })
+                .ToListAsync();
+        }
+
+        public async Task<List<BIProcessDto>> GetProcessesByDepartment(int departmentId)
+        {
+            return await _biProcessRepository.GetAll()
+                .Where(p => p.OrganizationUnitId == departmentId)
+                .Select(p => new BIProcessDto
+                {
+                    Id = p.Id,
+                    Title = p.Title,
+                    Description = p.Description,
+                    OrganizationUnitId = p.OrganizationUnitId
+                })
+                .ToListAsync();
+        }
+
+        public async Task<List<BIProcessDto>> GetProcessesByDepartments(int[] departmentIds)
+        {
+            var longDepartmentIds = departmentIds.Select(id => (long)id).ToArray();
+            
+            return await _biProcessRepository.GetAll()
+                .Where(p => longDepartmentIds.Contains(p.OrganizationUnitId ?? 0))
+                .Include(p => p.OrganizationUnitFk)
+                .Select(p => new BIProcessDto
+                {
+                    Id = p.Id,
+                    Title = p.Title,
+                    Description = p.Description,
+                    OrganizationUnitId = p.OrganizationUnitId,
+                    OrganizationUnitDisplayName = p.OrganizationUnitFk != null ? p.OrganizationUnitFk.DisplayName : ""
+                })
+                .ToListAsync();
+        }
+
+        public async Task SaveProcessDependencies(int processId, string upstreamDependencies, string downstreamDependencies)
+        {
+            // Save to BIGeneral table as authoritative source
+            // First find or create BIGeneral record for this process
+            var biGeneral = await _biGeneralRepository.FirstOrDefaultAsync(bg => bg.BIProcessId == processId);
+            
+            if (biGeneral == null)
+            {
+                // Create new BIGeneral record
+                biGeneral = new BIGeneral
+                {
+                    BIProcessId = processId,
+                    TenantId = AbpSession.TenantId,
+                    UpstreamDependenciesJson = upstreamDependencies,
+                    DownstreamDependenciesJson = downstreamDependencies,
+                    DependenciesJson = $"{{\"upstream\":{upstreamDependencies ?? "[]"},\"downstream\":{downstreamDependencies ?? "[]"}}}"
+                };
+                await _biGeneralRepository.InsertAsync(biGeneral);
+            }
+            else
+            {
+                // Update existing BIGeneral record
+                biGeneral.UpstreamDependenciesJson = upstreamDependencies;
+                biGeneral.DownstreamDependenciesJson = downstreamDependencies;
+                biGeneral.DependenciesJson = $"{{\"upstream\":{upstreamDependencies ?? "[]"},\"downstream\":{downstreamDependencies ?? "[]"}}}";
+                await _biGeneralRepository.UpdateAsync(biGeneral);
+            }
+        }
+
+        public async Task<GetBIProcessForEditOutput> GetAllBIProcess(int? id)
+        {
+            var processes = await _biProcessRepository.GetAll()
+                .Where(p => p.OrganizationUnitId == id)
+                .Select(p => new BIProcessDto
+                {
+                    Id = p.Id,
+                    Title = p.Title,
+                    Description = p.Description,
+                    OrganizationUnitId = p.OrganizationUnitId,
+                    BusinessImpactId = p.BusinessImpactId,
+                    DependenciesJson = p.DependenciesJson,
+                    UpstreamDependenciesJson = p.UpstreamDependenciesJson,
+                    DownstreamDependenciesJson = p.DownstreamDependenciesJson
+                })
+                .ToListAsync();
+
+            return new GetBIProcessForEditOutput
+            {
+                Processes = processes
+            };
         }
 
     }

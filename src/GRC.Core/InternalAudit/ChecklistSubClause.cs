@@ -13,7 +13,6 @@ namespace GRC.InternalAudit
 			public int? TenantId { get; set; }
 			
 
-		[StringLength(ChecklistSubClauseConsts.MaxSubClauseLength, MinimumLength = ChecklistSubClauseConsts.MinSubClauseLength)]
 		public virtual string SubClause { get; set; }
 		
 		public virtual int ChecklistMasterId { get; set; }

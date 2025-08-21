@@ -130,6 +130,10 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditBCPlanDto, BCPlan>().ReverseMap();
+            configuration.CreateMap<BCPlanDto, BCPlan>().ReverseMap();
+            configuration.CreateMap<CreateOrEditBCRevoveryStrategyDto, BCRevoveryStrategy>().ReverseMap();
+            configuration.CreateMap<BCRevoveryStrategyDto, BCRevoveryStrategy>().ReverseMap();
             configuration.CreateMap<CreateOrEditSalesVisitServiceDto, SalesVisitService>().ReverseMap();
             configuration.CreateMap<SalesVisitServiceDto, SalesVisitService>().ReverseMap();
             configuration.CreateMap<CreateOrEditSalesWeeklyPlanItemDto, SalesWeeklyPlanItem>().ReverseMap();

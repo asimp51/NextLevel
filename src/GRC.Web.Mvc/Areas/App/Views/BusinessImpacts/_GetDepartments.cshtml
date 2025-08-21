@@ -1,0 +1,64 @@
+@using GRC.Web.Areas.App.Models.BusinessImpacts
+@model BusinessImpactsViewModel
+
+@{
+    int i = 1;
+    int j = 1;
+}
+<div class="row">
+    <div class="col-auto">
+        <div id="myTab" class="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+
+            @foreach (var itm in Model.OrganizationUnits)
+            {
+                if (i == 1)
+                {
+                    <a class="nav-link active" id="@itm.Id" data-title="@itm.DisplayName" data-toggle="pill" href="#v-pills-home@(itm.Id)" role="tab" aria-controls="v-pills-home" aria-selected="true">
+                        @*<i class="fal fa-home"></i>*@
+                        <span class="hidden-sm-down ml-1"> @itm.DisplayName</span>
+                        <span class="badge1 badge-pill badge-warning fw-400 l-h-n">
+                            @itm.ProcessCount
+                        </span>
+                    </a>
+                }
+                else
+                {
+                    <a class="nav-link" id="@itm.Id" data-title="@itm.DisplayName" data-toggle="pill" href="#v-pills-home@(itm.Id)" role="tab" aria-controls="v-pills-home" aria-selected="true">
+                        @*<i class="fal fa-home"></i>*@
+                        <span class="hidden-sm-down ml-1"> @itm.DisplayName</span>
+                        <span class="badge1 badge-pill badge-warning fw-400 l-h-n">
+                            @itm.ProcessCount
+                        </span>
+                    </a>
+                }
+                i++;
+            }
+
+
+        </div>
+    </div>
+    <div class="col">
+        <div class="tab-content" id="v-pills-tabContent">
+            @foreach (var itm in Model.OrganizationUnits)
+            {
+                if (j == 1)
+                {
+                    <div class="tab-pane fade show active" id="v-pills-home@(itm.Id)" role="tabpanel" aria-labelledby="v-pills-home-tab">
+                    </div>
+                }
+                else
+                {
+                    <div class="tab-pane fade" id="v-pills-home@(itm.Id)" role="tabpanel" aria-labelledby="v-pills-home-tab">
+                    </div>
+
+                }
+                j++;
+            }
+
+
+
+        </div>
+    </div>
+
+
+</div>

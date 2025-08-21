@@ -1567,6 +1567,7 @@
 
         var _$vendorsTable = $('#VendorsTable');
         var _vendorsService = abp.services.app.vendors;
+        var _bcRevoveryStrategiesService = abp.services.app.bCRevoveryStrategies;
 
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
@@ -1811,6 +1812,127 @@
 
 
 
+
+        // BCRevoveryStrategies Implementation
+        var _$bcRevoveryStrategiesTable = $('#BCRevoveryStrategiesTable');
+
+        var _recoveryStrategiesPermissions = {
+            create: abp.auth.hasPermission('Pages.BCRevoveryStrategies.Create'),
+            edit: abp.auth.hasPermission('Pages.BCRevoveryStrategies.Edit'),
+            'delete': abp.auth.hasPermission('Pages.BCRevoveryStrategies.Delete')
+        };
+
+        var _recoveryStrategiesCreateOrEditModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/BCRevoveryStrategies/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/BCRevoveryStrategies/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditBCRevoveryStrategyModal'
+        });
+
+        var bcRevoveryStrategiesDataTable = _$bcRevoveryStrategiesTable.DataTable({
+            paging: true,
+            serverSide: true,
+            processing: true,
+            bFilter: false,
+            listAction: {
+                ajaxFunction: _bcRevoveryStrategiesService.getAll,
+                inputFilter: function () {
+                    return {
+                        filter: $('#BCRevoveryStrategiesTableFilter').val(),
+                        titleFilter: $('#RecoveryStrategyTitleFilterId').val(),
+                        descriptionFilter: $('#RecoveryStrategyDescriptionFilterId').val()
+                    };
+                }
+            },
+            columnDefs: [
+
+                {
+                    //   width: 120,
+                    targets: 2,
+                    data: null,
+                    orderable: false,
+                    autoWidth: false,
+                    defaultContent: '',
+                    rowAction: {
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+
+                        items: [
+                            {
+                                text: app.localize('Edit'),
+                                visible: function () {
+                                    return _recoveryStrategiesPermissions.edit;
+                                },
+                                action: function (data) {
+                                    _recoveryStrategiesCreateOrEditModal.open({ id: data.record.bcRevoveryStrategy.id });
+                                }
+                            },
+                            {
+                                text: app.localize('Delete'),
+                                visible: function () {
+                                    return _recoveryStrategiesPermissions.delete;
+                                },
+                                action: function (data) {
+                                    deleteBCRevoveryStrategy(data.record.bcRevoveryStrategy);
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    targets: 0,
+                    data: "bcRevoveryStrategy.title",
+                    name: "title"
+                },
+                {
+                    targets: 1,
+                    data: "bcRevoveryStrategy.description",
+                    name: "description"
+                }
+            ]
+        });
+
+        function getBCRevoveryStrategies() {
+            bcRevoveryStrategiesDataTable.ajax.reload();
+        }
+
+        function deleteBCRevoveryStrategy(bcRevoveryStrategy) {
+            abp.message.confirm(
+                '',
+                app.localize('AreYouSure'),
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        _bcRevoveryStrategiesService.delete({
+                            id: bcRevoveryStrategy.id
+                        }).done(function () {
+                            getBCRevoveryStrategies(true);
+                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+                        });
+                    }
+                }
+            );
+        }
+        abp.event.on('app.createOrEditBCRevoveryStrategyModalSaved', function () {
+            getBCRevoveryStrategies();
+        });
+
+        $('#CreateNewBCRevoveryStrategyButton').click(function () {
+            _recoveryStrategiesCreateOrEditModal.open();
+        });
+
+        $('#GetBCRevoveryStrategiesButton').click(function (e) {
+            e.preventDefault();
+            getBCRevoveryStrategies();
+        });
+
+        $(document).keypress(function (e) {
+            if (e.which === 13) {
+                getBCRevoveryStrategies();
+            }
+        });
+
+        _recoveryStrategiesCreateOrEditModal.onResult(function () {
+            getBCRevoveryStrategies();
+        });
 
     });
 })();

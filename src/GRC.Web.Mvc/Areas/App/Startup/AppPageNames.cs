@@ -4,6 +4,11 @@
     {
         public static class Common
         {
+            public const string BCPlans = "BCM.BCPlans";
+
+            public const string BCRevoveryStrategies = "BCM.BCRevoveryStrategies";
+            public const string SalesVisitManager = "SalesVisitManager";
+
             public const string SalesVisitServices = "SalesVisitManager.SalesVisitServices";
             public const string SalesWeeklyPlanItems = "SalesVisitManager.SalesWeeklyPlanItems";
             public const string SalesVisits = "SalesVisitManager.SalesVisits";

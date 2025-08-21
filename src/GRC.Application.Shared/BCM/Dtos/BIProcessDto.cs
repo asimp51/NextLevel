@@ -19,5 +19,7 @@ namespace GRC.BCM.Dtos
         
         public virtual string DownstreamDependenciesJson { get; set; }
 
+        public string OrganizationUnitDisplayName { get; set; }
+
     }
 }

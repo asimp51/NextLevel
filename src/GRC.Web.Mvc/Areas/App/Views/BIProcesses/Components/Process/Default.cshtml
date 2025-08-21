@@ -106,7 +106,15 @@
 
                         <input type="hidden" name="id" value="@Model.BIProcess.Id" />
                         
-                        <!-- Hidden fields for storing dependency JSON data -->
+                        <!-- Hidden fields for storing dependency JSON data from BIProcess (fallback) -->
+                        <input type="hidden" id="hiddenBIProcessUpstreamDependenciesJson" name="biProcessUpstreamDependenciesJson" value="@Model.BIProcess?.UpstreamDependenciesJson" />
+                        <input type="hidden" id="hiddenBIProcessDownstreamDependenciesJson" name="biProcessDownstreamDependenciesJson" value="@Model.BIProcess?.DownstreamDependenciesJson" />
+                        
+                        <!-- Hidden fields for storing dependency JSON data from BIGeneral (priority) -->
+                        <input type="hidden" id="hiddenBIGeneralUpstreamDependenciesJson" name="biGeneralUpstreamDependenciesJson" value="@Model.BIGeneral?.UpstreamDependenciesJson" />
+                        <input type="hidden" id="hiddenBIGeneralDownstreamDependenciesJson" name="biGeneralDownstreamDependenciesJson" value="@Model.BIGeneral?.DownstreamDependenciesJson" />
+                        
+                        <!-- Legacy hidden fields (for compatibility) -->
                         <input type="hidden" id="hiddenUpstreamDependenciesJson" name="upstreamDependenciesJson" value="@Model.BIProcess?.UpstreamDependenciesJson" />
                         <input type="hidden" id="hiddenDownstreamDependenciesJson" name="downstreamDependenciesJson" value="@Model.BIProcess?.DownstreamDependenciesJson" />
                         
@@ -1641,6 +1649,41 @@
                     return JSON.stringify(resourcesData);
                 }
                 
+                // Function to collect Impact Analysis table data as JSON
+                function collectImpactMatrixData() {
+                    var impactData = {
+                        rationale: $('#BIGeneral_Rationale').val() || '',
+                        rto: $('#BIGeneral_RTO').val() || '',
+                        mtpd: $('#BIGeneral_MTPD').val() || '',
+                        matrix: []
+                    };
+                    
+                    // Collect data from impact table
+                    $('#impactTable tbody tr').each(function() {
+                        var row = $(this);
+                        var rowData = {
+                            consequenceType: '',
+                            scores: []
+                        };
+                        
+                        // Get consequence type from first cell
+                        var firstCell = row.find('td').first();
+                        rowData.consequenceType = firstCell.text().trim();
+                        
+                        // Get scores from input fields
+                        row.find('input[type="number"]').each(function() {
+                            var score = $(this).val();
+                            rowData.scores.push(parseInt(score) || 0);
+                        });
+                        
+                        if (rowData.consequenceType && rowData.scores.length > 0) {
+                            impactData.matrix.push(rowData);
+                        }
+                    });
+                    
+                    return JSON.stringify(impactData);
+                }
+                
                 // Add dependency JSON to biGeneral object
                 biGeneral.DependenciesJson = JSON.stringify(dependencyJson);
                 biGeneral.UpstreamDependenciesJson = JSON.stringify(flattenDependencies(upstreamDependencies, 'Upstream'));
@@ -1648,6 +1691,9 @@
                 
                 // Collect Resources data and save as JSON
                 biGeneral.resourcesJson = collectAllResourcesData();
+                
+                // Collect Impact Analysis data and save as JSON
+                biGeneral.impactMatrix = collectImpactMatrixData();
 
                 abp.ui.setBusy();
                 _biProcessesService.updateGeneral(
@@ -3016,21 +3062,39 @@
             window.currentUpstreamDependenciesJson = null;
             window.currentDownstreamDependenciesJson = null;
 
-            // Initialize dependencies on page load if data exists
+            // Initialize dependencies on page load with proper priority logic
             $(document).ready(function() {
-                // Check if we have existing upstream dependencies data
-                var existingUpstreamJson = '@Html.Raw(Model.BIProcess?.UpstreamDependenciesJson ?? "")';
-                if (existingUpstreamJson && existingUpstreamJson !== '') {
+                // Priority 1: Check BIGeneral dependencies first (saved from Dependencies page)
+                var biGeneralUpstreamJson = '@Html.Raw(Model.BIGeneral?.UpstreamDependenciesJson ?? "")';
+                var biGeneralDownstreamJson = '@Html.Raw(Model.BIGeneral?.DownstreamDependenciesJson ?? "")';
+                
+                // Priority 2: Fall back to BIProcess dependencies (initial data)
+                var biProcessUpstreamJson = '@Html.Raw(Model.BIProcess?.UpstreamDependenciesJson ?? "")';
+                var biProcessDownstreamJson = '@Html.Raw(Model.BIProcess?.DownstreamDependenciesJson ?? "")';
+                
+                // Determine final data source using priority logic
+                var finalUpstreamJson = biGeneralUpstreamJson || biProcessUpstreamJson;
+                var finalDownstreamJson = biGeneralDownstreamJson || biProcessDownstreamJson;
+                
+                // Add data source indicator for debugging/info
+                if (biGeneralUpstreamJson || biGeneralDownstreamJson) {
+                    console.log('ProcessVC Dependencies: Loading from BIGeneral (authoritative source)');
+                    // Add visual indicator that dependencies are managed from Dependencies page
+                    addDependencyManagementNotice();
+                } else if (biProcessUpstreamJson || biProcessDownstreamJson) {
+                    console.log('ProcessVC Dependencies: Loading from BIProcess (fallback source)');
+                }
+                
+                // Load dependencies with prioritized data
+                if (finalUpstreamJson && finalUpstreamJson !== '') {
                     setTimeout(function() {
-                        loadUpstreamDependencies(existingUpstreamJson);
+                        loadUpstreamDependencies(finalUpstreamJson);
                     }, 2000); // Wait for dropdowns to initialize
                 }
                 
-                // Check if we have existing downstream dependencies data
-                var existingDownstreamJson = '@Html.Raw(Model.BIProcess?.DownstreamDependenciesJson ?? "")';
-                if (existingDownstreamJson && existingDownstreamJson !== '') {
+                if (finalDownstreamJson && finalDownstreamJson !== '') {
                     setTimeout(function() {
-                        loadDownstreamDependencies(existingDownstreamJson);
+                        loadDownstreamDependencies(finalDownstreamJson);
                     }, 2500); // Wait a bit more for upstream to load first
                 }
                 
@@ -3041,6 +3105,63 @@
                     updateTabHighestLevel('downstream');
                 }, 3000); // Wait for all initializations to complete
             });
+
+            // Function to add dependency management notice
+            function addDependencyManagementNotice() {
+                var noticeHtml = `
+                    <div class="alert alert-info mt-3" id="dependencyManagementNotice">
+                        <div class="row align-items-center">
+                            <div class="col-md-9">
+                                <strong><i class="fas fa-info-circle mr-2"></i>Dependencies Managed Centrally</strong>
+                                <p class="mb-0 mt-1">These dependencies are managed from the <strong>Business Impact Dependencies</strong> page. This view is read-only for reference purposes.</p>
+                            </div>
+                            <div class="col-md-3 text-right">
+                                <a href="${abp.appPath}App/BusinessImpacts/Dependency" class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-external-link-alt mr-1"></i>Manage Dependencies
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                // Add notice to the top of the Dependencies tab
+                $('#add-dependency-tab').prepend(noticeHtml);
+                
+                // Make dependency controls read-only or disabled
+                makeProcessVCDependenciesReadOnly();
+            }
+
+            // Function to make ProcessVC dependencies read-only
+            function makeProcessVCDependenciesReadOnly() {
+                // Disable department and process selection dropdowns
+                $('#UpDepartments, #UpProcesses, #DNDepartments, #DNProcesses').prop('disabled', true);
+                
+                // Make dependency sliders read-only by removing event handlers
+                $('.dependency-slider, .downstream-dependency-slider').prop('disabled', true);
+                
+                // Disable badge click handlers
+                $('.slider-labels .badge').off('click').css('cursor', 'default');
+                
+                // Add read-only styling
+                $(`
+                    <style>
+                        #js_pill_border_icon-6 .form-control:disabled,
+                        #js_pill_border_icon-6 .dependency-slider:disabled {
+                            background-color: #f8f9fa !important;
+                            opacity: 0.8;
+                        }
+                        #js_pill_border_icon-6 .slider-labels .badge {
+                            opacity: 0.7 !important;
+                            cursor: default !important;
+                        }
+                        #js_pill_border_icon-6 .select2-container--disabled .select2-selection {
+                            background-color: #f8f9fa !important;
+                        }
+                    </style>
+                `).appendTo('head');
+                
+                console.log('ProcessVC Dependencies: Made read-only (managed from Dependencies page)');
+            }
 
         </script> 
 

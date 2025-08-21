@@ -1,0 +1,248 @@
+﻿@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.BusinessImpacts
+@using GRC.Web.Areas.App.Startup
+@model BusinessImpactsViewModel
+
+<div class="modal fade" id="dependencyModal" tabindex="-1" role="dialog" aria-labelledby="dependencyModalLabel">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="dependencyModalLabel">
+                    <i class="fas fa-project-diagram mr-2"></i>Manage Process Dependencies
+                </h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <!-- Process Information -->
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <div class="alert alert-info">
+                            <strong>Process:</strong> <span id="modalProcessName"></span><br>
+                            <strong>Department:</strong> <span id="modalDepartmentName"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="text-right">
+                            <button type="button" class="btn btn-outline-primary" id="refreshDependencies">
+                                <i class="fas fa-sync-alt mr-1"></i>Refresh
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hidden fields -->
+                <input type="hidden" id="currentProcessId" />
+                <input type="hidden" id="currentDepartmentId" />
+
+                <!-- Dependency Tabs (Horizontal) -->
+                <ul class="nav nav-tabs" role="tablist">
+                    <li class="nav-item">
+                        <a class="nav-link active" data-toggle="tab" href="#add-dependency-tab-modal" role="tab" aria-selected="true">
+                            <i class="fas fa-plus-circle mr-1"></i>@L("AddDependency")
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-toggle="tab" href="#dashboard-tab-modal" role="tab" aria-selected="false">
+                            <i class="fas fa-tachometer-alt mr-1"></i>@L("Dashboard")
+                        </a>
+                    </li>
+                </ul>
+                
+                <div class="tab-content p-3">
+                    <!-- Add Dependency Tab -->
+                    <div class="tab-pane fade active show" id="add-dependency-tab-modal" role="tabpanel">
+                        <div class="row">
+                            <!-- Vertical Tabs for Upstream, Downstream -->
+                            <div class="col-md-3">
+                                <div class="nav flex-column nav-pills" id="v-pills-dependency-tab-modal" role="tablist" aria-orientation="vertical">
+                                    <a class="nav-link active" id="v-pills-upstream-tab-modal" data-toggle="tab" href="#v-pills-upstream-modal" role="tab" aria-controls="v-pills-upstream-modal" aria-selected="true">
+                                        <i class="fal fa-arrow-up mr-1"></i>
+                                        <span class="hidden-sm-down ml-1">@L("Upstream")</span>
+                                    </a>
+                                    <a class="nav-link" id="v-pills-downstream-tab-modal" data-toggle="tab" href="#v-pills-downstream-modal" role="tab" aria-controls="v-pills-downstream-modal" aria-selected="false">
+                                        <i class="fal fa-arrow-down mr-1"></i>
+                                        <span class="hidden-sm-down ml-1">@L("Downstream")</span>
+                                    </a>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-9">
+                                <div class="tab-content" id="v-pills-dependency-tabContent-modal">
+                                    <!-- Upstream Dependencies -->
+                                    <div class="tab-pane fade active show" id="v-pills-upstream-modal" role="tabpanel" aria-labelledby="v-pills-upstream-tab-modal">
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <label for="upstreamDepartments">@L("Department")</label>
+                                                <select class="form-control select2-departments" id="upstreamDepartments" multiple="multiple" style="width: 100%">
+                                                    <!-- Departments will be populated dynamically -->
+                                                </select>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label for="upstreamProcesses">@L("Process")</label>
+                                                <select class="form-control select2-processes" id="upstreamProcesses" multiple="multiple" style="width: 100%">
+                                                    <!-- Processes will be populated based on selected departments -->
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="row mt-4" id="upstreamTableContainer" style="display: none;">
+                                            <div class="col-md-12">
+                                                <h6>@L("DependencyMatrix")</h6>
+                                                <div class="table-responsive">
+                                                    <table class="table table-bordered" id="upstreamDependencyTable">
+                                                        <thead class="thead-light">
+                                                            <tr>
+                                                                <th width="25%">@L("Department") <span class="badge1 badge-primary" id="upstreamDeptCount">0</span></th>
+                                                                <th width="45%">@L("Process") <span class="badge1 badge-success" id="upstreamProcessCount">0</span></th>
+                                                                <th width="30%">@L("DependencyLevel")</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody id="upstreamTableBody">
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Downstream Dependencies -->
+                                    <div class="tab-pane fade" id="v-pills-downstream-modal" role="tabpanel" aria-labelledby="v-pills-downstream-tab-modal">
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <label for="downstreamDepartments">@L("Department")</label>
+                                                <select class="form-control select2-departments" id="downstreamDepartments" multiple="multiple" style="width: 100%">
+                                                    <!-- Departments will be populated dynamically -->
+                                                </select>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label for="downstreamProcesses">@L("Process")</label>
+                                                <select class="form-control select2-processes" id="downstreamProcesses" multiple="multiple" style="width: 100%">
+                                                    <!-- Processes will be populated based on selected departments -->
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="row mt-4" id="downstreamTableContainer" style="display: none;">
+                                            <div class="col-md-12">
+                                                <h6>@L("DependencyMatrix")</h6>
+                                                <div class="table-responsive">
+                                                    <table class="table table-bordered" id="downstreamDependencyTable">
+                                                        <thead class="thead-light">
+                                                            <tr>
+                                                                <th width="25%">@L("Department") <span class="badge1 badge-primary" id="downstreamDeptCount">0</span></th>
+                                                                <th width="45%">@L("Process") <span class="badge1 badge-success" id="downstreamProcessCount">0</span></th>
+                                                                <th width="30%">@L("DependencyLevel")</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody id="downstreamTableBody">
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Dashboard Tab -->
+                    <div class="tab-pane fade" id="dashboard-tab-modal" role="tabpanel">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h6 class="mb-0">Dependency Overview</h6>
+                                    </div>
+                                    <div class="card-body" id="dependencyDashboard">
+                                        <div class="text-center py-4">
+                                            <i class="fas fa-chart-pie fa-3x text-muted mb-3"></i>
+                                            <p class="text-muted">Dependency dashboard will be displayed here</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                    <i class="fas fa-times mr-1"></i>Close
+                </button>
+                <button type="button" class="btn btn-success" id="saveDependencies">
+                    <i class="fas fa-save mr-1"></i>Save Dependencies
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Dependency Level Slider Styles */
+    .dependency-slider {
+        width: 100%;
+        margin-bottom: 5px;
+    }
+    
+    .slider-labels {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .slider-labels .badge {
+        opacity: 0.5;
+        transition: opacity 0.3s ease;
+        cursor: pointer;
+        font-size: 0.8em;
+        padding: 4px 8px;
+    }
+    
+    .slider-labels .badge.active {
+        opacity: 1;
+        font-weight: bold;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+    
+    .level-low {
+        background-color: #28a745 !important;
+    }
+    
+    .level-medium {
+        background-color: #ffc107 !important;
+        color: #212529 !important;
+    }
+    
+    .level-high {
+        background-color: #dc3545 !important;
+    }
+    
+    #upstreamDependencyTable tbody tr:hover,
+    #downstreamDependencyTable tbody tr:hover {
+        background-color: #f8f9fa;
+    }
+    
+    .badge1 {
+        display: inline-block;
+        padding: 0.25em 0.4em;
+        font-size: 75%;
+        font-weight: 700;
+        line-height: 1;
+        text-align: center;
+        white-space: nowrap;
+        vertical-align: baseline;
+        border-radius: 0.25rem;
+    }
+    
+    .badge-primary {
+        color: #fff;
+        background-color: #007bff;
+    }
+    
+    .badge-success {
+        color: #fff;
+        background-color: #28a745;
+    }
+</style>
