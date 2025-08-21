@@ -2017,8 +2017,45 @@ namespace GRC.CAR
 
                 //}
             }
+            //else if (input.IsAccepted == 1 && input.Status == (int?)Status.ModuleStatusNames.CAR.ReviewedAndAssigned)
+            //{
+            //       var userIds = new List<long?>
+            //       {
+            //        input.CorrectionAssignedTo,
+            //        input.CorrectionVerificationUserID,
+            //        input.InvestigationUserId,
+            //        input.ReviewAndApproveUserId,
+            //        input.CorrectiveUserId,
+            //        input.ReviewAndVerficationUserId
+            //       }.Where(id => id.HasValue).Select(id => id.Value).ToList();
+            //    // Process each user sequentially
+            //    foreach (var userId in userIds)
+            //    {
+            //        var user = await UserManager.GetUserByIdAsync(userId);
 
-            else if (input.Status == (int?)Status.ModuleStatusNames.CAR.ReviewedAndAssigned && input.CorrectionActionTakekBy != null)
+            //        // Enqueue background job for each user
+            //        await BackgroundJobManager.EnqueueAsync<CANotificationJob, CANotificationJobArgs>(new CANotificationJobArgs
+            //        {
+            //            TenantId = (int?)AbpSession.TenantId,
+            //            Corrective = input,
+            //            UserId = user.Id,
+            //            NotificationType = 4,
+            //            Status = (int?)Status.ModuleStatusNames.CAR.ReviewedAndAssigned,
+            //            SenderId = AbpSession.UserId
+            //        });
+            //    }
+                // await BackgroundJobManager.EnqueueAsync<CANotificationJob, CANotificationJobArgs>(new CANotificationJobArgs
+                //{
+                //    TenantId = (int?)AbpSession.TenantId,
+                //    Corrective = input,
+                //    UserId = user.Id,
+                //    NotificationType = 4,
+                //    Status = (int?)Status.ModuleStatusNames.CAR.Reassigned,
+                //    SenderId = AbpSession.UserId
+                //});
+
+          //  }
+            else if (input.Status == (int?)Status.ModuleStatusNames.CAR.ReviewedAndAssigned )
                 {
                     input.Status = (int?)Status.ModuleStatusNames.CAR.Containment;
                     // input.CorrectionActionTakekBy = string.Join(",", input.CorrectionActionTakekByList);
