@@ -6,6 +6,16 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_BCPlans = "Pages.BCPlans";
+        public const string Pages_BCPlans_Create = "Pages.BCPlans.Create";
+        public const string Pages_BCPlans_Edit = "Pages.BCPlans.Edit";
+        public const string Pages_BCPlans_Delete = "Pages.BCPlans.Delete";
+
+        public const string Pages_BCRevoveryStrategies = "Pages.BCRevoveryStrategies";
+        public const string Pages_BCRevoveryStrategies_Create = "Pages.BCRevoveryStrategies.Create";
+        public const string Pages_BCRevoveryStrategies_Edit = "Pages.BCRevoveryStrategies.Edit";
+        public const string Pages_BCRevoveryStrategies_Delete = "Pages.BCRevoveryStrategies.Delete";
+
         public const string Pages_SalesVisitServices = "Pages.SalesVisitServices";
         public const string Pages_SalesVisitServices_Create = "Pages.SalesVisitServices.Create";
         public const string Pages_SalesVisitServices_Edit = "Pages.SalesVisitServices.Edit";
@@ -60,6 +70,8 @@
         public const string Pages_SalesAreas_Create = "Pages.SalesAreas.Create";
         public const string Pages_SalesAreas_Edit = "Pages.SalesAreas.Edit";
         public const string Pages_SalesAreas_Delete = "Pages.SalesAreas.Delete";
+
+        public const string Pages_SalesVisitManager = "Pages.SalesVisitManager";
 
         //public const string Pages_KPIFormulaDependencies = "Pages.KPIFormulaDependencies";
         //public const string Pages_KPIFormulaDependencies_Create = "Pages.KPIFormulaDependencies.Create";

@@ -241,7 +241,8 @@ namespace GRC.BCM
                 RTO = Convert.ToString(input.rTO),
                 MTPD = Convert.ToString(input.mTPD),
                 MBCO = Convert.ToString(input.mBCO),
-                ResourcesJson = Convert.ToString(input.resourcesJson)
+                ResourcesJson = Convert.ToString(input.resourcesJson),
+                ImpactMatrix = Convert.ToString(input.impactMatrix)
             };
             
             // Handle BIGenerals data

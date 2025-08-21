@@ -17,94 +17,103 @@ namespace GRC.Web.Areas.App.Startup
 
             menu
                 .AddItem(new MenuItemDefinition(AppPageNames.Host.Dashboard, L("Dashboard"), url: "App/HostDashboard", icon: "fas fa-chart-line", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Host_Dashboard)))
-                .AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.SalesVisitServices,
-                        L("SalesVisitServices"),
-                        url: "App/SalesVisitServices",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesVisitServices)
-                    )
-                )
-                .AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.SalesWeeklyPlanItems,
-                        L("SalesWeeklyPlanItems"),
-                        url: "App/SalesWeeklyPlanItems",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesWeeklyPlanItems)
-                    )
-                )
-                .AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.SalesVisits,
-                        L("SalesVisits"),
-                        url: "App/SalesVisits",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesVisits)
-                    )
-                )
-                .AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.SalesWeeklyPlans,
-                        L("SalesWeeklyPlans"),
-                        url: "App/SalesWeeklyPlans",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesWeeklyPlans)
-                    )
-                )
-                .AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.SalesTargets,
-                        L("SalesTargets"),
-                        url: "App/SalesTargets",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesTargets)
-                    )
-                )
-                .AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.SalesCompanies,
-                        L("SalesCompanies"),
-                        url: "App/SalesCompanies",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesCompanies)
-                    )
-                )
-                .AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.SalesTeamMembers,
-                        L("SalesTeamMembers"),
-                        url: "App/SalesTeamMembers",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesTeamMembers)
-                    )
-                )
-                .AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.SalesTeams,
-                        L("SalesTeams"),
-                        url: "App/SalesTeams",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesTeams)
-                    )
-                )
-                .AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.SalesServices,
-                        L("SalesServices"),
-                        url: "App/SalesServices",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesServices)
-                    )
-                )
-                .AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.SalesCompanyTypes,
-                        L("SalesCompanyTypes"),
-                        url: "App/SalesCompanyTypes",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesCompanyTypes)
-                    )
-                )
-                .AddItem(new MenuItemDefinition(
-                        AppPageNames.Common.SalesAreas,
-                        L("SalesAreas"),
-                        url: "App/SalesAreas",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesAreas)
-                    )
-                )
+               
+                //.AddItem(new MenuItemDefinition(
+                //        AppPageNames.Common.BCRevoveryStrategies,
+                //        L("BCRevoveryStrategies"),
+                //        url: "App/BCRevoveryStrategies",
+                //        icon: "flaticon-more",
+                //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_BCRevoveryStrategies)
+                //    )
+                //)
+                //.AddItem(new MenuItemDefinition(
+                //        AppPageNames.Common.SalesVisitServices,
+                //        L("SalesVisitServices"),
+                //        url: "App/SalesVisitServices",
+                //        icon: "flaticon-more",
+                //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesVisitServices)
+                //    )
+                //)
+                //.AddItem(new MenuItemDefinition(
+                //        AppPageNames.Common.SalesWeeklyPlanItems,
+                //        L("SalesWeeklyPlanItems"),
+                //        url: "App/SalesWeeklyPlanItems",
+                //        icon: "flaticon-more",
+                //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesWeeklyPlanItems)
+                //    )
+                //)
+                //.AddItem(new MenuItemDefinition(
+                //        AppPageNames.Common.SalesVisits,
+                //        L("SalesVisits"),
+                //        url: "App/SalesVisits",
+                //        icon: "flaticon-more",
+                //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesVisits)
+                //    )
+                //)
+                //.AddItem(new MenuItemDefinition(
+                //        AppPageNames.Common.SalesWeeklyPlans,
+                //        L("SalesWeeklyPlans"),
+                //        url: "App/SalesWeeklyPlans",
+                //        icon: "flaticon-more",
+                //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesWeeklyPlans)
+                //    )
+                //)
+                //.AddItem(new MenuItemDefinition(
+                //        AppPageNames.Common.SalesTargets,
+                //        L("SalesTargets"),
+                //        url: "App/SalesTargets",
+                //        icon: "flaticon-more",
+                //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesTargets)
+                //    )
+                //)
+                //.AddItem(new MenuItemDefinition(
+                //        AppPageNames.Common.SalesCompanies,
+                //        L("SalesCompanies"),
+                //        url: "App/SalesCompanies",
+                //        icon: "flaticon-more",
+                //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesCompanies)
+                //    )
+                //)
+                //.AddItem(new MenuItemDefinition(
+                //        AppPageNames.Common.SalesTeamMembers,
+                //        L("SalesTeamMembers"),
+                //        url: "App/SalesTeamMembers",
+                //        icon: "flaticon-more",
+                //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesTeamMembers)
+                //    )
+                //)
+                //.AddItem(new MenuItemDefinition(
+                //        AppPageNames.Common.SalesTeams,
+                //        L("SalesTeams"),
+                //        url: "App/SalesTeams",
+                //        icon: "flaticon-more",
+                //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesTeams)
+                //    )
+                //)
+                //.AddItem(new MenuItemDefinition(
+                //        AppPageNames.Common.SalesServices,
+                //        L("SalesServices"),
+                //        url: "App/SalesServices",
+                //        icon: "flaticon-more",
+                //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesServices)
+                //    )
+                //)
+                //.AddItem(new MenuItemDefinition(
+                //        AppPageNames.Common.SalesCompanyTypes,
+                //        L("SalesCompanyTypes"),
+                //        url: "App/SalesCompanyTypes",
+                //        icon: "flaticon-more",
+                //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesCompanyTypes)
+                //    )
+                //)
+                //.AddItem(new MenuItemDefinition(
+                //        AppPageNames.Common.SalesAreas,
+                //        L("SalesAreas"),
+                //        url: "App/SalesAreas",
+                //        icon: "flaticon-more",
+                //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesAreas)
+                //    )
+                //)
                          //.AddItem(new MenuItemDefinition(
                          //        AppPageNames.Common.KPIFormulaDependencies,
                          //        L("KPIFormulaDependencies"),
@@ -393,9 +402,27 @@ namespace GRC.Web.Areas.App.Startup
                           .AddItem(new MenuItemDefinition(AppPageNames.Common.BusinessImpacts, L("Home"), url: "App/BusinessImpacts", icon: "fas fa-home", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_BusinessImpacts)))
 
                           .AddItem(new MenuItemDefinition(AppPageNames.Common.BusinessImpactDashboard, L("Dashboard"), url: "App/BusinessImpacts/Dashboard", icon: "fas fa-tachometer-alt", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_BusinessImpacts)))
+                           .AddItem(new MenuItemDefinition(AppPageNames.Common.BCDependencies, L("Dependency"), url: "App/BusinessImpacts/Dependency", icon: "fas fa-exchange-alt"))
 
+                          .AddItem(new MenuItemDefinition(AppPageNames.Common.BCPlans,L("BCP"),url: "App/BCPlans",icon: "fas fa-money-check-edit"))
                           .AddItem(new MenuItemDefinition(AppPageNames.Common.BusinessImpactSetup, L("Setup"), url: "App/BusinessImpacts/Setup", icon: "fa fa-wrench")))
 
+                          // SALES VISIT MANAGER
+                          //.AddItem(new MenuItemDefinition(AppPageNames.Common.SalesVisitManager, L("SalesVisitManager"), icon: "fas fa-handshake", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesVisitManager), featureDependency: new SimpleFeatureDependency(AppFeatures.SalesVisitManager))
+                          //    .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesVisits, L("Home"), url: "App/SalesVisits", icon: "fas fa-home", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesVisitManager_SalesVisits)))
+
+                          //    .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesVisitManagerDashboard, L("Dashboard"), url: "App/SalesDashboard", icon: "fas fa-tachometer-alt", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesVisitManager_Dashboard)))
+
+                          //    .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesVisitManagerManagerDashboard, L("ManagerDashboard"), url: "App/SalesDashboard/ManagerView", icon: "fas fa-users-cog", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesVisitManager_ManagerDashboard)))
+
+                          //    .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesWeeklyPlans, L("PlanningHub"), url: "App/SalesWeeklyPlans", icon: "fas fa-calendar-week", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesVisitManager_SalesWeeklyPlans)))
+
+                          //    .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesTeams, L("TeamHub"), url: "App/SalesTeams", icon: "fas fa-users", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesVisitManager_SalesTeams)))
+
+                          //    .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesCompanies, L("CompanyHub"), url: "App/SalesCompanies", icon: "fas fa-building", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesVisitManager_SalesCompanies)))
+
+                          //    .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesVisitManagerSetup, L("Setup"), url: "App/SalesVisits/Setup", icon: "fa fa-wrench"))
+                          //)
                                        //    .AddItem(new MenuItemDefinition(AppPageNames.Common.AnalyticsTwelves, L("Dashboard"), url: "App/AnalyticsTwelves", icon: "fas fa-analytics", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AnalyticsTwelves))))
                                        //      .AddItem(new MenuItemDefinition(AppPageNames.Common.AnayticsSetup, L("Setup"), url: "App/AnalyticsTwelves/Setup", icon: "fa fa-wrench")))
 

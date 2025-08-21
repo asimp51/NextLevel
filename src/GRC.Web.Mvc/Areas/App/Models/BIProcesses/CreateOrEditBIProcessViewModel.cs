@@ -12,6 +12,8 @@ namespace GRC.Web.Areas.App.Models.BIProcesses
     {
         public CreateOrEditBIProcessDto BIProcess { get; set; }
         public List<CreateOrEditBIProcessDto> BIProcesses { get; set; }
+        public List<BIProcessDto> Processes { get; set; }
+
         public CreateOrEditBIGeneralDto BIGeneral { get; set; }
         public IEnumerable<Employee> BIGeneralUserList { get; set; }
         public IEnumerable<SelectListItem> BusinessImpactOrganizationUnitList { get; set; }

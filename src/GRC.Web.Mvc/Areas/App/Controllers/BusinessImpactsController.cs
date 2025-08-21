@@ -1,19 +1,23 @@
-﻿using System;
-using System.Threading.Tasks;
+﻿using Abp.Application.Services.Dto;
 using Abp.AspNetCore.Mvc.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using GRC.Web.Areas.App.Models.BusinessImpacts;
-using GRC.Web.Controllers;
+using Abp.Extensions;
+using DocumentFormat.OpenXml.Bibliography;
+using DocumentFormat.OpenXml.Office2010.Excel;
 using GRC.Authorization;
 using GRC.BCM;
 using GRC.BCM.Dtos;
-using Abp.Application.Services.Dto;
-using Abp.Extensions;
-using GRC.Web.Areas.App.Models.Incidents;
-using static Abp.Zero.Configuration.AbpZeroSettingNames;
-using GRC.TrainingManagement.Dtos;
-using System.Linq;
 using GRC.Inspection.Dtos;
+using GRC.TrainingManagement.Dtos;
+using GRC.Web.Areas.App.Models.BIProcesses;
+using GRC.Web.Areas.App.Models.BusinessImpacts;
+using GRC.Web.Areas.App.Models.Incidents;
+using GRC.Web.Controllers;
+using Microsoft.AspNetCore.Mvc;
+using System;
+using System.Diagnostics;
+using System.Linq;
+using System.Threading.Tasks;
+using static Abp.Zero.Configuration.AbpZeroSettingNames;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -22,9 +26,11 @@ namespace GRC.Web.Areas.App.Controllers
     public class BusinessImpactsController : GRCControllerBase
     {
         private readonly IBusinessImpactsAppService _businessImpactsAppService;
+        private readonly IBIProcessesAppService _biProcessesAppService;
 
-        public BusinessImpactsController(IBusinessImpactsAppService businessImpactsAppService)
+        public BusinessImpactsController(IBIProcessesAppService biProcessesAppService,IBusinessImpactsAppService businessImpactsAppService)
         {
+            _biProcessesAppService = biProcessesAppService;
             _businessImpactsAppService = businessImpactsAppService;
 
         }
@@ -46,6 +52,128 @@ namespace GRC.Web.Areas.App.Controllers
             };
 
             return View(model);
+        }
+
+        public async Task<ActionResult> Dependency()
+        {
+            var model = new BusinessImpactsViewModel
+            {
+                OrganizationUnits = await _businessImpactsAppService.GetCompanies(),
+                FilterText = ""
+            };
+
+            return View(model);
+        }
+
+        public async Task<JsonResult> GetCompanies()
+        {
+            try
+            {
+                // Get organization units (companies) for dropdown
+                var companies = await _businessImpactsAppService.GetCompanies();
+                return Json(new { success = true, result = companies });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+        public async Task<PartialViewResult> GetDepartments(long Id)
+        {
+            var viewModel = new BusinessImpactsViewModel()
+            {
+                OrganizationUnits = await _businessImpactsAppService.GetAllOrganizationUnitProcessesForTableDropdown(Id),
+            };
+
+            return PartialView("_GetDepartments", viewModel);
+        }
+
+        public async Task<PartialViewResult> DependencyBook(int? id)
+        {
+            GetBIProcessForEditOutput getBIProcessForEditOutput;
+
+            getBIProcessForEditOutput = await _businessImpactsAppService.GetAllBIProcess(id);
+
+            var viewModel = new CreateOrEditBIProcessModalViewModel()
+            {
+                Processes = getBIProcessForEditOutput.Processes,
+                RiskActivityId = id,
+            };
+
+            return PartialView("_DependencyBook", viewModel);
+        }
+
+        public async Task<PartialViewResult> DependencyModal(int processId,string processName,int? departmentId,string departmentName)
+        {
+            GetBIProcessForEditOutput getBIProcessForEditOutput;
+            getBIProcessForEditOutput = await _biProcessesAppService.GetProcessForView(processId);
+            var viewModel = new CreateOrEditBIProcessModalViewModel()
+            {
+                BIProcess = getBIProcessForEditOutput.BIProcess,
+                RiskActivityActivity = departmentName,
+                RiskActivityId = departmentId,
+
+            };
+            return PartialView("_DependencyModal", viewModel);
+        }
+       
+        public async Task<ActionResult> ExportDependenciesReport(long companyId)
+        {
+            try
+            {
+                // Implementation for exporting dependencies report
+                var reportUrl = ""; // Generate report and get URL
+                return Json(new { success = true, fileUrl = reportUrl });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> SaveProcessDependencies(int processId, string upstreamDependencies, string downstreamDependencies)
+        {
+            try
+            {
+                // Save dependencies to BIGeneral table (authoritative source)
+                // This will make ProcessVC load from BIGeneral on subsequent visits
+                await _businessImpactsAppService.SaveProcessDependencies(processId, upstreamDependencies, downstreamDependencies);
+                return Json(new { success = true, message = "Dependencies saved successfully to BIGeneral table" });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpGet]
+        public async Task<JsonResult> GetAllDepartments(long companyId)
+        {
+            try
+            {
+                var departments = await _businessImpactsAppService.GetAllOrganizationUnitDepartmentsForTableDropdown(companyId);
+                return Json(new { success = true, result = departments });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> GetProcessesByDepartments(int[] departmentIds)
+        {
+            try
+            {
+                var processes = await _businessImpactsAppService.GetProcessesByDepartments(departmentIds);
+                return Json(new { success = true, result = processes });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
         }
 
         [AbpMvcAuthorize(AppPermissions.Pages_BusinessImpacts_Create, AppPermissions.Pages_BusinessImpacts_Edit)]

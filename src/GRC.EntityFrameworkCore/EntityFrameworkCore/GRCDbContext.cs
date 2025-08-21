@@ -67,6 +67,10 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<BCPlan> BCPlans { get; set; }
+
+        public virtual DbSet<BCRevoveryStrategy> BCRevoveryStrategies { get; set; }
+
         public virtual DbSet<SalesVisitService> SalesVisitServices { get; set; }
 
         public virtual DbSet<SalesWeeklyPlanItem> SalesWeeklyPlanItems { get; set; }
@@ -889,10 +893,18 @@ namespace GRC.EntityFrameworkCore
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<SalesVisitService>(s =>
+            modelBuilder.Entity<BCPlan>(b =>
             {
-                s.HasIndex(e => new { e.TenantId });
+                b.HasIndex(e => new { e.TenantId });
             });
+            modelBuilder.Entity<BCRevoveryStrategy>(b =>
+                       {
+                           b.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<SalesVisitService>(s =>
+                       {
+                           s.HasIndex(e => new { e.TenantId });
+                       });
             modelBuilder.Entity<SalesWeeklyPlanItem>(s =>
                        {
                            s.HasIndex(e => new { e.TenantId });

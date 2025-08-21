@@ -1,0 +1,748 @@
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.BCPlans
+@model CreateOrEditBCPlanModalViewModel
+@using Abp.Extensions
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditBCPlan")) : L("CreateNewBCPlan")))
+
+<style>
+    :root {
+        --primary-color: #341F97;
+        --primary-light: #5D34D9;
+        --primary-lighter: #8A6DF2;
+        --text-color: #333;
+        --light-gray: #f5f5f5;
+        --medium-gray: #e0e0e0;
+        --dark-gray: #757575;
+        --white: #ffffff;
+        --delete-color: #9E9E9E;
+        --reset-color: #FFCDD2;
+        --reset-hover: #EF9A9A;
+        --save-color: #5D34D9;
+        --save-hover: #341F97;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        color: var(--text-color);
+        margin: 0;
+        padding: 20px;
+        background-color: var(--light-gray);
+    }
+
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background-color: var(--white);
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        padding: 20px;
+    }
+
+    h1 {
+        color: var(--primary-color);
+        margin-top: 0;
+        padding-bottom: 10px;
+        border-bottom: 2px solid var(--primary-light);
+        cursor: pointer;
+    }
+
+        h1.editable:after {
+            content: " ✏️";
+            font-size: 0.8em;
+        }
+
+    .matrix-view h1 {
+        cursor: default;
+    }
+
+        .matrix-view h1:after {
+            content: none;
+        }
+
+    .form-title {
+        font-size: 24px;
+        color: var(--primary-color);
+        margin-bottom: 20px;
+        font-weight: bold;
+    }
+
+    .tabs {
+        display: flex;
+        margin-bottom: 20px;
+        border-bottom: 1px solid var(--medium-gray);
+    }
+
+    .tab {
+        padding: 10px 20px;
+        cursor: pointer;
+        background-color: var(--light-gray);
+        margin-right: 5px;
+        border-radius: 5px 5px 0 0;
+        transition: all 0.3s;
+    }
+
+        .tab.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .tab:hover:not(.active) {
+            background-color: var(--medium-gray);
+        }
+
+    .tab-content {
+        display: none;
+    }
+
+        .tab-content.active {
+            display: block;
+        }
+
+    .raci-matrix {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+    }
+
+        .raci-matrix th, .raci-matrix td {
+            border: 1px solid var(--medium-gray);
+            padding: 12px;
+            text-align: center;
+        }
+
+        .raci-matrix th {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 500;
+        }
+
+        .raci-matrix tr:nth-child(even) {
+            background-color: var(--light-gray);
+        }
+
+    .raci-tags {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+    }
+
+    .raci-tag {
+        padding: 8px 15px;
+        border-radius: 20px;
+        font-weight: bold;
+        cursor: move;
+        color: white;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        user-select: none;
+        min-width: 30px;
+        text-align: center;
+        display: inline-block;
+    }
+
+        .raci-tag.R {
+            background-color: #4CAF50;
+        }
+
+        .raci-tag.A {
+            background-color: #2196F3;
+        }
+
+        .raci-tag.C {
+            background-color: #FF9800;
+        }
+
+        .raci-tag.I {
+            background-color: #9E9E9E;
+        }
+
+    .cell-dropzone {
+        min-height: 40px;
+        min-width: 60px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .controls {
+        display: flex;
+        justify-content: space-between;
+        margin: 20px 0;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .control-group {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    a.button {
+        display: inline-block;
+        padding: 10px 15px;
+        background-color: var(--white);
+        color: var(--text-color);
+        text-decoration: none;
+        border-radius: 4px;
+        transition: all 0.3s;
+        border: 1px solid var(--medium-gray);
+    }
+
+        a.button:hover {
+            background-color: var(--light-gray);
+        }
+
+        a.button.reset {
+            background-color: var(--reset-color);
+            border-color: var(--reset-hover);
+        }
+
+            a.button.reset:hover {
+                background-color: var(--reset-hover);
+            }
+
+        a.button.save {
+            background-color: var(--save-color);
+            color: white;
+            border-color: var(--save-hover);
+        }
+
+            a.button.save:hover {
+                background-color: var(--save-hover);
+            }
+
+    input[type="text"] {
+        padding: 12px;
+        border: 1px solid var(--medium-gray);
+        border-radius: 4px;
+        min-width: 400px;
+    }
+
+    .legend {
+        margin-top: 20px;
+        padding: 10px;
+        background-color: var(--light-gray);
+        border-radius: 4px;
+    }
+
+    .legend-item {
+        display: inline-flex;
+        align-items: center;
+        margin-right: 15px;
+    }
+
+    .legend-color {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        margin-right: 5px;
+        display: inline-block;
+    }
+
+    .remove-row, .remove-column {
+        color: var(--delete-color);
+        text-decoration: none;
+        margin-left: 5px;
+        font-weight: bold;
+        font-size: 1.1em;
+    }
+
+        .remove-row:hover, .remove-column:hover {
+            color: var(--dark-gray);
+        }
+
+    .matrix-actions {
+        margin-top: 30px;
+    }
+
+    .drag-handle {
+        cursor: move;
+        color: var(--dark-gray);
+        margin-right: 5px;
+    }
+
+    th .drag-handle {
+        color: white;
+    }
+
+    .fixed-raci-tag {
+        padding: 8px 15px;
+        border-radius: 20px;
+        font-weight: bold;
+        color: white;
+        min-width: 30px;
+        text-align: center;
+        display: inline-block;
+        margin: 2px;
+    }
+
+        .fixed-raci-tag.R {
+            background-color: #4CAF50;
+        }
+
+        .fixed-raci-tag.A {
+            background-color: #2196F3;
+        }
+
+        .fixed-raci-tag.C {
+            background-color: #FF9800;
+        }
+
+        .fixed-raci-tag.I {
+            background-color: #9E9E9E;
+        }
+
+    .ui-sortable-helper {
+        background-color: white;
+        display: table;
+    }
+
+    .ui-sortable-placeholder {
+        background-color: var(--light-gray);
+        visibility: visible !important;
+    }
+
+    .column-drag-helper {
+        background-color: var(--primary-light);
+        color: white;
+        padding: 10px;
+        border-radius: 4px;
+    }
+
+    .additional-section {
+        margin-top: 30px;
+        padding: 20px;
+        background-color: var(--light-gray);
+        border-radius: 8px;
+    }
+
+        .additional-section h2 {
+            margin-top: 0;
+            color: var(--primary-color);
+        }
+
+    .form-row {
+        margin-bottom: 15px;
+    }
+
+        .form-row label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+    .select2-container {
+        width: 100% !important;
+    }
+
+    .select2-selection {
+        min-height: 44px;
+    }
+</style>
+<div class="modal-body">
+   @*  <div class="bcp-builder">
+        @if (Model.IsEditMode)
+        {
+            <input type="hidden" name="id" value="@Model.BCPlan.Id" />
+            <input type="hidden" name="disruptionJson" value="@Model.BCPlan.DisruptionJson" />
+            <input type="hidden" name="recoveryStrategies" value="@Model.BCPlan.RecoveryStrategies" />
+            <input type="hidden" name="linkedProcess" value="@Model.BCPlan.LinkedProcess" />
+            <input type="hidden" name="teams" value="@Model.BCPlan.Teams" />
+        }
+        
+        <div class="bcp-header">
+            <h1 class="bcp-title" id="bcpTitle" contenteditable="false">@(Model.IsEditMode ? Model.BCPlan.Title : "New Business Continuity Plan")</h1>
+        </div>
+        
+        <ul class="nav nav-tabs bcp-nav" role="tablist">
+            <li class="nav-item">
+                <a class="nav-link active" id="setup-tab" data-toggle="tab" href="#setup" role="tab">
+                    <i class="fas fa-cog"></i> Setup
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" id="bcp-tab" data-toggle="tab" href="#bcp" role="tab">
+                    <i class="fas fa-shield-alt"></i> BCP
+                </a>
+            </li>
+        </ul>
+        
+        <div class="tab-content">
+            <div class="tab-pane fade show active" id="setup" role="tabpanel">
+                <form name="BCPlanInformationsForm" role="form" novalidate class="form-validation">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="tblTeamId">@L("TblTeam")</label>
+                                @Html.DropDownList("tblTeamId", new SelectList(Model.BCPlanTblTeamList,"Id","DisplayName", (Model.IsEditMode ? Model.BCPlan.TblTeamId.ToString() : "")),@L("SelectATblTeam"), new { @class = "form-control"   })
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="bcRevoveryStrategyId">@L("BCRevoveryStrategy")</label>
+                                @Html.DropDownList("bcRevoveryStrategyId", new SelectList(Model.BCPlanBCRevoveryStrategyList,"Id","DisplayName", (Model.IsEditMode ? Model.BCPlan.BCRevoveryStrategyId.ToString() : "")),@L("SelectABCRevoveryStrategy"), new { @class = "form-control"   })
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="biProcessId">@L("BIProcess")</label>
+                                @Html.DropDownList("biProcessId", new SelectList(Model.BCPlanBIProcessList,"Id","DisplayName", (Model.IsEditMode ? Model.BCPlan.BIProcessId.ToString() : "")),@L("SelectABIProcess"), new { @class = "form-control"   })
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="BCPlan_Title">@L("Title")</label>
+                                <input class="form-control" id="BCPlan_Title" value="@Model.BCPlan.Title" type="text" name="title" required />
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="BCPlan_Description">@L("Description")</label>
+                        <textarea class="form-control" id="BCPlan_Description" name="description" rows="3">@Model.BCPlan.Description</textarea>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="BCPlan_Scope">@L("Scope")</label>
+                                <input class="form-control" id="BCPlan_Scope" value="@Model.BCPlan.Scope" type="text" name="scope" />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="BCPlan_Objective">@L("Objective")</label>
+                                <input class="form-control" id="BCPlan_Objective" value="@Model.BCPlan.Objective" type="text" name="objective" />
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="BCPlan_Responsibilities">@L("Responsibilities")</label>
+                        <textarea class="form-control" id="BCPlan_Responsibilities" name="responsibilities" rows="2">@Model.BCPlan.Responsibilities</textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="BCPlan_Criteria">@L("Criteria")</label>
+                        <input class="form-control" id="BCPlan_Criteria" value="@Model.BCPlan.Criteria" type="text" name="criteria" />
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="recoveryStrategiesSelect">@L("RecoveryStrategies")</label>
+                                <select id="recoveryStrategiesSelect" class="form-control" multiple="multiple" style="width: 100%;">
+                                    @foreach (var recoveryStrategy in Model.BCPlanBCRevoveryStrategyList)
+                                    {
+                                        <option value="@recoveryStrategy.Id">@recoveryStrategy.DisplayName</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="linkedProcessesSelect">@L("LinkedProcess")</label>
+                                <select id="linkedProcessesSelect" class="form-control" multiple="multiple" style="width: 100%;">
+                                    @foreach (var biProcess in Model.BCPlanBIProcessList)
+                                    {
+                                        <option value="@biProcess.Id">@biProcess.DisplayName</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="teamsSelect">@L("Teams")</label>
+                        <select id="teamsSelect" class="form-control" multiple="multiple" style="width: 100%;">
+                            @foreach (var team in Model.BCPlanTblTeamList)
+                            {
+                                <option value="@team.Id">@team.DisplayName</option>
+                            }
+                        </select>
+                    </div>
+                    
+                    <div class="raci-builder">
+                        <div class="raci-controls">
+                            <div class="control-group">
+                                <label>Activities</label>
+                                <div class="btn-group">
+                                    <button type="button" class="btn btn-primary" id="addActivity">
+                                        <i class="fas fa-plus"></i> Add Activity
+                                    </button>
+                                    <button type="button" class="btn btn-danger" id="removeActivity">
+                                        <i class="fas fa-minus"></i> Remove
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="control-group">
+                                <label>Roles</label>
+                                <div class="btn-group">
+                                    <button type="button" class="btn btn-primary" id="addRole">
+                                        <i class="fas fa-plus"></i> Add Role
+                                    </button>
+                                    <button type="button" class="btn btn-danger" id="removeRole">
+                                        <i class="fas fa-minus"></i> Remove
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="control-group">
+                                <label>Matrix Actions</label>
+                                <div class="btn-group">
+                                    <button type="button" class="btn btn-success" id="saveMatrix">
+                                        <i class="fas fa-save"></i> Save Matrix
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" id="resetMatrix">
+                                        <i class="fas fa-undo"></i> Reset
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="raci-table-container">
+                            <table class="raci-table" id="raciMatrix">
+                                <thead>
+                                    <tr>
+                                        <th>Activities / Roles</th>
+                                        <th>Project Manager</th>
+                                        <th>Team Lead</th>
+                                        <th>Developer</th>
+                                        <th>Tester</th>
+                                        <th>Business Analyst</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="raciTableBody">
+                                    <tr data-activity="planning">
+                                        <td>
+                                            <span class="drag-handle">⋮⋮</span>
+                                            Project Planning
+                                        </td>
+                                        <td class="raci-cell R">R</td>
+                                        <td class="raci-cell C">C</td>
+                                        <td class="raci-cell I">I</td>
+                                        <td class="raci-cell I">I</td>
+                                        <td class="raci-cell C">C</td>
+                                    </tr>
+                                    <tr data-activity="design">
+                                        <td>
+                                            <span class="drag-handle">⋮⋮</span>
+                                            System Design
+                                        </td>
+                                        <td class="raci-cell A">A</td>
+                                        <td class="raci-cell R">R</td>
+                                        <td class="raci-cell C">C</td>
+                                        <td class="raci-cell I">I</td>
+                                        <td class="raci-cell R">R</td>
+                                    </tr>
+                                    <tr data-activity="development">
+                                        <td>
+                                            <span class="drag-handle">⋮⋮</span>
+                                            Development
+                                        </td>
+                                        <td class="raci-cell A">A</td>
+                                        <td class="raci-cell A">A</td>
+                                        <td class="raci-cell R">R</td>
+                                        <td class="raci-cell I">I</td>
+                                        <td class="raci-cell I">I</td>
+                                    </tr>
+                                    <tr data-activity="testing">
+                                        <td>
+                                            <span class="drag-handle">⋮⋮</span>
+                                            Testing
+                                        </td>
+                                        <td class="raci-cell A">A</td>
+                                        <td class="raci-cell C">C</td>
+                                        <td class="raci-cell C">C</td>
+                                        <td class="raci-cell R">R</td>
+                                        <td class="raci-cell I">I</td>
+                                    </tr>
+                                    <tr data-activity="deployment">
+                                        <td>
+                                            <span class="drag-handle">⋮⋮</span>
+                                            Deployment
+                                        </td>
+                                        <td class="raci-cell A">A</td>
+                                        <td class="raci-cell R">R</td>
+                                        <td class="raci-cell R">R</td>
+                                        <td class="raci-cell C">C</td>
+                                        <td class="raci-cell I">I</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="tab-pane fade" id="bcp" role="tabpanel">
+                <div class="bcp-view">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h4><i class="fas fa-info-circle text-primary"></i> Plan Information</h4>
+                            <div class="info-item">
+                                <strong>Title:</strong> <span id="displayTitle">-</span>
+                            </div>
+                            <div class="info-item">
+                                <strong>Description:</strong> <span id="displayDescription">-</span>
+                            </div>
+                            <div class="info-item">
+                                <strong>Scope:</strong> <span id="displayScope">-</span>
+                            </div>
+                            <div class="info-item">
+                                <strong>Objective:</strong> <span id="displayObjective">-</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h4><i class="fas fa-users text-success"></i> Recovery Details</h4>
+                            <div class="info-item">
+                                <strong>Recovery Strategies:</strong> <span id="displayRecoveryStrategies">-</span>
+                            </div>
+                            <div class="info-item">
+                                <strong>Linked Processes:</strong> <span id="displayLinkedProcesses">-</span>
+                            </div>
+                            <div class="info-item">
+                                <strong>Teams:</strong> <span id="displayTeams">-</span>
+                            </div>
+                            <div class="info-item">
+                                <strong>Criteria:</strong> <span id="displayCriteria">-</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="matrix-display">
+                        <h4><i class="fas fa-table text-info"></i> RACI Matrix</h4>
+                        <div id="matrixDisplay">
+                            <!-- Generated matrix will be inserted here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div> *@
+
+
+    <div class="container">
+        <div class="form-title">Business Continuity Plan (BCP) Builder</div>
+
+        <ul class="nav nav-tabs bcp-nav" role="tablist">
+            <li class="nav-item">
+                <a class="nav-link active" id="setup-tab" data-toggle="tab" href="#setup" role="tab">
+                    <i class="fas fa-cog"></i> Setup
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" id="bcp-tab" data-toggle="tab" href="#bcp" role="tab">
+                    <i class="fas fa-shield-alt"></i> BCP
+                </a>
+            </li>
+        </ul>
+      
+        <div class="tab-content">
+            <div class="tab-pane fade show active" id="setup" role="tabpanel">
+
+            <h1 id="matrix-title" class="editable">Disruption Scenario</h1>
+
+            <div class="raci-tags">
+                <div class="raci-tag R" draggable="true">R</div>
+                <div class="raci-tag A" draggable="true">A</div>
+                <div class="raci-tag C" draggable="true">C</div>
+                <div class="raci-tag I" draggable="true">I</div>
+            </div>
+
+            <table class="raci-matrix" id="raci-table">
+                <thead>
+                    <tr>
+                        <th>Roles & Responsibilities</th>
+                        <th>Time Frame</th>
+                        <th><span class="drag-handle">↕</span>Role 1 <a href="#" class="remove-column" data-column="2">×</a></th>
+                        <th><span class="drag-handle">↕</span>Role 2 <a href="#" class="remove-column" data-column="3">×</a></th>
+                        <th><span class="drag-handle">↕</span>Role 3 <a href="#" class="remove-column" data-column="4">×</a></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="drag-handle">↔</span>Responsibility 1 <a href="#" class="remove-row">×</a></td>
+                        <td><input type="text" class="time-frame" placeholder="Enter time frame"></td>
+                        <td><div class="cell-dropzone" data-row="1" data-col="2"></div></td>
+                        <td><div class="cell-dropzone" data-row="1" data-col="3"></div></td>
+                        <td><div class="cell-dropzone" data-row="1" data-col="4"></div></td>
+                    </tr>
+                    <tr>
+                        <td><span class="drag-handle">↔</span>Responsibility 2 <a href="#" class="remove-row">×</a></td>
+                        <td><input type="text" class="time-frame" placeholder="Enter time frame"></td>
+                        <td><div class="cell-dropzone" data-row="2" data-col="2"></div></td>
+                        <td><div class="cell-dropzone" data-row="2" data-col="3"></div></td>
+                        <td><div class="cell-dropzone" data-row="2" data-col="4"></div></td>
+                    </tr>
+                    <tr>
+                        <td><span class="drag-handle">↔</span>Responsibility 3 <a href="#" class="remove-row">×</a></td>
+                        <td><input type="text" class="time-frame" placeholder="Enter time frame"></td>
+                        <td><div class="cell-dropzone" data-row="3" data-col="2"></div></td>
+                        <td><div class="cell-dropzone" data-row="3" data-col="3"></div></td>
+                        <td><div class="cell-dropzone" data-row="3" data-col="4"></div></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="controls">
+                <div class="control-group">
+                    <input type="text" id="new-task" placeholder="New task name">
+                    <a href="#" class="button" id="add-task">Add Task</a>
+                </div>
+                <div class="control-group">
+                    <input type="text" id="new-role" placeholder="New role name">
+                    <a href="#" class="button" id="add-role">Add Role</a>
+                </div>
+            </div>
+
+            <div class="additional-section">
+                <h2>Additional Information</h2>
+                <div class="form-row">
+                    <label for="recovery-strategy">Recovery Strategy(s)</label>
+                    <select id="recovery-strategy" class="multiselect-dropdown" multiple="multiple" style="width: 100%">
+                        <option value="strategy1">Backup Systems</option>
+                        <option value="strategy2">Alternative Site</option>
+                        <option value="strategy3">Cloud Migration</option>
+                        <option value="strategy4">Manual Workarounds</option>
+                        <option value="strategy5">Third-party Support</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <label for="linked-processes">Linked Processes</label>
+                    <select id="linked-processes" class="multiselect-dropdown" multiple="multiple" style="width: 100%">
+                        <option value="process1">Order Processing</option>
+                        <option value="process2">Customer Support</option>
+                        <option value="process3">Inventory Management</option>
+                        <option value="process4">Payment Processing</option>
+                        <option value="process5">Shipping & Logistics</option>
+                    </select>
+                </div>
+            </div>
+
+
+            <div class="legend">
+                <div class="legend-item"><span class="legend-color" style="background-color: #4CAF50;"></span> R - Responsible</div>
+                <div class="legend-item"><span class="legend-color" style="background-color: #2196F3;"></span> A - Accountable</div>
+                <div class="legend-item"><span class="legend-color" style="background-color: #FF9800;"></span> C - Consulted</div>
+                <div class="legend-item"><span class="legend-color" style="background-color: #9E9E9E;"></span> I - Informed</div>
+            </div>
+            </div>
+
+            <div class="tab-pane fade" id="bcp" role="tabpanel">
+            <div id="matrix-view-container"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

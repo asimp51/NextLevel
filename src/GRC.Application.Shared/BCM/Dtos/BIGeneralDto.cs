@@ -59,6 +59,7 @@ namespace GRC.BCM.Dtos
         public virtual string UpProcesses { get; set; }
         public virtual string DNProcesses { get; set; }
         public virtual string ResourcesJson { get; set; }
+        public virtual string ImpactMatrix { get; set; }
 
     }
 }

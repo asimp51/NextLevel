@@ -1,6 +1,31 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="SalesVisitService">Sales visit service</text>
+  <texts>    <text name="BCPlan">B c plan</text>
+    <text name="GRC.BCM.BCPlan">BCPlan</text>
+    <text name="Responsibilities">Responsibilities</text>
+    <text name="Criteria">Criteria</text>
+    <text name="DisruptionJson">Disruption json</text>
+    <text name="LinkedProcess">Linked process</text>
+    <text name="RecoveryStrategies">Recovery strategies</text>
+    <text name="BCPlansHeaderInfo">B c plans header info</text>
+    <text name="CreateNewBCPlan">Create new b c plan</text>
+    <text name="EditBCPlan">Edit b c plan</text>
+    <text name="DeleteBCPlan">Delete b c plan</text>
+    <text name="BCPlans">B c plans</text>
+	  <text name="BCP">BCP</text>
+
+	  <text name="SelectATblTeam">Select a tbl team</text>
+    <text name="BCRevoveryStrategyTitle">B c revovery strategy title</text>
+    <text name="PickBCRevoveryStrategy">Pick b c revovery strategy</text>
+    <text name="SelectABCRevoveryStrategy">Select a b c revovery strategy</text>
+    <text name="BCRevoveryStrategy">B c revovery strategy</text>
+    <text name="GRC.BCM.BCRevoveryStrategy">BCRevoveryStrategy</text>
+    <text name="BCRevoveryStrategiesHeaderInfo">B c revovery strategies header info</text>
+    <text name="CreateNewBCRevoveryStrategy">Create new b c revovery strategy</text>
+    <text name="EditBCRevoveryStrategy">Edit b c revovery strategy</text>
+    <text name="DeleteBCRevoveryStrategy">Delete b c revovery strategy</text>
+    <text name="BCRevoveryStrategies">B c revovery strategies</text>
+    <text name="SalesVisitService">Sales visit service</text>
     <text name="GRC.SalesVisitManager.SalesVisitService">SalesVisitService</text>
     <text name="IsDiscussed">Is discussed</text>
     <text name="NotIsDiscussed">Not is discussed</text>
