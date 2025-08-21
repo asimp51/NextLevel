@@ -1766,7 +1766,8 @@ namespace GRC.CAR
                     //    To = { user.EmailAddress },
                     //    From = new MailAddress(usermain.EmailAddress)
                     //};
-                    var correctiveActionDto = ObjectMapper.Map<CreateOrEditCorrectiveActionDto>(correctiveAction);
+                      var correctiveActionDto = ObjectMapper.Map<CreateOrEditCorrectiveActionDto>(correctiveAction);
+                   // var correctiveActionDto = ObjectMapper.Map<CANotificationDto>(correctiveAction);
                     await BackgroundJobManager.EnqueueAsync<CANotificationJob, CANotificationJobArgs>(new CANotificationJobArgs
                     {
                         TenantId = (int?)AbpSession.TenantId,
