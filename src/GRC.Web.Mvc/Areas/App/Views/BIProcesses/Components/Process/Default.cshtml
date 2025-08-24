@@ -77,6 +77,20 @@
     #downstreamDependencyTable tbody tr:hover {
         background-color: #f8f9fa;
     }
+    
+    /* Read-only slider styles */
+    .dependency-slider[disabled], 
+    .downstream-dependency-slider[disabled] {
+        opacity: 0.8 !important;
+        cursor: not-allowed !important;
+        background-color: #f8f9fa !important;
+    }
+    
+    /* Read-only badge styles */
+    .dependency-level-container .slider-labels .badge1 {
+        cursor: default !important;
+        opacity: 0.9 !important;
+    }
  
 </style>
 
@@ -311,6 +325,7 @@
                                                         
                                                         <!-- Upstream Tab -->
                                                         <div class="tab-pane fade active show" id="v-pills-upstream" role="tabpanel" aria-labelledby="v-pills-upstream-tab">
+                                                            @* Commented out - Department and Process selection now managed from BusinessImpacts Dependency page
                                                             <div class="row">
                                                                 <div class="col-md-12">
                                                                     <label for="BCDependency_UpDepartments">@L("Departments")</label>
@@ -325,6 +340,7 @@
                                                                     </select>
                                                                 </div>
                                                             </div>
+                                                            *@
                                                             <div class="row mt-4" id="upstreamTableContainer" style="display: none;">
                                                                 <div class="col-md-12">
                                                                     <h6>@L("DependencyMatrix")</h6>
@@ -352,6 +368,7 @@
                                                         
                                                         <!-- Downstream Tab -->
                                                         <div class="tab-pane fade" id="v-pills-downstream" role="tabpanel" aria-labelledby="v-pills-downstream-tab">
+                                                            @* Commented out - Department and Process selection now managed from BusinessImpacts Dependency page
                                                             <div class="row">
                                                                 <div class="col-md-12">
                                                                     <label for="BCDependency_DnDepartments">@L("Departments")</label>
@@ -366,6 +383,7 @@
                                                                     </select>
                                                                 </div>
                                                             </div>
+                                                            *@
                                                             <div class="row mt-4" id="downstreamTableContainer" style="display: none;">
                                                                 <div class="col-md-12">
                                                                     <h6>@L("DependencyMatrix")</h6>
@@ -1714,7 +1732,7 @@
             };
             $(document).off('focusin.modal');
 
-              $("#dnDepartments,#UpDepartments,#Vendors,#UpProcesses,#DnProcesses").select2();
+           //   $("#dnDepartments,#UpDepartments,#Vendors,#UpProcesses,#DnProcesses").select2();
 
 
             //            $('#UpDepartments').on('change', function () {
@@ -2620,21 +2638,86 @@
 
             // Function to load and populate upstream dependencies from JSON
             function loadUpstreamDependencies(jsonData) {
-                if (!jsonData) return;
+                if (!jsonData) {
+                    console.log('loadUpstreamDependencies: No JSON data provided');
+                    return;
+                }
+                
+                console.log('loadUpstreamDependencies: Starting to load data');
+                console.log('JSON Data:', jsonData);
                 
                 try {
                     var dependencies = JSON.parse(jsonData);
+                    console.log('Parsed dependencies:', dependencies);
+                    console.log('Dependencies length:', dependencies.length);
+                    
                     var tableBody = $('#upstreamTableBody');
+                    console.log('Table body element found:', tableBody.length > 0);
                     tableBody.empty();
                     
-                    var rowIndex = 0;
+                    // Group dependencies by department for rowspan
+                    var groupedDependencies = {};
+                    var upstreamDeps = [];
                     
                     $.each(dependencies, function(index, dep) {
-                        if (dep.type === 'Upstream') {
-                            var row = `
-                                <tr data-process-id="${dep.processId}" data-department-id="${dep.departmentId}">
-                                    <td class="align-middle"><strong>${dep.departmentName}</strong></td>
-                                    <td class="align-middle">${dep.processTitle}</td>
+                        console.log('Processing dependency:', index, dep);
+                        var depType = dep.type || dep.Type;
+                        
+                        if (depType === 'Upstream') {
+                            // Check both lowercase and uppercase property names
+                            var processId = dep.processId || dep.ProcessId;
+                            var departmentId = dep.departmentId || dep.DepartmentId;
+                            var departmentName = dep.departmentName || dep.DepartmentName;
+                            var processTitle = dep.processTitle || dep.ProcessTitle;
+                            var dependencyLevel = dep.dependencyLevel || dep.DependencyLevel;
+                            
+                            var depData = {
+                                processId: processId,
+                                departmentId: departmentId,
+                                departmentName: departmentName,
+                                processTitle: processTitle,
+                                dependencyLevel: dependencyLevel
+                            };
+                            
+                            upstreamDeps.push(depData);
+                            
+                            // Group by department for rowspan (use departmentName as key for better grouping)
+                            var deptKey = departmentId + '_' + departmentName; // Use combination for unique key
+                            if (!groupedDependencies[deptKey]) {
+                                groupedDependencies[deptKey] = {
+                                    departmentId: departmentId,
+                                    departmentName: departmentName,
+                                    processes: []
+                                };
+                            }
+                            groupedDependencies[deptKey].processes.push(depData);
+                        }
+                    });
+                    
+                    console.log('Grouped dependencies:', groupedDependencies);
+                    
+                    var rowIndex = 0;
+                    var rowsAdded = 0;
+                    
+                    // Create table rows with rowspan for departments
+                    $.each(groupedDependencies, function(deptKey, deptData) {
+                        $.each(deptData.processes, function(processIndex, process) {
+                            var isFirstProcessInDept = processIndex === 0;
+                            var departmentRowspan = deptData.processes.length;
+                            
+                            var row = `<tr data-process-id="${process.processId}" data-department-id="${process.departmentId}">`;
+                            
+                            // Add department cell only for first process in department (with rowspan)
+                            if (isFirstProcessInDept) {
+                                if (departmentRowspan > 1) {
+                                    row += `<td class="align-middle" rowspan="${departmentRowspan}"><strong>${deptData.departmentName}</strong></td>`;
+                                } else {
+                                    row += `<td class="align-middle"><strong>${deptData.departmentName}</strong></td>`;
+                                }
+                            }
+                            
+                            row += `
+                                    <td class="align-middle">${process.processTitle}</td>
                                     <td class="text-center">
                                         <div class="dependency-level-container">
                                             <input type="range" 
@@ -2642,12 +2725,13 @@
                                                    id="slider_${rowIndex}" 
                                                    min="1" 
                                                    max="3" 
-                                                   value="${dep.dependencyLevel}" 
-                                                   data-process-id="${dep.processId}">
+                                                   value="${process.dependencyLevel}" 
+                                                   data-process-id="${process.processId}"
+                                                   disabled readonly>
                                             <div class="slider-labels mt-1">
-                                                <span class="badge1 badge-success level-low ${dep.dependencyLevel === 1 ? 'active' : ''}">Low</span>
-                                                <span class="badge1 badge-warning level-medium ${dep.dependencyLevel === 2 ? 'active' : ''}">Medium</span>
-                                                <span class="badge1 badge-danger level-high ${dep.dependencyLevel === 3 ? 'active' : ''}">High</span>
+                                                <span class="badge1 badge-success level-low ${process.dependencyLevel == 1 ? 'active' : ''}">Low</span>
+                                                <span class="badge1 badge-warning level-medium ${process.dependencyLevel == 2 ? 'active' : ''}">Medium</span>
+                                                <span class="badge1 badge-danger level-high ${process.dependencyLevel == 3 ? 'active' : ''}">High</span>
                                             </div>
                                         </div>
                                     </td>
@@ -2655,21 +2739,50 @@
                             
                             tableBody.append(row);
                             rowIndex++;
-                        }
+                            rowsAdded++;
+                        });
                     });
                     
-                    if (dependencies.length > 0) {
+                    console.log('Total rows added:', rowsAdded);
+                    
+                    if (rowsAdded > 0) {
+                        // Update table header counts
+                        var uniqueDepartments = Object.keys(groupedDependencies).length;
+                        var totalProcesses = rowsAdded;
+                        $('#upstreamDeptCount').text(uniqueDepartments);
+                        $('#upstreamProcessCount').text(totalProcesses);
+                        
+                        // Find highest dependency level
+                        var highestLevel = 1;
+                        $.each(upstreamDeps, function(index, dep) {
+                            if (dep.dependencyLevel > highestLevel) {
+                                highestLevel = dep.dependencyLevel;
+                            }
+                        });
+                        
+                        // Update tab with highest level badge
+                        var levelText = highestLevel === 1 ? 'Low' : (highestLevel === 2 ? 'Medium' : 'High');
+                        var levelClass = highestLevel === 1 ? 'badge-success' : (highestLevel === 2 ? 'badge-warning' : 'badge-danger');
+                        var tabBadge = `<span class="badge1 ${levelClass} ml-1">${levelText}</span>`;
+                        
+                        // Update upstream tab with badge
+                        $('#v-pills-upstream-tab').find('.badge1').remove(); // Remove existing badge
+                        $('#v-pills-upstream-tab').append(tabBadge);
+                        
+                        console.log('Showing upstream table container');
                         $('#upstreamTableContainer').show();
                         initializeDependencySliders();
                         
-                        // Also select the corresponding departments and processes in dropdowns
-                        populateDropdownsFromDependencies(dependencies);
+                        // Commented out - dropdowns are now managed from Dependencies page
+                        // populateDropdownsFromDependencies(dependencies);
                         
                         // Update badge counts and tab highest level after loading existing data
                         setTimeout(function() {
                             updateDependencyBadgeCounts();
                             updateTabHighestLevel('upstream');
                         }, 500); // Small delay to ensure sliders are initialized
+                    } else {
+                        console.log('No upstream dependencies found, not showing table');
                     }
                     
                 } catch (e) {
@@ -2977,21 +3090,86 @@
 
             // Function to load and populate downstream dependencies from JSON
             function loadDownstreamDependencies(jsonData) {
-                if (!jsonData) return;
+                if (!jsonData) {
+                    console.log('loadDownstreamDependencies: No JSON data provided');
+                    return;
+                }
+                
+                console.log('loadDownstreamDependencies: Starting to load data');
+                console.log('JSON Data:', jsonData);
                 
                 try {
                     var dependencies = JSON.parse(jsonData);
+                    console.log('Parsed downstream dependencies:', dependencies);
+                    console.log('Dependencies length:', dependencies.length);
+                    
                     var tableBody = $('#downstreamTableBody');
+                    console.log('Downstream table body element found:', tableBody.length > 0);
                     tableBody.empty();
                     
-                    var rowIndex = 0;
+                    // Group dependencies by department for rowspan
+                    var groupedDependencies = {};
+                    var downstreamDeps = [];
                     
                     $.each(dependencies, function(index, dep) {
-                        if (dep.type === 'Downstream') {
-                            var row = `
-                                <tr data-process-id="${dep.processId}" data-department-id="${dep.departmentId}">
-                                    <td class="align-middle"><strong>${dep.departmentName}</strong></td>
-                                    <td class="align-middle">${dep.processTitle}</td>
+                        console.log('Processing downstream dependency:', index, dep);
+                        var depType = dep.type || dep.Type;
+                        
+                        if (depType === 'Downstream') {
+                            // Check both lowercase and uppercase property names
+                            var processId = dep.processId || dep.ProcessId;
+                            var departmentId = dep.departmentId || dep.DepartmentId;
+                            var departmentName = dep.departmentName || dep.DepartmentName;
+                            var processTitle = dep.processTitle || dep.ProcessTitle;
+                            var dependencyLevel = dep.dependencyLevel || dep.DependencyLevel;
+                            
+                            var depData = {
+                                processId: processId,
+                                departmentId: departmentId,
+                                departmentName: departmentName,
+                                processTitle: processTitle,
+                                dependencyLevel: dependencyLevel
+                            };
+                            
+                            downstreamDeps.push(depData);
+                            
+                            // Group by department for rowspan (use departmentName as key for better grouping)
+                            var deptKey = departmentId + '_' + departmentName; // Use combination for unique key
+                            if (!groupedDependencies[deptKey]) {
+                                groupedDependencies[deptKey] = {
+                                    departmentId: departmentId,
+                                    departmentName: departmentName,
+                                    processes: []
+                                };
+                            }
+                            groupedDependencies[deptKey].processes.push(depData);
+                        }
+                    });
+                    
+                    console.log('Grouped downstream dependencies:', groupedDependencies);
+                    
+                    var rowIndex = 0;
+                    var rowsAdded = 0;
+                    
+                    // Create table rows with rowspan for departments
+                    $.each(groupedDependencies, function(deptKey, deptData) {
+                        $.each(deptData.processes, function(processIndex, process) {
+                            var isFirstProcessInDept = processIndex === 0;
+                            var departmentRowspan = deptData.processes.length;
+                            
+                            var row = `<tr data-process-id="${process.processId}" data-department-id="${process.departmentId}">`;
+                            
+                            // Add department cell only for first process in department (with rowspan)
+                            if (isFirstProcessInDept) {
+                                if (departmentRowspan > 1) {
+                                    row += `<td class="align-middle" rowspan="${departmentRowspan}"><strong>${deptData.departmentName}</strong></td>`;
+                                } else {
+                                    row += `<td class="align-middle"><strong>${deptData.departmentName}</strong></td>`;
+                                }
+                            }
+                            
+                            row += `
+                                    <td class="align-middle">${process.processTitle}</td>
                                     <td class="text-center">
                                         <div class="dependency-level-container">
                                             <input type="range" 
@@ -2999,12 +3177,13 @@
                                                    id="downstream_slider_${rowIndex}" 
                                                    min="1" 
                                                    max="3" 
-                                                   value="${dep.dependencyLevel}" 
-                                                   data-process-id="${dep.processId}">
+                                                   value="${process.dependencyLevel}" 
+                                                   data-process-id="${process.processId}"
+                                                   disabled readonly>
                                             <div class="slider-labels mt-1">
-                                                <span class="badge1 badge-success level-low ${dep.dependencyLevel === 1 ? 'active' : ''}">Low</span>
-                                                <span class="badge1 badge-warning level-medium ${dep.dependencyLevel === 2 ? 'active' : ''}">Medium</span>
-                                                <span class="badge1 badge-danger level-high ${dep.dependencyLevel === 3 ? 'active' : ''}">High</span>
+                                                <span class="badge1 badge-success level-low ${process.dependencyLevel == 1 ? 'active' : ''}">Low</span>
+                                                <span class="badge1 badge-warning level-medium ${process.dependencyLevel == 2 ? 'active' : ''}">Medium</span>
+                                                <span class="badge1 badge-danger level-high ${process.dependencyLevel == 3 ? 'active' : ''}">High</span>
                                             </div>
                                         </div>
                                     </td>
@@ -3012,20 +3191,49 @@
                             
                             tableBody.append(row);
                             rowIndex++;
-                        }
+                            rowsAdded++;
+                        });
                     });
                     
-                    if (dependencies.length > 0) {
+                    console.log('Total downstream rows added:', rowsAdded);
+                    
+                    if (rowsAdded > 0) {
+                        // Update table header counts
+                        var uniqueDepartments = Object.keys(groupedDependencies).length;
+                        var totalProcesses = rowsAdded;
+                        $('#downstreamDeptCount').text(uniqueDepartments);
+                        $('#downstreamProcessCount').text(totalProcesses);
+                        
+                        // Find highest dependency level
+                        var highestLevel = 1;
+                        $.each(downstreamDeps, function(index, dep) {
+                            if (dep.dependencyLevel > highestLevel) {
+                                highestLevel = dep.dependencyLevel;
+                            }
+                        });
+                        
+                        // Update tab with highest level badge
+                        var levelText = highestLevel === 1 ? 'Low' : (highestLevel === 2 ? 'Medium' : 'High');
+                        var levelClass = highestLevel === 1 ? 'badge-success' : (highestLevel === 2 ? 'badge-warning' : 'badge-danger');
+                        var tabBadge = `<span class="badge1 ${levelClass} ml-1">${levelText}</span>`;
+                        
+                        // Update downstream tab with badge
+                        $('#v-pills-downstream-tab').find('.badge1').remove(); // Remove existing badge
+                        $('#v-pills-downstream-tab').append(tabBadge);
+                        
+                        console.log('Showing downstream table container');
                         $('#downstreamTableContainer').show();
                         initializeDownstreamDependencySliders();
                         
-                        // Also select the corresponding departments and processes in dropdowns
-                        populateDownstreamDropdownsFromDependencies(dependencies);
+                        // Commented out - dropdowns are now managed from Dependencies page
+                        // populateDownstreamDropdownsFromDependencies(dependencies);
                         
                         // Update tab highest level after loading existing data
                         setTimeout(function() {
                             updateTabHighestLevel('downstream');
                         }, 500); // Small delay to ensure sliders are initialized
+                    } else {
+                        console.log('No downstream dependencies found, not showing table');
                     }
                     
                 } catch (e) {
@@ -3085,17 +3293,19 @@
                     console.log('ProcessVC Dependencies: Loading from BIProcess (fallback source)');
                 }
                 
-                // Load dependencies with prioritized data
+                // Load dependencies with prioritized data (reduced delays since no dropdowns)
                 if (finalUpstreamJson && finalUpstreamJson !== '') {
+                    console.log('Loading upstream dependencies:', finalUpstreamJson);
                     setTimeout(function() {
                         loadUpstreamDependencies(finalUpstreamJson);
-                    }, 2000); // Wait for dropdowns to initialize
+                    }, 100); // Minimal delay for DOM readiness
                 }
                 
                 if (finalDownstreamJson && finalDownstreamJson !== '') {
+                    console.log('Loading downstream dependencies:', finalDownstreamJson);
                     setTimeout(function() {
                         loadDownstreamDependencies(finalDownstreamJson);
-                    }, 2500); // Wait a bit more for upstream to load first
+                    }, 200); // Small delay after upstream
                 }
                 
                 // Initialize badge counts and tab levels on page load
@@ -3103,7 +3313,7 @@
                     updateDependencyBadgeCounts();
                     updateTabHighestLevel('upstream');
                     updateTabHighestLevel('downstream');
-                }, 3000); // Wait for all initializations to complete
+                }, 500); // Reduced delay since no dropdown initialization needed
             });
 
             // Function to add dependency management notice
