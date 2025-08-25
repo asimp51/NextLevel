@@ -44,8 +44,8 @@ namespace GRC.BackgroundJob
             _lookup_userRepository = lookup_userRepository;
             ObjectMapper = objectMapper;
             _internalAuditScheduleRepository = internalAuditScheduleRepository;
-           // Timer.Period = 86400000; //5000 for 5 seconds (good for tests, but normally will be more)
-            Timer.Period = 360000;
+            Timer.Period = 86400000; //5000 for 5 seconds (good for tests, but normally will be more)
+           // Timer.Period = 360000;
            
         }
 
@@ -88,70 +88,12 @@ namespace GRC.BackgroundJob
                                 UserId = user.Id,
                                 SenderId = audit.CreatorUserId,
                                 NotificationType = 5,
-                                Tommorow = audit.Date.Date == tomorrow ? "Yes" : "No"
+                                Tommorow = audit.Date.Date == tomorrow ? "Yes" : "No",
+                                AuditType = audit.AuditTypeId == 1 ? "Management system audit" : audit.AuditTypeId == 2 ? "Operational audit" : "Financial audit"
                             });
                     }
                 }
 
-                //var duedateAudit = _internalAuditScheduleRepository.GetAll().Where(u => u.Date.Date < DateTime.Now.Date && u.Status != 6).Include(u=>u.InternalAuditPlans);
-                //var tomorrow = DateTime.Now.AddDays(1).Date;
-                //var tomorrow1 = DateTime.Now.AddDays(-1).Date;
-                //foreach (var status in duedateAudit)
-                //{
-                //    var now = DateTime.Now;
-                //    var daysSinceDue = (int)(now.Date - status.Date.Date).TotalDays;
-                //   // const int maxNotifications = 4; // Stop after 4 notifications
-                //    if (daysSinceDue >= 7 && (daysSinceDue % 7 == 0))
-                //    {
-                //        foreach (var user in _lookup_userRepository.GetAllList(u => u.Id == status.CreatorUserId))
-                //        {
-                //            BackgroundJobManager.Enqueue<OverDueAuditNotificationJob, OverDueAuditNotificationJobArgs>(
-                //                new OverDueAuditNotificationJobArgs
-                //                {
-                //                    TenantId = null,
-                //                    InternalAuditSchedule = ObjectMapper.Map<InternalAuditScheduleDto>(status),
-                //                    UserId = user.Id,
-                //                    SenderId = status.CreatorUserId,
-                //                    NotificationType = 5,
-                //                    Tommorow = "No",
-                //                });
-                //        }
-                //    }
-                //    if (daysSinceDue >= 3 && (daysSinceDue % 3 == 0))
-                //    {
-                //        foreach (var user in _lookup_userRepository.GetAllList(u => u.Id == status.CreatorUserId))
-                //        {
-                //            BackgroundJobManager.Enqueue<OverDueAuditNotificationJob, OverDueAuditNotificationJobArgs>(
-                //                new OverDueAuditNotificationJobArgs
-                //                {
-                //                    TenantId = null,
-                //                    InternalAuditSchedule = ObjectMapper.Map<InternalAuditScheduleDto>(status),
-                //                    UserId = user.Id,
-                //                    SenderId = status.CreatorUserId,
-                //                    NotificationType = 5,
-                //                    Tommorow = "No",
-                //                });
-                //        }
-                //    }
-                //    var isDueTomorrow =  status.Date.Date == tomorrow;
-                //    if (isDueTomorrow)
-                //    {
-                //        foreach (var user in _lookup_userRepository.GetAllList(u => u.Id == status.CreatorUserId))
-                //        {
-                //            BackgroundJobManager.Enqueue<OverDueAuditNotificationJob, OverDueAuditNotificationJobArgs>(
-                //                new OverDueAuditNotificationJobArgs
-                //                {
-                //                    TenantId = null,
-                //                    InternalAuditSchedule = ObjectMapper.Map<InternalAuditScheduleDto>(status),
-                //                    UserId = user.Id,
-                //                    SenderId = status.CreatorUserId,
-                //                    NotificationType = 5,
-                //                    Tommorow = "No",
-                //                });
-                //        }
-                //    }
-
-                //}
 
                 var DocStatus = _projectFileRepository.GetAllList(u => u.RetentionDate < DateTime.Now);
 

@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net.Mail;
-using System.Text;
-using System.Threading.Tasks;
-using Abp.BackgroundJobs;
+﻿using Abp.BackgroundJobs;
 using Abp.Dependency;
 using Abp.Domain.Uow;
 using Abp.Localization;
@@ -24,7 +18,14 @@ using GRC.HSE;
 using GRC.Notifications;
 using GRC.Storage;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.IdentityModel.Clients.ActiveDirectory;
 using NPOI.SS.Formula.Functions;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net.Mail;
+using System.Text;
+using System.Threading.Tasks;
 
 namespace GRC.CAR.CorrectiveActionNotification
 {
@@ -114,6 +115,8 @@ namespace GRC.CAR.CorrectiveActionNotification
                   Abp.Notifications.NotificationSeverity.Success);
                 var rejectedMessage = $"Corrective Action ({args.Corrective.AutoCode}) you submitted has been rejected by the reviewer.";
                 //  Email preparation
+                var logoUrl = $"https://mynextlevel.online/TenantCustomization/GetLogo?tenantId={args.TenantId}&UserId={args.Corrective.CreatorUserId.Value}";
+
                 var mailMessageRejection = new StringBuilder();
 
                 mailMessageRejection = await _userEmailer.RepalceNotificationBody(args.NotificationType, args.TenantId);
@@ -123,6 +126,7 @@ namespace GRC.CAR.CorrectiveActionNotification
                 // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
                 mailMessageRejection.Replace("{Corrective_Title}", rejectedMessage);
                 mailMessageRejection.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
+                mailMessageRejection.Replace("{EMAIL_LOGO_URL}", logoUrl);
 
                 MailMessage mailRejection = new MailMessage
                 {
@@ -148,6 +152,8 @@ namespace GRC.CAR.CorrectiveActionNotification
                   Abp.Notifications.NotificationSeverity.Success);
                 var reviewedAndReasignedMessage = $"Corrective Action ({args.Corrective.AutoCode}) has been reassigned to you for your review, analysis, and further action.";
                 //  Email preparation
+                var logoUrl = $"https://mynextlevel.online/TenantCustomization/GetLogo?tenantId={args.TenantId}&UserId={args.Corrective.CreatorUserId.Value}";
+
                 var mailMessageReviewedAndReasigned = new StringBuilder();
 
                 mailMessageReviewedAndReasigned = await _userEmailer.RepalceNotificationBody(args.NotificationType, args.TenantId);
@@ -157,6 +163,7 @@ namespace GRC.CAR.CorrectiveActionNotification
                 // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
                 mailMessageReviewedAndReasigned.Replace("{Corrective_Title}", reviewedAndReasignedMessage);
                 mailMessageReviewedAndReasigned.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
+                mailMessageReviewedAndReasigned.Replace("{EMAIL_LOGO_URL}", logoUrl);
 
                 MailMessage mailReviewedAndReasigned = new MailMessage
                 {
@@ -180,6 +187,8 @@ namespace GRC.CAR.CorrectiveActionNotification
                  Abp.Notifications.NotificationSeverity.Success);
                 var ReasignedMessage = $"Corrective Action ({args.Corrective.AutoCode}) has been reassigned to you for your review, analysis, and further action.";
                 //  Email preparation
+                var logoUrl = $"https://mynextlevel.online/TenantCustomization/GetLogo?tenantId={args.TenantId}&UserId={args.UserId.Value}";
+
                 var mailMessageReasigned = new StringBuilder();
 
                 mailMessageReasigned = await _userEmailer.RepalceNotificationBody(args.NotificationType, args.TenantId);
@@ -189,6 +198,7 @@ namespace GRC.CAR.CorrectiveActionNotification
                 // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
                 mailMessageReasigned.Replace("{Corrective_Title}", ReasignedMessage);
                 mailMessageReasigned.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
+                mailMessageReasigned.Replace("{EMAIL_LOGO_URL}", logoUrl);
 
                 MailMessage mailReasigned = new MailMessage
                 {
@@ -213,6 +223,8 @@ namespace GRC.CAR.CorrectiveActionNotification
                   Abp.Notifications.NotificationSeverity.Success);
                 var ReasignedMessage = $"You have been assigned to take containment / correction actions for Corrective Action ID ({args.Corrective.AutoCode}) You have until  {args.Corrective.CorrectionDueDate?.ToString("MM/dd/yyyy") ?? " "} to complete it.Please report any issues or questions to the task assignor";
                 //  Email preparation
+                var logoUrl = $"https://mynextlevel.online/TenantCustomization/GetLogo?tenantId={args.TenantId}&UserId={args.UserId.Value}";
+
                 var mailMessageReasigned = new StringBuilder();
                 mailMessageReasigned = await _userEmailer.RepalceNotificationBody(args.NotificationType, args.TenantId);
                 mailMessageReasigned.Replace("{EMAIL_TITLE}", "CORRECTIVE ACTION ASSIGNED" + args.Corrective.AutoCode + "FOR CORRECTION");
@@ -221,6 +233,7 @@ namespace GRC.CAR.CorrectiveActionNotification
                 // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
                 mailMessageReasigned.Replace("{Corrective_Title}", ReasignedMessage);
                 mailMessageReasigned.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
+                mailMessageReasigned.Replace("{EMAIL_LOGO_URL}", logoUrl);
 
                 MailMessage mailReasigned = new MailMessage
                 {
@@ -246,6 +259,8 @@ namespace GRC.CAR.CorrectiveActionNotification
                  Abp.Notifications.NotificationSeverity.Success);
                 var ContainmentVerificationMessage = $"You have been assigned to review and verify the containment/ correction for Corrective Action ID ({args.Corrective.AutoCode}) You have until  {args.Corrective.CorrectionVerificationDueDate?.ToString("MM/dd/yyyy") ?? " "} to complete it.Please report any issues or questions to the task assignor.";
                 //  Email preparation
+                var logoUrl = $"https://mynextlevel.online/TenantCustomization/GetLogo?tenantId={args.TenantId}&UserId={args.UserId.Value}";
+
                 var mailMessageReasigned = new StringBuilder();
 
                 mailMessageReasigned = await _userEmailer.RepalceNotificationBody(args.NotificationType, args.TenantId);
@@ -255,6 +270,7 @@ namespace GRC.CAR.CorrectiveActionNotification
                 // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
                 mailMessageReasigned.Replace("{Corrective_Title}", ContainmentVerificationMessage);
                 mailMessageReasigned.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
+                mailMessageReasigned.Replace("{EMAIL_LOGO_URL}", logoUrl);
 
                 MailMessage mailReasigned = new MailMessage
                 {
@@ -280,6 +296,7 @@ namespace GRC.CAR.CorrectiveActionNotification
                 var ReasignedMessage = $"Investigate and determine the root cause for Corrective Action ID ({args.Corrective.AutoCode}). You have until  {args.Corrective.InvestigationDueDate?.ToString("MM/dd/yyyy") ?? " "} to complete it.Please report any issues or questions to the task assignor.";
                 //  Email preparation
                 var mailMessageReasigned = new StringBuilder();
+                var logoUrl = $"https://mynextlevel.online/TenantCustomization/GetLogo?tenantId={args.TenantId}&UserId={args.UserId.Value}";
 
                 mailMessageReasigned = await _userEmailer.RepalceNotificationBody(args.NotificationType, args.TenantId);
                 mailMessageReasigned.Replace("{EMAIL_TITLE}", "CORRECTIVE ACTION ASSIGNED " + args.Corrective.AutoCode + "FOR INVESTIGATION");
@@ -288,6 +305,7 @@ namespace GRC.CAR.CorrectiveActionNotification
                 // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
                 mailMessageReasigned.Replace("{Corrective_Title}", ReasignedMessage);
                 mailMessageReasigned.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
+                mailMessageReasigned.Replace("{EMAIL_LOGO_URL}", logoUrl);
 
                 MailMessage mailReasigned = new MailMessage
                 {
@@ -315,6 +333,7 @@ namespace GRC.CAR.CorrectiveActionNotification
                 var ReasignedMessage = $"You have been assigned to review and approve the proposed corrective actions for Corrective Action ID  ({args.Corrective.AutoCode}). You have until  {args.Corrective.ReviewAndApproveDate?.ToString("MM/dd/yyyy") ?? " "} to complete it.Please report any issues or questions to the task assignor.";
                 //  Email preparation
                 var mailMessageReasigned = new StringBuilder();
+                var logoUrl = $"https://mynextlevel.online/TenantCustomization/GetLogo?tenantId={args.TenantId}&UserId={args.UserId.Value}";
 
                 mailMessageReasigned = await _userEmailer.RepalceNotificationBody(args.NotificationType, args.TenantId);
                 mailMessageReasigned.Replace("{EMAIL_TITLE}", "CORRECTIVE ACTION ASSIGNED " + args.Corrective.AutoCode + "FOR APPROVAL OF PROPOSED ACTIONS");
@@ -323,6 +342,7 @@ namespace GRC.CAR.CorrectiveActionNotification
                 // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
                 mailMessageReasigned.Replace("{Corrective_Title}", ReasignedMessage);
                 mailMessageReasigned.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
+                mailMessageReasigned.Replace("{EMAIL_LOGO_URL}", logoUrl);
 
                 MailMessage mailReasigned = new MailMessage
                 {
@@ -349,6 +369,8 @@ namespace GRC.CAR.CorrectiveActionNotification
 
                 var ReasignedMessage = $"You have been assigned to review and approve the proposed corrective actions for Corrective Action ID  ({args.Corrective.AutoCode}). You have until  {args.Corrective.ReviewAndApproveDate?.ToString("MM/dd/yyyy") ?? " "} to complete it.Please report any issues or questions to the task assignor.";
                 //  Email preparation
+                var logoUrl = $"https://mynextlevel.online/TenantCustomization/GetLogo?tenantId={args.TenantId}&UserId={args.UserId.Value}";
+
                 var mailMessageReasigned = new StringBuilder();
 
                 mailMessageReasigned = await _userEmailer.RepalceNotificationBody(args.NotificationType, args.TenantId);
@@ -358,6 +380,7 @@ namespace GRC.CAR.CorrectiveActionNotification
                 // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
                 mailMessageReasigned.Replace("{Corrective_Title}", ReasignedMessage);
                 mailMessageReasigned.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
+                mailMessageReasigned.Replace("{EMAIL_LOGO_URL}", logoUrl);
 
                 MailMessage mailReasigned = new MailMessage
                 {
@@ -383,6 +406,8 @@ namespace GRC.CAR.CorrectiveActionNotification
              Abp.Notifications.NotificationSeverity.Success);
                 var implementationMessage = $"You have been assigned to implement the approved corrective actions related to Corrective Action ID ({args.Corrective.AutoCode}). You have until  {args.Corrective.CorrectiveDate?.ToString("MM/dd/yyyy") ?? " "} to complete it.Please report any issues or questions to the task assignor.";
                 //  Email preparation
+                var logoUrl = $"https://mynextlevel.online/TenantCustomization/GetLogo?tenantId={args.TenantId}&UserId={args.UserId.Value}";
+
                 var mailMessageReasigned = new StringBuilder();
 
                 mailMessageReasigned = await _userEmailer.RepalceNotificationBody(args.NotificationType, args.TenantId);
@@ -392,6 +417,7 @@ namespace GRC.CAR.CorrectiveActionNotification
                 // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
                 mailMessageReasigned.Replace("{Corrective_Title}", implementationMessage);
                 mailMessageReasigned.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
+                mailMessageReasigned.Replace("{EMAIL_LOGO_URL}", logoUrl);
 
                 MailMessage mailReasigned = new MailMessage
                 {
@@ -417,6 +443,8 @@ namespace GRC.CAR.CorrectiveActionNotification
              Abp.Notifications.NotificationSeverity.Success);
                 var ReasignedMessage = $"You have been assigned to review and verify the effectiveness of Corrective Action ID ({args.Corrective.AutoCode}). You have until  {args.Corrective.ReviewAndVerificationDate?.ToString("MM/dd/yyyy") ?? " "} to complete it.Please report any issues or questions to the task assignor.";
                 //  Email preparation
+                var logoUrl = $"https://mynextlevel.online/TenantCustomization/GetLogo?tenantId={args.TenantId}&UserId={args.UserId.Value}";
+
                 var mailMessageReasigned = new StringBuilder();
 
                 mailMessageReasigned = await _userEmailer.RepalceNotificationBody(args.NotificationType, args.TenantId);
@@ -426,6 +454,7 @@ namespace GRC.CAR.CorrectiveActionNotification
                 // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
                 mailMessageReasigned.Replace("{Corrective_Title}", ReasignedMessage);
                 mailMessageReasigned.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
+                mailMessageReasigned.Replace("{EMAIL_LOGO_URL}", logoUrl);
 
                 MailMessage mailReasigned = new MailMessage
                 {
@@ -450,6 +479,7 @@ namespace GRC.CAR.CorrectiveActionNotification
                 var ReasignedMessage = $"The target date for Corrective Action ID ({args.Corrective.AutoCode}) is in 3 days. Please ensure timely completion to avoid delays or request an extension if needed.";
                 //  Email preparation
                 var mailMessageReasigned = new StringBuilder();
+                var logoUrl = $"https://mynextlevel.online/TenantCustomization/GetLogo?tenantId={args.TenantId}&UserId={args.UserId.Value}";
 
                 mailMessageReasigned = await _userEmailer.RepalceNotificationBody(args.NotificationType, args.TenantId);
                 mailMessageReasigned.Replace("{EMAIL_TITLE}", "CORRECTIVE ACTION NEARING DEADLINE " + args.Corrective.AutoCode );
@@ -458,6 +488,7 @@ namespace GRC.CAR.CorrectiveActionNotification
                 // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
                 mailMessageReasigned.Replace("{Corrective_Title}", ReasignedMessage);
                 mailMessageReasigned.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
+                mailMessageReasigned.Replace("{EMAIL_LOGO_URL}", logoUrl);
 
                 MailMessage mailReasigned = new MailMessage
                 {
@@ -482,6 +513,7 @@ namespace GRC.CAR.CorrectiveActionNotification
                 var ReasignedMessage = $"Today is the target date for Corrective Action ID ('{args.Corrective.AutoCode}').Please prioritize this task to ensure timely completion or request an extension if needed.";
                 //  Email preparation
                 var mailMessageReasigned = new StringBuilder();
+                var logoUrl = $"https://mynextlevel.online/TenantCustomization/GetLogo?tenantId={args.TenantId}&UserId={args.UserId.Value}";
 
                 mailMessageReasigned = await _userEmailer.RepalceNotificationBody(args.NotificationType, args.TenantId);
                 mailMessageReasigned.Replace("{EMAIL_TITLE}", "CORRECTIVE ACTION " + args.Corrective.AutoCode + "DUE TODAY"); 
@@ -490,6 +522,7 @@ namespace GRC.CAR.CorrectiveActionNotification
                 // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
                 mailMessageReasigned.Replace("{Corrective_Title}", ReasignedMessage);
                 mailMessageReasigned.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
+                mailMessageReasigned.Replace("{EMAIL_LOGO_URL}", logoUrl);
 
                 MailMessage mailReasigned = new MailMessage
                 {
@@ -516,6 +549,7 @@ namespace GRC.CAR.CorrectiveActionNotification
                 var ReasignedMessage = $"Corrective Action ID ({args.Corrective.AutoCode}) is past its due date. Immediate action is required. Update the status or request an extension if needed.";
                 //  Email preparation
                 var mailMessageReasigned = new StringBuilder();
+                var logoUrl = $"https://mynextlevel.online/TenantCustomization/GetLogo?tenantId={args.TenantId}&UserId={args.UserId.Value}";
 
                 mailMessageReasigned = await _userEmailer.RepalceNotificationBody(args.NotificationType, args.TenantId);
                 mailMessageReasigned.Replace("{EMAIL_TITLE}", "URGENT: CORRECTIVE ACTION OVERDUE" + args.Corrective.AutoCode);
@@ -524,6 +558,7 @@ namespace GRC.CAR.CorrectiveActionNotification
                 // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
                 mailMessageReasigned.Replace("{Corrective_Title}", ReasignedMessage);
                 mailMessageReasigned.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
+                mailMessageReasigned.Replace("{EMAIL_LOGO_URL}", logoUrl);
 
                 MailMessage mailReasigned = new MailMessage
                 {
@@ -549,6 +584,7 @@ namespace GRC.CAR.CorrectiveActionNotification
                 var ReasignedMessage = $"You have been tagged in a communication related to Corrective Action ({args.Corrective.AutoCode}).";
                 //  Email preparation
                 var mailMessageReasigned = new StringBuilder();
+                var logoUrl = $"https://mynextlevel.online/TenantCustomization/GetLogo?tenantId={args.TenantId}&UserId={args.UserId.Value}";
 
                 mailMessageReasigned = await _userEmailer.RepalceNotificationBody(args.NotificationType, args.TenantId);
                 mailMessageReasigned.Replace("{EMAIL_TITLE}", "YOU’VE BEEN TAGGED IN A COMMUNICATION " + args.Corrective.AutoCode);
@@ -557,6 +593,7 @@ namespace GRC.CAR.CorrectiveActionNotification
                 // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
                 mailMessageReasigned.Replace("{Corrective_Title}", ReasignedMessage);
                 mailMessageReasigned.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
+                mailMessageReasigned.Replace("{EMAIL_LOGO_URL}", logoUrl);
 
                 MailMessage mailReasigned = new MailMessage
                 {
@@ -582,6 +619,7 @@ namespace GRC.CAR.CorrectiveActionNotification
                 var ReasignedMessage = $"One of the assigned tasks related to Corrective Action ({args.Corrective.AutoCode}) has been marked as completed by {sender.FullName}. The task will proceed with the next phase of the CA process.";
                 //  Email preparation
                 var mailMessageReasigned = new StringBuilder();
+                var logoUrl = $"https://mynextlevel.online/TenantCustomization/GetLogo?tenantId={args.TenantId}&UserId={args.UserId.Value}";
 
                 mailMessageReasigned = await _userEmailer.RepalceNotificationBody(args.NotificationType, args.TenantId);
                 mailMessageReasigned.Replace("{EMAIL_TITLE}", "TASK COMPLETION NOTIFICATION " + args.Corrective.AutoCode);
@@ -590,6 +628,7 @@ namespace GRC.CAR.CorrectiveActionNotification
                 // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
                 mailMessageReasigned.Replace("{Corrective_Title}", ReasignedMessage);
                 mailMessageReasigned.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
+                mailMessageReasigned.Replace("{EMAIL_LOGO_URL}", logoUrl);
 
                 MailMessage mailReasigned = new MailMessage
                 {
@@ -621,6 +660,7 @@ namespace GRC.CAR.CorrectiveActionNotification
                
                 //  Email preparation
                 var receiveMessage = $"Corrective Action ({args.Corrective.AutoCode}) has been submitted for your review, analysis, and further action.";
+                var logoUrl = $"https://mynextlevel.online/TenantCustomization/GetLogo?tenantId={args.TenantId}&UserId={args.UserId.Value}";
 
                 var mailMessage = new StringBuilder();
 
@@ -631,6 +671,7 @@ namespace GRC.CAR.CorrectiveActionNotification
                 // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
                 mailMessage.Replace("{Corrective_Title}", receiveMessage);
                 mailMessage.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
+                mailMessage.Replace("{EMAIL_LOGO_URL}", logoUrl);
 
                 MailMessage mail = new MailMessage
                 {
