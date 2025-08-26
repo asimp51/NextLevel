@@ -26,7 +26,7 @@
     }
 
     th {
-    background-color: #0b3e6f;
+        background-color: #341F97;
     color: white;
     }
 
@@ -2749,8 +2749,16 @@
                         // Update table header counts
                         var uniqueDepartments = Object.keys(groupedDependencies).length;
                         var totalProcesses = rowsAdded;
+                        
+                        console.log('Updating upstream counts - Departments:', uniqueDepartments, 'Processes:', totalProcesses);
+                        console.log('Upstream dept badge element exists:', $('#upstreamDeptCount').length > 0);
+                        console.log('Upstream process badge element exists:', $('#upstreamProcessCount').length > 0);
+                        
                         $('#upstreamDeptCount').text(uniqueDepartments);
                         $('#upstreamProcessCount').text(totalProcesses);
+                        
+                        console.log('After update - Dept badge text:', $('#upstreamDeptCount').text());
+                        console.log('After update - Process badge text:', $('#upstreamProcessCount').text());
                         
                         // Find highest dependency level
                         var highestLevel = 1;
@@ -2771,6 +2779,38 @@
                         
                         console.log('Showing upstream table container');
                         $('#upstreamTableContainer').show();
+                        
+                        // Update counts AFTER showing the table with multiple selector attempts
+                        setTimeout(function() {
+                            console.log('Updating counts after table is shown');
+                            
+                            // Try multiple selector approaches
+                            var deptBadge = $('#upstreamDeptCount');
+                            var processBadge = $('#upstreamProcessCount');
+                            
+                            // Try direct selector
+                            if (deptBadge.length === 0) {
+                                deptBadge = $('#upstreamDependencyTable th .badge1').first();
+                                console.log('Using fallback dept selector, found:', deptBadge.length);
+                            }
+                            
+                            if (processBadge.length === 0) {
+                                processBadge = $('#upstreamDependencyTable th .badge1').eq(1);
+                                console.log('Using fallback process selector, found:', processBadge.length);
+                            }
+                            
+                            // Force update with html() instead of text()
+                            deptBadge.html(uniqueDepartments);
+                            processBadge.html(totalProcesses);
+                            
+                            // Also try updating via table selector
+                            $('#upstreamDependencyTable thead th:first .badge1').html(uniqueDepartments);
+                            $('#upstreamDependencyTable thead th:nth-child(2) .badge1').html(totalProcesses);
+                            
+                            console.log('Final upstream dept count:', deptBadge.text());
+                            console.log('Final upstream process count:', processBadge.text());
+                        }, 200);
+                        
                         initializeDependencySliders();
                         
                         // Commented out - dropdowns are now managed from Dependencies page
@@ -3201,8 +3241,16 @@
                         // Update table header counts
                         var uniqueDepartments = Object.keys(groupedDependencies).length;
                         var totalProcesses = rowsAdded;
+                        
+                        console.log('Updating downstream counts - Departments:', uniqueDepartments, 'Processes:', totalProcesses);
+                        console.log('Downstream dept badge element exists:', $('#downstreamDeptCount').length > 0);
+                        console.log('Downstream process badge element exists:', $('#downstreamProcessCount').length > 0);
+                        
                         $('#downstreamDeptCount').text(uniqueDepartments);
                         $('#downstreamProcessCount').text(totalProcesses);
+                        
+                        console.log('After update - Downstream dept badge text:', $('#downstreamDeptCount').text());
+                        console.log('After update - Downstream process badge text:', $('#downstreamProcessCount').text());
                         
                         // Find highest dependency level
                         var highestLevel = 1;
@@ -3223,6 +3271,38 @@
                         
                         console.log('Showing downstream table container');
                         $('#downstreamTableContainer').show();
+                        
+                        // Update counts AFTER showing the table with multiple selector attempts
+                        setTimeout(function() {
+                            console.log('Updating downstream counts after table is shown');
+                            
+                            // Try multiple selector approaches
+                            var deptBadge = $('#downstreamDeptCount');
+                            var processBadge = $('#downstreamProcessCount');
+                            
+                            // Try direct selector
+                            if (deptBadge.length === 0) {
+                                deptBadge = $('#downstreamDependencyTable th .badge1').first();
+                                console.log('Using fallback downstream dept selector, found:', deptBadge.length);
+                            }
+                            
+                            if (processBadge.length === 0) {
+                                processBadge = $('#downstreamDependencyTable th .badge1').eq(1);
+                                console.log('Using fallback downstream process selector, found:', processBadge.length);
+                            }
+                            
+                            // Force update with html() instead of text()
+                            deptBadge.html(uniqueDepartments);
+                            processBadge.html(totalProcesses);
+                            
+                            // Also try updating via table selector
+                            $('#downstreamDependencyTable thead th:first .badge1').html(uniqueDepartments);
+                            $('#downstreamDependencyTable thead th:nth-child(2) .badge1').html(totalProcesses);
+                            
+                            console.log('Final downstream dept count:', deptBadge.text());
+                            console.log('Final downstream process count:', processBadge.text());
+                        }, 200);
+                        
                         initializeDownstreamDependencySliders();
                         
                         // Commented out - dropdowns are now managed from Dependencies page

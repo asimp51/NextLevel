@@ -1,0 +1,342 @@
+﻿@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.BIProcesses
+@using GRC.Web.Areas.App.Views.BIProcesses.Components.Process
+@model CreateOrEditBIProcessModalViewModel
+@using Abp.Extensions
+
+<style>
+    table {
+        border-collapse: collapse;
+        width: 100%;
+    }
+
+    th, td {
+        border: 1px solid black;
+        text-align: center;
+        padding: 4px !important;
+    }
+
+    th {
+        background-color: #0b3e6f;
+        color: white;
+    }
+
+    /* Dependency Level Slider Styles */
+    /* .dependency-level-container {
+            padding: 10px;
+        } */
+
+    .dependency-slider {
+        width: 100%;
+        margin-bottom: 5px;
+    }
+
+    .slider-labels {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+        .slider-labels .badge {
+            opacity: 0.5;
+            transition: opacity 0.3s ease;
+            cursor: pointer;
+            font-size: 0.8em;
+            padding: 4px 8px;
+        }
+
+            .slider-labels .badge.active {
+                opacity: 1;
+                font-weight: bold;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            }
+
+    .level-low {
+        background-color: #28a745 !important;
+    }
+
+    .level-medium {
+        background-color: #ffc107 !important;
+        color: #212529 !important;
+    }
+
+    .level-high {
+        background-color: #dc3545 !important;
+    }
+
+    #upstreamDependencyTable tbody tr:hover,
+    #downstreamDependencyTable tbody tr:hover {
+        background-color: #f8f9fa;
+    }
+
+  
+</style>
+
+<div class="modal-header">
+    <h3 class="modal-title">
+        <span><b>@Html.Raw(Model.RiskActivityActivity.ToString())</b></span>
+    </h3>
+    <div class="panel-toolbar">
+
+        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">x</button>
+        <div class="panel-toolbar mt-1">
+            <button id="toggle_fullscreen" class="btn btn-panel bg-transparent fs-xl w-auto h-auto rounded-0 waves-effect waves-themed" data-action="panel-fullscreen" data-toggle="tooltip" data-original-title="Fullscreen"><i class="fal fa-expand"></i></button>
+        </div>
+    </div>
+</div>
+
+<input type="hidden" id="CId" />
+
+<input type="hidden" id="PId" value="@Model.RiskActivityActivity" />
+
+<style>
+
+
+
+
+    .panel .panel-container .panel-content {
+        padding: 0.2rem 1rem;
+    }
+    /*  .modal-body {
+
+        padding: 0rem;
+    } */
+    .panel {
+        display: -webkit-box;
+        display: -ms-flexbox;
+        display: flex;
+        -webkit-box-orient: vertical;
+        /* -webkit-box-direction: normal; */
+        -ms-flex-direction: column;
+        flex-direction: column;
+        position: relative;
+        background-color: #fff;
+        -webkit-box-shadow: 0 0 0px 0 rgba(62, 44, 90, .08);
+        box-shadow: 0 0 0px 0 rgba(62, 44, 90, .08);
+        margin-bottom: 1.5rem;
+        border-radius: 0px;
+        border: 0px solid rgba(0, 0, 0, .09);
+        border-bottom: 0px solid #e0e0e0;
+        border-radius: 0px;
+        -webkit-transition: border .5s ease-out;
+        transition: border .5s ease-out;
+    }
+
+    table {
+        border-collapse: separate;
+    }
+
+    /* td {
+                border: solid 1px #000;
+            }
+
+        tr:first-child td:first-child {
+            border-top-left-radius: 10px;
+        }
+
+        tr:first-child td:last-child {
+            border-top-right-radius: 10px;
+        }
+
+        tr:last-child td:first-child {
+            border-bottom-left-radius: 10px;
+        }
+
+        tr:last-child td:last-child {
+            border-bottom-right-radius: 10px;
+            }*/
+</style>
+<div class="modal-body" style="padding: 0rem;" id="AuditReportScroll">
+    <div id="BIProcessInformationsTab">
+        <div id="panel-15" class="panel" data-panel-collapsed="" data-panel-close="" data-panel-locked="" data-panel-refresh="" data-panel-reset="" data-panel-custombutton="" data-panel-color="">
+            <div class="panel-hdr text-primary">
+                <h2>
+                    <span><img src="/Images/management.png" height="30"><b class="ml-2" id="Htitle" data-Id="@Model.BIProcess.Id" data.Title="@Model.BIProcess.Title">@Model.BIProcess.Title </b></span>
+
+                </h2>
+                @* <div class="panel-toolbar">
+                    <button id="toggle_fullscreen" class="btn btn-panel bg-transparent fs-xl w-auto h-auto rounded-0 waves-effect waves-themed" data-action="panel-fullscreen" data-toggle="tooltip"  data-original-title="Fullscreen"><i class="fal fa-expand"></i></button>
+                </div> *@
+            </div>
+
+
+            <div class="panel-container collapse show">
+                <div class="panel-content">
+                    <form name="BIGeneralInformationsForm" role="form" novalidate class="form-validation">
+
+                        <input type="hidden" name="id" value="@Model.BIProcess.Id" />
+
+                        <!-- Hidden fields for storing dependency JSON data from BIProcess (fallback) -->
+                        <input type="hidden" id="hiddenBIProcessUpstreamDependenciesJson" name="biProcessUpstreamDependenciesJson" value="@Model.BIProcess?.UpstreamDependenciesJson" />
+                        <input type="hidden" id="hiddenBIProcessDownstreamDependenciesJson" name="biProcessDownstreamDependenciesJson" value="@Model.BIProcess?.DownstreamDependenciesJson" />
+
+           
+                        <!-- Legacy hidden fields (for compatibility) -->
+                        <input type="hidden" id="hiddenUpstreamDependenciesJson" name="upstreamDependenciesJson" value="@Model.BIProcess?.UpstreamDependenciesJson" />
+                        <input type="hidden" id="hiddenDownstreamDependenciesJson" name="downstreamDependenciesJson" value="@Model.BIProcess?.DownstreamDependenciesJson" />
+                        <div  id="js_pill_border_icon-3" role="tabpanel">
+                        </div>
+                        </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+
+
+         $('#AuditReportScroll').slimScroll(
+                {
+                    position: 'right',
+                    height: '670px',
+                    railVisible: true,
+                    alwaysVisible: false,
+                    //    start:'bottom'
+                });
+      $(document).ready(function () {
+        //Toggle fullscreen
+        $("#toggle_fullscreen").click(function (e) {
+            debugger;
+            e.preventDefault();
+            debugger;
+            var $this = $(this);
+            var parentElement = $this.closest('.modal-dialog');
+             if (parentElement.hasClass('modal-xl1')) {
+                    // Remove the class 'existing-class' from the parent element
+                    parentElement.removeClass('modal-xl1');
+                    parentElement.addClass('modal-fullscreen');
+                }
+                else if (parentElement.hasClass('modal-fullscreen'))
+                {
+
+                     parentElement.removeClass('modal-fullscreen');
+                    parentElement.addClass('modal-xl1');
+                }
+
+        });
+    });
+
+                  var data = [];
+                                    var data1 = [];
+
+        $('[data-toggle="tooltip"]').tooltip()
+
+
+          $('a[data-toggle="pill"]').on('shown.bs.tab', function (e) {
+              debugger;
+                    var target = $(e.target).attr("data-Id") // activated tab
+
+                  $("#CId").val(target);
+                     var target1 = $(e.target).data("val") // activated tab
+                $("#Htitle").text(target1);
+
+                  abp.ui.setBusy('#HazardTabContent');
+
+                $.ajax({
+                    type: "POST",
+                    url: abp.appPath + 'App/BIProcesses/UpdateProcessVC',
+                    dataType: "html",
+                         cache: true,
+                   // contentType: "application/json; charset=utf-8",
+                        data: { Id: target },
+                    success: function (data) {
+                        debugger;
+                        $("#HazardTabContent").html("");
+                        $("#HazardTabContent").html(data);
+                            abp.ui.clearBusy('#HazardTabContent');
+
+                    },
+                    error: function (data) {
+                            abp.ui.clearBusy('#HazardTabContent');
+
+                   },
+                });
+
+                });
+
+                    //  abp.event.on('app.UpdateProcessVC', UpdateProcess)
+
+             function UpdateProcess(data) {
+                                           debugger;
+                                                             abp.ui.setBusy('#HazardTabContent');
+    var id=data.Id;
+          $.ajax({
+                        type: "POST",
+                        url: abp.appPath + 'App/BIProcess/UpdateProcessVC',
+                            dataType: "html",
+                             async: true,
+                       // contentType: "application/json; charset=utf-8",
+                            data: { Id: data.Id },
+                        success: function (result) {
+                            debugger;
+                           $("#HazardTabContent").html("");
+                            $("#HazardTabContent").html(result);
+                                debugger
+                        var tabid = $("#tabNumber").val();
+                                abp.ui.clearBusy('#HazardTabContent');
+                                $("#js1"+id).removeClass("active");
+                                    var element = $('a[href="' + tabid + '"]');
+                                    var aid = element.attr('id');
+                                     $("#"+aid).addClass("active");
+                                $("#js_pill_border_icon-1"+id).removeClass("active show")
+                                 $(tabid).addClass("active show");
+                        },
+                        error: function (data) {
+                        //        abp.ui.clearBusy('#HazardTabContent');
+
+                       },
+                    });
+
+                                        }
+
+
+            $(document).on('change', ".form-check-input", function (e) {
+           debugger
+                           e.stopImmediatePropagation();
+            var radioValue = $("input[name='clType']:checked").val();
+
+                if(this.checked)
+                {
+                    if (radioValue == 1) {
+                        var currentRow=$(this).closest("div");
+                        var col3=currentRow.find("label").text(); // get current row 3rd TD
+
+                        data.push(col3)
+                $(this).closest('div').css('background-color', 'lightgrey');
+                    }
+                    else
+                    {
+                    var currentRow = $(this).closest("div");
+                    var col3 = currentRow.find("label").text(); // get current row 3rd TD
+
+                    data1.push(col3)
+                    $(this).closest('div').css('background-color', '#E1F0DE');
+                    }
+
+                }
+                else
+                {
+                     if (radioValue == 1) {
+                     var currentRow=$(this).closest("div");
+                        var col3=currentRow.find("label").text(); // get current row 3rd TD
+                        $(this).closest('div').css('background-color', '');
+
+                        data.pop(col3)
+                     }
+                     else
+                     {
+                    var currentRow = $(this).closest("div");
+                    var col3 = currentRow.find("label").text(); // get current row 3rd TD
+                    $(this).closest('div').css('background-color', '');
+
+                    data1.pop(col3)
+                     }
+                }
+
+            });
+
+
+
+</script>

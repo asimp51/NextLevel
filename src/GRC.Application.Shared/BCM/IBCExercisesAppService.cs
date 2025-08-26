@@ -1,0 +1,27 @@
+﻿using System;
+using System.Threading.Tasks;
+using Abp.Application.Services;
+using Abp.Application.Services.Dto;
+using GRC.BCM.Dtos;
+using GRC.Dto;
+using System.Collections.Generic;
+using System.Collections.Generic;
+
+namespace GRC.BCM
+{
+    public interface IBCExercisesAppService : IApplicationService
+    {
+        Task<PagedResultDto<GetBCExerciseForViewDto>> GetAll(GetAllBCExercisesInput input);
+
+        Task<GetBCExerciseForEditOutput> GetBCExerciseForEdit(EntityDto input);
+
+        Task CreateOrEdit(CreateOrEditBCExerciseDto input);
+
+        Task Delete(EntityDto input);
+
+        Task<List<BCExerciseExerciseTypeLookupTableDto>> GetAllExerciseTypeForTableDropdown();
+
+        Task<List<BCExerciseDifficultyTypeLookupTableDto>> GetAllDifficultyTypeForTableDropdown();
+
+    }
+}

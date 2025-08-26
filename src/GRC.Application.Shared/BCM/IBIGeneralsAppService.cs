@@ -30,7 +30,7 @@ namespace GRC.BCM
         Task<List<CreateOrEditBIVendorDto>> GetVendors(int ProcessId);
         Task<List<BIGeneralBIProcessLookupTableDto>> GetAllBIProcessForTableDropdown();
         Task<List<ObjectiveTblTeamLookupTableDto>> GetAllTblTeamForTableDropdown();
-        Task UpdateProcessDependencies(int processId, string upstreamJson, string downstreamJson);
+        Task UpdateProcessDependencies(int processId, string upstreamJson, string downstreamJson, string dependenciesJson = null);
 
     }
 }

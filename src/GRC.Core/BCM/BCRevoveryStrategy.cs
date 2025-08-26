@@ -15,6 +15,7 @@ namespace GRC.BCM
 
         [Required]
         public virtual string Title { get; set; }
+        public int? Category { get; set; }
 
         public virtual string Description { get; set; }
 

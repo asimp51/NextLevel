@@ -1,0 +1,112 @@
+@using GRC.Web.Areas.App.Models.BIProcesses
+@model CreateOrEditBIProcessModalViewModel
+
+<div class="row">
+    <div class="col-md-12 mb-3">
+
+        <div id="kt_repeater_2">
+
+            <div data-repeater-list="Repeated" class="repeat">
+                <h4 style="color:#666"><i class="fas fa-key pr-2 mb-3"></i>@L("KeyProcessesAndActivities")</h4>
+
+                @if (Model.Processes.Count > 0)
+
+                {
+                    int i = 1;
+
+                    @foreach (var itm in Model.Processes)
+                    {
+                        <div data-repeater-item="">
+                            <input type="hidden" id="BIProcessId" name="BIProcessId" value="@itm.Id" />
+                            <div class="form-row">
+
+                                <div class="col-md-12 mb-3">
+                                    <div class="form-group">
+                                        <div class="input-group">
+                                            <div class="input-group-prepend">
+                                                <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
+                                                    <span class="icon-stack fs-xxl">
+                                                        <i class="base-2 icon-stack-3x color-fusion-50"></i>
+                                                        <span id="incrementH" name="incrementH" class="icon-stack-1x text-white">@i</span>
+                                                    </span>
+                                                </span>
+                                            </div>
+                                            <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" id="Title" type="text" maxlength="50" name="Title">@itm.Title</textarea>
+                                            <div class="input-group-append" id="@itm.Id" data-repeater-delete="">
+                                                <span class="input-group-text bg-transparent border-left-0">
+                                                    <i class="fal fa-trash"></i>
+                                                </span>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+
+                                @*<div class="col-md-1 mb-3">
+                                                    <div class="form-group">
+                                                        <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
+                                                            <strong><i class="fal fa-trash-alt"></i></strong>
+                                                        </a>
+                                                    </div>
+                                                </div>*@
+
+                            </div>
+                        </div>
+                        i = i + 1;
+
+                    }
+                }
+                else
+                {
+                    <div data-repeater-item="">
+                        <input type="hidden" id="BIProcessId" name="BIProcessId" value="" />
+
+                        <div class="form-row">
+                            <div class="col-md-12 mb-3">
+                                <div class="form-group">
+                                    <div class="input-group">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
+                                                <span class="icon-stack fs-xxl">
+                                                    <i class="base-2 icon-stack-3x color-fusion-50"></i>
+                                                    <span id="incrementH" name="incrementH" class="icon-stack-1x text-white">1</span>
+                                                </span>
+                                            </span>
+                                        </div>
+                                        <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" id="RiskHazard_Description" maxlength="50" type="text" name="Title"></textarea>
+                                        <button type="button"
+                                                class="btn btn-primary btn-sm add-dependency-btn"
+                                                data-process-id="@itm.Id"
+                                                data-process-name="@itm.Title"
+                                                data-department-id="@Model.RiskActivityId"
+                                                data-department-name="">
+                                            <i class="fas fa-link"></i> @L("AddDependency")
+                                        </button>
+
+                                        <button type="button"
+                                                class="btn btn-secondary btn-sm view-dependencies-btn ml-1"
+                                                data-process-id="@itm.Id"
+                                                data-process-name="@itm.Title">
+                                            <i class="fas fa-eye"></i> @L("View")
+                                        </button>
+
+                                    </div>
+                                </div>
+                            </div>
+
+                      
+
+                        </div>
+                    </div>
+
+                }
+            </div>
+
+        
+
+        </div>
+
+
+    </div>
+ 
+</div>

@@ -1,0 +1,92 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.BCExercises
+@model CreateOrEditBCExerciseModalViewModel
+@using Abp.Extensions
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditBCExercise")) : L("CreateNewBCExercise")))
+
+<div class="modal-body">
+        <div id="BCExerciseInformationsTab">
+            <form name="BCExerciseInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.BCExercise.Id" />
+                }
+
+				            
+						<div class="form-group">
+							<label for="exerciseTypeId">@L("ExerciseType")</label>
+							@Html.DropDownList("exerciseTypeId", new SelectList(Model.BCExerciseExerciseTypeList,"Id","DisplayName", (Model.IsEditMode ? Model.BCExercise.ExerciseTypeId.ToString() : "")),@L("SelectAExerciseType"), new { @class = "form-control"   })
+						</div>
+            
+						<div class="form-group">
+							<label for="difficultyTypeId">@L("DifficultyType")</label>
+							@Html.DropDownList("difficultyTypeId", new SelectList(Model.BCExerciseDifficultyTypeList,"Id","DisplayName", (Model.IsEditMode ? Model.BCExercise.DifficultyTypeId.ToString() : "")),@L("SelectADifficultyType"), new { @class = "form-control"   })
+						</div>
+
+                
+				
+								<div class="form-group">
+									<label for="BCExercise_Name">@L("Name")</label>
+									<input class="form-control" id="BCExercise_Name" value="@Model.BCExercise.Name" type="text" name="name"  required    />
+								</div>
+					
+								<div class="form-group">
+									<label for="BCExercise_Description">@L("Description")</label>
+									<input class="form-control" id="BCExercise_Description" value="@Model.BCExercise.Description" type="text" name="description"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="BCExercise_ScheduledDate">@L("ScheduledDate")</label>
+									<input class="form-control m-input date-picker" id="BCExercise_ScheduledDate" type="text" name="scheduledDate" value="@Model.BCExercise.ScheduledDate"/>
+								</div>
+					
+								<div class="form-group">
+									<label for="BCExercise_Duration">@L("Duration")</label>
+									<input class="form-control m-input" id="BCExercise_Duration" value="@Model.BCExercise.Duration?.ToString(CultureInfo.InvariantCulture)" type="number" name="duration"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="BCExercise_Objectives">@L("Objectives")</label>
+									<input class="form-control" id="BCExercise_Objectives" value="@Model.BCExercise.Objectives" type="text" name="objectives"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="BCExercise_Scope">@L("Scope")</label>
+									<input class="form-control" id="BCExercise_Scope" value="@Model.BCExercise.Scope" type="text" name="scope"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="BCExercise_Scenario">@L("Scenario")</label>
+									<input class="form-control" id="BCExercise_Scenario" value="@Model.BCExercise.Scenario" type="text" name="scenario"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="BCExercise_Criteria">@L("Criteria")</label>
+									<input class="form-control" id="BCExercise_Criteria" value="@Model.BCExercise.Criteria" type="text" name="criteria"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="BCExercise_Participants">@L("Participants")</label>
+									<input class="form-control" id="BCExercise_Participants" value="@Model.BCExercise.Participants" type="text" name="participants"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="BCExercise_Resources">@L("Resources")</label>
+									<input class="form-control" id="BCExercise_Resources" value="@Model.BCExercise.Resources" type="text" name="resources"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="BCExercise_Notes">@L("Notes")</label>
+									<input class="form-control" id="BCExercise_Notes" value="@Model.BCExercise.Notes" type="text" name="notes"     />
+								</div>
+					
+                
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

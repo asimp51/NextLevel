@@ -458,6 +458,50 @@
     .dropdown-toggle::after {
         display: none;
     }
+    
+    /* Collapsible Panel Styles */
+    .card-header {
+        background-color: var(--light-gray);
+        border-bottom: 1px solid var(--medium-gray);
+        padding: 0.75rem 1.25rem;
+    }
+    
+    .card-header .btn-link {
+        color: var(--text-color);
+        text-decoration: none;
+        font-weight: 500;
+        width: 100%;
+        text-align: left;
+        padding: 0;
+        border: none;
+    }
+    
+    .card-header .btn-link:hover {
+        color: var(--primary-color);
+        text-decoration: none;
+    }
+    
+    .card-header .btn-link:focus {
+        box-shadow: none;
+    }
+    
+    .card-header .btn-link .fas.fa-chevron-down {
+        transition: transform 0.3s ease;
+    }
+    
+    .card-header .btn-link:not(.collapsed) .fas.fa-chevron-down {
+        transform: rotate(180deg);
+    }
+    
+    .card {
+        border: 1px solid var(--medium-gray);
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    
+    .card-body {
+        padding: 1.25rem;
+    }
 </style>
 <div class="modal-body">
    @*  <div class="bcp-builder">
@@ -791,52 +835,107 @@
 
     <!-- Regular Form Content -->
     <div id="regular-form-content">
-        <div class="form-group">
-            <label for="purpose-scope" class="form-label">Purpose and Scope</label>
-            <textarea id="purpose-scope" class="form-control" name="scope" placeholder="Describe the purpose and scope of this BCP"></textarea>
-    </div>
-
-    <div class="form-group">
-        <label for="objectives" class="form-label">Objectives</label>
-            <textarea class="form-control" id="objectives" name="objective" placeholder="List the objectives of this BCP"></textarea>
-    </div>
-    <div class="form-group">
-        <label for="tblTeamId" class="form-label">@L("AssignedTeam")</label>
-        <select id="tblTeamId" class="form-control" multiple="multiple" style="width: 100%;">
-            @foreach (var team in Model.BCPlanTblTeamList)
-            {
-                <option value="@team.Id">@team.DisplayName</option>
-            }
-        </select>
-    </div>
-
-    <div class="form-group">
-        <label for="responsibilities" class="form-label">Responsibilities</label>
-            <textarea class="form-control" id="responsibilities" name="responsibilities" placeholder="Describe the responsibilities of the assigned teams"></textarea>
-    </div>
-
-    <div class="form-group" class="form-label">
-        <label for="activation-criteria">BCP Activation Threshold / Criteria / Process</label>
-            <textarea class="form-control" id="activation-criteria" name="criteria" placeholder="Describe the activation criteria and process"></textarea>
-    </div>
-
-    
-
-            <div class="legend mt-3">
-                <div class="legend-item"><span class="legend-color" style="background-color: #4CAF50;"></span> R - Responsible</div>
-                <div class="legend-item"><span class="legend-color" style="background-color: #2196F3;"></span> A - Accountable</div>
-                <div class="legend-item"><span class="legend-color" style="background-color: #FF9800;"></span> C - Consulted</div>
-                <div class="legend-item"><span class="legend-color" style="background-color: #9E9E9E;"></span> I - Informed</div>
+        
+        <!-- Purpose and Objective Section -->
+        <div class="card mb-3">
+            <div class="card-header" id="purposeHeading">
+                <h5 class="mb-0">
+                    <button class="btn btn-link collapsed" type="button" data-toggle="collapse" data-target="#purposeCollapse" aria-expanded="false" aria-controls="purposeCollapse">
+                        <i class="fas fa-bullseye text-primary mr-2"></i>Purpose and Objective
+                        <i class="fas fa-chevron-down float-right mt-1"></i>
+                    </button>
+                </h5>
             </div>
-
-            <div class="raci-tags mt-3">
-                <div class="raci-tag R" draggable="true">R</div>
-                <div class="raci-tag A" draggable="true">A</div>
-                <div class="raci-tag C" draggable="true">C</div>
-                <div class="raci-tag I" draggable="true">I</div>
+            <div id="purposeCollapse" class="collapse" aria-labelledby="purposeHeading" data-parent="#regular-form-content">
+                <div class="card-body">
+                    <div class="form-group">
+                        <label for="purpose-scope" class="form-label">Purpose and Scope</label>
+                        <textarea id="purpose-scope" class="form-control" name="scope" placeholder="Describe the purpose and scope of this BCP"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="objectives" class="form-label">Objectives</label>
+                        <textarea class="form-control" id="objectives" name="objective" placeholder="List the objectives of this BCP"></textarea>
+                    </div>
+                </div>
             </div>
+        </div>
 
-            <table class="raci-matrix" id="raci-table">
+        <!-- Teams and Responsibilities Section -->
+        <div class="card mb-3">
+            <div class="card-header" id="teamsHeading">
+                <h5 class="mb-0">
+                    <button class="btn btn-link collapsed" type="button" data-toggle="collapse" data-target="#teamsCollapse" aria-expanded="false" aria-controls="teamsCollapse">
+                        <i class="fas fa-users text-success mr-2"></i>Teams and Responsibilities
+                        <i class="fas fa-chevron-down float-right mt-1"></i>
+                    </button>
+                </h5>
+            </div>
+            <div id="teamsCollapse" class="collapse" aria-labelledby="teamsHeading" data-parent="#regular-form-content">
+                <div class="card-body">
+                    <div class="form-group">
+                        <label for="tblTeamId" class="form-label">@L("AssignedTeam")</label>
+                        <select id="tblTeamId" class="form-control" multiple="multiple" style="width: 100%;">
+                            @foreach (var team in Model.BCPlanTblTeamList)
+                            {
+                                <option value="@team.Id">@team.DisplayName</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="responsibilities" class="form-label">Responsibilities</label>
+                        <textarea class="form-control" id="responsibilities" name="responsibilities" placeholder="Describe the responsibilities of the assigned teams"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Criteria Section -->
+        <div class="card mb-3">
+            <div class="card-header" id="criteriaHeading">
+                <h5 class="mb-0">
+                    <button class="btn btn-link collapsed" type="button" data-toggle="collapse" data-target="#criteriaCollapse" aria-expanded="false" aria-controls="criteriaCollapse">
+                        <i class="fas fa-clipboard-check text-warning mr-2"></i>Activation Criteria
+                        <i class="fas fa-chevron-down float-right mt-1"></i>
+                    </button>
+                </h5>
+            </div>
+            <div id="criteriaCollapse" class="collapse" aria-labelledby="criteriaHeading" data-parent="#regular-form-content">
+                <div class="card-body">
+                    <div class="form-group">
+                        <label for="activation-criteria" class="form-label">BCP Activation Threshold / Criteria / Process</label>
+                        <textarea class="form-control" id="activation-criteria" name="criteria" placeholder="Describe the activation criteria and process"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RACI Matrix Section -->
+        <div class="card mb-3">
+            <div class="card-header" id="raciHeading">
+                <h5 class="mb-0">
+                    <button class="btn btn-link collapsed" type="button" data-toggle="collapse" data-target="#raciCollapse" aria-expanded="false" aria-controls="raciCollapse">
+                        <i class="fas fa-table text-info mr-2"></i>RACI Matrix
+                        <i class="fas fa-chevron-down float-right mt-1"></i>
+                    </button>
+                </h5>
+            </div>
+            <div id="raciCollapse" class="collapse" aria-labelledby="raciHeading" data-parent="#regular-form-content">
+                <div class="card-body">
+                    <div class="legend mb-3">
+                        <div class="legend-item"><span class="legend-color" style="background-color: #4CAF50;"></span> R - Responsible</div>
+                        <div class="legend-item"><span class="legend-color" style="background-color: #2196F3;"></span> A - Accountable</div>
+                        <div class="legend-item"><span class="legend-color" style="background-color: #FF9800;"></span> C - Consulted</div>
+                        <div class="legend-item"><span class="legend-color" style="background-color: #9E9E9E;"></span> I - Informed</div>
+                    </div>
+
+                    <div class="raci-tags mb-3">
+                        <div class="raci-tag R" draggable="true">R</div>
+                        <div class="raci-tag A" draggable="true">A</div>
+                        <div class="raci-tag C" draggable="true">C</div>
+                        <div class="raci-tag I" draggable="true">I</div>
+                    </div>
+
+                    <table class="raci-matrix" id="raci-table">
                 <thead>
                     <tr>
                         <th>Response Steps</th>
@@ -893,44 +992,56 @@
                 </tbody>
             </table>
 
-            <div class="controls">
-                <div class="control-group">
-                    <input type="text" id="new-task" placeholder="New step name">
-                    <a href="#" class="button" id="add-task">Add Step</a>
+                    <div class="controls mt-3">
+                        <div class="control-group">
+                            <input type="text" id="new-task" placeholder="New step name">
+                            <a href="#" class="button" id="add-task">Add Step</a>
+                        </div>
+                        <div class="control-group">
+                            <input type="text" id="new-role" placeholder="New role name">
+                            <a href="#" class="button" id="add-role">Add Role</a>
+                        </div>
+                    </div>
                 </div>
-                <div class="control-group">
-                    <input type="text" id="new-role" placeholder="New role name">
-                    <a href="#" class="button" id="add-role">Add Role</a>
+            </div>
+        </div>
+
+        <!-- Additional Information Section -->
+        <div class="card mb-3">
+            <div class="card-header" id="additionalHeading">
+                <h5 class="mb-0">
+                    <button class="btn btn-link collapsed" type="button" data-toggle="collapse" data-target="#additionalCollapse" aria-expanded="false" aria-controls="additionalCollapse">
+                        <i class="fas fa-info-circle text-secondary mr-2"></i>Additional Information
+                        <i class="fas fa-chevron-down float-right mt-1"></i>
+                    </button>
+                </h5>
+            </div>
+            <div id="additionalCollapse" class="collapse" aria-labelledby="additionalHeading" data-parent="#regular-form-content">
+                <div class="card-body">
+                    <div class="form-group">
+                        <label for="recoveryStrategiesSelect">@L("RecoveryStrategies")</label>
+                        <select id="recoveryStrategiesSelect" class="form-control" multiple="multiple" style="width: 100%;">
+                            @foreach (var recoveryStrategy in Model.BCPlanBCRevoveryStrategyList)
+                            {
+                                <option value="@recoveryStrategy.Id">@recoveryStrategy.DisplayName</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="linkedProcessesSelect">@L("LinkedProcess")</label>
+                        <select id="linkedProcessesSelect" class="form-control" multiple="multiple" style="width: 100%;">
+                            @foreach (var biProcess in Model.BCPlanBIProcessList)
+                            {
+                                <option value="@biProcess.Id">@biProcess.DisplayName</option>
+                            }
+                        </select>
+                    </div>
                 </div>
             </div>
+        </div>
 
-            <div class="additional-section">
-                <h2>Additional Information</h2>
-            <div class="form-group">
-                <label for="recoveryStrategiesSelect">@L("RecoveryStrategies")</label>
-                <select id="recoveryStrategiesSelect" class="form-control" multiple="multiple" style="width: 100%;">
-                    @foreach (var recoveryStrategy in Model.BCPlanBCRevoveryStrategyList)
-                    {
-                        <option value="@recoveryStrategy.Id">@recoveryStrategy.DisplayName</option>
-                    }
-                </select>
-            </div>
-            <div class="form-group">
-                <label for="linkedProcessesSelect">@L("LinkedProcess")</label>
-                <select id="linkedProcessesSelect" class="form-control" multiple="multiple" style="width: 100%;">
-                    @foreach (var biProcess in Model.BCPlanBIProcessList)
-                    {
-                        <option value="@biProcess.Id">@biProcess.DisplayName</option>
-                    }
-                </select>
-            </div>
-            </div>
+        <div id="matrix-view-container"></div>
 
-
-          
-      
-
-            <div id="matrix-view-container"></div>
     </div> <!-- End regular-form-content -->
 
     </form>

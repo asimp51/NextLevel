@@ -6,6 +6,21 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_BCExercises = "Pages.BCExercises";
+        public const string Pages_BCExercises_Create = "Pages.BCExercises.Create";
+        public const string Pages_BCExercises_Edit = "Pages.BCExercises.Edit";
+        public const string Pages_BCExercises_Delete = "Pages.BCExercises.Delete";
+
+        public const string Pages_DifficultyTypes = "Pages.DifficultyTypes";
+        public const string Pages_DifficultyTypes_Create = "Pages.DifficultyTypes.Create";
+        public const string Pages_DifficultyTypes_Edit = "Pages.DifficultyTypes.Edit";
+        public const string Pages_DifficultyTypes_Delete = "Pages.DifficultyTypes.Delete";
+
+        public const string Pages_ExerciseTypes = "Pages.ExerciseTypes";
+        public const string Pages_ExerciseTypes_Create = "Pages.ExerciseTypes.Create";
+        public const string Pages_ExerciseTypes_Edit = "Pages.ExerciseTypes.Edit";
+        public const string Pages_ExerciseTypes_Delete = "Pages.ExerciseTypes.Delete";
+
         public const string Pages_BCPlans = "Pages.BCPlans";
         public const string Pages_BCPlans_Create = "Pages.BCPlans.Create";
         public const string Pages_BCPlans_Edit = "Pages.BCPlans.Edit";

@@ -1,6 +1,37 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="BCPlan">B c plan</text>
+  <texts>    <text name="BCExercise">B c exercise</text>
+    <text name="GRC.BCM.BCExercise">BCExercise</text>
+    <text name="ScheduledDate">Scheduled date</text>
+    <text name="Scenario">Scenario</text>
+    <text name="BCExercisesHeaderInfo">B c exercises header info</text>
+    <text name="CreateNewBCExercise">Create new b c exercise</text>
+    <text name="EditBCExercise">Edit b c exercise</text>
+    <text name="DeleteBCExercise">Delete b c exercise</text>
+    <text name="BCExercises">B c exercises</text>
+    <text name="ExerciseTypeTitle">Exercise type title</text>
+    <text name="PickExerciseType">Pick exercise type</text>
+    <text name="SelectAExerciseType">Select a exercise type</text>
+    <text name="DifficultyTypeTitle">Difficulty type title</text>
+    <text name="PickDifficultyType">Pick difficulty type</text>
+    <text name="SelectADifficultyType">Select a difficulty type</text>
+    <text name="ScheduledDateRange">Scheduled date range</text>
+    <text name="BCN">B c n</text>
+    <text name="DifficultyType">Difficulty type</text>
+    <text name="GRC.BCN.DifficultyType">DifficultyType</text>
+    <text name="DifficultyTypesHeaderInfo">Difficulty types header info</text>
+    <text name="CreateNewDifficultyType">Create new difficulty type</text>
+    <text name="EditDifficultyType">Edit difficulty type</text>
+    <text name="DeleteDifficultyType">Delete difficulty type</text>
+    <text name="DifficultyTypes">Difficulty types</text>
+    <text name="ExerciseType">Exercise type</text>
+    <text name="GRC.BCM.ExerciseType">ExerciseType</text>
+    <text name="ExerciseTypesHeaderInfo">Exercise types header info</text>
+    <text name="CreateNewExerciseType">Create new exercise type</text>
+    <text name="EditExerciseType">Edit exercise type</text>
+    <text name="DeleteExerciseType">Delete exercise type</text>
+    <text name="ExerciseTypes">Exercise types</text>
+    <text name="BCPlan">B c plan</text>
     <text name="GRC.BCM.BCPlan">BCPlan</text>
     <text name="Responsibilities">Responsibilities</text>
     <text name="Criteria">Criteria</text>
@@ -8,10 +39,10 @@
     <text name="LinkedProcess">Linked process</text>
     <text name="RecoveryStrategies">Recovery strategies</text>
     <text name="BCPlansHeaderInfo">B c plans header info</text>
-    <text name="CreateNewBCPlan">Create new b c plan</text>
-    <text name="EditBCPlan">Edit b c plan</text>
-    <text name="DeleteBCPlan">Delete b c plan</text>
-    <text name="BCPlans">B c plans</text>
+    <text name="CreateNewBCPlan">Create new Plan</text>
+    <text name="EditBCPlan">Edit Plan</text>
+    <text name="DeleteBCPlan">Delete Plan</text>
+    <text name="BCPlans">Business Continuity Plan</text>
 	  <text name="BCP">BCP</text>
 
 	  <text name="SelectATblTeam">Select a tbl team</text>

@@ -383,7 +383,7 @@ namespace GRC.BCM
         /// <summary>
         /// Update process dependencies with bidirectional synchronization
         /// </summary>
-        public async Task UpdateProcessDependencies(int processId, string upstreamJson, string downstreamJson)
+        public async Task UpdateProcessDependencies(int processId, string upstreamJson, string downstreamJson, string dependenciesJson = null)
         {
             var currentProcess = await _lookup_biProcessRepository.GetAsync(processId);
             
@@ -398,6 +398,13 @@ namespace GRC.BCM
             // Update current process dependencies
             currentProcess.UpstreamDependenciesJson = upstreamJson;
             currentProcess.DownstreamDependenciesJson = downstreamJson;
+            
+            // Update dependenciesJson if provided
+            if (!string.IsNullOrWhiteSpace(dependenciesJson))
+            {
+                currentProcess.DependenciesJson = dependenciesJson;
+            }
+            
             await _lookup_biProcessRepository.UpdateAsync(currentProcess);
 
             // Sync bidirectional dependencies

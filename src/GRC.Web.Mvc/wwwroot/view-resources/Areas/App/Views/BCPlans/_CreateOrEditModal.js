@@ -37,12 +37,83 @@
             // Initialize BCP Builder functionality
             initializeBCPBuilder();
             
+            // Check the mode and setup accordingly
+            var args = _modalManager.getArgs();
+            if (args && args.isUploadMode === true) {
+                setupUploadMode();
+            } else if (args && args.isUploadMode === false) {
+                setupCreateMode();
+            }
+            
             // Initialize attachment visibility
             initializeAttachmentVisibility();
             
             // Initialize file upload functionality
             setupBCPlanAttachmentPanel();
+            
+            // Initialize collapsible panels
+            initializeCollapsiblePanels();
         };
+        
+        function setupUploadMode() {
+            var modal = _modalManager.getModal();
+            
+            // Hide the IsAttachment radio buttons section
+            modal.find('.form-group').has('input[name="isAttachment"]').hide();
+            
+            // Set IsAttachment to true and trigger change
+            modal.find('input[name="isAttachment"][value="true"]').prop('checked', true).trigger('change');
+            
+            // Add a hidden input to ensure the value is submitted
+            if (!modal.find('input[name="isAttachmentUploadMode"]').length) {
+                modal.find('form[name="BCPlanInformationsForm"]').append('<input type="hidden" name="isAttachmentUploadMode" value="true" />');
+            }
+            
+            // Update modal title to indicate upload mode
+            modal.find('.modal-title').text('Upload Business Continuity Plan');
+        }
+        
+        function setupCreateMode() {
+            var modal = _modalManager.getModal();
+            
+            // Hide the IsAttachment radio buttons section
+            modal.find('.form-group').has('input[name="isAttachment"]').hide();
+            
+            // Set IsAttachment to false and trigger change
+            modal.find('input[name="isAttachment"][value="false"]').prop('checked', true).trigger('change');
+            
+            // Add a hidden input to ensure the value is submitted
+            if (!modal.find('input[name="isAttachmentCreateMode"]').length) {
+                modal.find('form[name="BCPlanInformationsForm"]').append('<input type="hidden" name="isAttachmentCreateMode" value="false" />');
+            }
+            
+            // Update modal title to indicate create mode
+            modal.find('.modal-title').text('Create New Business Continuity Plan');
+        }
+        
+        function initializeCollapsiblePanels() {
+            var modal = _modalManager.getModal();
+            
+            // Handle collapse events for chevron rotation
+            modal.find('.collapse').on('show.bs.collapse', function() {
+                var button = modal.find('[data-target="#' + this.id + '"]');
+                button.removeClass('collapsed');
+            });
+            
+            modal.find('.collapse').on('hide.bs.collapse', function() {
+                var button = modal.find('[data-target="#' + this.id + '"]');
+                button.addClass('collapsed');
+            });
+            
+            // Expand first panel by default when in create mode
+            var args = _modalManager.getArgs();
+            if (args && args.isUploadMode === false) {
+                // In create mode, expand the first panel (Purpose and Objective)
+                setTimeout(function() {
+                    modal.find('#purposeCollapse').collapse('show');
+                }, 100);
+            }
+        }
         
         function initializeBCPBuilder() {
             var modal = _modalManager.getModal();
@@ -905,7 +976,18 @@
             bcPlan.recoveryStrategies = recoveryStrategiesText;
             bcPlan.linkedProcess = linkedProcessesText;
             bcPlan.teams = teamsText;
-            bcPlan.isAttachment = modal.find('input[name="isAttachment"]:checked').val() === 'true';
+            
+            // Check for upload mode, create mode, or regular attachment mode
+            var isUploadMode = modal.find('input[name="isAttachmentUploadMode"]').length > 0;
+            var isCreateMode = modal.find('input[name="isAttachmentCreateMode"]').length > 0;
+            
+            if (isUploadMode) {
+                bcPlan.isAttachment = true;
+            } else if (isCreateMode) {
+                bcPlan.isAttachment = false;
+            } else {
+                bcPlan.isAttachment = modal.find('input[name="isAttachment"]:checked').val() === 'true';
+            }
             
 			 _modalManager.setBusy(true);
 			 _bcPlansService.createOrEdit(

@@ -185,7 +185,11 @@
         });
 
         $('#CreateNewBCPlanButton').click(function () {
-            _createOrEditModal.open();
+            _createOrEditModal.open({ isUploadMode: false });
+        });
+
+        $('#UploadBCPlanButton').click(function () {
+            _createOrEditModal.open({ isUploadMode: true });
         });
 
 

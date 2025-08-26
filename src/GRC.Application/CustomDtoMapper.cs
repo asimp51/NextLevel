@@ -1,4 +1,6 @@
-﻿using GRC.SalesVisitManager.Dtos;
+﻿using GRC.BCN.Dtos;
+using GRC.BCN;
+using GRC.SalesVisitManager.Dtos;
 using GRC.SalesVisitManager;
 using GRC.BCM.Dtos;
 using GRC.BCM;
@@ -130,6 +132,12 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditBCExerciseDto, BCExercise>().ReverseMap();
+            configuration.CreateMap<BCExerciseDto, BCExercise>().ReverseMap();
+            configuration.CreateMap<CreateOrEditDifficultyTypeDto, DifficultyType>().ReverseMap();
+            configuration.CreateMap<DifficultyTypeDto, DifficultyType>().ReverseMap();
+            configuration.CreateMap<CreateOrEditExerciseTypeDto, ExerciseType>().ReverseMap();
+            configuration.CreateMap<ExerciseTypeDto, ExerciseType>().ReverseMap();
             configuration.CreateMap<CreateOrEditBCPlanDto, BCPlan>().ReverseMap();
             configuration.CreateMap<BCPlanDto, BCPlan>().ReverseMap();
             configuration.CreateMap<CreateOrEditBCRevoveryStrategyDto, BCRevoveryStrategy>().ReverseMap();

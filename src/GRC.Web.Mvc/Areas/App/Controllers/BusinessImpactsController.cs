@@ -110,6 +110,7 @@ namespace GRC.Web.Areas.App.Controllers
             getBIProcessForEditOutput = await _biProcessesAppService.GetProcessForView(processId);
             var viewModel = new CreateOrEditBIProcessModalViewModel()
             {
+                BusinessImpactOrganizationUnitList = await _businessImpactsAppService.GetAllOrganizationUnitForTableDropdown(),
                 BIProcess = getBIProcessForEditOutput.BIProcess,
                 RiskActivityActivity = departmentName,
                 RiskActivityId = departmentId,
@@ -163,10 +164,11 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
         [HttpPost]
-        public async Task<JsonResult> GetProcessesByDepartments(int[] departmentIds)
+        public async Task<JsonResult> GetProcessesByDepartments([FromBody] GetProcessesByDepartmentsRequest request)
         {
             try
             {
+                var departmentIds = request?.DepartmentIds ?? new int[0];
                 var processes = await _businessImpactsAppService.GetProcessesByDepartments(departmentIds);
                 return Json(new { success = true, result = processes });
             }
@@ -174,6 +176,11 @@ namespace GRC.Web.Areas.App.Controllers
             {
                 return Json(new { success = false, message = ex.Message });
             }
+        }
+
+        public class GetProcessesByDepartmentsRequest
+        {
+            public int[] DepartmentIds { get; set; }
         }
 
         [AbpMvcAuthorize(AppPermissions.Pages_BusinessImpacts_Create, AppPermissions.Pages_BusinessImpacts_Edit)]

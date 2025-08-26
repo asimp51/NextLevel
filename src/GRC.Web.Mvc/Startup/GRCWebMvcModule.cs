@@ -159,7 +159,7 @@ namespace GRC.Web.Startup
             workManager.Add(IocManager.Resolve<SubscriptionExpireEmailNotifierWorker>());
             workManager.Add(IocManager.Resolve<OverdueTaskStatus>());
             workManager.Add(IocManager.Resolve<QuizMaker>());
-            workManager.Add(IocManager.Resolve<AuditDueDate>());
+          //  workManager.Add(IocManager.Resolve<AuditDueDate>());
             if (Configuration.Auditing.IsEnabled && ExpiredAuditLogDeleterWorker.IsEnabled)
             {
                 workManager.Add(IocManager.Resolve<ExpiredAuditLogDeleterWorker>());

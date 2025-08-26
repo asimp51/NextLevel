@@ -4,6 +4,9 @@
     {
         public static class Common
         {
+            public const string BCExercises = "BCM.BCExercises";
+            public const string DifficultyTypes = "BCN.DifficultyTypes";
+            public const string ExerciseTypes = "BCM.ExerciseTypes";
             public const string BCPlans = "BCM.BCPlans";
 
             public const string BCRevoveryStrategies = "BCM.BCRevoveryStrategies";

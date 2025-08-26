@@ -163,33 +163,40 @@ namespace GRC.BCM
 
         public async Task CreateOrEdit(CreateOrEditBIProcessDto input)
         {
-            //         if(input.Id == null){
-            //	await Create(input);
-            //}
-            //else{
-            //	await Update(input);
-            //}
-
-            foreach (var itm in input.BIProcesses)
+            if (input.Id == null)
             {
-                if (itm.Id != 0)
+                await Create(input);
+            }
+            else if(input.BIProcesses.Count >0)
+            {
+                foreach (var itm in input.BIProcesses)
                 {
-                    var biProcess = await _biProcessRepository.FirstOrDefaultAsync((int)itm.Id);
-                    biProcess.Title = itm.Title;
-                    await _biProcessRepository.InsertOrUpdateAsync(biProcess);
-                }
-                else
-                {
-
-                    var biProcess1 = ObjectMapper.Map<BIProcess>(itm);
-                    biProcess1.OrganizationUnitId = input.OrganizationUnitId;
-                    if (AbpSession.TenantId != null)
+                    if (itm.Id != 0)
                     {
-                        biProcess1.TenantId = (int?)AbpSession.TenantId;
+                        var biProcess = await _biProcessRepository.FirstOrDefaultAsync((int)itm.Id);
+                        biProcess.Title = itm.Title;
+                        await _biProcessRepository.InsertOrUpdateAsync(biProcess);
                     }
-                    await _biProcessRepository.InsertOrUpdateAsync(biProcess1);
+                    else
+                    {
+
+                        var biProcess1 = ObjectMapper.Map<BIProcess>(itm);
+                        biProcess1.OrganizationUnitId = input.OrganizationUnitId;
+                        if (AbpSession.TenantId != null)
+                        {
+                            biProcess1.TenantId = (int?)AbpSession.TenantId;
+                        }
+                        await _biProcessRepository.InsertOrUpdateAsync(biProcess1);
+                    }
                 }
             }
+            else
+            {
+                await Update(input);
+
+            }
+
+
 
         }
         public async Task UpdateGeneral(dynamic input)
@@ -244,55 +251,25 @@ namespace GRC.BCM
                 ResourcesJson = Convert.ToString(input.resourcesJson),
                 ImpactMatrix = Convert.ToString(input.impactMatrix)
             };
-            
-            // Handle BIGenerals data
-            await _biGeneralsAppService.CreateOrEdit(biGeneralDto);
-            
-            var biProcess = await _biProcessRepository.FirstOrDefaultAsync(processId);
-            
-            // Save dependency JSON data to BIProcess fields  
             if (!string.IsNullOrWhiteSpace(Convert.ToString(input.UpstreamDependenciesJson)))
             {
-                biProcess.UpstreamDependenciesJson = Convert.ToString(input.UpstreamDependenciesJson);
+                biGeneralDto.UpstreamDependenciesJson = Convert.ToString(input.UpstreamDependenciesJson);
             }
-            
+
             if (!string.IsNullOrWhiteSpace(Convert.ToString(input.DownstreamDependenciesJson)))
             {
-                biProcess.DownstreamDependenciesJson = Convert.ToString(input.DownstreamDependenciesJson);
+                biGeneralDto.DownstreamDependenciesJson = Convert.ToString(input.DownstreamDependenciesJson);
             }
-            
+
             if (!string.IsNullOrWhiteSpace(Convert.ToString(input.DependenciesJson)))
             {
-                biProcess.DependenciesJson = Convert.ToString(input.DependenciesJson);
+                biGeneralDto.DependenciesJson = Convert.ToString(input.DependenciesJson);
             }
-            
-            await _biProcessRepository.UpdateAsync(biProcess);
-            
-            // Handle bidirectional dependency synchronization if dependency data is provided
-            string upstreamJson = Convert.ToString(input.UpstreamDependenciesJson);
-            string downstreamJson = Convert.ToString(input.DownstreamDependenciesJson);
-            
-            if (!string.IsNullOrWhiteSpace(upstreamJson) || !string.IsNullOrWhiteSpace(downstreamJson))
-            {
-                // Use the injected BIGeneralsAppService for dependency sync
-                await _biGeneralsAppService.UpdateProcessDependencies(
-                    biProcess.Id, 
-                    upstreamJson ?? string.Empty, 
-                    downstreamJson ?? string.Empty
-                );
-            }
+
+            // Handle BIGenerals data
+            await _biGeneralsAppService.CreateOrEdit(biGeneralDto);
         }
-        //public async Task CreateOrEdit(CreateOrEditBIProcessDto input)
-        //{
-        //    if (input.Id == null)
-        //    {
-        //        await Create(input);
-        //    }
-        //    else
-        //    {
-        //        await Update(input);
-        //    }
-        //}
+   
 
         protected virtual async Task Create(CreateOrEditBIProcessDto input)
         {

@@ -1,4 +1,5 @@
-﻿using GRC.SalesVisitManager;
+﻿using GRC.BCN;
+using GRC.SalesVisitManager;
 using GRC.BCM;
 using GRC.TrainingManagement;
 using GRC.KPIManagement;
@@ -67,6 +68,12 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<BCExercise> BCExercises { get; set; }
+
+        public virtual DbSet<DifficultyType> DifficultyTypes { get; set; }
+
+        public virtual DbSet<ExerciseType> ExerciseTypes { get; set; }
+
         public virtual DbSet<BCPlan> BCPlans { get; set; }
 
         public virtual DbSet<BCRevoveryStrategy> BCRevoveryStrategies { get; set; }
@@ -893,10 +900,22 @@ namespace GRC.EntityFrameworkCore
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<BCPlan>(b =>
+            modelBuilder.Entity<BCExercise>(b =>
             {
                 b.HasIndex(e => new { e.TenantId });
             });
+            modelBuilder.Entity<DifficultyType>(d =>
+                       {
+                           d.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<ExerciseType>(x =>
+                       {
+                           x.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<BCPlan>(b =>
+                       {
+                           b.HasIndex(e => new { e.TenantId });
+                       });
             modelBuilder.Entity<BCRevoveryStrategy>(b =>
                        {
                            b.HasIndex(e => new { e.TenantId });

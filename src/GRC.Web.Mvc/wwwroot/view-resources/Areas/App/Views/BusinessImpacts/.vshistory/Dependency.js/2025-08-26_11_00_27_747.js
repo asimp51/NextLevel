@@ -1,0 +1,1119 @@
+﻿(function () {
+    $(function () {
+
+        // Initialize page
+        // LoadCompanies();
+
+        var _businessImpactsService = abp.services.app.businessImpacts;
+
+        $('.date-picker').datetimepicker({
+            locale: abp.localization.currentLanguage.name,
+            format: 'L'
+        });
+
+        var _permissions = {
+            create: abp.auth.hasPermission('Pages.BusinessImpacts.Create'),
+            edit: abp.auth.hasPermission('Pages.BusinessImpacts.Edit'),
+            'delete': abp.auth.hasPermission('Pages.BusinessImpacts.Delete')
+        };
+
+        var _OpenDependencyModal = new app.XLModalManager({
+            viewUrl: abp.appPath + 'App/BusinessImpacts/DependencyModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/BIProcesses/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditBIProcessModal'
+        });
+
+
+        // Handle company selection change
+        $('#organizationUnitId').on('change', function (e) {
+            var id = this.value;
+            if (id) {
+                GetDepartmentDependencies(id);
+            } else {
+                ClearDepartmentContent();
+            }
+        });
+
+        // Load first company and its departments on page load (like ContextOfOrganizations)
+        setTimeout(function () {
+            var firstCompany = $('#organizationUnitId option:first').val(); // Get the first company
+            if (firstCompany) {
+                $('#organizationUnitId').val(firstCompany);
+                GetDepartmentDependencies(firstCompany);
+            }
+        }, 100);
+
+        // Export report button
+        $('#exportReport').on('click', function () {
+            var companyId = $('#organizationUnitId').val();
+            if (!companyId) {
+                abp.notify.warn('Please select a company first');
+                return;
+            }
+            ExportDependenciesReport(companyId);
+        });
+
+        function LoadCompanies() {
+            // Load organization units (companies) - you may need to adjust this service call
+            $.ajax({
+                type: "GET",
+                url: abp.appPath + 'App/BusinessImpacts/GetCompanies', // You'll need to implement this
+                success: function (data) {
+                    var $select = $('#organizationUnitId');
+                    // $select.empty().append('<option value="">Select Company</option>');
+                    debugger
+                    if (data && data.result) {
+                        $.each(data.result.result, function (index, item) {
+                            $select.append($('<option></option>').val(item.id).text(item.displayName));
+                        });
+                    }
+                },
+                error: function () {
+                    abp.notify.error('Error loading companies');
+                }
+            });
+        }
+
+        function GetDepartmentDependencies(companyId) {
+            abp.ui.setBusy();
+
+            $.ajax({
+                type: "POST",
+                url: abp.appPath + 'App/BusinessImpacts/GetDepartments',
+                dataType: "html",
+                data: { Id: companyId },
+                success: function (data) {
+                    abp.ui.clearBusy();
+                    $("#departmentTabs").html("");
+                    $("#departmentTabContent").html("");
+
+                    // Insert the returned HTML directly
+                    $("#departmentContainer").html(data);
+
+                    // Auto-load content for first department
+                    var firstDeptId = $('#myTab .nav-link:first').attr('id');
+                    var firstDeptTitle = $('#myTab .nav-link:first').data('title');
+
+                    if (firstDeptId) {
+                        LoadDependencyContent(firstDeptId, firstDeptTitle);
+                    }
+
+                    // Initialize tab click handlers
+                    InitializeDepartmentTabHandlers();
+                },
+                error: function () {
+                    abp.ui.clearBusy();
+                    abp.notify.error('Error loading department dependencies');
+                }
+            });
+        }
+
+        function ClearDepartmentContent() {
+            $("#departmentTabs").html('<div class="text-muted text-center p-4">Please select a company to view department dependencies</div>');
+            $("#departmentTabContent").html('');
+        }
+
+        function LoadDependencyContent(departmentId, departmentName) {
+            // Load specific department dependency content using DependencyBook method (same as ContextBook)
+            abp.ui.setBusy();
+
+            $.ajax({
+                type: "POST",
+                url: abp.appPath + 'App/BusinessImpacts/DependencyBook',
+                data: { id: departmentId },
+                success: function (data) {
+                    debugger
+                    abp.ui.clearBusy();
+                    $('#v-pills-home' + departmentId).html(data);
+                },
+                error: function () {
+                    abp.ui.clearBusy();
+                    abp.notify.error('Error loading department dependency content');
+                }
+            });
+        }
+
+        function ExportDependenciesReport(companyId) {
+            abp.ui.setBusy();
+
+            $.ajax({
+                type: "POST",
+                url: abp.appPath + 'App/BusinessImpacts/ExportDependenciesReport',
+                data: { companyId: companyId },
+                success: function (data) {
+                    abp.ui.clearBusy();
+                    if (data.success) {
+                        window.open(data.fileUrl, '_blank');
+                        abp.notify.success('Dependencies report exported successfully');
+                    } else {
+                        abp.notify.error('Error exporting report');
+                    }
+                },
+                error: function () {
+                    abp.ui.clearBusy();
+                    abp.notify.error('Error exporting dependencies report');
+                }
+            });
+        }
+
+        function InitializeDepartmentTabHandlers() {
+            // Bootstrap tab event handler for proper tab switching (same as ContextOfOrganizations)
+            $(document).off('shown.bs.tab', '#myTab .nav-link');
+            $(document).on('shown.bs.tab', '#myTab .nav-link', function (e) {
+                var departmentId = $(e.target).attr('id');
+                var departmentName = $(e.target).data('title');
+
+                if (departmentId && departmentName) {
+                    LoadDependencyContent(departmentId, departmentName);
+                }
+            });
+        }
+
+        // Handle Add Dependency button clicks
+        $(document).on('click', '.add-dependency-btn', function (e) {
+            e.preventDefault();
+            var dataTitle = $('.nav-link.active').data('title');
+
+            var processId = $(this).data('process-id');
+            var processName = $(this).data('process-name');
+            var departmentId = $(this).data('department-id');
+            var departmentName = dataTitle;
+            _OpenDependencyModal.open({ processId: processId, processName: processName, departmentId: departmentId, departmentName: departmentName });
+        });
+
+        // Handle View Dependencies button clicks
+        $(document).on('click', '.view-dependencies-btn', function (e) {
+            e.preventDefault();
+
+            var processId = $(this).data('process-id');
+            var processName = $(this).data('process-name');
+
+            ViewProcessDependencies(processId, processName);
+        });
+
+        // Dependency Modal Functions
+        function OpenDependencyModal(processId, processName, departmentId, departmentName) {
+            // Set modal data
+            $('#currentProcessId').val(processId);
+            $('#currentDepartmentId').val(departmentId);
+            $('#modalProcessName').text(processName);
+            $('#modalDepartmentName').text(departmentName);
+
+            // Load departments for dropdowns
+            LoadDepartmentsForModal();
+
+            // Show modal
+            $('#dependencyModal').modal('show');
+        }
+
+        function LoadDepartmentsForModal() {
+            var companyId = $('#organizationUnitId').val();
+            if (!companyId) return;
+
+            $.ajax({
+                type: "GET",
+                url: abp.appPath + 'App/BusinessImpacts/GetAllDepartments',
+                data: { companyId: companyId },
+                success: function (data) {
+                    var options = '';
+                    if (data.result) {
+                        $.each(data.result, function (index, dept) {
+                            options += '<option value="' + dept.id + '">' + dept.displayName + '</option>';
+                        });
+                    }
+
+                    $('#upstreamDepartments, #downstreamDepartments').html(options);
+
+                    // Initialize Select2
+                    $('#upstreamDepartments, #downstreamDepartments').select2({
+                        dropdownParent: $('#dependencyModal'),
+                        placeholder: 'Select departments...',
+                        
+                    });
+
+                    $('#upstreamProcesses, #downstreamProcesses').select2({
+                        dropdownParent: $('#dependencyModal'),
+                        placeholder: 'Select processes...',
+                       
+                    });
+                },
+                error: function () {
+                    abp.notify.error('Error loading departments for modal');
+                }
+            });
+        }
+
+        // Handle department selection in modal to load processes
+        $(document).on('change', '#UpDepartments', function () {
+            // Save current process selections before loading new processes
+            var currentProcesses = $('#upstreamProcesses').val() || [];
+            LoadProcessesForDepartments($(this).val(), '#upstreamProcesses', 'upstream', function(success) {
+                if (success && currentProcesses.length > 0) {
+                    // Restore process selections that are still available
+                    setTimeout(function() {
+                        var availableProcesses = $('#upstreamProcesses option').map(function() { return this.value; }).get();
+                        var restoreProcesses = currentProcesses.filter(function(id) {
+                            return availableProcesses.includes(id);
+                        });
+                        if (restoreProcesses.length > 0) {
+                            $('#upstreamProcesses').val(restoreProcesses).trigger('change');
+                        }
+                    }, 100);
+                }
+            });
+        });
+
+        $(document).on('change', '#DnDepartments', function () {
+            // Save current process selections before loading new processes
+            var currentProcesses = $('#downstreamProcesses').val() || [];
+            LoadProcessesForDepartments($(this).val(), '#downstreamProcesses', 'downstream', function(success) {
+                if (success && currentProcesses.length > 0) {
+                    // Restore process selections that are still available
+                    setTimeout(function() {
+                        var availableProcesses = $('#downstreamProcesses option').map(function() { return this.value; }).get();
+                        var restoreProcesses = currentProcesses.filter(function(id) {
+                            return availableProcesses.includes(id);
+                        });
+                        if (restoreProcesses.length > 0) {
+                            $('#downstreamProcesses').val(restoreProcesses).trigger('change');
+                        }
+                    }, 100);
+                }
+            });
+        });
+
+        function LoadProcessesForDepartments(departmentIds, processSelectId, type, callback) {
+            console.log('=== LoadProcessesForDepartments called ===');
+            console.log('Department IDs:', departmentIds);
+            console.log('Target selector:', processSelectId);
+            console.log('Type:', type);
+            console.log('Has callback:', !!callback);
+
+            if (!departmentIds || departmentIds.length === 0) {
+                console.log('No departments provided, disabling dropdown');
+                $(processSelectId).prop('disabled', true);
+                $(processSelectId).empty().append('<option value="">Select departments first</option>');
+                $(processSelectId).trigger('change');
+                if (callback) callback(false);
+                return;
+            }
+
+            console.log('Making AJAX call to GetProcessesByDepartments with:', departmentIds);
+
+            var requestData = { departmentIds: departmentIds };
+            var jsonData = JSON.stringify(requestData);
+            console.log('Request data object:', requestData);
+            console.log('JSON string being sent:', jsonData);
+
+            $.ajax({
+                type: "POST",
+                url: abp.appPath + 'App/BusinessImpacts/GetProcessesByDepartments',
+                data: jsonData,
+                contentType: "application/json; charset=utf-8",
+                success: function (response) {
+                    debugger
+                    console.log('=== AJAX Success Response ===');
+                    console.log('Full response:', response);
+                    console.log('Response.success:', response.success);
+                    console.log('Response.result length:', response.result ? response.result.result.length : 'N/A');
+
+                    if (response.success && response.result) {
+                        console.log('Calling PopulateProcessDropdown with', response.result.result.length, 'processes');
+                        PopulateProcessDropdown(response.result.result, processSelectId);
+                        console.log('Process dropdown populated, calling callback with success=true');
+                        if (callback) callback(true, response.result);
+                    } else {
+                        console.error('Failed to load processes - success:', response.success, 'message:', response.message);
+                        $(processSelectId).prop('disabled', true);
+                        $(processSelectId).empty().append('<option value="">No processes found</option>');
+                        if (callback) callback(false);
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.error('=== AJAX Error ===');
+                    console.error('Status:', status);
+                    console.error('Error:', error);
+                    console.error('Response text:', xhr.responseText);
+
+                    $(processSelectId).prop('disabled', true);
+                    $(processSelectId).empty().append('<option value="">Error loading processes</option>');
+                    if (callback) callback(false);
+                }
+            });
+        }
+
+        function PopulateProcessDropdown(processes, targetSelector) {
+            $(targetSelector).empty();
+            $(targetSelector).prop('disabled', false);
+
+            // Add default option
+            $(targetSelector).append('<option value="">Select processes</option>');
+
+            // Group processes by department
+            var groupedProcesses = {};
+            $.each(processes, function (index, process) {
+                var deptName = process.organizationUnitDisplayName || 'Unknown Department';
+
+                if (!groupedProcesses[deptName]) {
+                    groupedProcesses[deptName] = [];
+                }
+                groupedProcesses[deptName].push(process);
+            });
+
+            // Add optgroups for each department
+            $.each(groupedProcesses, function (deptName, deptProcesses) {
+                var optgroup = $('<optgroup>').attr('label', deptName);
+
+                $.each(deptProcesses, function (index, process) {
+                    var option = $('<option>')
+                        .val(process.id)
+                        .text(process.title)
+                        .data('department', deptName);
+                    optgroup.append(option);
+                });
+
+                $(targetSelector).append(optgroup);
+            });
+
+            // Reinitialize Select2 if present
+            if ($(targetSelector).hasClass('select2-hidden-accessible')) {
+                $(targetSelector).trigger('change');
+            }
+        }
+
+        // Handle process selection to show dependency table
+        $(document).on('change', '#upstreamProcesses', function () {
+            // Check if table already has JSON data - if so, don't recreate it
+            var hasExistingData = $('#upstreamTableBody tr').length > 0;
+            if (hasExistingData) {
+                console.log('Upstream table already has data (from JSON), skipping recreation');
+                return;
+            }
+            console.log('Creating upstream table from dropdown selections');
+            UpdateDependencyTable('upstream');
+        });
+
+        $(document).on('change', '#downstreamProcesses', function () {
+            // Check if table already has JSON data - if so, don't recreate it
+            var hasExistingData = $('#downstreamTableBody tr').length > 0;
+            if (hasExistingData) {
+                console.log('Downstream table already has data (from JSON), skipping recreation');
+                return;
+            }
+            console.log('Creating downstream table from dropdown selections');
+            UpdateDependencyTable('downstream');
+        });
+
+        function UpdateDependencyTable(type) {
+            var processSelectId = '#' + type + 'Processes';
+            var tableContainerId = '#' + type + 'TableContainer';
+            var tableBodyId = '#' + type + 'TableBody';
+            var deptCountId = '#' + type + 'DeptCount';
+            var processCountId = '#' + type + 'ProcessCount';
+
+            var selectedProcesses = $(processSelectId).val();
+
+            if (!selectedProcesses || selectedProcesses.length === 0) {
+                $(tableContainerId).hide();
+                return;
+            }
+
+            // Preserve existing dependency levels before clearing table
+            var existingLevels = {};
+            $(tableBodyId + ' tr').each(function() {
+                var processId = $(this).data('process-id');
+                var level = $(this).find('.dependency-slider').val();
+                if (processId && level) {
+                    existingLevels[processId] = parseInt(level);
+                }
+            });
+            console.log('Preserving existing dependency levels:', existingLevels);
+
+            // Clear existing table
+            $(tableBodyId).html('');
+
+            // Group processes by department
+            var processGroups = {};
+            var uniqueDepartments = new Set();
+
+            $.each(selectedProcesses, function (index, processId) {
+                var processOption = $(processSelectId + ' option[value="' + processId + '"]');
+                var processName = processOption.text();
+                var departmentName = processOption.data('department');
+
+                console.log('Processing:', processId, processName, departmentName);
+
+                uniqueDepartments.add(departmentName);
+
+                if (!processGroups[departmentName]) {
+                    processGroups[departmentName] = [];
+                }
+                processGroups[departmentName].push({
+                    id: processId,
+                    name: processName
+                });
+            });
+
+            console.log('Process groups:', processGroups);
+            console.log('Unique departments:', Array.from(uniqueDepartments));
+
+            // Create table rows with rowspan for departments (same structure as JSON loading)
+            var rowIndex = 0;
+            $.each(processGroups, function (departmentName, processes) {
+                console.log('Creating rows for department:', departmentName, 'with', processes.length, 'processes');
+                
+                $.each(processes, function (processIndex, process) {
+                    var isFirstProcessInDept = processIndex === 0;
+                    var departmentRowspan = processes.length;
+                    
+                    // Get existing level or default to 2
+                    var dependencyLevel = existingLevels[process.id] || 2;
+                    
+                    var row = '<tr data-process-id="' + process.id + '" data-type="' + type + '">';
+                    
+                    // Add department cell only for first process in department (with rowspan)
+                    if (isFirstProcessInDept) {
+                        if (departmentRowspan > 1) {
+                            row += '<td class="align-middle" rowspan="' + departmentRowspan + '"><strong>' + departmentName + '</strong></td>';
+                        } else {
+                            row += '<td class="align-middle"><strong>' + departmentName + '</strong></td>';
+                        }
+                    }
+                    
+                    row += '<td class="align-middle">' + process.name + '</td>';
+                    row += '<td class="text-center">';
+                    row += '  <div class="dependency-level-container">';
+                    row += '    <input type="range" class="form-control-range dependency-slider" id="modal_slider_' + rowIndex + '" min="1" max="3" value="' + dependencyLevel + '" data-process-id="' + process.id + '" data-type="' + type + '">';
+                    row += '    <div class="slider-labels mt-1">';
+                    row += '      <span class="badge1 badge-success level-low' + (dependencyLevel == 1 ? ' active' : '') + '">Low</span>';
+                    row += '      <span class="badge1 badge-warning level-medium' + (dependencyLevel == 2 ? ' active' : '') + '">Medium</span>';
+                    row += '      <span class="badge1 badge-danger level-high' + (dependencyLevel == 3 ? ' active' : '') + '">High</span>';
+                    row += '    </div>';
+                    row += '  </div>';
+                    row += '</td>';
+                    row += '</tr>';
+                    
+                    $(tableBodyId).append(row);
+                    rowIndex++;
+                    
+                    console.log('Added row for process:', process.name, 'with level:', dependencyLevel);
+                });
+            });
+
+            // Update counts
+            $(deptCountId).text(uniqueDepartments.size);
+            $(processCountId).text(selectedProcesses.length);
+
+            console.log('Final table - Departments:', uniqueDepartments.size, 'Processes:', selectedProcesses.length);
+
+            // Show table and initialize sliders
+            $(tableContainerId).show();
+            
+            // Initialize sliders (same as JSON loading functions)
+            InitializeDependencySliders();
+        }
+        
+        function InitializeDependencySliders() {
+            // Initialize dependency level sliders (same as modal version)
+            $('.dependency-slider').off('input').on('input', function() {
+                var slider = $(this);
+                var value = parseInt(slider.val());
+                var container = slider.closest('.dependency-level-container');
+                
+                // Update badge states
+                container.find('.badge1').removeClass('active');
+                if (value === 1) {
+                    container.find('.level-low').addClass('active');
+                } else if (value === 2) {
+                    container.find('.level-medium').addClass('active');
+                } else if (value === 3) {
+                    container.find('.level-high').addClass('active');
+                }
+            });
+        }
+
+        function CreateDependencyTableRow(departmentName, process, type) {
+            var rowId = type + '_' + process.id;
+
+            var row = '<tr data-process-id="' + process.id + '" data-type="' + type + '">';
+            row += '<td>' + departmentName + '</td>';
+            row += '<td>' + process.name + '</td>';
+            row += '<td>';
+            row += '  <div class="dependency-level-container">';
+            row += '    <input type="range" class="form-control-range dependency-slider" id="slider_' + rowId + '" min="1" max="3" value="2" data-process-id="' + process.id + '" data-type="' + type + '">';
+            row += '    <div class="slider-labels">';
+            row += '      <span class="badge level-low" data-level="1">Low</span>';
+            row += '      <span class="badge level-medium active" data-level="2">Medium</span>';
+            row += '      <span class="badge level-high" data-level="3">High</span>';
+            row += '    </div>';
+            row += '  </div>';
+            row += '</td>';
+            row += '</tr>';
+
+            return row;
+        }
+
+        // Handle dependency level slider changes
+        $(document).on('input', '.dependency-slider', function () {
+            var level = $(this).val();
+            var row = $(this).closest('tr');
+            var badges = row.find('.slider-labels .badge');
+
+            badges.removeClass('active');
+            badges.filter('[data-level="' + level + '"]').addClass('active');
+        });
+
+        // Handle badge clicks
+        $(document).on('click', '.slider-labels .badge', function () {
+            var level = $(this).data('level');
+            var slider = $(this).closest('tr').find('.dependency-slider');
+
+            slider.val(level).trigger('input');
+        });
+
+        // Save Dependencies
+        $(document).on('click', '#saveDependencies', function () {
+            SaveProcessDependencies();
+        });
+
+        function SaveProcessDependencies() {
+            var processId = $('#currentProcessId').val();
+            var upstreamDeps = CollectDependencyData('upstream');
+            var downstreamDeps = CollectDependencyData('downstream');
+
+            abp.ui.setBusy($('#dependencyModal'));
+
+            $.ajax({
+                type: "POST",
+                url: abp.appPath + 'App/BusinessImpacts/SaveProcessDependencies',
+                data: {
+                    processId: processId,
+                    upstreamDependencies: JSON.stringify(upstreamDeps),
+                    downstreamDependencies: JSON.stringify(downstreamDeps)
+                },
+                success: function (data) {
+                    abp.ui.clearBusy($('#dependencyModal'));
+                    if (data.success) {
+                        abp.notify.success('Dependencies saved successfully');
+                        $('#dependencyModal').modal('hide');
+                    } else {
+                        abp.notify.error(data.message || 'Error saving dependencies');
+                    }
+                },
+                error: function () {
+                    abp.ui.clearBusy($('#dependencyModal'));
+                    abp.notify.error('Error saving dependencies');
+                }
+            });
+        }
+
+        function CollectDependencyData(type) {
+            var dependencies = [];
+            var tableBodyId = '#' + type + 'TableBody';
+
+            $(tableBodyId + ' tr').each(function () {
+                var processId = $(this).data('process-id');
+                var level = $(this).find('.dependency-slider').val();
+                var departmentName = $(this).find('td:first').text();
+                var processName = $(this).find('td:nth-child(2)').text();
+
+                dependencies.push({
+                    processId: processId,
+                    level: parseInt(level),
+                    departmentName: departmentName,
+                    processName: processName
+                });
+            });
+
+            return dependencies;
+        }
+
+        function ViewProcessDependencies(processId, processName) {
+            // Implementation for viewing existing dependencies
+            abp.notify.info('View Dependencies functionality will be implemented');
+        }
+
+        // Functions for _DependencyModal.cshtml
+        window.LoadUpstreamDependenciesInModal = function (jsonData) {
+            if (!jsonData) return;
+
+            try {
+                var dependencies = JSON.parse(jsonData);
+                console.log('Loading upstream dependencies in modal:', dependencies);
+
+                PopulateUpstreamTableFromJSON(dependencies);
+
+            } catch (e) {
+                console.error('Error loading upstream dependencies in modal:', e);
+            }
+        };
+
+        window.LoadDownstreamDependenciesInModal = function (jsonData) {
+            if (!jsonData) return;
+
+            try {
+                var dependencies = JSON.parse(jsonData);
+                console.log('Loading downstream dependencies in modal:', dependencies);
+
+                PopulateDownstreamTableFromJSON(dependencies);
+
+            } catch (e) {
+                console.error('Error loading downstream dependencies in modal:', e);
+            }
+        };
+
+        function PopulateUpstreamTableFromJSON(dependencies) {
+            var tableBody = $('#upstreamTableBody');
+            tableBody.empty();
+
+            console.log('=== PopulateUpstreamTableFromJSON ===');
+            console.log('Total dependencies received:', dependencies.length);
+
+            // Group dependencies by department for rowspan
+            var groupedDependencies = {};
+            var upstreamDeps = [];
+
+            $.each(dependencies, function (index, dep) {
+                console.log('Processing dependency', index + 1, ':', dep);
+                
+                // Check both lowercase and uppercase property names (same as ProcessVC)
+                var depType = dep.type || dep.Type;
+                console.log('Dependency type:', depType);
+
+                if (depType === 'Upstream') {
+                    var processId = dep.processId || dep.ProcessId;
+                    var departmentId = dep.departmentId || dep.DepartmentId;
+                    var departmentName = dep.departmentName || dep.DepartmentName;
+                    var processTitle = dep.processTitle || dep.ProcessTitle;
+                    var dependencyLevel = dep.dependencyLevel || dep.DependencyLevel;
+
+                    console.log('Upstream dependency found:');
+                    console.log('  - Process ID:', processId);
+                    console.log('  - Department ID:', departmentId);
+                    console.log('  - Department Name:', departmentName);
+                    console.log('  - Process Title:', processTitle);
+                    console.log('  - Dependency Level:', dependencyLevel);
+
+                    var depData = {
+                        processId: processId,
+                        departmentId: departmentId,
+                        departmentName: departmentName,
+                        processTitle: processTitle,
+                        dependencyLevel: dependencyLevel
+                    };
+
+                    upstreamDeps.push(depData);
+
+                    // Group by department for rowspan
+                    var deptKey = departmentId + '_' + departmentName;
+                    console.log('  - Department key:', deptKey);
+                    
+                    if (!groupedDependencies[deptKey]) {
+                        groupedDependencies[deptKey] = {
+                            departmentId: departmentId,
+                            departmentName: departmentName,
+                            processes: []
+                        };
+                        console.log('  - Created new department group:', deptKey);
+                    }
+                    groupedDependencies[deptKey].processes.push(depData);
+                    console.log('  - Added to department group. Total processes in', deptKey + ':', groupedDependencies[deptKey].processes.length);
+                } else {
+                    console.log('  - Skipping non-upstream dependency');
+                }
+            });
+
+            console.log('Final grouped dependencies:', groupedDependencies);
+            console.log('Total upstream deps found:', upstreamDeps.length);
+            console.log('Total department groups:', Object.keys(groupedDependencies).length);
+
+            var rowIndex = 0;
+            var rowsAdded = 0;
+
+            // Create table rows with rowspan for departments
+            console.log('=== Creating Upstream Table Rows ===');
+            $.each(groupedDependencies, function (deptKey, deptData) {
+                console.log('Processing upstream department group:', deptKey, 'with', deptData.processes.length, 'processes');
+                
+                $.each(deptData.processes, function (processIndex, process) {
+                    var isFirstProcessInDept = processIndex === 0;
+                    var departmentRowspan = deptData.processes.length;
+
+                    console.log('  Creating upstream row for process:', process.processTitle, 'in department:', deptData.departmentName);
+                    console.log('  - First in dept:', isFirstProcessInDept, 'Rowspan:', departmentRowspan);
+
+                    var row = `<tr data-process-id="${process.processId}" data-department-id="${process.departmentId}">`;
+
+                    // Add department cell only for first process in department (with rowspan)
+                    if (isFirstProcessInDept) {
+                        if (departmentRowspan > 1) {
+                            row += `<td class="align-middle" rowspan="${departmentRowspan}"><strong>${deptData.departmentName}</strong></td>`;
+                            console.log('  - Added upstream department cell with rowspan:', departmentRowspan);
+                        } else {
+                            row += `<td class="align-middle"><strong>${deptData.departmentName}</strong></td>`;
+                            console.log('  - Added upstream department cell without rowspan');
+                        }
+                    } else {
+                        console.log('  - Skipped upstream department cell (not first in group)');
+                    }
+
+                    row += `
+                            <td class="align-middle">${process.processTitle}</td>
+                            <td class="text-center">
+                                <div class="dependency-level-container">
+                                    <input type="range" 
+                                           class="form-control-range dependency-slider" 
+                                           id="modal_slider_${rowIndex}" 
+                                           min="1" 
+                                           max="3" 
+                                           value="${process.dependencyLevel}" 
+                                           data-process-id="${process.processId}">
+                                    <div class="slider-labels mt-1">
+                                        <span class="badge1 badge-success level-low ${process.dependencyLevel == 1 ? 'active' : ''}">Low</span>
+                                        <span class="badge1 badge-warning level-medium ${process.dependencyLevel == 2 ? 'active' : ''}">Medium</span>
+                                        <span class="badge1 badge-danger level-high ${process.dependencyLevel == 3 ? 'active' : ''}">High</span>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>`;
+
+                    tableBody.append(row);
+                    console.log('  - Appended upstream row to table. Total rows so far:', rowsAdded + 1);
+                    rowIndex++;
+                    rowsAdded++;
+                });
+            });
+            
+            console.log('=== Upstream Table Creation Complete ===');
+            console.log('Total upstream rows added:', rowsAdded);
+
+            if (rowsAdded > 0) {
+                // Update table header counts
+                var uniqueDepartments = Object.keys(groupedDependencies).length;
+                $('#upstreamDeptCount').text(uniqueDepartments);
+                $('#upstreamProcessCount').text(rowsAdded);
+
+                // Extract unique department and process IDs for reverse population - FIXED VERSION
+                var uniqueDepartmentIds = [];
+                var uniqueProcessIds = [];
+
+                console.log('=== Extracting Department IDs - FIXED VERSION ===');
+                console.log('Total upstream deps to scan:', upstreamDeps.length);
+
+                // Use for loop instead of $.each to ensure we process ALL dependencies
+                for (var i = 0; i < upstreamDeps.length; i++) {
+                    var dep = upstreamDeps[i];
+                    console.log('Processing dep', i + 1, '- Dept:', dep.departmentName, 'Process:', dep.processTitle);
+                    
+                    // Extract department ID
+                    if (dep.departmentId != null && dep.departmentId !== undefined && dep.departmentId !== '') {
+                        var deptIdString = String(dep.departmentId); // Convert to string for comparison
+                        var alreadyExists = false;
+                        
+                        // Check if this department ID already exists
+                        for (var j = 0; j < uniqueDepartmentIds.length; j++) {
+                            if (String(uniqueDepartmentIds[j]) === deptIdString) {
+                                alreadyExists = true;
+                                break;
+                            }
+                        }
+                        
+                        if (!alreadyExists) {
+                            uniqueDepartmentIds.push(dep.departmentId);
+                            console.log('  → Added unique department ID:', dep.departmentId, '(', dep.departmentName, ')');
+                        } else {
+                            console.log('  → Department ID', dep.departmentId, 'already exists, skipping');
+                        }
+                    }
+                    
+                    // Extract process ID
+                    if (dep.processId != null && dep.processId !== undefined && dep.processId !== '') {
+                        var procIdString = String(dep.processId); // Convert to string for comparison
+                        var procAlreadyExists = false;
+                        
+                        // Check if this process ID already exists
+                        for (var k = 0; k < uniqueProcessIds.length; k++) {
+                            if (String(uniqueProcessIds[k]) === procIdString) {
+                                procAlreadyExists = true;
+                                break;
+                            }
+                        }
+                        
+                        if (!procAlreadyExists) {
+                            uniqueProcessIds.push(dep.processId);
+                            console.log('  → Added unique process ID:', dep.processId, '(', dep.processTitle, ')');
+                        } else {
+                            console.log('  → Process ID', dep.processId, 'already exists, skipping');
+                        }
+                    }
+                }
+
+                console.log('=== Final Extraction Results ===');
+                console.log('Unique Department IDs found:', uniqueDepartmentIds);
+                console.log('Unique Process IDs found:', uniqueProcessIds);
+
+                console.log('Reverse populating upstream dropdowns - Departments:', uniqueDepartmentIds, 'Processes:', uniqueProcessIds);
+                console.log('Department IDs type:', typeof uniqueDepartmentIds[0], 'Sample:', uniqueDepartmentIds[0]);
+
+                // Convert department IDs to numbers if they're strings, filter out invalid values
+                var departmentIdsAsNumbers = uniqueDepartmentIds
+                    .filter(function (id) { return id != null && id !== ''; })
+                    .map(function (id) {
+                        var num = parseInt(id, 10);
+                        console.log('Converting department ID:', id, '→', num);
+                        return num;
+                    })
+                    .filter(function (num) { return !isNaN(num); });
+
+                console.log('Converted department IDs:', departmentIdsAsNumbers);
+
+                // Select departments in UpDepartments dropdown (this will trigger LoadProcessesForDepartments)
+                $('#UpDepartments').val(departmentIdsAsNumbers).trigger('change');
+                console.log('Selected departments in dropdown:', $('#UpDepartments').val());
+
+                // Load processes for selected departments, then select the specific processes
+                LoadProcessesForDepartments(departmentIdsAsNumbers, '#upstreamProcesses', 'upstream', function (success, processData) {
+                    console.log('LoadProcessesForDepartments callback - success:', success);
+                    
+                    if (success) {
+                        console.log('Processes loaded successfully, now selecting:', uniqueProcessIds);
+                        
+                        // Only select process IDs if we have them from JSON data
+                        if (uniqueProcessIds && uniqueProcessIds.length > 0) {
+                            // Longer delay to ensure DOM is updated after AJAX response
+                            setTimeout(function () {
+                                console.log('Attempting to select process IDs:', uniqueProcessIds);
+                                $('#upstreamProcesses').val(uniqueProcessIds).trigger('change');
+                                console.log('Selected processes in dropdown:', $('#upstreamProcesses').val());
+                            }, 300);
+                        } else {
+                            console.log('No process IDs to select from JSON data');
+                        }
+                    } else {
+                        console.error('Failed to load processes for reverse population');
+                    }
+                });
+
+                // Show table and initialize sliders
+                $('#upstreamTableContainer').show();
+
+                // Update tab badge with highest level after loading data
+                setTimeout(function () {
+                    if (window.updateTabHighestLevel) {
+                        window.updateTabHighestLevel('upstream');
+                    }
+                }, 100);
+            }
+        }
+
+        function PopulateDownstreamTableFromJSON(dependencies) {
+            var tableBody = $('#downstreamTableBody');
+            tableBody.empty();
+
+            // Group dependencies by department for rowspan  
+            var groupedDependencies = {};
+            var downstreamDeps = [];
+
+            $.each(dependencies, function (index, dep) {
+                // Check both lowercase and uppercase property names
+                var depType = dep.type || dep.Type;
+
+                if (depType === 'Downstream') {
+                    var processId = dep.processId || dep.ProcessId;
+                    var departmentId = dep.departmentId || dep.DepartmentId;
+                    var departmentName = dep.departmentName || dep.DepartmentName;
+                    var processTitle = dep.processTitle || dep.ProcessTitle;
+                    var dependencyLevel = dep.dependencyLevel || dep.DependencyLevel;
+
+                    var depData = {
+                        processId: processId,
+                        departmentId: departmentId,
+                        departmentName: departmentName,
+                        processTitle: processTitle,
+                        dependencyLevel: dependencyLevel
+                    };
+
+                    downstreamDeps.push(depData);
+
+                    // Group by department for rowspan
+                    var deptKey = departmentId + '_' + departmentName;
+                    if (!groupedDependencies[deptKey]) {
+                        groupedDependencies[deptKey] = {
+                            departmentId: departmentId,
+                            departmentName: departmentName,
+                            processes: []
+                        };
+                    }
+                    groupedDependencies[deptKey].processes.push(depData);
+                }
+            });
+
+            var rowIndex = 0;
+            var rowsAdded = 0;
+
+            // Create table rows with rowspan for departments
+            $.each(groupedDependencies, function (deptKey, deptData) {
+                $.each(deptData.processes, function (processIndex, process) {
+                    var isFirstProcessInDept = processIndex === 0;
+                    var departmentRowspan = deptData.processes.length;
+
+                    var row = `<tr data-process-id="${process.processId}" data-department-id="${process.departmentId}">`;
+
+                    // Add department cell only for first process in department (with rowspan)
+                    if (isFirstProcessInDept) {
+                        if (departmentRowspan > 1) {
+                            row += `<td class="align-middle" rowspan="${departmentRowspan}"><strong>${deptData.departmentName}</strong></td>`;
+                        } else {
+                            row += `<td class="align-middle"><strong>${deptData.departmentName}</strong></td>`;
+                        }
+                    }
+
+                    row += `
+                            <td class="align-middle">${process.processTitle}</td>
+                            <td class="text-center">
+                                <div class="dependency-level-container">
+                                    <input type="range" 
+                                           class="form-control-range downstream-dependency-slider" 
+                                           id="modal_downstream_slider_${rowIndex}" 
+                                           min="1" 
+                                           max="3" 
+                                           value="${process.dependencyLevel}" 
+                                           data-process-id="${process.processId}">
+                                    <div class="slider-labels mt-1">
+                                        <span class="badge1 badge-success level-low ${process.dependencyLevel == 1 ? 'active' : ''}">Low</span>
+                                        <span class="badge1 badge-warning level-medium ${process.dependencyLevel == 2 ? 'active' : ''}">Medium</span>
+                                        <span class="badge1 badge-danger level-high ${process.dependencyLevel == 3 ? 'active' : ''}">High</span>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>`;
+
+                    tableBody.append(row);
+                    rowIndex++;
+                    rowsAdded++;
+                });
+            });
+
+            if (rowsAdded > 0) {
+                // Update table header counts
+                var uniqueDepartments = Object.keys(groupedDependencies).length;
+                $('#downstreamDeptCount').text(uniqueDepartments);
+                $('#downstreamProcessCount').text(rowsAdded);
+
+                // Extract unique department and process IDs for reverse population - FIXED VERSION
+                var uniqueDepartmentIds = [];
+                var uniqueProcessIds = [];
+
+                console.log('=== Extracting Downstream Department IDs - FIXED VERSION ===');
+                console.log('Total downstream deps to scan:', downstreamDeps.length);
+
+                // Use for loop instead of $.each to ensure we process ALL dependencies
+                for (var i = 0; i < downstreamDeps.length; i++) {
+                    var dep = downstreamDeps[i];
+                    console.log('Processing downstream dep', i + 1, '- Dept:', dep.departmentName, 'Process:', dep.processTitle);
+                    
+                    // Extract department ID
+                    if (dep.departmentId != null && dep.departmentId !== undefined && dep.departmentId !== '') {
+                        var deptIdString = String(dep.departmentId); // Convert to string for comparison
+                        var alreadyExists = false;
+                        
+                        // Check if this department ID already exists
+                        for (var j = 0; j < uniqueDepartmentIds.length; j++) {
+                            if (String(uniqueDepartmentIds[j]) === deptIdString) {
+                                alreadyExists = true;
+                                break;
+                            }
+                        }
+                        
+                        if (!alreadyExists) {
+                            uniqueDepartmentIds.push(dep.departmentId);
+                            console.log('  → Added unique downstream department ID:', dep.departmentId, '(', dep.departmentName, ')');
+                        } else {
+                            console.log('  → Downstream department ID', dep.departmentId, 'already exists, skipping');
+                        }
+                    }
+                    
+                    // Extract process ID
+                    if (dep.processId != null && dep.processId !== undefined && dep.processId !== '') {
+                        var procIdString = String(dep.processId); // Convert to string for comparison
+                        var procAlreadyExists = false;
+                        
+                        // Check if this process ID already exists
+                        for (var k = 0; k < uniqueProcessIds.length; k++) {
+                            if (String(uniqueProcessIds[k]) === procIdString) {
+                                procAlreadyExists = true;
+                                break;
+                            }
+                        }
+                        
+                        if (!procAlreadyExists) {
+                            uniqueProcessIds.push(dep.processId);
+                            console.log('  → Added unique downstream process ID:', dep.processId, '(', dep.processTitle, ')');
+                        } else {
+                            console.log('  → Downstream process ID', dep.processId, 'already exists, skipping');
+                        }
+                    }
+                }
+
+                console.log('=== Final Downstream Extraction Results ===');
+                console.log('Unique Downstream Department IDs found:', uniqueDepartmentIds);
+                console.log('Unique Downstream Process IDs found:', uniqueProcessIds);
+
+                console.log('Reverse populating downstream dropdowns - Departments:', uniqueDepartmentIds, 'Processes:', uniqueProcessIds);
+                console.log('Department IDs type:', typeof uniqueDepartmentIds[0], 'Sample:', uniqueDepartmentIds[0]);
+
+                // Convert department IDs to numbers if they're strings, filter out invalid values
+                var departmentIdsAsNumbers = uniqueDepartmentIds
+                    .filter(function (id) { return id != null && id !== ''; })
+                    .map(function (id) {
+                        var num = parseInt(id, 10);
+                        console.log('Converting department ID:', id, '→', num);
+                        return num;
+                    })
+                    .filter(function (num) { return !isNaN(num); });
+
+                console.log('Converted department IDs:', departmentIdsAsNumbers);
+
+                // Select departments in DnDepartments dropdown (this will trigger LoadProcessesForDepartments)
+                $('#DnDepartments').val(departmentIdsAsNumbers).trigger('change');
+                console.log('Selected departments in dropdown:', $('#DnDepartments').val());
+
+                // Load processes for selected departments, then select the specific processes
+                LoadProcessesForDepartments(departmentIdsAsNumbers, '#downstreamProcesses', 'downstream', function (success, processData) {
+                    console.log('LoadProcessesForDepartments callback - success:', success);
+                    
+                    if (success) {
+                        console.log('Processes loaded successfully, now selecting:', uniqueProcessIds);
+                        
+                        // Only select process IDs if we have them from JSON data
+                        if (uniqueProcessIds && uniqueProcessIds.length > 0) {
+                            // Longer delay to ensure DOM is updated after AJAX response
+                            setTimeout(function () {
+                                console.log('Attempting to select process IDs:', uniqueProcessIds);
+                                $('#downstreamProcesses').val(uniqueProcessIds).trigger('change');
+                                console.log('Selected processes in dropdown:', $('#downstreamProcesses').val());
+                            }, 300);
+                        } else {
+                            console.log('No process IDs to select from JSON data');
+                        }
+                    } else {
+                        console.error('Failed to load processes for reverse population');
+                    }
+                });
+
+                // Show table and initialize sliders
+                $('#downstreamTableContainer').show();
+
+                // Update tab badge with highest level after loading data
+                setTimeout(function () {
+                    if (window.updateTabHighestLevel) {
+                        window.updateTabHighestLevel('downstream');
+                    }
+                }, 100);
+            }
+        }
+
+        // Initialize empty state
+        ClearDepartmentContent();
+    });
+})();
