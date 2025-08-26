@@ -14,6 +14,7 @@ using Abp.ObjectMapping;
 using Abp.Runtime.Session;
 using Abp.Threading;
 using Abp.UI;
+using DocumentFormat.OpenXml.Spreadsheet;
 using GRC.Authorization.Roles;
 using GRC.Authorization.Users;
 using GRC.Authorization.Users.Dto;
@@ -145,40 +146,42 @@ namespace GRC.InternalAudit
                     //var userInfo = _lookup_userRepository.FirstOrDefault(x=>x.Id== args.UserId.Value);
                     var senderUser = await _lookup_userRepository.FirstOrDefaultAsync(args.SenderId.Value);
                     var userInfo = await _lookup_userRepository.FirstOrDefaultAsync(args.UserId.Value);
-                    //var userInfo = await UserManager.GetUserByIdAsync(args.UserId.Value);
-                    //await _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), "A New task '" + args.Task.Title + "' has been assigned to you by " + usermain.FullName, NotificationSeverity.Info);
-                    DateTime dueDate = (DateTime)args.InternalAuditSchedule.Date;
+                   
+                        DateTime dueDate = (DateTime)args.InternalAuditSchedule.Date;
                     // Get current date
                     DateTime currentDate = DateTime.Now;
                     
                     // Calculate the difference
                     TimeSpan difference = dueDate - currentDate;
                     int daysRemaining = Math.Abs(difference.Days);
-                    string taskTitle;
+                    string auditTitle;
                     if (args.Tommorow=="No")
                     {
-                         taskTitle = $"The task titled <b>\"{args.InternalAuditSchedule.AuditPurpose}\"</b> that \"{senderUser.FullName}\" assigned to you is now overdue by \"{daysRemaining} day\". Note that this was a \"{(args.InternalAuditSchedule.Status == 1 ? "low priority" : args.InternalAuditSchedule.Status == 2 ? "medium priority" : args.InternalAuditSchedule.Status == 3 ? "high priority" : "urgent priority")}\" task with a due date of \"{args.InternalAuditSchedule.Date.ToString("dd/MM/yyyy")}\". Please report any issue or questions to the task assignor. ";
+                         auditTitle = $"The audit titled <b>\"{args.AuditType}\"</b> that \"{senderUser.FullName}\" assigned to you is now overdue by \"{daysRemaining} day\". Note that this was a \"{(args.InternalAuditSchedule.Status == 1 ? "New" : args.InternalAuditSchedule.Status == 2 ? "In Planning" : args.InternalAuditSchedule.Status == 3 ? "Audit Plan Notified" : args.InternalAuditSchedule.Status == 4 ? "Cancelled" : args.InternalAuditSchedule.Status == 5 ? "In Progress" : args.InternalAuditSchedule.Status == 6 ? "Completed" :" ")}\" audit with a due date of \"{args.InternalAuditSchedule.Date.ToString("dd/MM/yyyy")}\". Please report any issue or questions to the audit assignor. ";
                     }
                     else
                     {
-                         taskTitle = $"The task titled <b>\"{args.InternalAuditSchedule.AuditPurpose}\"</b> that \"{senderUser.FullName}\" assigned to you is now overdue by tomorrow. Note that this was a \"{(args.InternalAuditSchedule.Status == 1 ? "low priority" : args.InternalAuditSchedule.Status == 2 ? "medium priority" : args.InternalAuditSchedule.Status == 3 ? "high priority" : "urgent priority")}\" task with a due date of \"{args.InternalAuditSchedule.Date.ToString("dd/MM/yyyy")}\". Please report any issue or questions to the task assignor.";
-                    }
+                        auditTitle = $"The audit titled <b>\"{args.AuditType}\"</b> that \"{senderUser.FullName}\" assigned to you is now overdue by \"{daysRemaining} day\". Note that this was a \"{(args.InternalAuditSchedule.Status == 1 ? "New" : args.InternalAuditSchedule.Status == 2 ? "In Planning" : args.InternalAuditSchedule.Status == 3 ? "Audit Plan Notified" : args.InternalAuditSchedule.Status == 4 ? "Cancelled" : args.InternalAuditSchedule.Status == 5 ? "In Progress" : args.InternalAuditSchedule.Status == 6 ? "Completed" : " ")}\" audit with a due date of \"{args.InternalAuditSchedule.Date.ToString("dd/MM/yyyy")}\". Please report any issue or questions to the audit assignor. ";
 
+                    }
+                    var logoUrl = $"https://mynextlevel.online/TenantCustomization/GetLogo?tenantId={(int?)args.InternalAuditSchedule.TenantId}&UserId={args.UserId.Value}";
                     var mailMessage = new StringBuilder();
 
-                    mailMessage = await _userEmailer.RepalceNotificationBody(args.NotificationType, args.TenantId);
-                    mailMessage.Replace("{EMAIL_TITLE}", "OVERDUE TASK NOTIFICATION");
+                    mailMessage = await _userEmailer.RepalceNotificationBody(args.NotificationType, (int?)args.InternalAuditSchedule.TenantId);
+                  
+                    mailMessage.Replace("{EMAIL_TITLE}", "AUDIT NOTIFICATION");
                     mailMessage.Replace("{FullName}", userInfo.FullName);
-                    mailMessage.Replace("{Priority}", (args.InternalAuditSchedule.Status == 1 ? "low priority" : args.InternalAuditSchedule.Status == 2 ? "medium priority" : args.InternalAuditSchedule.Status == 3 ? "high priority" : "urgent priority"));
+                    mailMessage.Replace("{Priority}", (args.InternalAuditSchedule.Status == 1 ? "New" : args.InternalAuditSchedule.Status == 2 ? "In Planning" : args.InternalAuditSchedule.Status == 3 ? "Audit Plan Notified" : args.InternalAuditSchedule.Status == 4 ? "Cancelled" : args.InternalAuditSchedule.Status == 5 ? "In Progress" : args.InternalAuditSchedule.Status == 6 ? "Completed" : " "));
                     mailMessage.Replace("{Sender}", senderUser.FullName);
                     mailMessage.Replace("{Date}", args.InternalAuditSchedule.Date.ToString("dd/MM/yyyy"));
-                    mailMessage.Replace("{Task_Title}", taskTitle);
-                    //mailMessage.Replace("{Remaing_Days}", daysRemaining.ToString());
+                    mailMessage.Replace("{Task_Title}", auditTitle);
+                    mailMessage.Replace("{EMAIL_LOGO_URL}", logoUrl);
+
                     mailMessage.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
 
                     MailMessage mail = new MailMessage
                     {
-                        Subject = "OVERDUE TASK NOTIFICATION",
+                        Subject = "AUDIT NOTIFICATION",
                         Body = mailMessage.ToString(),
                         IsBodyHtml = true,
                         To = { userInfo.EmailAddress },

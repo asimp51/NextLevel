@@ -37,7 +37,7 @@ namespace GRC.BackgroundJob
         private readonly IRepository<User, long> _lookup_userRepository;
         private readonly IRepository<InternalAuditSchedule> _internalAuditScheduleRepository;
         private readonly IRepository<Risk> _riskRepository;
-        public RiskOverDueDate(IObjectMapper objectMapper,IBackgroundJobManager backgroundJobManager,AbpTimer timer, IRepository<Todolist> todolistRepository, IRepository<ProjectFile> projectFileRepository, IRepository<TodoAssignee> todoAssigneeRepository, IRepository<User, long> lookup_userRepository, IRepository<InternalAuditSchedule> internalAuditScheduleRepository, IRepository<Risk> riskRepository)
+        public RiskOverDueDate(IObjectMapper objectMapper, IBackgroundJobManager backgroundJobManager, AbpTimer timer, IRepository<Todolist> todolistRepository, IRepository<ProjectFile> projectFileRepository, IRepository<TodoAssignee> todoAssigneeRepository, IRepository<User, long> lookup_userRepository, IRepository<InternalAuditSchedule> internalAuditScheduleRepository, IRepository<Risk> riskRepository)
             : base(timer)
         {
             _todolistRepository = todolistRepository;
@@ -49,84 +49,102 @@ namespace GRC.BackgroundJob
             _internalAuditScheduleRepository = internalAuditScheduleRepository;
             _riskRepository = riskRepository;
             Timer.Period = 86400000; //5000 for 5 seconds (good for tests, but normally will be more)
-           // Timer.Period = 300000;
-           
+          //  Timer.Period = 300000;
+
         }
 
         [UnitOfWork]
         protected override async void DoWork()
         {
+
+            
+            using (var uow = UnitOfWorkManager.Begin())
             using (CurrentUnitOfWork.DisableFilter(AbpDataFilters.MayHaveTenant))
             {
-                var duedateAudit = _internalAuditScheduleRepository.GetAll().Where(u => u.Date < DateTime.Now && u.Status != 6).Include(u=>u.InternalAuditPlans);
-                var sevenDays = DateTime.Now.AddDays(-7).Date;
-                var threeDays = DateTime.Now.AddDays(-3).Date;
-                var oneDays = DateTime.Now.AddDays(-1).Date;
-                var isDueSevenDays = duedateAudit.Where(u => u.Date.Date == sevenDays).ToList();
-                var isDueThreeDays = duedateAudit.Where(u => u.Date.Date == threeDays).ToList();
-                var isDueOneDays = duedateAudit.Where(u => u.Date.Date == oneDays).ToList();
-                foreach (var status in isDueSevenDays)
+                var today = DateTime.Now.Date;
+                var dueUntilTomorrow = today.AddDays(8);
+
+                // Preload due risks
+                var dueRisks =  _riskRepository.GetAll()
+                    .Where(r => r.NextRiskDate <= dueUntilTomorrow)
+                    .Include(r => r.RiskActivities)
+                    .ToList();
+
+                // Collect all RiskTeam user IDs
+                var allRiskTeamIds = dueRisks
+                    .Where(r => !string.IsNullOrEmpty(r.RiskTeam))
+                    .SelectMany(r => r.RiskTeam.Split(',')
+                        .Where(id => !string.IsNullOrWhiteSpace(id))
+                        .Select(id => Convert.ToInt64(id)))
+                    .Distinct()
+                    .ToList();
+
+                // Preload all users once
+                var allRiskTeamMembers = await _lookup_userRepository.GetAll()
+                    .Where(u => allRiskTeamIds.Contains(u.Id))
+                    .ToListAsync();
+
+                // Days to check (7, 3, 1)
+                var reminderDays = new[] { 7, 3, 1 };
+
+                foreach (var days in reminderDays)
                 {
-                        foreach (var user in _lookup_userRepository.GetAllList(u => u.Id == status.CreatorUserId))
+                    var targetDate = today.AddDays(days).Date;
+
+                    var risks = dueRisks
+                        .Where(r => r.NextRiskDate.HasValue &&
+                                    r.NextRiskDate.Value.Date == targetDate)
+                        .ToList();
+                    
+                    foreach (var risk in risks)
+                    {
+                        var teamIds = risk.RiskTeam.Split(',')
+                            .Where(id => !string.IsNullOrWhiteSpace(id))
+                            .Select(id => Convert.ToInt64(id))
+                            .ToList();
+
+                        if (!teamIds.Any())
+                            continue;
+
+                        var riskTeamMembers = allRiskTeamMembers
+                            .Where(u => teamIds.Contains(u.Id))
+                            .ToList();
+
+                        foreach (var member in riskTeamMembers)
                         {
-                            BackgroundJobManager.Enqueue<OverDueRiskNotificationJob, OverDueRiskNotificationJobArgs>(
+                            await BackgroundJobManager.EnqueueAsync<OverDueRiskNotificationJob, OverDueRiskNotificationJobArgs>(
                                 new OverDueRiskNotificationJobArgs
                                 {
                                     TenantId = null,
-                                    InternalAuditSchedule = ObjectMapper.Map<InternalAuditScheduleDto>(status),
-                                    UserId = user.Id,
-                                    SenderId = status.CreatorUserId,
-                                    NotificationType = 5,
-                                    Tommorow = "No",
+                                    Risk = ObjectMapper.Map<RiskDto>(risk),
+                                    UserId = member.Id,
+                                    SenderId = risk.CreatorUserId,
+                                    NotificationType = 7,
+                                    RiskType = risk.RiskType == 1 ? "Project Risk" :
+                                               risk.RiskType == 2 ? "Departmental Risk" :
+                                               risk.RiskType == 3 ? "Enterprise Risk" : " ",
+                                    DaysBeforeDue = days
                                 });
                         }
-                }
-                foreach (var status in isDueThreeDays)
-                {
-                    foreach (var user in _lookup_userRepository.GetAllList(u => u.Id == status.CreatorUserId))
-                    {
-                        BackgroundJobManager.Enqueue<OverDueRiskNotificationJob, OverDueRiskNotificationJobArgs>(
-                            new OverDueRiskNotificationJobArgs
-                            {
-                                TenantId = null,
-                                InternalAuditSchedule = ObjectMapper.Map<InternalAuditScheduleDto>(status),
-                                UserId = user.Id,
-                                SenderId = status.CreatorUserId,
-                                NotificationType = 5,
-                                Tommorow = "No",
-                            });
-                    }
-                }
-                foreach (var status in isDueOneDays)
-                {
-                    foreach (var user in _lookup_userRepository.GetAllList(u => u.Id == status.CreatorUserId))
-                    {
-                        BackgroundJobManager.Enqueue<OverDueRiskNotificationJob, OverDueRiskNotificationJobArgs>(
-                            new OverDueRiskNotificationJobArgs
-                            {
-                                TenantId = null,
-                                InternalAuditSchedule = ObjectMapper.Map<InternalAuditScheduleDto>(status),
-                                UserId = user.Id,
-                                SenderId = status.CreatorUserId,
-                                NotificationType = 5,
-                                Tommorow = "No",
-                            });
                     }
                 }
 
+                // Update documents that are obsolete
+                var obsoleteDocs = await _projectFileRepository
+                    .GetAllListAsync(p => p.RetentionDate < DateTime.Now);
 
-                var DocStatus = _projectFileRepository.GetAllList(u => u.RetentionDate < DateTime.Now);
-
-                foreach (var status in DocStatus)
+                foreach (var doc in obsoleteDocs)
                 {
-                    status.ResolutionStatus = 5;
-
-                    Logger.Info(status + " task status is Obselete.");
-
+                    doc.ResolutionStatus = 5;
+                    Logger.Info($"Document {doc.Id} marked as Obsolete.");
                 }
-                CurrentUnitOfWork.SaveChanges();
+
+                await uow.CompleteAsync();
             }
         }
+
     }
 }
+
+
 

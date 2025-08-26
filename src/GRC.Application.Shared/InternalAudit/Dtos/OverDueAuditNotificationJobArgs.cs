@@ -19,5 +19,6 @@ namespace GRC.InternalAudit.Dtos
         public string Tommorow { get; set; }
 
         public InternalAuditScheduleDto InternalAuditSchedule { get; set; }
+        public string AuditType { get; set; }
     }
 }

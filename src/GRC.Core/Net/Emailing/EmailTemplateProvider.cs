@@ -86,8 +86,8 @@ namespace GRC.Net.Emailing
                     {
                         var bytes = stream.GetAllBytes();
                         var template = Encoding.UTF8.GetString(bytes, 3, bytes.Length - 3);
-                        template = template.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
-                        return template.Replace("{EMAIL_LOGO_URL}", GetTenantLogoUrl(tenantId));
+                        return template.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
+                       // return template.Replace("{EMAIL_LOGO_URL}", GetTenantLogoUrl(tenantId));
                     }
                 });
             }
@@ -99,8 +99,34 @@ namespace GRC.Net.Emailing
                     {
                         var bytes = stream.GetAllBytes();
                         var template = Encoding.UTF8.GetString(bytes, 3, bytes.Length - 3);
-                        template = template.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
-                        return template.Replace("{EMAIL_LOGO_URL}", GetTenantLogoUrl(tenantId));
+                        return template.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
+                      //  return template.Replace("{EMAIL_LOGO_URL}", GetTenantLogoUrl1(tenantId));
+                    }
+                });
+            }
+            else if (type == 6)
+            {
+                return _defaultTemplates.GetOrAdd(tenancyKey, key =>
+                {
+                    using (var stream = typeof(EmailTemplateProvider).GetAssembly().GetManifestResourceStream("GRC.Net.Emailing.EmailTemplates.OverDueAudit.html"))
+                    {
+                        var bytes = stream.GetAllBytes();
+                        var template = Encoding.UTF8.GetString(bytes, 3, bytes.Length - 3);
+                        return template.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
+                        //  return template.Replace("{EMAIL_LOGO_URL}", GetTenantLogoUrl1(tenantId));
+                    }
+                });
+            }
+            else if (type == 7)
+            {
+                return _defaultTemplates.GetOrAdd(tenancyKey, key =>
+                {
+                    using (var stream = typeof(EmailTemplateProvider).GetAssembly().GetManifestResourceStream("GRC.Net.Emailing.EmailTemplates.OverDueRisk.html"))
+                    {
+                        var bytes = stream.GetAllBytes();
+                        var template = Encoding.UTF8.GetString(bytes, 3, bytes.Length - 3);
+                        return template.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
+                        //  return template.Replace("{EMAIL_LOGO_URL}", GetTenantLogoUrl1(tenantId));
                     }
                 });
             }
@@ -145,6 +171,15 @@ namespace GRC.Net.Emailing
             }
 
             return _webUrlService.GetServerRootAddress().EnsureEndsWith('/') + "TenantCustomization/GetTenantLogo?skin=light&tenantId=" + tenantId.Value;
+        }
+        private string GetTenantLogoUrl1(int? tenantId)
+        {
+            if (!tenantId.HasValue)
+            {
+                return _webUrlService.GetServerRootAddress().EnsureEndsWith('/') + "TenantCustomization/GetTenantLogo?skin=light";
+            }
+
+            return _webUrlService.GetServerRootAddress().EnsureEndsWith('/') + "TenantCustomization/GetLogo?tenantId=" + tenantId.Value;
         }
     }
 }
