@@ -16,8 +16,8 @@ namespace GRC.RiskManagement.Dtos
         public long? UserId { get; set; }
         public long? SenderId { get; set; }
         public string HostEmail { get; set; }
-        public string Tommorow { get; set; }
-
-        public InternalAuditScheduleDto InternalAuditSchedule { get; set; }
+        public int DaysBeforeDue { get; set; }
+        public string RiskType { get; set; }
+        public RiskDto Risk { get; set; }
     }
 }

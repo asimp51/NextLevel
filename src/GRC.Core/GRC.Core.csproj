@@ -69,6 +69,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Net\Emailing\EmailTemplates\OverDueRisk.html" />
+    <EmbeddedResource Include="Net\Emailing\EmailTemplates\OverDueAudit.html" />
     <EmbeddedResource Include="Net\Emailing\EmailTemplates\OverDueTask.html" />
     <EmbeddedResource Include="Net\Emailing\EmailTemplates\CORRECTIVEACTION.html" />
     <EmbeddedResource Include="Net\Emailing\EmailTemplates\BASISSTYLE.html" />

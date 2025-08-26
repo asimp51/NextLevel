@@ -87,7 +87,7 @@ namespace GRC.BackgroundJob
                                 InternalAuditSchedule = ObjectMapper.Map<InternalAuditScheduleDto>(audit),
                                 UserId = user.Id,
                                 SenderId = audit.CreatorUserId,
-                                NotificationType = 5,
+                                NotificationType = 6,
                                 Tommorow = audit.Date.Date == tomorrow ? "Yes" : "No",
                                 AuditType = audit.AuditTypeId == 1 ? "Management system audit" : audit.AuditTypeId == 2 ? "Operational audit" : "Financial audit"
                             });

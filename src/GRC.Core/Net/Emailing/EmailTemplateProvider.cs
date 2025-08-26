@@ -104,6 +104,32 @@ namespace GRC.Net.Emailing
                     }
                 });
             }
+            else if (type == 6)
+            {
+                return _defaultTemplates.GetOrAdd(tenancyKey, key =>
+                {
+                    using (var stream = typeof(EmailTemplateProvider).GetAssembly().GetManifestResourceStream("GRC.Net.Emailing.EmailTemplates.OverDueAudit.html"))
+                    {
+                        var bytes = stream.GetAllBytes();
+                        var template = Encoding.UTF8.GetString(bytes, 3, bytes.Length - 3);
+                        return template.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
+                        //  return template.Replace("{EMAIL_LOGO_URL}", GetTenantLogoUrl1(tenantId));
+                    }
+                });
+            }
+            else if (type == 7)
+            {
+                return _defaultTemplates.GetOrAdd(tenancyKey, key =>
+                {
+                    using (var stream = typeof(EmailTemplateProvider).GetAssembly().GetManifestResourceStream("GRC.Net.Emailing.EmailTemplates.OverDueRisk.html"))
+                    {
+                        var bytes = stream.GetAllBytes();
+                        var template = Encoding.UTF8.GetString(bytes, 3, bytes.Length - 3);
+                        return template.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
+                        //  return template.Replace("{EMAIL_LOGO_URL}", GetTenantLogoUrl1(tenantId));
+                    }
+                });
+            }
             else 
             {
                 return _defaultTemplates.GetOrAdd(tenancyKey, key =>
