@@ -1,10 +1,10 @@
 ﻿(function () {
     $(function () {
-
+       
         var _$salesVisitsTable = $('#SalesVisitsTable');
         var _salesVisitsService = abp.services.app.salesVisits;
 		var _entityTypeFullName = 'GRC.SalesVisitManager.SalesVisit';
-        
+        debugger;
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
             format: 'L'
