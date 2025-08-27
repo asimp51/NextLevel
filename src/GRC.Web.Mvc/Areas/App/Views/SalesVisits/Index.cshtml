@@ -9,12 +9,24 @@
 {
     <script abp-src="/view-resources/Areas/App/Views/SalesVisits/Index.js" asp-append-version="true"></script>
 }
+<style>
+    .div-wrapper {
+        background: white;
+       
+        overflow: hidden;
+        margin-bottom: 30px;
+    }
+
+    .div-content {
+        padding: 10px 0px;
+    }
+</style>
 <div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
 
 
-                <div class="kt-subheader kt-grid__item">
+                @*  <div class="kt-subheader kt-grid__item">
                   <div class="@(await GetContainerClass())">
-                    <div class="kt-subheader__main">
+                    <div class="d-flex kt-subheader__main">
                         <h3 class="kt-subheader__title">
                             <span>@L("SalesVisits")</span>
                         </h3>
@@ -22,19 +34,40 @@
                         <span class="kt-subheader__desc">
                             @L("SalesVisitsHeaderInfo")
                         </span>
+                
                     </div>
-                    <div class="kt-subheader__toolbar">
-                        <div class="kt-subheader__wrapper">
+                    <div class="d-flex kt-subheader__toolbar">
+                        <div class="kt-subheader__wrapper"> 
                             @if (IsGranted(AppPermissions.Pages_SalesVisits_Create))
                             {
-                                <button id="CreateNewSalesVisitButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewSalesVisit")</button>                
+                                <button id="CreateNewSalesVisitButton" class="btn btn-primary blue float-right"><i class="fa fa-plus"></i> @L("CreateNewSalesVisit")</button>                
                             }
-                        </div>
-                    </div>
+                         </div> 
+                    </div> 
                   </div>
-                </div>
+                </div> *@
+    <div class="div-wrapper">
+        <div class="d-flex flex-wrap">
+            <div class="div-left flex-grow-2 div-content" style="flex-basis: 400px;">
+               
+                <h1 class="subheader-title">
+                     @L("SalesVisits")
+                </h1>
+                <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                <p class="kt-subheader__desc">
+                    @L("SalesVisitsHeaderInfo")
+                </p>
+            </div>
+            <div class="div-right flex-grow-1 div-content" style="flex-basis: 200px;">
+                @if (IsGranted(AppPermissions.Pages_SalesVisits_Create))
+                {
+                    <button id="CreateNewSalesVisitButton" class="btn btn-primary blue float-right"><i class="fa fa-plus"></i> @L("CreateNewSalesVisit")</button>
+                }
+            </div>
+        </div>
+    </div>
             
-<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">   
+<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid mt-4">   
     <div class="kt-portlet kt-portlet--mobile">
         <div class="kt-portlet__body">
             <div class="kt-form">

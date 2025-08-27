@@ -16,7 +16,7 @@
             modalClass: 'SalesCompanyLookupTableModal'
         });
 		
-		
+        var _this = this;
 
         this.init = function (modalManager) {
             _modalManager = modalManager;
@@ -26,9 +26,25 @@
                 locale: abp.localization.currentLanguage.name,
                 format: 'L'
             });
-
+            $('#userId').select2({
+                placeholder: 'Select option',
+                allowClear: true,
+                width: 'resolve',
+            });
+            modal.find('#salesCompanyId').select2({
+                placeholder: "Select Company",
+                allowClear: true,
+                width: 'resolve'
+            });
+            //$('#SalesVisit_SalesUserId, #SalesVisit_SalesCompanyId, #SalesVisit_VisitType, #SalesVisit_Outcome').select2({
+            //    minimumResultsForSearch: -1
+            //});
             _$salesVisitInformationForm = _modalManager.getModal().find('form[name=SalesVisitInformationsForm]');
             _$salesVisitInformationForm.validate();
+            $('#SaveSalesVisitButton').click(function () {
+                _this.save();
+               
+            });
         };
 
 		          $('#OpenUserLookupTableButton').click(function () {
@@ -64,6 +80,7 @@
 
 
         this.save = function () {
+            
             if (!_$salesVisitInformationForm.valid()) {
                 return;
             }

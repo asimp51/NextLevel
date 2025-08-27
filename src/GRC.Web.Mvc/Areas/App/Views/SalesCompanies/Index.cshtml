@@ -9,10 +9,21 @@
 {
     <script abp-src="/view-resources/Areas/App/Views/SalesCompanies/Index.js" asp-append-version="true"></script>
 }
+<style>
+    .div-wrapper {
+        background: white;
+        overflow: hidden;
+        margin-bottom: 30px;
+    }
+
+    .div-content {
+        padding: 10px 0px;
+    }
+</style>
 <div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
 
 
-                <div class="kt-subheader kt-grid__item">
+               @*  <div class="kt-subheader kt-grid__item">
                   <div class="@(await GetContainerClass())">
                     <div class="kt-subheader__main">
                         <h3 class="kt-subheader__title">
@@ -32,8 +43,27 @@
                         </div>
                     </div>
                   </div>
-                </div>
-            
+                </div> *@
+    <div class="div-wrapper">
+        <div class="d-flex flex-wrap">
+            <div class="div-left flex-grow-2 div-content" style="flex-basis: 400px;">
+
+                <h1 class="subheader-title">
+                    @L("SalesCompanies")
+                </h1>
+                <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                <p class="kt-subheader__desc">
+                    @L("SalesCompaniesHeaderInfo")
+                </p>
+            </div>
+            <div class="div-right flex-grow-1 div-content" style="flex-basis: 200px;">
+                @if (IsGranted(AppPermissions.Pages_SalesCompanies_Create))
+                {
+                    <button id="CreateNewSalesCompanyButton" class="btn btn-primary blue" style="float: inline-end;"><i class="fa fa-plus"></i> @L("CreateNewSalesCompany")</button>
+                }
+            </div>
+        </div>
+    </div>
 <div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">   
     <div class="kt-portlet kt-portlet--mobile">
         <div class="kt-portlet__body">
@@ -169,7 +199,8 @@
                     </div>
                 </div>
             <div class="row align-items-center">
-                <table id="SalesCompaniesTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
+                <div class="col-lg-12">
+                        <table id="SalesCompaniesTable" class="display table table-striped table-bordered  table-hover w-100 table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl">
                     <thead>
                         <tr>
                             <th></th>
@@ -192,6 +223,8 @@
                         </tr>
                     </thead>
                 </table>
+
+                </div>
             </div>
         </div>
     </div>

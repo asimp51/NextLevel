@@ -49,7 +49,7 @@
         var dataTable = _$salesVisitsTable.DataTable({
             paging: true,
             serverSide: true,
-            processing: true,
+            processing: false,
             listAction: {
                 ajaxFunction: _salesVisitsService.getAll,
                 inputFilter: function () {
