@@ -1,6 +1,4 @@
-﻿using GRC.BCM;
-using GRC.BCN;
-using System;
+﻿using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Abp.Domain.Entities.Auditing;

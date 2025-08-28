@@ -756,10 +756,10 @@
                                 <div class="col-md-3">
                                     <div class="input-group">
 
-                                        <input type="text" id="BCRevoveryStrategiesTableFilter" class="form-control m-input" placeholder='@L("SearchWithThreeDot")' value="@Model.FilterText">
+                                        <input type="text" id="ExerciseTypesTableFilter" class="form-control m-input" placeholder='@L("SearchWithThreeDot")' value="@Model.FilterText">
                                         <div class="input-group-btn">
                                             <span class="input-group-btn">
-                                                <button id="GetBCRevoveryStrategiesButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
+                                                <button id="GetExerciseTypesButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
                                             </span>
                                         </div>
                                     </div>
@@ -774,14 +774,14 @@
 
                                 <div class="col-md-3">
                                     <div class="form-group">
-                                        <label for="RecoveryStrategyTitleFilterId">@L("Title")</label>
-                                        <input type="text" class="form-control" name="recoveryStrategyTitleFilter" id="RecoveryStrategyTitleFilterId">
+                                        <label for="TitleFilterId">@L("Title")</label>
+                                        <input type="text" class="form-control" name="titleFilter" id="TitleFilterId">
                                     </div>
                                 </div>
                                 <div class="col-md-3">
                                     <div class="form-group">
-                                        <label for="RecoveryStrategyDescriptionFilterId">@L("Description")</label>
-                                        <input type="text" class="form-control" name="recoveryStrategyDescriptionFilter" id="RecoveryStrategyDescriptionFilterId">
+                                        <label for="DescriptionFilterId">@L("Description")</label>
+                                        <input type="text" class="form-control" name="descriptionFilter" id="DescriptionFilterId">
                                     </div>
                                 </div>
 
@@ -792,12 +792,13 @@
                                     <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
                                 </div>
                             </div>
-                            @if (IsGranted(AppPermissions.Pages_BCRevoveryStrategies_Create))
+                            @if (IsGranted(AppPermissions.Pages_ExerciseTypes_Create))
                             {
-                                <button id="CreateNewBCRevoveryStrategyButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewBCRevoveryStrategy")</button>
+                                <button id="CreateNewExerciseTypeButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewExerciseType")</button>
                             }
+                          
 
-                            <table id="BCRevoveryStrategiesTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
+                            <table id="ExerciseTypesTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
                                 <thead>
                                     <tr>
                                         <th>@L("Title")</th>
@@ -823,10 +824,10 @@
                                 <div class="col-md-3">
                                     <div class="input-group">
 
-                                        <input type="text" id="BCRevoveryStrategiesTableFilter" class="form-control m-input" placeholder='@L("SearchWithThreeDot")' value="@Model.FilterText">
+                                        <input type="text" id="DifficultyTypesTableFilter" class="form-control m-input" placeholder='@L("SearchWithThreeDot")' value="@Model.FilterText">
                                         <div class="input-group-btn">
                                             <span class="input-group-btn">
-                                                <button id="GetBCRevoveryStrategiesButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
+                                                <button id="GetDifficultyTypesButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
                                             </span>
                                         </div>
                                     </div>
@@ -841,14 +842,14 @@
 
                                 <div class="col-md-3">
                                     <div class="form-group">
-                                        <label for="RecoveryStrategyTitleFilterId">@L("Title")</label>
-                                        <input type="text" class="form-control" name="recoveryStrategyTitleFilter" id="RecoveryStrategyTitleFilterId">
+                                        <label for="TitleFilterId">@L("Title")</label>
+                                        <input type="text" class="form-control" name="titleFilter" id="TitleFilterId">
                                     </div>
                                 </div>
                                 <div class="col-md-3">
                                     <div class="form-group">
-                                        <label for="RecoveryStrategyDescriptionFilterId">@L("Description")</label>
-                                        <input type="text" class="form-control" name="recoveryStrategyDescriptionFilter" id="RecoveryStrategyDescriptionFilterId">
+                                        <label for="DescriptionFilterId">@L("Description")</label>
+                                        <input type="text" class="form-control" name="descriptionFilter" id="DescriptionFilterId">
                                     </div>
                                 </div>
 
@@ -859,12 +860,13 @@
                                     <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
                                 </div>
                             </div>
-                            @if (IsGranted(AppPermissions.Pages_BCRevoveryStrategies_Create))
+                            @if (IsGranted(AppPermissions.Pages_DifficultyTypes_Create))
                             {
-                                <button id="CreateNewBCRevoveryStrategyButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewBCRevoveryStrategy")</button>
+                                <button id="CreateNewDifficultyTypeButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewDifficultyType")</button>
                             }
+                          
 
-                            <table id="BCRevoveryStrategiesTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
+                            <table id="DifficultyTypesTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
                                 <thead>
                                     <tr>
                                         <th>@L("Title")</th>

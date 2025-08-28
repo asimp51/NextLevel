@@ -1,5 +1,4 @@
-﻿using GRC.BCN;
-using GRC.SalesVisitManager;
+﻿using GRC.SalesVisitManager;
 using GRC.BCM;
 using GRC.TrainingManagement;
 using GRC.KPIManagement;

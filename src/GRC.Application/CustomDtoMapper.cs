@@ -1,5 +1,4 @@
 ﻿using GRC.BCN.Dtos;
-using GRC.BCN;
 using GRC.SalesVisitManager.Dtos;
 using GRC.SalesVisitManager;
 using GRC.BCM.Dtos;

@@ -1,0 +1,39 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="..\..\common.props"></Import>
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <RootNamespace>GRC</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="DocumentManagement\**" />
+    <Compile Remove="HSE\Operations\**" />
+    <EmbeddedResource Remove="DocumentManagement\**" />
+    <EmbeddedResource Remove="HSE\Operations\**" />
+    <None Remove="DocumentManagement\**" />
+    <None Remove="HSE\Operations\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Abp.Web.Common" Version="5.9.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Http.Features" Version="5.0.6" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.ViewFeatures" Version="2.2.0" />
+    <PackageReference Include="System.ComponentModel.Annotations" Version="4.7.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\GRC.Core.Shared\GRC.Core.Shared.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="DevExpress.Printing.v22.1.Core">
+      <HintPath>C:\Program Files\DevExpress 22.1\Components\Offline Packages\devexpress.printing.core\22.1.3\lib\netstandard2.0\DevExpress.Printing.v22.1.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="DevExpress.XtraReports.v22.1">
+      <HintPath>C:\Program Files\DevExpress 22.1\Components\Offline Packages\devexpress.reporting.core\22.1.3\lib\netstandard2.0\DevExpress.XtraReports.v22.1.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+</Project>

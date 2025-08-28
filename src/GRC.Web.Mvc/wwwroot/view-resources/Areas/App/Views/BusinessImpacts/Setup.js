@@ -1934,6 +1934,356 @@
             getBCRevoveryStrategies();
         });
 
+
+
+        //  Difficulty Type
+
+        var _$difficultyTypesTable = $('#DifficultyTypesTable');
+        var _difficultyTypesService = abp.services.app.difficultyTypes;
+
+        $('.date-picker').datetimepicker({
+            locale: abp.localization.currentLanguage.name,
+            format: 'L'
+        });
+
+        var _permissions = {
+            create: abp.auth.hasPermission('Pages.DifficultyTypes.Create'),
+            edit: abp.auth.hasPermission('Pages.DifficultyTypes.Edit'),
+            'delete': abp.auth.hasPermission('Pages.DifficultyTypes.Delete')
+        };
+
+        var _createOrEditModal8 = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/DifficultyTypes/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/DifficultyTypes/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditDifficultyTypeModal'
+        });
+
+
+
+
+
+
+        var getDateFilter = function (element) {
+            if (element.data("DateTimePicker").date() == null) {
+                return null;
+            }
+            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
+        }
+
+        var getMaxDateFilter = function (element) {
+            if (element.data("DateTimePicker").date() == null) {
+                return null;
+            }
+            return element.data("DateTimePicker").date().format("YYYY-MM-DDT23:59:59Z");
+        }
+
+        var dataTable8 = _$difficultyTypesTable.DataTable({
+            paging: true,
+            serverSide: true,
+            processing: true,
+            listAction: {
+                ajaxFunction: _difficultyTypesService.getAll,
+                inputFilter: function () {
+                    return {
+                        filter: $('#DifficultyTypesTableFilter').val(),
+                        titleFilter: $('#TitleFilterId').val(),
+                        descriptionFilter: $('#DescriptionFilterId').val()
+                    };
+                }
+            },
+            columnDefs: [
+
+                {
+                    //  width: 120,
+                    targets: 2,
+                    data: null,
+                    orderable: false,
+                    autoWidth: false,
+                    defaultContent: '',
+                    rowAction: {
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+                        items: [
+                            {
+                                text: app.localize('Edit'),
+                                iconStyle: 'far fa-edit mr-2',
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    _createOrEditModal8.open({ id: data.record.difficultyType.id });
+                                }
+                            },
+                            {
+                                text: app.localize('Delete'),
+                                iconStyle: 'far fa-trash-alt mr-2',
+                                visible: function () {
+                                    return _permissions.delete;
+                                },
+                                action: function (data) {
+                                    deleteDifficultyType(data.record.difficultyType);
+                                }
+                            }]
+                    }
+                },
+                {
+                    targets: 0,
+                    data: "difficultyType.title",
+                    name: "title"
+                },
+                {
+                    targets: 1,
+                    data: "difficultyType.description",
+                    name: "description"
+                }
+            ]
+        });
+
+        function getDifficultyTypes() {
+            dataTable8.ajax.reload();
+        }
+
+        function deleteDifficultyType(difficultyType) {
+            abp.message.confirm(
+                '',
+                app.localize('AreYouSure'),
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        _difficultyTypesService.delete({
+                            id: difficultyType.id
+                        }).done(function () {
+                            getDifficultyTypes(true);
+                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+                        });
+                    }
+                }
+            );
+        }
+
+        $('#ShowAdvancedFiltersSpan').click(function () {
+            $('#ShowAdvancedFiltersSpan').hide();
+            $('#HideAdvancedFiltersSpan').show();
+            $('#AdvacedAuditFiltersArea').slideDown();
+        });
+
+        $('#HideAdvancedFiltersSpan').click(function () {
+            $('#HideAdvancedFiltersSpan').hide();
+            $('#ShowAdvancedFiltersSpan').show();
+            $('#AdvacedAuditFiltersArea').slideUp();
+        });
+
+        $('#CreateNewDifficultyTypeButton').click(function () {
+            _createOrEditModal8.open();
+        });
+
+
+
+        abp.event.on('app.createOrEditDifficultyTypeModalSaved', function () {
+            getDifficultyTypes();
+        });
+
+        $('#GetDifficultyTypesButton').click(function (e) {
+            e.preventDefault();
+            getDifficultyTypes();
+        });
+
+        $(document).keypress(function (e) {
+            if (e.which === 13) {
+                getDifficultyTypes();
+            }
+        });
+
+
+
+        // ExerciseType
+
+
+
+
+        var _$exerciseTypesTable = $('#ExerciseTypesTable');
+        var _exerciseTypesService = abp.services.app.exerciseTypes;
+        var _entityTypeFullName = 'GRC.BCM.ExerciseType';
+
+        $('.date-picker').datetimepicker({
+            locale: abp.localization.currentLanguage.name,
+            format: 'L'
+        });
+
+        var _permissions = {
+            create: abp.auth.hasPermission('Pages.ExerciseTypes.Create'),
+            edit: abp.auth.hasPermission('Pages.ExerciseTypes.Edit'),
+            'delete': abp.auth.hasPermission('Pages.ExerciseTypes.Delete')
+        };
+
+        var _createOrEditModal9 = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/ExerciseTypes/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ExerciseTypes/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditExerciseTypeModal'
+        });
+
+
+
+        var _entityTypeHistoryModal = app.modals.EntityTypeHistoryModal.create();
+        function entityHistoryIsEnabled() {
+            return abp.auth.hasPermission('Pages.Administration.AuditLogs') &&
+                abp.custom.EntityHistory &&
+                abp.custom.EntityHistory.IsEnabled &&
+                _.filter(abp.custom.EntityHistory.EnabledEntities, entityType => entityType === _entityTypeFullName).length === 1;
+        }
+
+        var getDateFilter = function (element) {
+            if (element.data("DateTimePicker").date() == null) {
+                return null;
+            }
+            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
+        }
+
+        var getMaxDateFilter = function (element) {
+            if (element.data("DateTimePicker").date() == null) {
+                return null;
+            }
+            return element.data("DateTimePicker").date().format("YYYY-MM-DDT23:59:59Z");
+        }
+
+        var dataTable9 = _$exerciseTypesTable.DataTable({
+            paging: true,
+            serverSide: true,
+            processing: true,
+            listAction: {
+                ajaxFunction: _exerciseTypesService.getAll,
+                inputFilter: function () {
+                    return {
+                        filter: $('#ExerciseTypesTableFilter').val(),
+                        titleFilter: $('#TitleFilterId').val(),
+                        descriptionFilter: $('#DescriptionFilterId').val()
+                    };
+                }
+            },
+            columnDefs: [
+                //{
+                //    className: 'control responsive',
+                //    orderable: false,
+                //    render: function () {
+                //        return '';
+                //    },
+                //    targets: 0
+                //},
+                {
+                    // width: 120,
+                    targets: 2,
+                    data: null,
+                    orderable: false,
+                    autoWidth: false,
+                    defaultContent: '',
+                    rowAction: {
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+                        items: [
+                            {
+                                text: app.localize('Edit'),
+                                iconStyle: 'far fa-edit mr-2',
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    _createOrEditModal.open({ id: data.record.exerciseType.id });
+                                }
+                            },
+                            {
+                                text: app.localize('History'),
+                                iconStyle: 'fas fa-history mr-2',
+                                visible: function () {
+                                    return entityHistoryIsEnabled();
+                                },
+                                action: function (data) {
+                                    _entityTypeHistoryModal.open({
+                                        entityTypeFullName: _entityTypeFullName,
+                                        entityId: data.record.exerciseType.id
+                                    });
+                                }
+                            },
+                            {
+                                text: app.localize('Delete'),
+                                iconStyle: 'far fa-trash-alt mr-2',
+                                visible: function () {
+                                    return _permissions.delete;
+                                },
+                                action: function (data) {
+                                    deleteExerciseType(data.record.exerciseType);
+                                }
+                            }]
+                    }
+                },
+                {
+                    targets: 0,
+                    data: "exerciseType.title",
+                    name: "title"
+                },
+                {
+                    targets: 1,
+                    data: "exerciseType.description",
+                    name: "description"
+                }
+            ]
+        });
+
+        function getExerciseTypes() {
+            dataTable.ajax.reload();
+        }
+
+        function deleteExerciseType(exerciseType) {
+            abp.message.confirm(
+                '',
+                app.localize('AreYouSure'),
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        _exerciseTypesService.delete({
+                            id: exerciseType.id
+                        }).done(function () {
+                            getExerciseTypes(true);
+                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+                        });
+                    }
+                }
+            );
+        }
+
+        $('#ShowAdvancedFiltersSpan').click(function () {
+            $('#ShowAdvancedFiltersSpan').hide();
+            $('#HideAdvancedFiltersSpan').show();
+            $('#AdvacedAuditFiltersArea').slideDown();
+        });
+
+        $('#HideAdvancedFiltersSpan').click(function () {
+            $('#HideAdvancedFiltersSpan').hide();
+            $('#ShowAdvancedFiltersSpan').show();
+            $('#AdvacedAuditFiltersArea').slideUp();
+        });
+
+        $('#CreateNewExerciseTypeButton').click(function () {
+            _createOrEditModal9.open();
+        });
+
+
+
+        abp.event.on('app.createOrEditExerciseTypeModalSaved', function () {
+            getExerciseTypes();
+        });
+
+        $('#GetExerciseTypesButton').click(function (e) {
+            e.preventDefault();
+            getExerciseTypes();
+        });
+
+        $(document).keypress(function (e) {
+            if (e.which === 13) {
+                getExerciseTypes();
+            }
+        });
+
+
+
+
     });
 })();
 

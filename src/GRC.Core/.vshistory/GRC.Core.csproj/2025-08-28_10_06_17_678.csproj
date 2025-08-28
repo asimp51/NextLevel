@@ -1,0 +1,125 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  
+  <Import Project="..\..\common.props"></Import>
+
+  <PropertyGroup>
+    <TargetFrameworks>netcoreapp3.1</TargetFrameworks>
+    <AssetTargetFallback>$(AssetTargetFallback);portable-net45+win8+wp8+wpa81;</AssetTargetFallback>
+    <AssemblyName>GRC.Core</AssemblyName>
+    <PackageId>GRC.Core</PackageId>
+    <GenerateAssemblyTitleAttribute>false</GenerateAssemblyTitleAttribute>
+    <GenerateAssemblyDescriptionAttribute>false</GenerateAssemblyDescriptionAttribute>
+    <GenerateAssemblyConfigurationAttribute>false</GenerateAssemblyConfigurationAttribute>
+    <GenerateAssemblyCompanyAttribute>false</GenerateAssemblyCompanyAttribute>
+    <GenerateAssemblyProductAttribute>false</GenerateAssemblyProductAttribute>
+    <UserSecretsId>MyCompanyName-GRC-894FDFC1-6482-4A56-926A-3C46C9FE0329</UserSecretsId>
+    <RootNamespace>GRC</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Localization\GRC\*.xml;Net\Emailing\EmailTemplates\default.html" Exclude="bin\**;obj\**;**\*.xproj;packages\**;@(EmbeddedResource)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="Assets\**" />
+    <Compile Remove="DocumentManagement\**" />
+    <Compile Remove="Finance\**" />
+    <Compile Remove="HSE\Operations\**" />
+    <Compile Remove="INV\**" />
+    <Compile Remove="Lookup\**" />
+    <Compile Remove="POS\**" />
+    <Compile Remove="PUR\**" />
+    <Compile Remove="Structure\**" />
+    <Compile Remove="SystemMaintenance\**" />
+    <EmbeddedResource Remove="Assets\**" />
+    <EmbeddedResource Remove="DocumentManagement\**" />
+    <EmbeddedResource Remove="Finance\**" />
+    <EmbeddedResource Remove="HSE\Operations\**" />
+    <EmbeddedResource Remove="INV\**" />
+    <EmbeddedResource Remove="Lookup\**" />
+    <EmbeddedResource Remove="POS\**" />
+    <EmbeddedResource Remove="PUR\**" />
+    <EmbeddedResource Remove="Structure\**" />
+    <EmbeddedResource Remove="SystemMaintenance\**" />
+    <None Remove="Assets\**" />
+    <None Remove="DocumentManagement\**" />
+    <None Remove="Finance\**" />
+    <None Remove="HSE\Operations\**" />
+    <None Remove="INV\**" />
+    <None Remove="Lookup\**" />
+    <None Remove="POS\**" />
+    <None Remove="PUR\**" />
+    <None Remove="Structure\**" />
+    <None Remove="SystemMaintenance\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="Net\Emailing\EmailTemplates\BASISSTYLE.html" />
+    <None Remove="Net\Emailing\EmailTemplates\CENTEREDSTYLE.html" />
+    <None Remove="Net\Emailing\EmailTemplates\CONFIRMATIONEMAIL.html" />
+    <None Remove="Net\Emailing\EmailTemplates\DocmentRejection.html" />
+    <None Remove="Net\Emailing\EmailTemplates\DocumentApproval.html" />
+    <None Remove="Net\Emailing\EmailTemplates\DocumentNotification.html" />
+    <None Remove="Net\Emailing\EmailTemplates\KYCAPPROVED.html" />
+    <None Remove="Net\Emailing\EmailTemplates\KYCMISSING.html" />
+    <None Remove="Net\Emailing\EmailTemplates\MeetingAgenda.html" />
+    <None Remove="Net\Emailing\EmailTemplates\PASSWORDCHANGED.html" />
+    <None Remove="Net\Emailing\EmailTemplates\PASSWORDRESET .html" />
+    <None Remove="Net\Emailing\EmailTemplates\WELCOMEEMAIL.html" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Net\Emailing\EmailTemplates\OverDueRisk.html" />
+    <EmbeddedResource Include="Net\Emailing\EmailTemplates\OverDueAudit.html" />
+    <EmbeddedResource Include="Net\Emailing\EmailTemplates\OverDueTask.html" />
+    <EmbeddedResource Include="Net\Emailing\EmailTemplates\CORRECTIVEACTION.html" />
+    <EmbeddedResource Include="Net\Emailing\EmailTemplates\BASISSTYLE.html" />
+    <EmbeddedResource Include="Net\Emailing\EmailTemplates\CENTEREDSTYLE.html" />
+    <EmbeddedResource Include="Net\Emailing\EmailTemplates\CONFIRMATIONEMAIL.html" />
+    <EmbeddedResource Include="Net\Emailing\EmailTemplates\DocmentRejection.html" />
+    <EmbeddedResource Include="Net\Emailing\EmailTemplates\DocumentApproval.html" />
+    <EmbeddedResource Include="Net\Emailing\EmailTemplates\DocumentNotification.html" />
+    <EmbeddedResource Include="Net\Emailing\EmailTemplates\KYCAPPROVED.html" />
+    <EmbeddedResource Include="Net\Emailing\EmailTemplates\KYCMISSING.html" />
+    <EmbeddedResource Include="Net\Emailing\EmailTemplates\MeetingAgenda.html" />
+    <EmbeddedResource Include="Net\Emailing\EmailTemplates\PASSWORDCHANGED.html" />
+    <EmbeddedResource Include="Net\Emailing\EmailTemplates\PASSWORDRESET .html" />
+    <EmbeddedResource Include="Net\Emailing\EmailTemplates\WELCOMEEMAIL.html" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Abp.AspNetZeroCore" Version="2.1.0" />
+    <PackageReference Include="Dapper" Version="2.0.123" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="4.0.6" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.AzureKeyVault" Version="3.1.24" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="3.1.4" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="3.1.4" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" Version="3.1.4" />
+    <PackageReference Include="Castle.Windsor.MsDependencyInjection" Version="3.3.1" />
+    <PackageReference Include="PayPalHttp" Version="1.0.0" />
+    <PackageReference Include="Stripe.net" Version="37.3.0" />
+    <PackageReference Include="PayPalCheckoutSdk" Version="1.0.3" />
+    <PackageReference Include="TimeZoneConverter" Version="3.2.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Abp.ZeroCore.IdentityServer4.EntityFrameworkCore" Version="5.9.0" />
+    <PackageReference Include="Abp.AutoMapper" Version="5.9.0" />
+    <PackageReference Include="Abp.MailKit" Version="5.9.0" />
+    <PackageReference Include="Abp.Zero.Ldap" Version="5.9.0" />
+    <PackageReference Include="Twilio" Version="5.41.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\GRC.Application.Shared\GRC.Application.Shared.csproj" />
+    <ProjectReference Include="..\GRC.Core.Shared\GRC.Core.Shared.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="Abp.AspNetZeroCore">
+      <HintPath>C:\Users\Infovision\.nuget\packages\abp.aspnetzerocore\2.1.0\lib\netcoreapp3.0\Abp.AspNetZeroCore.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+</Project>
+

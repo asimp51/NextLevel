@@ -1,6 +1,6 @@
 ﻿using Abp.Application.Services.Dto;
 
-namespace GRC.BCM.Dtos
+namespace GRC.BCN.Dtos
 {
     public class GetAllForLookupTableInput : PagedAndSortedResultRequestDto
     {

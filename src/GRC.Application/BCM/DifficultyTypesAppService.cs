@@ -15,7 +15,7 @@ using Microsoft.EntityFrameworkCore;
 using Abp.UI;
 using GRC.Storage;
 
-namespace GRC.BCN
+namespace GRC.BCM
 {
     [AbpAuthorize(AppPermissions.Pages_DifficultyTypes)]
     public class DifficultyTypesAppService : GRCAppServiceBase, IDifficultyTypesAppService

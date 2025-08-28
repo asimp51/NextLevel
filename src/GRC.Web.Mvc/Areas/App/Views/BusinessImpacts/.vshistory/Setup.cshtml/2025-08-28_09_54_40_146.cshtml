@@ -1,0 +1,889 @@
+﻿@using GRC.Authorization
+@using GRC.InternalAudit.Dtos
+@using GRC.Web.Areas.App.Startup
+@using Abp.Application.Services.Dto
+@using GRC.Status
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.BusinessImpactSetup;
+}
+@section Scripts
+{
+
+    <script abp-src="/view-resources/Areas/App/Views/BusinessImpacts/Setup.js" asp-append-version="true"></script>
+    <script src="https://cdn.jsdelivr.net/gh/mdbassit/Coloris@latest/dist/coloris.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/mdbassit/Coloris@latest/dist/coloris.min.css" />
+
+}
+
+
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fal fa-wrench"></i>@L("Setup") @*<span class="fw-300">@L("ItStartsWithUs")</span>*@
+    </h1>
+
+</div>
+<div class="row border">
+    <div class="col-lg-12">
+
+
+        <ul class="nav nav-tabs mt-3" role="tablist">
+            <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#tab_direction-1" role="tab" aria-selected="true">@L("ImpactAnalysisScale")</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-2" role="tab" aria-selected="false">@L("PriorityCriticality")</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-3" role="tab" aria-selected="false">@L("RecoveryTimeObjective")</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-4" role="tab" aria-selected="true">@L("MaximumAllowableOutage")</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-5" role="tab" aria-selected="false">@L("RecoveryPointObjective")</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-6" role="tab" aria-selected="false">@L("BCMSTerms")</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-7" role="tab" aria-selected="false">@L("Resources")</a></li>
+@*             <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-8" role="tab" aria-selected="false">@L("Dependencies")</a></li>
+ *@            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-9" role="tab" aria-selected="false">@L("Applications")</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-10" role="tab" aria-selected="false">@L("Vendors")</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-11" role="tab" aria-selected="false">@L("RecoveryStrategies")</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-12" role="tab" aria-selected="false">@L("ExerciseType")</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-13" role="tab" aria-selected="false">@L("Difficulty")</a></li>
+
+        </ul>
+        <div class="tab-content p-3">
+            <div class="tab-pane fade active show" id="tab_direction-1" role="tabpanel">
+                <div id="panel-1" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+
+                    <div class="panel-container show">
+                        <div class="panel-content">
+                            <div class="row mt-3">
+                                <div class="col-md-3">
+                                    <div class="input-group">
+
+                                        <input type="text" id="BCMatrixesTableFilter" class="form-control m-input" placeholder='@L("SearchWithThreeDot")' value="@Model.FilterText">
+                                        <div class="input-group-btn">
+                                            <span class="input-group-btn">
+                                                <button id="GetBCMatrixesButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                            <!-- datatable start -->
+                            <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
+                                <div class="col-md-12">
+                                    <div class="kt-separator kt-separator--border-dashed"></div>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label for="TitleFilterId">@L("Title")</label>
+                                        <input type="text" class="form-control" name="titleFilter" id="TitleFilterId">
+                                    </div>
+                                </div>
+
+
+                            </div>
+                            <div class="row my-4">
+                                <div class="col-xl-12">
+                                    <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                                    <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                                </div>
+                            </div>
+                            @if (IsGranted(AppPermissions.Pages_BCMatrixes_Create))
+                            {
+                                <button id="CreateNewBCMatrixButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewBCMatrix")</button>
+                            }
+
+                            <table id="BCMatrixesTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover">
+                                <thead>
+                                    <tr>
+
+                                        <th>@L("Title")</th>
+                                        @*                                 <th>@L("JsonData")</th>
+ *@                            <th>@L("Actions")</th>
+                                    </tr>
+                                </thead>
+                            </table>
+
+
+                            <!-- datatable end -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="tab_direction-2" role="tabpanel">
+                <div id="panel-2" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+
+                    <div class="panel-container show">
+                        <div class="panel-content">
+                            <div class="row mt-3">
+                                <div class="col-md-3">
+                                    <div class="input-group">
+
+                                        <input type="text" id="BCCriticalitiesTableFilter" class="form-control m-input" placeholder='@L("SearchWithThreeDot")' value="@Model.FilterText">
+                                        <div class="input-group-btn">
+                                            <span class="input-group-btn">
+                                                <button id="GetBCCriticalitiesButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                            <!-- datatable start -->
+                            <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
+                                <div class="col-md-12">
+                                    <div class="kt-separator kt-separator--border-dashed"></div>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label for="MinPriorityFilterId">@L("MinMax") @L("Priority")</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minPriorityFilter" id="MinPriorityFilterId" />
+                                            <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxPriorityFilter" id="MaxPriorityFilterId" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label for="DescriptionFilterId">@L("Description")</label>
+                                        <input type="text" class="form-control" name="descriptionFilter" id="DescriptionFilterId">
+                                    </div>
+                                </div>
+
+
+
+                            </div>
+                            <div class="row my-4">
+                                <div class="col-xl-12">
+                                    <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                                    <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                                </div>
+                            </div>
+                            @if (IsGranted(AppPermissions.Pages_BCCriticalities_Create))
+                            {
+                                <button id="CreateNewBCCriticalityButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewBCCriticality")</button>
+                            }
+
+                            <table id="BCCriticalitiesTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
+                                <thead>
+                                    <tr>
+                                        <th></th>
+
+                                        <th>@L("Priority")</th>
+                                        <th>@L("Description")</th>
+                                        <th>@L("Prioritize")</th>
+                                        <th>@L("Actions")</th>
+
+                                    </tr>
+                                </thead>
+                            </table>
+
+
+
+
+                            <!-- datatable end -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="tab_direction-3" role="tabpanel">
+                <div id="panel-1" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+                    <div id="RTO">
+
+                    </div>
+                  
+                    </div>
+            </div>
+           
+
+        <div class="tab-pane fade" id="tab_direction-4" role="tabpanel">
+            <div id="panel-1" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+                    <div id="MTPD">
+                    </div>
+            </div>
+        </div>
+  
+
+            <div class="tab-pane fade" id="tab_direction-5" role="tabpanel">
+                <div id="panel-1" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+            <div class="panel-container show">
+                <div class="panel-content">
+                    <div class="row mt-3">
+                        <div class="col-md-3">
+                            <div class="input-group">
+
+                                <input type="text" id="BCRecoveryPointObjectivesTableFilter" class="form-control m-input" placeholder='@L("SearchWithThreeDot")' value="@Model.FilterText">
+                                <div class="input-group-btn">
+                                    <span class="input-group-btn">
+                                        <button id="GetBCRecoveryPointObjectivesButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                    <!-- datatable start -->
+                    <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
+                        <div class="col-md-12">
+                            <div class="kt-separator kt-separator--border-dashed"></div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="TitleFilterId">@L("Title")</label>
+                                <input type="text" class="form-control" name="titleFilter" id="TitleFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="DescriptionFilterId">@L("Description")</label>
+                                <input type="text" class="form-control" name="descriptionFilter" id="DescriptionFilterId">
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="row my-4">
+                        <div class="col-xl-12">
+                            <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                            <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                        </div>
+                    </div>
+                    @if (IsGranted(AppPermissions.Pages_BCRecoveryPointObjectives_Create))
+                    {
+                        <button id="CreateNewBCRecoveryPointObjectiveButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewBCRecoveryPointObjective")</button>
+                    }
+
+                    <table id="BCRecoveryPointObjectivesTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
+                        <thead>
+                            <tr>
+
+
+                                <th>@L("Title")</th>
+                                <th>@L("Description")</th>
+
+                                <th>@L("RPORange")</th>
+                                <th>@L("Actions")</th>
+                            </tr>
+                        </thead>
+                    </table>
+
+
+
+
+
+                    <!-- datatable end -->
+                </div>
+            </div>
+                   
+                    </div>
+                </div>
+          
+
+            <div class="tab-pane fade" id="tab_direction-6" role="tabpanel">
+                <div id="panel-1" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+
+        <div class="panel-container show">
+            <div class="panel-content">
+                <div class="row mt-3">
+                    <div class="col-md-3">
+                        <div class="input-group">
+
+                            <input type="text" id="BCMSTermsTableFilter" class="form-control m-input" placeholder='@L("SearchWithThreeDot")' value="@Model.FilterText">
+                            <div class="input-group-btn">
+                                <span class="input-group-btn">
+                                    <button id="GetBCMSTermsButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+                <!-- datatable start -->
+                <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
+                    <div class="col-md-12">
+                        <div class="kt-separator kt-separator--border-dashed"></div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="TermFilterId">@L("Term")</label>
+                            <input type="text" class="form-control" name="termFilter" id="TermFilterId">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="AbbreviationFilterId">@L("Abbreviation")</label>
+                            <input type="text" class="form-control" name="abbreviationFilter" id="AbbreviationFilterId">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="ExplanationFilterId">@L("Explanation")</label>
+                            <input type="text" class="form-control" name="explanationFilter" id="ExplanationFilterId">
+                        </div>
+                    </div>
+
+
+
+                </div>
+                <div class="row my-4">
+                    <div class="col-xl-12">
+                        <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                        <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                    </div>
+                </div>
+                @if (IsGranted(AppPermissions.Pages_BCMSTerms_Create))
+                {
+                    <button id="CreateNewBCMSTermButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewBCMSTerm")</button>
+                }
+
+                <table id="BCMSTermsTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
+                    <thead>
+                        <tr>
+
+
+                            <th>@L("Term")</th>
+                            <th>@L("Abbreviation")</th>
+                            <th>@L("Explanation")</th>
+                            <th>@L("Actions")</th>
+                        </tr>
+                    </thead>
+                </table>
+
+                <!-- datatable end -->
+            </div>
+        </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="tab_direction-7" role="tabpanel">
+                <div id="panel-1" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+
+        <div class="panel-container show">
+            <div class="panel-content">
+            <div id="Resources">
+
+            </div>
+                <!-- datatable end -->
+            </div>
+        </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="tab_direction-8" role="tabpanel">
+                <div id="panel-1" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+
+        <div class="panel-container show">
+            <div class="panel-content">
+                <div class="row mt-3">
+                    <div class="col-md-3">
+                        <div class="input-group">
+
+                            <input type="text" id="BCDependenciesTableFilter" class="form-control m-input" placeholder='@L("SearchWithThreeDot")' value="@Model.FilterText">
+                            <div class="input-group-btn">
+                                <span class="input-group-btn">
+                                    <button id="GetBCDependenciesButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+                <!-- datatable start -->
+                <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
+                    <div class="col-md-12">
+                        <div class="kt-separator kt-separator--border-dashed"></div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="DependencyTypeFilterId">@L("DependencyType")</label>
+                            <input type="text" class="form-control" name="dependencyTypeFilter" id="DependencyTypeFilterId">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="DescriptionFilterId">@L("Description")</label>
+                            <input type="text" class="form-control" name="descriptionFilter" id="DescriptionFilterId">
+                        </div>
+                    </div>
+
+
+
+                </div>
+                <div class="row my-4">
+                    <div class="col-xl-12">
+                        <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                        <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                    </div>
+                </div>
+                @if (IsGranted(AppPermissions.Pages_BCDependencies_Create))
+                {
+                    <button id="CreateNewBCDependencyButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewBCDependency")</button>
+                }
+
+
+                <table id="BCDependenciesTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
+                    <thead>
+                        <tr>
+
+
+
+                            <th>@L("DependencyType")</th>
+                            <th>@L("Description")</th>
+                            <th>@L("Actions")</th>
+                        </tr>
+                    </thead>
+                </table>
+
+
+                <!-- datatable end -->
+            </div>
+        </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="tab_direction-9" role="tabpanel">
+                <div id="panel-1" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+
+        <div class="panel-container show">
+            <div class="panel-content">
+                <div class="row mt-3">
+                    <div class="col-md-3">
+                        <div class="input-group">
+
+                            <input type="text" id="BCSoftwaresTableFilter" class="form-control m-input" placeholder='@L("SearchWithThreeDot")' value="@Model.FilterText">
+                            <div class="input-group-btn">
+                                <span class="input-group-btn">
+                                    <button id="GetBCSoftwaresButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+                <!-- datatable start -->
+                <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
+                    <div class="col-md-12">
+                        <div class="kt-separator kt-separator--border-dashed"></div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="ApplicationNameFilterId">@L("ApplicationName")</label>
+                            <input type="text" class="form-control" name="applicationNameFilter" id="ApplicationNameFilterId">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="MinIsCriticalFilterId">@L("MinMax") @L("IsCritical")</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minIsCriticalFilter" id="MinIsCriticalFilterId" />
+                                <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxIsCriticalFilter" id="MaxIsCriticalFilterId" />
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="VendorSupplierNameFilterId">(@L("Vendor")) @L("SupplierName")</label>
+                            <input type="text" class="form-control" name="vendorSupplierNameFilter" id="VendorSupplierNameFilterId">
+                        </div>
+                    </div>
+
+
+
+                </div>
+                <div class="row my-4">
+                    <div class="col-xl-12">
+                        <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                        <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                    </div>
+                </div>
+                @if (IsGranted(AppPermissions.Pages_BCSoftwares_Create))
+                {
+                    <button id="CreateNewBCSoftwareButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewBCSoftware")</button>
+                }
+
+                <table id="BCSoftwaresTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
+                    <thead>
+                        <tr>
+
+
+
+                            <th>@L("ApplicationName")</th>
+                            <th>@L("IsCritical")</th>
+                            <th>@L("VendorSupplierName")</th>
+                            <th>@L("Actions")</th>
+                        </tr>
+                    </thead>
+                </table>
+
+
+
+                <!-- datatable end -->
+            </div>
+        </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="tab_direction-10" role="tabpanel">
+                <div id="panel-1" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+
+        <div class="panel-container show">
+            <div class="panel-content">
+                <div class="row mt-3">
+                    <div class="col-md-3">
+                        <div class="input-group">
+
+                            <input type="text" id="VendorsTableFilter" class="form-control m-input" placeholder='@L("SearchWithThreeDot")' value="@Model.FilterText">
+                            <div class="input-group-btn">
+                                <span class="input-group-btn">
+                                    <button id="GetVendorsButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+                <!-- datatable start -->
+                <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
+                    <div class="col-md-12">
+                        <div class="kt-separator kt-separator--border-dashed"></div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="SupplierNameFilterId">@L("SupplierName")</label>
+                            <input type="text" class="form-control" name="supplierNameFilter" id="SupplierNameFilterId">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="ServicesFilterId">@L("Services")</label>
+                            <input type="text" class="form-control" name="servicesFilter" id="ServicesFilterId">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="MinLocationFilterId">@L("MinMax") @L("Location")</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minLocationFilter" id="MinLocationFilterId" />
+                                <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxLocationFilter" id="MaxLocationFilterId" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="MinIsCriticalFilterId">@L("MinMax") @L("IsCritical")</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minIsCriticalFilter" id="MinIsCriticalFilterId" />
+                                <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxIsCriticalFilter" id="MaxIsCriticalFilterId" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="PrimaryAddressFilterId">@L("PrimaryAddress")</label>
+                            <input type="text" class="form-control" name="primaryAddressFilter" id="PrimaryAddressFilterId">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="SecondaryAddressFilterId">@L("SecondaryAddress")</label>
+                            <input type="text" class="form-control" name="secondaryAddressFilter" id="SecondaryAddressFilterId">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="PrimaryContactPersonFilterId">@L("PrimaryContactPerson")</label>
+                            <input type="text" class="form-control" name="primaryContactPersonFilter" id="PrimaryContactPersonFilterId">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="SecondaryContactPersonFilterId">@L("SecondaryContactPerson")</label>
+                            <input type="text" class="form-control" name="secondaryContactPersonFilter" id="SecondaryContactPersonFilterId">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="PrimaryPhoneFilterId">@L("PrimaryPhone")</label>
+                            <input type="text" class="form-control" name="primaryPhoneFilter" id="PrimaryPhoneFilterId">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="SecondaryPhoneFilterId">@L("SecondaryPhone")</label>
+                            <input type="text" class="form-control" name="secondaryPhoneFilter" id="SecondaryPhoneFilterId">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="PrimaryEmailFilterId">@L("PrimaryEmail")</label>
+                            <input type="text" class="form-control" name="primaryEmailFilter" id="PrimaryEmailFilterId">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="SecondaryEmailFilterId">@L("SecondaryEmail")</label>
+                            <input type="text" class="form-control" name="secondaryEmailFilter" id="SecondaryEmailFilterId">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="TaxIdFilterId">@L("TaxId")</label>
+                            <input type="text" class="form-control" name="taxIdFilter" id="TaxIdFilterId">
+                        </div>
+                    </div>
+
+
+
+                </div>
+                <div class="row my-4">
+                    <div class="col-xl-12">
+                        <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                        <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                    </div>
+                </div>
+                @if (IsGranted(AppPermissions.Pages_Vendors_Create))
+                {
+                    <button id="CreateNewVendorButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewVendor")</button>
+                }
+
+                <table id="VendorsTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
+                    <thead>
+                        <tr>
+
+
+                            <th>@L("SupplierName")</th>
+                            <th>@L("Services")</th>
+                            <th>@L("Location")</th>
+                            <th>@L("IsCritical")</th>
+                            <th>@L("PrimaryAddress")</th>
+                            @*   <th>@L("SecondaryAddress")</th> *@
+                            <th>@L("PrimaryContactPerson")</th>
+                            @*  <th>@L("SecondaryContactPerson")</th> *@
+                            <th>@L("PrimaryPhone")</th>
+                            @*    <th>@L("SecondaryPhone")</th> *@
+                            <th>@L("PrimaryEmail")</th>
+                            @*   <th>@L("SecondaryEmail")</th>
+                                <th>@L("TaxId")</th> *@
+                            <th>@L("Actions")</th>
+
+                        </tr>
+                    </thead>
+                </table>
+
+                <!-- datatable end -->
+            </div>
+        </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="tab_direction-11" role="tabpanel">
+                <div id="panel-11" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+
+                    <div class="panel-container show">
+                        <div class="panel-content">
+                            <div class="row mt-3">
+                                <div class="col-md-3">
+                                    <div class="input-group">
+
+                                        <input type="text" id="BCRevoveryStrategiesTableFilter" class="form-control m-input" placeholder='@L("SearchWithThreeDot")' value="@Model.FilterText">
+                                        <div class="input-group-btn">
+                                            <span class="input-group-btn">
+                                                <button id="GetBCRevoveryStrategiesButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                            <!-- datatable start -->
+                            <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
+                                <div class="col-md-12">
+                                    <div class="kt-separator kt-separator--border-dashed"></div>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label for="RecoveryStrategyTitleFilterId">@L("Title")</label>
+                                        <input type="text" class="form-control" name="recoveryStrategyTitleFilter" id="RecoveryStrategyTitleFilterId">
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label for="RecoveryStrategyDescriptionFilterId">@L("Description")</label>
+                                        <input type="text" class="form-control" name="recoveryStrategyDescriptionFilter" id="RecoveryStrategyDescriptionFilterId">
+                                    </div>
+                                </div>
+
+                            </div>
+                            <div class="row my-4">
+                                <div class="col-xl-12">
+                                    <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                                    <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                                </div>
+                            </div>
+                            @if (IsGranted(AppPermissions.Pages_BCRevoveryStrategies_Create))
+                            {
+                                <button id="CreateNewBCRevoveryStrategyButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewBCRevoveryStrategy")</button>
+                            }
+
+                            <table id="BCRevoveryStrategiesTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
+                                <thead>
+                                    <tr>
+                                        <th>@L("Title")</th>
+                                        <th>@L("Description")</th>
+                                        <th>@L("Actions")</th>
+                                    </tr>
+                                </thead>
+                            </table>
+
+                            <!-- datatable end -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="tab_direction-12" role="tabpanel">
+                <div id="panel-11" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+
+                    <div class="panel-container show">
+                        <div class="panel-content">
+                            <div class="row mt-3">
+                                <div class="col-md-3">
+                                    <div class="input-group">
+
+                                        <input type="text" id="ExerciseTypesTableFilter" class="form-control m-input" placeholder='@L("SearchWithThreeDot")' value="@Model.FilterText">
+                                        <div class="input-group-btn">
+                                            <span class="input-group-btn">
+                                                <button id="GetExerciseTypesButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                            <!-- datatable start -->
+                            <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
+                                <div class="col-md-12">
+                                    <div class="kt-separator kt-separator--border-dashed"></div>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label for="TitleFilterId">@L("Title")</label>
+                                        <input type="text" class="form-control" name="titleFilter" id="TitleFilterId">
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label for="DescriptionFilterId">@L("Description")</label>
+                                        <input type="text" class="form-control" name="descriptionFilter" id="DescriptionFilterId">
+                                    </div>
+                                </div>
+
+                            </div>
+                            <div class="row my-4">
+                                <div class="col-xl-12">
+                                    <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                                    <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                                </div>
+                            </div>
+                            @if (IsGranted(AppPermissions.Pages_ExerciseTypes_Create))
+                            {
+                                <button id="CreateNewExerciseTypeButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewExerciseType")</button>
+                            }
+                          
+
+                            <table id="ExerciseTypesTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
+                                <thead>
+                                    <tr>
+                                        <th>@L("Title")</th>
+                                        <th>@L("Description")</th>
+                                        <th>@L("Actions")</th>
+                                    </tr>
+                                </thead>
+                            </table>
+
+                            <!-- datatable end -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="tab-pane fade" id="tab_direction-13" role="tabpanel">
+                <div id="panel-11" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+
+                    <div class="panel-container show">
+                        <div class="panel-content">
+                            <div class="row mt-3">
+                                <div class="col-md-3">
+                                    <div class="input-group">
+
+                                        <input type="text" id="DifficultyTypesTableFilter" class="form-control m-input" placeholder='@L("SearchWithThreeDot")' value="@Model.FilterText">
+                                        <div class="input-group-btn">
+                                            <span class="input-group-btn">
+                                                <button id="GetDifficultyTypesButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                            <!-- datatable start -->
+                            <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
+                                <div class="col-md-12">
+                                    <div class="kt-separator kt-separator--border-dashed"></div>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label for="TitleFilterId">@L("Title")</label>
+                                        <input type="text" class="form-control" name="titleFilter" id="TitleFilterId">
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label for="DescriptionFilterId">@L("Description")</label>
+                                        <input type="text" class="form-control" name="descriptionFilter" id="DescriptionFilterId">
+                                    </div>
+                                </div>
+
+                            </div>
+                            <div class="row my-4">
+                                <div class="col-xl-12">
+                                    <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                                    <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                                </div>
+                            </div>
+                            @if (IsGranted(AppPermissions.Pages_DifficultyTypes_Create))
+                            {
+                                <button id="CreateNewDifficultyTypeButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewDifficultyType")</button>
+                            }
+                          
+
+                            <table id="DifficultyTypesTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
+                                <thead>
+                                    <tr>
+                                        <th>@L("Title")</th>
+                                        <th>@L("Description")</th>
+                                        <th>@L("Actions")</th>
+                                    </tr>
+                                </thead>
+                            </table>
+
+                            <!-- datatable end -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+
+    </div>
+</div>
