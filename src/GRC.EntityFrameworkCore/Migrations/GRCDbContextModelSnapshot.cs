@@ -3050,6 +3050,51 @@ namespace GRC.Migrations
                     b.ToTable("BusinessImpacts");
                 });
 
+            modelBuilder.Entity("GRC.BCM.DifficultyType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("DifficultyTypes");
+                });
+
             modelBuilder.Entity("GRC.BCM.ExerciseType", b =>
                 {
                     b.Property<int>("Id")
@@ -3170,51 +3215,6 @@ namespace GRC.Migrations
                     b.HasIndex("TenantId");
 
                     b.ToTable("Vendors");
-                });
-
-            modelBuilder.Entity("GRC.BCN.DifficultyType", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
-
-                    b.Property<DateTime>("CreationTime")
-                        .HasColumnType("datetime2");
-
-                    b.Property<long?>("CreatorUserId")
-                        .HasColumnType("bigint");
-
-                    b.Property<long?>("DeleterUserId")
-                        .HasColumnType("bigint");
-
-                    b.Property<DateTime?>("DeletionTime")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Description")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit");
-
-                    b.Property<DateTime?>("LastModificationTime")
-                        .HasColumnType("datetime2");
-
-                    b.Property<long?>("LastModifierUserId")
-                        .HasColumnType("bigint");
-
-                    b.Property<int?>("TenantId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Title")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("TenantId");
-
-                    b.ToTable("DifficultyTypes");
                 });
 
             modelBuilder.Entity("GRC.CAR.CorrectiveAction", b =>
@@ -12182,8 +12182,20 @@ namespace GRC.Migrations
                     b.Property<long?>("CreatorUserId")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("LocationId")
                         .HasColumnType("int");
+
+                    b.Property<long?>("ManagerId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("RolesAndResponsilities")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TeamMembers")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("TeamName")
                         .HasColumnType("nvarchar(max)");
@@ -12192,6 +12204,8 @@ namespace GRC.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ManagerId");
 
                     b.HasIndex("TenantId");
 
@@ -19697,7 +19711,7 @@ namespace GRC.Migrations
 
             modelBuilder.Entity("GRC.BCM.BCExercise", b =>
                 {
-                    b.HasOne("GRC.BCN.DifficultyType", "DifficultyTypeFk")
+                    b.HasOne("GRC.BCM.DifficultyType", "DifficultyTypeFk")
                         .WithMany()
                         .HasForeignKey("DifficultyTypeId");
 
@@ -20668,6 +20682,13 @@ namespace GRC.Migrations
                     b.HasOne("GRC.Authorization.Users.User", "UserFk")
                         .WithMany()
                         .HasForeignKey("UserId");
+                });
+
+            modelBuilder.Entity("GRC.LookUps.TblTeam", b =>
+                {
+                    b.HasOne("GRC.Authorization.Users.User", "ManagerToFk")
+                        .WithMany()
+                        .HasForeignKey("ManagerId");
                 });
 
             modelBuilder.Entity("GRC.LookUps.UserDesignation", b =>
