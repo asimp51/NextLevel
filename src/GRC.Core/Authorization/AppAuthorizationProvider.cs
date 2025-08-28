@@ -733,10 +733,10 @@ namespace GRC.Authorization
             //tblTeamMembers.CreateChildPermission(AppPermissions.Pages_TblTeamMembers_Edit, L("EditTblTeamMember"));
             //tblTeamMembers.CreateChildPermission(AppPermissions.Pages_TblTeamMembers_Delete, L("DeleteTblTeamMember"));
 
-            //var tblTeams = pages.CreateChildPermission(AppPermissions.Pages_TblTeams, L("TblTeams"));
-            //tblTeams.CreateChildPermission(AppPermissions.Pages_TblTeams_Create, L("CreateNewTblTeam"));
-            //tblTeams.CreateChildPermission(AppPermissions.Pages_TblTeams_Edit, L("EditTblTeam"));
-            //tblTeams.CreateChildPermission(AppPermissions.Pages_TblTeams_Delete, L("DeleteTblTeam"));
+            var tblTeams = pages.CreateChildPermission(AppPermissions.Pages_TblTeams, L("TblTeams"));
+            tblTeams.CreateChildPermission(AppPermissions.Pages_TblTeams_Create, L("CreateNewTblTeam"));
+            tblTeams.CreateChildPermission(AppPermissions.Pages_TblTeams_Edit, L("EditTblTeam"));
+            tblTeams.CreateChildPermission(AppPermissions.Pages_TblTeams_Delete, L("DeleteTblTeam"));
 
             //var quarters = pages.CreateChildPermission(AppPermissions.Pages_Quarters, L("Quarters"));
             //quarters.CreateChildPermission(AppPermissions.Pages_Quarters_Create, L("CreateNewQuarter"));
