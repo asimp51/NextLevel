@@ -12,7 +12,7 @@
             modalClass: 'UserLookupTableModal'
         });
 		
-		
+        var _this = this;
 
         this.init = function (modalManager) {
             _modalManager = modalManager;
@@ -22,9 +22,18 @@
                 locale: abp.localization.currentLanguage.name,
                 format: 'L'
             });
-
+            modal.find('#managerId').select2({
+                placeholder: "Select User",
+                allowClear: true,
+                width: 'resolve'
+            });
             _$salesTeamInformationForm = _modalManager.getModal().find('form[name=SalesTeamInformationsForm]');
             _$salesTeamInformationForm.validate();
+            $('#SaveSalesTeamsButton').click(function () {
+                debugger
+                _this.save();
+
+            });
         };
 
 		          $('#OpenUserLookupTableButton').click(function () {
@@ -45,6 +54,7 @@
 
 
         this.save = function () {
+            debugger;
             if (!_$salesTeamInformationForm.valid()) {
                 return;
             }
