@@ -7,145 +7,315 @@
 }
 @section Scripts
 {
-    <script abp-src="/view-resources/Areas/App/Views/BCExercises/Index.js" asp-append-version="true"></script>
+<script abp-src="/view-resources/Areas/App/Views/BCExercises/Index.js" asp-append-version="true"></script>
 }
-<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
 
 
-                <div class="kt-subheader kt-grid__item">
-                  <div class="@(await GetContainerClass())">
-                    <div class="kt-subheader__main">
-                        <h3 class="kt-subheader__title">
-                            <span>@L("BCExercises")</span>
-                        </h3>
-                        <span class="kt-subheader__separator kt-subheader__separator--v"></span>
-                        <span class="kt-subheader__desc">
-                            @L("BCExercisesHeaderInfo")
-                        </span>
-                    </div>
-                    <div class="kt-subheader__toolbar">
-                        <div class="kt-subheader__wrapper">
-                            @if (IsGranted(AppPermissions.Pages_BCExercises_Create))
-                            {
-                                <button id="CreateNewBCExerciseButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewBCExercise")</button>                
-                            }
-                        </div>
-                    </div>
-                  </div>
-                </div>
-            
-<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">   
-    <div class="kt-portlet kt-portlet--mobile">
-        <div class="kt-portlet__body">
-            <div class="kt-form">
-                <div class="row align-items-center mb-4">
-                    <div class="col-xl-12">                        
-                        
-                <div class="form-group align-items-center">
-                    <div class="input-group">
-                        <input type="text" id="BCExercisesTableFilter" class="form-control m-input" placeholder='@L("SearchWithThreeDot")' value="@Model.FilterText">
-                        <span class="input-group-btn">
-                            <button id="GetBCExercisesButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
-                        </span>
-                    </div>
-                </div>
-            
-                        
-                    </div>
-                </div>
-			</div>
-                <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
-                    <div class="col-md-12">
-						<div class="kt-separator kt-separator--border-dashed"></div>
-					</div>
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fal fa-user-tie"></i>@L("BCExercises") @*<span class="fw-300"> @L("TenantsHeaderInfo")</span>*@
+    </h1>
+    @if (IsGranted(AppPermissions.Pages_BCExercises_Create))
+    {
+        <button id="CreateNewBCExerciseButton" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fa fa-plus"></i> @L("CreateNewBCExercise")</button>
+    }
+   
+</div>
 
-							<div class="col-md-3">
-								<div class="form-group">
-									<label for="NameFilterId">@L("Name")</label>
-									<input type="text" class="form-control" name="nameFilter" id="NameFilterId">
-								</div>
-                            </div>
-							<div class="col-md-3">
-								<div class="form-group">
-									<label for="DescriptionFilterId">@L("Description")</label>
-									<input type="text" class="form-control" name="descriptionFilter" id="DescriptionFilterId">
-								</div>
-                            </div>
-                            <div class="col-md-3">
-                                    <div class="form-group">
-										<label for="MinScheduledDateFilterId">@L("ScheduledDateRange")</label>
-										<div class="input-group">
-											<input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")"  id="MinScheduledDateFilterId">
-											<span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
-											<input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")"  id="MaxScheduledDateFilterId">
-										</div>
-									</div>
-                            </div>
-                            <div class="col-md-3">
-                                 <div class="form-group">
-									<label  for="MinDurationFilterId">@L("MinMax") @L("Duration")</label>
-									<div class="input-group">
-										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minDurationFilter" id="MinDurationFilterId"/>
-                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxDurationFilter"  id="MaxDurationFilterId"/>
-									</div>
+
+<div class="row border">
+    <div class="col-lg-12">
+
+        <div id="panel-1" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+
+            <div class="panel-container show">
+                <div class="panel-content">
+                    <div class="row mt-3">
+                        <div class="col-md-3">
+                            <div class="input-group">
+
+
+                                <input type="text" id="BCExercisesTableFilter" class="form-control m-input" placeholder='@L("SearchWithThreeDot")' value="@Model.FilterText">
+                                <div class="input-group-btn">
+                                    <span class="input-group-btn">
+                                        <button id="GetBCExercisesButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
+                                    </span>
                                 </div>
                             </div>
-							<div class="col-md-3">
-								<div class="form-group">
-									<label for="ObjectivesFilterId">@L("Objectives")</label>
-									<input type="text" class="form-control" name="objectivesFilter" id="ObjectivesFilterId">
-								</div>
+                        </div>
+
+                    </div>
+                    <!-- datatable start -->
+                    <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
+                        <div class="col-md-12">
+                            <div class="kt-separator kt-separator--border-dashed"></div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="NameFilterId">@L("Name")</label>
+                                <input type="text" class="form-control" name="nameFilter" id="NameFilterId">
                             </div>
-							<div class="col-md-3">
-								<div class="form-group">
-									<label for="ScopeFilterId">@L("Scope")</label>
-									<input type="text" class="form-control" name="scopeFilter" id="ScopeFilterId">
-								</div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="DescriptionFilterId">@L("Description")</label>
+                                <input type="text" class="form-control" name="descriptionFilter" id="DescriptionFilterId">
                             </div>
-							<div class="col-md-3">
-								<div class="form-group">
-									<label for="ScenarioFilterId">@L("Scenario")</label>
-									<input type="text" class="form-control" name="scenarioFilter" id="ScenarioFilterId">
-								</div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="MinScheduledDateFilterId">@L("ScheduledDateRange")</label>
+                                <div class="input-group">
+                                    <input class="form-control m-input date-picker" type="text" placeholder="@L(" MinValue")" id="MinScheduledDateFilterId">
+                                    <span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
+                                    <input class="form-control m-input date-picker" type="text" placeholder="@L(" MaxValue")" id="MaxScheduledDateFilterId">
+                                </div>
                             </div>
-							<div class="col-md-3">
-								<div class="form-group">
-									<label for="CriteriaFilterId">@L("Criteria")</label>
-									<input type="text" class="form-control" name="criteriaFilter" id="CriteriaFilterId">
-								</div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="MinDurationFilterId">@L("MinMax") @L("Duration")</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control m-input" placeholder="@L(" MinValue")" name="minDurationFilter" id="MinDurationFilterId" />
+                                    <input type="number" class="form-control m-input" placeholder="@L(" MaxValue")" name="maxDurationFilter" id="MaxDurationFilterId" />
+                                </div>
                             </div>
-							<div class="col-md-3">
-								<div class="form-group">
-									<label for="ParticipantsFilterId">@L("Participants")</label>
-									<input type="text" class="form-control" name="participantsFilter" id="ParticipantsFilterId">
-								</div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="ObjectivesFilterId">@L("Objectives")</label>
+                                <input type="text" class="form-control" name="objectivesFilter" id="ObjectivesFilterId">
                             </div>
-							<div class="col-md-3">
-								<div class="form-group">
-									<label for="ResourcesFilterId">@L("Resources")</label>
-									<input type="text" class="form-control" name="resourcesFilter" id="ResourcesFilterId">
-								</div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="ScopeFilterId">@L("Scope")</label>
+                                <input type="text" class="form-control" name="scopeFilter" id="ScopeFilterId">
                             </div>
-							<div class="col-md-3">
-								<div class="form-group">
-									<label for="NotesFilterId">@L("Notes")</label>
-									<input type="text" class="form-control" name="notesFilter" id="NotesFilterId">
-								</div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="ScenarioFilterId">@L("Scenario")</label>
+                                <input type="text" class="form-control" name="scenarioFilter" id="ScenarioFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="CriteriaFilterId">@L("Criteria")</label>
+                                <input type="text" class="form-control" name="criteriaFilter" id="CriteriaFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="ParticipantsFilterId">@L("Participants")</label>
+                                <input type="text" class="form-control" name="participantsFilter" id="ParticipantsFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="ResourcesFilterId">@L("Resources")</label>
+                                <input type="text" class="form-control" name="resourcesFilter" id="ResourcesFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="NotesFilterId">@L("Notes")</label>
+                                <input type="text" class="form-control" name="notesFilter" id="NotesFilterId">
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="ExerciseTypeTitleFilterId">(@L("ExerciseType")) @L("Title")</label>
+                                <input type="text" class="form-control" name="exerciseTypeTitleFilter" id="ExerciseTypeTitleFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="DifficultyTypeTitleFilterId">(@L("DifficultyType")) @L("Title")</label>
+                                <input type="text" class="form-control" name="difficultyTypeTitleFilter" id="DifficultyTypeTitleFilterId">
+                            </div>
+                        </div>
+
+
+
+                    </div>
+                    <div class="row my-4">
+                        <div class="col-xl-12">
+                            <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                            <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                        </div>
+                    </div>
+                   
+                   
+
+                    <table id="BCExercisesTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover">
+                        <thead>
+                            <tr>
+                                <th>@L("Name")</th>
+                                <th>@L("Description")</th>
+                                <th>@L("ScheduledDate")</th>
+                                <th>@L("Duration")</th>                            
+                                <th>@L("ExerciseTypeTitle")</th>
+                                <th>@L("DifficultyTypeTitle")</th>
+                                <th>@L("Actions")</th>
+
+                            </tr>
+                        </thead>
+                    </table>
+
+
+
+
+                    <!-- datatable end -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+@*<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+
+
+    <div class="kt-subheader kt-grid__item">
+        <div class="@(await GetContainerClass())">
+            <div class="kt-subheader__main">
+                <h3 class="kt-subheader__title">
+                    <span>@L("BCExercises")</span>
+                </h3>
+                <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                <span class="kt-subheader__desc">
+                    @L("BCExercisesHeaderInfo")
+                </span>
+            </div>
+            <div class="kt-subheader__toolbar">
+                <div class="kt-subheader__wrapper">
+                    @if (IsGranted(AppPermissions.Pages_BCExercises_Create))
+                    {
+                    <button id="CreateNewBCExerciseButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewBCExercise")</button>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
+        <div class="kt-portlet kt-portlet--mobile">
+            <div class="kt-portlet__body">
+                <div class="kt-form">
+                    <div class="row align-items-center mb-4">
+                        <div class="col-xl-12">
+
+                            <div class="form-group align-items-center">
+                                <div class="input-group">
+                                    <input type="text" id="BCExercisesTableFilter" class="form-control m-input" placeholder='@L("SearchWithThreeDot")' value="@Model.FilterText">
+                                    <span class="input-group-btn">
+                                        <button id="GetBCExercisesButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
+                                    </span>
+                                </div>
                             </div>
 
 
-							<div class="col-md-3">
-								<div class="form-group">
-									<label for="ExerciseTypeTitleFilterId">(@L("ExerciseType")) @L("Title")</label>
-									<input type="text" class="form-control" name="exerciseTypeTitleFilter" id="ExerciseTypeTitleFilterId">
-								</div>
+                        </div>
+                    </div>
+                </div>
+                <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
+                    <div class="col-md-12">
+                        <div class="kt-separator kt-separator--border-dashed"></div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="NameFilterId">@L("Name")</label>
+                            <input type="text" class="form-control" name="nameFilter" id="NameFilterId">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="DescriptionFilterId">@L("Description")</label>
+                            <input type="text" class="form-control" name="descriptionFilter" id="DescriptionFilterId">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="MinScheduledDateFilterId">@L("ScheduledDateRange")</label>
+                            <div class="input-group">
+                                <input class="form-control m-input date-picker" type="text" placeholder="@L(" MinValue")" id="MinScheduledDateFilterId">
+                                <span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
+                                <input class="form-control m-input date-picker" type="text" placeholder="@L(" MaxValue")" id="MaxScheduledDateFilterId">
                             </div>
-							<div class="col-md-3">
-								<div class="form-group">
-									<label for="DifficultyTypeTitleFilterId">(@L("DifficultyType")) @L("Title")</label>
-									<input type="text" class="form-control" name="difficultyTypeTitleFilter" id="DifficultyTypeTitleFilterId">
-								</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="MinDurationFilterId">@L("MinMax") @L("Duration")</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control m-input" placeholder="@L(" MinValue")" name="minDurationFilter" id="MinDurationFilterId" />
+                                <input type="number" class="form-control m-input" placeholder="@L(" MaxValue")" name="maxDurationFilter" id="MaxDurationFilterId" />
                             </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="ObjectivesFilterId">@L("Objectives")</label>
+                            <input type="text" class="form-control" name="objectivesFilter" id="ObjectivesFilterId">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="ScopeFilterId">@L("Scope")</label>
+                            <input type="text" class="form-control" name="scopeFilter" id="ScopeFilterId">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="ScenarioFilterId">@L("Scenario")</label>
+                            <input type="text" class="form-control" name="scenarioFilter" id="ScenarioFilterId">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="CriteriaFilterId">@L("Criteria")</label>
+                            <input type="text" class="form-control" name="criteriaFilter" id="CriteriaFilterId">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="ParticipantsFilterId">@L("Participants")</label>
+                            <input type="text" class="form-control" name="participantsFilter" id="ParticipantsFilterId">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="ResourcesFilterId">@L("Resources")</label>
+                            <input type="text" class="form-control" name="resourcesFilter" id="ResourcesFilterId">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="NotesFilterId">@L("Notes")</label>
+                            <input type="text" class="form-control" name="notesFilter" id="NotesFilterId">
+                        </div>
+                    </div>
+
+
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="ExerciseTypeTitleFilterId">(@L("ExerciseType")) @L("Title")</label>
+                            <input type="text" class="form-control" name="exerciseTypeTitleFilter" id="ExerciseTypeTitleFilterId">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="DifficultyTypeTitleFilterId">(@L("DifficultyType")) @L("Title")</label>
+                            <input type="text" class="form-control" name="difficultyTypeTitleFilter" id="DifficultyTypeTitleFilterId">
+                        </div>
+                    </div>
 
                 </div>
                 <div class="row my-4">
@@ -154,31 +324,31 @@
                         <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
                     </div>
                 </div>
-            <div class="row align-items-center">
-                <table id="BCExercisesTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
-                    <thead>
-                        <tr>
-                            <th></th>
-                            
-                            <th>@L("Actions")</th>
-								<th>@L("Name")</th>
-								<th>@L("Description")</th>
-								<th>@L("ScheduledDate")</th>
-								<th>@L("Duration")</th>
-								<th>@L("Objectives")</th>
-								<th>@L("Scope")</th>
-								<th>@L("Scenario")</th>
-								<th>@L("Criteria")</th>
-								<th>@L("Participants")</th>
-								<th>@L("Resources")</th>
-								<th>@L("Notes")</th>
-								<th>@L("ExerciseTypeTitle")</th>
-								<th>@L("DifficultyTypeTitle")</th>                            
-                        </tr>
-                    </thead>
-                </table>
+                <div class="row align-items-center">
+                    <table id="BCExercisesTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
+                        <thead>
+                            <tr>
+                                <th></th>
+
+                                <th>@L("Actions")</th>
+                                <th>@L("Name")</th>
+                                <th>@L("Description")</th>
+                                <th>@L("ScheduledDate")</th>
+                                <th>@L("Duration")</th>
+                                <th>@L("Objectives")</th>
+                                <th>@L("Scope")</th>
+                                <th>@L("Scenario")</th>
+                                <th>@L("Criteria")</th>
+                                <th>@L("Participants")</th>
+                                <th>@L("Resources")</th>
+                                <th>@L("Notes")</th>
+                                <th>@L("ExerciseTypeTitle")</th>
+                                <th>@L("DifficultyTypeTitle")</th>
+                            </tr>
+                        </thead>
+                    </table>
+                </div>
             </div>
         </div>
     </div>
-  </div>
-</div>
+</div>*@

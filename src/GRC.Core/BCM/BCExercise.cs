@@ -45,6 +45,7 @@ namespace GRC.BCM
 
         [ForeignKey("DifficultyTypeId")]
         public DifficultyType DifficultyTypeFk { get; set; }
+        public virtual string JsonFields { get; set; }
 
     }
 }

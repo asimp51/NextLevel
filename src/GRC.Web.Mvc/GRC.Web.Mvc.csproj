@@ -836,6 +836,8 @@
     <None Include="Areas\App\Views\BCCriticalities\_UpdateROM.cshtml" />
     <None Include="Areas\App\Views\BCDependencies\Index.cshtml" />
     <None Include="Areas\App\Views\BCDependencies\_CreateOrEditModal.cshtml" />
+    <None Include="Areas\App\Views\BCExercises\Index.cshtml" />
+    <None Include="Areas\App\Views\BCExercises\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\BCMatrixes\Index.cshtml" />
     <None Include="Areas\App\Views\BCMatrixes\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\BCMSTerms\Index.cshtml" />

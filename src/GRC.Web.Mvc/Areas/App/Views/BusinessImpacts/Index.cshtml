@@ -15,7 +15,10 @@
     <h1 class="subheader-title">
         <i class="subheader-icon fal fa-user-tie"></i>@L("BusinessImpacts") @*<span class="fw-300"> @L("TenantsHeaderInfo")</span>*@
     </h1>
-
+    @if (IsGranted(AppPermissions.Pages_BusinessImpacts_Create))
+    {
+        <a href="\App\BusinessImpacts\CreateOrEdit" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fa fa-plus"></i> @L("CreateNewBusinessImpact")</a>
+    }
 </div>
 
 
@@ -96,10 +99,7 @@
                             <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
                         </div>
                     </div>
-                    @if (IsGranted(AppPermissions.Pages_BusinessImpacts_Create))
-                    {
-                        <a href="\App\BusinessImpacts\CreateOrEdit" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewBusinessImpact")</a>
-                    }
+                  
 
 
                     <table id="BusinessImpactsTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover">

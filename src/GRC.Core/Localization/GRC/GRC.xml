@@ -4,11 +4,12 @@
     <text name="GRC.BCM.BCExercise">BCExercise</text>
     <text name="ScheduledDate">Scheduled date</text>
     <text name="Scenario">Scenario</text>
-    <text name="BCExercisesHeaderInfo">B c exercises header info</text>
-    <text name="CreateNewBCExercise">Create new b c exercise</text>
+	  <text name="UploadPlan">Upload Plan</text>
+	  <text name="BCExercisesHeaderInfo">B c exercises header info</text>
+    <text name="CreateNewBCExercise">Create new exercise</text>
     <text name="EditBCExercise">Edit b c exercise</text>
     <text name="DeleteBCExercise">Delete b c exercise</text>
-    <text name="BCExercises">B c exercises</text>
+    <text name="BCExercises">BCMS Exercise Program</text>
     <text name="ExerciseTypeTitle">Exercise type title</text>
     <text name="PickExerciseType">Pick exercise type</text>
     <text name="SelectAExerciseType">Select a exercise type</text>

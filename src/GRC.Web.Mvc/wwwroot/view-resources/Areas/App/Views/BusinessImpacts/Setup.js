@@ -1930,9 +1930,9 @@
             }
         });
 
-        _recoveryStrategiesCreateOrEditModal.onResult(function () {
-            getBCRevoveryStrategies();
-        });
+        //_recoveryStrategiesCreateOrEditModal.onResult(function () {
+        //    getBCRevoveryStrategies();
+        //});
 
 
 
@@ -2186,7 +2186,7 @@
                                     return _permissions.edit;
                                 },
                                 action: function (data) {
-                                    _createOrEditModal.open({ id: data.record.exerciseType.id });
+                                    _createOrEditModal9.open({ id: data.record.exerciseType.id });
                                 }
                             },
                             {
