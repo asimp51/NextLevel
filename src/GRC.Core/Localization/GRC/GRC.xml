@@ -4877,5 +4877,8 @@
        <text name="{0}isremovedfromyourapprovals">{0} is removed from your approvals</text>
        <text name="sharedwithyou">shared with you</text>
 	  <text name="CorrectiveAction({0})hasbeenreassignedtoyouforyourreviewanalysisandfurtheraction">Corrective Action ({0}) has been reassigned to you for your review, analysis, and further action.</text>
+	  <text name="PlanningHub">Planning Hub</text>
+	  <text name="TeamHub">Team Hub</text>	  
+	  <text name="CompanyHub">Company Hub</text>
   </texts>
 </localizationDictionary>

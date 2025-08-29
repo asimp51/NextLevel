@@ -6,45 +6,58 @@
         var _modalManager;
         var _$salesWeeklyPlanInformationForm = null;
 
-		        var _SalesWeeklyPlanuserLookupTableModal = new app.ModalManager({
+        var _SalesWeeklyPlanuserLookupTableModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/SalesWeeklyPlans/UserLookupTableModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/SalesWeeklyPlans/_SalesWeeklyPlanUserLookupTableModal.js',
             modalClass: 'UserLookupTableModal'
         });
-		
-		
 
+
+        var _this = this;
         this.init = function (modalManager) {
             _modalManager = modalManager;
 
-			var modal = _modalManager.getModal();
+            var modal = _modalManager.getModal();
             modal.find('.date-picker').datetimepicker({
                 locale: abp.localization.currentLanguage.name,
                 format: 'L'
             });
-
+            modal.find('#userId').select2({
+                placeholder: "Select Company",
+                allowClear: true,
+                width: 'resolve'
+            });
+            $('#SalesWeeklyPlan_NewVisitRatio').on('input', function () {
+                $('#ratioValue').text($(this).val() + '%');
+            });
+            $('#ratioValue').text($('#SalesWeeklyPlan_NewVisitRatio').val() + '%');
             _$salesWeeklyPlanInformationForm = _modalManager.getModal().find('form[name=SalesWeeklyPlanInformationsForm]');
             _$salesWeeklyPlanInformationForm.validate();
+            $('#SaveSalesPlanButton').click(function () {
+                _this.save();
+
+            });
         };
 
-		          $('#OpenUserLookupTableButton').click(function () {
+        $('#OpenUserLookupTableButton').click(function () {
 
             var salesWeeklyPlan = _$salesWeeklyPlanInformationForm.serializeFormToObject();
 
             _SalesWeeklyPlanuserLookupTableModal.open({ id: salesWeeklyPlan.userId, displayName: salesWeeklyPlan.userName }, function (data) {
-                _$salesWeeklyPlanInformationForm.find('input[name=userName]').val(data.displayName); 
-                _$salesWeeklyPlanInformationForm.find('input[name=userId]').val(data.id); 
+                _$salesWeeklyPlanInformationForm.find('input[name=userName]').val(data.displayName);
+                _$salesWeeklyPlanInformationForm.find('input[name=userId]').val(data.id);
             });
         });
-		
-		$('#ClearUserNameButton').click(function () {
-                _$salesWeeklyPlanInformationForm.find('input[name=userName]').val(''); 
-                _$salesWeeklyPlanInformationForm.find('input[name=userId]').val(''); 
+
+        $('#ClearUserNameButton').click(function () {
+            _$salesWeeklyPlanInformationForm.find('input[name=userName]').val('');
+            _$salesWeeklyPlanInformationForm.find('input[name=userId]').val('');
         });
-		
+
 
 
         this.save = function () {
+            debugger;
             if (!_$salesWeeklyPlanInformationForm.valid()) {
                 return;
             }
@@ -53,25 +66,25 @@
                 return;
             }
 
-            
+
 
             var salesWeeklyPlan = _$salesWeeklyPlanInformationForm.serializeFormToObject();
-            
-            
-            
-			
-			 _modalManager.setBusy(true);
-			 _salesWeeklyPlansService.createOrEdit(
-				salesWeeklyPlan
-			 ).done(function () {
-               abp.notify.info(app.localize('SavedSuccessfully'));
-               _modalManager.close();
-               abp.event.trigger('app.createOrEditSalesWeeklyPlanModalSaved');
-			 }).always(function () {
-               _modalManager.setBusy(false);
-			});
+
+
+
+
+            _modalManager.setBusy(true);
+            _salesWeeklyPlansService.createOrEdit(
+                salesWeeklyPlan
+            ).done(function () {
+                abp.notify.info(app.localize('SavedSuccessfully'));
+                _modalManager.close();
+                abp.event.trigger('app.createOrEditSalesWeeklyPlanModalSaved');
+            }).always(function () {
+                _modalManager.setBusy(false);
+            });
         };
-        
-        
+
+
     };
 })(jQuery);

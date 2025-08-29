@@ -36,6 +36,7 @@
                 allowClear: true,
                 width: 'resolve'
             });
+            
             //$('#SalesVisit_SalesUserId, #SalesVisit_SalesCompanyId, #SalesVisit_VisitType, #SalesVisit_Outcome').select2({
             //    minimumResultsForSearch: -1
             //});

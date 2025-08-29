@@ -1,164 +1,225 @@
 ﻿(function () {
     $(function () {
-       
-        var _$salesVisitsTable = $('#SalesVisitsTable');
+
         var _salesVisitsService = abp.services.app.salesVisits;
-		var _entityTypeFullName = 'GRC.SalesVisitManager.SalesVisit';
-        debugger;
-        $('.date-picker').datetimepicker({
-            locale: abp.localization.currentLanguage.name,
-            format: 'L'
-        });
+        var _salesCompaniesService = abp.services.app.salesCompanies;
+        var _salesUsersService = abp.services.app.salesUsers;
+        var _$salesVisitsTable = $("#SalesVisitsTable");
+        var _$salesVisitsTableFilter = $('#SalesVisitsTableFilter');
+        var _$salesUserFilter = $('#SalesUserFilter');
+        var _$companyFilter = $('#CompanyFilter');
+        var _$outcomeFilter = $('#OutcomeFilter');
+        var _$visitTypeFilter = $('#VisitTypeFilter');
+        var _$minVisitDateFilter = $('#MinVisitDateFilter');
+        var _$maxVisitDateFilter = $('#MaxVisitDateFilter');
 
         var _permissions = {
-            create: abp.auth.hasPermission('Pages.SalesVisits.Create'),
-            edit: abp.auth.hasPermission('Pages.SalesVisits.Edit'),
-            'delete': abp.auth.hasPermission('Pages.SalesVisits.Delete')
+            create: abp.auth.hasPermission('Pages.SalesVisitManager.SalesVisits.Create'),
+            edit: abp.auth.hasPermission('Pages.SalesVisitManager.SalesVisits.Edit'),
+            'delete': abp.auth.hasPermission('Pages.SalesVisitManager.SalesVisits.Delete')
         };
 
-         var _createOrEditModal = new app.ModalManager({
-                    viewUrl: abp.appPath + 'App/SalesVisits/CreateOrEditModal',
-                    scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/SalesVisits/_CreateOrEditModal.js',
-                    modalClass: 'CreateOrEditSalesVisitModal'
-                });
-                   
+        var _createOrEditModal = new app.ModalManager({
+            viewUrl: abp.appPath + "App/SalesVisits/CreateOrEditModal",
+            scriptUrl: abp.appPath + "view-resources/Areas/App/Views/SalesVisits/_CreateOrEditModal.js",
+            modalClass: "CreateOrEditSalesVisitModal"
+        });
 
+        var _viewModal = new app.ModalManager({
+            viewUrl: abp.appPath + "App/SalesVisits/ViewModal",
+            modalClass: "ViewSalesVisitModal"
+        });
 
-		        var _entityTypeHistoryModal = app.modals.EntityTypeHistoryModal.create();
-		        function entityHistoryIsEnabled() {
-            return abp.auth.hasPermission('Pages.Administration.AuditLogs') &&
-                abp.custom.EntityHistory &&
-                abp.custom.EntityHistory.IsEnabled &&
-                _.filter(abp.custom.EntityHistory.EnabledEntities, entityType => entityType === _entityTypeFullName).length === 1;
+        // Initialize date pickers
+        _$minVisitDateFilter.datepicker({
+            autoclose: true,
+            format: 'yyyy-mm-dd'
+        });
+
+        _$maxVisitDateFilter.datepicker({
+            autoclose: true,
+            format: 'yyyy-mm-dd'
+        });
+
+        // Load filter data
+        function loadFilterData() {
+            // Load sales users
+            //_salesUsersService.getSalesUsersLookup()
+            //    .done(function (result) {
+            //        _$salesUserFilter.empty();
+            //        _$salesUserFilter.append('<option value="">@L("AllUsers")</option>');
+
+            //        result.items.forEach(function (user) {
+            //            _$salesUserFilter.append('<option value="' + user.id + '">' + user.userName + '</option>');
+            //        });
+            //    });
+
+            // Load companies
+            //_salesCompaniesService.getSalesCompaniesLookup()
+            //    .done(function (result) {
+            //        _$companyFilter.empty();
+            //        _$companyFilter.append('<option value="">@L("AllCompanies")</option>');
+
+            //        result.items.forEach(function (company) {
+            //            _$companyFilter.append('<option value="' + company.id + '">' + company.name + '</option>');
+            //        });
+            //    });
         }
 
-        var getDateFilter = function (element) {
-            if (element.data("DateTimePicker").date() == null) {
-                return null;
-            }
-            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z"); 
-        }
-        
-        var getMaxDateFilter = function (element) {
-            if (element.data("DateTimePicker").date() == null) {
-                return null;
-            }
-            return element.data("DateTimePicker").date().format("YYYY-MM-DDT23:59:59Z"); 
-        }
-
+        var getFilter = function () {
+            return {
+                filter: _$salesVisitsTableFilter.val(),
+                salesUserId: _$salesUserFilter.val() ? parseInt(_$salesUserFilter.val()) : null,
+                salesCompanyId: _$companyFilter.val() ? parseInt(_$companyFilter.val()) : null,
+                outcome: _$outcomeFilter.val() ? parseInt(_$outcomeFilter.val()) : null,
+                visitType: _$visitTypeFilter.val(),
+                minVisitDate: _$minVisitDateFilter.val() ? new Date(_$minVisitDateFilter.val()) : null,
+                maxVisitDate: _$maxVisitDateFilter.val() ? new Date(_$maxVisitDateFilter.val()) : null
+            };
+        };
+        debugger;
         var dataTable = _$salesVisitsTable.DataTable({
             paging: true,
             serverSide: true,
             processing: false,
+            bFilter: false,
+            responsive: true,
             listAction: {
                 ajaxFunction: _salesVisitsService.getAll,
                 inputFilter: function () {
-                    return {
-					filter: $('#SalesVisitsTableFilter').val(),
-					minVisitDateFilter:  getDateFilter($('#MinVisitDateFilterId')),
-					maxVisitDateFilter:  getMaxDateFilter($('#MaxVisitDateFilterId')),
-					minVisitTypeFilter: $('#MinVisitTypeFilterId').val(),
-					maxVisitTypeFilter: $('#MaxVisitTypeFilterId').val(),
-					minOutcomeFilter: $('#MinOutcomeFilterId').val(),
-					maxOutcomeFilter: $('#MaxOutcomeFilterId').val(),
-					notesFilter: $('#NotesFilterId').val(),
-					userNameFilter: $('#UserNameFilterId').val(),
-					salesCompanyNameFilter: $('#SalesCompanyNameFilterId').val()
-                    };
+                    return getFilter();
                 }
             },
             columnDefs: [
                 {
-                    className: 'control responsive',
-                    orderable: false,
-                    render: function () {
-                        return '';
-                    },
-                    targets: 0
+                    targets: 1,
+                    data: "salesVisit.visitDate",
+                    name: "visitDate",
+                    render: function (visitDate) {
+                        if (visitDate) {
+                            return moment(visitDate).format('L');
+                        }
+                        return "";
+                    }
                 },
                 {
-                    width: 120,
-                    targets: 1,
+                    targets: 5,
+                    data: "userName",
+                    name: "userName"
+                },
+                {
+                    targets: 6,
+                    data: "salesCompanyName",
+                    name: "salesCompanyName"
+                },
+                {
+                    targets: 2,
+                    data: "salesVisit.visitType",
+                    name: "visitType",
+                    render: function (visitType) {
+                        if (visitType) {
+                            return '<span class="badge badge-info">' + visitType + '</span>';
+                        }
+                        return '';
+                    }
+                },
+                {
+                    targets: 3,
+                    data: "salesVisit.outcome",
+                    name: "outcome",
+                    render: function (outcome) {
+                        var badgeClass = 'badge-secondary';
+                        var outcomeText = outcome + '%';
+
+                        if (outcome >= 80) {
+                            badgeClass = 'badge-success';
+                            outcomeText = 'Excellent (' + outcome + '%)';
+                        } else if (outcome >= 60) {
+                            badgeClass = 'badge-info';
+                            outcomeText = 'Good (' + outcome + '%)';
+                        } else if (outcome >= 40) {
+                            badgeClass = 'badge-warning';
+                            outcomeText = 'Average (' + outcome + '%)';
+                        } else if (outcome > 0) {
+                            badgeClass = 'badge-danger';
+                            outcomeText = 'Poor (' + outcome + '%)';
+                        } else {
+                            badgeClass = 'badge-dark';
+                            outcomeText = 'No Interest (0%)';
+                        }
+
+                        return '<span class="badge ' + badgeClass + '">' + outcomeText + '</span>';
+                    }
+                },
+                //{
+                //    targets: 5,
+                //    data: "services",
+                //    name: "services",
+                //    orderable: false,
+                //    render: function (services) {
+                //        if (services && services.length > 0) {
+                //            var html = '';
+                //            services.forEach(function (service) {
+                //                html += '<span class="badge badge-secondary mr-1">' + service.name + '</span>';
+                //            });
+                //            return html;
+                //        }
+                //        return '<span class="text-muted">No services</span>';
+                //    }
+                //},
+                {
+                    targets: 4,
+                    data: "salesVisit.notes",
+                    name: "notes",
+                    render: function (notes) {
+                        if (notes && notes.length > 50) {
+                            return notes.substring(0, 50) + '...';
+                        }
+                        return notes || '';
+                    }
+                },
+                {
+                    targets: 0,
                     data: null,
                     orderable: false,
                     autoWidth: false,
                     defaultContent: '',
                     rowAction: {
-                        cssClass: 'btn btn-brand dropdown-toggle',
-                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
-						{
-                            text: app.localize('Edit'),
-                            iconStyle: 'far fa-edit mr-2',
-                            visible: function () {
-                                return _permissions.edit;
+                            //{
+                            //    text: app.localize('View'),
+                            //    iconStyle: 'fas fa-eye pr-2',
+                            //    action: function (data) {
+                            //        _viewModal.open({ id: data.record.salesVisit.id });
+                            //    }
+                            //},
+
+                            {
+                                text: app.localize('Edit'),
+                                iconStyle: 'far fa-edit mr-2',
+                                //visible: function () {
+                                //   // return _permissions.edit;
+                                //},
+                                action: function (data) {
+                                    _createOrEditModal.open({ id: data.record.salesVisit.id });
+                                }
                             },
-                            action: function (data) {
-                            _createOrEditModal.open({ id: data.record.salesVisit.id });                                
+
+                            {
+                                text: app.localize('Delete'),
+                                iconStyle: 'fas fa-trash-alt pr-2',
+                                //visible: function () {
+                                //    return _permissions.delete;
+                                //},
+                                action: function (data) {
+                                    deleteSalesVisit(data.record);
+                                }
                             }
-                        },
-                        {
-                            text: app.localize('History'),
-                            iconStyle: 'fas fa-history mr-2',
-                            visible: function () {
-                                return entityHistoryIsEnabled();
-                            },
-                            action: function (data) {
-                                _entityTypeHistoryModal.open({
-                                    entityTypeFullName: _entityTypeFullName,
-                                    entityId: data.record.salesVisit.id
-                                });
-                            }
-						}, 
-						{
-                            text: app.localize('Delete'),
-                            iconStyle: 'far fa-trash-alt mr-2',
-                            visible: function () {
-                                return _permissions.delete;
-                            },
-                            action: function (data) {
-                                deleteSalesVisit(data.record.salesVisit);
-                            }
-                        }]
+                        ]
                     }
-                },
-					{
-						targets: 2,
-						 data: "salesVisit.visitDate",
-						 name: "visitDate" ,
-					render: function (visitDate) {
-						if (visitDate) {
-							return moment(visitDate).format('L');
-						}
-						return "";
-					}
-			  
-					},
-					{
-						targets: 3,
-						 data: "salesVisit.visitType",
-						 name: "visitType"   
-					},
-					{
-						targets: 4,
-						 data: "salesVisit.outcome",
-						 name: "outcome"   
-					},
-					{
-						targets: 5,
-						 data: "salesVisit.notes",
-						 name: "notes"   
-					},
-					{
-						targets: 6,
-						 data: "userName" ,
-						 name: "userFk.name" 
-					},
-					{
-						targets: 7,
-						 data: "salesCompanyName" ,
-						 name: "salesCompanyFk.name" 
-					}
+                }
             ]
         });
 
@@ -167,56 +228,92 @@
         }
 
         function deleteSalesVisit(salesVisit) {
+            debugger;
             abp.message.confirm(
-                '',
+                app.localize("SalesVisitDeleteWarningMessage", salesVisit.salesCompanyName),
                 app.localize('AreYouSure'),
                 function (isConfirmed) {
                     if (isConfirmed) {
                         _salesVisitsService.delete({
-                            id: salesVisit.id
+                            id: salesVisit.salesVisit.id
                         }).done(function () {
-                            getSalesVisits(true);
-                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+                            getSalesVisits();
+                            abp.notify.success(app.localize("SuccessfullyDeleted"));
                         });
                     }
                 }
             );
         }
 
-		$('#ShowAdvancedFiltersSpan').click(function () {
-            $('#ShowAdvancedFiltersSpan').hide();
-            $('#HideAdvancedFiltersSpan').show();
-            $('#AdvacedAuditFiltersArea').slideDown();
-        });
 
-        $('#HideAdvancedFiltersSpan').click(function () {
-            $('#HideAdvancedFiltersSpan').hide();
-            $('#ShowAdvancedFiltersSpan').show();
-            $('#AdvacedAuditFiltersArea').slideUp();
-        });
+        function exportToExcel() {
+            var filter = getFilter();
+            _salesVisitsService.getSalesVisitsToExcel(filter)
+                .done(function (result) {
+                    app.downloadTempFile(result);
+                });
+        }
 
+        // Event handlers
         $('#CreateNewSalesVisitButton').click(function () {
+            debugger;
             _createOrEditModal.open();
-        });        
-
-		
-
-        abp.event.on('app.createOrEditSalesVisitModalSaved', function () {
-            getSalesVisits();
         });
 
-		$('#GetSalesVisitsButton').click(function (e) {
+        $('#GetSalesVisitsButton').click(function (e) {
             e.preventDefault();
             getSalesVisits();
         });
 
-		$(document).keypress(function(e) {
-		  if(e.which === 13) {
-			getSalesVisits();
-		  }
-		});
-		
-		
-		
+        $('#ExportToExcelButton').click(function () {
+            exportToExcel();
+        });
+
+        // Filter change handlers
+        _$salesUserFilter.change(function () {
+            getSalesVisits();
+        });
+
+        _$companyFilter.change(function () {
+            getSalesVisits();
+        });
+
+        _$outcomeFilter.change(function () {
+            getSalesVisits();
+        });
+
+        _$visitTypeFilter.change(function () {
+            getSalesVisits();
+        });
+
+        _$minVisitDateFilter.change(function () {
+            getSalesVisits();
+        });
+
+        _$maxVisitDateFilter.change(function () {
+            getSalesVisits();
+        });
+
+        // Advanced filters toggle
+        $('#ShowAdvancedFiltersSpan').click(function () {
+            $('#AdvancedFiltersArea').slideDown();
+            $(this).hide();
+            $('#HideAdvancedFiltersSpan').show();
+        });
+
+        $('#HideAdvancedFiltersSpan').click(function () {
+            $('#AdvancedFiltersArea').slideUp();
+            $(this).hide();
+            $('#ShowAdvancedFiltersSpan').show();
+        });
+
+        // Modal events
+        abp.event.on("app.createOrEditSalesVisitModalSaved", function () {
+            getSalesVisits();
+        });
+
+        // Initialize
+        loadFilterData();
+        _$salesVisitsTableFilter.focus();
     });
 })();

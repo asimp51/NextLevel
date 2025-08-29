@@ -16,7 +16,7 @@
             modalClass: 'SalesCompanyTypeLookupTableModal'
         });
 		
-		
+        var _this = this;
 
         this.init = function (modalManager) {
             _modalManager = modalManager;
@@ -26,9 +26,23 @@
                 locale: abp.localization.currentLanguage.name,
                 format: 'L'
             });
-
+            modal.find('#salesAreaId').select2({
+                placeholder: "Select salesArea",
+                allowClear: true,
+                width: 'resolve'
+            });
+            modal.find('#salesCompanyTypeId').select2({
+                placeholder: "Select sales CompanyType",
+                allowClear: true,
+                width: 'resolve'
+            });
             _$salesCompanyInformationForm = _modalManager.getModal().find('form[name=SalesCompanyInformationsForm]');
             _$salesCompanyInformationForm.validate();
+            $('#SaveSalesCompanyButton').click(function () {
+                debugger
+                _this.save();
+
+            });
         };
 
 		          $('#OpenSalesAreaLookupTableButton').click(function () {
