@@ -189,6 +189,48 @@ namespace GRC.SalesVisitManager
                     DisplayName = salesCompany == null || salesCompany.Name == null ? "" : salesCompany.Name.ToString()
                 }).ToListAsync();
         }
+        //public async Task<SalesVisitDto> GetSalesVisit(int id)
+        //{
+        //    var visit = await _salesVisitRepository.GetAll()
+        //        .Include(v => v.User)
+        //        .Include(v => v.SalesCompany)
+        //        .ThenInclude(c => c.SalesArea)
+        //        .Include(v => v.SalesVisitServices)
+        //        .ThenInclude(vs => vs.SalesService)
+        //        .FirstOrDefaultAsync(v => v.Id == id);
+
+        //    if (visit == null)
+        //    {
+        //        throw new Abp.UI.UserFriendlyException("Sales visit not found");
+        //    }
+
+        //    return new SalesVisitDto
+        //    {
+        //        Id = visit.Id,
+        //        VisitDate = visit.VisitDate,
+        //        SalesUserId = (int)visit.UserId,
+        //        SalesUserName = visit?.User?.FullName,
+        //        SalesCompanyId = visit.SalesCompanyId,
+        //        SalesCompanyName = visit.SalesCompany?.Name,
+        //        SalesAreaName = visit.SalesCompany?.SalesArea?.Name,
+        //        VisitType = visit.VisitType,
+        //        Outcome = visit.Outcome,
+        //        OutcomeText = GetOutcomeText(visit.Outcome),
+        //        Notes = visit.Notes,
+        //        Services = visit.SalesVisitServices?.Select(vs => new SalesServiceDto
+        //        {
+        //            Id = vs.SalesService.Id,
+        //            Name = vs.SalesService.Name,
+        //            Category = vs.SalesService.Category,
+        //            IsActive = vs.SalesService.IsActive
+        //        }).ToList() ?? new List<SalesServiceDto>(),
+        //        ServiceIds = visit.SalesVisitServices?.Select(vs => vs.SalesServiceId).ToList() ?? new List<int>(),
+        //        // CreationTime = visit.CreationTime,
+        //        // CreatorUserId = visit.CreatorUserId,
+        //        // LastModificationTime = visit.LastModificationTime,
+        //        // LastModifierUserId = visit.LastModifierUserId
+        //    };
+        //}
 
     }
 }

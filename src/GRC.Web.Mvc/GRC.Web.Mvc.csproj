@@ -1799,6 +1799,7 @@
     <None Include="Areas\App\Views\SalesVisitServices\Index.cshtml" />
     <None Include="Areas\App\Views\SalesVisitServices\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\SalesVisits\Index.cshtml" />
+    <None Include="Areas\App\Views\SalesVisits\Setup.cshtml" />
     <None Include="Areas\App\Views\SalesVisits\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\SalesWeeklyPlanItems\Index.cshtml" />
     <None Include="Areas\App\Views\SalesWeeklyPlanItems\_CreateOrEditModal.cshtml" />

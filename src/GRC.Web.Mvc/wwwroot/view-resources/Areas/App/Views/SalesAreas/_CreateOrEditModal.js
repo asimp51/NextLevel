@@ -8,7 +8,7 @@
 
 		
 		
-		
+        var _this = this;
 
         this.init = function (modalManager) {
             _modalManager = modalManager;
@@ -21,6 +21,11 @@
 
             _$salesAreaInformationForm = _modalManager.getModal().find('form[name=SalesAreaInformationsForm]');
             _$salesAreaInformationForm.validate();
+            $('#SaveSalesAreaButton').click(function () {
+                debugger
+                _this.save();
+
+            });
         };
 
 		  

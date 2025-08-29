@@ -64,6 +64,17 @@ namespace GRC.Web.Areas.App.Controllers
 
             return PartialView("_CreateOrEditModal", viewModel);
         }
+        //public async Task<IActionResult> ViewModal(int id)
+        //{
+        //    var model = await _salesVisitsAppService.GetSalesVisit(id);
+        //    return PartialView("_ViewModal", model);
+        //}
+        public ActionResult Setup()
+        {           
+            return View();
+        }
+       
 
     }
+    
 }

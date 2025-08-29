@@ -7,7 +7,7 @@
         var _$salesServiceInformationForm = null;
 
 		
-		
+        var _this = this;
 		
 
         this.init = function (modalManager) {
@@ -21,6 +21,11 @@
 
             _$salesServiceInformationForm = _modalManager.getModal().find('form[name=SalesServiceInformationsForm]');
             _$salesServiceInformationForm.validate();
+            $('#SaveSalesServicesButton').click(function () {
+                debugger
+                _this.save();
+
+            });
         };
 
 		  

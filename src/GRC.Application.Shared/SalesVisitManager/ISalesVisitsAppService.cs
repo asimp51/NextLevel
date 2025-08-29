@@ -22,6 +22,7 @@ namespace GRC.SalesVisitManager
         Task<List<SalesVisitUserLookupTableDto>> GetAllUserForTableDropdown();
 
         Task<List<SalesVisitSalesCompanyLookupTableDto>> GetAllSalesCompanyForTableDropdown();
+      //  Task<SalesVisitDto> GetSalesVisit(int id);
 
     }
 }
