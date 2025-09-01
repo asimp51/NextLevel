@@ -131,6 +131,7 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<TenantDto1, Tenant>().ReverseMap();
             configuration.CreateMap<CreateOrEditBCExerciseDto, BCExercise>().ReverseMap();
             configuration.CreateMap<BCExerciseDto, BCExercise>().ReverseMap();
             configuration.CreateMap<CreateOrEditDifficultyTypeDto, DifficultyType>().ReverseMap();
