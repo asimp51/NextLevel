@@ -37,6 +37,7 @@ namespace GRC.MOC
         Task<List<ManagementOfChangeTypeOfChangeLookupTableDto>> GetMOCSubCategoryByMOCCategoryId(int mocCategoryId);
         Task<List<ManagementOfChangeTypeOfChangeLookupTableDto>> GetAllBIProcessForTableDropdown();
         Task<List<ManagementOfChangeTypeOfChangeLookupTableDto>> GetBIProcessByOrganizationUnitId(long organizationUnitId);
+        Task<List<ManagementOfChangeTypeOfChangeLookupTableDto>> GetProcessesByDepartments(long[] departmentIds);
 
         Task<List<ManagementOfChangeOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown();
 

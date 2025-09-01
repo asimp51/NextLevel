@@ -431,12 +431,12 @@ namespace GRC.Web.Areas.App.Startup
                            .AddItem(new MenuItemDefinition(AppPageNames.Common.BCDependencies, L("Dependency"), url: "App/BusinessImpacts/Dependency", icon: "fas fa-exchange-alt"))
 
                           .AddItem(new MenuItemDefinition(AppPageNames.Common.BCPlans, L("BCP"), url: "App/BCPlans", icon: "fas fa-money-check-edit"))
-                          .AddItem(new MenuItemDefinition(AppPageNames.Common.BCExercises, L("Exercise"), url: "App/BCExercises", icon: "fas fa-book-reader"))
+                          .AddItem(new MenuItemDefinition(AppPageNames.Common.BCExercises, L("Exercises"), url: "App/BCExercises", icon: "fas fa-book-reader"))
 
                           .AddItem(new MenuItemDefinition(AppPageNames.Common.BusinessImpactSetup, L("Setup"), url: "App/BusinessImpacts/Setup", icon: "fa fa-wrench")))
 
                                     //    SALES VISIT MANAGER
-                                       .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesVisitManager, L("SalesVisitManager"), icon: "fas fa-handshake", featureDependency: new SimpleFeatureDependency(AppFeatures.SalesVisitManager))
+                                       .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesVisitManager, L("SalesVisitManager"), icon: "fas fa-handshake", featureDependency: new SimpleFeatureDependency(AppFeatures.OrganizationalContext))
                                            .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesVisits, L("Home"), url: "App/SalesVisits", icon: "fas fa-home"))
 
                                            .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesVisitManagerDashboard, L("Dashboard"), url: "App/SalesDashboard", icon: "fas fa-tachometer-alt"))

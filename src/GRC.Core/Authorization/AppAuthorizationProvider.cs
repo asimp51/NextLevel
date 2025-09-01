@@ -733,10 +733,7 @@ namespace GRC.Authorization
             //tblTeamMembers.CreateChildPermission(AppPermissions.Pages_TblTeamMembers_Edit, L("EditTblTeamMember"));
             //tblTeamMembers.CreateChildPermission(AppPermissions.Pages_TblTeamMembers_Delete, L("DeleteTblTeamMember"));
 
-            var tblTeams = pages.CreateChildPermission(AppPermissions.Pages_TblTeams, L("TblTeams"));
-            tblTeams.CreateChildPermission(AppPermissions.Pages_TblTeams_Create, L("CreateNewTblTeam"));
-            tblTeams.CreateChildPermission(AppPermissions.Pages_TblTeams_Edit, L("EditTblTeam"));
-            tblTeams.CreateChildPermission(AppPermissions.Pages_TblTeams_Delete, L("DeleteTblTeam"));
+         
 
             //var quarters = pages.CreateChildPermission(AppPermissions.Pages_Quarters, L("Quarters"));
             //quarters.CreateChildPermission(AppPermissions.Pages_Quarters_Create, L("CreateNewQuarter"));
@@ -1258,6 +1255,10 @@ namespace GRC.Authorization
             objectives.CreateChildPermission(AppPermissions.Pages_Objectives_Edit, L("EditObjective"));
             objectives.CreateChildPermission(AppPermissions.Pages_Objectives_Delete, L("DeleteObjective"));
 
+            var objectiveLevels = objectives.CreateChildPermission(AppPermissions.Pages_ObjectiveLevels, L("ObjectiveLevels"), featureDependency: new SimpleFeatureDependency(AppFeatures.OKR));
+            objectiveLevels.CreateChildPermission(AppPermissions.Pages_ObjectiveLevels_Create, L("CreateNewObjectiveLevel"));
+            objectiveLevels.CreateChildPermission(AppPermissions.Pages_ObjectiveLevels_Edit, L("EditObjectiveLevel"));
+            objectiveLevels.CreateChildPermission(AppPermissions.Pages_ObjectiveLevels_Delete, L("DeleteObjectiveLevel"));
             //var ltMonitoringFrequencies = pages.CreateChildPermission(AppPermissions.Pages_LTMonitoringFrequencies, L("LTMonitoringFrequencies"));
             //ltMonitoringFrequencies.CreateChildPermission(AppPermissions.Pages_LTMonitoringFrequencies_Create, L("CreateNewLTMonitoringFrequency"));
             //ltMonitoringFrequencies.CreateChildPermission(AppPermissions.Pages_LTMonitoringFrequencies_Edit, L("EditLTMonitoringFrequency"));
@@ -1268,10 +1269,7 @@ namespace GRC.Authorization
             //ltProcesses.CreateChildPermission(AppPermissions.Pages_LTProcesses_Edit, L("EditLTProcess"));
             //ltProcesses.CreateChildPermission(AppPermissions.Pages_LTProcesses_Delete, L("DeleteLTProcess"));
 
-            var objectiveLevels = pages.CreateChildPermission(AppPermissions.Pages_ObjectiveLevels, L("ObjectiveLevels"), featureDependency: new SimpleFeatureDependency(AppFeatures.OKR));
-            objectiveLevels.CreateChildPermission(AppPermissions.Pages_ObjectiveLevels_Create, L("CreateNewObjectiveLevel"));
-            objectiveLevels.CreateChildPermission(AppPermissions.Pages_ObjectiveLevels_Edit, L("EditObjectiveLevel"));
-            objectiveLevels.CreateChildPermission(AppPermissions.Pages_ObjectiveLevels_Delete, L("DeleteObjectiveLevel"));
+
 
             //var documentChangeRights = pages.CreateChildPermission(AppPermissions.Pages_DocumentChangeRights, L("DocumentChangeRights"));
             //documentChangeRights.CreateChildPermission(AppPermissions.Pages_DocumentChangeRights_Create, L("CreateNewDocumentChangeRight"));
@@ -1422,6 +1420,10 @@ namespace GRC.Authorization
             ltDesignations.CreateChildPermission(AppPermissions.Pages_Administration_LTDesignations_Edit, L("EditLTDesignation"));
             ltDesignations.CreateChildPermission(AppPermissions.Pages_Administration_LTDesignations_Delete, L("DeleteLTDesignation"));
 
+            var tblTeams = administration.CreateChildPermission(AppPermissions.Pages_TblTeams, L("TblTeams"));
+            tblTeams.CreateChildPermission(AppPermissions.Pages_TblTeams_Create, L("CreateNewTblTeam"));
+            tblTeams.CreateChildPermission(AppPermissions.Pages_TblTeams_Edit, L("EditTblTeam"));
+            tblTeams.CreateChildPermission(AppPermissions.Pages_TblTeams_Delete, L("DeleteTblTeam"));
             //var tbltests = administration.CreateChildPermission(AppPermissions.Pages_Administration_Tbltests, L("Tbltests"));
             //tbltests.CreateChildPermission(AppPermissions.Pages_Administration_Tbltests_Create, L("CreateNewTbltest"));
             //tbltests.CreateChildPermission(AppPermissions.Pages_Administration_Tbltests_Edit, L("EditTbltest"));

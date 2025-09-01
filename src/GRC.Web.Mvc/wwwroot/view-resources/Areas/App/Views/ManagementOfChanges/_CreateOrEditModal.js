@@ -2224,12 +2224,19 @@
             $('#mocProcesses').trigger('change');
 
             $.ajax({
-                type: "GET",
+                type: "POST",
                 url: abp.appPath + 'App/ManagementOfChanges/GetBIProcessesByOrganizationUnits',
-                data: { organizationUnitIds: departmentIds },
+                contentType: 'application/json',
+                data: JSON.stringify({ DepartmentIds: departmentIds }),
                 success: function (result) {
-                    debugger;
-                    populateMOCProcessDropdown(result.result);
+                    if (result.success) {
+                        populateMOCProcessDropdown(result.result);
+                    } else {
+                        console.error('Error from server:', result.message);
+                        $('#mocProcesses').empty().append('<option value="">Error loading processes</option>');
+                        $('#mocProcesses').prop('disabled', true);
+                        abp.notify.error('Error loading processes: ' + result.message);
+                    }
                 },
                 error: function () {
                     console.error('Error loading processes for departments');

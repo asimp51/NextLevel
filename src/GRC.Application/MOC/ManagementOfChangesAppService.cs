@@ -800,6 +800,21 @@ namespace GRC.MOC
         }
 
         [AbpAuthorize(AppPermissions.Pages_ManagementOfChanges)]
+        public async Task<List<ManagementOfChangeTypeOfChangeLookupTableDto>> GetProcessesByDepartments(long[] departmentIds)
+        {
+            return await _biProcessRepository.GetAll()
+                .Where(p => departmentIds.Contains(p.OrganizationUnitId ?? 0))
+                .Include(p => p.OrganizationUnitFk)
+                .Select(biProcess => new ManagementOfChangeTypeOfChangeLookupTableDto
+                {
+                    Id = biProcess.Id,
+                    DisplayName = biProcess == null || biProcess.Title == null ? "" : biProcess.Title.ToString(),
+                    OrganizationUnitId = biProcess.OrganizationUnitId,
+                    OrganizationUnitDisplayName = biProcess.OrganizationUnitFk != null ? biProcess.OrganizationUnitFk.DisplayName : ""
+                }).ToListAsync();
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_ManagementOfChanges)]
         public async Task<List<ManagementOfChangeOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown()
         {
             return await _lookup_organizationUnitRepository.GetAll()
