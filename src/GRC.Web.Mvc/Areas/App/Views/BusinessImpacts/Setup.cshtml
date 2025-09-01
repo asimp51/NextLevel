@@ -714,6 +714,12 @@
                                 </div>
                                 <div class="col-md-3">
                                     <div class="form-group">
+                                        <label for="RecoveryStrategyCategoryFilterId">@L("Category")</label>
+                                        <input type="text" class="form-control" name="recoveryStrategyCategoryFilter" id="RecoveryStrategyCategoryFilterId">
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
                                         <label for="RecoveryStrategyDescriptionFilterId">@L("Description")</label>
                                         <input type="text" class="form-control" name="recoveryStrategyDescriptionFilter" id="RecoveryStrategyDescriptionFilterId">
                                     </div>
@@ -734,6 +740,7 @@
                             <table id="BCRevoveryStrategiesTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
                                 <thead>
                                     <tr>
+                                        <th>@L("Category")</th>
                                         <th>@L("Title")</th>
                                         <th>@L("Description")</th>
                                         <th>@L("Actions")</th>

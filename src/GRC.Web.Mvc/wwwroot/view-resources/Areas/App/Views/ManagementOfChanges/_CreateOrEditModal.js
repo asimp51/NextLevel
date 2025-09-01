@@ -358,6 +358,9 @@
             $("#processId").select2({
                 dropdownParent: $('#' + modalId),
             });
+
+            // Initialize MOC multiselect functionality
+            initializeMOCMultiselect();
             
             // Handle MOCCategory change to filter MOCSubCategory
             $("#mocCategoryId").change(function() {
@@ -1263,87 +1266,25 @@
             dropDownTreeObj.appendTo(element);
 
         }
-    function initializeDropDownTree(element) {
-            console.log('Initializing DropDownTree for element:', element);
-            var dropDownTreeObj = new ej.dropdowns.DropDownTree({
-                width: '100%',
-                popupHeight: '350px',
-                allowFiltering: true,
-                cssClass: 'ddt-template',
-                placeholder: 'Select an employee',
-                headerTemplate: '<div class="head">Employee List</div>',
-                itemTemplate: '${conditionalTemplate(data)}',
-                valueTemplate: '${valueTemplate(data)}',
-                fields: {
-                    dataSource: projectFileUserList,
-                    value: 'id',
-                    parentValue: 'parentId',
-                    text: 'fullname',
-                    hasChildren: 'hasTeam',
-                    expanded: 'expanded',
-                    selectable: 'selectable'
-                },
-                //created: function () {
-                //    // Use the create event to dynamically set the item template  
-                //    this.itemTemplate = function (data) {
-                //        if (data.UserId != null) {
-                //            return `
-                //           <div>
-                //               <img class='profile-image-sm eimage' src='/Profile/GetProfilePictureByUser?userId=${data.UserId}' alt='${data.Fullname}'/>
-                //               <div>
-                //                   <div class='ename'>${data.Fullname}</div>
-                //                   <div class='ejob'>${data.DesignationTitle}</div>
-                //               </div>
-                //           </div>
-                //       `;
-                //        }
-                //        else if (data.ParentId != null) {
-                //            return `
-                //                   <div>
-                //                               <img class='profile-image-sm eimage' src='https://cdn-icons-png.flaticon.com/512/1204/1204098.png' alt='${data.Fullname}'/>
-                //                           <div>
-                //                           <div class='ename'>${data.Fullname}</div>
-                //                       </div>
-                //                   </div>
-                //               `;
-                //        }
-                //        else {
-                //            return `
-                //               <div>
-                //                           <img class='profile-image-sm eimage' src='https://cdn-icons-png.flaticon.com/512/1570/1570970.png' alt='${data.Fullname}'/>
-                //                       <div>
-                //                       <div class='ename'>${data.Fullname}</div>
-                //                   </div>
-                //               </div>
-                //           `;
-                //        }
-
-                //    };
-                //}  
-            });
-            debugger
-            dropDownTreeObj.appendTo(element);
-
-        }
 
         $('[data-toggle="tooltip"]').tooltip()
 
-        var myDropzone = $("#myDropzone").dropzone({
-            url: "/App/DocumentManagements/AddFile",
-            autoProcessQueue: false,
-            autoDiscover: false,
-            uploadMultiple: false,
-            parallelUploads: 1,
-            maxFiles: 1,
-            paramName: name,
-            addRemoveLinks: true,
-            chunking: true,
-            retryChunks: true,
-            parallelChunkUploads: true,
-            acceptedFiles: ".png,.jpg,.gif,.bmp,.jpeg,.pdf, .docx, .xlsx,pptx",// use this to restrict file type
+        //var myDropzone = $("#myDropzone").dropzone({
+        //    url: "/App/DocumentManagements/AddFile",
+        //    autoProcessQueue: false,
+        //    autoDiscover: false,
+        //    uploadMultiple: false,
+        //    parallelUploads: 1,
+        //    maxFiles: 1,
+        //    paramName: name,
+        //    addRemoveLinks: true,
+        //    chunking: true,
+        //    retryChunks: true,
+        //    parallelChunkUploads: true,
+        //    acceptedFiles: ".png,.jpg,.gif,.bmp,.jpeg,.pdf, .docx, .xlsx,pptx",// use this to restrict file type
 
 
-        });
+        //});
 
 
 	    $('#OpenUserLookupTableButton').click(function () {
@@ -2233,6 +2174,104 @@
    //            _modalManager.setBusy(false);
 			//});
         };
+
+        // ============= MOC MULTISELECT FUNCTIONALITY =============
+        
+        function initializeMOCMultiselect() {
+            // Initialize Select2 dropdowns for multiselect
+            initializeMOCSelect2Dropdowns();
+            
+            // Initialize event handlers
+            initializeMOCEventHandlers();
+        }
+
+        function initializeMOCSelect2Dropdowns() {
+            // Initialize Select2 for department dropdown (multiselect)
+            $('#mocDepartments').select2({
+                placeholder: 'Select Departments',
+                allowClear: true,
+                width: '100%',
+                dropdownParent: _modalManager.getModal()
+            });
+            
+            // Initialize Select2 for process dropdown (multiselect)
+            $('#mocProcesses').select2({
+                placeholder: 'Select Processes',
+                allowClear: true,
+                width: '100%',
+                dropdownParent: _modalManager.getModal()
+            });
+        }
+
+        function initializeMOCEventHandlers() {
+            // Handle department changes
+            $('#mocDepartments').on('change', function() {
+                loadMOCProcessesForDepartments($(this).val());
+            });
+        }
+
+        function loadMOCProcessesForDepartments(departmentIds) {
+            if (!departmentIds || departmentIds.length === 0) {
+                $('#mocProcesses').prop('disabled', true);
+                $('#mocProcesses').empty().append('<option value="">Select Departments First</option>');
+                $('#mocProcesses').trigger('change');
+                return;
+            }
+
+            // Show loading state
+            $('#mocProcesses').prop('disabled', true);
+            $('#mocProcesses').empty().append('<option value="">Loading processes...</option>');
+            $('#mocProcesses').trigger('change');
+
+            $.ajax({
+                type: "GET",
+                url: abp.appPath + 'App/ManagementOfChanges/GetBIProcessesByOrganizationUnits',
+                data: { organizationUnitIds: departmentIds },
+                success: function (result) {
+                    debugger;
+                    populateMOCProcessDropdown(result.result);
+                },
+                error: function () {
+                    console.error('Error loading processes for departments');
+                    $('#mocProcesses').empty().append('<option value="">Error loading processes</option>');
+                    $('#mocProcesses').prop('disabled', true);
+                    abp.notify.error('Error loading processes for selected departments');
+                }
+            });
+        }
+
+        function populateMOCProcessDropdown(processes) {
+            $('#mocProcesses').empty();
+            $('#mocProcesses').prop('disabled', false);
+            
+            // Add default option
+            $('#mocProcesses').append('<option value="">Select Processes</option>');
+            
+            // Group processes by department
+            var groupedProcesses = {};
+            $.each(processes, function(index, process) {
+                var deptName = process.organizationUnitDisplayName || 'Unknown Department';
+                
+                if (!groupedProcesses[deptName]) {
+                    groupedProcesses[deptName] = [];
+                }
+                groupedProcesses[deptName].push(process);
+            });
+            
+            // Create optgroups
+            $.each(groupedProcesses, function(deptName, deptProcesses) {
+                var optgroup = $('<optgroup label="' + deptName + '"></optgroup>');
+                
+                $.each(deptProcesses, function(index, process) {
+                    optgroup.append('<option value="' + process.id + '">' + process.displayName + '</option>');
+                });
+                
+                $('#mocProcesses').append(optgroup);
+            });
+            
+            // Refresh Select2
+            $('#mocProcesses').trigger('change');
+        }
         
         
     };

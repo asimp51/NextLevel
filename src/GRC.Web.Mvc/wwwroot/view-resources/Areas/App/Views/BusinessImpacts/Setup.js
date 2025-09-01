@@ -1839,6 +1839,7 @@
                     return {
                         filter: $('#BCRevoveryStrategiesTableFilter').val(),
                         titleFilter: $('#RecoveryStrategyTitleFilterId').val(),
+                        categoryFilter: $('#RecoveryStrategyCategoryFilterId').val(),
                         descriptionFilter: $('#RecoveryStrategyDescriptionFilterId').val()
                     };
                 }
@@ -1847,7 +1848,7 @@
 
                 {
                     //   width: 120,
-                    targets: 2,
+                    targets: 3,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -1880,11 +1881,29 @@
                 },
                 {
                     targets: 0,
+                    data: "bcRevoveryStrategy.category",
+                    name: "category",
+                    render: function (data, type, row, meta) {
+                        if (data === null || data === undefined) {
+                            return '';
+                        }
+                        switch (data) {
+                            case 1: return 'Prevention';
+                            case 2: return 'Response';
+                            case 3: return 'Recovery';
+                            case 4: return 'Other';
+                            default: return '';
+                        }
+                    }
+                },
+
+                {
+                    targets: 1,
                     data: "bcRevoveryStrategy.title",
                     name: "title"
                 },
                 {
-                    targets: 1,
+                    targets: 2,
                     data: "bcRevoveryStrategy.description",
                     name: "description"
                 }

@@ -28,17 +28,17 @@
         }
 
     .modal-header1 {
-        background-color: #341F97;
+      /*   background-color: #341F97;
         border-top-left-radius: 20px;
         border-top-right-radius: 20px;
         text-align: center;
         align-items: center;
-        padding-right: 1.25rem;
+        padding-right: 1.25rem; */
     }
 
         .modal-header1 .modal-title {
             margin-top:25px;
-            color: #fff;
+            color: #341F97;
             width: 100%;
             text-align: center;
             font-size: 25px;
@@ -547,11 +547,13 @@
     </div>
     <h3 class="modal-title">
 
-        <span><b>@Html.Raw(L("ManagementOfChanges"))</b></span>
+        <span class="fas fa-repeat "><b class="ml-2">@Html.Raw(L("ManagementOfChanges"))</b></span>
     </h3>
     
     <button type="button" class="close" data-dismiss="modal" aria-hidden="true">x</button>
-
+    <div class="panel-toolbar mt-1">
+        <button id="toggle_fullscreen" class="btn btn-panel bg-transparent fs-xl w-auto h-auto rounded-0 waves-effect waves-themed" data-action="panel-fullscreen" data-toggle="tooltip" data-original-title="Fullscreen"><i class="fal fa-expand"></i></button>
+    </div>
 </div>
 
 <div class="modal-body">
@@ -626,11 +628,13 @@
                     <div class="row mb-3">
                         <div class="col-md-4">
                             <label for="organizationUnitId" class="form-label required">Department(s)</label>
-                            @Html.DropDownList("organizationUnitId", new SelectList(Model.ManagementOfChangeOrganizationUnitList, "Id", "DisplayName", Model.ManagementOfChange?.OrganizationUnitId), @L("SelectADepartment"), new { @class = "form-control", @required = "required" })
+                            @Html.ListBox("organizationUnitId", new SelectList(Model.ManagementOfChangeOrganizationUnitList, "Id", "DisplayName"), new { @class = "form-control select2-employee", @multiple = "multiple", @id = "mocDepartments", @required = "required" })
                         </div>
                         <div class="col-md-4">
                             <label for="processId" class="form-label">Process(es)</label>
-                            @Html.DropDownList("processId", new SelectList(Model.ManagementOfChangeBIProcessList, "Id", "DisplayName", Model.ManagementOfChange?.ProcessId), "Select Process", new { @class = "form-control" })
+                            <select class="form-control select2-employee" multiple="multiple" id="mocProcesses" name="processId" disabled="disabled">
+                                <option value="">@L("SelectDepartmentsFirst")</option>
+                            </select>
                         </div>
                         <div class="col-md-4">
                             <label for="document" class="form-label">Document(s)</label>
@@ -1187,6 +1191,7 @@
                                         h = h + 1;
                                     }
                                 }
+                
                                 <div id="kt_repeater_1">
 
                                     <div class="sortable" data-repeater-list="Repeated">
@@ -1299,7 +1304,7 @@
                         <div class="col-md-6">
                             <label for="verified-by" class="form-label">Verified By</label>
                              <div id="dropdownTree"></div>
-                                                        <ejs-dropdowntree showCheckBox="true" select="AssigneeNodeChecked" id="assigned" name="assigned[]" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                                        <ejs-dropdowntree showCheckBox="true"  id="assigned" name="assigned[]" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
                                                         itemTemplate="${conditionalTemplate(data)}"
                                                         valueTemplate="${valueTemplate(data)}">
                                                             <e-dropdowntree-treeSettings autoCheck="true"></e-dropdowntree-treeSettings>
@@ -1470,11 +1475,33 @@
 
     }
 
-                var dataSource = @Html.Raw(Json.Serialize(Model.ManagementOfChange.Communicated));
+           //     var dataSource = @Html.Raw(Json.Serialize(Model.ManagementOfChange.Communicated));
 
-    dropDownTreeInstance.dataBind();
+ //  dropDownTreeInstance.dataBind();
 
 
+          $(document).ready(function () {
+        //Toggle fullscreen
+        $("#toggle_fullscreen").click(function (e) {
+            debugger;
+            e.preventDefault();
+            debugger;
+            var $this = $(this);
+            var parentElement = $this.closest('.modal-dialog');
+             if (parentElement.hasClass('modal-xl')) {
+                    // Remove the class 'existing-class' from the parent element
+                    parentElement.removeClass('modal-xl1');
+                    parentElement.addClass('modal-fullscreen');
+                }
+                else if (parentElement.hasClass('modal-fullscreen'))
+                {
+
+                     parentElement.removeClass('modal-fullscreen');
+                    parentElement.addClass('modal-xl');
+                }
+
+        });
+    });
 
    
 

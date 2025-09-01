@@ -46,6 +46,7 @@ namespace GRC.BCM
 
                                            o.Title,
                                            o.Description,
+                                           o.Category,
                                            Id = o.Id
                                        };
 
@@ -63,6 +64,7 @@ namespace GRC.BCM
 
                         Title = o.Title,
                         Description = o.Description,
+                        Category= o.Category,
                         Id = o.Id,
                     }
                 };

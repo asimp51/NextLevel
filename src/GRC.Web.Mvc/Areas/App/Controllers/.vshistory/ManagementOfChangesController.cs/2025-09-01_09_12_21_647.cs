@@ -1,0 +1,344 @@
+﻿using System;
+using System.Threading.Tasks;
+using Abp.AspNetCore.Mvc.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using GRC.Web.Areas.App.Models.ManagementOfChanges;
+using GRC.Web.Controllers;
+using GRC.Authorization;
+using GRC.MOC;
+using GRC.MOC.Dtos;
+using Abp.Application.Services.Dto;
+using Abp.Extensions;
+using GRC.Web.Areas.App.Models.DocumentManagements;
+using System.Collections.Generic;
+using GRC.OrganizationContext;
+using Abp.IO.Extensions;
+using Abp.UI;
+using DinkToPdf;
+using GRC.DocumentControl.Dtos;
+using GRC.WorkManagement;
+using Microsoft.AspNetCore.Http;
+using GRC.WorkManagement.Dtos;
+using Abp.Domain.Repositories;
+using System.Linq;
+using System.Linq.Dynamic.Core;
+using GRC.DocumentControl;
+using Abp.Organizations;
+using System.IO;
+using Newtonsoft.Json;
+
+namespace GRC.Web.Areas.App.Controllers
+{
+    [Area("App")]
+    [AbpMvcAuthorize(AppPermissions.Pages_ManagementOfChanges)]
+    public class ManagementOfChangesController : GRCControllerBase
+    {
+        private readonly IManagementOfChangesAppService _managementOfChangesAppService;
+        private readonly IRiskIdentificationsAppService _riskIdentificationsAppService;
+        private readonly IProjectFilesAppService _projectFilesAppService;
+        private readonly IRepository<ProjectFile> _projectFileRepository;
+        private readonly IRepository<DocumentManagement> _documentManagementRepository;
+
+
+        public ManagementOfChangesController(IRepository<DocumentManagement> documentManagementRepository,IRepository<ProjectFile> projectFileRepository,IProjectsAppService projectsAppService,IRepository<Project> projectRepository,IProjectFilesAppService projectFilesAppService,IRiskIdentificationsAppService riskIdentificationsAppService,IManagementOfChangesAppService managementOfChangesAppService)
+        {
+            _managementOfChangesAppService = managementOfChangesAppService;
+            _riskIdentificationsAppService = riskIdentificationsAppService;
+            _projectFilesAppService = projectFilesAppService;
+            _projectFileRepository = projectFileRepository;
+            _documentManagementRepository = documentManagementRepository;
+
+
+        }
+
+        public ActionResult Index()
+        {
+            var model = new ManagementOfChangesViewModel
+            {
+                FilterText = ""
+            };
+
+            return View(model);
+        }
+
+        public ActionResult Setup()
+        {
+
+            var model = new ManagementOfChangesViewModel
+            {
+                FilterText = ""
+            };
+
+            return View(model);
+        }
+
+
+        [AbpMvcAuthorize(AppPermissions.Pages_ManagementOfChanges_Create, AppPermissions.Pages_ManagementOfChanges_Edit)]
+        public async Task<PartialViewResult> CreateOrEditModal(int? id, int? RecordId, int? OuId)
+        {
+            GetManagementOfChangeForEditOutput getManagementOfChangeForEditOutput;
+            if (id.HasValue)
+            {
+                getManagementOfChangeForEditOutput = await _managementOfChangesAppService.GetManagementOfChangeForEdit(new EntityDto { Id = (int)id });
+                if(getManagementOfChangeForEditOutput.ManagementOfChange.CommunicatedTo!=null)
+                {
+                    getManagementOfChangeForEditOutput.ManagementOfChange.Communicated= getManagementOfChangeForEditOutput.ManagementOfChange.CommunicatedTo.Split(',').Select(long.Parse).ToArray();
+                }
+
+                // Deserialize JSON fields to collections
+                try
+                {
+                    if (!string.IsNullOrEmpty(getManagementOfChangeForEditOutput.ManagementOfChange.ImpactItemsJson))
+                    {
+                        getManagementOfChangeForEditOutput.ManagementOfChange.ImpactItems = 
+                            JsonConvert.DeserializeObject<List<ImpactItemDto>>(getManagementOfChangeForEditOutput.ManagementOfChange.ImpactItemsJson) 
+                            ?? new List<ImpactItemDto>();
+                    }
+                    else
+                    {
+                        getManagementOfChangeForEditOutput.ManagementOfChange.ImpactItems = new List<ImpactItemDto>();
+                    }
+
+                    if (!string.IsNullOrEmpty(getManagementOfChangeForEditOutput.ManagementOfChange.CostItemsJson))
+                    {
+                        getManagementOfChangeForEditOutput.ManagementOfChange.CostItems = 
+                            JsonConvert.DeserializeObject<List<CostItemDto>>(getManagementOfChangeForEditOutput.ManagementOfChange.CostItemsJson) 
+                            ?? new List<CostItemDto>();
+                    }
+                    else
+                    {
+                        getManagementOfChangeForEditOutput.ManagementOfChange.CostItems = new List<CostItemDto>();
+                    }
+
+                    if (!string.IsNullOrEmpty(getManagementOfChangeForEditOutput.ManagementOfChange.TrainingItemsJson))
+                    {
+                        getManagementOfChangeForEditOutput.ManagementOfChange.TrainingItems = 
+                            JsonConvert.DeserializeObject<List<TrainingItemDto>>(getManagementOfChangeForEditOutput.ManagementOfChange.TrainingItemsJson) 
+                            ?? new List<TrainingItemDto>();
+                    }
+                    else
+                    {
+                        getManagementOfChangeForEditOutput.ManagementOfChange.TrainingItems = new List<TrainingItemDto>();
+                    }
+                }
+                catch (JsonException ex)
+                {
+                    // Log the error and initialize empty collections
+                    Logger.Error("Error deserializing MOC JSON fields", ex);
+                    getManagementOfChangeForEditOutput.ManagementOfChange.ImpactItems = new List<ImpactItemDto>();
+                    getManagementOfChangeForEditOutput.ManagementOfChange.CostItems = new List<CostItemDto>();
+                    getManagementOfChangeForEditOutput.ManagementOfChange.TrainingItems = new List<TrainingItemDto>();
+                }
+            }
+            else
+            {
+                getManagementOfChangeForEditOutput = new GetManagementOfChangeForEditOutput
+                {
+                    ManagementOfChange = new CreateOrEditManagementOfChangeDto()
+                };
+                getManagementOfChangeForEditOutput.ManagementOfChange.ImplementationDate = DateTime.UtcNow;
+                getManagementOfChangeForEditOutput.ManagementOfChange.RecordId = RecordId;
+                getManagementOfChangeForEditOutput.ManagementOfChange.DocumentManagementId = RecordId;
+                getManagementOfChangeForEditOutput.ManagementOfChange.OrganizationUnitId = OuId;
+
+                getManagementOfChangeForEditOutput.ManagementOfChange.ModuleId = (RecordId==null ? null :(int?)GRC.Status.ModuleStatusNames.ChatModuleName.Document);
+                
+                // Initialize empty collections for create mode
+                getManagementOfChangeForEditOutput.ManagementOfChange.ImpactItems = new List<ImpactItemDto>();
+                getManagementOfChangeForEditOutput.ManagementOfChange.CostItems = new List<CostItemDto>();
+                getManagementOfChangeForEditOutput.ManagementOfChange.TrainingItems = new List<TrainingItemDto>();
+            }
+
+            var viewModel = new CreateOrEditManagementOfChangeModalViewModel()
+            {
+                ManagementOfChange = getManagementOfChangeForEditOutput.ManagementOfChange,
+                UserName = getManagementOfChangeForEditOutput.UserName,
+                UserName2 = getManagementOfChangeForEditOutput.UserName2,
+                TypeOfChangeTitle = getManagementOfChangeForEditOutput.TypeOfChangeTitle,
+                OrganizationUnitDisplayName = getManagementOfChangeForEditOutput.OrganizationUnitDisplayName,
+                ManagementOfChangeUserList = await _managementOfChangesAppService.GetAllUserForTableDropdown(),
+                ManagementOfChangeDocumentManagementList = await _managementOfChangesAppService.GetAllDocumentManagementForTableDropdown(),
+
+                ManagementOfChangeTypeOfChangeList = await _managementOfChangesAppService.GetAllTypeOfChangeForTableDropdown(),
+                ManagementOfChangeRiskCategoryList = await _managementOfChangesAppService.GetAllRiskCategoryForTableDropdown(),
+                ManagementOfChangeMOCCategoryList = await _managementOfChangesAppService.GetAllMOCCategoryForTableDropdown(),
+                ManagementOfChangeMOCSubCategoryList = await _managementOfChangesAppService.GetAllMOCSubCategoryForTableDropdown(),
+                ManagementOfChangeBIProcessList = await _managementOfChangesAppService.GetAllBIProcessForTableDropdown(),
+                ManagementOfChangeOrganizationUnitList = await _managementOfChangesAppService.GetAllOrganizationUnitForTableDropdown(),
+                RiskIdentification= id.HasValue ? await _managementOfChangesAppService.GetAllRiskIdentification((int)id) : new List<RiskIdentificationDto>() ,
+                ProjectFileUserList = await _managementOfChangesAppService.UserListWithDepartment(),
+                SelectedApproversId = await _managementOfChangesAppService.GetSelectedUser(id),
+            };
+
+            return PartialView("_CreateOrEditModal", viewModel);
+        }
+
+        [HttpPost]
+        public async Task<ActionResult> AddFile(CreateOrEditManagementOfChangeDto obj, IFormCollection Form)
+        {
+            int Id = 0;
+            obj.IsApproved = 1;
+
+            if (Request.Form.Files.Count > 0)
+            {
+
+                var file = Request.Form.Files[0];
+
+                //Check input
+                if (file == null)
+                {
+                    throw new UserFriendlyException(L("File_Empty_Error"));
+                }
+
+                if (file.Length > 10000000) //10MB
+                {
+                    throw new UserFriendlyException(L("File_SizeLimit_Error"));
+                }
+
+                byte[] fileBytes;
+                using (var stream = file.OpenReadStream())
+                {
+                    fileBytes = stream.GetAllBytes();
+                    //long fileSizeibKbs = fileSizeibBytes / 1024;
+                    //long fileSizeibMbs = fileSizeibBytes / (1024 * 1024);
+                }
+                obj.FileExtension = Path.GetExtension(file.FileName);
+                obj.Bytes = fileBytes;
+                obj.ContentType = file.ContentType;
+                obj.FileName = file.FileName;
+                obj.FileSize = file.Length;
+
+                Id = await _managementOfChangesAppService.CreateOrEdit(obj);
+
+            }
+            else
+            {
+                Id = await _managementOfChangesAppService.CreateOrEdit(obj);
+
+            }
+            foreach (var itm in obj.RiskIdentification)
+            {
+                CreateOrEditRiskIdentificationDto Ri = new CreateOrEditRiskIdentificationDto();
+                Ri.Id = itm.Id;
+                Ri.ManagementOfChangeId = Id;
+                Ri.RiskCategoryId = itm.RiskCategoryId;
+                Ri.Remarks=itm.Remarks;
+                Ri.ControlLimit=itm.ControlLimit;
+
+               await _riskIdentificationsAppService.CreateOrEdit(Ri);
+            }
+
+            if (obj.RecordId == null)
+            {
+                CreateProjectFileDto Pf = new CreateProjectFileDto();
+                Pf.RecordId = (int?)Id;
+                Pf.FlowType = obj.FlowType;
+                Pf.Resolution = obj.Description;
+                Pf.ModuleId = (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC;
+                Pf.IsApproval = true;
+                Pf.ResolutionStatus = 1;
+                Pf.Approvers = obj.Approvers;
+                await _projectFilesAppService.Create(Pf);
+
+            }
+            else
+            {
+                var docInfo = _projectFileRepository.FirstOrDefault(p => p.Id == obj.RecordId && p.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Document);
+              //  var oldPf = _projectFileRepository.FirstOrDefault(p => p.RecordId == obj.RecordId && p.ModuleId== (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Document);
+                CreateProjectFileDto Pf = new CreateProjectFileDto();
+                Pf.Resolution = obj.Description;
+                Pf.FlowType = obj.FlowType;
+                Pf.Resolution = obj.Description;
+                Pf.ModuleId = (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC;
+                Pf.IsApproval = true;
+                Pf.Approvers = obj.Approvers;
+                Pf.FileExtension = docInfo.FileExtension;
+                Pf.Bytes = docInfo.Bytes;
+                Pf.ContentType = docInfo.ContentType;
+                Pf.FileName = docInfo.FileName;
+                Pf.DocumentName = docInfo.DocumentName;
+                Pf.DocumentNo = docInfo.DocumentNo;
+                Pf.FileSize = docInfo.FileSize;
+                Pf.RecordId = Id;
+                Pf.ResolutionStatus = 1;
+                Pf.DocumentTemplateType = docInfo.DocumentTemplateType;
+                Pf.OrganizationUnitId = docInfo.OrganizationUnitId;
+                Pf.DocumentCategoryId = docInfo.DocumentCategoryId;
+                Pf.DocumentTypeId = docInfo.DocumentTypeId;
+                Pf.ProjectId = docInfo.OldProjectId;
+                Pf.OldProjectId = docInfo.OldProjectId;
+                Pf.RetentionType = 1;
+                Pf.DocumentCode = docInfo.DocumentCode;
+                await _projectFilesAppService.Create(Pf);
+
+            }
+
+
+            return Json(true);
+        }
+
+        public async Task<PartialViewResult> ViewManagementOfChangeModal(int? id)
+        {
+
+            var getManagementOfChangeForEditOutput = await _managementOfChangesAppService.GetManagementOfChangeForEdit(new EntityDto { Id = (int)id });
+            if (getManagementOfChangeForEditOutput.ManagementOfChange.CommunicatedTo != null)
+            {
+                getManagementOfChangeForEditOutput.ManagementOfChange.Communicated = getManagementOfChangeForEditOutput.ManagementOfChange.CommunicatedTo.Split(',').Select(long.Parse).ToArray();
+            }
+            var viewModel = new CreateOrEditManagementOfChangeModalViewModel()
+            {
+                ManagementOfChange = getManagementOfChangeForEditOutput.ManagementOfChange,
+                UserName = getManagementOfChangeForEditOutput.UserName,
+                UserName2 = getManagementOfChangeForEditOutput.UserName2,
+                TypeOfChangeTitle = getManagementOfChangeForEditOutput.TypeOfChangeTitle,
+                OrganizationUnitDisplayName = getManagementOfChangeForEditOutput.OrganizationUnitDisplayName,
+                ManagementOfChangeUserList = await _managementOfChangesAppService.GetAllUserForTableDropdown(),
+                ManagementOfChangeDocumentManagementList = await _managementOfChangesAppService.GetAllDocumentManagementForTableDropdown(),
+
+                ManagementOfChangeTypeOfChangeList = await _managementOfChangesAppService.GetAllTypeOfChangeForTableDropdown(),
+                ManagementOfChangeRiskCategoryList = await _managementOfChangesAppService.GetAllRiskCategoryForTableDropdown(),
+                ManagementOfChangeMOCCategoryList = await _managementOfChangesAppService.GetAllMOCCategoryForTableDropdown(),
+                ManagementOfChangeMOCSubCategoryList = await _managementOfChangesAppService.GetAllMOCSubCategoryForTableDropdown(),
+                ManagementOfChangeBIProcessList = await _managementOfChangesAppService.GetAllBIProcessForTableDropdown(),
+                ManagementOfChangeOrganizationUnitList = await _managementOfChangesAppService.GetAllOrganizationUnitForTableDropdown(),
+                RiskIdentification = id.HasValue ? await _managementOfChangesAppService.GetAllRiskIdentification((int)id) : new List<RiskIdentificationDto>(),
+                ProjectFileUserList = await _managementOfChangesAppService.UserListWithDepartment(),
+                SelectedApproversId = await _managementOfChangesAppService.GetSelectedUser(id),
+            };
+
+            return PartialView("_ViewManagementOfChangeModal", viewModel);
+        }
+
+        [HttpGet]
+        public async Task<JsonResult> GetMOCSubCategoriesByMOCCategory(int mocCategoryId)
+        {
+            var mocSubCategories = await _managementOfChangesAppService.GetMOCSubCategoryByMOCCategoryId(mocCategoryId);
+            return Json(mocSubCategories);
+        }
+
+        [HttpGet]
+        public async Task<JsonResult> GetBIProcessesByOrganizationUnit(long organizationUnitId)
+        {
+            var biProcesses = await _managementOfChangesAppService.GetBIProcessByOrganizationUnitId(organizationUnitId);
+            return Json(biProcesses);
+        }
+
+        [HttpGet]
+        public async Task<JsonResult> GetBIProcessesByOrganizationUnits(long[] organizationUnitIds)
+        {
+            var allProcesses = new List<object>();
+            
+            foreach (var unitId in organizationUnitIds)
+            {
+                var biProcesses = await _managementOfChangesAppService.GetBIProcessByOrganizationUnitId(unitId);
+                if (biProcesses != null)
+                {
+                    allProcesses.AddRange(biProcesses);
+                }
+            }
+            
+            return Json(new { result = allProcesses });
+        }
+
+    }
+}

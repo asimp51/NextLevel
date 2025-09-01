@@ -47,5 +47,10 @@ namespace GRC.BCM
         public DifficultyType DifficultyTypeFk { get; set; }
         public virtual string JsonFields { get; set; }
 
+        public virtual string TemplateJsonFields { get; set; }
+        public virtual string SaveJsonFields { get; set; }
+
+
+
     }
 }

@@ -7,6 +7,8 @@ namespace GRC.BCM.Dtos
     public class CreateOrEditBCRevoveryStrategyDto : EntityDto<int?>
     {
 
+        public int? Category { get; set; }
+
         [Required]
         public string Title { get; set; }
 

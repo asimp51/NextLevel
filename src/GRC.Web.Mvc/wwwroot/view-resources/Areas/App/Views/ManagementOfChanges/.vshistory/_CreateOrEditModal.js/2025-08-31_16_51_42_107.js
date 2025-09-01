@@ -1,0 +1,2278 @@
+﻿(function ($) {
+    Dropzone.autoDiscover = false;
+    Dropzone.options.myDropzone = false;
+    app.modals.CreateOrEditManagementOfChangeModal = function () {
+     
+        var _managementOfChangesService = abp.services.app.managementOfChanges;
+
+        var _modalManager;
+        var _$managementOfChangeInformationForm = null;
+
+		        var _ManagementOfChangeuserLookupTableModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/ManagementOfChanges/UserLookupTableModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ManagementOfChanges/_ManagementOfChangeUserLookupTableModal.js',
+            modalClass: 'UserLookupTableModal'
+        });        var _ManagementOfChangetypeOfChangeLookupTableModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/ManagementOfChanges/TypeOfChangeLookupTableModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ManagementOfChanges/_ManagementOfChangeTypeOfChangeLookupTableModal.js',
+            modalClass: 'TypeOfChangeLookupTableModal'
+        });        var _ManagementOfChangeorganizationUnitLookupTableModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/ManagementOfChanges/OrganizationUnitLookupTableModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ManagementOfChanges/_ManagementOfChangeOrganizationUnitLookupTableModal.js',
+            modalClass: 'OrganizationUnitLookupTableModal'
+        });
+
+        // MOC Task Management Setup
+        var _todolistsService = abp.services.app.todolists;
+        var _$mocTasksTable = $('#mocTasksTable');
+        var _permissions = {
+            create: abp.auth.hasPermission('Pages.Todolists.Create'),
+            edit: abp.auth.hasPermission('Pages.Todolists.Edit'),
+            'delete': abp.auth.hasPermission('Pages.Todolists.Delete')
+        };
+
+        var _createOrEditMOCTaskModal = new app.XLModalManager({
+            viewUrl: abp.appPath + 'App/Todolists/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Todolists/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditTaskModal'
+        });
+		
+        function formatState(state) {
+            if (!state.id) {
+                return state.text;
+            }
+            var profileId = (state.element.title == "" ? null : state.element.title)
+            var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + state.id + "&profilePictureId=" + profileId;
+
+            var $state = $(
+                '<span><img src="' + profilePicture + '" class="profile-image-sm rounded-circle" /> ' + state.text + '</span>'
+            );
+            return $state;
+
+        }
+
+        // Global variables for data
+        var projectFileUserList = [];
+        var managementOfChangeCommunicated = [];
+        var mocAllFiles = []; // For file uploads
+        
+        // Template functions for DropDownTree
+        function conditionalTemplate(data) {
+            if (data.userId != null) {
+                return `
+                    <div>
+                        <img class='profile-image-sm profile-image-sm eimage' src='/Profile/GetProfilePictureByUser?userId=${data.userId}' alt='${data.fullname}'/>
+                        <div>
+                            <div class='ename'>${data.fullname} <span class='ejob'>(${data.designationTitle})</span></div>
+                        </div>
+                    </div>
+                `;
+            }
+            else if (data.parentId != null) {
+                return `
+                    <div>
+                        <img class='profile-image-sm eimage' src='https://cdn-icons-png.flaticon.com/512/5838/5838911.png' alt='${data.fullname}'/>
+                        <div>
+                            <div class='ename'>${data.fullname}</div>
+                        </div>
+                    </div>
+                `;
+            }
+            else {
+                return `
+                    <div>
+                        <img class='profile-image-sm eimage' src='https://cdn-icons-png.flaticon.com/512/1570/1570970.png' alt='${data.fullname}'/>
+                        <div>
+                            <div class='ename'>${data.fullname}</div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function valueTemplate(data) {
+            if (data.userId != null) {
+                return `<span class='ml-2'><img src='/Profile/GetProfilePictureByUser?userId=${data.userId}' class="profile-image-sm rounded-circle mr-1" alt='${data.fullname}'/>${data.fullname}</span>`;
+            }
+            return '';
+        }
+
+        // Set data function to be called from CSHTML
+        this.setData = function(userList, communicatedData) {
+            projectFileUserList = userList || [];
+            managementOfChangeCommunicated = communicatedData || [];
+            console.log('ProjectFileUserList loaded:', projectFileUserList.length, 'users');
+        };
+        
+        // Expose initializeDropDownTree function
+        this.initializeDropDownTree = initializeDropDownTree;
+
+        this.init = function (modalManager) {
+            _modalManager = modalManager;
+
+			var modal = _modalManager.getModal();
+            modal.find('.date-picker').datetimepicker({
+                locale: abp.localization.currentLanguage.name,
+                format: 'L'
+            });
+            var modalId = _modalManager.getModalId();
+            $('#' + modalId).on('shown.bs.modal', function () {
+                $(document).off('focusin.modal');
+            });
+            var moduleId = $("#ManagementOfChange_ModuleId").val();
+
+            _$managementOfChangeInformationForm = _modalManager.getModal().find('form[name=ManagementOfChangeInformationsForm]');
+            _$managementOfChangeInformationForm.validate();
+            $(".select2-multiple").select2();
+
+            // MOC Task Management Event Handlers
+            $(document).on('click', ".addMOCTask", function (e) {
+                e.stopImmediatePropagation();
+                
+                _createOrEditMOCTaskModal.open({ 
+                    Title: $("#ManagementOfChange_AutoCode").val() || "MOC Task", 
+                    Description: window.location.href, 
+                    MasterRecordId: this.id, 
+                    ModuleId: 13 
+                });
+            });
+
+            abp.event.on('app.createOrEditTodolist', function () {
+                getMOCTasks();
+            });
+
+            function getMOCTasks() {
+                if (mocTasksDataTable) {
+                    mocTasksDataTable.ajax.reload();
+                }
+            }
+
+            // Initialize MOC Tasks DataTable
+            var mocTasksDataTable = _$mocTasksTable.DataTable({
+                paging: true,
+                serverSide: true,
+                processing: true,
+                bFilter: false,
+                listAction: {
+                    ajaxFunction: _todolistsService.getAllModule,
+                    inputFilter: function () {
+                        return {
+                            filter: $('#MOCTasksTableFilter').val() || '',
+                            titleFilter: $('#MOCTitleFilterId').val() || '',
+                            descriptionFilter: $('#MOCDescriptionFilterId').val() || '',
+                            maxMasterRecordIdFilter: $('#ManagementOfChange_Id').val(),
+                            maxModuleIdFilter: 13
+                        };
+                    }
+                },
+                columnDefs: [
+                    {
+                        targets: 5,
+                        data: null,
+                        orderable: false,
+                        autoWidth: false,
+                        defaultContent: '',
+                        rowAction: {
+                            cssClass: '',
+                            text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+                            items: [
+                                {
+                                    text: app.localize('Edit'),
+                                    visible: function () {
+                                        return _permissions.edit;
+                                    },
+                                    action: function (data) {
+                                        _createOrEditMOCTaskModal.open({ 
+                                            id: data.record.todolist.id, 
+                                            MasterRecordId: data.record.todolist.masterRecordId, 
+                                            ModuleId: 13 
+                                        });
+                                    }
+                                },
+                                {
+                                    text: app.localize('Delete'),
+                                    visible: function () {
+                                        return _permissions.delete;
+                                    },
+                                    action: function (data) {
+                                        deleteMOCTask(data.record.todolist.id);
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        targets: 0,
+                        data: "todolist.title",
+                        name: "title"
+                    },
+                    {
+                        targets: 1,
+                        data: "assignees",
+                        name: "assignees",
+                        render: function (assignees, type, row, meta) {
+                            var html = "<div class='dropdown fs-sm d-flex align-items-center'>";
+                            if (assignees && assignees.length > 0) {
+                                for (i = 0; i < Math.min(assignees.length, 3); i++) {
+                                    var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + assignees[i].id;
+                                    html += '<a href="#" class="btn-m-s" title="' + assignees[i].fullName + '"><img src = "' + profilePicture + '" class="profile-image-sm rounded-circle">  </a >';
+                                }
+                                if (assignees.length > 3) {
+                                    html += '<span class="badge badge-secondary">+' + (assignees.length - 3) + '</span>';
+                                }
+                            }
+                            html += '</div>';
+                            return html;
+                        }
+                    },
+                    {
+                        targets: 2,
+                        data: "todolist.dueDate",
+                        name: "dueDate",
+                        render: function (dueDate) {
+                            if (dueDate) {
+                                return moment(dueDate).format('L');
+                            }
+                            return "";
+                        }
+                    },
+                    {
+                        targets: 3,
+                        data: "todolist.status",
+                        name: "Status",
+                        render: function (Status) {
+                            if (Status == 1) {
+                                return '<span>🆕 New</span>';
+                            }
+                            if (Status == 2) {
+                                return '<span>🏃‍ In Progress</span>';
+                            }
+                            if (Status == 3) {
+                                return '<span>🚩 On Hold</span>';
+                            }
+                            if (Status == 4) {
+                                return '<span>✅  Completed</span>';
+                            }
+                            else {
+                                return '<span>⏰  Overdue</span>';
+                            }
+                        }
+                    },
+                    {
+                        targets: 4,
+                        data: "todolist.priority",
+                        name: "Priority",
+                        render: function (Priority) {
+                            if (Priority == 1) {
+                                return '<span><i style="color: rgb(216, 216, 216)" class="fas fa-flag mr-1"></i> Low</span>';
+                            }
+                            if (Priority == 2) {
+                                return '<span> <i style="color: rgb(111, 221, 255)" class="fas fa-flag mr-1"></i> Medium</span>';
+                            }
+                            if (Priority == 3) {
+                                return '<span> <i style="color: rgb(255, 204, 0)" class="fas fa-flag mr-1"></i>High</span>';
+                            }
+                            if (Priority == 4) {
+                                return '<span> <i style="color: rgb(245, 0, 0)" class="fas fa-flag mr-1"></i>Urgent</span>';
+                            }
+                            else {
+                                return "";
+                            }
+                        }
+                    }
+                ]
+            });
+
+            function deleteMOCTask(id) {
+                abp.message.confirm(
+                    app.localize('DeleteWarningMessage'),
+                    app.localize('AreYouSure'),
+                    function (isConfirmed) {
+                        if (isConfirmed) {
+                            _todolistsService.delete({
+                                id: id
+                            }).done(function () {
+                                getMOCTasks();
+                                abp.notify.success(app.localize('SuccessfullyDeleted'));
+                            });
+                        }
+                    }
+                );
+            }
+
+            // MOC File Upload Setup
+            setupMOCAttachmentPanel(
+                '#mocUploadArea',
+                '#MOCFiles',
+                '#MOCFilesPreview',
+                mocAllFiles
+            );
+
+            //$("#communicatedTo").select2({
+            //    placeholder: "select users",
+            //  //  dropdownParent: $('#' + modalId),
+            //    templateResult: formatState,
+            //    templateSelection: formatState
+            //});
+            //$("#ImplementedById").select2({
+            //  //  dropdownParent: $('#' + modalId),
+            //    templateResult: formatState,
+            //    templateSelection: formatState
+            //});
+            $("#typeOfChangeId").select2({
+                dropdownParent: $('#' + modalId),
+            });
+            
+            // Function to check and toggle DocumentManagementId visibility
+            function toggleDocumentManagementVisibility() {
+                var selectedText = $("#typeOfChangeId").find('option:selected').text();
+                var documentContainer = $("#documentManagementId").closest('.col-md-4');
+                
+                if (moduleId == "6" || (selectedText && selectedText.toLowerCase().includes('document'))) {
+                    documentContainer.show();
+                } else {
+                    documentContainer.hide();
+                    $("#documentManagementId").val('').trigger('change');
+                }
+            }
+            
+            // Hide DocumentManagementId field by default and check initial state
+            $("#documentManagementId").closest('.col-md-4').hide();
+            toggleDocumentManagementVisibility();
+            
+            // Handle TypeOfChange change to show/hide DocumentManagementId
+            $("#typeOfChangeId").change(function() {
+                toggleDocumentManagementVisibility();
+            });
+            $("#organizationUnitId").select2({
+                dropdownParent: $('#' + modalId),
+            });
+            
+            // Initialize MOCCategory and MOCSubCategory dropdowns
+            $("#mocCategoryId").select2({
+                dropdownParent: $('#' + modalId),
+            });
+            $("#mocSubCategoryId").select2({
+                dropdownParent: $('#' + modalId),
+            });
+            $("#processId").select2({
+                dropdownParent: $('#' + modalId),
+            });
+
+            // Initialize MOC multiselect functionality
+            initializeMOCMultiselect();
+            
+            // Handle MOCCategory change to filter MOCSubCategory
+            $("#mocCategoryId").change(function() {
+                var selectedMOCCategoryId = $(this).val();
+                var mocSubCategoryDropdown = $("#mocSubCategoryId");
+                
+                // Clear current options
+                mocSubCategoryDropdown.empty().append('<option value="">Select MOC Sub Category</option>');
+                
+                if (selectedMOCCategoryId && selectedMOCCategoryId !== '') {
+                    // Show loading indicator
+                    mocSubCategoryDropdown.prop('disabled', true);
+                    
+                    // Make AJAX call to get filtered subcategories
+                    $.ajax({
+                        url: abp.appPath + 'App/ManagementOfChanges/GetMOCSubCategoriesByMOCCategory',
+                        type: 'GET',
+                        data: { mocCategoryId: selectedMOCCategoryId },
+                        success: function(result) {
+                            // Clear loading and enable dropdown
+                            mocSubCategoryDropdown.prop('disabled', false);
+                            
+                            // Add filtered options
+                            $.each(result.result, function(index, item) {
+                                mocSubCategoryDropdown.append(
+                                    $('<option></option>').val(item.id).text(item.displayName)
+                                );
+                            });
+                        },
+                        error: function() {
+                            mocSubCategoryDropdown.prop('disabled', false);
+                            abp.notify.error('Error loading MOC Sub Categories');
+                        }
+                    });
+                } else {
+                    // If no MOCCategory selected, disable MOCSubCategory
+                    mocSubCategoryDropdown.prop('disabled', true);
+                }
+            });
+            
+            // Handle OrganizationUnit change to filter BIProcess
+            $("#organizationUnitId").change(function() {
+                var selectedOrganizationUnitId = $(this).val();
+                var processDropdown = $("#processId");
+                
+                // Clear current options
+                processDropdown.empty().append('<option value="">Select Process</option>');
+                
+                if (selectedOrganizationUnitId && selectedOrganizationUnitId !== '') {
+                    // Show loading indicator
+                    processDropdown.prop('disabled', true);
+                    
+                    // Make AJAX call to get filtered processes
+                    $.ajax({
+                        url: abp.appPath + 'App/ManagementOfChanges/GetBIProcessesByOrganizationUnit',
+                        type: 'GET',
+                        data: { organizationUnitId: selectedOrganizationUnitId },
+                        success: function (result) {
+                            debugger;
+                            // Clear loading and enable dropdown
+                            processDropdown.prop('disabled', false);
+                            
+                            // Add filtered options
+                            $.each(result.result, function(index, item) {
+                                processDropdown.append(
+                                    $('<option></option>').val(item.id).text(item.displayName)
+                                );
+                            });
+                        },
+                        error: function() {
+                            processDropdown.prop('disabled', false);
+                            abp.notify.error('Error loading Processes');
+                        }
+                    });
+                } else {
+                    // If no OrganizationUnit selected, disable Process
+                    processDropdown.prop('disabled', true);
+                }
+            });
+            
+            // Handle changeDuration change to show/hide temporary date container
+            $("#changeDuration").change(function() {
+                var selectedDuration = $(this).val();
+                var temporaryDateContainer = $("#temporary-date-container");
+                
+                if (selectedDuration === 'Temporary') {
+                    temporaryDateContainer.show();
+                    temporaryDateContainer.find('#temporary-end-date').prop('required', true);
+                } else {
+                    temporaryDateContainer.hide();
+                    temporaryDateContainer.find('#temporary-end-date').prop('required', false);
+                }
+            });
+            
+            // Handle formal study radio buttons
+            $('input[name="formal-study"]').change(function() {
+                var studyDetailsContainer = $("#study-details");
+                
+                if ($(this).val() === 'yes' && $(this).is(':checked')) {
+                    studyDetailsContainer.show();
+                    studyDetailsContainer.find('#study-description').prop('required', true);
+                } else {
+                    studyDetailsContainer.hide();
+                    studyDetailsContainer.find('#study-description').prop('required', false);
+                }
+            });
+            
+            // Handle training required radio buttons
+            $('input[name="training-required"]').change(function() {
+                var trainingItemsContainer = $("#training-items-container");
+                
+                if ($(this).val() === 'yes' && $(this).is(':checked')) {
+                    trainingItemsContainer.show();
+                } else {
+                    trainingItemsContainer.hide();
+                }
+            });
+            
+            // Add impact items
+            $(document).on('click', '#add-impact', function () {
+                const category = $('#mocCategoryId').val();
+                const subcategories = $('#mocSubCategoryId').val();
+
+                console.log('Category:', category);
+                console.log('Subcategories:', subcategories);
+                console.log('Subcategories type:', typeof subcategories);
+                console.log('Subcategories length:', subcategories ? subcategories.length : 'null');
+
+                if (!category || category === '' || category === 'Select MOC Category') {
+                    alert('Please select a MOC category first');
+                    return;
+                }
+
+                if (!subcategories || subcategories.length === 0 || (Array.isArray(subcategories) && subcategories.every(val => val === '' || val === 'Select MOC Category first'))) {
+                    alert('Please select at least one sub-category');
+                    return;
+                }
+
+                const categoryText = $('#mocCategoryId option:selected').text();
+
+                subcategories.forEach(function (subcatVal) {
+                    const subcategoryText = $(`#mocSubCategoryId option[value="${subcatVal}"]`).text();
+
+                    if ($(`.impact-item[data-subcategory="${subcatVal}"]`).length > 0) {
+                        return;
+                    }
+
+                    const newItem = `
+                        <div class="impact-item" data-category="${category}" data-subcategory="${subcatVal}">
+                            <div class="impact-item-header">
+                                <div class="impact-item-title">${subcategoryText}</div>
+                                <button class="btn btn-sm btn-outline-danger remove-impact">Remove</button>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <label class="form-label">Category</label>
+                                    <select class="form-control impact-category" name="impactItems[].categoryId" disabled>
+                                        <option value="${category}">${categoryText}</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Sub-category</label>
+                                    <select class="form-control impact-subcategory" name="impactItems[].subCategoryId" disabled>
+                                        <option value="${subcatVal}">${subcategoryText}</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="row mt-2">
+                                <div class="col-md-6">
+                                    <label class="form-label">Impact Level</label>
+                                    <select class="form-control impact-level" name="impactItems[].impactLevel">
+                                        <option value="none">No Impact</option>
+                                        <option value="low">Low Impact</option>
+                                        <option value="medium">Medium Impact</option>
+                                        <option value="high">High Impact</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Comments</label>
+                                    <input type="text" class="form-control impact-comment" name="impactItems[].comments" placeholder="Enter comments">
+                                </div>
+                            </div>
+                        </div>
+                    `;
+
+                    $('#impact-items-container').append(newItem);
+                });
+
+                $('#mocCategoryId').val('');
+                $('#mocSubCategoryId').val('').prop('disabled', true);
+
+                updateImpactChart();
+            });
+          
+            // Remove impact item
+            $(document).on('click', '.remove-impact', function() {
+                $(this).closest('.impact-item').remove();
+                updateImpactChart();
+            });
+            
+            // Update impact level selection
+            $(document).on('change', '.impact-level', function() {
+                updateImpactChart();
+            });
+            
+            // Update impact chart
+            function updateImpactChart() {
+                // Count impact levels
+                const counts = {
+                    none: 0,
+                    low: 0,
+                    medium: 0,
+                    high: 0
+                };
+                
+                $('.impact-level').each(function() {
+                    counts[$(this).val()]++;
+                });
+                
+                // Update chart
+                const ctx = document.getElementById('impactChart').getContext('2d');
+                
+                if (window.impactChart && typeof window.impactChart.destroy === 'function') {
+                    window.impactChart.destroy();
+                }
+                
+                window.impactChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['No Impact', 'Low Impact', 'Medium Impact', 'High Impact'],
+                        datasets: [{
+                            label: 'Impact Levels',
+                            data: [counts.none, counts.low, counts.medium, counts.high],
+                            backgroundColor: [
+                                '#95a5a6',
+                                '#2ecc71',
+                                '#f39c12',
+                                '#e74c3c'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    stepSize: 1
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // Initialize impact chart with empty data
+            updateImpactChart();
+            
+            
+            $("#add-training").click(function(e) {
+                e.preventDefault();
+                // Add training item functionality  
+                var trainingContainer = $("#training-items-container");
+                // Clone the existing training item template and add to container
+                var newTrainingItem = trainingContainer.find('.training-item:first').clone();
+                newTrainingItem.find('input').val(''); // Clear input values
+                newTrainingItem.find('select').prop('selectedIndex', 0); // Reset select
+                trainingContainer.append(newTrainingItem);
+            });
+            
+            // Handle remove buttons using event delegation
+            $(document).on('click', '.remove-cost', function(e) {
+                e.preventDefault();
+                var costItem = $(this).closest('.cost-item');
+                if ($("#cost-items-container .cost-item").length > 1) {
+                    costItem.remove();
+                } else {
+                    abp.notify.warn('At least one cost item is required');
+                }
+            });
+            
+            $(document).on('click', '.remove-training', function(e) {
+                e.preventDefault();
+                var trainingItem = $(this).closest('.training-item');
+                if ($("#training-items-container .training-item").length > 1) {
+                    trainingItem.remove();
+                } else {
+                    abp.notify.warn('At least one training item is required');
+                }
+            });
+            
+            // Handle file upload attachment box
+            $("#attachment-box").click(function() {
+                $("#attachments").click();
+            });
+            
+            $("#attachments").change(function() {
+                var files = this.files;
+                var attachmentList = $("#attachment-list");
+                
+                for (var i = 0; i < files.length; i++) {
+                    var file = files[i];
+                    var fileItem = $('<div class="file-item mb-2">' +
+                        '<span class="file-name">' + file.name + '</span>' +
+                        '<span class="file-size ml-2">(' + (file.size / 1024).toFixed(2) + ' KB)</span>' +
+                        '<button type="button" class="btn btn-sm btn-outline-danger ml-2 remove-file">Remove</button>' +
+                        '</div>');
+                    attachmentList.append(fileItem);
+                }
+            });
+            
+            // Handle remove file button
+            $(document).on('click', '.remove-file', function(e) {
+                e.preventDefault();
+                $(this).closest('.file-item').remove();
+            });
+            
+            // MOC Documents Vault functionality
+            $("#moc-file-upload").click(function(e) {
+                e.preventDefault();
+                // Trigger file input or open upload modal
+                if ($("#ManagementOfChangeInformationsForm input[name='id']").val()) {
+                    // MOC is saved, can upload files
+                    openMOCFileUploadModal();
+                } else {
+                    abp.notify.warn('Please save the MOC first before uploading documents');
+                }
+            });
+            
+            // Load MOC documents if in edit mode
+            if ($("#ManagementOfChangeInformationsForm input[name='id']").val()) {
+                loadMOCDocuments();
+                // Initialize existing impact item dropdowns
+                initializeExistingImpactItems();
+                // Update charts for existing data
+                updateImpactChart();
+                updateCostCharts();
+            }
+            
+            function openMOCFileUploadModal() {
+                // Create a simple file input for now
+                var fileInput = $('<input type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png,.gif">');
+                fileInput.on('change', function() {
+                    var files = this.files;
+                    if (files.length > 0) {
+                        uploadMOCFiles(files);
+                    }
+                });
+                fileInput.click();
+            }
+            
+            function uploadMOCFiles(files) {
+                var formData = new FormData();
+                var mocId = $("#ManagementOfChangeInformationsForm input[name='id']").val();
+                
+                formData.append('id', mocId);
+                
+                for (var i = 0; i < files.length; i++) {
+                    formData.append('files', files[i]);
+                }
+                
+                $.ajax({
+                    url: abp.appPath + 'App/ManagementOfChanges/UploadFiles',
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function(response) {
+                        abp.notify.success('Files uploaded successfully');
+                        loadMOCDocuments(); // Refresh document list
+                    },
+                    error: function() {
+                        abp.notify.error('Error uploading files');
+                    }
+                });
+            }
+            
+            function loadMOCDocuments() {
+                var mocId = $("#ManagementOfChangeInformationsForm input[name='id']").val();
+                if (!mocId) return;
+                
+                $.ajax({
+                    url: abp.appPath + 'App/ManagementOfChanges/GetDocuments',
+                    type: 'GET',
+                    data: { id: mocId },
+                    success: function(response) {
+                        renderMOCDocuments(response.result || []);
+                    },
+                    error: function() {
+                        console.log('Error loading documents');
+                    }
+                });
+            }
+            
+            function renderMOCDocuments(documents) {
+                var container = $("#moc-file-list");
+                var countBadge = $("#documents-count");
+                
+                container.empty();
+                countBadge.text(documents.length);
+                
+                if (documents.length === 0) {
+                    container.html('<div class="text-center text-muted py-4"><i class="fas fa-folder-open fa-2x mb-2"></i><p>No documents uploaded</p></div>');
+                    return;
+                }
+                
+                documents.forEach(function(doc) {
+                    var fileIcon = getFileIcon(doc.fileExtension);
+                    var fileItem = $(`
+                        <div class="file-item" data-file-id="${doc.id}">
+                            <div class="file-preview">
+                                <i class="${fileIcon}"></i>
+                            </div>
+                            <div class="file-name" title="${doc.fileName}">${doc.fileName}</div>
+                            <div class="dropdown">
+                                <button class="btn btn-icon btn-sm dropdown-toggle" type="button" data-toggle="dropdown">
+                                    <i class="fas fa-ellipsis-v"></i>
+                                </button>
+                                <div class="dropdown-menu">
+                                    <a class="dropdown-item view-file" href="#" data-url="${doc.url}">
+                                        <i class="fas fa-eye mr-2"></i>View
+                                    </a>
+                                    <a class="dropdown-item download-file" href="#" data-url="${doc.url}" data-name="${doc.fileName}">
+                                        <i class="fas fa-download mr-2"></i>Download
+                                    </a>
+                                    <div class="dropdown-divider"></div>
+                                    <a class="dropdown-item text-danger delete-file" href="#" data-id="${doc.id}">
+                                        <i class="fas fa-trash mr-2"></i>Delete
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    `);
+                    container.append(fileItem);
+                });
+            }
+            
+            function getFileIcon(extension) {
+                var icons = {
+                    '.pdf': 'fas fa-file-pdf text-danger',
+                    '.doc': 'fas fa-file-word text-primary',
+                    '.docx': 'fas fa-file-word text-primary',
+                    '.xls': 'fas fa-file-excel text-success',
+                    '.xlsx': 'fas fa-file-excel text-success',
+                    '.ppt': 'fas fa-file-powerpoint text-warning',
+                    '.pptx': 'fas fa-file-powerpoint text-warning',
+                    '.jpg': 'fas fa-file-image text-info',
+                    '.jpeg': 'fas fa-file-image text-info',
+                    '.png': 'fas fa-file-image text-info',
+                    '.gif': 'fas fa-file-image text-info'
+                };
+                return icons[extension?.toLowerCase()] || 'fas fa-file text-secondary';
+            }
+            
+            // Handle document actions
+            $(document).on('click', '.view-file', function(e) {
+                e.preventDefault();
+                var url = $(this).data('url');
+                window.open(url, '_blank');
+            });
+            
+            $(document).on('click', '.download-file', function(e) {
+                e.preventDefault();
+                var url = $(this).data('url');
+                var fileName = $(this).data('name');
+                
+                var link = document.createElement('a');
+                link.href = url;
+                link.download = fileName;
+                link.click();
+            });
+            
+            $(document).on('click', '.delete-file', function(e) {
+                e.preventDefault();
+                var fileId = $(this).data('id');
+                var fileItem = $(this).closest('.file-item');
+                
+                abp.message.confirm('Are you sure you want to delete this document?', 'Confirm Delete', function(result) {
+                    if (result) {
+                        $.ajax({
+                            url: abp.appPath + 'App/ManagementOfChanges/DeleteFile',
+                            type: 'POST',
+                            data: { id: fileId },
+                            success: function() {
+                                fileItem.remove();
+                                var currentCount = parseInt($("#documents-count").text());
+                                $("#documents-count").text(currentCount - 1);
+                                abp.notify.success('Document deleted successfully');
+                            },
+                            error: function() {
+                                abp.notify.error('Error deleting document');
+                            }
+                        });
+                    }
+                });
+            });
+            
+            
+            if(moduleId == "6") {
+                debugger
+                $("#typeOfChangeId").text("Document Change").trigger('change');
+                $("#typeOfChangeId").prop("disabled", true);
+            }
+            // Initialize AuditReportScroll
+            $('#AuditReportScroll').slimScroll({
+                position: 'right',
+                height: '550px',
+                railVisible: true,
+                alwaysVisible: true
+            });
+            
+            // Initialize DropDownTree for communicatedTo
+            var dropDownTreeElement = document.getElementById('communicatedTo');
+            if (dropDownTreeElement) {
+                var dropDownTreeInstance = ej.base.getComponent(dropDownTreeElement, 'dropdowntree');
+                if (dropDownTreeInstance && managementOfChangeCommunicated != null && managementOfChangeCommunicated.length > 0) {
+                    var str_array = managementOfChangeCommunicated.map(String);
+
+                    var selectedIds = projectFileUserList.filter(item => str_array.includes(item.userId))
+                        .map(item => item.id);
+
+                    if (selectedIds && selectedIds.length > 0) {
+                        dropDownTreeInstance.value = selectedIds;
+                    }
+                }
+            }
+            
+            //$(document).on('change', 'input:radio[name="isRisk"]', function (e) {
+                
+            //    if (this.value == 1) {
+            //        $("#kt_repeater_3").hide()
+            //    }
+            //    else {
+            //        $("#kt_repeater_3").show()
+
+            //    }
+
+
+            //});
+
+            $('[data-toggle="tooltip"]').tooltip()
+
+            var sortable = modal.find(".sortable").sortable();
+
+            modal.find('#kt_repeater_1').repeater({
+                initEmpty: false,
+
+                defaultValues: {
+                    'text-input': 'foo'
+                },
+                //      isFirstItemUndeletable: true,
+                show: function () {
+                    $(this).slideDown();
+                    //   var repeaterItems = $("div[data-repeater-item] > div.col-md-11");
+                    $(this).find(".appwId").attr("id", "")
+                    $(this).find(".aprrover").attr("id", "ApproverId" + modal.find('.aprrover').length)
+                    /*var cnt = modal.find('.aprrover').length;*/
+                    debugger;
+                    //modal.find('.aprrover').each(function (index) {
+                    //    debugger
+                    //    //var instance = this.ej2_instances.length;
+                    //    //var instance1 = ej.base.getComponent(this, 'ej.dropdowns.DropDownTree');
+
+                    //    //console.log(instance);
+                    //    //var instance = $(this).data('ej2_instances') && $(this).data('ej2_instances')[0];
+                    //  //  if (cnt ==1) {
+
+                    //    initializeDropDownTree($(this).find(".aprrover").attr("id").val());
+
+                    // //   }
+                    // //   cnt = cnt - 1;
+                    //});  
+                    initializeDropDownTree(document.getElementById($(this).find(".aprrover").attr("id")));
+
+                    //  initializeDropDownTree($(this).find('.aprrover')[0]);
+                    //modal.find('.aprrover').each(function (index) {
+                    //    $(this).removeAttr('id');
+                    //    if ($(this).attr("type") != "hidden") {
+                    //        $(this).select2({
+                    //            placeholder: "select user",
+                    //            allowClear: true,
+                    //            dropdownParent: $('#' + modalId),
+                    //            templateResult: formatState,
+                    //            templateSelection: formatState
+                    //        });
+                    //    }
+
+
+                    //});
+                    //$(this).find('.select2').removeClass('select2-hidden-accessible');
+                    //$(this).find('.select2-container').remove();
+                    //var name = $(this).find('select')[0].name;
+                    //$("select[name='" + name + "']").select2({
+                    //    placeholder: "select user",
+                    //    allowClear: true,
+                    //    dropdownParent: $('#' + modalId),
+                    //    templateResult: formatState,
+                    //    templateSelection: formatState
+                    //});
+
+
+                },
+
+                hide: function (deleteElement) {
+                    var params = [this];
+                    debugger
+                    var id = $(this).find(".appwId")[0].id;
+
+                    if (id != "") {
+
+                        abp.message.confirm(
+                            '',
+                            app.localize('AreYouSure'),
+                            function (isConfirmed) {
+                                if (isConfirmed) {
+                                    _projectFileWorkflowsService.delete({
+                                        id: id
+                                    }).done(function (response) {
+                                        if (response) {
+                                            $(this).slideUp(deleteElement);
+                                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                            abp.event.trigger('app.createOrEditDocumentManagementModalSaved');
+
+                                        }
+                                        else
+                                            abp.notify.success(app.localize('Youcannotdelete'));
+
+                                    });
+                                }
+                            }
+                        );
+                    }
+                    else {
+
+                        $(this).slideUp(deleteElement);
+
+                    }
+                },
+                ready: function (setIndexes) {
+                    sortable.on("sortchange", setIndexes);
+
+                    //modal.find('.aprrover').each(function (index) {
+                    //    debugger;
+                    //    initializeDropDownTree(this);
+                    //});  
+                    debugger;
+                    initializeDropDownTree(modal.find('.aprrover')[0]);
+                    //modal.find('.aprrover').each(function (index) {
+                    //    $(this).removeAttr('id');
+                    //    if ($(this).attr("type") != "hidden") {
+                    //        $(this).select2({
+                    //            placeholder: "select user",
+                    //            allowClear: true,
+                    //            dropdownParent: $('#' + modalId),
+                    //            templateResult: formatState,
+                    //            templateSelection: formatState
+                    //        });
+                    //    }
+
+                    //});
+
+
+                }
+            });
+
+
+            //$('#kt_repeater_3').repeater({
+            //    initEmpty: false,
+
+            //    defaultValues: {
+            //        'text-input': 'foo'
+            //    },
+
+            //    show: function () {
+            //        $(this).find("div[id='ion'").hide();
+            //        debugger;
+            //        var repeaterItems = $('span[id="incrementH"]').length;
+            //        var el = $(this).prev().find(".S").children().children("input").attr("id");
+            //        el = Math.random();//parseInt(el);
+            //        $(this).find(".input-group-append").children().attr("id", "");
+
+            //        $(this).find(".custom-checkbox").find("input[class='custom-control-input'").attr('id', "checkmeout" + el);
+            //        $(this).find(".custom-checkbox").find("label[class='custom-control-label'").attr('for', "checkmeout" + el);
+            //        $(this).find(".custom-checkbox").find("input[class='custom-control-input'").prop('disabled', false);
+
+            //        $(this).find("input*[id*='customRadio4']").attr('id', "customRadio4" + (el + repeaterItems));
+            //        $(this).find("label*[for*='customRadio4']").attr('for', "customRadio4" + (el + repeaterItems));
+            //        $(this).find("input*[id*='customRadio5']").attr('id', "customRadio5" + (el + repeaterItems));
+            //        $(this).find("label*[for*='customRadio5']").attr('for', "customRadio5" + (el + repeaterItems));
+            //        $(this).find("input*[id*='customRadio6']").attr('id', "customRadio6" + (el + repeaterItems));
+            //        $(this).find("label*[for*='customRadio6']").attr('for', "customRadio6" + (el + repeaterItems));
+            //        ////}
+            //        //debugger;
+            //        //if ($(this).find("a").length != 0) {
+            //        //    var id = $(this).find("a")[0].id;
+            //        //    $(this).find("a[id='" + id + "'").attr('id', "");
+            //        //    $(this).find("div[class='input-group-append'").attr('id', "");
+
+            //        //    $(this).find("div")[6].innerHTML = "";
+
+            //        //}
+            //        $(this).find(".input-group-append").attr("id", "");
+
+
+            //        $(this).slideDown();
+
+            //        //var ctlrscore = 0;
+            //        //var Totalctlrscore = 0;
+            //        //var dataId = @itm.Id;
+            //        //// var id = $("#" + dataId+":checked ")[0].id.substring(12);
+            //        //debugger;
+            //        //var rVal = ($("input[type=radio][data-id=" + dataId + "]").length / 3)
+            //        //for (i = 0; i < rVal; i++) {
+
+            //        //    if ($(":checked[data-id=" + dataId + "]")[i] != undefined) {
+            //        //        if ($(":checked[data-id=" + dataId + "]")[i].value == 1) {
+            //        //            ctlrscore += 100
+            //        //        }
+            //        //        else if ($(":checked[data-id=" + dataId + "]")[i].value == 2) {
+            //        //            ctlrscore += 66
+            //        //        }
+            //        //        else if ($(":checked[data-id=" + dataId + "]")[i].value == 3) {
+            //        //            ctlrscore += 33
+            //        //        }
+            //        //    }
+            //        //}
+            //        //if (ctlrscore != 0) {
+            //        //    Totalctlrscore = parseInt((ctlrscore / rVal));
+            //        //}
+            //        //else {
+            //        //    Totalctlrscore = 0;
+
+            //        //}
+            //        //$("#CT" + dataId).text(Totalctlrscore + "%");
+            //    },
+
+            //    hide: function (deleteElement) {
+            //        debugger
+            //        //var params = @itm.Id;
+            //        var id = $(this).find(".input-group-append").children()[0].id;
+            //        if (id != "") {
+            //            abp.message.confirm(
+            //                '',
+            //                app.localize('AreYouSure'),
+            //                function (isConfirmed) {
+            //                    if (isConfirmed) {
+            //                        abp.ui.setBusy();
+
+            //                        _riskMitigationsService.delete({
+            //                            id: id
+            //                        }).done(function () {
+            //                            abp.ui.clearBusy();
+            //                            $(this).slideUp(deleteElement);
+            //                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+            //                            var repeaterItems = $(".repeat").find('span[id="incrementH"]').length;
+
+            //                            for (let i = 0; i < repeaterItems; i++) {
+            //                                if ((parseInt(this.innerText) - 1) == i) {
+            //                                    //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+            //                                }
+            //                                else if ((parseInt(this.innerText) - 1) < i) {
+            //                                    $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
+            //                                    $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i);
+
+            //                                }
+            //                                else {
+            //                                    $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
+            //                                    $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i + 1);
+
+            //                                }
+            //                                // $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+            //                            }
+            //                        });
+            //                    }
+            //                }
+            //            );
+            //        }
+            //        else {
+            //            $(this).slideUp(deleteElement);
+            //            var repeaterItems = $(".repeat").find('span[id="incrementH"]').length;
+
+            //            for (let i = 0; i < repeaterItems; i++) {
+            //                if ((parseInt(this.innerText) - 1) == i) {
+            //                    //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+            //                }
+            //                else if ((parseInt(this.innerText) - 1) < i) {
+            //                    $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
+            //                    $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i);
+
+            //                }
+            //                else {
+            //                    $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
+            //                    $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i + 1);
+
+            //                }
+            //            }
+            //        }
+
+            //        deleteElement();
+
+            //        //var ctlrscore = 0;
+            //        //var Totalctlrscore = 0;
+            //        //var dataId = params
+            //        //// var id = $("#" + dataId+":checked ")[0].id.substring(12);
+            //        //debugger;
+            //        //var rVal = ($("input[type=radio][data-id=" + dataId + "]").length / 3)
+            //        //for (i = 0; i < rVal; i++) {
+
+            //        //    if ($(":checked[data-id=" + dataId + "]")[i] != undefined) {
+            //        //        if ($(":checked[data-id=" + dataId + "]")[i].value == 1) {
+            //        //            ctlrscore += 100
+            //        //        }
+            //        //        else if ($(":checked[data-id=" + dataId + "]")[i].value == 2) {
+            //        //            ctlrscore += 66
+            //        //        }
+            //        //        else if ($(":checked[data-id=" + dataId + "]")[i].value == 3) {
+            //        //            ctlrscore += 33
+            //        //        }
+            //        //    }
+
+            //        //}
+            //        //if (ctlrscore != 0) {
+            //        //    Totalctlrscore = parseInt((ctlrscore / rVal));
+            //        //}
+            //        //else {
+            //        //    Totalctlrscore = 0;
+
+            //        //}
+            //        //$("#CT" + dataId).text(Totalctlrscore + "%");
+            //    }
+            //});
+
+
+        };
+        debugger
+       
+                      
+        function initializeDropDownTree(element) {
+            debugger
+            console.log('Initializing DropDownTree for element:', element);
+            var dropDownTreeObj = new ej.dropdowns.DropDownTree({
+                // showCheckBox: true,
+                width: '100%',
+                popupHeight: '350px',
+                allowFiltering: true,
+                cssClass: 'ddt-template',
+                placeholder: 'Select an employee',
+                headerTemplate: '<div class="head">Employee List</div>',
+                itemTemplate: '${conditionalTemplate1(data) }',
+                valueTemplate: '${valueTemplate1(data) }',
+                fields: {
+                    dataSource: data, // Replace with your data source
+                    value: 'id',
+                    parentValue: 'parentId',
+                    text: 'fullname',
+                    hasChildren: 'hasTeam',
+                    expanded: 'expanded',
+                    selectable: 'selectable'
+                },
+                //created: function () {
+                //    // Use the create event to dynamically set the item template  
+                //    this.itemTemplate = function (data) {
+                //        if (data.UserId != null) {
+                //            return `
+                //           <div>
+                //               <img class='profile-image-sm eimage' src='/Profile/GetProfilePictureByUser?userId=${data.UserId}' alt='${data.Fullname}'/>
+                //               <div>
+                //                   <div class='ename'>${data.Fullname}</div>
+                //                   <div class='ejob'>${data.DesignationTitle}</div>
+                //               </div>
+                //           </div>
+                //       `;
+                //        }
+                //        else if (data.ParentId != null) {
+                //            return `
+                //                   <div>
+                //                               <img class='profile-image-sm eimage' src='https://cdn-icons-png.flaticon.com/512/1204/1204098.png' alt='${data.Fullname}'/>
+                //                           <div>
+                //                           <div class='ename'>${data.Fullname}</div>
+                //                       </div>
+                //                   </div>
+                //               `;
+                //        }
+                //        else {
+                //            return `
+                //               <div>
+                //                           <img class='profile-image-sm eimage' src='https://cdn-icons-png.flaticon.com/512/1570/1570970.png' alt='${data.Fullname}'/>
+                //                       <div>
+                //                       <div class='ename'>${data.Fullname}</div>
+                //                   </div>
+                //               </div>
+                //           `;
+                //        }
+
+                //    };
+                //}  
+            });
+            debugger
+            dropDownTreeObj.appendTo(element);
+
+        }
+
+        $('[data-toggle="tooltip"]').tooltip()
+
+        //var myDropzone = $("#myDropzone").dropzone({
+        //    url: "/App/DocumentManagements/AddFile",
+        //    autoProcessQueue: false,
+        //    autoDiscover: false,
+        //    uploadMultiple: false,
+        //    parallelUploads: 1,
+        //    maxFiles: 1,
+        //    paramName: name,
+        //    addRemoveLinks: true,
+        //    chunking: true,
+        //    retryChunks: true,
+        //    parallelChunkUploads: true,
+        //    acceptedFiles: ".png,.jpg,.gif,.bmp,.jpeg,.pdf, .docx, .xlsx,pptx",// use this to restrict file type
+
+
+        //});
+
+
+	    $('#OpenUserLookupTableButton').click(function () {
+
+            var managementOfChange = _$managementOfChangeInformationForm.serializeFormToObject();
+
+            _ManagementOfChangeuserLookupTableModal.open({ id: managementOfChange.assignedToId, displayName: managementOfChange.userName }, function (data) {
+                _$managementOfChangeInformationForm.find('input[name=userName]').val(data.displayName); 
+                _$managementOfChangeInformationForm.find('input[name=assignedToId]').val(data.id); 
+            });
+        });
+		
+		$('#ClearUserNameButton').click(function () {
+                _$managementOfChangeInformationForm.find('input[name=userName]').val(''); 
+                _$managementOfChangeInformationForm.find('input[name=assignedToId]').val(''); 
+        });
+		
+        $('#OpenUser2LookupTableButton').click(function () {
+
+            var managementOfChange = _$managementOfChangeInformationForm.serializeFormToObject();
+
+            _ManagementOfChangeuserLookupTableModal.open({ id: managementOfChange.implementedById, displayName: managementOfChange.userName2 }, function (data) {
+                _$managementOfChangeInformationForm.find('input[name=userName2]').val(data.displayName); 
+                _$managementOfChangeInformationForm.find('input[name=implementedById]').val(data.id); 
+            });
+        });
+		
+		$('#ClearUserName2Button').click(function () {
+                _$managementOfChangeInformationForm.find('input[name=userName2]').val(''); 
+                _$managementOfChangeInformationForm.find('input[name=implementedById]').val(''); 
+        });
+		
+        $('#OpenTypeOfChangeLookupTableButton').click(function () {
+
+            var managementOfChange = _$managementOfChangeInformationForm.serializeFormToObject();
+
+            _ManagementOfChangetypeOfChangeLookupTableModal.open({ id: managementOfChange.typeOfChangeId, displayName: managementOfChange.typeOfChangeTitle }, function (data) {
+                _$managementOfChangeInformationForm.find('input[name=typeOfChangeTitle]').val(data.displayName); 
+                _$managementOfChangeInformationForm.find('input[name=typeOfChangeId]').val(data.id); 
+            });
+        });
+		
+		$('#ClearTypeOfChangeTitleButton').click(function () {
+                _$managementOfChangeInformationForm.find('input[name=typeOfChangeTitle]').val(''); 
+                _$managementOfChangeInformationForm.find('input[name=typeOfChangeId]').val(''); 
+        });
+		
+        $('#OpenOrganizationUnitLookupTableButton').click(function () {
+
+            var managementOfChange = _$managementOfChangeInformationForm.serializeFormToObject();
+
+            _ManagementOfChangeorganizationUnitLookupTableModal.open({ id: managementOfChange.organizationUnitId, displayName: managementOfChange.organizationUnitDisplayName }, function (data) {
+                _$managementOfChangeInformationForm.find('input[name=organizationUnitDisplayName]').val(data.displayName); 
+                _$managementOfChangeInformationForm.find('input[name=organizationUnitId]').val(data.id); 
+            });
+        });
+		
+		$('#ClearOrganizationUnitDisplayNameButton').click(function () {
+                _$managementOfChangeInformationForm.find('input[name=organizationUnitDisplayName]').val(''); 
+                _$managementOfChangeInformationForm.find('input[name=organizationUnitId]').val(''); 
+        });
+
+        // Impact Assessment functionality
+        var impactChart = null;
+        
+        
+        // Remove impact item
+        $(document).on('click', '.remove-impact', function() {
+            $(this).closest('.impact-item').remove();
+            updateImpactChart();
+        });
+        
+        // Update impact chart when impact level changes
+        $(document).on('change', '.impact-level', function() {
+            updateImpactChart();
+        });
+        
+        // Handle category change for existing impact items
+        $(document).on('change', '.impact-category', function() {
+            var $categoryDropdown = $(this);
+            var $subcategoryDropdown = $categoryDropdown.closest('.impact-item').find('.impact-subcategory');
+            var selectedCategoryId = $categoryDropdown.val();
+            
+            // Clear subcategory dropdown
+            $subcategoryDropdown.empty().append('<option value="">Select MOC Sub-Category</option>');
+            
+            if (selectedCategoryId && selectedCategoryId !== '') {
+                // Disable subcategory dropdown while loading
+                $subcategoryDropdown.prop('disabled', true);
+                
+                // Make AJAX call to get filtered subcategories
+                $.ajax({
+                    url: abp.appPath + 'App/ManagementOfChanges/GetMOCSubCategoryByMOCCategoryId',
+                    type: 'GET',
+                    data: { mocCategoryId: selectedCategoryId },
+                    success: function(result) {
+                        // Enable dropdown
+                        $subcategoryDropdown.prop('disabled', false);
+                        
+                        // Add filtered options
+                        $.each(result.result, function(index, item) {
+                            $subcategoryDropdown.append(
+                                $('<option></option>').val(item.id).text(item.displayName)
+                            );
+                        });
+                    },
+                    error: function() {
+                        $subcategoryDropdown.prop('disabled', false);
+                        abp.notify.error('Error loading MOC Sub Categories');
+                    }
+                });
+            } else {
+                // If no category selected, disable subcategory
+                $subcategoryDropdown.prop('disabled', true);
+            }
+        });
+        
+        // Update impact chart
+        function updateImpactChart() {
+            var impactData = { none: 0, low: 0, medium: 0, high: 0 };
+            
+            $('.impact-item').each(function() {
+                var level = $(this).find('.impact-level').val();
+                if (impactData.hasOwnProperty(level)) {
+                    impactData[level]++;
+                }
+            });
+            
+            var ctx = document.getElementById('impactChart');
+            if (!ctx) return;
+            
+            if (impactChart) {
+                impactChart.destroy();
+            }
+            
+            impactChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['No Impact', 'Low Impact', 'Medium Impact', 'High Impact'],
+                    datasets: [{
+                        label: 'Number of Items',
+                        data: [impactData.none, impactData.low, impactData.medium, impactData.high],
+                        backgroundColor: [
+                            'rgba(108, 117, 125, 0.6)',
+                            'rgba(40, 167, 69, 0.6)',
+                            'rgba(255, 193, 7, 0.6)',
+                            'rgba(220, 53, 69, 0.6)'
+                        ],
+                        borderColor: [
+                            'rgba(108, 117, 125, 1)',
+                            'rgba(40, 167, 69, 1)',
+                            'rgba(255, 193, 7, 1)',
+                            'rgba(220, 53, 69, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Impact Assessment Overview'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Initialize existing impact items dropdowns in edit mode
+        function initializeExistingImpactItems() {
+            $('.impact-item').each(function() {
+                var $impactItem = $(this);
+                var categoryId = $impactItem.find('.impact-category').data('categoryid');
+                var selectedSubCat = $impactItem.find('.impact-subcategory').data('selectedsubcat');
+                var $subcategoryDropdown = $impactItem.find('.impact-subcategory');
+                
+                if (categoryId) {
+                    // Make AJAX call to get subcategories for this category
+                    $.ajax({
+                        url: abp.appPath + 'App/ManagementOfChanges/GetMOCSubCategoryByMOCCategoryId',
+                        type: 'GET',
+                        data: { mocCategoryId: categoryId },
+                        success: function(result) {
+                            // Clear current options
+                            $subcategoryDropdown.empty().append('<option value="">Select MOC Sub-Category</option>');
+                            
+                            // Add filtered options
+                            $.each(result.result, function(index, item) {
+                                var selected = item.id == selectedSubCat ? 'selected' : '';
+                                $subcategoryDropdown.append(
+                                    $('<option></option>').val(item.id).text(item.displayName).prop('selected', item.id == selectedSubCat)
+                                );
+                            });
+                        },
+                        error: function() {
+                            console.log('Error loading subcategories for existing impact item');
+                        }
+                    });
+                }
+            });
+        }
+
+        // Cost management functionality
+        var costChart = null;
+        var costPieChart = null;
+        
+        // Add cost item functionality
+        $(document).on('click', '#add-cost', function(e) {
+            e.preventDefault();
+            
+            var costContainer = $('#cost-items-container');
+            var costItemCount = costContainer.find('.cost-item').length;
+            
+            var newCostItem = `
+                <div class="cost-item mb-3" data-index="${costItemCount}">
+                    <div class="row">
+                        <div class="col-md-5">
+                            <label class="form-label">Item Description</label>
+                            <input type="text" class="form-control cost-description" name="costItems[${costItemCount}].description" placeholder="Describe the cost item">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Approx. Cost</label>
+                            <input type="number" class="form-control cost-amount" name="costItems[${costItemCount}].amount" placeholder="Amount" min="0" step="0.01">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Comments</label>
+                            <input type="text" class="form-control cost-comments" name="costItems[${costItemCount}].comments" placeholder="Any comments">
+                        </div>
+                    </div>
+                    <a href="javascript:void(0);" class="btn btn-sm btn-outline-danger mt-2 remove-cost">Remove Item</a>
+                </div>
+            `;
+            
+            costContainer.append(newCostItem);
+            updateCostCharts();
+        });
+        
+        // Remove cost item functionality
+        $(document).on('click', '.remove-cost', function(e) {
+            e.preventDefault();
+            $(this).closest('.cost-item').remove();
+            updateCostIndices();
+            updateCostCharts();
+        });
+        
+        // Update cost item indices after removal
+        function updateCostIndices() {
+            $('#cost-items-container .cost-item').each(function(index) {
+                $(this).attr('data-index', index);
+                $(this).find('input[name*="costItems"]').each(function() {
+                    var name = $(this).attr('name');
+                    var newName = name.replace(/costItems\[\d+\]/, 'costItems[' + index + ']');
+                    $(this).attr('name', newName);
+                });
+            });
+        }
+        
+        // Update cost amount changes
+        $(document).on('input', '.cost-amount', function() {
+            updateCostCharts();
+        });
+        
+        // Update cost charts
+        function updateCostCharts() {
+            var costItems = [];
+            var totalCost = 0;
+            
+            $('#cost-items-container .cost-item').each(function() {
+                var description = $(this).find('.cost-description').val() || 'Unnamed Item';
+                var amount = parseFloat($(this).find('.cost-amount').val()) || 0;
+                
+                if (description && amount > 0) {
+                    costItems.push({ description: description, amount: amount });
+                    totalCost += amount;
+                }
+            });
+            
+            updateCostBarChart(costItems);
+            updateCostPieChart(costItems, totalCost);
+        }
+        
+        // Update cost bar chart
+        function updateCostBarChart(costItems) {
+            var ctx = document.getElementById('costChart');
+            if (!ctx) return;
+            
+            if (costChart) {
+                costChart.destroy();
+            }
+            
+            costChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: costItems.map(item => item.description.substring(0, 20) + (item.description.length > 20 ? '...' : '')),
+                    datasets: [{
+                        label: 'Cost Amount',
+                        data: costItems.map(item => item.amount),
+                        backgroundColor: 'rgba(52, 31, 151, 0.6)',
+                        borderColor: 'rgba(52, 31, 151, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Cost Breakdown'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return '$' + value.toLocaleString();
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Update cost pie chart
+        function updateCostPieChart(costItems, totalCost) {
+            var ctx = document.getElementById('costPieChart');
+            if (!ctx) return;
+            
+            if (costPieChart) {
+                costPieChart.destroy();
+            }
+            
+            var colors = [
+                'rgba(52, 31, 151, 0.8)',
+                'rgba(255, 99, 132, 0.8)',
+                'rgba(54, 162, 235, 0.8)',
+                'rgba(255, 205, 86, 0.8)',
+                'rgba(75, 192, 192, 0.8)',
+                'rgba(153, 102, 255, 0.8)',
+                'rgba(255, 159, 64, 0.8)'
+            ];
+            
+            costPieChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: costItems.map(item => item.description),
+                    datasets: [{
+                        data: costItems.map(item => item.amount),
+                        backgroundColor: colors.slice(0, costItems.length),
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Cost Distribution'
+                        },
+                        legend: {
+                            display: costItems.length > 0,
+                            position: 'bottom'
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    var percentage = ((context.parsed / totalCost) * 100).toFixed(1);
+                                    return context.label + ': $' + context.parsed.toLocaleString() + ' (' + percentage + '%)';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Training management functionality
+        // Show/hide training items based on radio selection
+        $('input[name="training-required"]').change(function() {
+            var trainingContainer = $('#training-items-container');
+            if ($(this).val() === 'yes') {
+                trainingContainer.show();
+            } else {
+                trainingContainer.hide();
+            }
+        });
+        
+        // Add training item functionality
+        $(document).on('click', '#add-training', function(e) {
+            e.preventDefault();
+            
+            var trainingContainer = $('#training-items-container');
+            var trainingItemCount = trainingContainer.find('.training-item').length;
+            
+            var newTrainingItem = `
+                <div class="training-item mb-3" data-index="${trainingItemCount}">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label">Training Description</label>
+                            <input type="text" class="form-control training-description" name="trainingItems[${trainingItemCount}].description" placeholder="Describe the training">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Estimated Duration</label>
+                            <input type="text" class="form-control training-duration" name="trainingItems[${trainingItemCount}].duration" placeholder="e.g. 2 hours">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Training Type</label>
+                            <select class="form-control training-type" name="trainingItems[${trainingItemCount}].type">
+                                <option value="Inhouse">Inhouse</option>
+                                <option value="External">External</option>
+                                <option value="OJT">OJT</option>
+                                <option value="Online">Online</option>
+                                <option value="Classroom">Classroom</option>
+                                <option value="Workshop">Workshop</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col-md-3">
+                            <label class="form-label">Approx. Number of Trainees</label>
+                            <input type="number" class="form-control training-trainees" name="trainingItems[${trainingItemCount}].numberOfTrainees" placeholder="e.g. 12" min="1">
+                        </div>
+                        <div class="col-md-9">
+                            <label class="form-label">Additional Notes</label>
+                            <input type="text" class="form-control training-notes" name="trainingItems[${trainingItemCount}].notes" placeholder="Any additional notes">
+                        </div>
+                    </div>
+                    <a href="javascript:void(0);" class="btn btn-sm btn-outline-danger mt-2 remove-training">Remove Training</a>
+                </div>
+            `;
+            
+            trainingContainer.append(newTrainingItem);
+        });
+        
+        // Remove training item functionality
+        $(document).on('click', '.remove-training', function(e) {
+            e.preventDefault();
+            $(this).closest('.training-item').remove();
+            updateTrainingIndices();
+        });
+        
+        // Update training item indices after removal
+        function updateTrainingIndices() {
+            $('#training-items-container .training-item').each(function(index) {
+                $(this).attr('data-index', index);
+                $(this).find('input[name*="trainingItems"], select[name*="trainingItems"]').each(function() {
+                    var name = $(this).attr('name');
+                    var newName = name.replace(/trainingItems\[\d+\]/, 'trainingItems[' + index + ']');
+                    $(this).attr('name', newName);
+                });
+            });
+        }
+
+        //$('.save-button').click(function () {
+        //    $("#target").submit();
+        //});
+
+            $("#ManagementOfChangeInformationsForm").submit(function (e) {
+            e.preventDefault();
+                e.stopImmediatePropagation();
+                $("#typeOfChangeId").prop("disabled", false);
+
+            //    _modalManager.setBusy(true);
+
+            debugger;
+            if (!_$managementOfChangeInformationForm.valid()) {
+                return;
+            }
+            var managementOfChange = _$managementOfChangeInformationForm.serializeFormToObject();
+
+            var Approvers = [];
+                var elements = document.getElementsByClassName('aprrover');
+
+                // Initialize an array to hold the DropDownTree instances  
+
+                // Iterate through the elements and get each DropDownTree instance  
+                for (var i = 0; i < elements.length; i++) {
+                    var instance = ej.base.getComponent(elements[i], 'dropdowntree');
+                    var selectedItem = instance.value[0].split("-");
+                    Approvers.push(selectedItem[1]);
+                }
+
+                var Communicated = [];
+                var elements = document.getElementById('communicatedTo');
+                if (elements) {
+                    var dropDownTreeInstance = ej.base.getComponent(document.getElementById('communicatedTo'), 'dropdowntree');
+                    if (dropDownTreeInstance.value != null) {
+                        var selectedIds = dropDownTreeInstance.value;
+                        var transformedValues = selectedIds.map(function (val) {
+                            var parts = val.split('-');
+                            return parts.length > 1 ? parts[1] : null;
+                        }).filter(function (val) {
+                            return val !== null;
+                        });
+                        managementOfChange.Communicated = transformedValues;
+
+                    }
+                }
+                // Initialize an array to hold the DropDownTree instances  
+
+                // Iterate through the elements and get each DropDownTree instance  
+                //for (var i = 0; i < elements.length; i++) {
+                //    var instance = ej.base.getComponent(elements[i], 'dropdowntree');
+                //    var selectedItem = instance.value[0].split("-");
+                //    Communicated.push(selectedItem[1]);
+                //}
+
+                //$("#communicatedTo :selected").each(function () {
+                  
+                //    Communicated.push(this.value);
+                //});
+
+            Control = [];
+            for (i in managementOfChange.Repeated) {
+                var json = {};
+                json["Id"] = managementOfChange.Repeated[i].RiskIdentificationId || '0';
+                json["RiskCategoryId"] = managementOfChange.Repeated[i].riskCategoryId || '0';
+                json["ControlLimit"] = managementOfChange.Repeated[i].controlLimit || '0';
+                json["Remarks"] = managementOfChange.Repeated[i].remarks || '';
+                //if (riskHazard.Repeated1[i].description != "")
+                   Control.push(json);
+                }
+            //    managementOfChange.ImplementedById = managementOfChange["ManagementOfChange.ImplementedById"];
+                managementOfChange.Approvers = Approvers;
+                managementOfChange.RiskIdentification = Control;
+                
+                // Collect and serialize cost items as JSON
+                var costItems = [];
+                $('#cost-items-container .cost-item').each(function() {
+                    var costItem = {
+                        description: $(this).find('.cost-description').val() || '',
+                        amount: parseFloat($(this).find('.cost-amount').val()) || 0,
+                        comments: $(this).find('.cost-comments').val() || ''
+                    };
+                    
+                    // Only add items with description or amount
+                    if (costItem.description || costItem.amount > 0) {
+                        costItems.push(costItem);
+                    }
+                });
+                managementOfChange.CostItemsJson = JSON.stringify(costItems);
+                
+                // Collect and serialize training items as JSON
+                var trainingItems = [];
+                $('#training-items-container .training-item').each(function() {
+                    var trainingItem = {
+                        description: $(this).find('.training-description').val() || '',
+                        duration: $(this).find('.training-duration').val() || '',
+                        type: $(this).find('.training-type').val() || '',
+                        numberOfTrainees: parseInt($(this).find('.training-trainees').val()) || 0,
+                        notes: $(this).find('.training-notes').val() || ''
+                    };
+                    
+                    // Only add items with description
+                    if (trainingItem.description) {
+                        trainingItems.push(trainingItem);
+                    }
+                });
+                managementOfChange.TrainingItemsJson = JSON.stringify(trainingItems);
+                
+                // Collect and serialize impact items as JSON
+                var impactItems = [];
+                $('#impact-items-container .impact-item').each(function() {
+                    var impactItem = {
+                        categoryId: $(this).find('.impact-category').val() || '',
+                        subCategoryId: $(this).find('.impact-subcategory').val() || '',
+                        impactLevel: $(this).find('.impact-level').val() || 'none',
+                        comments: $(this).find('.impact-comment').val() || ''
+                    };
+                    
+                    // Only add items with category and subcategory
+                    if (impactItem.categoryId && impactItem.subCategoryId) {
+                        impactItems.push(impactItem);
+                    }
+                });
+                managementOfChange.ImpactItemsJson = JSON.stringify(impactItems);
+                var options = {
+                    initialFormData: new FormData(),
+                    showLeafArrayIndexes: true,
+                    includeNullValues: true,
+                    mapping: function (value) {
+                        if (typeof value === 'boolean') {
+                            return +value ? '1' : '0';
+                        }
+                        return value;
+                    }
+                };
+
+                var Form = window.jsonToFormData(managementOfChange, options);
+            //let Form = new FormData($('form[name=ManagementOfChangeInformationsForm]')[0]);
+
+           
+            //    //  myDropzone.processQueue();
+            //    //myDropzone[0].dropzone.files.forEach((file, i) => {
+            //    //    //let { paramName } = myDropzone[0].dropzone.options;
+            //    //    debugger
+            //    //    Form.append("MyFile", file);
+            //    //});
+            
+            //    Form.append("RiskIdentification", JSON.stringify(Control));
+
+            //    $.each(managementOfChange.Repeated1, function (i, val) {
+
+            //    console.log(val.Approvees);
+            //        Form.append("Approvers", val.Approvees);
+            //   });
+
+                myDropzone[0].dropzone.files.forEach((file, i) => {
+                    //let { paramName } = myDropzone[0].dropzone.options;
+                    debugger
+                    Form.append("MyFile", file);
+                });
+               // myDropzone.processQueue();
+
+                debugger
+            $.ajax({
+                method: 'POST',
+                url: abp.appPath + "App/ManagementOfChanges/AddFile",
+                datatype: 'Json',
+                data: Form,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    _modalManager.setBusy(false);
+                    debugger;
+                    abp.notify.info(app.localize('SavedSuccessfully'));
+                    _modalManager.close();
+                    abp.event.trigger('app.createOrEditManagementOfChangeModalSaved');
+
+                }
+            });
+
+  
+            return false;
+        });
+
+
+        // MOC File Upload Functions
+        function setupMOCAttachmentPanel(areaSelector, inputSelector, previewSelector, filesArray) {
+            var $area = $(areaSelector);
+            var $input = $(inputSelector);
+            var $preview = $(previewSelector);
+
+            // Prevent click bubbling from input to area
+            $input.on('click', function (e) {
+                e.stopPropagation();
+            });
+
+            // Click to open file dialog
+            $area.on('click', function () { $input.click(); });
+
+            // Drag and drop handlers
+            $area.on('dragover', function (e) {
+                e.preventDefault();
+                $area.addClass('highlight');
+            });
+
+            $area.on('dragleave', function () {
+                $area.removeClass('highlight');
+            });
+
+            $area.on('drop', function (e) {
+                e.preventDefault();
+                $area.removeClass('highlight');
+                var newFiles = Array.from(e.originalEvent.dataTransfer.files);
+                addMOCFiles(newFiles);
+            });
+
+            $input.on('change', function () {
+                var newFiles = Array.from(this.files);
+                addMOCFiles(newFiles);
+            });
+
+            function addMOCFiles(newFiles) {
+                newFiles.forEach(function (file) {
+                    if (isValidMOCFileType(file)) {
+                        // Check for duplicates
+                        var isDuplicate = filesArray.some(function (existingFile) {
+                            return existingFile.name === file.name && existingFile.size === file.size;
+                        });
+
+                        if (!isDuplicate) {
+                            filesArray.push(file);
+                            displayMOCFile(file, $preview);
+                        } else {
+                            abp.notify.warn('File already added: ' + file.name);
+                        }
+                    }
+                });
+                
+                updateMOCInputFiles(inputSelector, filesArray);
+            }
+        }
+
+        function displayMOCFile(file, $preview) {
+            var fileId = 'file_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            var iconClass = getMOCFileIcon(file.name);
+            var isImage = file.type.startsWith('image/');
+
+            var fileHtml = `
+                <div class="file-item" id="${fileId}">
+                    <div class="file-preview">
+                        ${isImage ? 
+                            `<img src="${URL.createObjectURL(file)}" alt="${file.name}" class="preview-img" />` : 
+                            `<i class="${iconClass}"></i>`
+                        }
+                    </div>
+                    <span class="file-name" title="${file.name}">
+                        ${file.name.length > 20 ? file.name.substring(0, 17) + '...' : file.name}
+                    </span>
+                    <button type="button" class="btn btn-sm btn-danger delete-cross" onclick="removeMOCFile('${fileId}', '${file.name}')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `;
+
+            $preview.append(fileHtml);
+        }
+
+        function getMOCFileIcon(fileName) {
+            var extension = fileName.toLowerCase().split('.').pop();
+            switch (extension) {
+                case 'pdf': return 'fas fa-file-pdf text-danger';
+                case 'doc':
+                case 'docx': return 'fas fa-file-word text-primary';
+                case 'xls':
+                case 'xlsx': return 'fas fa-file-excel text-success';
+                case 'ppt':
+                case 'pptx': return 'fas fa-file-powerpoint text-warning';
+                case 'jpg':
+                case 'jpeg':
+                case 'png':
+                case 'gif':
+                case 'bmp':
+                case 'webp': return 'fas fa-file-image text-info';
+                default: return 'fas fa-file text-secondary';
+            }
+        }
+
+        function isValidMOCFileType(file) {
+            const allowedTypes = {
+                'image/jpeg': true, 'image/png': true, 'image/gif': true,
+                'application/pdf': true,
+                'application/msword': true,
+                'application/vnd.openxmlformats-officedocument.wordprocessingml.document': true,
+                'application/vnd.ms-excel': true,
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': true,
+                'application/vnd.ms-powerpoint': true,
+                'application/vnd.openxmlformats-officedocument.presentationml.presentation': true
+            };
+
+            const extension = file.name.toLowerCase().split('.').pop();
+            const allowedExtensions = {
+                'jpg': true, 'jpeg': true, 'png': true, 'gif': true,
+                'pdf': true, 'doc': true, 'docx': true,
+                'xls': true, 'xlsx': true, 'ppt': true, 'pptx': true
+            };
+
+            if (!allowedTypes[file.type] && !allowedExtensions[extension]) {
+                abp.notify.warn('File type not allowed: ' + file.name + '\nOnly images, PDF, Word, Excel, and PowerPoint files are allowed.');
+                return false;
+            }
+
+            const maxSize = 20 * 1024 * 1024; // 20MB
+            if (file.size > maxSize) {
+                abp.notify.warn('File too large (max 20MB): ' + file.name);
+                return false;
+            }
+
+            return true;
+        }
+
+        function updateMOCInputFiles(inputSelector, filesArray) {
+            var input = document.querySelector(inputSelector);
+            if (!input) return;
+            var dt = new DataTransfer();
+            filesArray.forEach(function (file) {
+                dt.items.add(file);
+            });
+            input.files = dt.files;
+        }
+
+        // Global function for removing files
+        window.removeMOCFile = function(fileId, fileName) {
+            // Remove from visual display
+            $('#' + fileId).remove();
+            
+            // Remove from filesArray
+            var index = mocAllFiles.findIndex(function(file) {
+                return file.name === fileName;
+            });
+            if (index > -1) {
+                mocAllFiles.splice(index, 1);
+                updateMOCInputFiles('#MOCFiles', mocAllFiles);
+            }
+        };
+
+        // Global function for copying URL
+        window.copyURL = function(url) {
+            const fullURL = location.origin + url;
+            navigator.clipboard.writeText(fullURL)
+                .then(() => abp.notify.success('URL copied to clipboard!'))
+                .catch(() => abp.notify.error('Failed to copy URL.'));
+        };
+
+        // Global function for deleting existing files
+        window.deleteMOCFile = function(link) {
+            var $item = $(link).closest('.file-item');
+            var url = $item.data('url');
+            abp.message.confirm(
+                app.localize('AreYouSure'),
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        abp.ui.setBusy();
+                        $.ajax({
+                            url: abp.appPath + 'App/ManagementOfChanges/DeleteFile',
+                            type: 'POST',
+                            data: { url: url },
+                            success: function (result) {
+                                if (result) {
+                                    $item.remove();
+                                }
+                            },
+                            complete: function () {
+                                abp.ui.clearBusy();
+                            }
+                        });
+                    }
+                }
+            );
+        };
+
+        this.save = function () {
+            // Update file inputs before saving
+            updateMOCInputFiles('#MOCFiles', mocAllFiles);
+
+            $("#ManagementOfChangeInformationsForm").submit();
+   //         if (!_$managementOfChangeInformationForm.valid()) {
+   //             return;
+   //         }
+   //         //if ($('#ManagementOfChange_AssignedToId').prop('required') && $('#ManagementOfChange_AssignedToId').val() == '') {
+   //         //    abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
+   //         //    return;
+   //         //}
+   //         //if ($('#ManagementOfChange_ImplementedById').prop('required') && $('#ManagementOfChange_ImplementedById').val() == '') {
+   //         //    abp.message.error(app.localize('{0}IsRequired', app.localize('User')));
+   //         //    return;
+   //         //}
+   //         //if ($('#ManagementOfChange_TypeOfChangeId').prop('required') && $('#ManagementOfChange_TypeOfChangeId').val() == '') {
+   //         //    abp.message.error(app.localize('{0}IsRequired', app.localize('TypeOfChange')));
+   //         //    return;
+   //         //}
+   //         //if ($('#ManagementOfChange_OrganizationUnitId').prop('required') && $('#ManagementOfChange_OrganizationUnitId').val() == '') {
+   //         //    abp.message.error(app.localize('{0}IsRequired', app.localize('OrganizationUnit')));
+   //         //    return;
+   //         //}
+
+            
+
+   //         var managementOfChange = _$managementOfChangeInformationForm.serializeFormToObject();
+            
+            
+            
+			
+			// _modalManager.setBusy(true);
+			// _managementOfChangesService.createOrEdit(
+			//	managementOfChange
+			// ).done(function () {
+   //            abp.notify.info(app.localize('SavedSuccessfully'));
+   //            _modalManager.close();
+   //            abp.event.trigger('app.createOrEditManagementOfChangeModalSaved');
+			// }).always(function () {
+   //            _modalManager.setBusy(false);
+			//});
+        };
+
+        // ============= MOC MULTISELECT FUNCTIONALITY =============
+        
+        function initializeMOCMultiselect() {
+            // Initialize Select2 dropdowns for multiselect
+            initializeMOCSelect2Dropdowns();
+            
+            // Initialize event handlers
+            initializeMOCEventHandlers();
+        }
+
+        function initializeMOCSelect2Dropdowns() {
+            // Initialize Select2 for department dropdown (multiselect)
+            $('#mocDepartments').select2({
+                placeholder: 'Select Departments',
+                allowClear: true,
+                width: '100%',
+                dropdownParent: _modalManager.getModal()
+            });
+            
+            // Initialize Select2 for process dropdown (multiselect)
+            $('#mocProcesses').select2({
+                placeholder: 'Select Processes',
+                allowClear: true,
+                width: '100%',
+                dropdownParent: _modalManager.getModal()
+            });
+        }
+
+        function initializeMOCEventHandlers() {
+            // Handle department changes
+            $('#mocDepartments').on('change', function() {
+                loadMOCProcessesForDepartments($(this).val());
+            });
+        }
+
+        function loadMOCProcessesForDepartments(departmentIds) {
+            if (!departmentIds || departmentIds.length === 0) {
+                $('#mocProcesses').prop('disabled', true);
+                $('#mocProcesses').empty().append('<option value="">Select Departments First</option>');
+                $('#mocProcesses').trigger('change');
+                return;
+            }
+
+            // Show loading state
+            $('#mocProcesses').prop('disabled', true);
+            $('#mocProcesses').empty().append('<option value="">Loading processes...</option>');
+            $('#mocProcesses').trigger('change');
+
+            $.ajax({
+                type: "GET",
+                url: abp.appPath + 'App/ManagementOfChanges/GetBIProcessesByOrganizationUnits',
+                data: { organizationUnitIds: departmentIds },
+                success: function (result) {
+                    debugger;
+                    populateMOCProcessDropdown(result.result);
+                },
+                error: function () {
+                    console.error('Error loading processes for departments');
+                    $('#mocProcesses').empty().append('<option value="">Error loading processes</option>');
+                    $('#mocProcesses').prop('disabled', true);
+                    abp.notify.error('Error loading processes for selected departments');
+                }
+            });
+        }
+
+        function populateMOCProcessDropdown(processes) {
+            $('#mocProcesses').empty();
+            $('#mocProcesses').prop('disabled', false);
+            
+            // Add default option
+            $('#mocProcesses').append('<option value="">Select Processes</option>');
+            
+            // Group processes by department
+            var groupedProcesses = {};
+            $.each(processes, function(index, process) {
+                var deptName = process.organizationUnitDisplayName || 'Unknown Department';
+                
+                if (!groupedProcesses[deptName]) {
+                    groupedProcesses[deptName] = [];
+                }
+                groupedProcesses[deptName].push(process);
+            });
+            
+            // Create optgroups
+            $.each(groupedProcesses, function(deptName, deptProcesses) {
+                var optgroup = $('<optgroup label="' + deptName + '"></optgroup>');
+                
+                $.each(deptProcesses, function(index, process) {
+                    optgroup.append('<option value="' + process.id + '">' + process.displayName + '</option>');
+                });
+                
+                $('#mocProcesses').append(optgroup);
+            });
+            
+            // Refresh Select2
+            $('#mocProcesses').trigger('change');
+        }
+        
+        
+    };
+})(jQuery);

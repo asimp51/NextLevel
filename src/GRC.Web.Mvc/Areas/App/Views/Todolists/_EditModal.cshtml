@@ -409,7 +409,7 @@
 
                             <div class="panel-container show">
                                 <div class="panel-content">
-                                    <form id="TodolistInformationsForm" name="TodolistInformationsForm" role="form" novalidate class="form-validation" enctype="multipart/form-data" method="post" action="~/App/AgendaTasks/AddTasks">
+                                    <form id="TodolistInformationsForm1" name="TodolistInformationsForm1" role="form" novalidate class="form-validation" enctype="multipart/form-data" method="post" action="~/App/AgendaTasks/AddTasks">
 
                                         @if (Model.IsEditMode)
                                         {
@@ -465,7 +465,7 @@
                                                     <div class="col-md-12 mb-3">
                                                         <label class="form-label" for="ManagementReview_StartTime">@L("AssignedTo")</label>
                                                         <div id="dropdownTree"></div>
-                                                        <ejs-dropdowntree showCheckBox="true" select="AssigneeNodeChecked" id="assigned" name="assigned[]" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                                        <ejs-dropdowntree showCheckBox="true" select="AssigneeNodeChecked" id="assignedTos" name="assigned[]" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
                                                                           itemTemplate="${conditionalTemplate(data)}"
                                                                           valueTemplate="${valueTemplate(data)}">
                                                             <e-dropdowntree-treeSettings autoCheck="true"></e-dropdowntree-treeSettings>
@@ -689,7 +689,7 @@
                                                     <div class="col-md-12 mb-3">
                                                         <label class="form-label" for="ManagementReview_StartTime">@L("AssignedTo")</label>
                                                         <div id="dropdownTree"></div>
-                                                        <ejs-dropdowntree showCheckBox="true" select="AssigneeNodeChecked" id="assigned" name="assigned[]" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                                        <ejs-dropdowntree showCheckBox="true" select="AssigneeNodeChecked" id="assignedTos" name="assigned[]" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
                                                                           itemTemplate="${conditionalTemplate(data)}"
                                                                           valueTemplate="${valueTemplate(data)}">
                                                             <e-dropdowntree-treeSettings autoCheck="true"></e-dropdowntree-treeSettings>

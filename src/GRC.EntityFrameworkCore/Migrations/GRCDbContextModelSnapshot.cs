@@ -2230,6 +2230,9 @@ namespace GRC.Migrations
                     b.Property<string>("Resources")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("SaveJsonFields")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Scenario")
                         .HasColumnType("nvarchar(max)");
 
@@ -2237,6 +2240,9 @@ namespace GRC.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Scope")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TemplateJsonFields")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("TenantId")

@@ -323,5 +323,22 @@ namespace GRC.Web.Areas.App.Controllers
             return Json(biProcesses);
         }
 
+        [HttpGet]
+        public async Task<JsonResult> GetBIProcessesByOrganizationUnits(long[] organizationUnitIds)
+        {
+            var allProcesses = new List<object>();
+            
+            foreach (var unitId in organizationUnitIds)
+            {
+                var biProcesses = await _managementOfChangesAppService.GetBIProcessByOrganizationUnitId(unitId);
+                if (biProcesses != null)
+                {
+                    allProcesses.AddRange(biProcesses);
+                }
+            }
+            
+            return Json(new { result = allProcesses });
+        }
+
     }
 }

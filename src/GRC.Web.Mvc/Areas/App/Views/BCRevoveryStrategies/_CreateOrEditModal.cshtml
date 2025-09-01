@@ -19,6 +19,11 @@
                 
 				
 								<div class="form-group">
+									<label for="BCRevoveryStrategy_Category">@L("Category")</label>
+									@Html.DropDownList("category", Model.CategoryOptions, @L("SelectCategory"), new { @class = "form-control", id = "BCRevoveryStrategy_Category" })
+								</div>
+					
+								<div class="form-group">
 									<label for="BCRevoveryStrategy_Title">@L("Title")</label>
 									<input class="form-control" id="BCRevoveryStrategy_Title" value="@Model.BCRevoveryStrategy.Title" type="text" name="title"  required    />
 								</div>
