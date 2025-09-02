@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Collections.Generic;
 
 using Abp.Extensions;
+using static GRC.MRM.TodolistsAppService;
+using GRC.MRM.Dtos;
 
 namespace GRC.Web.Areas.App.Models.BCExercises
 {
@@ -17,6 +19,8 @@ namespace GRC.Web.Areas.App.Models.BCExercises
         public List<BCExerciseExerciseTypeLookupTableDto> BCExerciseExerciseTypeList { get; set; }
 
         public List<BCExerciseDifficultyTypeLookupTableDto> BCExerciseDifficultyTypeList { get; set; }
+
+        public IEnumerable<Employee> BCExerciseUserList { get; set; }
 
         public bool IsEditMode => BCExercise.Id.HasValue;
     }

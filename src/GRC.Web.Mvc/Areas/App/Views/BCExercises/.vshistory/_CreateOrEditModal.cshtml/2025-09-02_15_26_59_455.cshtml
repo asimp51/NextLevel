@@ -1,0 +1,161 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.BCExercises
+@model CreateOrEditBCExerciseModalViewModel
+@using Abp.Extensions
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditBCExercise")) : L("CreateNewBCExercise")))
+
+<div class="modal-body">
+        <div id="BCExerciseInformationsTab">
+            <form name="BCExerciseInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.BCExercise.Id" />
+                }
+
+				            
+						<div class="form-group">
+							<label for="exerciseTypeId">@L("ExerciseType")</label>
+							@Html.DropDownList("exerciseTypeId", new SelectList(Model.BCExerciseExerciseTypeList,"Id","DisplayName", (Model.IsEditMode ? Model.BCExercise.ExerciseTypeId.ToString() : "")),@L("SelectAExerciseType"), new { @class = "form-control"   })
+						</div>
+            
+					@* 	<div class="form-group">
+							<label for="difficultyTypeId">@L("DifficultyType")</label>
+							@Html.DropDownList("difficultyTypeId", new SelectList(Model.BCExerciseDifficultyTypeList,"Id","DisplayName", (Model.IsEditMode ? Model.BCExercise.DifficultyTypeId.ToString() : "")),@L("SelectADifficultyType"), new { @class = "form-control"   })
+						</div> *@
+
+                
+				
+								<div class="form-group">
+									<label for="BCExercise_Name">@L("Title")</label>
+									<input class="form-control" id="BCExercise_Name" value="@Model.BCExercise.Name" type="text" name="name"  required    />
+								</div>
+					
+								<div class="form-group">
+									<label for="BCExercise_Description">@L("Description")</label>
+									<textarea class="form-control" id="BCExercise_Description" name="description" rows="3">@Model.BCExercise.Description</textarea>
+@* 									<small class="form-text text-muted">Brief overview of the exercise purpose and scope</small>
+ *@								</div>
+					
+								<div class="form-group">
+									<label for="BCExercise_ScheduledDate">@L("ScheduledDate")</label>
+									<input class="form-control m-input date-picker" id="BCExercise_ScheduledDate" type="text" name="scheduledDate" value="@Model.BCExercise.ScheduledDate"/>
+								</div>
+					
+								<div class="form-group">
+									<label for="BCExercise_Duration">@L("Duration")</label>
+									<input class="form-control m-input" id="BCExercise_Duration" value="@Model.BCExercise.Duration?.ToString(CultureInfo.InvariantCulture)" type="number" name="duration"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="BCExercise_Objectives">@L("Objectives")</label>
+									<textarea class="form-control" id="BCExercise_Objectives" name="objectives" rows="3">@Model.BCExercise.Objectives</textarea>
+				<small class="form-text text-muted">
+					Clearly define what this exercise aims to achieve
+				</small>
+								</div>
+					
+								<div class="form-group">
+									<label for="BCExercise_Scope">@L("Scope")</label>
+									<textarea class="form-control" id="BCExercise_Scope" name="scope" rows="3">@Model.BCExercise.Scope</textarea>
+				<small class="form-text text-muted">Define which business functions, processes, and systems are included</small>
+								</div>
+					
+								<div class="form-group">
+									<label for="BCExercise_Scenario">@L("Scenario")</label>
+									<textarea class="form-control" id="BCExercise_Scenario" name="scenario" rows="4">@Model.BCExercise.Scenario</textarea>
+				<small class="form-text text-muted">
+					Describe the disruption scenario to be tested
+				</small>
+								</div>
+					
+								<div class="form-group">
+									<label for="BCExercise_Criteria">@L("Criteria")</label>
+									<textarea class="form-control" id="BCExercise_Criteria" name="criteria" rows="3">@Model.BCExercise.Criteria</textarea>
+				<small class="form-text text-muted">How will you measure the success of this exercise?</small>
+								</div>
+					
+								<div class="form-group">
+									<label for="BCExercise_Participants">@L("Participants")</label>
+									<ejs-dropdowntree showCheckBox="true" id="BCExercise_Participants" name="participants[]" 
+													 width="100%" 
+													 popupHeight="350px" 
+													 allowFiltering="true"
+													 cssClass="ddt-template" 
+													 placeholder="Select participants"
+													 headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+													 itemTemplate="${conditionalTemplate(data)}"
+													 valueTemplate="${valueTemplate(data)}">
+										<e-dropdowntree-treeSettings autoCheck="true"></e-dropdowntree-treeSettings>
+										<e-dropdowntree-fields dataSource="@Model.BCExerciseUserList" 
+															  value="Id" 
+															  parentValue="ParentId" 
+															  text="Fullname" 
+															  hasChildren="HasTeam" 
+															  expanded="Expanded" 
+															  selected="selected"
+															  selectable="selectable"
+															  imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}">
+										</e-dropdowntree-fields>
+									</ejs-dropdowntree>
+								</div>
+					
+								<div class="form-group">
+									<label for="BCExercise_Resources">@L("Resources")</label>
+									<textarea class="form-control" id="BCExercise_Resources" name="resources" rows="3">@Model.BCExercise.Resources</textarea>
+				<small class="form-text text-muted">List any special resources needed (facilities, equipment, etc.)</small>
+								</div>
+					
+								<div class="form-group">
+									<label for="BCExercise_Notes">@L("Notes")</label>
+									<textarea class="form-control" id="BCExercise_Notes" name="notes" rows="3">@Model.BCExercise.Notes</textarea>
+									<small class="form-text text-muted">Additional notes, observations, and comments</small>
+								</div>
+					
+                
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
+
+<script type="text/javascript">
+    var data = @Html.Raw(Json.Serialize(Model.BCExerciseUserList));
+    
+   
+    $(document).ready(function () {
+        var dropDownTreeInstance = ej.base.getComponent(document.getElementById('BCExercise_Participants'), 'dropdowntree');
+        
+        // Set existing selected values if in edit mode
+        @if (Model.IsEditMode && !string.IsNullOrEmpty(Model.BCExercise.Participants))
+        {
+            <text>
+            try {
+                var str_array = '@Model.BCExercise.Participants'.split(',');
+                console.log('BCExercise - Saved participant IDs:', str_array);
+                console.log('BCExercise - Data structure sample:', data.length > 0 ? data[0] : 'No data');
+                
+                // Filter data to find items matching the saved user IDs and get their composite IDs
+                var selectedIds = data.filter(item => str_array.includes(item.userId.toString()))
+                                    .map(item => item.id);
+                
+                console.log('BCExercise - Found composite IDs:', selectedIds);
+                
+                if (selectedIds && selectedIds.length > 0) {
+                    // Set the selected value based on the composite id of the matched items
+                    dropDownTreeInstance.value = selectedIds;
+                    dropDownTreeInstance.dataBind();
+                    console.log('BCExercise - Dropdown tree value set successfully');
+                }
+            } catch (e) {
+                console.log('Error setting selected participants:', e);
+            }
+            </text>
+        }
+    });
+</script>
+
+<ejs-scripts></ejs-scripts>

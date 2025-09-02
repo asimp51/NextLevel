@@ -77,7 +77,7 @@
 
                 {
                     //  width: 120,
-                    targets: 6,
+                    targets: 5,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -122,7 +122,7 @@
                     }
                 },
                 {
-                    targets: 0,
+                    targets: 4,
                     data: "bcExercise.name",
                     name: "name"
                 },
@@ -184,15 +184,15 @@
                 //	 name: "notes"   
                 //},
                 {
-                    targets: 4,
+                    targets: 0,
                     data: "exerciseTypeTitle",
                     name: "exerciseTypeFk.title"
                 },
-                {
-                    targets: 5,
-                    data: "difficultyTypeTitle",
-                    name: "difficultyTypeFk.title"
-                }
+                //{
+                //	targets: 5,
+                //	 data: "difficultyTypeTitle" ,
+                //	 name: "difficultyTypeFk.title" 
+                //}
             ]
         });
 

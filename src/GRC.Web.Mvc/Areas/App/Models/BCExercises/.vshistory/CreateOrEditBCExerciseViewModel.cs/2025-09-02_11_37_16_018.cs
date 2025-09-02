@@ -1,0 +1,26 @@
+﻿using GRC.BCM.Dtos;
+using System.Collections.Generic;
+using System.Collections.Generic;
+
+using Abp.Extensions;
+using static GRC.MRM.TodolistsAppService;
+
+namespace GRC.Web.Areas.App.Models.BCExercises
+{
+    public class CreateOrEditBCExerciseModalViewModel
+    {
+        public CreateOrEditBCExerciseDto BCExercise { get; set; }
+
+        public string ExerciseTypeTitle { get; set; }
+
+        public string DifficultyTypeTitle { get; set; }
+
+        public List<BCExerciseExerciseTypeLookupTableDto> BCExerciseExerciseTypeList { get; set; }
+
+        public List<BCExerciseDifficultyTypeLookupTableDto> BCExerciseDifficultyTypeList { get; set; }
+
+        public IEnumerable<Employee> BCExerciseUserList { get; set; }
+
+        public bool IsEditMode => BCExercise.Id.HasValue;
+    }
+}

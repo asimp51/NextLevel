@@ -5,7 +5,7 @@ using Abp.Application.Services.Dto;
 using GRC.BCM.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
-using System.Collections.Generic;
+using GRC.MRM.Dtos;
 
 namespace GRC.BCM
 {
@@ -22,6 +22,8 @@ namespace GRC.BCM
         Task<List<BCExerciseExerciseTypeLookupTableDto>> GetAllExerciseTypeForTableDropdown();
 
         Task<List<BCExerciseDifficultyTypeLookupTableDto>> GetAllDifficultyTypeForTableDropdown();
+
+        Task<IEnumerable<Employee>> UserListWithDepartment();
 
     }
 }

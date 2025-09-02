@@ -2218,6 +2218,9 @@
                 return;
             }
 
+            // Store currently selected process values to preserve them
+            var currentSelectedProcesses = $('#mocProcesses').val() || [];
+
             // Show loading state
             $('#mocProcesses').prop('disabled', true);
             $('#mocProcesses').empty().append('<option value="">Loading processes...</option>');
@@ -2230,7 +2233,8 @@
                 data: JSON.stringify({ DepartmentIds: departmentIds }),
                 success: function (result) {
                     if (result.success) {
-                        populateMOCProcessDropdown(result.result);
+                        debugger;
+                        populateMOCProcessDropdown(result.result.result, currentSelectedProcesses);
                     } else {
                         console.error('Error from server:', result.message);
                         $('#mocProcesses').empty().append('<option value="">Error loading processes</option>');
@@ -2247,7 +2251,7 @@
             });
         }
 
-        function populateMOCProcessDropdown(processes) {
+        function populateMOCProcessDropdown(processes, previouslySelectedProcesses) {
             $('#mocProcesses').empty();
             $('#mocProcesses').prop('disabled', false);
             
@@ -2256,25 +2260,41 @@
             
             // Group processes by department
             var groupedProcesses = {};
-            $.each(processes, function(index, process) {
+            var availableProcessIds = [];
+            $.each(processes, function (index, process) {
+                debugger;
                 var deptName = process.organizationUnitDisplayName || 'Unknown Department';
                 
                 if (!groupedProcesses[deptName]) {
                     groupedProcesses[deptName] = [];
                 }
                 groupedProcesses[deptName].push(process);
+                availableProcessIds.push(process.id.toString());
             });
             
             // Create optgroups
-            $.each(groupedProcesses, function(deptName, deptProcesses) {
+            $.each(groupedProcesses, function (deptName, deptProcesses) {
+                debugger;
                 var optgroup = $('<optgroup label="' + deptName + '"></optgroup>');
                 
-                $.each(deptProcesses, function(index, process) {
+                $.each(deptProcesses, function (index, process) {
+                    debugger;
                     optgroup.append('<option value="' + process.id + '">' + process.displayName + '</option>');
                 });
                 
                 $('#mocProcesses').append(optgroup);
             });
+            
+            // Restore previously selected processes that are still available
+            if (previouslySelectedProcesses && previouslySelectedProcesses.length > 0) {
+                var processesToSelect = previouslySelectedProcesses.filter(function(processId) {
+                    return availableProcessIds.includes(processId.toString());
+                });
+                
+                if (processesToSelect.length > 0) {
+                    $('#mocProcesses').val(processesToSelect);
+                }
+            }
             
             // Refresh Select2
             $('#mocProcesses').trigger('change');

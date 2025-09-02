@@ -9,6 +9,7 @@ using GRC.BCM;
 using GRC.BCM.Dtos;
 using Abp.Application.Services.Dto;
 using Abp.Extensions;
+using GRC.MRM;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -59,6 +60,7 @@ namespace GRC.Web.Areas.App.Controllers
                 DifficultyTypeTitle = getBCExerciseForEditOutput.DifficultyTypeTitle,
                 BCExerciseExerciseTypeList = await _bcExercisesAppService.GetAllExerciseTypeForTableDropdown(),
                 BCExerciseDifficultyTypeList = await _bcExercisesAppService.GetAllDifficultyTypeForTableDropdown(),
+                BCExerciseUserList = await _bcExercisesAppService.UserListWithDepartment(),
 
             };
 

@@ -1,7 +1,7 @@
 ﻿(function ($) {
     app.modals.CreateOrEditBCExerciseModal = function () {
 
-        var _bcExercisesService = abp.services.app.bcExercises;
+        var _bcExercisesService = abp.services.app.bCExercises;
 
         var _modalManager;
         var _$bcExerciseInformationForm = null;
@@ -80,7 +80,21 @@
 
             var bcExercise = _$bcExerciseInformationForm.serializeFormToObject();
             
-            
+            // Handle DevExpress dropdown tree participants selection
+            var participantsElement = document.getElementById('BCExercise_Participants');
+            if (participantsElement) {
+                var dropDownTreeInstance = ej.base.getComponent(document.getElementById('BCExercise_Participants'), 'dropdowntree');
+                if (dropDownTreeInstance && dropDownTreeInstance.value != null) {
+                    var selectedIds = dropDownTreeInstance.value;
+                    var transformedValues = selectedIds.map(function (val) {
+                        var parts = val.split('-');
+                        return parts.length > 1 ? parts[1] : null;
+                    }).filter(function (val) {
+                        return val !== null;
+                    });
+                    bcExercise.participants = transformedValues.join(',');
+                }
+            }
             
 			
 			 _modalManager.setBusy(true);

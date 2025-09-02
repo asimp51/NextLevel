@@ -14,6 +14,11 @@ using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Abp.UI;
 using GRC.Storage;
+using static GRC.MRM.TodolistsAppService;
+using Microsoft.Data.SqlClient;
+using GRC.Common;
+using GRC.StoreProcedure;
+using GRC.MRM.Dtos;
 
 namespace GRC.BCM
 {
@@ -23,12 +28,14 @@ namespace GRC.BCM
         private readonly IRepository<BCExercise> _bcExerciseRepository;
         private readonly IRepository<ExerciseType, int> _lookup_exerciseTypeRepository;
         private readonly IRepository<DifficultyType, int> _lookup_difficultyTypeRepository;
+        private readonly IStoreProcedureRepository _storeProcedureRepository;
 
-        public BCExercisesAppService(IRepository<BCExercise> bcExerciseRepository, IRepository<ExerciseType, int> lookup_exerciseTypeRepository, IRepository<DifficultyType, int> lookup_difficultyTypeRepository)
+        public BCExercisesAppService(IRepository<BCExercise> bcExerciseRepository, IRepository<ExerciseType, int> lookup_exerciseTypeRepository, IRepository<DifficultyType, int> lookup_difficultyTypeRepository, IStoreProcedureRepository storeProcedureRepository)
         {
             _bcExerciseRepository = bcExerciseRepository;
             _lookup_exerciseTypeRepository = lookup_exerciseTypeRepository;
             _lookup_difficultyTypeRepository = lookup_difficultyTypeRepository;
+            _storeProcedureRepository = storeProcedureRepository;
 
         }
 
@@ -205,6 +212,90 @@ namespace GRC.BCM
                     Id = difficultyType.Id,
                     DisplayName = difficultyType == null || difficultyType.Title == null ? "" : difficultyType.Title.ToString()
                 }).ToListAsync();
+        }
+
+        public async Task<IEnumerable<Employee>> UserListWithDepartment()
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+            var data = ObjectMapper.Map<List<Employee>>(await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters));
+            var groupedData = data.GroupBy(c => new { c.DisplayName, c.Id, c.ParentId }).ToList();
+            List<Employee> result = new List<Employee>();
+
+            foreach (var group in groupedData)
+            {
+                var parentNode = new Employee
+                {
+                    Id = group.Key.Id,
+                    ParentId = group.Key.ParentId,
+                    Fullname = group.Key.DisplayName,
+                    Icon = "home",
+                    Expanded = false,
+                    HasTeam = true,
+                    selectable = false,
+                };
+                result.Add(parentNode);
+                if (group.Key.ParentId != null)
+                {
+                    foreach (var itm in group)
+                    {
+                        var childNode = new Employee
+                        {
+                            Id = (itm.Id + "-" + itm.UserId),
+                            ParentId = group.Key.Id,
+                            UserId = itm.UserId,
+                            Fullname = itm.Fullname,
+                            DesignationTitle = itm.DesignationTitle,
+                            Expanded = false,
+                            HasTeam = true,
+                            selectable = true,
+                        };
+                        result.Add(childNode);
+                    }
+                }
+                //var parentNode = new Employee
+                //{
+                //    Id = group.Key.Id,
+                //    ParentId = group.Key.ParentId,
+                //    Fullname = group.Key.DisplayName,
+                //    Icon = "home",
+                //    Expanded = true,
+                //    HasTeam = true,
+                //    selectable = false,
+                //    ChildNodes = group.Select(item => new Employee
+                //    {
+                //        Id = item.Id,
+                //        ParentId = item.ParentId == null ? item.Id : item.ParentId,
+                //        UserId=item.UserId,
+                //        Fullname = item.Fullname,
+                //        DesignationTitle = item.DesignationTitle,
+                //        Expanded = true,
+                //        HasTeam = true,
+                //        selectable = true,
+                //    }).ToList()
+                //};
+
+            }
+            return result;
+            //var selectListGroups = data
+            //      .Select(i => i.Department)
+            //      .Distinct()
+            //      .ToDictionary(i => i,
+            //          i => new SelectListGroup
+            //          {
+            //              Name = i
+            //          });
+            //return data
+            //           .Select(user => new SelectListItem
+            //           {
+            //               Value = user.Id.ToString(),
+            //               Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
+            //               Group = selectListGroups[user.Department],
+            //               Disabled = !user.ActivateLogin
+            //           });
+
+
         }
 
     }

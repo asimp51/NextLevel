@@ -2175,6 +2175,12 @@ namespace GRC.Migrations
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+                    b.Property<string>("Attendees")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("BCPlanId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
 
@@ -2199,8 +2205,29 @@ namespace GRC.Migrations
                     b.Property<int?>("Duration")
                         .HasColumnType("int");
 
+                    b.Property<int?>("DurationType")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("EndDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("Evaluation")
+                        .HasColumnType("int");
+
                     b.Property<int?>("ExerciseTypeId")
                         .HasColumnType("int");
+
+                    b.Property<long?>("FacilitatorId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Facilitators")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Feedback")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GapIdentification")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
@@ -2242,13 +2269,33 @@ namespace GRC.Migrations
                     b.Property<string>("Scope")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("SectionReviewJsonFields")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("StartDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Suggestion")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("TemplateJsonFields")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("WalkThroughDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("WalkThroughEndDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("WalkThroughStartDate")
+                        .HasColumnType("datetime2");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("BCPlanId");
 
                     b.HasIndex("DifficultyTypeId");
 
@@ -19723,6 +19770,10 @@ namespace GRC.Migrations
 
             modelBuilder.Entity("GRC.BCM.BCExercise", b =>
                 {
+                    b.HasOne("GRC.BCM.BCPlan", "BCPlanFk")
+                        .WithMany()
+                        .HasForeignKey("BCPlanId");
+
                     b.HasOne("GRC.BCM.DifficultyType", "DifficultyTypeFk")
                         .WithMany()
                         .HasForeignKey("DifficultyTypeId");
