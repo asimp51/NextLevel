@@ -1,8 +1,8 @@
-﻿using GRC.SalesVisitManager.Dtos;
-using System.Collections.Generic;
-using System.Collections.Generic;
-
+﻿using Abp.Application.Services.Dto;
 using Abp.Extensions;
+using GRC.SalesVisitManager.Dtos;
+using System.Collections.Generic;
+using System.Collections.Generic;
 
 namespace GRC.Web.Areas.App.Models.SalesVisits
 {
@@ -19,5 +19,8 @@ namespace GRC.Web.Areas.App.Models.SalesVisits
         public List<SalesVisitSalesCompanyLookupTableDto> SalesVisitSalesCompanyList { get; set; }
 
         public bool IsEditMode => SalesVisit.Id.HasValue;
+        public List<SalesServiceDto> SalesServices { get; set; }
+        public List<SalesAreaDto> SalesArea { get; set; }
+        public List<SalesVisitDto> VisitType { get; set; }
     }
 }

@@ -1,14 +1,15 @@
-﻿using System;
-using System.Threading.Tasks;
+﻿using Abp.Application.Services.Dto;
 using Abp.AspNetCore.Mvc.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using GRC.Web.Areas.App.Models.SalesVisits;
-using GRC.Web.Controllers;
+using Abp.Domain.Repositories;
+using Abp.Extensions;
 using GRC.Authorization;
 using GRC.SalesVisitManager;
 using GRC.SalesVisitManager.Dtos;
-using Abp.Application.Services.Dto;
-using Abp.Extensions;
+using GRC.Web.Areas.App.Models.SalesVisits;
+using GRC.Web.Controllers;
+using Microsoft.AspNetCore.Mvc;
+using System;
+using System.Threading.Tasks;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -17,11 +18,13 @@ namespace GRC.Web.Areas.App.Controllers
     public class SalesVisitsController : GRCControllerBase
     {
         private readonly ISalesVisitsAppService _salesVisitsAppService;
-
-        public SalesVisitsController(ISalesVisitsAppService salesVisitsAppService)
+        private readonly ISalesAreasAppService _salesAreasAppService;
+        private readonly IRepository<SalesService> _salesServiceRepository;
+        public SalesVisitsController(ISalesVisitsAppService salesVisitsAppService, ISalesAreasAppService salesAreasAppService, IRepository<SalesService> salesServiceRepository)
         {
             _salesVisitsAppService = salesVisitsAppService;
-
+            _salesAreasAppService = salesAreasAppService;
+            _salesServiceRepository = salesServiceRepository;
         }
 
         public ActionResult Index()
@@ -59,7 +62,9 @@ namespace GRC.Web.Areas.App.Controllers
                 SalesCompanyName = getSalesVisitForEditOutput.SalesCompanyName,
                 SalesVisitUserList = await _salesVisitsAppService.GetAllUserForTableDropdown(),
                 SalesVisitSalesCompanyList = await _salesVisitsAppService.GetAllSalesCompanyForTableDropdown(),
-
+                SalesArea = await _salesVisitsAppService.GetAllSalesAreaForTableDropdown(),
+                VisitType = await _salesVisitsAppService.GetAllVisitTypeForTableDropdown(),
+                SalesServices = await _salesVisitsAppService.GetAllSaleServicesForTableDropdown(),
             };
 
             return PartialView("_CreateOrEditModal", viewModel);

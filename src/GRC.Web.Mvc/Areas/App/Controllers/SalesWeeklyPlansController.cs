@@ -58,7 +58,8 @@ namespace GRC.Web.Areas.App.Controllers
                 SalesWeeklyPlan = getSalesWeeklyPlanForEditOutput.SalesWeeklyPlan,
                 UserName = getSalesWeeklyPlanForEditOutput.UserName,
                 SalesWeeklyPlanUserList = await _salesWeeklyPlansAppService.GetAllUserForTableDropdown(),
-
+                SalesArea = await _salesWeeklyPlansAppService.GetAllSalesAreaForTableDropdown(),
+                SalesCompanyType = await _salesWeeklyPlansAppService.GetAllSalesCompanyTypeForTableDropdown(),
             };
 
             return PartialView("_CreateOrEditModal", viewModel);

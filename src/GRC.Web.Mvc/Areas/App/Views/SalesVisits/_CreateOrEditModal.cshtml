@@ -515,10 +515,15 @@
                         <input class="form-control m-input date-picker" id="SalesVisit_VisitDate" type="text" name="visitDate" value="@Model.SalesVisit.VisitDate" />
                     </div>
                     <div class="col-md-6">
+                        <label class="form-label" for="SalesVisit_SalesUserId">@L("SalesAreas")</label>
+                        @Html.DropDownList("areaId", new SelectList(Model.SalesArea, "Id", "Name", (Model.IsEditMode ? Model.SalesVisit.SalesCompanyId.ToString() : "")), @L("SelectAUser"), new { @class = "form-select" })
+
+                    </div>
+                    @* <div class="col-md-6">
                         <label class="form-label" for="SalesVisit_SalesUserId">@L("SalesUser")</label>
                         @Html.DropDownList("userId", new SelectList(Model.SalesVisitUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.SalesVisit.UserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-select" })
 
-                    </div>
+                    </div> *@
                     <div class="col-md-6">
                         <label for="SalesVisit_SalesUserId" class="form-label my-2">@L("Company")</label>
                         @Html.DropDownList("salesCompanyId", new SelectList(Model.SalesVisitSalesCompanyList, "Id", "DisplayName", (Model.IsEditMode ? Model.SalesVisit.SalesCompanyId.ToString() : "")), @L("SelectASalesCompany"), new { @class = "form-select" })
@@ -526,15 +531,42 @@
                     </div>
                     <div class="col-md-6">
                         <label for="SalesVisit_VisitType" class="form-label my-2">@L("VisitType")</label>
-                        <input class="form-control" id="SalesVisit_VisitType" value="@Model.SalesVisit.VisitType?.ToString(CultureInfo.InvariantCulture)" type="number" name="visitType" />
-                      
+@*                         <input class="form-control" id="SalesVisit_VisitType" value="@Model.SalesVisit.VisitType?.ToString(CultureInfo.InvariantCulture)" type="number" name="visitType" />
+ *@                        @Html.DropDownList("SalesVisit_VisitType", new SelectList(Model.VisitType, "Id", "VisitType", (Model.IsEditMode ? Model.SalesVisit.SalesCompanyId.ToString() : "")), @L("SelectASalesCompany"), new { @class = "form-select" })
+
+                        
                     </div>
                     <div class="col-md-12">
                         <label for="SalesVisit_Outcome" class="form-label my-2">@L("Outcome")</label>
-                        <input class="form-control m-input" id="SalesVisit_Outcome" value="@Model.SalesVisit.Outcome?.ToString(CultureInfo.InvariantCulture)" type="number" name="outcome" />
+@*                         <input class="form-control m-input" id="SalesVisit_Outcome" value="@Model.SalesVisit.Outcome?.ToString(CultureInfo.InvariantCulture)" type="number" name="outcome" />
+ *@                        <select class="form-select" name="outcome" id="SalesVisit_Outcome" required>
+                            <option value="">@L("SelectOutcome")</option>
+                            @foreach (var option in new[] {
+                                                        new { Value = 0, Label = @L("NoInterest") + " (0%)" },
+                                                        new { Value = 20, Label = @L("LowInterest") + " (20%)" },
+                                                        new { Value = 40, Label = @L("ModerateInterest") + " (40%)" },
+                                                        new { Value = 60, Label = @L("HighInterest") + " (60%)" },
+                                                        new { Value = 80, Label = @L("VeryHighInterest") + " (80%)" },
+                                                        new { Value = 100, Label = @L("Closed") + " (100%)" }
+                                                        })
+                            {
+                                if (Model.SalesVisit.Outcome == option.Value)
+                                {
+                                    <option value="@option.Value" selected="selected">@option.Label</option>
+                                }
+                                else
+                                {
+                                    <option value="@option.Value">@option.Label</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-12">
+                        <label for="SalesVisit_Outcome" class="form-label my-2">@L("SalesServices")</label>
+                        @Html.DropDownList("saleserviceId", new SelectList(Model.SalesServices, "Id", "Name", (Model.IsEditMode ? Model.SalesVisit.UserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-select" })
 
                     </div>
-                    
+                   
                     <div class="col-md-12">
                         <label for="SalesVisit_Notes" class="form-label my-2">@L("Notes")</label>
                         <textarea class="form-control" id="SalesVisit_Notes" value="@Model.SalesVisit.Notes" type="text" name="notes" rows="4">@Model.SalesVisit.Notes</textarea>

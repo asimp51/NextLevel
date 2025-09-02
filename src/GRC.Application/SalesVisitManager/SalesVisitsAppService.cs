@@ -26,13 +26,15 @@ namespace GRC.SalesVisitManager
         private readonly IRepository<SalesVisit> _salesVisitRepository;
         private readonly IRepository<User, long> _lookup_userRepository;
         private readonly IRepository<SalesCompany, int> _lookup_salesCompanyRepository;
-
-        public SalesVisitsAppService(IRepository<SalesVisit> salesVisitRepository, IRepository<User, long> lookup_userRepository, IRepository<SalesCompany, int> lookup_salesCompanyRepository)
+        private readonly IRepository<SalesArea> _salesAreaRepository;
+        private readonly IRepository<SalesService> _salesServiceRepository;
+        public SalesVisitsAppService(IRepository<SalesVisit> salesVisitRepository, IRepository<User, long> lookup_userRepository, IRepository<SalesCompany, int> lookup_salesCompanyRepository, IRepository<SalesArea> salesAreaRepository, IRepository<SalesService> salesServiceRepository)
         {
             _salesVisitRepository = salesVisitRepository;
             _lookup_userRepository = lookup_userRepository;
             _lookup_salesCompanyRepository = lookup_salesCompanyRepository;
-
+            _salesAreaRepository = salesAreaRepository;
+            _salesServiceRepository = salesServiceRepository;
         }
 
         public async Task<PagedResultDto<GetSalesVisitForViewDto>> GetAll(GetAllSalesVisitsInput input)
@@ -188,6 +190,33 @@ namespace GRC.SalesVisitManager
                     Id = salesCompany.Id,
                     DisplayName = salesCompany == null || salesCompany.Name == null ? "" : salesCompany.Name.ToString()
                 }).ToListAsync();
+        }
+        public async Task<List<SalesAreaDto>> GetAllSalesAreaForTableDropdown()
+        {
+            return await _salesAreaRepository.GetAll()
+               .Select(salesArea => new SalesAreaDto
+               {
+                   Id = salesArea.Id,
+                   Name =  salesArea.Name
+               }).ToListAsync();
+        }
+        public async Task<List<SalesVisitDto>> GetAllVisitTypeForTableDropdown()
+        {
+            return await _salesVisitRepository.GetAll()
+               .Select(vt => new SalesVisitDto
+               {
+                   Id = vt.Id,
+                   VisitType = vt.VisitType,
+               }).ToListAsync();
+        }
+        public async Task<List<SalesServiceDto>> GetAllSaleServicesForTableDropdown()
+        {
+            return await _salesServiceRepository.GetAll()
+               .Select(s => new SalesServiceDto
+               {
+                   Id = s.Id,
+                   Name = s.Name,
+               }).ToListAsync();
         }
         //public async Task<SalesVisitDto> GetSalesVisit(int id)
         //{

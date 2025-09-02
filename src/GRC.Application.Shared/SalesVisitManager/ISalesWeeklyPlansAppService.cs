@@ -19,6 +19,7 @@ namespace GRC.SalesVisitManager
         Task Delete(EntityDto input);
 
         Task<List<SalesWeeklyPlanUserLookupTableDto>> GetAllUserForTableDropdown();
-
+        Task<List<SalesAreaDto>> GetAllSalesAreaForTableDropdown();
+        Task<List<SalesCompanyTypeDto>> GetAllSalesCompanyTypeForTableDropdown();
     }
 }

@@ -24,12 +24,14 @@ namespace GRC.SalesVisitManager
     {
         private readonly IRepository<SalesWeeklyPlan> _salesWeeklyPlanRepository;
         private readonly IRepository<User, long> _lookup_userRepository;
-
-        public SalesWeeklyPlansAppService(IRepository<SalesWeeklyPlan> salesWeeklyPlanRepository, IRepository<User, long> lookup_userRepository)
+        private readonly IRepository<SalesArea> _salesAreaRepository;
+        private readonly IRepository<SalesCompanyType> _salesCompanyTypeRepository;
+        public SalesWeeklyPlansAppService(IRepository<SalesWeeklyPlan> salesWeeklyPlanRepository, IRepository<User, long> lookup_userRepository, IRepository<SalesArea> salesAreaRepository, IRepository<SalesCompanyType> salesCompanyTypeRepository)
         {
             _salesWeeklyPlanRepository = salesWeeklyPlanRepository;
             _lookup_userRepository = lookup_userRepository;
-
+            _salesAreaRepository = salesAreaRepository;
+           _salesCompanyTypeRepository = salesCompanyTypeRepository;
         }
 
         public async Task<PagedResultDto<GetSalesWeeklyPlanForViewDto>> GetAll(GetAllSalesWeeklyPlansInput input)
@@ -173,6 +175,23 @@ namespace GRC.SalesVisitManager
                     DisplayName = user == null || user.Name == null ? "" : user.Name.ToString()
                 }).ToListAsync();
         }
-
+        public async Task<List<SalesAreaDto>> GetAllSalesAreaForTableDropdown()
+        {
+            return await _salesAreaRepository.GetAll()
+               .Select(salesArea => new SalesAreaDto
+               {
+                   Id = salesArea.Id,
+                   Name = salesArea.Name
+               }).ToListAsync();
+        }
+        public async Task<List<SalesCompanyTypeDto>> GetAllSalesCompanyTypeForTableDropdown()
+        {
+            return await _salesCompanyTypeRepository.GetAll()
+               .Select(salesArea => new SalesCompanyTypeDto
+               {
+                   Id = salesArea.Id,
+                   Name = salesArea.Name
+               }).ToListAsync();
+        }
     }
 }
