@@ -92,7 +92,7 @@
             },
             columnDefs: [
                 {
-                    targets: 1,
+                    targets: 0,
                     data: "salesVisit.visitDate",
                     name: "visitDate",
                     render: function (visitDate) {
@@ -103,28 +103,31 @@
                     }
                 },
                 {
-                    targets: 5,
+                    targets: 4,
                     data: "userName",
                     name: "userName"
                 },
                 {
-                    targets: 6,
+                    targets: 5,
                     data: "salesCompanyName",
                     name: "salesCompanyName"
                 },
                 {
-                    targets: 2,
+                    targets: 1,
                     data: "salesVisit.visitType",
                     name: "visitType",
                     render: function (visitType) {
                         if (visitType) {
-                            return '<span class="badge badge-info">' + visitType + '</span>';
+                            //return '<span class="badge badge-info">' + visitType + '</span>';
+                            return '<span class="badge badge-info" ' +
+                                'style="display:inline-block;padding:0.35em 0.65em;font-size:75%;font-weight:700;line-height:1;color:#fff;text-align:center;white-space:nowrap;vertical-align:baseline;border-radius:0.25rem;">'
+                                + visitType + '</span>';
                         }
                         return '';
                     }
                 },
                 {
-                    targets: 3,
+                    targets: 2,
                     data: "salesVisit.outcome",
                     name: "outcome",
                     render: function (outcome) {
@@ -147,8 +150,11 @@
                             badgeClass = 'badge-dark';
                             outcomeText = 'No Interest (0%)';
                         }
+                        return '<span class="badge ' + badgeClass + '" ' +
+                            'style="display:inline-block;padding:0.35em 0.65em;font-size:75%;font-weight:700;line-height:1;color:#fff;text-align:center;white-space:nowrap;vertical-align:baseline;border-radius:0.25rem;">'
+                            + outcomeText + '</span>';
 
-                        return '<span class="badge ' + badgeClass + '">' + outcomeText + '</span>';
+                        // return '<span class="badge ' + badgeClass + '">' + outcomeText + '</span>';
                     }
                 },
                 //{
@@ -168,7 +174,7 @@
                 //    }
                 //},
                 {
-                    targets: 4,
+                    targets: 3,
                     data: "salesVisit.notes",
                     name: "notes",
                     render: function (notes) {
@@ -179,7 +185,7 @@
                     }
                 },
                 {
-                    targets: 0,
+                    targets: 6,
                     data: null,
                     orderable: false,
                     autoWidth: false,

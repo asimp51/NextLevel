@@ -22,8 +22,13 @@
                 locale: abp.localization.currentLanguage.name,
                 format: 'L'
             });
-            modal.find('#userId').select2({
-                placeholder: "Select Company",
+            modal.find('#areaId').select2({
+                placeholder: "Select Sale Area",
+                allowClear: true,
+                width: 'resolve'
+            });
+            modal.find('#companyTypeId').select2({
+                placeholder: "Select Company Type",
                 allowClear: true,
                 width: 'resolve'
             });

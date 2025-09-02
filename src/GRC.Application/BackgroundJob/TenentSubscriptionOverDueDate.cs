@@ -1,7 +1,9 @@
 ﻿using Abp.BackgroundJobs;
 using Abp.Dependency;
+using Abp.Domain.Entities;
 using Abp.Domain.Repositories;
 using Abp.Domain.Uow;
+using Abp.Extensions;
 using Abp.ObjectMapping;
 using Abp.Runtime.Session;
 using Abp.Threading.BackgroundWorkers;
@@ -35,8 +37,7 @@ namespace GRC.BackgroundJob
     public class TenentSubscriptionOverDueDate : PeriodicBackgroundWorkerBase, ITransientDependency
     {
         private readonly IRepository<Todolist> _todolistRepository;
-        private readonly IRepository<TodoAssignee> _todoAssigneeRepository;
-        private readonly IRepository<ProjectFile> _projectFileRepository;
+
         protected readonly IBackgroundJobManager BackgroundJobManager;
         private readonly IObjectMapper ObjectMapper;
         private readonly IRepository<User, long> _lookup_userRepository;
@@ -44,18 +45,19 @@ namespace GRC.BackgroundJob
         private readonly IRepository<Tenant, int> _lookup_TenentRepository;
         private static readonly Dictionary<int, DateTime> SentFallbackReminders = new Dictionary<int, DateTime>();
 
-        public TenentSubscriptionOverDueDate(IObjectMapper objectMapper, IBackgroundJobManager backgroundJobManager, AbpTimer timer, IRepository<Todolist> todolistRepository, IRepository<ProjectFile> projectFileRepository, IRepository<TodoAssignee> todoAssigneeRepository, IRepository<User, long> lookup_userRepository, IRepository<Tenant, int> lookup_TenentRepository, IRepository<Risk> riskRepository)
+
+        public TenentSubscriptionOverDueDate(IObjectMapper objectMapper, IBackgroundJobManager backgroundJobManager, AbpTimer timer, IRepository<Todolist> todolistRepository, IRepository<User, long> lookup_userRepository, IRepository<Tenant, int> lookup_TenentRepository, IRepository<Risk> riskRepository)
             : base(timer)
         {
             _todolistRepository = todolistRepository;
-            _projectFileRepository = projectFileRepository;
-            _todoAssigneeRepository = todoAssigneeRepository;
             BackgroundJobManager = backgroundJobManager;
             _lookup_userRepository = lookup_userRepository;
             ObjectMapper = objectMapper;
             _riskRepository = riskRepository;
             _lookup_TenentRepository = lookup_TenentRepository;
-            Timer.Period = 86400000; //5000 for 5 seconds (good for tests, but normally will be more)
+            //  _sentReminderLogRepository = sentReminderLogRepository;
+
+             Timer.Period = 86400000; //5000 for 5 seconds (good for tests, but normally will be more)
            // Timer.Period = 300000;
 
         }
@@ -64,7 +66,7 @@ namespace GRC.BackgroundJob
         protected override async void DoWork()
         {
 
-            
+
             using (var uow = UnitOfWorkManager.Begin())
             using (CurrentUnitOfWork.DisableFilter(AbpDataFilters.MayHaveTenant))
             {
@@ -83,26 +85,29 @@ namespace GRC.BackgroundJob
                     var tanentDto1ds = ObjectMapper.Map<TenantDto1>(tenant);
                     string month = null;
                     string days = "";
-                    
-                    const int maxNotifications = 1;
+
+
 
                     if (endDate == today.AddMonths(2))
                     {
-                        month = "61 Days";
+                        var remainingDays = Math.Abs((endDate - today).TotalDays);
+                        month = remainingDays.ToString();
                     }
                     else if (endDate == today.AddMonths(1))
                     {
-                        month = "30 Days";
+                        var remainingDays = Math.Abs((endDate - today).TotalDays);
+                        month = remainingDays.ToString();
                     }
                     else if (endDate == today.AddDays(15))
                     {
-                        month = "15 Days";
+                        var remainingDays = Math.Abs((endDate - today).TotalDays);
+                        month = remainingDays.ToString();
                     }
                     else if (endDate == today)
                     {
                         month = "today";
                     }
-                    
+
                     if (!string.IsNullOrEmpty(month))
                     {
                         // ✅ Send exact reminder (2m, 1m, 15d, today)
@@ -114,6 +119,8 @@ namespace GRC.BackgroundJob
                         // ✅ If within 62 days but no exact match → send one fallback reminder
                         var remainingDays = Math.Abs((endDate - today).TotalDays);
                         days = remainingDays.ToString();
+                        const int maxNotifications = 1;
+                       
                         if (!SentFallbackReminders.ContainsKey(tenant.Id))
                         {
                             await EnqueueReminderAsync(tanentDto1ds, $"{remainingDays} Days");
@@ -135,7 +142,7 @@ namespace GRC.BackgroundJob
                 await uow.CompleteAsync();
             }
         }
-        private async Task EnqueueReminderAsync(TenantDto1 tenant,string expirydays)
+        private async Task EnqueueReminderAsync(TenantDto1 tenant, string expirydays)
         {
             var user = await _lookup_userRepository.FirstOrDefaultAsync(u => u.Id == tenant.CreatorUserId);
             if (user == null) return;
@@ -151,7 +158,9 @@ namespace GRC.BackgroundJob
                     Days = expirydays,
                 });
         }
+
     }
+
 }
 
 

@@ -26,8 +26,8 @@
                 locale: abp.localization.currentLanguage.name,
                 format: 'L'
             });
-            $('#userId').select2({
-                placeholder: 'Select option',
+            $('#areaId').select2({
+                placeholder: 'Select Area',
                 allowClear: true,
                 width: 'resolve',
             });
@@ -36,7 +36,21 @@
                 allowClear: true,
                 width: 'resolve'
             });
-            
+            modal.find('#SalesVisit_VisitType').select2({
+                placeholder: "Select VisitType",
+                allowClear: true,
+                width: 'resolve'
+            });
+            modal.find('#saleserviceId').select2({
+                placeholder: "Select Services",
+                allowClear: true,
+                width: 'resolve'
+            });
+            modal.find('#SalesVisit_Outcome').select2({
+                placeholder: "Select Outcome",
+                allowClear: true,
+                width: 'resolve'
+            });
             //$('#SalesVisit_SalesUserId, #SalesVisit_SalesCompanyId, #SalesVisit_VisitType, #SalesVisit_Outcome').select2({
             //    minimumResultsForSearch: -1
             //});
@@ -97,8 +111,8 @@
             
 
             var salesVisit = _$salesVisitInformationForm.serializeFormToObject();
-            
-            
+
+            debugger;
             
 			
 			 _modalManager.setBusy(true);
