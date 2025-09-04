@@ -78,7 +78,11 @@ namespace GRC.Web.Areas.App.Controllers
         {           
             return View();
         }
-       
+        public ActionResult SalesDashboard()
+        {
+            return View();
+        }
+        
 
     }
     
