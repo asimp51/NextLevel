@@ -82,7 +82,7 @@
                 //},
                 {
                     width: 120,
-                    targets: 8,
+                    targets: 7,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -181,12 +181,13 @@
                     targets: 6,
                     data: "salesWeeklyPlan.notes",
                     name: "notes"
-                },
-                {
-                    targets: 7,
-                    data: "userName",
-                    name: "userFk.name"
                 }
+                //,
+                //{
+                //    targets: 7,
+                //    data: "userName",
+                //    name: "userFk.name"
+                //}
             ]
         });
 

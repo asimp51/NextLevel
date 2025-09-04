@@ -36,6 +36,11 @@
                 allowClear: true,
                 width: 'resolve'
             });
+            modal.find('#SalesCompany_InterestLevel').select2({
+                placeholder: "Select interest level",
+                allowClear: true,
+                width: 'resolve'
+            });
             _$salesCompanyInformationForm = _modalManager.getModal().find('form[name=SalesCompanyInformationsForm]');
             _$salesCompanyInformationForm.validate();
             $('#SaveSalesCompanyButton').click(function () {

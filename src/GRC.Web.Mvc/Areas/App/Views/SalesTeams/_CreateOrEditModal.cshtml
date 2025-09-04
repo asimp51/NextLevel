@@ -5,7 +5,7 @@
 @model CreateOrEditSalesTeamModalViewModel
 @using Abp.Extensions
 
-<style>
+@* <style>
     :root {
         --primary-color: #341F97;
         --primary-light: #5D34D6;
@@ -452,9 +452,8 @@
             margin-right: 0;
         }
     }
-</style>
-
-@* @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditSalesTeam")) : L("CreateNewSalesTeam")))
+</style> *@
+ @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditSalesTeam")) : L("CreateNewSalesTeam")))
 
 <div class="modal-body">
         <div id="SalesTeamInformationsTab">
@@ -466,7 +465,7 @@
                 }
 
 				            
-						<div class="form-group">
+						@* <div class="form-group">
 							<label for="managerId">@L("User")</label>
 							@Html.DropDownList("managerId", new SelectList(Model.SalesTeamUserList,"Id","DisplayName", (Model.IsEditMode ? Model.SalesTeam.ManagerId.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
 						</div>
@@ -489,16 +488,49 @@
 										@L("IsActive")
 										<span></span>
 									</label>
-								</div>
-					
-                
+								</div> *@
+					<div class="row g-3">
+                    <div class="col-md-12 mt-3">
+                        <label for="userId" class="form-label">@L("SalesUser")*</label>
+                        @Html.DropDownList(
+                        "managerId", new SelectList(Model.SalesTeamUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.SalesTeam.ManagerId.ToString() : "")),
+                        @L("SelectAUser"),
+                        new { @class = "form-select select2-multiple", required = "required" }
+                        )
+                    </div>
+                    <div class="col-md-12 mt-3">
+                        <label for="SalesTeam_Name" class="form-label">@L("Name")</label>
+                        <input type="text" class="form-control" id="SalesTeam_Name" value="@Model.SalesTeam.Name"  name="name" required />
+                    </div>
+                    <div class="col-md-12 mt-3">
+                        <label for="SalesTeam_Description" class="form-label">@L("Description")</label>
+                        <input type="text" class="form-control" id="SalesTeam_Description" value="@Model.SalesTeam.Description"  name="description" >
+                    </div>
+                    
 
-            </form>
-        </div>
+                    
+                    <div class="col-12 mt-2">
+                        <div class="m-checkbox-list mt-2">
+                            <label for="SalesTeam_IsActive" class="kt-checkbox">
+                                <input id="SalesTeam_IsActive" type="checkbox" name="isActive" value="true" @Html.Raw(Model.SalesTeam.IsActive ? "checked=\"checked\"" : "") />
+                                @L("IsActive")
+                                <span></span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-12 d-flex mt-3">
+                        <button type="button" class="btn btn-primary mr-2" data-dismiss="modal"><i class="bi bi-magic me-1"></i>@L("Cancel")</button>
+                        <button type="button" id="SaveSalesTeamsButton" class="btn btn-outline-secondary"><i class="bi bi-save me-1"></i>Save </button>
+                   </div>
+                </div>
+</form>
+</div>
 </div>
 
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
- *@
+
+
+@* 
 
 <div class="card mb-4">
     <div class="card-header bg-primary text-white">
@@ -549,4 +581,4 @@
 
         </div>
     </div>
-</div>
+</div> *@

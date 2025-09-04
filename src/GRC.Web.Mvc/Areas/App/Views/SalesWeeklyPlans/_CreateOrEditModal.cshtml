@@ -4,8 +4,8 @@
 @using GRC.Web.Areas.App.Models.SalesWeeklyPlans
 @model CreateOrEditSalesWeeklyPlanModalViewModel
 @using Abp.Extensions
-<style>
-    :root {
+ <style>
+    @*  :root {
         --primary-color: #341F97;
         --primary-light: #5D34D6;
         --primary-lighter: #8E6BFF;
@@ -450,10 +450,16 @@
             width: 100%;
             margin-right: 0;
         }
+    }*@
+    .form-check {
+        display: block;
+        min-height: 1.5rem;
+        padding-left: 1.3rem;
+        margin-bottom: 0.125rem;
     }
-</style>
+</style> 
 
-@* 
+ 
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditSalesWeeklyPlan")) : L("CreateNewSalesWeeklyPlan")))
 
 <div class="modal-body">
@@ -466,7 +472,7 @@
                 }
 
 				            
-						<div class="form-group">
+						@* <div class="form-group">
 							<label for="userId">@L("User")</label>
 							@Html.DropDownList("userId", new SelectList(Model.SalesWeeklyPlanUserList,"Id","DisplayName", (Model.IsEditMode ? Model.SalesWeeklyPlan.UserId.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
 						
@@ -510,18 +516,74 @@
 								<div class="form-group">
 									<label for="SalesWeeklyPlan_Notes">@L("Notes")</label>
 									<input class="form-control" id="SalesWeeklyPlan_Notes" value="@Model.SalesWeeklyPlan.Notes" type="text" name="notes"     />
-								</div>
-					
+								</div> *@
+					<div class="row g-3">
+                   
+<div class="col-md-6">
+    <label for="SalesWeeklyPlan_WeekStartDate" class="form-label">@L("WeekStartDate")</label>
+    <input type="text" class="form-control date-picker" id="SalesWeeklyPlan_WeekStartDate" name="weekStartDate" value="@Model.SalesWeeklyPlan.WeekStartDate" />
+</div>
+<div class="col-md-6">
+    <label for="SalesWeeklyPlan_WeekEndDate" class="form-label">@L("WeekEndDate")</label>
+    <input type="text" class="form-control date-picker" id="SalesWeeklyPlan_WeekEndDate" name="weekEndDate" value="@Model.SalesWeeklyPlan.WeekEndDate">
+</div>
+<div class="col-md-6 mt-3">
+    <label for="SalesWeeklyPlan_NewVisitRatio" class="form-label">@L("NewVisitRatio")</label>
+    <br />
+    <input type="range" class="form-range" style="width: -webkit-fill-available;" min="0" max="100" step="5" id="SalesWeeklyPlan_NewVisitRatio" type="number" name="newVisitRatio" value="@Model.SalesWeeklyPlan.NewVisitRatio?.ToString(CultureInfo.InvariantCulture)">
+    <div class="d-flex justify-content-between">
+        <span>0%</span>
+        <span id="ratioValue">@Model.SalesWeeklyPlan.NewVisitRatio ?? 0 %</span>
+        <span>100%</span>
+    </div>
+</div>
+
+<div class="col-md-6 mt-3">
+    <label for="SalesWeeklyPlan_DailyVisitTarget" class="form-label">@L("DailyVisitTarget")</label>
+    <input type="number" class="form-control" min="1" max="10" name="dailyVisitTarget" id="SalesWeeklyPlan_DailyVisitTarget" value="@Model.SalesWeeklyPlan.DailyVisitTarget?.ToString(CultureInfo.InvariantCulture)" />
+</div>
+<div class="col-md-6  mt-3">
+    <label for="userId" class="form-label">@L("SalesAreas")*</label>
+    @Html.DropDownList("areaId", new SelectList(Model.SalesArea, "Id", "Name", (Model.IsEditMode ? Model.SalesWeeklyPlan.UserId.ToString() : "")), @L("SalesAreas"), new { @class = "form-select" })
+
+
+</div>
+<div class="col-md-6  mt-3">
+    <label for="userId" class="form-label">@L("SalesCompanyType")*</label>
+    @Html.DropDownList(
+        "companyTypeId",
+        new SelectList(
+        Model.SalesCompanyType,
+        "Id",
+        "Name",
+        (Model.IsEditMode ? Model.SalesWeeklyPlan.UserId.ToString() : "")
+        ),
+        @L("SalesCompanyType"),
+        new { @class = "form-select select2-multiple", required = "required" }
+        )
+
+</div>
+
+<div class="col-12 mt-3">
+    <div class="form-check">
+        <input class="form-check-input" id="SalesWeeklyPlan_OptimizeRoute" type="checkbox" name="optimizeRoute" value="true" @Html.Raw(Model.SalesWeeklyPlan.OptimizeRoute ? "checked=\"checked\"" : "")>
+        <label class="form-check-label" for="optimizeRoute">
+            @L("OptimizeRoute")
+        </label>
+    </div>
+</div>
+
+</div>
                 
 
             </form>
         </div>
 </div>
 
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml") *@
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml") 
 
 
-<div class="card mb-4">
+@* <div class="card mb-4">
     <div class="card-header bg-primary text-white">
         <h5 class="mb-0"><i class="bi bi-calendar-plus me-2"></i>@(Model.IsEditMode ? (L("EditSalesWeeklyPlan")) : L("CreateNewSalesWeeklyPlan"))</h5>
     </div>
@@ -533,21 +595,7 @@
                     <input type="hidden" name="id" value="@Model.SalesWeeklyPlan.Id" />
                 }
                 <div class="row g-3">
-                   @*  <div class="col-md-4">
-                        <label for="userId" class="form-label">@L("SalesUser")*</label>
-                        @Html.DropDownList(
-                        "userId",
-                                                new SelectList(
-                                                Model.SalesWeeklyPlanUserList,
-                                                "Id",
-                                                "DisplayName",
-                                                (Model.IsEditMode ? Model.SalesWeeklyPlan.UserId.ToString() : "")
-                                                ),
-                                                @L("SelectAUser"),
-                                                new { @class = "form-select select2-multiple", required = "required" }
-                                                )
-
-                    </div> *@
+                   
                     <div class="col-md-6">
                         <label for="SalesWeeklyPlan_WeekStartDate" class="form-label">@L("WeekStartDate")</label>
                         <input type="text" class="form-control date-picker" id="SalesWeeklyPlan_WeekStartDate" name="weekStartDate" value="@Model.SalesWeeklyPlan.WeekStartDate" />
@@ -592,15 +640,7 @@
                                                 )
 
                     </div>
-                   @*  <div class="col-md-4 mt-3">
-                        <label for="SalesWeeklyPlan_DailyVisitTarget" class="form-label">@L("Status")</label>
-                        <input type="number" class="form-control"  name="status" id="SalesWeeklyPlan_DailyVisitTarget" value="@Model.SalesWeeklyPlan.Status?.ToString(CultureInfo.InvariantCulture)" />
-                    </div>
-                    <div class="col-12 mt-3">
-                        <label for="SalesWeeklyPlan_Notes" class="form-label">@L("Notes")</label>
-                        <textarea type="text" class="form-control" name="notes" rows="4" id="SalesWeeklyPlan_Notes" value="@Model.SalesWeeklyPlan.Notes">@Model.SalesWeeklyPlan.Notes</textarea>
-
-                    </div> *@
+                  
                     <div class="col-12 mt-3">
                         <div class="form-check">
                             <input class="form-check-input"  id="SalesWeeklyPlan_OptimizeRoute" type="checkbox" name="optimizeRoute" value="true" @Html.Raw(Model.SalesWeeklyPlan.OptimizeRoute ? "checked=\"checked\"" : "")>
@@ -612,12 +652,10 @@
                     <div class="col-12 d-flex mt-3">
                         <button type="button" class="btn btn-primary mr-2" data-dismiss="modal"><i class="bi bi-magic me-1"></i>@L("Cancel")</button>
                         <button type="button" id="SaveSalesPlanButton" class="btn btn-outline-secondary"><i class="bi bi-save me-1"></i>Save Plan</button>
-                        @* <a href="#" class="btn btn-primary" id="generatePlanBtn"><i class="bi bi-magic me-1"></i>Generate Plan</a>
-                        <a href="#" class="btn btn-outline-secondary" id="savePlanBtn"><i class="bi bi-save me-1"></i>Save Plan</a> *@
-                    </div>
+                  </div>
                 </div>
             </form>
 
         </div>
     </div>
-</div>
+</div> *@

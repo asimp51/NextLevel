@@ -16,7 +16,7 @@
             modalClass: 'SalesCompanyLookupTableModal'
         });
 		
-        var _this = this;
+       /* var _this = this;*/
 
         this.init = function (modalManager) {
             _modalManager = modalManager;
@@ -56,10 +56,10 @@
             //});
             _$salesVisitInformationForm = _modalManager.getModal().find('form[name=SalesVisitInformationsForm]');
             _$salesVisitInformationForm.validate();
-            $('#SaveSalesVisitButton').click(function () {
-                _this.save();
+            //$('#SaveSalesVisitButton').click(function () {
+            //    _this.save();
                
-            });
+            //});
         };
 
 		          $('#OpenUserLookupTableButton').click(function () {

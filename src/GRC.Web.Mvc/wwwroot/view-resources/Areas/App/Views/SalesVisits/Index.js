@@ -102,13 +102,13 @@
                         return "";
                     }
                 },
+                //{
+                //    targets: 4,
+                //    data: "userName",
+                //    name: "userName"
+                //},
                 {
                     targets: 4,
-                    data: "userName",
-                    name: "userName"
-                },
-                {
-                    targets: 5,
                     data: "salesCompanyName",
                     name: "salesCompanyName"
                 },
@@ -185,7 +185,7 @@
                     }
                 },
                 {
-                    targets: 6,
+                    targets: 5,
                     data: null,
                     orderable: false,
                     autoWidth: false,
