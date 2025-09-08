@@ -47,7 +47,9 @@
         <div class="col-sm-10">
             <div class="our-values bg-color">
                 @{
-                    var val = Model.TenantStrategy.Values.Split(";");
+                  //  var val = Model.TenantStrategy.Values.Split(";");
+                    var val = (Model?.TenantStrategy?.Values ?? string.Empty).Split(";", StringSplitOptions.RemoveEmptyEntries);
+
                 }
                 <ul>
                 @foreach (var itm in val)

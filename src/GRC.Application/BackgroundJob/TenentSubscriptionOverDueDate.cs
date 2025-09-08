@@ -57,8 +57,8 @@ namespace GRC.BackgroundJob
             _lookup_TenentRepository = lookup_TenentRepository;
             //  _sentReminderLogRepository = sentReminderLogRepository;
 
-             Timer.Period = 86400000; //5000 for 5 seconds (good for tests, but normally will be more)
-           // Timer.Period = 300000;
+            Timer.Period = 86400000; //5000 for 5 seconds (good for tests, but normally will be more)
+         //   Timer.Period = 300000;
 
         }
 
@@ -113,31 +113,31 @@ namespace GRC.BackgroundJob
                         // ✅ Send exact reminder (2m, 1m, 15d, today)
                         await EnqueueReminderAsync(tanentDto1ds, month);
                     }
-                    else
-                    {
+             //       else
+                //    {
                         // run fallback only if within 62 days and backgroundjob run every day but remainder send 1 time in 62 days not every days 
                         // ✅ If within 62 days but no exact match → send one fallback reminder
-                        var remainingDays = Math.Abs((endDate - today).TotalDays);
-                        days = remainingDays.ToString();
-                        const int maxNotifications = 1;
+                        //var remainingDays = Math.Abs((endDate - today).TotalDays);
+                        //days = remainingDays.ToString();
+                        //const int maxNotifications = 1;
                        
-                        if (!SentFallbackReminders.ContainsKey(tenant.Id))
-                        {
-                            await EnqueueReminderAsync(tanentDto1ds, $"{remainingDays} Days");
-                            SentFallbackReminders[tenant.Id] = today;
-                        }
-                        else
-                        {
-                            var lastSent = SentFallbackReminders[tenant.Id];
-                            if ((today - lastSent).TotalDays >= 62)
-                            {
-                                // Window reset → send again
-                                await EnqueueReminderAsync(tanentDto1ds, $"{remainingDays} Days");
-                                SentFallbackReminders[tenant.Id] = today;
-                            }
-                        }
+                        //if (!SentFallbackReminders.ContainsKey(tenant.Id))
+                        //{
+                        //    await EnqueueReminderAsync(tanentDto1ds, $"{remainingDays} Days");
+                        //    SentFallbackReminders[tenant.Id] = today;
+                        //}
+                        //else
+                        //{
+                        //    var lastSent = SentFallbackReminders[tenant.Id];
+                        //    if ((today - lastSent).TotalDays >= 62)
+                        //    {
+                        //        // Window reset → send again
+                        //        await EnqueueReminderAsync(tanentDto1ds, $"{remainingDays} Days");
+                        //        SentFallbackReminders[tenant.Id] = today;
+                        //    }
+                        //}
 
-                    }
+                  //  }
                 }
                 await uow.CompleteAsync();
             }
