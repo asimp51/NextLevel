@@ -12,9 +12,9 @@ namespace GRC.BCM
     public interface IBCExercisesAppService : IApplicationService
     {
         Task<PagedResultDto<GetBCExerciseForViewDto>> GetAll(GetAllBCExercisesInput input);
-
+        Task<GetBCExerciseForEditOutput> GetExercise(EntityDto input);
         Task<GetBCExerciseForEditOutput> GetBCExerciseForEdit(EntityDto input);
-
+        Task ExecuteExercise(CreateOrEditBCExerciseDto1 input);
         Task CreateOrEdit(CreateOrEditBCExerciseDto input);
 
         Task Delete(EntityDto input);
@@ -22,6 +22,8 @@ namespace GRC.BCM
         Task<List<BCExerciseExerciseTypeLookupTableDto>> GetAllExerciseTypeForTableDropdown();
 
         Task<List<BCExerciseDifficultyTypeLookupTableDto>> GetAllDifficultyTypeForTableDropdown();
+
+        Task<List<BCExerciseBCPlanLookupTableDto>> GetAllBCPlanForTableDropdown();
 
         Task<IEnumerable<Employee>> UserListWithDepartment();
 

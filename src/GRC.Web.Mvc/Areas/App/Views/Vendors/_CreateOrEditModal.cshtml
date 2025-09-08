@@ -25,7 +25,7 @@
 					
 								<div class="form-group">
 									<label for="Vendor_Services">@L("Services")</label>
-									<textarea class="form-control" id="Vendor_Services" value="@Model.Vendor.Services" type="text" name="services"></textarea>
+				<textarea class="form-control" id="Vendor_Services" name="services" placeholder="Enter Semicolon seperated values">@Model.Vendor.Services</textarea>
 								</div>
 					
 								<div class="form-group">
@@ -117,6 +117,63 @@
 					</div>
 				</div>
 			</div>
+
+			<div class="row">
+				<div class="col-md-6">
+					<div class="form-group">
+						<label for="Vendor_PrimaryResource">@L("PrimaryResource")</label>
+						<ejs-dropdowntree showCheckBox="true" id="Vendor_PrimaryResource" name="primaryResource[]" 
+										 width="100%" 
+										 popupHeight="350px" 
+										 allowFiltering="true"
+										 cssClass="ddt-template" 
+										 placeholder="Select primary resource"
+										 headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+										 itemTemplate="${conditionalTemplate(data)}"
+										 valueTemplate="${valueTemplate(data)}"
+										 data-initial-value="@(Model.IsEditMode ? Model.Vendor.PrimaryResource : "")">
+							<e-dropdowntree-treeSettings autoCheck="true"></e-dropdowntree-treeSettings>
+							<e-dropdowntree-fields dataSource="@Model.VendorUserList" 
+												  value="Id" 
+												  parentValue="ParentId" 
+												  text="Fullname" 
+												  hasChildren="HasTeam" 
+												  expanded="Expanded" 
+												  selected="selected"
+												  selectable="selectable"
+												  imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}">
+							</e-dropdowntree-fields>
+						</ejs-dropdowntree>
+					</div>
+				</div>
+				<div class="col-md-6">
+					<div class="form-group">
+						<label for="Vendor_BackupResource">@L("BackupResource")</label>
+						<ejs-dropdowntree showCheckBox="true" id="Vendor_BackupResource" name="backupResource[]" 
+										 width="100%" 
+										 popupHeight="350px" 
+										 allowFiltering="true"
+										 cssClass="ddt-template" 
+										 placeholder="Select backup resource"
+										 headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+										 itemTemplate="${conditionalTemplate(data)}"
+										 valueTemplate="${valueTemplate(data)}"
+										 data-initial-value="@(Model.IsEditMode ? Model.Vendor.BackupResource : "")">
+							<e-dropdowntree-treeSettings autoCheck="true"></e-dropdowntree-treeSettings>
+							<e-dropdowntree-fields dataSource="@Model.VendorUserList" 
+												  value="Id" 
+												  parentValue="ParentId" 
+												  text="Fullname" 
+												  hasChildren="HasTeam" 
+												  expanded="Expanded" 
+												  selected="selected"
+												  selectable="selectable"
+												  imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}">
+							</e-dropdowntree-fields>
+						</ejs-dropdowntree>
+					</div>
+				</div>
+			</div>
 					
 								
 					
@@ -134,3 +191,10 @@
 </div>
 
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
+
+<script type="text/javascript">
+    var data = @Html.Raw(Json.Serialize(Model.VendorUserList));
+
+  
+</script>
+<ejs-scripts></ejs-scripts>

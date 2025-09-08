@@ -68,6 +68,7 @@ namespace GRC.BCM
 
         [ForeignKey("BCPlanId")]
         public BCPlan BCPlanFk { get; set; }
+        public virtual string BCPlanIds { get; set; }
 
         public virtual string SectionReviewJsonFields { get; set; }
         public virtual string GapIdentification { get; set; }

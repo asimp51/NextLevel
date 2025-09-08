@@ -67,5 +67,28 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_CreateOrEditModal", viewModel);
         }
 
+        public async Task<PartialViewResult> ExecuteExerciseModal(int? id)
+        {
+            GetBCExerciseForEditOutput getBCExerciseForEditOutput;
+
+          
+            getBCExerciseForEditOutput = await _bcExercisesAppService.GetExercise(new EntityDto { Id = (int)id });
+           
+
+            var viewModel = new CreateOrEditBCExerciseModalViewModel()
+            {
+                ExecuteExercise = getBCExerciseForEditOutput.ExecuteExercise ?? new CreateOrEditBCExerciseDto1(),
+                ExerciseTypeTitle = getBCExerciseForEditOutput.ExerciseTypeTitle,
+                DifficultyTypeTitle = getBCExerciseForEditOutput.DifficultyTypeTitle,
+                BCExerciseExerciseTypeList = await _bcExercisesAppService.GetAllExerciseTypeForTableDropdown(),
+                BCExerciseDifficultyTypeList = await _bcExercisesAppService.GetAllDifficultyTypeForTableDropdown(),
+                BCExerciseBCPlanList = await _bcExercisesAppService.GetAllBCPlanForTableDropdown(),
+                BCExerciseUserList = await _bcExercisesAppService.UserListWithDepartment(),
+
+            };
+
+            return PartialView("_ExecuteExerciseModal", viewModel);
+        }
+
     }
 }

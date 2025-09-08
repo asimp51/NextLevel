@@ -7,6 +7,7 @@ namespace GRC.BCM.Dtos
     public class GetBCExerciseForEditOutput
     {
         public CreateOrEditBCExerciseDto BCExercise { get; set; }
+        public CreateOrEditBCExerciseDto1 ExecuteExercise { get; set; }
 
         public string ExerciseTypeTitle { get; set; }
 

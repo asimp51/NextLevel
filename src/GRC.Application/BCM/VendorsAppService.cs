@@ -14,16 +14,21 @@ using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Abp.UI;
 using GRC.Storage;
+using GRC.MRM.Dtos;
+using Microsoft.Data.SqlClient;
+using GRC.StoreProcedure;
 
 namespace GRC.BCM
 {
     public class VendorsAppService : GRCAppServiceBase, IVendorsAppService
     {
         private readonly IRepository<Vendor> _vendorRepository;
+        private readonly IStoreProcedureRepository _storeProcedureRepository;
 
-        public VendorsAppService(IRepository<Vendor> vendorRepository)
+        public VendorsAppService(IRepository<Vendor> vendorRepository, IStoreProcedureRepository storeProcedureRepository)
         {
             _vendorRepository = vendorRepository;
+            _storeProcedureRepository = storeProcedureRepository;
 
         }
 
@@ -155,6 +160,82 @@ namespace GRC.BCM
         public async Task Delete(EntityDto input)
         {
             await _vendorRepository.DeleteAsync(input.Id);
+        }
+
+        public async Task<IEnumerable<Employee>> UserListWithDepartment()
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+            var data = ObjectMapper.Map<List<Employee>>(await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters));
+            var groupedData = data.GroupBy(c => new { c.DisplayName, c.Id, c.ParentId }).ToList();
+            List<Employee> result = new List<Employee>();
+
+            foreach (var group in groupedData)
+            {
+                var parentNode = new Employee
+                {
+                    Id = group.Key.Id,
+                    ParentId = group.Key.ParentId,
+                    Fullname = group.Key.DisplayName,
+                    Icon = "home",
+                    Expanded = false,
+                    HasTeam = true,
+                    selectable = false,
+                };
+                result.Add(parentNode);
+                if (group.Key.ParentId != null)
+                {
+                    foreach (var itm in group)
+                    {
+                        var childNode = new Employee
+                        {
+                            Id = (itm.Id + "-" + itm.UserId),
+                            ParentId = group.Key.Id,
+                            UserId = itm.UserId,
+                            Fullname = itm.Fullname,
+                            DesignationTitle = itm.DesignationTitle,
+                            Expanded = false,
+                            HasTeam = true,
+                            selectable = true,
+                        };
+                        result.Add(childNode);
+                    }
+                }
+            }
+            return result;
+        }
+
+        public async Task<List<string>> GetServicesForVendors(int[] vendorIds)
+        {
+            if (vendorIds == null || vendorIds.Length == 0)
+                return new List<string>();
+
+            var vendors = await _vendorRepository.GetAll()
+                .Where(v => vendorIds.Contains(v.Id))
+                .Select(v => v.Services)
+                .Where(s => !string.IsNullOrEmpty(s))
+                .ToListAsync();
+
+            var allServices = new HashSet<string>();
+            
+            foreach (var serviceString in vendors)
+            {
+                if (!string.IsNullOrEmpty(serviceString))
+                {
+                    // Split by semicolon and clean up
+                    var services = serviceString.Split(';')
+                        .Select(s => s.Trim())
+                        .Where(s => !string.IsNullOrEmpty(s));
+                    
+                    foreach (var service in services)
+                    {
+                        allServices.Add(service);
+                    }
+                }
+            }
+            
+            return allServices.OrderBy(s => s).ToList();
         }
 
     }
