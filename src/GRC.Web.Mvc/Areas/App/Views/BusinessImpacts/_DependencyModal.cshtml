@@ -1136,6 +1136,9 @@
             }
         }
 
+        // Expose updateTabHighestLevel globally for Dependency.js
+        window.updateTabHighestLevel = updateTabHighestLevel;
+
         // Save button click handler for dependency modal
         $(document).off('click', '.save-dependency-btn').on('click', '.save-dependency-btn', function() {
             var processId = parseInt($('#ProcessId').val());
