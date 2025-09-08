@@ -30,8 +30,13 @@ namespace GRC.BCM.Dtos
         
         public virtual string DownstreamDependenciesJson { get; set; }
         
+        public virtual string ExternalDependenciesJson { get; set; }
+        
         // Department list properties for dependency modal
         public long[] DepartmentList { get; set; }
         public long[] DNDepartments { get; set; }
+        
+        // Vendor list property for external dependencies
+        public int[] VendorsList { get; set; }
     }
 }

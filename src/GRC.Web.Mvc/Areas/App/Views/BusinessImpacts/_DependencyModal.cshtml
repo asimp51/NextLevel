@@ -4,6 +4,7 @@
 @using GRC.Web.Areas.App.Views.BIProcesses.Components.Process
 @model CreateOrEditBIProcessModalViewModel
 @using Abp.Extensions
+@using GRC.BCM.Dtos
 
 <style>
     table {
@@ -170,11 +171,13 @@
                         <!-- Hidden fields for storing dependency JSON data from BIProcess (fallback) -->
                         <input type="hidden" id="hiddenBIProcessUpstreamDependenciesJson" name="biProcessUpstreamDependenciesJson" value="@Model.BIProcess?.UpstreamDependenciesJson" />
                         <input type="hidden" id="hiddenBIProcessDownstreamDependenciesJson" name="biProcessDownstreamDependenciesJson" value="@Model.BIProcess?.DownstreamDependenciesJson" />
+                        <input type="hidden" id="hiddenBIProcessExternalDependenciesJson" name="biProcessExternalDependenciesJson" value="@Model.BIProcess?.ExternalDependenciesJson" />
 
            
                         <!-- Legacy hidden fields (for compatibility) -->
                         <input type="hidden" id="hiddenUpstreamDependenciesJson" name="upstreamDependenciesJson" value="@Model.BIProcess?.UpstreamDependenciesJson" />
                         <input type="hidden" id="hiddenDownstreamDependenciesJson" name="downstreamDependenciesJson" value="@Model.BIProcess?.DownstreamDependenciesJson" />
+                        <input type="hidden" id="hiddenExternalDependenciesJson" name="externalDependenciesJson" value="@Model.BIProcess?.ExternalDependenciesJson" />
                         <div class="row">
                             <!-- Vertical tabs for Upstream, Downstream, External -->
                             <div class="col-md-3">
@@ -199,26 +202,44 @@
                                 <div class="tab-content" id="v-pills-dependency-tabContent">
                                     <!-- External Tab -->
                                     <div class="tab-pane fade" id="v-pills-external" role="tabpanel" aria-labelledby="v-pills-external-tab">
-                                       @*  <div class="row">
+                                        <div class="row">
                                             <div class="col-md-6">
                                                 <label for="BCDependency_Vendors">@L("Vendors")</label>
-                                                @Html.ListBoxFor(model => model.BIGeneral.VendorsList, new SelectList(Model.BIVendorVendorList, "Id", "DisplayName"), new { @class = "form-control select2-employee", @multiple = "multiple", @id = "Vendors" })
+                                                @Html.ListBoxFor(model => model.BIProcess.VendorsList, new SelectList(Model.BIVendorVendorList ?? new List<BIVendorVendorLookupTableDto>(), "Id", "DisplayName"), new { @class = "form-control select2-employee", @multiple = "multiple", @id = "Vendors" })
                                             </div>
                                             <div class="col-md-6">
-                                                <div class="form-group">
-                                                    <label for="BCDependency_EActivity">@L("Activity")</label>
-                                                    <input class="form-control" id="BCDependency_EActivity" value="@Model.BIGeneral.EActivity" type="text" name="eActivity" />
-                                                </div>
+                                                <label for="BCDependency_Services">@L("Services")</label>
+                                                <select class="form-control select2-employee" multiple="multiple" id="Services" name="services" disabled="disabled">
+                                                    <option value="">@L("SelectVendorsFirst")</option>
+                                                </select>
                                             </div>
                                         </div> 
-                                        <div class="row">
+                                        <div class="row mt-4" id="externalTableContainer" style="display: none;">
+                                            <div class="col-md-12">
+                                                <h6>@L("DependencyMatrix")</h6>
+                                                <div class="table-responsive">
+                                                    <table class="table table-bordered" id="externalDependencyTable">
+                                                        <thead class="thead-light">
+                                                            <tr>
+                                                                <th width="30%">@L("Vendor") <span class="badge1 badge-primary" id="externalVendorCount">0</span></th>
+                                                                <th width="40%">@L("Service") <span class="badge1 badge-success" id="externalServiceCount">0</span></th>
+                                                                <th width="30%">@L("DependencyLevel")</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody id="externalTableBody">
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                       @*  <div class="row mt-3">
                                             <div class="col-md-12">
                                                 <div class="form-group">
                                                     <label for="BCDependency_EComments">@L("Comments")</label>
-                                                    <input class="form-control" id="BCDependency_EComments" value="@Model.BIGeneral.EComments" type="text" name="eComments" />
+                                                    <textarea class="form-control" id="BCDependency_EComments" name="eComments" rows="3" placeholder="Enter comments about external dependencies">@Model.BIProcess.EComments</textarea>
                                                 </div>
                                             </div>
-                                        </div>*@
+                                        </div> *@
                                     </div>
 
                                     <!-- Upstream Tab -->
@@ -551,7 +572,23 @@
                 placeholder: '@L("SelectProcesses")',
                 allowClear: true
             });
+            
+            // Initialize Select2 for external dependency dropdowns
+            $('#Vendors').select2({
+                placeholder: '@L("SelectVendors")',
+                allowClear: true
+            });
+            
+            $('#Services').select2({
+                placeholder: '@L("SelectServices")',
+                allowClear: true
+            });
+            
+            // Initialize external dependency event handlers
+            window.InitializeExternalDependencyEventHandlers();
         }
+
+
 
         // function InitializeDependencyEventHandlers() {
         //     // Handle upstream department changes
@@ -659,7 +696,17 @@
             if (downstreamJson && downstreamJson !== '') {
                 LoadDownstreamDependenciesInModal(downstreamJson);
             }
+            
+            // Load external dependencies
+            var externalJson = $('#hiddenBIProcessExternalDependenciesJson').val();
+            console.log('External JSON:', externalJson);
+            
+            if (externalJson && externalJson !== '') {
+                window.LoadExternalDependenciesInModal(externalJson);
+            }
         }
+
+
 
         // NOTE: These functions are DUPLICATES of the global functions in Dependency.js
         // The functionality uses the global functions (window.LoadUpstreamDependenciesInModal, etc.)
@@ -976,6 +1023,7 @@
             });
         }
 
+
         function PopulateUpstreamDependencyTable(departmentIds, processIds) {
             // Implementation for populating upstream dependency table from dropdowns
             console.log('Populating upstream dependency table from dropdowns', departmentIds, processIds);
@@ -988,10 +1036,15 @@
             $('#downstreamTableContainer').show();
         }
 
+
         // Function to get highest dependency level in table
         function getHighestLevelInTable(type) {
-            var tableSelector = type === 'upstream' ? '#upstreamDependencyTable tbody' : '#downstreamDependencyTable tbody';
-            var sliderClass = type === 'upstream' ? '.upstream-slider' : '.downstream-slider';
+            var tableSelector = type === 'upstream' ? '#upstreamDependencyTable tbody' : 
+                               type === 'downstream' ? '#downstreamDependencyTable tbody' : 
+                               '#externalDependencyTable tbody';
+            var sliderClass = type === 'upstream' ? '.upstream-slider' : 
+                             type === 'downstream' ? '.downstream-slider' : 
+                             '.external-dependency-slider';
             
             console.log('Getting highest level for type:', type);
             console.log('Table selector:', tableSelector);
@@ -1023,8 +1076,12 @@
         
         // Function to update tab with badge showing highest level
         function updateTabBadge(type, level) {
-            var tabId = type === 'upstream' ? '#v-pills-upstream-tab' : '#v-pills-downstream-tab';
-            var badgeId = type === 'upstream' ? 'upstreamLevelBadge' : 'downstreamLevelBadge';
+            var tabId = type === 'upstream' ? '#v-pills-upstream-tab' : 
+                       type === 'downstream' ? '#v-pills-downstream-tab' : 
+                       '#v-pills-external-tab';
+            var badgeId = type === 'upstream' ? 'upstreamLevelBadge' : 
+                         type === 'downstream' ? 'downstreamLevelBadge' : 
+                         'externalLevelBadge';
             
             // Get the tab element
             var $tab = $(tabId);
@@ -1070,6 +1127,12 @@
                 // Update downstream tab
                 var downstreamHighest = getHighestLevelInTable('downstream');
                 updateTabBadge('downstream', downstreamHighest);
+            }
+            
+            if (!specificType || specificType === 'external') {
+                // Update external tab
+                var externalHighest = getHighestLevelInTable('external');
+                updateTabBadge('external', externalHighest);
             }
         }
 
@@ -1117,18 +1180,54 @@
                 }
             });
 
+            // Collect external dependencies from matrix table
+            var externalDependencies = [];
+          //  var externalComments = $('#BCDependency_EComments').val();
+            
+            $('#externalDependencyTable tbody tr').each(function() {
+                var row = $(this);
+                var vendorCell = row.find('td:first');
+                var serviceCell = row.find('td:eq(1)');
+                var slider = row.find('.external-dependency-slider');
+                
+                // Skip rows without vendor cell (rowspan rows)
+                if (vendorCell.length === 0) {
+                    vendorCell = row.prevAll('tr').find('td:first').last();
+                }
+                
+                if (vendorCell.length > 0 && serviceCell.length > 0 && slider.length > 0) {
+                    var vendorName = vendorCell.text().trim();
+                    var serviceName = serviceCell.text().trim();
+                    var level = parseInt(slider.val());
+                    var vendorId = slider.data('vendor-id');
+                    
+                    if (vendorName && serviceName && vendorId) {
+                        externalDependencies.push({
+                            VendorId: vendorId,
+                            VendorName: vendorName,
+                            ServiceName: serviceName,
+                            DependencyLevel: level,
+                          //  Comments: externalComments || '',
+                            Type: 'External'
+                        });
+                    }
+                }
+            });
+
             // Prepare JSON data
             var upstreamJson = JSON.stringify(upstreamDependencies);
             var downstreamJson = JSON.stringify(downstreamDependencies);
+            var externalJson = JSON.stringify(externalDependencies);
             
             // Combine all dependencies for dependenciesJson
-            var allDependencies = [...upstreamDependencies, ...downstreamDependencies];
+            var allDependencies = [...upstreamDependencies, ...downstreamDependencies, ...externalDependencies];
             var dependenciesJson = JSON.stringify(allDependencies);
 
             console.log('Saving dependencies:', {
                 processId: processId,
                 upstreamJson: upstreamJson,
                 downstreamJson: downstreamJson,
+                externalJson: externalJson,
                 dependenciesJson: dependenciesJson
             });
 
@@ -1140,6 +1239,7 @@
                 processId: processId,
                 upstreamJson: upstreamJson,
                 downstreamJson: downstreamJson,
+                externalJson: externalJson,
                 dependenciesJson: dependenciesJson
             }).done(function(response) {
                 abp.ui.clearBusy($('#DependencyModal'));

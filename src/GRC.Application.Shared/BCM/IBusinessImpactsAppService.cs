@@ -27,7 +27,7 @@ namespace GRC.BCM
         Task<List<OrganizationUnitDto>> GetAllOrganizationUnitDepartmentsForTableDropdown(long companyId);
         Task<List<BIProcessDto>> GetProcessesByDepartment(int departmentId);
         Task<List<BIProcessDto>> GetProcessesByDepartments(int[] departmentIds);
-        Task SaveProcessDependencies(int processId, string upstreamDependencies, string downstreamDependencies);
+        Task SaveProcessDependencies(int processId, string upstreamDependencies, string downstreamDependencies, string externalDependencies = null);
         Task<GetBIProcessForEditOutput> GetAllBIProcess(int? id);
 
     }

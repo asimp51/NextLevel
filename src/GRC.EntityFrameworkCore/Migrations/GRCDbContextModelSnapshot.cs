@@ -2181,6 +2181,9 @@ namespace GRC.Migrations
                     b.Property<int?>("BCPlanId")
                         .HasColumnType("int");
 
+                    b.Property<string>("BCPlanIds")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
 
@@ -2406,11 +2409,20 @@ namespace GRC.Migrations
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+                    b.Property<string>("BCPRoleIds")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("BCRevoveryStrategyId")
                         .HasColumnType("int");
 
                     b.Property<int?>("BIProcessId")
                         .HasColumnType("int");
+
+                    b.Property<string>("BIProcessIds")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("BackUBCPRoleIds")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
@@ -2426,6 +2438,9 @@ namespace GRC.Migrations
 
                     b.Property<DateTime?>("DeletionTime")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("DependencyJson")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
@@ -2478,11 +2493,20 @@ namespace GRC.Migrations
                     b.Property<string>("Teams")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("TeamsIds")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 
                     b.Property<string>("Title")
                         .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long?>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("VendorsIds")
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
@@ -2951,6 +2975,9 @@ namespace GRC.Migrations
                     b.Property<string>("DownstreamDependenciesJson")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("ExternalDependenciesJson")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
@@ -3206,6 +3233,9 @@ namespace GRC.Migrations
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+                    b.Property<string>("BackupResource")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
 
@@ -3243,6 +3273,9 @@ namespace GRC.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("PrimaryPhone")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PrimaryResource")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("SecondaryAddress")

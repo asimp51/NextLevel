@@ -177,7 +177,7 @@
 
             biProcess.UpstreamDependenciesJson = dependencyData.UpstreamDependenciesJson;
             biProcess.DownstreamDependenciesJson = dependencyData.DownstreamDependenciesJson;            
-            biProcess.DependenciesJson = dependencyData).DependenciesJson;
+            biProcess.DependenciesJson = dependencyData.DependenciesJson;
 
             _modalManager.setBusy(true);
             _biProcessesService.createOrEdit(

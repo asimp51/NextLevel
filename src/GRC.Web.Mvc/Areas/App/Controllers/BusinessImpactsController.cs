@@ -27,11 +27,13 @@ namespace GRC.Web.Areas.App.Controllers
     {
         private readonly IBusinessImpactsAppService _businessImpactsAppService;
         private readonly IBIProcessesAppService _biProcessesAppService;
+        private readonly IBIVendorsAppService _biVendorsAppService;
 
-        public BusinessImpactsController(IBIProcessesAppService biProcessesAppService,IBusinessImpactsAppService businessImpactsAppService)
+        public BusinessImpactsController(IBIProcessesAppService biProcessesAppService, IBusinessImpactsAppService businessImpactsAppService, IBIVendorsAppService biVendorsAppService)
         {
             _biProcessesAppService = biProcessesAppService;
             _businessImpactsAppService = businessImpactsAppService;
+            _biVendorsAppService = biVendorsAppService;
 
         }
         public ActionResult Setup()
@@ -111,6 +113,7 @@ namespace GRC.Web.Areas.App.Controllers
             var viewModel = new CreateOrEditBIProcessModalViewModel()
             {
                 BusinessImpactOrganizationUnitList = await _businessImpactsAppService.GetAllOrganizationUnitForTableDropdown(),
+                BIVendorVendorList = await _biVendorsAppService.GetAllVendorForTableDropdown(),
                 BIProcess = getBIProcessForEditOutput.BIProcess,
                 RiskActivityActivity = departmentName,
                 RiskActivityId = departmentId,
@@ -134,14 +137,14 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
         [HttpPost]
-        public async Task<JsonResult> SaveProcessDependencies(int processId, string upstreamDependencies, string downstreamDependencies)
+        public async Task<JsonResult> SaveProcessDependencies(int processId, string upstreamDependencies, string downstreamDependencies, string externalDependencies)
         {
             try
             {
                 // Save dependencies to BIGeneral table (authoritative source)
                 // This will make ProcessVC load from BIGeneral on subsequent visits
-                await _businessImpactsAppService.SaveProcessDependencies(processId, upstreamDependencies, downstreamDependencies);
-                return Json(new { success = true, message = "Dependencies saved successfully to BIGeneral table" });
+                await _businessImpactsAppService.SaveProcessDependencies(processId, upstreamDependencies, downstreamDependencies, externalDependencies);
+                return Json(new { success = true, message = "All dependencies (upstream, downstream, and external) saved successfully to BIGeneral table" });
             }
             catch (Exception ex)
             {

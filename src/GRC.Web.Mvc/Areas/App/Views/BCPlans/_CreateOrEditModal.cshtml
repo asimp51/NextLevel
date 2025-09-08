@@ -914,7 +914,7 @@
             <div class="card-header" id="raciHeading">
                 <h5 class="mb-0">
                     <button class="btn btn-link collapsed" type="button" data-toggle="collapse" data-target="#raciCollapse" aria-expanded="false" aria-controls="raciCollapse">
-                        <i class="fas fa-table text-info mr-2"></i>RACI Matrix
+                            <i class="fas fa-table text-info mr-2"></i>BCP Steps
                         <i class="fas fa-chevron-down float-right mt-1"></i>
                     </button>
                 </h5>
@@ -1011,7 +1011,8 @@
             <div class="card-header" id="additionalHeading">
                 <h5 class="mb-0">
                     <button class="btn btn-link collapsed" type="button" data-toggle="collapse" data-target="#additionalCollapse" aria-expanded="false" aria-controls="additionalCollapse">
-                        <i class="fas fa-info-circle text-secondary mr-2"></i>Additional Information
+                        <i class="fas fa-info-circle text-secondary mr-2"></i>Recovery strategy Detail
+
                         <i class="fas fa-chevron-down float-right mt-1"></i>
                     </button>
                 </h5>
@@ -1027,18 +1028,78 @@
                             }
                         </select>
                     </div>
-                    <div class="form-group">
-                        <label for="linkedProcessesSelect">@L("LinkedProcess")</label>
-                        <select id="linkedProcessesSelect" class="form-control" multiple="multiple" style="width: 100%;">
-                            @foreach (var biProcess in Model.BCPlanBIProcessList)
-                            {
-                                <option value="@biProcess.Id">@biProcess.DisplayName</option>
-                            }
-                        </select>
-                    </div>
+                  
                 </div>
             </div>
         </div>
+
+
+        <!--Linked Process-->
+
+            <div class="card mb-3">
+                <div class="card-header" id="linkedHeading">
+                    <h5 class="mb-0">
+                        <button class="btn btn-link collapsed" type="button" data-toggle="collapse" data-target="#linkedCollapse" aria-expanded="false" aria-controls="linkedCollapse">
+                            <i class="fas fa-info-circle text-secondary mr-2"></i>Linked Processes
+
+                            <i class="fas fa-chevron-down float-right mt-1"></i>
+                        </button>
+                    </h5>
+                </div>
+                <div id="linkedCollapse" class="collapse" aria-labelledby="linkedHeading" data-parent="#regular-form-content">
+                    <div class="card-body">
+                  
+                        <div class="form-group">
+                            <label for="linkedProcessesSelect">@L("LinkedProcess")</label>
+                            <select id="linkedProcessesSelect" class="form-control" multiple="multiple" style="width: 100%;">
+                                @foreach (var biProcess in Model.BCPlanBIProcessList)
+                                {
+                                    <option value="@biProcess.Id">@biProcess.DisplayName</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <!--Dependency Process-->
+
+            <div class="card mb-3">
+                <div class="card-header" id="dependencyHeading">
+                    <h5 class="mb-0">
+                        <button class="btn btn-link collapsed" type="button" data-toggle="collapse" data-target="#dependencyCollapse" aria-expanded="false" aria-controls="dependencyCollapse">
+                            <i class="fas fa-info-circle text-secondary mr-2"></i>Dependency Detail
+
+                            <i class="fas fa-chevron-down float-right mt-1"></i>
+                        </button>
+                    </h5>
+                </div>
+                <div id="dependencyCollapse" class="collapse" aria-labelledby="dependencyHeading" data-parent="#regular-form-content">
+                    <div class="card-body">
+
+                     
+                    </div>
+                </div>
+            </div>
+
+            <!--Contact Process-->
+
+            <div class="card mb-3">
+                <div class="card-header" id="contactHeading">
+                    <h5 class="mb-0">
+                        <button class="btn btn-link collapsed" type="button" data-toggle="collapse" data-target="#contactCollapse" aria-expanded="false" aria-controls="contactCollapse">
+                            <i class="fas fa-info-circle text-secondary mr-2"></i>Contact Detail
+
+                            <i class="fas fa-chevron-down float-right mt-1"></i>
+                        </button>
+                    </h5>
+                </div>
+                <div id="contactCollapse" class="collapse" aria-labelledby="contactHeading" data-parent="#regular-form-content">
+                    <div class="card-body">
+                    </div>
+                </div>
+            </div>
 
         <div id="matrix-view-container"></div>
 

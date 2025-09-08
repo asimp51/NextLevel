@@ -22,6 +22,12 @@
             modalClass: 'CreateOrEditBCExerciseModal'
         });
 
+        var _executeExerciseModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/BCExercises/ExecuteExerciseModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/BCExercises/_ExecuteExerciseModal.js',
+            modalClass: 'ExecuteExerciseModal'
+        });
+
 
 
         var _entityTypeHistoryModal = app.modals.EntityTypeHistoryModal.create();
@@ -94,6 +100,16 @@
                                 },
                                 action: function (data) {
                                     _createOrEditModal.open({ id: data.record.bcExercise.id });
+                                }
+                            },
+                            {
+                                text: 'Execute Exercise',
+                                iconStyle: 'fas fa-play mr-2',
+                                visible: function (data) {
+                                    return data.record.bcExercise.id != null;
+                                },
+                                action: function (data) {
+                                    _executeExerciseModal.open({ id: data.record.bcExercise.id });
                                 }
                             },
                             {
@@ -236,6 +252,10 @@
 
 
         abp.event.on('app.createOrEditBCExerciseModalSaved', function () {
+            getBCExercises();
+        });
+
+        abp.event.on('app.executeExerciseCompleted', function () {
             getBCExercises();
         });
 

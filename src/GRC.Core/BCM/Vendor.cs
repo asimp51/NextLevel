@@ -34,6 +34,9 @@ namespace GRC.BCM
         public virtual string PrimaryEmail { get; set; }
 
         public virtual string SecondaryEmail { get; set; }
+        public virtual string PrimaryResource { get; set; }
+        public virtual string BackupResource { get; set; }
+
 
         public virtual string TaxId { get; set; }
 

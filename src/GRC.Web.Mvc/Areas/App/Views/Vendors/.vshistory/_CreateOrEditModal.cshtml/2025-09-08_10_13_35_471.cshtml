@@ -1,0 +1,213 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.Vendors
+@model CreateOrEditVendorModalViewModel
+@using Abp.Extensions
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditVendor")) : L("CreateNewVendor")))
+
+<div class="modal-body">
+        <div id="VendorInformationsTab">
+            <form name="VendorInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.Vendor.Id" />
+                }
+
+				
+               
+				
+								<div class="form-group">
+									<label for="Vendor_SupplierName">@L("SupplierName")</label>
+									<input class="form-control" id="Vendor_SupplierName" value="@Model.Vendor.SupplierName" type="text" name="supplierName"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="Vendor_Services">@L("Services")</label>
+				<textarea class="form-control" id="Vendor_Services" name="services" placeholder="Enter Semicolon seperated values">@Model.Vendor.Services</textarea>
+								</div>
+					
+								<div class="form-group">
+									<label for="Vendor_Location">@L("Location")</label>
+									<input class="form-control m-input" id="Vendor_Location" value="@Model.Vendor.Location?.ToString(CultureInfo.InvariantCulture)" type="text" name="location"  />
+								</div>
+
+			<div class="form-group">
+				<label for="BCSoftware_IsCritical">@L("IsCritical")</label>
+				<div class="frame-wrap">
+					<div class="custom-control custom-radio custom-control-inline">
+						<input type="radio" class="custom-control-input" id="BCSoftware_IsCritical1" value="1" name="isCritical" @Html.Raw(Model.Vendor.IsCritical == 1 ? "checked=\"checked\"" : "")>
+						<label class="custom-control-label" for="BCSoftware_IsCritical1">@L("Yes")</label>
+					</div>
+					<div class="custom-control custom-radio custom-control-inline">
+						<input type="radio" class="custom-control-input" id="BCSoftware_IsCritical2" value="2" name="isCritical" @Html.Raw(Model.Vendor.IsCritical == 2 ? "checked=\"checked\"" : "")>
+						<label class="custom-control-label" for="BCSoftware_IsCritical2">@L("No")</label>
+					</div>
+
+				</div>
+			</div>
+								
+
+			<div class="row">
+				<div class="col-md-6">
+					<div class="form-group">
+						<label for="Vendor_PrimaryAddress">@L("PrimaryAddress")</label>
+						<input class="form-control" id="Vendor_PrimaryAddress" value="@Model.Vendor.PrimaryAddress" type="text" name="primaryAddress" />
+					</div>
+				</div>
+				<div class="col-md-6">
+					<div class="form-group">
+						<label for="Vendor_SecondaryAddress">@L("SecondaryAddress")</label>
+						<input class="form-control" id="Vendor_SecondaryAddress" value="@Model.Vendor.SecondaryAddress" type="text" name="secondaryAddress" />
+					</div>
+				</div>
+			</div>
+								
+					
+								
+			<div class="row">
+				<div class="col-md-6">
+					<div class="form-group">
+						<label for="Vendor_PrimaryContactPerson">@L("PrimaryContactPerson")</label>
+						<input class="form-control" id="Vendor_PrimaryContactPerson" value="@Model.Vendor.PrimaryContactPerson" type="text" name="primaryContactPerson" />
+					</div>
+				</div>
+				<div class="col-md-6">
+					<div class="form-group">
+						<label for="Vendor_SecondaryContactPerson">@L("SecondaryContactPerson")</label>
+						<input class="form-control" id="Vendor_SecondaryContactPerson" value="@Model.Vendor.SecondaryContactPerson" type="text" name="secondaryContactPerson" />
+					</div>
+				</div>
+			</div>
+								
+					
+								
+
+			<div class="row">
+				<div class="col-md-6">
+					<div class="form-group">
+						<label for="Vendor_PrimaryPhone">@L("PrimaryPhone")</label>
+						<input class="form-control" id="Vendor_PrimaryPhone" value="@Model.Vendor.PrimaryPhone" type="text" name="primaryPhone" />
+					</div>
+				</div>
+				<div class="col-md-6">
+					<div class="form-group">
+						<label for="Vendor_SecondaryPhone">@L("SecondaryPhone")</label>
+						<input class="form-control" id="Vendor_SecondaryPhone" value="@Model.Vendor.SecondaryPhone" type="text" name="secondaryPhone" />
+					</div>
+				</div>
+			</div>
+					
+							
+					
+								
+
+			<div class="row">
+				<div class="col-md-6">
+					<div class="form-group">
+						<label for="Vendor_PrimaryEmail">@L("PrimaryEmail")</label>
+						<input class="form-control" id="Vendor_PrimaryEmail" value="@Model.Vendor.PrimaryEmail" type="text" name="primaryEmail" />
+					</div>
+				</div>
+				<div class="col-md-6">
+					<div class="form-group">
+						<label for="Vendor_SecondaryEmail">@L("SecondaryEmail")</label>
+						<input class="form-control" id="Vendor_SecondaryEmail" value="@Model.Vendor.SecondaryEmail" type="text" name="secondaryEmail" />
+					</div>
+				</div>
+			</div>
+
+			<div class="row">
+				<div class="col-md-6">
+					<div class="form-group">
+						<label for="Vendor_PrimaryResource">@L("PrimaryResource")</label>
+						<ejs-dropdowntree showCheckBox="true" id="Vendor_PrimaryResource" name="primaryResource[]" 
+										 width="100%" 
+										 popupHeight="350px" 
+										 allowFiltering="true"
+										 cssClass="ddt-template" 
+										 placeholder="Select primary resource"
+										 headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+										 itemTemplate="${conditionalTemplate(data)}"
+										 valueTemplate="${valueTemplate(data)}"
+										 data-initial-value="@(Model.IsEditMode ? Model.Vendor.PrimaryResource : "")">
+							<e-dropdowntree-treeSettings autoCheck="true"></e-dropdowntree-treeSettings>
+							<e-dropdowntree-fields dataSource="@Model.VendorUserList" 
+												  value="Id" 
+												  parentValue="ParentId" 
+												  text="Fullname" 
+												  hasChildren="HasTeam" 
+												  expanded="Expanded" 
+												  selected="selected"
+												  selectable="selectable"
+												  imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}">
+							</e-dropdowntree-fields>
+						</ejs-dropdowntree>
+					</div>
+				</div>
+				<div class="col-md-6">
+					<div class="form-group">
+						<label for="Vendor_BackupResource">@L("BackupResource")</label>
+						<ejs-dropdowntree showCheckBox="true" id="Vendor_BackupResource" name="backupResource[]" 
+										 width="100%" 
+										 popupHeight="350px" 
+										 allowFiltering="true"
+										 cssClass="ddt-template" 
+										 placeholder="Select backup resource"
+										 headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+										 itemTemplate="${conditionalTemplate(data)}"
+										 valueTemplate="${valueTemplate(data)}"
+										 data-initial-value="@(Model.IsEditMode ? Model.Vendor.BackupResource : "")">
+							<e-dropdowntree-treeSettings autoCheck="true"></e-dropdowntree-treeSettings>
+							<e-dropdowntree-fields dataSource="@Model.VendorUserList" 
+												  value="Id" 
+												  parentValue="ParentId" 
+												  text="Fullname" 
+												  hasChildren="HasTeam" 
+												  expanded="Expanded" 
+												  selected="selected"
+												  selectable="selectable"
+												  imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}">
+							</e-dropdowntree-fields>
+						</ejs-dropdowntree>
+					</div>
+				</div>
+			</div>
+					
+								
+					
+								
+					
+								@* <div class="form-group">
+									<label for="Vendor_TaxId">@L("TaxId")</label>
+									<input class="form-control" id="Vendor_TaxId" value="@Model.Vendor.TaxId" type="text" name="taxId"     />
+								</div> *@
+					
+                
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
+
+<script type="text/javascript">
+    var data = @Html.Raw(Json.Serialize(Model.VendorUserList));
+
+    function conditionalTemplate(data) {
+        if (data.UserId) {
+            return "<div class='ename'><img class='eimg' src='/Profile/GetProfilePictureByUser?userId=" + data.UserId + "' alt='" + data.Fullname + "' /><div class='ename'>" + data.Fullname + "</div><div class='job'>" + (data.DesignationTitle || '') + "</div></div>";
+        } else {
+            return "<div class='ename'>" + data.Fullname + "</div>";
+        }
+    }
+
+    function valueTemplate(data) {
+        if (data.UserId) {
+            return "<span class='e-multi-select-wrapper'><img class='value-template' src='/Profile/GetProfilePictureByUser?userId=" + data.UserId + "' alt='" + data.Fullname + "' /><span class='value-text'>" + data.Fullname + "</span></span>";
+        } else {
+            return "<span class='value-text'>" + data.Fullname + "</span>";
+        }
+    }
+</script>

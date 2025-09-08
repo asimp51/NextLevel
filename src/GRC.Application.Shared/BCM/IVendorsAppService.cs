@@ -4,6 +4,8 @@ using Abp.Application.Services;
 using Abp.Application.Services.Dto;
 using GRC.BCM.Dtos;
 using GRC.Dto;
+using System.Collections.Generic;
+using GRC.MRM.Dtos;
 
 namespace GRC.BCM
 {
@@ -16,6 +18,10 @@ namespace GRC.BCM
         Task CreateOrEdit(CreateOrEditVendorDto input);
 
         Task Delete(EntityDto input);
+
+        Task<IEnumerable<Employee>> UserListWithDepartment();
+
+        Task<List<string>> GetServicesForVendors(int[] vendorIds);
 
     }
 }

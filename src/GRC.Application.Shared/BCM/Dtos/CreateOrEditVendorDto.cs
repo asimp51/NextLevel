@@ -31,6 +31,10 @@ namespace GRC.BCM.Dtos
 
         public string SecondaryEmail { get; set; }
 
+        public string PrimaryResource { get; set; }
+
+        public string BackupResource { get; set; }
+
         public string TaxId { get; set; }
 
     }

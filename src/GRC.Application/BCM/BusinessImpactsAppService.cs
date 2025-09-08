@@ -383,7 +383,7 @@ namespace GRC.BCM
                 .ToListAsync();
         }
 
-        public async Task SaveProcessDependencies(int processId, string upstreamDependencies, string downstreamDependencies)
+        public async Task SaveProcessDependencies(int processId, string upstreamDependencies, string downstreamDependencies, string externalDependencies = null)
         {
             // Save to BIGeneral table as authoritative source
             // First find or create BIGeneral record for this process
@@ -398,7 +398,8 @@ namespace GRC.BCM
                     TenantId = AbpSession.TenantId,
                     UpstreamDependenciesJson = upstreamDependencies,
                     DownstreamDependenciesJson = downstreamDependencies,
-                    DependenciesJson = $"{{\"upstream\":{upstreamDependencies ?? "[]"},\"downstream\":{downstreamDependencies ?? "[]"}}}"
+                    ExternalDependenciesJson = externalDependencies,
+                    DependenciesJson = $"{{\"upstream\":{upstreamDependencies ?? "[]"},\"downstream\":{downstreamDependencies ?? "[]"},\"external\":{externalDependencies ?? "[]"}}}"
                 };
                 await _biGeneralRepository.InsertAsync(biGeneral);
             }
@@ -407,7 +408,8 @@ namespace GRC.BCM
                 // Update existing BIGeneral record
                 biGeneral.UpstreamDependenciesJson = upstreamDependencies;
                 biGeneral.DownstreamDependenciesJson = downstreamDependencies;
-                biGeneral.DependenciesJson = $"{{\"upstream\":{upstreamDependencies ?? "[]"},\"downstream\":{downstreamDependencies ?? "[]"}}}";
+                biGeneral.ExternalDependenciesJson = externalDependencies;
+                biGeneral.DependenciesJson = $"{{\"upstream\":{upstreamDependencies ?? "[]"},\"downstream\":{downstreamDependencies ?? "[]"},\"external\":{externalDependencies ?? "[]"}}}";
                 await _biGeneralRepository.UpdateAsync(biGeneral);
             }
         }

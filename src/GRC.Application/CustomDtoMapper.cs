@@ -133,6 +133,8 @@ namespace GRC
         {
             configuration.CreateMap<TenantDto1, Tenant>().ReverseMap();
             configuration.CreateMap<CreateOrEditBCExerciseDto, BCExercise>().ReverseMap();
+            configuration.CreateMap<CreateOrEditBCExerciseDto1, BCExercise>().ReverseMap();
+
             configuration.CreateMap<BCExerciseDto, BCExercise>().ReverseMap();
             configuration.CreateMap<CreateOrEditDifficultyTypeDto, DifficultyType>().ReverseMap();
             configuration.CreateMap<DifficultyTypeDto, DifficultyType>().ReverseMap();

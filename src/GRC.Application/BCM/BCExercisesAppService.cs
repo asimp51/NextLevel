@@ -28,13 +28,15 @@ namespace GRC.BCM
         private readonly IRepository<BCExercise> _bcExerciseRepository;
         private readonly IRepository<ExerciseType, int> _lookup_exerciseTypeRepository;
         private readonly IRepository<DifficultyType, int> _lookup_difficultyTypeRepository;
+        private readonly IRepository<BCPlan> _lookup_bcPlanRepository;
         private readonly IStoreProcedureRepository _storeProcedureRepository;
 
-        public BCExercisesAppService(IRepository<BCExercise> bcExerciseRepository, IRepository<ExerciseType, int> lookup_exerciseTypeRepository, IRepository<DifficultyType, int> lookup_difficultyTypeRepository, IStoreProcedureRepository storeProcedureRepository)
+        public BCExercisesAppService(IRepository<BCExercise> bcExerciseRepository, IRepository<ExerciseType, int> lookup_exerciseTypeRepository, IRepository<DifficultyType, int> lookup_difficultyTypeRepository, IRepository<BCPlan> lookup_bcPlanRepository, IStoreProcedureRepository storeProcedureRepository)
         {
             _bcExerciseRepository = bcExerciseRepository;
             _lookup_exerciseTypeRepository = lookup_exerciseTypeRepository;
             _lookup_difficultyTypeRepository = lookup_difficultyTypeRepository;
+            _lookup_bcPlanRepository = lookup_bcPlanRepository;
             _storeProcedureRepository = storeProcedureRepository;
 
         }
@@ -165,6 +167,25 @@ namespace GRC.BCM
             }
         }
 
+        public async Task<GetBCExerciseForEditOutput> GetExercise(EntityDto input)
+        {
+            var bcExercise = await _bcExerciseRepository.FirstOrDefaultAsync(input.Id);
+
+            var output = new GetBCExerciseForEditOutput { ExecuteExercise = ObjectMapper.Map<CreateOrEditBCExerciseDto1>(bcExercise) };
+
+           
+
+            return output;
+        }
+
+        public async Task ExecuteExercise(CreateOrEditBCExerciseDto1 input)
+        {
+            var bcExercise = await _bcExerciseRepository.FirstOrDefaultAsync((int)input.Id);
+            ObjectMapper.Map(input, bcExercise);
+        }
+
+
+
         [AbpAuthorize(AppPermissions.Pages_BCExercises_Create)]
         protected virtual async Task Create(CreateOrEditBCExerciseDto input)
         {
@@ -211,6 +232,17 @@ namespace GRC.BCM
                 {
                     Id = difficultyType.Id,
                     DisplayName = difficultyType == null || difficultyType.Title == null ? "" : difficultyType.Title.ToString()
+                }).ToListAsync();
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_BCExercises)]
+        public async Task<List<BCExerciseBCPlanLookupTableDto>> GetAllBCPlanForTableDropdown()
+        {
+            return await _lookup_bcPlanRepository.GetAll()
+                .Select(bcPlan => new BCExerciseBCPlanLookupTableDto
+                {
+                    Id = bcPlan.Id,
+                    DisplayName = bcPlan == null || bcPlan.Title == null ? "" : bcPlan.Title.ToString()
                 }).ToListAsync();
         }
 

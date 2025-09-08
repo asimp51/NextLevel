@@ -1,0 +1,422 @@
+﻿@using GRC.Web.Areas.App.Models.BCExercises
+@using GRC.Web.Areas.App.Models.Common.Modals
+@model CreateOrEditBCExerciseModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel("Execute Exercise - " + Model.BCExercise.Title))
+
+<div class="modal-body" style="max-height: 80vh; overflow-y: auto;">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    
+    <style>
+        .execute-exercise-container {
+            color: #333;
+            line-height: 1.6;
+        }
+        .form-section {
+            margin-bottom: 30px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #341F97;
+        }
+        .form-section h2 {
+            color: #341F97;
+            margin-top: 0;
+            font-size: 22px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+        .form-section h3 {
+            color: #4A37BC;
+            font-size: 18px;
+            margin: 15px 0 10px;
+        }
+        .form-section label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #341F97;
+        }
+        .form-section input[type="text"],
+        .form-section input[type="date"],
+        .form-section input[type="time"],
+        .form-section select,
+        .form-section textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+        .form-section textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        .required::after {
+            content: " *";
+            color: #e74c3c;
+        }
+        .btn-secondary {
+            background: #4A37BC;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            margin: 15px 0;
+        }
+        .btn-secondary:hover {
+            background: #3d2d9c;
+        }
+        .btn-add {
+            background: #5a6268;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            border-radius: 4px;
+            margin: 5px;
+            cursor: pointer;
+        }
+        .btn-add:hover {
+            background: #495057;
+        }
+        .btn-remove {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            font-size: 14px;
+            border-radius: 4px;
+            margin: 5px;
+            cursor: pointer;
+        }
+        .btn-remove:hover {
+            background: #bd2130;
+        }
+        .multi-select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background-color: white;
+            min-height: 150px;
+        }
+        .multi-select option {
+            padding: 8px;
+            margin: 4px 0;
+            border-radius: 4px;
+        }
+        .multi-select option:hover {
+            background-color: #F0EDFF;
+        }
+        .plan-review-container {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 25px;
+            background-color: white;
+        }
+        .plan-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        .plan-title {
+            font-weight: bold;
+            color: #341F97;
+            font-size: 18px;
+        }
+        .task-section {
+            background-color: #F0EDFF;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        .icon {
+            margin-right: 8px;
+            color: #341F97;
+        }
+        .row-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 10px;
+        }
+        .plan-select-section {
+            margin-bottom: 20px;
+        }
+        .file-upload {
+            margin: 15px 0;
+            padding: 15px;
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+        }
+        .file-upload p {
+            margin: 0;
+            color: #6c757d;
+        }
+        .execute-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+        }
+        .execute-table th, .execute-table td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        .execute-table th {
+            background-color: #F0EDFF;
+            color: #341F97;
+            font-weight: bold;
+        }
+        .execute-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .execute-table tr:hover {
+            background-color: #f1f1f1;
+        }
+        .checkbox-cell {
+            text-align: center;
+        }
+        .time-range {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .time-range span {
+            font-weight: 600;
+        }
+        .analytics-container {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+        .analytics-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #341F97;
+        }
+        .analytics-bar {
+            height: 20px;
+            background-color: #e9ecef;
+            border-radius: 4px;
+            margin-bottom: 8px;
+            overflow: hidden;
+        }
+        .analytics-fill {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .signature-line {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px dashed #ccc;
+        }
+    </style>
+
+    <div class="execute-exercise-container">
+        <div style="text-align: center; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid #eaeaea;">
+            <h1 style="color: #341F97; margin-bottom: 10px; font-size: 28px;">
+                <i class="fas fa-clipboard-list icon"></i>Business Continuity Plan Walkthrough
+            </h1>
+            <p style="color: #5a6268; font-size: 16px; max-width: 800px; margin: 0 auto;">
+                A structured group discussion to review the BC plan step-by-step, validate its accuracy, identify gaps, and ensure understanding of roles and responsibilities.
+            </p>
+        </div>
+
+        <form id="walkthroughForm" name="ExecuteExerciseForm" role="form" novalidate class="form-validation">
+            @if (Model.IsEditMode)
+            {
+                <input type="hidden" name="Id" id="Id" value="@Model.BCExercise.Id" />
+            }
+
+            <div class="form-section">
+                <h2><i class="fas fa-info-circle icon"></i>Exercise Details</h2>
+                
+                <label>Exercise Title</label>
+                <input type="text" value="@Model.BCExercise.Title" readonly style="background-color: #f8f9fa; color: #6c757d;">
+                
+                <label>Exercise Description</label>
+                <textarea readonly style="background-color: #f8f9fa; color: #6c757d; min-height: 80px;">@Model.BCExercise.Description</textarea>
+                
+                <label for="dateRange" class="required">Date of Walkthrough</label>
+                <input type="text" id="dateRange" class="flatpickr-input" name="dateRange" required placeholder="Select date range">
+                
+                <div class="time-range">
+                    <span>Time:</span>
+                    <input type="time" id="timeFrom" name="timeFrom" required>
+                    <span>to</span>
+                    <input type="time" id="timeTo" name="timeTo" required>
+                </div>
+                
+                <label for="facilitator" class="required">Facilitator</label>
+                <input type="text" id="facilitator" name="facilitator" required placeholder="Name of session facilitator">
+            </div>
+
+            <div class="form-section">
+                <h2><i class="fas fa-users icon"></i>Attendees</h2>
+                <p>Select all team members attending this walkthrough session:</p>
+                
+                <label for="ExecuteExercise_Attendees" class="required">Attendees</label>
+                <ejs-dropdowntree showCheckBox="true" id="ExecuteExercise_Attendees" name="attendees[]"
+                                  width="100%"
+                                  popupHeight="350px"
+                                  allowFiltering="true"
+                                  cssClass="ddt-template"
+                                  placeholder="Select attendees"
+                                  headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                  itemTemplate="${conditionalTemplate(data)}"
+                                  valueTemplate="${valueTemplate(data)}">
+                    <e-dropdowntree-treeSettings autoCheck="true"></e-dropdowntree-treeSettings>
+                    <e-dropdowntree-fields dataSource="@Model.BCExerciseUserList"
+                                           value="Id"
+                                           parentValue="ParentId"
+                                           text="Fullname"
+                                           hasChildren="HasTeam"
+                                           expanded="Expanded"
+                                           selected="selected"
+                                           selectable="selectable"
+                                           imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}">
+                    </e-dropdowntree-fields>
+                </ejs-dropdowntree>
+            </div>
+
+            <div class="form-section">
+                <h2><i class="fas fa-file-alt icon"></i>Plan Selection</h2>
+                
+                <div class="plan-select-section">
+                    <label for="BCPlanIds" class="required">Select Plans to Review</label>
+                    @Html.DropDownList("BCPlanIds", new SelectList(Model.BCExerciseBCPlanList, "Id", "DisplayName"), "-- Select BC Plans --", new { @class = "form-control", @multiple = "multiple", @id = "BCPlanIds" })
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2><i class="fas fa-search icon"></i>Section-by-Section Review</h2>
+                
+                <div id="planReviewContainer">
+                    <!-- Plan review sections will be dynamically added here -->
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2><i class="fas fa-tasks icon"></i>General Gaps Identification</h2>
+                <label for="gaps">List any general gaps, inconsistencies, or areas for improvement identified during the walkthrough:</label>
+                <textarea id="gaps" name="gaps" placeholder="Describe any general issues found"></textarea>
+                
+                <div class="file-upload">
+                    <p><i class="fas fa-cloud-upload-alt"></i> Drop files here or click to upload</p>
+                </div>
+                
+                <div class="task-section">
+                    <h3><i class="fas fa-plus-circle icon"></i>Task Creation</h3>
+                    <p>Create tasks to address the identified gaps:</p>
+                    <button type="button" class="btn-add"><i class="fas fa-plus icon"></i>Add Task</button>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2><i class="fas fa-chart-line icon"></i>Exercise Evaluation</h2>
+                
+                <label for="successRating" class="required">How successful was the exercise in meeting its objectives?</label>
+                <select id="successRating" name="successRating" required>
+                    <option value="">-- Select rating --</option>
+                    <option value="1">1 - Not Successful (Objectives not met)</option>
+                    <option value="2">2 - Partially Successful (Some objectives met)</option>
+                    <option value="3">3 - Moderately Successful (Most objectives met)</option>
+                    <option value="4">4 - Very Successful (All objectives met)</option>
+                    <option value="5">5 - Extremely Successful (Exceeded objectives)</option>
+                </select>
+                
+                <label for="participantFeedback">Feedback from participants about the exercise</label>
+                <textarea id="participantFeedback" name="participantFeedback" placeholder="Enter participant feedback"></textarea>
+                
+                <label for="suggestions">Suggestions for Improving Future Exercises</label>
+                <textarea id="suggestions" name="suggestions" placeholder="What could be done better in future exercises?"></textarea>
+            </div>
+
+            <div class="signature-line">
+                <label for="signature" class="required">Facilitator's Signature</label>
+                <input type="text" id="signature" name="signature" required placeholder="Type your full name to sign">
+            </div>
+            
+            <p style="text-align: center; margin-top: 30px; color: #6c757d; font-size: 14px;">
+                This form follows ISO 22301 guidelines for Business Continuity Plan walkthrough exercises.
+            </p>
+        </form>
+    </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
+
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="~/view-resources/Areas/App/Views/BCExercises/_ExecuteExerciseModal.js" asp-append-version="true"></script>
+
+<script type="text/javascript">
+    var data = @Html.Raw(Json.Serialize(Model.BCExerciseUserList));
+    
+    $(document).ready(function () {
+        var dropDownTreeInstance = ej.base.getComponent(document.getElementById('ExecuteExercise_Attendees'), 'dropdowntree');
+        
+        // Set existing selected attendees if in edit mode
+        @if (Model.IsEditMode && !string.IsNullOrEmpty(Model.BCExercise.Participants))
+        {
+            <text>
+            try {
+                var str_array = '@Model.BCExercise.Participants'.split(',').map(Number);
+                console.log('ExecuteExercise - Saved attendee IDs:', str_array);
+                console.log('ExecuteExercise - Data structure sample:', data.length > 0 ? data[0] : 'No data');
+                
+                // Filter data to find items matching the saved user IDs and get their composite IDs
+                var selectedIds = data.filter(item => str_array.includes(parseInt(item.userId)))
+                    .map(item => item.id);
+                
+                console.log('ExecuteExercise - Found composite IDs:', selectedIds);
+                
+                if (selectedIds && selectedIds.length > 0) {
+                    // Set the selected value based on the composite id of the matched items
+                    dropDownTreeInstance.value = selectedIds;
+                    dropDownTreeInstance.dataBind();
+                    console.log('ExecuteExercise - Dropdown tree value set successfully');
+                }
+            } catch (e) {
+                console.log('Error setting selected attendees:', e);
+            }
+            </text>
+        }
+        
+        // Set existing selected BCPlanIds if in edit mode
+        @if (Model.IsEditMode && !string.IsNullOrEmpty(Model.BCExercise.BCPlanIds))
+        {
+            <text>
+            try {
+                var bcPlanIdsArray = '@Model.BCExercise.BCPlanIds'.split(',');
+                console.log('ExecuteExercise - Saved BC Plan IDs:', bcPlanIdsArray);
+                
+                // Set the selected values for BCPlanIds dropdown
+                $('#BCPlanIds').val(bcPlanIdsArray).trigger('change');
+                console.log('ExecuteExercise - BC Plan IDs set successfully');
+            } catch (e) {
+                console.log('Error setting selected BC Plan IDs:', e);
+            }
+            </text>
+        }
+    });
+</script>
+
+<ejs-scripts></ejs-scripts>
