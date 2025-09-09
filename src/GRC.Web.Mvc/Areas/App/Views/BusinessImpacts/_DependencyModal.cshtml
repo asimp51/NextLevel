@@ -167,6 +167,8 @@
                     <form name="BIProcessInformationsForm" role="form" novalidate class="form-validation">
 
                         <input type="hidden" name="id" value="@Model.BIProcess.Id" />
+                        <input type="hidden" name="title" value="@Model.BIProcess.Title" />
+                        <input type="hidden" name="organizationUnitId" value="@Model.BIProcess.OrganizationUnitId" />
 
                         <!-- Hidden fields for storing dependency JSON data from BIProcess (fallback) -->
                         <input type="hidden" id="hiddenBIProcessUpstreamDependenciesJson" name="biProcessUpstreamDependenciesJson" value="@Model.BIProcess?.UpstreamDependenciesJson" />
@@ -1039,9 +1041,9 @@
 
         // Function to get highest dependency level in table
         function getHighestLevelInTable(type) {
-            var tableSelector = type === 'upstream' ? '#upstreamDependencyTable tbody' : 
-                               type === 'downstream' ? '#downstreamDependencyTable tbody' : 
-                               '#externalDependencyTable tbody';
+            var tableSelector = type === 'upstream' ? '#upstreamTableBody' : 
+                               type === 'downstream' ? '#downstreamTableBody' : 
+                               '#externalTableBody';
             var sliderClass = type === 'upstream' ? '.upstream-slider' : 
                              type === 'downstream' ? '.downstream-slider' : 
                              '.external-dependency-slider';

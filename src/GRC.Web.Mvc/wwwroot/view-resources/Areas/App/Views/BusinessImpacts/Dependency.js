@@ -36,6 +36,7 @@
 
         // Load first company and its departments on page load (like ContextOfOrganizations)
         setTimeout(function () {
+            debugger
             var firstCompany = $('#organizationUnitId option:first').val(); // Get the first company
             if (firstCompany) {
                 $('#organizationUnitId').val(firstCompany);
@@ -879,9 +880,6 @@
             console.log('Found', rows.length, 'rows to process');
 
             if (type === 'external') {
-                // Get current process ID for external dependencies
-                var processId = parseInt($('#currentProcessId').val());
-                
                 // Handle external dependencies (vendor-service based)
                 rows.each(function (index) {
                     var row = $(this);
@@ -897,7 +895,6 @@
                         var vendorName = vendorCell.text().trim();
 
                         console.log('External Row', index + 1, '- Processing:', {
-                            processId: processId,
                             vendorId: vendorId,
                             vendorName: vendorName,
                             serviceName: serviceName,
@@ -907,7 +904,6 @@
 
                         // Build the external dependency object
                         var dependency = {
-                            ProcessId: processId,
                             VendorId: vendorId,
                             VendorName: vendorName,
                             ServiceName: serviceName,
@@ -927,13 +923,24 @@
                     var sliderClass = type === 'upstream' ? '.upstream-slider' : '.downstream-slider';
                     var level = row.find(sliderClass).val();
 
-                    // Extract department name from the first cell (might have rowspan)
-                    var departmentCell = row.find('td:first');
-                    var departmentName = departmentCell.text().trim();
-
-                    // Extract process name from the second cell (or first if no department cell)
-                    var processCell = departmentCell.length > 0 ? row.find('td:nth-child(2)') : row.find('td:first');
-                    var processTitle = processCell.text().trim();
+                    // Handle rowspan properly - check if first cell has a department or is the process cell
+                    var firstCell = row.find('td:first');
+                    var secondCell = row.find('td:nth-child(2)');
+                    
+                    var departmentName = '';
+                    var processTitle = '';
+                    
+                    // If there are two cells, first is department, second is process
+                    if (secondCell.length > 0) {
+                        departmentName = firstCell.text().trim();
+                        processTitle = secondCell.text().trim();
+                    } else {
+                        // Only one cell means this row is under a rowspan department
+                        // Get department name from the previous row that has the rowspan
+                        var prevRowWithDept = row.prevAll('tr').find('td[rowspan]').first();
+                        departmentName = prevRowWithDept.length > 0 ? prevRowWithDept.text().trim() : '';
+                        processTitle = firstCell.text().trim();
+                    }
 
                     console.log('Row', index + 1, '- Processing:', {
                         processId: processId,
@@ -1624,45 +1631,80 @@
         $('#Services').prop('disabled', true);
         $('#Services').empty().append('<option value="">@L("Loading")</option>');
 
-        $.ajax({
-            url: abp.appPath + 'App/Vendors/GetServicesForVendors',
-            type: 'POST',
-            data: { vendorIds: vendorIds },
-            success: function (data) {
-                console.log('Services loaded for vendors:', data.result.result);
-                $('#Services').prop('disabled', false);
-                $('#Services').empty().append('<option value="">@L("SelectServices")</option>');
+        // Load services for each vendor individually to create optgroups
+        var vendorServicesMap = {};
+        var processedVendors = 0;
+        var totalVendors = vendorIds.length;
 
-                // Populate services dropdown
-                $.each(data.result.result || [], function (index, service) {
-                    $('#Services').append('<option value="' + service + '">' + service + '</option>');
-                });
+        // Get vendor names from dropdown
+        var vendorData = {};
+        $('#Vendors option:selected').each(function () {
+            vendorData[$(this).val()] = $(this).text();
+        });
 
-                // Restore service selections that are still available
-                if (currentServices.length > 0) {
-                    setTimeout(function () {
-                        var availableServices = $('#Services option').map(function () { return this.value; }).get();
-                        var restoreServices = currentServices.filter(function (service) {
-                            return availableServices.includes(service);
+        $.each(vendorIds, function (vendorIndex, vendorId) {
+            $.ajax({
+                url: abp.appPath + 'App/Vendors/GetServicesForVendors',
+                type: 'POST',
+                data: { vendorIds: [vendorId] }, // Get services for specific vendor
+                success: function (data) {
+                    vendorServicesMap[vendorId] = data.result.result || [];
+                    processedVendors++;
+                    
+                    if (processedVendors === totalVendors) {
+                        // All vendor services loaded, now populate dropdown with optgroups
+                        console.log('All vendor services loaded:', vendorServicesMap);
+                        $('#Services').prop('disabled', false);
+                        $('#Services').empty().append('<option value="">@L("SelectServices")</option>');
+
+                        // Create optgroups for each vendor
+                        $.each(vendorIds, function (index, vendorId) {
+                            var vendorName = vendorData[vendorId] || 'Unknown Vendor';
+                            var services = vendorServicesMap[vendorId] || [];
+                            
+                            if (services.length > 0) {
+                                var optgroup = $('<optgroup>').attr('label', vendorName);
+                                $.each(services, function (serviceIndex, service) {
+                                    optgroup.append('<option value="' + service + '">' + service + '</option>');
+                                });
+                                $('#Services').append(optgroup);
+                            }
                         });
-                        console.log('Restoring services:', restoreServices);
 
-                        if (restoreServices.length > 0) {
-                            $('#Services').val(restoreServices).trigger('change');
-                            console.log('Services restored successfully:', restoreServices);
+                        // Restore service selections that are still available
+                        if (currentServices.length > 0) {
+                            setTimeout(function () {
+                                var availableServices = $('#Services option').map(function () { return this.value; }).get();
+                                var restoreServices = currentServices.filter(function (service) {
+                                    return availableServices.includes(service);
+                                });
+                                console.log('Restoring services:', restoreServices);
+
+                                if (restoreServices.length > 0) {
+                                    $('#Services').val(restoreServices).trigger('change');
+                                    console.log('Services restored successfully:', restoreServices);
+                                } else {
+                                    console.log('No services to restore, triggering change to update table');
+                                    $('#Services').trigger('change');
+                                }
+                            }, 100);
                         } else {
-                            console.log('No services to restore, triggering change to update table');
                             $('#Services').trigger('change');
                         }
-                    }, 100);
-                } else {
-                    $('#Services').trigger('change');
+                    }
+                },
+                error: function (error) {
+                    console.error('Error loading services for vendor', vendorId, ':', error);
+                    vendorServicesMap[vendorId] = []; // Set empty array on error
+                    processedVendors++;
+                    
+                    if (processedVendors === totalVendors) {
+                        // Handle error case - show empty dropdown
+                        $('#Services').prop('disabled', false);
+                        $('#Services').empty().append('<option value="">@L("ErrorLoadingServices")</option>');
+                    }
                 }
-            }
-        }).fail(function (error) {
-            $('#Services').prop('disabled', false);
-            $('#Services').empty().append('<option value="">@L("ErrorLoadingServices")</option>');
-            console.error('Error loading services:', error);
+            });
         });
     }
 

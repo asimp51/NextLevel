@@ -350,5 +350,187 @@ namespace GRC.BCM
             return result;
         }
 
+        /// <summary>
+        /// Update process dependencies with bidirectional synchronization
+        /// </summary>
+        public async Task UpdateProcessDependencies(int processId, string upstreamJson, string downstreamJson, string dependenciesJson = null, string externalJson = null)
+        {
+            var currentProcess = await _biProcessRepository.GetAsync(processId);
+            
+            // Parse new dependencies
+            var newUpstream = ParseDependencies(upstreamJson, "Upstream");
+            var newDownstream = ParseDependencies(downstreamJson, "Downstream");
+            
+            // Get existing dependencies for comparison
+            var existingUpstream = ParseDependencies(currentProcess.UpstreamDependenciesJson, "Upstream");
+            var existingDownstream = ParseDependencies(currentProcess.DownstreamDependenciesJson, "Downstream");
+            
+            // Update current process dependencies
+            currentProcess.UpstreamDependenciesJson = upstreamJson;
+            currentProcess.DownstreamDependenciesJson = downstreamJson;
+            currentProcess.ExternalDependenciesJson = externalJson;
+            
+            // Update dependenciesJson if provided
+            if (!string.IsNullOrWhiteSpace(dependenciesJson))
+            {
+                currentProcess.DependenciesJson = dependenciesJson;
+            }
+            
+            await _biProcessRepository.UpdateAsync(currentProcess);
+
+            // Sync bidirectional dependencies
+            await SyncBidirectionalDependencies(processId, newUpstream, newDownstream, existingUpstream, existingDownstream);
+        }
+
+        /// <summary>
+        /// Synchronizes bidirectional dependencies for a process
+        /// </summary>
+        private async Task SyncBidirectionalDependencies(int sourceProcessId, 
+            List<DependencyItem> newUpstream, List<DependencyItem> newDownstream,
+            List<DependencyItem> existingUpstream, List<DependencyItem> existingDownstream)
+        {
+            var affectedProcessIds = new HashSet<int>();
+            
+            // Add all current dependency process IDs
+            foreach (var upstream in newUpstream ?? new List<DependencyItem>())
+                affectedProcessIds.Add(upstream.ProcessId);
+            
+            foreach (var downstream in newDownstream ?? new List<DependencyItem>())
+                affectedProcessIds.Add(downstream.ProcessId);
+                
+            // Add removed dependency process IDs for cleanup
+            var removedUpstream = existingUpstream.Where(e => !newUpstream.Any(n => n.ProcessId == e.ProcessId)).ToList();
+            var removedDownstream = existingDownstream.Where(e => !newDownstream.Any(n => n.ProcessId == e.ProcessId)).ToList();
+            
+            foreach (var removed in removedUpstream.Concat(removedDownstream))
+                affectedProcessIds.Add(removed.ProcessId);
+
+            // Update all affected processes
+            foreach (var affectedId in affectedProcessIds)
+            {
+                await UpdateReciprocalDependency(sourceProcessId, affectedId, newUpstream, newDownstream, removedUpstream, removedDownstream);
+            }
+        }
+
+        /// <summary>
+        /// Updates the reciprocal dependency for an affected process
+        /// </summary>
+        private async Task UpdateReciprocalDependency(int sourceProcessId, int targetProcessId,
+            List<DependencyItem> newUpstream, List<DependencyItem> newDownstream,
+            List<DependencyItem> removedUpstream, List<DependencyItem> removedDownstream)
+        {
+            var targetProcess = await _biProcessRepository.GetAsync(targetProcessId);
+            var sourceProcess = await _biProcessRepository.GetAsync(sourceProcessId);
+            
+            var targetUpstream = ParseDependencies(targetProcess.UpstreamDependenciesJson, "Upstream");
+            var targetDownstream = ParseDependencies(targetProcess.DownstreamDependenciesJson, "Downstream");
+
+            bool updated = false;
+
+            // If sourceProcess added targetProcess as upstream, then targetProcess should have sourceProcess as downstream
+            var upstreamDep = newUpstream?.FirstOrDefault(u => u.ProcessId == targetProcessId);
+            if (upstreamDep != null)
+            {
+                targetDownstream.RemoveAll(d => d.ProcessId == sourceProcessId);
+                
+                targetDownstream.Add(new DependencyItem
+                {
+                    ProcessId = sourceProcessId,
+                    ProcessTitle = sourceProcess.Title,
+                    DepartmentId = sourceProcess.OrganizationUnitId ?? 0,
+                    DepartmentName = await GetOrganizationUnitName(sourceProcess.OrganizationUnitId ?? 0),
+                    DependencyLevel = upstreamDep.DependencyLevel,
+                    Type = "Downstream"
+                });
+                updated = true;
+            }
+
+            // If sourceProcess added targetProcess as downstream, then targetProcess should have sourceProcess as upstream
+            var downstreamDep = newDownstream?.FirstOrDefault(d => d.ProcessId == targetProcessId);
+            if (downstreamDep != null)
+            {
+                targetUpstream.RemoveAll(u => u.ProcessId == sourceProcessId);
+                
+                targetUpstream.Add(new DependencyItem
+                {
+                    ProcessId = sourceProcessId,
+                    ProcessTitle = sourceProcess.Title,
+                    DepartmentId = sourceProcess.OrganizationUnitId ?? 0,
+                    DepartmentName = await GetOrganizationUnitName(sourceProcess.OrganizationUnitId ?? 0),
+                    DependencyLevel = downstreamDep.DependencyLevel,
+                    Type = "Upstream"
+                });
+                updated = true;
+            }
+
+            // Handle removed dependencies - cleanup reciprocal entries
+            if (removedUpstream.Any(r => r.ProcessId == targetProcessId))
+            {
+                targetDownstream.RemoveAll(d => d.ProcessId == sourceProcessId);
+                updated = true;
+            }
+
+            if (removedDownstream.Any(r => r.ProcessId == targetProcessId))
+            {
+                targetUpstream.RemoveAll(u => u.ProcessId == sourceProcessId);
+                updated = true;
+            }
+
+            // Update target process if changes were made
+            if (updated)
+            {
+                targetProcess.UpstreamDependenciesJson = JsonConvert.SerializeObject(targetUpstream);
+                targetProcess.DownstreamDependenciesJson = JsonConvert.SerializeObject(targetDownstream);
+                
+                // Update combined DependenciesJson with all dependency types
+                targetProcess.DependenciesJson = $"{{\"upstream\":{targetProcess.UpstreamDependenciesJson ?? "[]"},\"downstream\":{targetProcess.DownstreamDependenciesJson ?? "[]"},\"external\":{targetProcess.ExternalDependenciesJson ?? "[]"}}}";
+                
+                await _biProcessRepository.UpdateAsync(targetProcess);
+            }
+        }
+
+        /// <summary>
+        /// Parse JSON dependencies into list of DependencyItem objects
+        /// </summary>
+        private List<DependencyItem> ParseDependencies(string json, string type)
+        {
+            if (string.IsNullOrWhiteSpace(json))
+                return new List<DependencyItem>();
+
+            try
+            {
+                var dependencies = JsonConvert.DeserializeObject<List<DependencyItem>>(json) ?? new List<DependencyItem>();
+                return dependencies.Where(d => d.Type == type).ToList();
+            }
+            catch
+            {
+                return new List<DependencyItem>();
+            }
+        }
+
+        /// <summary>
+        /// Get organization unit name by ID
+        /// </summary>
+        private async Task<string> GetOrganizationUnitName(long organizationUnitId)
+        {
+            if (organizationUnitId <= 0) return "";
+            
+            var orgUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync(ou => ou.Id == organizationUnitId);
+            return orgUnit?.DisplayName ?? "";
+        }
+
+        /// <summary>
+        /// Dependency item class for parsing JSON dependencies
+        /// </summary>
+        public class DependencyItem
+        {
+            public int ProcessId { get; set; }
+            public string ProcessTitle { get; set; }
+            public long DepartmentId { get; set; }
+            public string DepartmentName { get; set; }
+            public int DependencyLevel { get; set; }
+            public string Type { get; set; }
+        }
+
     }
 }

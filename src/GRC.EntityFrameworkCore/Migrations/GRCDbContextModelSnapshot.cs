@@ -2855,6 +2855,9 @@ namespace GRC.Migrations
                     b.Property<string>("EComments")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("ExternalDependenciesJson")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("FTEMax")
                         .HasColumnType("int");
 

@@ -84,6 +84,9 @@ namespace GRC.BCM
         public virtual string UpstreamDependenciesJson { get; set; }
 
         public virtual string DownstreamDependenciesJson { get; set; }
+        public virtual string ExternalDependenciesJson { get; set; }
+
+        
 
     }
 }
