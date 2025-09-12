@@ -141,7 +141,7 @@ namespace GRC.CAR.CorrectiveActionNotification
             else if(args.Status.Value == 2)
             {
                 var sender = await UserManager.GetUserByIdAsync(args.SenderId.Value);
-                var receiver = await UserManager.GetUserByIdAsync(args.Corrective.CreatorUserId.Value);
+                var receiver = await UserManager.GetUserByIdAsync(args.UserId.Value);
                 //await _appNotifier.SendMessageAsync(
                 //receiver.ToUserIdentifier(),
                 //$"The Corrective Action {args.Corrective.AutoCode} you submitted has been reassigned by the {sender.FullName} .", NotificationSeverity.Info);
@@ -227,7 +227,7 @@ namespace GRC.CAR.CorrectiveActionNotification
 
                 var mailMessageReasigned = new StringBuilder();
                 mailMessageReasigned = await _userEmailer.RepalceNotificationBody(args.NotificationType, args.TenantId);
-                mailMessageReasigned.Replace("{EMAIL_TITLE}", "CORRECTIVE ACTION ASSIGNED" + args.Corrective.AutoCode + "FOR CORRECTION");
+                mailMessageReasigned.Replace("{EMAIL_TITLE}", "CORRECTIVE ACTION ASSIGNED " + args.Corrective.AutoCode + " FOR CORRECTION");
                 mailMessageReasigned.Replace("{FullName}", receiver.FullName);
                 mailMessageReasigned.Replace("{Sender}", sender.FullName);
                 // mailMessage.Replace("{Date}", args.Corrective.CorrectionDueDate.Value.ToString("dd/MM/yyyy"));
@@ -237,7 +237,7 @@ namespace GRC.CAR.CorrectiveActionNotification
 
                 MailMessage mailReasigned = new MailMessage
                 {
-                    Subject = "CORRECTIVE ACTION ASSIGNED" + args.Corrective.AutoCode + "FOR CORRECTION",
+                    Subject = "CORRECTIVE ACTION ASSIGNED " + args.Corrective.AutoCode + " FOR CORRECTION",
                     Body = mailMessageReasigned.ToString(),
                     IsBodyHtml = true,
                     To = { receiver.EmailAddress },
