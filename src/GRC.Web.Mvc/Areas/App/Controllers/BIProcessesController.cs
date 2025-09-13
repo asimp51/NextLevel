@@ -27,13 +27,15 @@ namespace GRC.Web.Areas.App.Controllers
     public class BIProcessesController : GRCControllerBase
     {
         private readonly IBIProcessesAppService _biProcessesAppService;
+        private readonly IBIGeneralsAppService _biGeneralsAppService;
         private readonly IRepository<OrganizationUnit, long> _organizationUnitRepository;
         private readonly IRepository<BIProcess> _biProcessRepository;
 
 
-        public BIProcessesController(IRepository<BIProcess> biProcessRepository,IRepository<OrganizationUnit, long> organizationUnitRepository,IBIProcessesAppService biProcessesAppService)
+        public BIProcessesController(IRepository<BIProcess> biProcessRepository,IRepository<OrganizationUnit, long> organizationUnitRepository,IBIProcessesAppService biProcessesAppService, IBIGeneralsAppService biGeneralsAppService)
         {
             _biProcessesAppService = biProcessesAppService;
+            _biGeneralsAppService = biGeneralsAppService;
             _organizationUnitRepository = organizationUnitRepository;
             _biProcessRepository = biProcessRepository;
         }
@@ -186,6 +188,40 @@ namespace GRC.Web.Areas.App.Controllers
             try
             {
                 var result = await _biProcessesAppService.GetProcessesGroupedByDepartment(departmentIds);
+                return Json(new { success = true, data = result });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpPost]
+        public async Task<PartialViewResult> ViewDependencyModal(int processId, string processName)
+        {
+            GetBIProcessForEditOutput getBIProcessForEditOutput;
+
+           
+                getBIProcessForEditOutput = await _biProcessesAppService.GetBIProcessForEdit(new EntityDto { Id = (int)processId });
+         
+
+            var viewModel = new CreateOrEditBIProcessModalViewModel()
+            {
+                BIProcess = getBIProcessForEditOutput.BIProcess,
+                RiskActivityActivity = processName,
+            };
+
+            return PartialView("_ViewDependencyModal", viewModel);
+            
+        }
+
+
+        [HttpPost]
+        public async Task<JsonResult> GetProcessDependencies(int processId)
+        {
+            try
+           {
+                var result = await _biGeneralsAppService.GetProcessDependencies(processId);
                 return Json(new { success = true, data = result });
             }
             catch (Exception ex)

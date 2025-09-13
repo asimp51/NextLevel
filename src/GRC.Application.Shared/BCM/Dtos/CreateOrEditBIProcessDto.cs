@@ -39,4 +39,7 @@ namespace GRC.BCM.Dtos
         // Vendor list property for external dependencies
         public int[] VendorsList { get; set; }
     }
+
+
+
 }

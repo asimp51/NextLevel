@@ -1,0 +1,34 @@
+﻿@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.BIProcesses
+@using GRC.Web.Areas.App.Views.BIProcesses.Components.Process
+@model CreateOrEditBIProcessModalViewModel
+@using Abp.Extensions
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.RiskActivityActivity))
+
+ @section Scripts {                                                                                                                                                                                 │ │
+      <!-- D3.js Library -->                                                                                                                                                                         │ │
+     <script src="https://d3js.org/d3.v7.min.js"></script>  
+ }
+<div class="modal-body">
+
+    <input type="hidden" id="processId" value="@Model.BIProcess.Id" />                                                                                                                         
+        <input type="hidden" id="processName" value="@Model.RiskActivityActivity" />                                                                                                             
+                                                                                                                                                                                                
+  <!-- Main container for the dependency diagram -->                                                                                                                                         
+     <div id="dependency-diagram-container" style="width: 100%; min-height: 600px;">
+        
+         <div class="text-center" style="padding: 50px;">
+    
+               <i class="fa fa-spinner fa-spin fa-2x"></i>                                                                                                                                        
+            <p>Loading dependency diagram...</p>                                                                                                                                               
+          
+        </div>                                                                                                                                                                                 
+      
+    </div>
+
+</div>
+
+
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")

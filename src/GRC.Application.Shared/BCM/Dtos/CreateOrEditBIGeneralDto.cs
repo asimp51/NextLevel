@@ -1,6 +1,7 @@
 ﻿using System;
 using Abp.Application.Services.Dto;
 using System.ComponentModel.DataAnnotations;
+using System.Collections.Generic;
 
 namespace GRC.BCM.Dtos
 {
@@ -78,5 +79,71 @@ namespace GRC.BCM.Dtos
         public virtual string UpstreamDependenciesJson { get; set; }
 
         public virtual string DownstreamDependenciesJson { get; set; }
+    }
+
+
+    // DTO for the complex nested structure
+    public class ComplexDependenciesDto
+    {
+        public DependenciesContainer Dependencies { get; set; }
+    }
+
+    public class DependenciesContainer
+    {
+        public List<DepartmentProcessesDto> Upstream { get; set; }
+        public List<DepartmentProcessesDto> Downstream { get; set; }
+        public List<ExternalDependencyDto> External { get; set; }
+    }
+
+    public class DepartmentProcessesDto
+    {
+        public int DepartmentId { get; set; }
+        public string DepartmentName { get; set; }
+        public List<ProcessDetailDto> Processes { get; set; }
+    }
+
+    public class ProcessDetailDto
+    {
+        public int ProcessId { get; set; }
+        public string ProcessName { get; set; }
+        public int DependencyLevel { get; set; }
+        public string DependencyLevelName { get; set; }
+    }
+    public class ExternalDependencyDto
+    {
+        public int VendorId { get; set; }
+        public string VendorName { get; set; }
+        public string ServiceName { get; set; }
+        public int DependencyLevel { get; set; }
+        public string Type { get; set; } = "External";
+    }
+    public class UpstreamDependencyDto
+    {
+        public int ProcessId { get; set; }
+        public string ProcessTitle { get; set; }
+        public int DepartmentId { get; set; }
+        public string DepartmentName { get; set; }
+        public int DependencyLevel { get; set; }
+        public string Type { get; set; } = "Upstream";
+    }
+
+    public class DownstreamDependencyDto
+    {
+        public int ProcessId { get; set; }
+        public string ProcessTitle { get; set; }
+        public int DepartmentId { get; set; }
+        public string DepartmentName { get; set; }
+        public int DependencyLevel { get; set; }
+        public string Type { get; set; } = "Downstream";
+    }
+
+    public class ProcessDependencyResponseDto
+    {
+        public string MainProcessName { get; set; }
+        public int MainProcessId { get; set; }
+        public string MainProcessDepartment { get; set; }
+        public List<ExternalDependencyDto> ExternalDependencies { get; set; } = new List<ExternalDependencyDto>();
+        public List<UpstreamDependencyDto> UpstreamDependencies { get; set; } = new List<UpstreamDependencyDto>();
+        public List<DownstreamDependencyDto> DownstreamDependencies { get; set; } = new List<DownstreamDependencyDto>();
     }
 }

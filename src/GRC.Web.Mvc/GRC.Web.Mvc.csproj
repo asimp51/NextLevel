@@ -867,6 +867,7 @@
     <None Include="Areas\App\Views\BIProcesses\Index.cshtml" />
     <None Include="Areas\App\Views\BIProcesses\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\BIProcesses\_UpdateDependency.cshtml" />
+    <None Include="Areas\App\Views\BIProcesses\_ViewDependencyModal.cshtml" />
     <None Include="Areas\App\Views\BIVendors\Index.cshtml" />
     <None Include="Areas\App\Views\BIVendors\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\BodyParts\Index.cshtml" />

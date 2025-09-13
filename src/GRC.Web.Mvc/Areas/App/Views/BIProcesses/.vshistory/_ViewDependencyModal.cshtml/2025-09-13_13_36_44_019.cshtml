@@ -1,0 +1,17 @@
+﻿@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.BIProcesses
+@using GRC.Web.Areas.App.Views.BIProcesses.Components.Process
+@model CreateOrEditBIProcessModalViewModel
+@using Abp.Extensions
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.RiskActivityActivity))
+
+<div class="modal-body">
+  
+      
+
+</div>
+
+
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")

@@ -1,4 +1,9 @@
 ﻿(function () {
+    // External dependency variables - Global scope for event handlers
+    var editModeExternalDependencies = null;
+    var isExternalDependencyEditMode = false;
+    var isExternalVendorLoading = false; // Flag to track vendor loading state
+
     $(function () {
 
         // Initialize page
@@ -17,10 +22,19 @@
             'delete': abp.auth.hasPermission('Pages.BusinessImpacts.Delete')
         };
 
+        // External dependency edit mode variables - MOVED to global scope above
+
         var _OpenDependencyModal = new app.XLModalManager({
             viewUrl: abp.appPath + 'App/BusinessImpacts/DependencyModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/BIProcesses/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditBIProcessModal'
+        });
+
+
+        var _ViewDependencyModal = new app.XLModalManager({
+            viewUrl: abp.appPath + 'App/BIProcesses/ViewDependencyModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/BIProcesses/_ViewBIProcessModal.js',
+            modalClass: 'ViewBIProcessModal'
         });
 
 
@@ -189,7 +203,7 @@
             var processId = $(this).data('process-id');
             var processName = $(this).data('process-name');
 
-            ViewProcessDependencies(processId, processName);
+            _ViewDependencyModal.open({ processId, processName });
         });
 
         // Dependency Modal Functions
@@ -225,18 +239,6 @@
 
                     $('#upstreamDepartments, #downstreamDepartments').html(options);
 
-                    // Initialize Select2
-                    $('#upstreamDepartments, #downstreamDepartments').select2({
-                        dropdownParent: $('#dependencyModal'),
-                        placeholder: 'Select departments...',
-
-                    });
-
-                    $('#upstreamProcesses, #downstreamProcesses').select2({
-                        dropdownParent: $('#dependencyModal'),
-                        placeholder: 'Select processes...',
-
-                    });
                 },
                 error: function () {
                     abp.notify.error('Error loading departments for modal');
@@ -254,7 +256,7 @@
             var currentProcesses = $('#upstreamProcesses').val() || [];
             console.log('Saved current upstream processes:', currentProcesses);
 
-            LoadProcessesForDepartments($(this).val(), '#upstreamProcesses', 'upstream', function (success) {
+            window.LoadProcessesForDepartments($(this).val(), '#upstreamProcesses', 'upstream', function (success) {
                 console.log('Upstream process loading completed, success:', success);
 
                 if (success && currentProcesses.length > 0) {
@@ -301,7 +303,7 @@
             var currentProcesses = $('#downstreamProcesses').val() || [];
             console.log('Saved current downstream processes:', currentProcesses);
 
-            LoadProcessesForDepartments($(this).val(), '#downstreamProcesses', 'downstream', function (success) {
+            window.LoadProcessesForDepartments($(this).val(), '#downstreamProcesses', 'downstream', function (success) {
                 console.log('Downstream process loading completed, success:', success);
 
                 if (success && currentProcesses.length > 0) {
@@ -337,114 +339,7 @@
             });
         });
 
-        function LoadProcessesForDepartments(departmentIds, processSelectId, type, callback) {
-            console.log('=== LoadProcessesForDepartments called ===');
-            console.log('Department IDs:', departmentIds);
-            console.log('Target selector:', processSelectId);
-            console.log('Type:', type);
-            console.log('Has callback:', !!callback);
-
-            if (!departmentIds || departmentIds.length === 0) {
-                console.log('No departments provided, disabling dropdown');
-                $(processSelectId).prop('disabled', true);
-                $(processSelectId).empty().append('<option value="">Select departments first</option>');
-                $(processSelectId).trigger('change');
-                if (callback) callback(false);
-                return;
-            }
-
-            console.log('Making AJAX call to GetProcessesByDepartments with:', departmentIds);
-
-            var requestData = { departmentIds: departmentIds };
-            var jsonData = JSON.stringify(requestData);
-            console.log('Request data object:', requestData);
-            console.log('JSON string being sent:', jsonData);
-
-            $.ajax({
-                type: "POST",
-                url: abp.appPath + 'App/BusinessImpacts/GetProcessesByDepartments',
-                data: jsonData,
-                contentType: "application/json; charset=utf-8",
-                success: function (response) {
-                    debugger
-                    console.log('=== AJAX Success Response ===');
-                    console.log('Full response:', response);
-                    console.log('Response.success:', response.success);
-                    console.log('Response.result length:', response.result ? response.result.result.length : 'N/A');
-
-                    if (response.success && response.result) {
-                        console.log('Calling PopulateProcessDropdown with', response.result.result.length, 'processes');
-                        PopulateProcessDropdown(response.result.result, processSelectId);
-                        console.log('Process dropdown populated, calling callback with success=true');
-                        if (callback) callback(true, response.result);
-                    } else {
-                        console.error('Failed to load processes - success:', response.success, 'message:', response.message);
-                        $(processSelectId).prop('disabled', true);
-                        $(processSelectId).empty().append('<option value="">No processes found</option>');
-                        if (callback) callback(false);
-                    }
-                },
-                error: function (xhr, status, error) {
-                    console.error('=== AJAX Error ===');
-                    console.error('Status:', status);
-                    console.error('Error:', error);
-                    console.error('Response text:', xhr.responseText);
-
-                    $(processSelectId).prop('disabled', true);
-                    $(processSelectId).empty().append('<option value="">Error loading processes</option>');
-                    if (callback) callback(false);
-                }
-            });
-        }
-
-        function PopulateProcessDropdown(processes, targetSelector) {
-            $(targetSelector).empty();
-            $(targetSelector).prop('disabled', false);
-
-            // Add default option
-            $(targetSelector).append('<option value="">Select processes</option>');
-
-            // Group processes by department
-            var groupedProcesses = {};
-            $.each(processes, function (index, process) {
-                var deptName = process.organizationUnitDisplayName || 'Unknown Department';
-
-                if (!groupedProcesses[deptName]) {
-                    groupedProcesses[deptName] = [];
-                }
-                groupedProcesses[deptName].push(process);
-            });
-
-            // Add optgroups for each department
-            $.each(groupedProcesses, function (deptName, deptProcesses) {
-                var optgroup = $('<optgroup>').attr('label', deptName);
-
-                $.each(deptProcesses, function (index, process) {
-                    var option = $('<option>')
-                        .val(process.id)
-                        .text(process.title)
-                        .data('department', deptName)
-                        .data('department-id', process.organizationUnitId || process.OrganizationUnitId); // Store department ID
-                    optgroup.append(option);
-
-                    // Log process structure for debugging
-                    console.log('Process option created:', {
-                        id: process.id,
-                        title: process.title,
-                        departmentName: deptName,
-                        departmentId: process.organizationUnitId || process.OrganizationUnitId,
-                        fullProcess: process
-                    });
-                });
-
-                $(targetSelector).append(optgroup);
-            });
-
-            // Reinitialize Select2 if present
-            if ($(targetSelector).hasClass('select2-hidden-accessible')) {
-                $(targetSelector).trigger('change');
-            }
-        }
+        // MOVED TO _CreateOrEditModal.js: LoadProcessesForDepartments and PopulateProcessDropdown functions moved to match LoadServicesForVendors pattern
 
         // Flags to track when departments are being loaded to avoid premature table clearing
         var isUpstreamDepartmentLoading = false;
@@ -488,7 +383,7 @@
 
             console.log('Updating upstream table to match process selection');
             console.log('Selected processes for table update:', selectedProcessesStr);
-            UpdateDependencyTable('upstream');
+            window.UpdateUpstreamDownstreamDependencyTable('upstream');
         });
 
         $(document).on('change', '#downstreamProcesses', function () {
@@ -524,253 +419,14 @@
 
             console.log('Updating downstream table to match process selection');
             console.log('Selected processes for downstream table update:', selectedProcessesStr);
-            UpdateDependencyTable('downstream');
+            window.UpdateUpstreamDownstreamDependencyTable('downstream');
         });
 
-        function UpdateDependencyTable(type) {
-            console.log('=== UpdateDependencyTable called for:', type, '===');
-            var processSelectId = '#' + type + 'Processes';
-            var tableContainerId = '#' + type + 'TableContainer';
-            var tableBodyId = '#' + type + 'TableBody';
-            var deptCountId = '#' + type + 'DeptCount';
-            var processCountId = '#' + type + 'ProcessCount';
+        // MOVED TO _CreateOrEditModal.js: UpdateDependencyTable function moved to match external pattern
+        // UpdateUpstreamDownstreamDependencyTable now handles this functionality in _CreateOrEditModal.js
 
-            console.log('Process select ID:', processSelectId);
-            console.log('Process dropdown exists?', $(processSelectId).length);
-
-            var selectedProcesses = $(processSelectId).val();
-            console.log('Selected processes raw:', selectedProcesses);
-            console.log('Selected processes type:', typeof selectedProcesses);
-
-            if (!selectedProcesses || selectedProcesses.length === 0) {
-                // Don't hide table if we're currently loading JSON data
-                var isJSONLoading = (type === 'upstream' && isUpstreamJSONLoading) || (type === 'downstream' && isDownstreamJSONLoading);
-                if (isJSONLoading) {
-                    console.log('No processes selected but JSON loading in progress, keeping table visible for:', type);
-                    return;
-                } else {
-                    console.log('No processes selected, hiding table:', tableContainerId);
-                    $(tableContainerId).hide();
-                    return;
-                }
-            }
-
-            console.log('Processes selected, proceeding with table creation...');
-
-            // Preserve existing dependency levels before clearing table
-            var existingLevels = {};
-            $(tableBodyId + ' tr').each(function () {
-                var processId = $(this).data('process-id');
-                var level = $(this).find('.dependency-slider').val();
-                if (processId && level) {
-                    existingLevels[processId] = parseInt(level);
-                }
-            });
-            console.log('Preserving existing dependency levels:', existingLevels);
-
-            // Clear existing table
-            $(tableBodyId).html('');
-
-            // Group processes by department
-            var processGroups = {};
-            var uniqueDepartments = new Set();
-
-            $.each(selectedProcesses, function (index, processId) {
-                var processOption = $(processSelectId + ' option[value="' + processId + '"]');
-                var processName = processOption.text();
-                var departmentName = processOption.data('department');
-                var departmentId = processOption.data('department-id');
-
-                console.log('Processing process ID:', processId);
-                console.log('  - Option found?', processOption.length);
-                console.log('  - Process name:', processName);
-                console.log('  - Department name from data():', departmentName);
-                console.log('  - Department ID from data():', departmentId);
-                console.log('  - Option HTML:', processOption[0] ? processOption[0].outerHTML : 'Not found');
-
-                uniqueDepartments.add(departmentName);
-
-                if (!processGroups[departmentName]) {
-                    processGroups[departmentName] = [];
-                }
-                processGroups[departmentName].push({
-                    id: processId,
-                    name: processName,
-                    departmentId: departmentId
-                });
-            });
-
-            console.log('Process groups:', processGroups);
-            console.log('Unique departments:', Array.from(uniqueDepartments));
-
-            // Create table rows with rowspan for departments (same structure as JSON loading)
-            var rowIndex = 0;
-            $.each(processGroups, function (departmentName, processes) {
-                console.log('Creating rows for department:', departmentName, 'with', processes.length, 'processes');
-
-                $.each(processes, function (processIndex, process) {
-                    var isFirstProcessInDept = processIndex === 0;
-                    var departmentRowspan = processes.length;
-
-                    // Get existing level or default to 2
-                    var dependencyLevel = existingLevels[process.id] || 2;
-
-                    var row = '<tr data-process-id="' + process.id + '" data-type="' + type + '" data-department-id="' + process.departmentId + '">';
-
-                    // Add department cell only for first process in department (with rowspan)
-                    if (isFirstProcessInDept) {
-                        if (departmentRowspan > 1) {
-                            row += '<td class="align-middle" rowspan="' + departmentRowspan + '"><strong>' + departmentName + '</strong></td>';
-                        } else {
-                            row += '<td class="align-middle"><strong>' + departmentName + '</strong></td>';
-                        }
-                    }
-
-                    row += '<td class="align-middle">' + process.name + '</td>';
-                    row += '<td class="text-center">';
-                    row += '  <div class="dependency-level-container">';
-                    var sliderClass = type === 'upstream' ? 'dependency-slider upstream-slider' : 'dependency-slider downstream-slider';
-                    row += '    <input type="range" class="form-control-range ' + sliderClass + '" id="modal_slider_' + rowIndex + '" min="1" max="3" value="' + dependencyLevel + '" data-process-id="' + process.id + '" data-type="' + type + '">';
-                    row += '    <div class="slider-labels mt-1">';
-                    row += '      <span class="badge1 badge-success level-low' + (dependencyLevel == 1 ? ' active' : '') + '">Low</span>';
-                    row += '      <span class="badge1 badge-warning level-medium' + (dependencyLevel == 2 ? ' active' : '') + '">Medium</span>';
-                    row += '      <span class="badge1 badge-danger level-high' + (dependencyLevel == 3 ? ' active' : '') + '">High</span>';
-                    row += '    </div>';
-                    row += '  </div>';
-                    row += '</td>';
-                    row += '</tr>';
-
-                    $(tableBodyId).append(row);
-                    rowIndex++;
-
-                    console.log('Added row for process:', process.name, 'with level:', dependencyLevel);
-                });
-            });
-
-            // Update counts
-            $(deptCountId).text(uniqueDepartments.size);
-            $(processCountId).text(selectedProcesses.length);
-
-            console.log('Final table - Departments:', uniqueDepartments.size, 'Processes:', selectedProcesses.length);
-
-            // Show table and initialize sliders
-            console.log('Attempting to show table container:', tableContainerId);
-            console.log('Table container exists?', $(tableContainerId).length);
-            console.log('Table container display before show:', $(tableContainerId).css('display'));
-
-            // Check parent containers
-            var $container = $(tableContainerId);
-            var parents = $container.parentsUntil('body').add('body');
-            console.log('Parent containers check:');
-            parents.each(function (index, element) {
-                var $el = $(element);
-                var tag = element.tagName.toLowerCase();
-                var id = element.id ? '#' + element.id : '';
-                var classes = element.className ? '.' + element.className.replace(/ /g, '.') : '';
-                var display = $el.css('display');
-                var visibility = $el.css('visibility');
-                var opacity = $el.css('opacity');
-                console.log(`${index}: ${tag}${id}${classes} - display:${display}, visibility:${visibility}, opacity:${opacity}, visible:${$el.is(':visible')}`);
-            });
-
-            $(tableContainerId).show();
-
-            console.log('Table container display after show:', $(tableContainerId).css('display'));
-            console.log('Table container visible?', $(tableContainerId).is(':visible'));
-            console.log('Table container visibility:', $(tableContainerId).css('visibility'));
-            console.log('Table container opacity:', $(tableContainerId).css('opacity'));
-
-            // Check if we're in the correct tab
-            var isUpstream = tableContainerId === '#upstreamTableContainer';
-            var expectedTab = isUpstream ? '#v-pills-upstream' : '#v-pills-downstream';
-            var $expectedTab = $(expectedTab);
-            var isActiveTab = $expectedTab.hasClass('active') || $expectedTab.hasClass('show');
-            console.log('Expected tab:', expectedTab, 'Is active:', isActiveTab, 'Classes:', $expectedTab.attr('class'));
-
-            // If we're updating a table that's not in the active tab, ensure tab is visible
-            if (!isActiveTab) {
-                console.log('Table container is not in active tab, checking tab pane visibility');
-                console.log('Tab pane display:', $expectedTab.css('display'));
-                console.log('Tab pane visible:', $expectedTab.is(':visible'));
-            }
-
-            // Initialize sliders (same as JSON loading functions)
-            InitializeDependencySliders();
-
-            // Double check after initialization
-            setTimeout(function () {
-                console.log('Table container display after timeout:', $(tableContainerId).css('display'));
-                console.log('Table container visible after timeout?', $(tableContainerId).is(':visible'));
-            }, 50);
-        }
-
-        function InitializeDependencySliders() {
-            console.log('Initializing dependency sliders...');
-            var upstreamSliders = $('.upstream-slider');
-            var downstreamSliders = $('.downstream-slider');
-            console.log('Found', upstreamSliders.length, 'upstream sliders');
-            console.log('Found', downstreamSliders.length, 'downstream sliders');
-
-            // Initialize upstream sliders
-            upstreamSliders.off('input').on('input', function () {
-                var slider = $(this);
-                var value = parseInt(slider.val());
-                var container = slider.closest('.dependency-level-container');
-                var processId = slider.data('process-id');
-                var type = 'upstream';
-
-                console.log('Upstream slider changed - Process ID:', processId, 'New Level:', value);
-
-                // Update badge states
-                container.find('.badge1').removeClass('active');
-                if (value === 1) {
-                    container.find('.level-low').addClass('active');
-                } else if (value === 2) {
-                    container.find('.level-medium').addClass('active');
-                } else if (value === 3) {
-                    container.find('.level-high').addClass('active');
-                }
-
-                // Update tab badge with highest level after slider change
-                if (window.updateTabHighestLevel) {
-                    window.updateTabHighestLevel(type);
-                    console.log('Updated upstream tab highest level');
-                } else {
-                    console.warn('updateTabHighestLevel function not found');
-                }
-            });
-
-            // Initialize downstream sliders
-            downstreamSliders.off('input').on('input', function () {
-                var slider = $(this);
-                var value = parseInt(slider.val());
-                var container = slider.closest('.dependency-level-container');
-                var processId = slider.data('process-id');
-                var type = 'downstream';
-
-                console.log('Downstream slider changed - Process ID:', processId, 'New Level:', value);
-
-                // Update badge states
-                container.find('.badge1').removeClass('active');
-                if (value === 1) {
-                    container.find('.level-low').addClass('active');
-                } else if (value === 2) {
-                    container.find('.level-medium').addClass('active');
-                } else if (value === 3) {
-                    container.find('.level-high').addClass('active');
-                }
-
-                // Update tab badge with highest level after slider change
-                if (window.updateTabHighestLevel) {
-                    window.updateTabHighestLevel(type);
-                    console.log('Updated downstream tab highest level');
-                } else {
-                    console.warn('updateTabHighestLevel function not found');
-                }
-            });
-
-            console.log('Dependency sliders initialized successfully');
-        }
+        // MOVED TO _CreateOrEditModal.js: InitializeDependencySliders function moved to match external pattern
+        // InitializeUpstreamDownstreamSliders now handles this functionality in _CreateOrEditModal.js
 
         function CreateDependencyTableRow(departmentName, process, type) {
             var rowId = type + '_' + process.id;
@@ -803,28 +459,6 @@
         //     badges.filter('[data-level="' + level + '"]').addClass('active');
         // });
 
-        // Handle badge clicks - Updated for current HTML structure
-        $(document).on('click', '.slider-labels .badge1', function () {
-            var level;
-            if ($(this).hasClass('level-low')) {
-                level = 1;
-            } else if ($(this).hasClass('level-medium')) {
-                level = 2;
-            } else if ($(this).hasClass('level-high')) {
-                level = 3;
-            }
-
-            if (level) {
-                // Find slider - could be either upstream or downstream class
-                var slider = $(this).closest('tr').find('.upstream-slider, .downstream-slider');
-                var type = slider.hasClass('upstream-slider') ? 'upstream' : 'downstream';
-                slider.val(level).trigger('input');
-                console.log('Badge clicked - Level:', level, 'Type:', type, 'Slider updated');
-
-                // The tab update will be triggered by the slider input event above
-                // No need to call updateTabHighestLevel here as it's already called in the slider handler
-            }
-        });
 
         // Save Dependencies
         $(document).on('click', '#saveDependencies', function () {
@@ -884,7 +518,7 @@
                 rows.each(function (index) {
                     var row = $(this);
                     var slider = row.find('.external-dependency-slider');
-                    
+
                     if (slider.length > 0) {
                         var vendorId = parseInt(slider.data('vendor-id'));
                         var serviceName = slider.data('service-name');
@@ -926,10 +560,10 @@
                     // Handle rowspan properly - check if first cell has a department or is the process cell
                     var firstCell = row.find('td:first');
                     var secondCell = row.find('td:nth-child(2)');
-                    
+
                     var departmentName = '';
                     var processTitle = '';
-                    
+
                     // If there are two cells, first is department, second is process
                     if (secondCell.length > 0) {
                         departmentName = firstCell.text().trim();
@@ -1221,7 +855,7 @@
                 console.log('Selected departments in dropdown:', $('#UpDepartments').val());
 
                 // Load processes for selected departments, then select the specific processes
-                LoadProcessesForDepartments(departmentIdsAsNumbers, '#upstreamProcesses', 'upstream', function (success, processData) {
+                window.LoadProcessesForDepartments(departmentIdsAsNumbers, '#upstreamProcesses', 'upstream', function (success, processData) {
                     console.log('LoadProcessesForDepartments callback - success:', success);
 
                     if (success) {
@@ -1464,7 +1098,7 @@
                 console.log('Selected departments in dropdown:', $('#DnDepartments').val());
 
                 // Load processes for selected departments, then select the specific processes
-                LoadProcessesForDepartments(departmentIdsAsNumbers, '#downstreamProcesses', 'downstream', function (success, processData) {
+                window.LoadProcessesForDepartments(departmentIdsAsNumbers, '#downstreamProcesses', 'downstream', function (success, processData) {
                     console.log('LoadProcessesForDepartments callback - success:', success);
 
                     if (success) {
@@ -1512,29 +1146,220 @@
         ClearDepartmentContent();
     });
 
+    // ========== EXTERNAL DEPENDENCY EVENT HANDLERS ==========
+    // Following the same pattern as upstream/downstream dependencies
+
+    $(document).on('change', '#Vendors', function () {
+        console.log('Vendor change detected');
+        // Set flag to prevent premature table clearing during service loading
+        isExternalVendorLoading = true;
+
+        // Save current service selections before loading new services
+        var currentServices = $('#Services').val() || [];
+        console.log('Saved current services before vendor change:', currentServices);
+
+        // Call LoadServicesForVendors with callback pattern like upstream/downstream
+        LoadServicesForVendorsWithCallback($(this).val(), function (success) {
+            console.log('Service loading completed, success:', success);
+
+            // Check if we have pending services from edit mode (takes priority) or current services
+            var servicesToRestore = window.pendingServiceSelection || currentServices;
+
+            if (success && servicesToRestore && servicesToRestore.length > 0) {
+                // Restore service selections that are still available
+                setTimeout(function () {
+                    var availableServices = $('#Services option').map(function () { return this.value; }).get();
+                    var restoreServices = servicesToRestore.filter(function (service) {
+                        return availableServices.includes(service);
+                    });
+
+                    var isFromEditMode = !!window.pendingServiceSelection;
+                    console.log('Restoring services:', restoreServices, isFromEditMode ? '(from edit mode)' : '(from current selection)');
+
+                    if (restoreServices.length > 0) {
+                        // Reset flag before triggering change to allow table update
+                        isExternalVendorLoading = false;
+                        $('#Services').val(restoreServices).trigger('change');
+
+                        // Clear pending selection after successful restoration
+                        if (window.pendingServiceSelection) {
+                            window.pendingServiceSelection = null;
+                        }
+                    } else {
+                        // Reset flag even if no services to restore
+                        isExternalVendorLoading = false;
+                        console.log('No services to restore, but keeping existing table if it has JSON data');
+                        // Only trigger change if table is actually empty (no JSON data)
+                        var hasJSONData = $('#externalDependencyTable tbody tr').length > 0;
+                        if (!hasJSONData) {
+                            $('#Services').trigger('change');
+                        }
+
+                        // Clear pending selection 
+                        if (window.pendingServiceSelection) {
+                            window.pendingServiceSelection = null;
+                        }
+                    }
+                }, 100);
+            } else {
+                // Reset flag when no restoration needed
+                setTimeout(function () {
+                    isExternalVendorLoading = false;
+                    // Trigger change to update table (likely clear it)
+                    $('#Services').trigger('change');
+                }, 100);
+            }
+        });
+    });
+
+    $(document).on('change', '#Services', function () {
+        console.log('Services change detected');
+
+        // Don't process if we're in the middle of vendor loading
+        if (isExternalVendorLoading) {
+            console.log('Skipping services change - vendor loading in progress');
+            return;
+        }
+
+        var selectedServices = $(this).val();
+        var selectedVendors = $('#Vendors').val();
+
+        console.log('Processing services change:', {
+            selectedServices: selectedServices,
+            selectedVendors: selectedVendors,
+            isEditMode: isExternalDependencyEditMode
+        });
+
+        // Debounce to prevent multiple rapid calls during service restoration
+        setTimeout(function () {
+            if (selectedServices && selectedServices.length > 0 && selectedVendors && selectedVendors.length > 0) {
+                console.log('🎯 Creating external dependency table with vendors:', selectedVendors, 'services:', selectedServices);
+
+                // Pass edit mode data if available
+                var editModeData = isExternalDependencyEditMode ? editModeExternalDependencies : null;
+                if (window.PopulateExternalDependencyTable) {
+                    console.log('Calling PopulateExternalDependencyTable...');
+                    window.PopulateExternalDependencyTable(selectedVendors, selectedServices, editModeData);
+                } else {
+                    console.error('PopulateExternalDependencyTable function not found on window object');
+                }
+
+                // Only clear edit mode flag after successful table population
+                if (isExternalDependencyEditMode) {
+                    console.log('Edit mode data used for table population, clearing flag for future changes');
+                    isExternalDependencyEditMode = false;
+                    editModeExternalDependencies = null;
+                }
+            } else {
+                console.log('Hiding external table - insufficient selections:', {
+                    selectedServices: selectedServices,
+                    selectedVendors: selectedVendors
+                });
+                $('#externalTableContainer').hide();
+            }
+        }, 200);
+    });
+
+    // LoadServicesForVendors with callback pattern - following upstream/downstream pattern
+    function LoadServicesForVendorsWithCallback(vendorIds, callback) {
+        if (!vendorIds || vendorIds.length === 0) {
+            $('#Services').prop('disabled', true);
+            $('#Services').empty().append('<option value="">Select vendors first</option>');
+            $('#externalTableContainer').hide();
+            callback(false);
+            return;
+        }
+
+        console.log('Loading services for vendors with callback:', vendorIds);
+        $('#Services').prop('disabled', true);
+        $('#Services').empty().append('<option value="">Loading...</option>');
+
+        // Load services for each vendor individually to create optgroups
+        var vendorServicesMap = {};
+        var processedVendors = 0;
+        var totalVendors = vendorIds.length;
+        var hasErrors = false;
+
+        // Get vendor names from dropdown
+        var vendorData = {};
+        $('#Vendors option:selected').each(function () {
+            vendorData[$(this).val()] = $(this).text();
+        });
+
+        $.each(vendorIds, function (vendorIndex, vendorId) {
+            $.ajax({
+                url: abp.appPath + 'App/Vendors/GetServicesForVendors',
+                type: 'POST',
+                data: { vendorIds: [vendorId] },
+                success: function (data) {
+                    vendorServicesMap[vendorId] = data.result.result || [];
+                    processedVendors++;
+
+                    if (processedVendors === totalVendors) {
+                        // All vendor services loaded, now populate dropdown with optgroups
+                        $('#Services').prop('disabled', false);
+                        $('#Services').empty().append('<option value="">Select Services</option>');
+
+                        // Create optgroups for each vendor
+                        $.each(vendorIds, function (index, vendorId) {
+                            var vendorName = vendorData[vendorId] || 'Unknown Vendor';
+                            var services = vendorServicesMap[vendorId] || [];
+
+                            if (services.length > 0) {
+                                var optgroup = $('<optgroup>').attr('label', vendorName);
+                                $.each(services, function (serviceIndex, service) {
+                                    optgroup.append('<option value="' + service + '">' + service + '</option>');
+                                });
+                                $('#Services').append(optgroup);
+                            }
+                        });
+
+                        console.log('Services loading completed successfully');
+                        callback(!hasErrors);
+                    }
+                },
+                error: function (error) {
+                    console.error('Error loading services for vendor', vendorId, ':', error);
+                    vendorServicesMap[vendorId] = [];
+                    hasErrors = true;
+                    processedVendors++;
+
+                    if (processedVendors === totalVendors) {
+                        $('#Services').prop('disabled', false);
+                        $('#Services').empty().append('<option value="">Error loading services</option>');
+                        console.log('Services loading completed with errors');
+                        callback(false);
+                    }
+                }
+            });
+        });
+    }
+
     // Global External Dependency Functions (called from _DependencyModal.cshtml)
 
+    // LoadExternalDependenciesInModal - restored to Dependency.js to match upstream/downstream pattern  
     window.LoadExternalDependenciesInModal = function (jsonData) {
         if (!jsonData) return;
-
+        debugger;
         try {
             var dependencies = JSON.parse(jsonData);
             console.log('Loading external dependencies in modal:', dependencies);
 
             if (dependencies && dependencies.length > 0) {
+                // Store edit mode data globally for matrix population
+                editModeExternalDependencies = dependencies;
+                isExternalDependencyEditMode = true;
+
                 // Extract unique vendor IDs and service names
                 var vendorIds = [];
-                var vendorData = {};
                 var serviceNames = [];
 
                 $.each(dependencies, function (index, dep) {
                     var vendorId = dep.VendorId || dep.vendorId;
-                    var vendorName = dep.VendorName || dep.vendorName;
                     var serviceName = dep.ServiceName || dep.serviceName;
 
                     if (vendorId && vendorIds.indexOf(vendorId) === -1) {
                         vendorIds.push(vendorId);
-                        vendorData[vendorId] = vendorName;
                     }
 
                     if (serviceName && serviceNames.indexOf(serviceName) === -1) {
@@ -1542,26 +1367,13 @@
                     }
                 });
 
-                // Select vendors in dropdown
+                // Store the services we need to select after vendor loading completes
+                window.pendingServiceSelection = serviceNames;
+
+                // Select vendors in dropdown - this will trigger the vendor change event
                 $('#Vendors').val(vendorIds).trigger('change');
 
-                // Wait for services to load, then select them and populate table
-                setTimeout(function () {
-                    // Add the services to the services dropdown if they're not already there
-                    $.each(serviceNames, function (index, serviceName) {
-                        if ($('#Services option[value="' + serviceName + '"]').length === 0) {
-                            $('#Services').append('<option value="' + serviceName + '">' + serviceName + '</option>');
-                        }
-                    });
-
-                    // Select services
-                    $('#Services').val(serviceNames).trigger('change');
-
-                    // Wait for table to be populated, then set dependency levels
-                    setTimeout(function () {
-                        SetExternalDependencyLevels(dependencies);
-                    }, 500);
-                }, 1000);
+                // The services will be selected in the vendor change callback once loading completes
             }
 
         } catch (e) {
@@ -1569,52 +1381,132 @@
         }
     };
 
-    function SetExternalDependencyLevels(dependencies) {
-        console.log('SetExternalDependencyLevels called with dependencies:', dependencies);
-        
-        // Store edit mode data globally for table population
-        editModeExternalDependencies = dependencies;
-        isExternalDependencyEditMode = true;
+    //             $.each(dependencies, function (index, dep) {
+    //                 var vendorId = dep.VendorId || dep.vendorId;
+    //                 var vendorName = dep.VendorName || dep.vendorName;
+    //                 var serviceName = dep.ServiceName || dep.serviceName;
 
-        // The table will be populated with correct levels when services are selected
-        // This function now just stores the data for later use
-        console.log('External dependencies stored for edit mode table population');
+    //                 if (vendorId && vendorIds.indexOf(vendorId) === -1) {
+    //                     vendorIds.push(vendorId);
+    //                     vendorData[vendorId] = vendorName;
+    //                 }
 
-        // Update tab badge after setting levels
-        setTimeout(function () {
-            if (window.updateTabHighestLevel) {
-                window.updateTabHighestLevel('external');
-            }
-        }, 100);
-    }
+    //                 if (serviceName && serviceNames.indexOf(serviceName) === -1) {
+    //                     serviceNames.push(serviceName);
+    //                 }
+    //             });
 
-    window.InitializeExternalDependencyEventHandlers = function () {
-        // Handle vendor changes
-        $('#Vendors').on('change', function () {
-            LoadServicesForVendors($(this).val());
-        });
+    //             // Select vendors in dropdown
+    //             $('#Vendors').val(vendorIds).trigger('change');
 
-        // Handle service changes
-        $('#Services').on('change', function () {
-            var selectedServices = $(this).val();
-            var selectedVendors = $('#Vendors').val();
+    //             // Wait for services to load with optgroups, then select them and populate table
+    //             setTimeout(function () {
+    //                 console.log('Waiting for vendor optgroups to load...');
+    //                 // Services will be loaded in optgroups by LoadServicesForVendors function
+    //                 // Just select the services after they're loaded
 
-            if (selectedServices && selectedServices.length > 0) {
-                // Pass edit mode data if available
-                var editModeData = isExternalDependencyEditMode ? editModeExternalDependencies : null;
-                PopulateExternalDependencyTable(selectedVendors, selectedServices, editModeData);
-                
-                // Clear edit mode flag after first use to allow normal operation afterward
-                if (isExternalDependencyEditMode) {
-                    console.log('Edit mode data used for table population, clearing flag for future changes');
-                    isExternalDependencyEditMode = false;
-                }
-            } else {
-                $('#externalTableContainer').hide();
-            }
-        });
+    //                 // Wait a bit more for optgroups to be populated
+    //                 setTimeout(function () {
+    //                     console.log('Selecting services after optgroups loaded:', serviceNames);
+    //                     $('#Services').val(serviceNames).trigger('change');
+
+    //                     // Wait for table to be populated, then set dependency levels
+    //                     setTimeout(function () {
+    //                         SetExternalDependencyLevels(dependencies);
+    //                     }, 500);
+    //                 }, 1000);
+    //             }, 1500);
+    //         }
+
+    //     } catch (e) {
+    //         console.error('Error loading external dependencies in modal:', e);
+    //     }
+    // };
+
+    // COMMENTED OUT: LoadExternalDependenciesInModal function moved to _CreateOrEditModal.js to avoid duplication
+    // window.LoadExternalDependenciesInModal = function (jsonData) {
+    //     // This functionality has been moved to _CreateOrEditModal.js
+    // };
+
+    window.LoadUpstreamDependenciesInModal = function (jsonData) {
+        if (window.LoadBIProcessUpstreamDependenciesFromJSON) {
+            window.LoadBIProcessUpstreamDependenciesFromJSON(jsonData);
+        } else {
+            console.error('LoadBIProcessUpstreamDependenciesFromJSON function not available');
+        }
     };
 
+    window.LoadDownstreamDependenciesInModal = function (jsonData) {
+        if (window.LoadBIProcessDownstreamDependenciesFromJSON) {
+            window.LoadBIProcessDownstreamDependenciesFromJSON(jsonData);
+        } else {
+            console.error('LoadBIProcessDownstreamDependenciesFromJSON function not available');
+        }
+    };
+
+    // COMMENTED OUT: Duplicate of SetExternalDependencyLevels in _CreateOrEditModal.js
+    // function SetExternalDependencyLevels(dependencies) {
+    //     console.log('SetExternalDependencyLevels called with dependencies:', dependencies);
+
+    //     // Store edit mode data globally for table population
+    //     editModeExternalDependencies = dependencies;
+    //     isExternalDependencyEditMode = true;
+
+    //     // The table will be populated with correct levels when services are selected
+    //     // This function now just stores the data for later use
+    //     console.log('External dependencies stored for edit mode table population');
+
+    //     // Update tab badge after setting levels
+    //     setTimeout(function () {
+    //         if (window.updateTabHighestLevel) {
+    //             window.updateTabHighestLevel('external');
+    //         }
+    //     }, 100);
+    // }
+
+    // COMMENTED OUT: Moved to _CreateOrEditModal.js to avoid duplication
+    // window.InitializeDependencyModalEditMode = function() {
+    // This function should be called when the dependency modal opens in edit mode
+    // It will check for existing JSON data and load dependencies accordingly
+
+    // Check for upstream dependencies JSON data (from hidden field)
+    var upstreamJson = $('#hiddenUpstreamDependenciesJson').val();
+    if (upstreamJson && upstreamJson !== '' && upstreamJson !== 'null') {
+        console.log('Loading upstream dependencies from JSON:', upstreamJson);
+        LoadUpstreamDependenciesInModal(upstreamJson);
+    }
+
+    // Check for downstream dependencies JSON data (from hidden field)
+    var downstreamJson = $('#hiddenDownstreamDependenciesJson').val();
+    if (downstreamJson && downstreamJson !== '' && downstreamJson !== 'null') {
+        console.log('Loading downstream dependencies from JSON:', downstreamJson);
+        LoadDownstreamDependenciesInModal(downstreamJson);
+    }
+
+    // Check for external dependencies JSON data (from hidden field)
+    var externalJson = $('#hiddenExternalDependenciesJson').val();
+    if (externalJson && externalJson !== '' && externalJson !== 'null') {
+        console.log('Loading external dependencies from JSON:', externalJson);
+        LoadExternalDependenciesInModal(externalJson);
+    }
+
+
+    // COMMENTED OUT: Moved to _CreateOrEditModal.js to avoid duplication
+    // window.InitializeExternalDependencyEventHandlers = function () {
+    // Handle vendor changes - COMMENTED OUT: Moved to _CreateOrEditModal.js
+    // $('#Vendors').on('change', function () {
+    //     LoadServicesForVendors($(this).val());
+    // });
+
+    // COMMENTED OUT: Service change handler moved to _CreateOrEditModal.js to avoid duplication
+    // var serviceChangeTimeout;
+    // $('#Services').on('change', function () {
+    //     // This functionality has been moved to InitializeExternalDependencyEventHandlers() in _CreateOrEditModal.js
+    // });
+    // };
+
+    // COMMENTED OUT: LoadServicesForVendors function moved to _CreateOrEditModal.js to avoid duplication
+    /*
     function LoadServicesForVendors(vendorIds) {
         if (!vendorIds || vendorIds.length === 0) {
             $('#Services').prop('disabled', true);
@@ -1650,7 +1542,7 @@
                 success: function (data) {
                     vendorServicesMap[vendorId] = data.result.result || [];
                     processedVendors++;
-                    
+
                     if (processedVendors === totalVendors) {
                         // All vendor services loaded, now populate dropdown with optgroups
                         console.log('All vendor services loaded:', vendorServicesMap);
@@ -1661,7 +1553,7 @@
                         $.each(vendorIds, function (index, vendorId) {
                             var vendorName = vendorData[vendorId] || 'Unknown Vendor';
                             var services = vendorServicesMap[vendorId] || [];
-                            
+
                             if (services.length > 0) {
                                 var optgroup = $('<optgroup>').attr('label', vendorName);
                                 $.each(services, function (serviceIndex, service) {
@@ -1697,7 +1589,7 @@
                     console.error('Error loading services for vendor', vendorId, ':', error);
                     vendorServicesMap[vendorId] = []; // Set empty array on error
                     processedVendors++;
-                    
+
                     if (processedVendors === totalVendors) {
                         // Handle error case - show empty dropdown
                         $('#Services').prop('disabled', false);
@@ -1707,11 +1599,14 @@
             });
         });
     }
+    */
 
-    // Global variable to track if we're in edit mode loading from JSON
-    var isExternalDependencyEditMode = false;
-    var editModeExternalDependencies = [];
+    // COMMENTED OUT: Global variables to track external dependency edit mode moved to _CreateOrEditModal.js
+    // var isExternalDependencyEditMode = false;
+    // var editModeExternalDependencies = [];
 
+    // COMMENTED OUT: PopulateExternalDependencyTable function moved to _CreateOrEditModal.js to avoid duplication
+    /*
     function PopulateExternalDependencyTable(vendorIds, serviceNames, editModeData) {
         console.log('Populating external dependency table', vendorIds, serviceNames);
 
@@ -1745,7 +1640,7 @@
         var totalServiceRows = 0;
 
         // Build vendor-service map from edit mode data
-        $.each(editModeData, function(index, dependency) {
+        $.each(editModeData, function (index, dependency) {
             var vendorId = dependency.VendorId || dependency.vendorId;
             var serviceName = dependency.ServiceName || dependency.serviceName;
             var dependencyLevel = dependency.DependencyLevel || dependency.dependencyLevel || 2;
@@ -1794,11 +1689,11 @@
                         .attr('min', '1')
                         .attr('max', '3')
                         .attr('value', serviceInfo.level)
-                        .addClass('custom-range external-dependency-slider')
+                        .addClass('form-control-range external-dependency-slider')
                         .attr('data-vendor-id', vendorId)
                         .attr('data-service-name', serviceInfo.name);
 
-                    var badgeContainer = $('<div>').addClass('mt-2 d-flex justify-content-between');
+                    var badgeContainer = $('<div>').addClass('slider-labels mt-2 d-flex justify-content-between');
                     badgeContainer.append('<span class="badge1 badge-success level-low' + (serviceInfo.level == 1 ? ' active' : '') + '">Low</span>');
                     badgeContainer.append('<span class="badge1 badge-warning level-medium' + (serviceInfo.level == 2 ? ' active' : '') + '">Medium</span>');
                     badgeContainer.append('<span class="badge1 badge-danger level-high' + (serviceInfo.level == 3 ? ' active' : '') + '">High</span>');
@@ -1818,13 +1713,44 @@
         $('#externalVendorCount').text(vendorIds.length);
         $('#externalServiceCount').text(totalServiceRows);
         $('#externalTableContainer').show();
-        InitializeExternalDependencySliders();
+        // COMMENTED OUT: InitializeExternalDependencySliders call moved to _CreateOrEditModal.js
+        // InitializeExternalDependencySliders();
 
         setTimeout(function () {
             if (window.updateTabHighestLevel) {
                 window.updateTabHighestLevel('external');
             }
         }, 100);
+    }
+
+    function PopulateExternalDependencyTable(vendorIds, serviceNames, editModeData) {
+        console.log('PopulateExternalDependencyTable called with:', {
+            vendorIds: vendorIds,
+            serviceNames: serviceNames,
+            editModeData: editModeData
+        });
+
+        $('#externalTableContainer').show();
+        var tableBody = $('#externalDependencyTable tbody');
+
+        // IMPORTANT: Clear existing table content first to prevent duplication
+        tableBody.empty();
+        console.log('Table body cleared before repopulation');
+
+        // Get vendor names from dropdown
+        var vendorData = {};
+        $('#Vendors option:selected').each(function () {
+            vendorData[$(this).val()] = $(this).text();
+        });
+
+        // Check if we have edit mode data
+        if (editModeData && editModeData.length > 0) {
+            console.log('Using edit mode data for external dependencies:', editModeData);
+            populateTableFromEditModeData(vendorIds, serviceNames, editModeData, vendorData, tableBody);
+        } else {
+            console.log('Using live data - loading services for each vendor');
+            populateTableFromLiveData(vendorIds, serviceNames, vendorData, tableBody);
+        }
     }
 
     function populateTableFromLiveData(vendorIds, serviceNames, vendorData, tableBody) {
@@ -1842,9 +1768,9 @@
             $.each(vendorIds, function (vendorIndex, vendorId) {
                 var vendorName = vendorData[vendorId] || 'Unknown Vendor';
                 var vendorServices = vendorServicesMap[vendorId] || [];
-                
+
                 // Filter to only show selected services that this vendor actually provides
-                var vendorSelectedServices = vendorServices.filter(function(service) {
+                var vendorSelectedServices = vendorServices.filter(function (service) {
                     return serviceNames.includes(service);
                 });
 
@@ -1852,7 +1778,7 @@
 
                 if (vendorSelectedServices.length > 0) {
                     var isFirstService = true;
-                    
+
                     $.each(vendorSelectedServices, function (serviceIndex, serviceName) {
                         var row = $('<tr>');
 
@@ -1875,11 +1801,11 @@
                             .attr('min', '1')
                             .attr('max', '3')
                             .attr('value', '2')
-                            .addClass('custom-range external-dependency-slider')
+                            .addClass('form-control-range external-dependency-slider')
                             .attr('data-vendor-id', vendorId)
                             .attr('data-service-name', serviceName);
 
-                        var badgeContainer = $('<div>').addClass('mt-2 d-flex justify-content-between');
+                        var badgeContainer = $('<div>').addClass('slider-labels mt-2 d-flex justify-content-between');
                         badgeContainer.append('<span class="badge1 badge-success level-low">Low</span>');
                         badgeContainer.append('<span class="badge1 badge-warning level-medium active">Medium</span>');
                         badgeContainer.append('<span class="badge1 badge-danger level-high">High</span>');
@@ -1901,7 +1827,8 @@
 
             // Show table and initialize sliders
             $('#externalTableContainer').show();
-            InitializeExternalDependencySliders();
+            // COMMENTED OUT: InitializeExternalDependencySliders call moved to _CreateOrEditModal.js
+        // InitializeExternalDependencySliders();
 
             // Update tab badge
             setTimeout(function () {
@@ -1920,7 +1847,7 @@
                 success: function (data) {
                     vendorServicesMap[vendorId] = data.result.result || [];
                     console.log('Loaded services for vendor', vendorId, ':', vendorServicesMap[vendorId]);
-                    
+
                     processedVendors++;
                     if (processedVendors === totalVendors) {
                         // All vendor services loaded, now populate the table
@@ -1930,7 +1857,7 @@
                 error: function (error) {
                     console.error('Error loading services for vendor', vendorId, ':', error);
                     vendorServicesMap[vendorId] = []; // Set empty array on error
-                    
+
                     processedVendors++;
                     if (processedVendors === totalVendors) {
                         // All vendor services processed (even with errors), populate table
@@ -1940,7 +1867,10 @@
             });
         });
     }
+    */
 
+    // COMMENTED OUT: InitializeExternalDependencySliders function moved to _CreateOrEditModal.js to avoid duplication
+    /*
     function InitializeExternalDependencySliders() {
         $('.external-dependency-slider').on('input', function () {
             var slider = $(this);
@@ -1965,5 +1895,19 @@
             }, 50);
         });
     }
+    */
+
+    // Global functions to control JSON loading flags from external files
+    window.setUpstreamJSONLoading = function (value) {
+        isUpstreamJSONLoading = value;
+        console.log('setUpstreamJSONLoading called with:', value);
+    };
+
+    window.setDownstreamJSONLoading = function (value) {
+        isDownstreamJSONLoading = value;
+        console.log('setDownstreamJSONLoading called with:', value);
+    };
+
+    // MOVED BACK TO _CreateOrEditModal.js: Upstream/downstream loading functions moved back to match external pattern exactly
 
 })();

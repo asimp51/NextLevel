@@ -301,26 +301,7 @@
                                                     <div class="tab-content" id="v-pills-dependency-tabContent">
                                                         <!-- External Tab -->
                                                         <div class="tab-pane fade" id="v-pills-external" role="tabpanel" aria-labelledby="v-pills-external-tab">
-                                                            <div class="row">
-                                                                <div class="col-md-6">
-                                                                    <label for="BCDependency_Vendors">@L("Vendors")</label>
-                                                                    @Html.ListBoxFor(model => model.BIGeneral.VendorsList, new SelectList(Model.BIVendorVendorList, "Id", "DisplayName"), new { @class = "form-control select2-employee", @multiple = "multiple", @id = "Vendors" })
-                                                                </div>
-                                                                <div class="col-md-6">
-                                                                    <div class="form-group">
-                                                                        <label for="BCDependency_EActivity">@L("Activity")</label>
-                                                                        <input class="form-control" id="BCDependency_EActivity" value="@Model.BIGeneral.EActivity" type="text" name="eActivity" />
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                            <div class="row">
-                                                                <div class="col-md-12">
-                                                                    <div class="form-group">
-                                                                        <label for="BCDependency_EComments">@L("Comments")</label>
-                                                                        <input class="form-control" id="BCDependency_EComments" value="@Model.BIGeneral.EComments" type="text" name="eComments" />
-                                                                    </div>
-                                                                </div>
-                                                            </div>
+                                                           
                                                         </div>
                                                         
                                                         <!-- Upstream Tab -->

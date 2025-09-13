@@ -1,8 +1,7 @@
 ﻿@using GRC.Authorization
 @using GRC.Web.Areas.App.Models.Trainings
 @using GRC.Web.Areas.App.Startup
-@* @model TrainingsViewModel
- *@@{
+@{
     ViewBag.CurrentPageName = AppPageNames.Common.Trainings;
 }
 @section Scripts
@@ -62,10 +61,10 @@
     <h1 class="subheader-title">
         <i class="subheader-icon fal fa-wrench"></i>@L("SkillSetsHub") @*<span class="fw-300">@L("ItStartsWithUs")</span>*@
     </h1>
-        @if (IsGranted(AppPermissions.Pages_FormBuilders_Create))
-    {
+   @*      @if (IsGranted(AppPermissions.Pages_FormBuilders_Create))
+    { *@
         <a href="#" id="GetTrainingMatrixButton" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fa fa-plus"></i> @L("CreateTrainingMatrix")</a>
-    }
+  @*   } *@
 </div>
 
 <div class="row border">
@@ -130,7 +129,7 @@
                         <table id="PersonnelTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
                     <thead>
             <tr>
-                                    @* <th></th> *@
+                                    <th></th>
 
 		                                   <th>@L("Name")</th>
                                         <th>@L("Department")</th>

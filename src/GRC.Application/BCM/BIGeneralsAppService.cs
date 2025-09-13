@@ -45,8 +45,10 @@ namespace GRC.BCM
         private readonly IRepository<BCCriticality> _bcCriticalityRepository;
         private readonly IRepository<BCResource> _bcResourceRepository;
         private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
+        private readonly IRepository<BIProcess> _biProcessRepository;
+        private readonly IRepository<Vendor> _vendorRepository;
 
-        public BIGeneralsAppService(IRepository<BCResource> bcResourceRepository,IRepository<BCCriticality> bcCriticalityRepository,IRepository<BCMatrix> bcMatrixRepository,IRepository<Vendor, int> lookup_vendorRepository,IRepository<BIVendor> biVendorRepository,IRepository<TblTeam, int> lookup_tblTeamRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<BIGeneral> biGeneralRepository, IRepository<User, long> lookup_userRepository, IRepository<BIProcess, int> lookup_biProcessRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository)
+        public BIGeneralsAppService(IRepository<Vendor> vendorRepository,IRepository<BIProcess> biProcessRepository,IRepository<BCResource> bcResourceRepository,IRepository<BCCriticality> bcCriticalityRepository,IRepository<BCMatrix> bcMatrixRepository,IRepository<Vendor, int> lookup_vendorRepository,IRepository<BIVendor> biVendorRepository,IRepository<TblTeam, int> lookup_tblTeamRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<BIGeneral> biGeneralRepository, IRepository<User, long> lookup_userRepository, IRepository<BIProcess, int> lookup_biProcessRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository)
         {
             _bcCriticalityRepository = bcCriticalityRepository;
             _bcMatrixRepository = bcMatrixRepository;
@@ -59,6 +61,8 @@ namespace GRC.BCM
             _lookup_vendorRepository = lookup_vendorRepository;
             _bcResourceRepository = bcResourceRepository;
             _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
+            _biProcessRepository = biProcessRepository;
+            _vendorRepository = vendorRepository;
         }
 
         public async Task<PagedResultDto<GetBIGeneralForViewDto>> GetAll(GetAllBIGeneralsInput input)
@@ -543,6 +547,119 @@ namespace GRC.BCM
             var orgUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync(organizationUnitId);
             return orgUnit?.DisplayName ?? $"Department_{organizationUnitId}";
         }
+
+        public async Task<ProcessDependencyResponseDto> GetProcessDependencies(int processId)
+        {
+            var response = new ProcessDependencyResponseDto();
+
+            // Get the main process with all JSON data
+            var mainProcess = await _biProcessRepository.GetAll().Include(c=>c.OrganizationUnitFk)
+                .Where(p => p.Id == processId)
+                .FirstOrDefaultAsync();
+
+            if (mainProcess == null)
+            {
+                throw new UserFriendlyException("Process not found");
+            }
+
+            // Set main process info
+            response.MainProcessName = mainProcess.Title;
+            response.MainProcessId = mainProcess.Id;
+            response.MainProcessDepartment = mainProcess.OrganizationUnitFk?.DisplayName ?? "Unknown Department";
+
+            try
+            {
+                // Parse External Dependencies JSON
+                if (!string.IsNullOrEmpty(mainProcess.ExternalDependenciesJson))
+                {
+                    response.ExternalDependencies = JsonConvert.DeserializeObject<List<ExternalDependencyDto>>(
+                        mainProcess.ExternalDependenciesJson);
+                }
+
+                // Parse Upstream Dependencies JSON
+                if (!string.IsNullOrEmpty(mainProcess.UpstreamDependenciesJson))
+                {
+                    response.UpstreamDependencies = JsonConvert.DeserializeObject<List<UpstreamDependencyDto>>(
+                        mainProcess.UpstreamDependenciesJson);
+                }
+
+                // Parse Downstream Dependencies JSON
+                if (!string.IsNullOrEmpty(mainProcess.DownstreamDependenciesJson))
+                {
+                    response.DownstreamDependencies = JsonConvert.DeserializeObject<List<DownstreamDependencyDto>>(
+                        mainProcess.DownstreamDependenciesJson);
+                }
+
+                // Alternative: Parse from the complex DependenciesJson structure
+                if (!string.IsNullOrEmpty(mainProcess.DependenciesJson))
+                {
+                    var complexDependencies = JsonConvert.DeserializeObject<ComplexDependenciesDto>(mainProcess.DependenciesJson);
+                    response = MapComplexToSimpleResponse(response, complexDependencies);
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.Error("Error parsing dependency JSON", ex);
+                throw new UserFriendlyException("Error parsing dependency data");
+            }
+
+            return response;
+        }
+
+        // Helper method to map complex structure to simple response
+        private ProcessDependencyResponseDto MapComplexToSimpleResponse(
+            ProcessDependencyResponseDto response,
+            ComplexDependenciesDto complexDependencies)
+        {
+            // Map external dependencies
+            if (complexDependencies?.Dependencies?.External != null)
+            {
+                response.ExternalDependencies = complexDependencies.Dependencies.External.Select(ext => new ExternalDependencyDto
+                {
+                    VendorId = ext.VendorId,
+                    VendorName = ext.VendorName,
+                    ServiceName = ext.ServiceName,
+                    DependencyLevel = ext.DependencyLevel,
+                    Type = ext.Type
+                }).ToList();
+            }
+
+            // Map upstream dependencies (flatten department grouping)
+            if (complexDependencies?.Dependencies?.Upstream != null)
+            {
+                response.UpstreamDependencies = complexDependencies.Dependencies.Upstream
+                    .SelectMany(dept => dept.Processes.Select(proc => new UpstreamDependencyDto
+                    {
+                        ProcessId = proc.ProcessId,
+                        ProcessTitle = proc.ProcessName, // Note: different property name
+                        DepartmentId = dept.DepartmentId,
+                        DepartmentName = dept.DepartmentName,
+                        DependencyLevel = proc.DependencyLevel,
+                        Type = "Upstream"
+                    }))
+                    .ToList();
+            }
+
+            // Map downstream dependencies (flatten department grouping)
+            if (complexDependencies?.Dependencies?.Downstream != null)
+            {
+                response.DownstreamDependencies = complexDependencies.Dependencies.Downstream
+                    .SelectMany(dept => dept.Processes.Select(proc => new DownstreamDependencyDto
+                    {
+                        ProcessId = proc.ProcessId,
+                        ProcessTitle = proc.ProcessName, // Note: different property name
+                        DepartmentId = dept.DepartmentId,
+                        DepartmentName = dept.DepartmentName,
+                        DependencyLevel = proc.DependencyLevel,
+                        Type = "Downstream"
+                    }))
+                    .ToList();
+            }
+
+            return response;
+        }
+
+ 
 
     }
 

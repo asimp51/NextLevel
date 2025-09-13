@@ -163,11 +163,12 @@ namespace GRC.BCM
 
         public async Task CreateOrEdit(CreateOrEditBIProcessDto input)
         {
-            if (input.Id == null)
-            {
-                await Create(input);
-            }
-            else if(input.BIProcesses.Count >0)
+            //if (input.Id == null)
+            //{
+            //    await Create(input);
+            //}
+            //else
+            if(input.BIProcesses.Count >0)
             {
                 foreach (var itm in input.BIProcesses)
                 {
@@ -353,9 +354,9 @@ namespace GRC.BCM
         /// <summary>
         /// Update process dependencies with bidirectional synchronization
         /// </summary>
-        public async Task UpdateProcessDependencies(int processId, string upstreamJson, string downstreamJson, string dependenciesJson = null, string externalJson = null)
+        public async Task UpdateProcessDependencies(int? processId, string upstreamJson, string downstreamJson, string dependenciesJson = null, string externalJson = null)
         {
-            var currentProcess = await _biProcessRepository.GetAsync(processId);
+            var currentProcess = await _biProcessRepository.GetAsync((int)processId);
             
             // Parse new dependencies
             var newUpstream = ParseDependencies(upstreamJson, "Upstream");
@@ -385,7 +386,7 @@ namespace GRC.BCM
         /// <summary>
         /// Synchronizes bidirectional dependencies for a process
         /// </summary>
-        private async Task SyncBidirectionalDependencies(int sourceProcessId, 
+        private async Task SyncBidirectionalDependencies(int? sourceProcessId, 
             List<DependencyItem> newUpstream, List<DependencyItem> newDownstream,
             List<DependencyItem> existingUpstream, List<DependencyItem> existingDownstream)
         {
@@ -415,12 +416,12 @@ namespace GRC.BCM
         /// <summary>
         /// Updates the reciprocal dependency for an affected process
         /// </summary>
-        private async Task UpdateReciprocalDependency(int sourceProcessId, int targetProcessId,
+        private async Task UpdateReciprocalDependency(int? sourceProcessId, int targetProcessId,
             List<DependencyItem> newUpstream, List<DependencyItem> newDownstream,
             List<DependencyItem> removedUpstream, List<DependencyItem> removedDownstream)
         {
             var targetProcess = await _biProcessRepository.GetAsync(targetProcessId);
-            var sourceProcess = await _biProcessRepository.GetAsync(sourceProcessId);
+            var sourceProcess = await _biProcessRepository.GetAsync((int)sourceProcessId);
             
             var targetUpstream = ParseDependencies(targetProcess.UpstreamDependenciesJson, "Upstream");
             var targetDownstream = ParseDependencies(targetProcess.DownstreamDependenciesJson, "Downstream");
@@ -435,7 +436,7 @@ namespace GRC.BCM
                 
                 targetDownstream.Add(new DependencyItem
                 {
-                    ProcessId = sourceProcessId,
+                    ProcessId = (int)sourceProcessId,
                     ProcessTitle = sourceProcess.Title,
                     DepartmentId = sourceProcess.OrganizationUnitId ?? 0,
                     DepartmentName = await GetOrganizationUnitName(sourceProcess.OrganizationUnitId ?? 0),
@@ -453,7 +454,7 @@ namespace GRC.BCM
                 
                 targetUpstream.Add(new DependencyItem
                 {
-                    ProcessId = sourceProcessId,
+                    ProcessId = (int)sourceProcessId,
                     ProcessTitle = sourceProcess.Title,
                     DepartmentId = sourceProcess.OrganizationUnitId ?? 0,
                     DepartmentName = await GetOrganizationUnitName(sourceProcess.OrganizationUnitId ?? 0),
@@ -517,6 +518,119 @@ namespace GRC.BCM
             
             var orgUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync(ou => ou.Id == organizationUnitId);
             return orgUnit?.DisplayName ?? "";
+        }
+
+
+
+        public async Task<ProcessDependencyResponseDto> GetProcessDependencies(int processId)
+        {
+            var response = new ProcessDependencyResponseDto();
+
+            // Get the main process with all JSON data
+            var mainProcess = await _biProcessRepository.GetAll().Include(c => c.OrganizationUnitFk)
+                .Where(p => p.Id == processId)
+                .FirstOrDefaultAsync();
+
+            if (mainProcess == null)
+            {
+                throw new UserFriendlyException("Process not found");
+            }
+
+            // Set main process info
+            response.MainProcessName = mainProcess.Title;
+            response.MainProcessId = mainProcess.Id;
+            response.MainProcessDepartment = mainProcess.OrganizationUnitFk?.DisplayName ?? "Unknown Department";
+
+            try
+            {
+                // Parse External Dependencies JSON
+                if (!string.IsNullOrEmpty(mainProcess.ExternalDependenciesJson))
+                {
+                    response.ExternalDependencies = JsonConvert.DeserializeObject<List<ExternalDependencyDto>>(
+                        mainProcess.ExternalDependenciesJson);
+                }
+
+                // Parse Upstream Dependencies JSON
+                if (!string.IsNullOrEmpty(mainProcess.UpstreamDependenciesJson))
+                {
+                    response.UpstreamDependencies = JsonConvert.DeserializeObject<List<UpstreamDependencyDto>>(
+                        mainProcess.UpstreamDependenciesJson);
+                }
+
+                // Parse Downstream Dependencies JSON
+                if (!string.IsNullOrEmpty(mainProcess.DownstreamDependenciesJson))
+                {
+                    response.DownstreamDependencies = JsonConvert.DeserializeObject<List<DownstreamDependencyDto>>(
+                        mainProcess.DownstreamDependenciesJson);
+                }
+
+                // Alternative: Parse from the complex DependenciesJson structure
+                if (!string.IsNullOrEmpty(mainProcess.DependenciesJson))
+                {
+                    var complexDependencies = JsonConvert.DeserializeObject<ComplexDependenciesDto>(mainProcess.DependenciesJson);
+                    response = MapComplexToSimpleResponse(response, complexDependencies);
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.Error("Error parsing dependency JSON", ex);
+                throw new UserFriendlyException("Error parsing dependency data");
+            }
+
+            return response;
+        }
+
+        // Helper method to map complex structure to simple response
+        private ProcessDependencyResponseDto MapComplexToSimpleResponse(
+            ProcessDependencyResponseDto response,
+            ComplexDependenciesDto complexDependencies)
+        {
+            // Map external dependencies
+            if (complexDependencies?.Dependencies?.External != null)
+            {
+                response.ExternalDependencies = complexDependencies.Dependencies.External.Select(ext => new ExternalDependencyDto
+                {
+                    VendorId = ext.VendorId,
+                    VendorName = ext.VendorName,
+                    ServiceName = ext.ServiceName,
+                    DependencyLevel = ext.DependencyLevel,
+                    Type = ext.Type
+                }).ToList();
+            }
+
+            // Map upstream dependencies (flatten department grouping)
+            if (complexDependencies?.Dependencies?.Upstream != null)
+            {
+                response.UpstreamDependencies = complexDependencies.Dependencies.Upstream
+                    .SelectMany(dept => dept.Processes.Select(proc => new UpstreamDependencyDto
+                    {
+                        ProcessId = proc.ProcessId,
+                        ProcessTitle = proc.ProcessName, // Note: different property name
+                        DepartmentId = dept.DepartmentId,
+                        DepartmentName = dept.DepartmentName,
+                        DependencyLevel = proc.DependencyLevel,
+                        Type = "Upstream"
+                    }))
+                    .ToList();
+            }
+
+            // Map downstream dependencies (flatten department grouping)
+            if (complexDependencies?.Dependencies?.Downstream != null)
+            {
+                response.DownstreamDependencies = complexDependencies.Dependencies.Downstream
+                    .SelectMany(dept => dept.Processes.Select(proc => new DownstreamDependencyDto
+                    {
+                        ProcessId = proc.ProcessId,
+                        ProcessTitle = proc.ProcessName, // Note: different property name
+                        DepartmentId = dept.DepartmentId,
+                        DepartmentName = dept.DepartmentName,
+                        DependencyLevel = proc.DependencyLevel,
+                        Type = "Downstream"
+                    }))
+                    .ToList();
+            }
+
+            return response;
         }
 
         /// <summary>

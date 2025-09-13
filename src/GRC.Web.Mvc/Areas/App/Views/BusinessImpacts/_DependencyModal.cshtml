@@ -340,6 +340,7 @@
 <script>
 
 
+         // Initialize SlimScroll for audit report - keeping this as it's specific to UI layout
          $('#AuditReportScroll').slimScroll(
                 {
                     position: 'right',
@@ -348,147 +349,30 @@
                     alwaysVisible: false,
                     //    start:'bottom'
                 });
-      $(document).ready(function () {
-        //Toggle fullscreen
-        $("#toggle_fullscreen").click(function (e) {
-            debugger;
-            e.preventDefault();
-            debugger;
-            var $this = $(this);
-            var parentElement = $this.closest('.modal-dialog');
-             if (parentElement.hasClass('modal-xl1')) {
-                    // Remove the class 'existing-class' from the parent element
-                    parentElement.removeClass('modal-xl1');
-                    parentElement.addClass('modal-fullscreen');
-                }
-                else if (parentElement.hasClass('modal-fullscreen'))
-                {
-
-                     parentElement.removeClass('modal-fullscreen');
-                    parentElement.addClass('modal-xl1');
-                }
-
-        });
-    });
+      // COMMENTED OUT: Fullscreen functionality moved to _CreateOrEditModal.js to avoid duplication
+      // $(document).ready(function () {
+      //     // This functionality has been moved to InitializeDependencyModal() in _CreateOrEditModal.js
+      // });
 
                   var data = [];
                                     var data1 = [];
 
-        $('[data-toggle="tooltip"]').tooltip()
+        // COMMENTED OUT: Tab and tooltip functionality moved to _CreateOrEditModal.js to avoid duplication
+        // $('[data-toggle="tooltip"]').tooltip()
+        // $('a[data-toggle="pill"]').on('shown.bs.tab', function (e) {
+        //     // This functionality has been moved to InitializeDependencyModal() in _CreateOrEditModal.js
+        // });
+
+                    // COMMENTED OUT: UpdateProcess function moved to _CreateOrEditModal.js to avoid duplication
+                    // function UpdateProcess(data) {
+                    //     // This functionality has been moved to InitializeDependencyModal() in _CreateOrEditModal.js
+                    // }
 
 
-          $('a[data-toggle="pill"]').on('shown.bs.tab', function (e) {
-              debugger;
-                    var target = $(e.target).attr("data-Id") // activated tab
-
-                  $("#CId").val(target);
-                     var target1 = $(e.target).data("val") // activated tab
-                $("#Htitle").text(target1);
-
-                  abp.ui.setBusy('#HazardTabContent');
-
-                $.ajax({
-                    type: "POST",
-                    url: abp.appPath + 'App/BIProcesses/UpdateProcessVC',
-                    dataType: "html",
-                         cache: true,
-                   // contentType: "application/json; charset=utf-8",
-                        data: { Id: target },
-                    success: function (data) {
-                        debugger;
-                        $("#HazardTabContent").html("");
-                        $("#HazardTabContent").html(data);
-                            abp.ui.clearBusy('#HazardTabContent');
-
-                    },
-                    error: function (data) {
-                            abp.ui.clearBusy('#HazardTabContent');
-
-                   },
-                });
-
-                });
-
-                    //  abp.event.on('app.UpdateProcessVC', UpdateProcess)
-
-             function UpdateProcess(data) {
-                                           debugger;
-                                                             abp.ui.setBusy('#HazardTabContent');
-    var id=data.Id;
-          $.ajax({
-                        type: "POST",
-                        url: abp.appPath + 'App/BIProcess/UpdateProcessVC',
-                            dataType: "html",
-                             async: true,
-                       // contentType: "application/json; charset=utf-8",
-                            data: { Id: data.Id },
-                        success: function (result) {
-                            debugger;
-                           $("#HazardTabContent").html("");
-                            $("#HazardTabContent").html(result);
-                                debugger
-                        var tabid = $("#tabNumber").val();
-                                abp.ui.clearBusy('#HazardTabContent');
-                                $("#js1"+id).removeClass("active");
-                                    var element = $('a[href="' + tabid + '"]');
-                                    var aid = element.attr('id');
-                                     $("#"+aid).addClass("active");
-                                $("#js_pill_border_icon-1"+id).removeClass("active show")
-                                 $(tabid).addClass("active show");
-                        },
-                        error: function (data) {
-                        //        abp.ui.clearBusy('#HazardTabContent');
-
-                       },
-                    });
-
-                                        }
-
-
-            $(document).on('change', ".form-check-input", function (e) {
-           debugger
-                           e.stopImmediatePropagation();
-            var radioValue = $("input[name='clType']:checked").val();
-
-                if(this.checked)
-                {
-                    if (radioValue == 1) {
-                        var currentRow=$(this).closest("div");
-                        var col3=currentRow.find("label").text(); // get current row 3rd TD
-
-                        data.push(col3)
-                $(this).closest('div').css('background-color', 'lightgrey');
-                    }
-                    else
-                    {
-                    var currentRow = $(this).closest("div");
-                    var col3 = currentRow.find("label").text(); // get current row 3rd TD
-
-                    data1.push(col3)
-                    $(this).closest('div').css('background-color', '#E1F0DE');
-                    }
-
-                }
-                else
-                {
-                     if (radioValue == 1) {
-                     var currentRow=$(this).closest("div");
-                        var col3=currentRow.find("label").text(); // get current row 3rd TD
-                        $(this).closest('div').css('background-color', '');
-
-                        data.pop(col3)
-                     }
-                     else
-                     {
-                    var currentRow = $(this).closest("div");
-                    var col3 = currentRow.find("label").text(); // get current row 3rd TD
-                    $(this).closest('div').css('background-color', '');
-
-                    data1.pop(col3)
-                     }
-                }
-
-            });
+            // COMMENTED OUT: Form input event handlers moved to _CreateOrEditModal.js to avoid duplication
+            // $(document).on('change', ".form-check-input", function (e) {
+            //     // This functionality has been moved to InitializeDependencyModal() in _CreateOrEditModal.js
+            // });
 
         // ============= DEPENDENCY MODAL FUNCTIONALITY =============
         
@@ -587,7 +471,7 @@
             });
             
             // Initialize external dependency event handlers
-            window.InitializeExternalDependencyEventHandlers();
+          //  window.InitializeExternalDependencyEventHandlers();
         }
 
 
@@ -689,22 +573,37 @@
             console.log('Upstream JSON:', upstreamJson);
             console.log('Downstream JSON:', downstreamJson);
             
-            // Load upstream dependencies
+            // Load upstream dependencies - using BIProcess edit mode functions
             if (upstreamJson && upstreamJson !== '') {
-                LoadUpstreamDependenciesInModal(upstreamJson);
+                if (window.LoadBIProcessUpstreamDependenciesFromJSON) {
+                    window.LoadBIProcessUpstreamDependenciesFromJSON(upstreamJson);
+                } else {
+                    console.warn('LoadBIProcessUpstreamDependenciesFromJSON function not found');
+                }
             }
             
-            // Load downstream dependencies
+            // Load downstream dependencies - using BIProcess edit mode functions
             if (downstreamJson && downstreamJson !== '') {
-                LoadDownstreamDependenciesInModal(downstreamJson);
+                if (window.LoadBIProcessDownstreamDependenciesFromJSON) {
+                    window.LoadBIProcessDownstreamDependenciesFromJSON(downstreamJson);
+                } else {
+                    console.warn('LoadBIProcessDownstreamDependenciesFromJSON function not found');
+                }
             }
             
-            // Load external dependencies
+            // Load external dependencies - using BIProcess edit mode function
             var externalJson = $('#hiddenBIProcessExternalDependenciesJson').val();
             console.log('External JSON:', externalJson);
             
             if (externalJson && externalJson !== '') {
-                window.LoadExternalDependenciesInModal(externalJson);
+                if (window.LoadBIProcessExternalDependenciesFromJSON) {
+                    window.LoadBIProcessExternalDependenciesFromJSON(externalJson);
+                } else if (window.LoadExternalDependenciesInModal) {
+                    // Fallback to Dependency.js function
+                    window.LoadExternalDependenciesInModal(externalJson);
+                } else {
+                    console.warn('No external dependency loading function found');
+                }
             }
         }
 
@@ -1141,126 +1040,25 @@
         // Expose updateTabHighestLevel globally for Dependency.js
         window.updateTabHighestLevel = updateTabHighestLevel;
 
-        // Save button click handler for dependency modal
-        $(document).off('click', '.save-dependency-btn').on('click', '.save-dependency-btn', function() {
-            var processId = parseInt($('#ProcessId').val());
-            if (!processId) {
-                abp.message.error('Process ID is required');
-                return;
+        // COMMENTED OUT: Save button click handler moved to _CreateOrEditModal.js to avoid duplication
+        // $(document).off('click', '.save-dependency-btn').on('click', '.save-dependency-btn', function() {
+        //     // This functionality has been moved to InitializeDependencySaveButton() in _CreateOrEditModal.js
+        // });
+
+        // Initialize dependency modal when document is ready - USE JS FILE INSTEAD
+        $(document).ready(function () {
+            // Initialize dependency modal using JS file function
+            if (typeof InitializeDependencyModal === 'function') {
+                InitializeDependencyModal();
             }
-
-            // Collect upstream dependencies
-            var upstreamDependencies = [];
-            $('#upstreamDependencyTable tbody tr').each(function() {
-                var row = $(this);
-                var department = row.find('td:first').text().trim();
-                var process = row.find('td:eq(1)').text().trim();
-                var level = parseInt(row.find('input[type="range"]').val());
-                
-                if (department && process) {
-                    upstreamDependencies.push({
-                        Department: department,
-                        Process: process,
-                        Level: level,
-                        Type: 'Upstream'
-                    });
-                }
-            });
-
-            // Collect downstream dependencies  
-            var downstreamDependencies = [];
-            $('#downstreamDependencyTable tbody tr').each(function() {
-                var row = $(this);
-                var department = row.find('td:first').text().trim();
-                var process = row.find('td:eq(1)').text().trim();
-                var level = parseInt(row.find('input[type="range"]').val());
-                
-                if (department && process) {
-                    downstreamDependencies.push({
-                        Department: department,
-                        Process: process,
-                        Level: level,
-                        Type: 'Downstream'
-                    });
-                }
-            });
-
-            // Collect external dependencies from matrix table
-            var externalDependencies = [];
-          //  var externalComments = $('#BCDependency_EComments').val();
-            
-            $('#externalDependencyTable tbody tr').each(function() {
-                var row = $(this);
-                var vendorCell = row.find('td:first');
-                var serviceCell = row.find('td:eq(1)');
-                var slider = row.find('.external-dependency-slider');
-                
-                // Skip rows without vendor cell (rowspan rows)
-                if (vendorCell.length === 0) {
-                    vendorCell = row.prevAll('tr').find('td:first').last();
-                }
-                
-                if (vendorCell.length > 0 && serviceCell.length > 0 && slider.length > 0) {
-                    var vendorName = vendorCell.text().trim();
-                    var serviceName = serviceCell.text().trim();
-                    var level = parseInt(slider.val());
-                    var vendorId = slider.data('vendor-id');
-                    
-                    if (vendorName && serviceName && vendorId) {
-                        externalDependencies.push({
-                            VendorId: vendorId,
-                            VendorName: vendorName,
-                            ServiceName: serviceName,
-                            DependencyLevel: level,
-                          //  Comments: externalComments || '',
-                            Type: 'External'
-                        });
-                    }
-                }
-            });
-
-            // Prepare JSON data
-            var upstreamJson = JSON.stringify(upstreamDependencies);
-            var downstreamJson = JSON.stringify(downstreamDependencies);
-            var externalJson = JSON.stringify(externalDependencies);
-            
-            // Combine all dependencies for dependenciesJson
-            var allDependencies = [...upstreamDependencies, ...downstreamDependencies, ...externalDependencies];
-            var dependenciesJson = JSON.stringify(allDependencies);
-
-            console.log('Saving dependencies:', {
-                processId: processId,
-                upstreamJson: upstreamJson,
-                downstreamJson: downstreamJson,
-                externalJson: externalJson,
-                dependenciesJson: dependenciesJson
-            });
-
-            // Show loading
-            abp.ui.setBusy($('#DependencyModal'));
-
-            // Call UpdateProcessDependencies using BIGenerals AppService
-            _biGeneralsService.updateProcessDependencies({
-                processId: processId,
-                upstreamJson: upstreamJson,
-                downstreamJson: downstreamJson,
-                externalJson: externalJson,
-                dependenciesJson: dependenciesJson
-            }).done(function(response) {
-                abp.ui.clearBusy($('#DependencyModal'));
-                abp.message.success('Dependencies saved successfully');
-                $('#DependencyModal').modal('hide');
-                
-                // Refresh the main page if needed
-                if (typeof refreshDependencyTables === 'function') {
-                    refreshDependencyTables();
-                }
-            }).fail(function(error) {
-                abp.ui.clearBusy($('#DependencyModal'));
-                console.error('Error saving dependencies:', error);
-                abp.message.error('Error saving dependencies');
-            });
         });
+
+        // ============= ALL OTHER JAVASCRIPT CODE MOVED TO _CreateOrEditModal.js =============
+        // The remaining JavaScript functions have been moved to avoid duplication and conflicts:
+        // - InitializeDependencyModal() - moved to _CreateOrEditModal.js
+        // - InitializeDependencySaveButton() - moved to _CreateOrEditModal.js  
+        // - All event handlers (fullscreen, tabs, form inputs) - moved to _CreateOrEditModal.js
+        // - updateTabHighestLevel() and related functions - moved to _CreateOrEditModal.js
 
 
 </script>
