@@ -81,23 +81,68 @@
                 return;
             }
             ;
-            // Group employees by department for transfer
+            // 2-Level Filtering System for Transfer Component
+
+            // STEP 1: Get only TOP-LEVEL DEPARTMENTS (parentId == null)
+            var topLevelDepartments = managerData.filter(function(item) {
+                return item.parentId == null && !item.selectable;
+            });
+
+            // STEP 2: Function to check if an employee belongs to a valid top-level department
+            function belongsToTopLevelDepartment(employee) {
+                var currentDeptId = employee.parentId;
+
+                // Trace up the hierarchy to find the root department
+                while (currentDeptId != null) {
+                    // Check if this is a top-level department
+                    var isTopLevel = topLevelDepartments.some(function(dept) {
+                        return dept.id == currentDeptId;
+                    });
+
+                    if (isTopLevel) {
+                        return currentDeptId; // Return the top-level department ID
+                    }
+
+                    // Move up one level
+                    var parentDept = managerData.find(function(item) {
+                        return item.id == currentDeptId;
+                    });
+
+                    currentDeptId = parentDept ? parentDept.parentId : null;
+                }
+
+                return null; // No valid top-level parent found
+            }
+
+            // STEP 3: Filter employees - only those with valid top-level department hierarchy
+            var validEmployees = managerData.filter(function(item) {
+                return item.selectable && item.parentId != null && belongsToTopLevelDepartment(item);
+            });
+
+            // STEP 4: Group valid employees under their top-level departments
             var departmentGroups = {};
-            managerData.forEach(function(user) {
-                var dept = user.organizationUnitDisplayName || 'No Department';
-                if (!departmentGroups[dept]) {
-                    departmentGroups[dept] = [];
+
+            validEmployees.forEach(function(employee) {
+                var topDeptId = belongsToTopLevelDepartment(employee);
+                var topDepartment = topLevelDepartments.find(function(dept) {
+                    return dept.id == topDeptId;
+                });
+
+                var deptName = topDepartment ? topDepartment.fullname : 'No Department';
+
+                if (!departmentGroups[deptName]) {
+                    departmentGroups[deptName] = [];
                 }
 
                 // Check if user is selected (for edit mode)
                 var isSelected = false;
                 if (typeof isEditMode !== 'undefined' && isEditMode && selectedMembers && selectedMembers.length > 0) {
-                    isSelected = selectedMembers.includes(user.id);
+                    isSelected = selectedMembers.includes(employee.userId);
                 }
 
-                departmentGroups[dept].push({
-                    item: '<img src="/Profile/GetProfilePictureByUser?userId=' + user.id + '" class="profile-image-sm rounded-circle me-2" style="width: 24px; height: 24px; margin-right: 8px;" onerror="this.style.display=\'none\'">' + user.fullName,
-                    value: user.id,
+                departmentGroups[deptName].push({
+                    item: '<img src="/Profile/GetProfilePictureByUser?userId=' + employee.userId + '" class="profile-image-sm rounded-circle me-2" style="width: 24px; height: 24px; margin-right: 8px;" onerror="this.style.display=\'none\'">' + employee.fullname,
+                    value: employee.userId,
                     selected: isSelected
                 });
             });
@@ -111,10 +156,14 @@
                 });
             });
 
+            // Debug: Log the data structure
+            console.log("Group Data Array:", groupDataArray);
+            console.log("Department Groups:", departmentGroups);
+
             // Initialize Transfer
             var transferSettings = {
                 itemName: "item",
-                groupItemName: "groupItem",
+                groupItemName: "groupName", // Changed from "groupItem" to "groupName"
                 groupArrayName: "groupData",
                 valueName: "value",
                 tabNameText: "Available Employees",

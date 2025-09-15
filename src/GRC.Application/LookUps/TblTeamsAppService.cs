@@ -214,42 +214,55 @@ public async Task<object> GetTeams()
             return _tblTeamsExcelExporter.ExportToFile(tblTeamListDtos);
          }
 
-		public async Task<IEnumerable<Employee>> UserListWithDepartment()
-		{
-			var parameters = new SqlParameter[] {
-				new SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
-			};
-			var data = ObjectMapper.Map<List<Employee>>(await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters));
-			var groupedData = data.GroupBy(c => new { c.DisplayName, c.Id, c.ParentId }).ToList();
-			List<Employee> result = new List<Employee>();
+        public async Task<IEnumerable<Employee>> UserListWithDepartment()
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+            var data = ObjectMapper.Map<List<Employee>>(await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters));
+            var groupedData = data.GroupBy(c => new { c.DisplayName, c.Id, c.ParentId }).ToList();
+            List<Employee> result = new List<Employee>();
 
-			foreach (var group in groupedData)
-			{
-				if (group.Key.ParentId == null)
-				{
-					var employee = group.FirstOrDefault();
-					if (employee != null)
-					{
-						employee.HasTeam = data.Any(c => c.ParentId == employee.Id);
-						employee.Expanded = false;
-						employee.selectable = false;
-						result.Add(employee);
-					}
-				}
-				else
-				{
-					var employee = group.FirstOrDefault();
-					if (employee != null)
-					{
-						employee.HasTeam = data.Any(c => c.ParentId == employee.Id);
-						employee.Expanded = false;
-						employee.selectable = true;
-						result.Add(employee);
-					}
-				}
-			}
-			return result;
-		}
+            foreach (var group in groupedData)
+            {
+                var parentNode = new Employee
+                {
+                    Id = group.Key.Id,
+                    ParentId = group.Key.ParentId,
+                    Fullname = group.Key.DisplayName,
+                    Icon = "home",
+                    Expanded = false,
+                    HasTeam = true,
+                    selectable = false,
+                };
+                result.Add(parentNode);
+                if (group.Key.ParentId != null)
+                {
+                    foreach (var itm in group)
+                    {
+                        var childNode = new Employee
+                        {
+                            Id = (itm.Id + "-" + itm.UserId),
+                            ParentId = group.Key.Id,
+                            UserId = itm.UserId,
+                            Fullname = itm.Fullname,
+                            DesignationTitle = itm.DesignationTitle,
+                            Expanded = false,
+                            HasTeam = true,
+                            selectable = true,
+                        };
+                        result.Add(childNode);
+                    }
+                }
+            
+
+            }
+            return result;
+           
+
+
+        }
+
 
 
     }

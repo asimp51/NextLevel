@@ -43,7 +43,7 @@
             public const string BCRecoveryPointObjectives = "BCM.BCRecoveryPointObjectives";
             public const string BCResources = "BCM.BCResources";
             public const string BCSoftwares = "BCM.BCSoftwares";
-            public const string BCDependencies = "BCM.BCDependencies";
+            public const string BCDependencies = "Dependencies";
             public const string BCMSTerms = "BCM.BCMSTerms";
             public const string Vendors = "BCM.Vendors";
             public const string BCMSetup = "BCMSetup";
