@@ -19,7 +19,8 @@ using GRC.Lookups;
 using GRC.Authorization.Users;
 using GRC.MRM.Dtos;
 using System.Data.SqlClient;
-using GRC.FileStorage.Core;
+using GRC.StoreProcedure;
+using Microsoft.Data.SqlClient;
 
 namespace GRC.LookUps
 {
