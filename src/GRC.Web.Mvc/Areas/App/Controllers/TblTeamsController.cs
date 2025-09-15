@@ -47,7 +47,7 @@ namespace GRC.Web.Areas.App.Controllers
 			{
 				GetTblTeamForEditOutput getTblTeamForEditOutput;
             List<long> MemberedTeam = null;
-            List<User> User= _userRepository.GetAllList();
+          //  List<User> User= _userRepository.GetAllList();
 
             if (id.HasValue){
 					getTblTeamForEditOutput = await _tblTeamsAppService.GetTblTeamForEdit(new EntityDto { Id = (int) id });
@@ -63,9 +63,10 @@ namespace GRC.Web.Areas.App.Controllers
 
 				var viewModel = new CreateOrEditTblTeamModalViewModel()
 				{
-					TblTeam = getTblTeamForEditOutput.TblTeam,    
+					TblTeam = getTblTeamForEditOutput.TblTeam,
                     MemberedTeam= MemberedTeam,
-                    User=User
+                //    User=User,
+                    Manager = await _tblTeamsAppService.UserListWithDepartment()
                 };
 
 				return PartialView("_CreateOrEditModal", viewModel);

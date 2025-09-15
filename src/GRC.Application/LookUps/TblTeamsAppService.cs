@@ -17,6 +17,9 @@ using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using GRC.Lookups;
 using GRC.Authorization.Users;
+using GRC.MRM.Dtos;
+using System.Data.SqlClient;
+using GRC.FileStorage.Core;
 
 namespace GRC.LookUps
 {
@@ -26,19 +29,21 @@ namespace GRC.LookUps
 		 private readonly ITblTeamsExcelExporter _tblTeamsExcelExporter;
 		private readonly IRepository<TblTeamMember> _tblTeamMemberRepository;
 		private readonly IRepository<User, long> _lookup_userRepository;
+		private readonly IStoreProcedureRepository _storeProcedureRepository;
 
 
-		public TblTeamsAppService(IRepository<User, long> lookup_userRepository,IRepository<TblTeamMember> tblTeamMemberRepository,IRepository<TblTeam> tblTeamRepository, ITblTeamsExcelExporter tblTeamsExcelExporter ) 
+		public TblTeamsAppService(IRepository<User, long> lookup_userRepository,IRepository<TblTeamMember> tblTeamMemberRepository,IRepository<TblTeam> tblTeamRepository, ITblTeamsExcelExporter tblTeamsExcelExporter, IStoreProcedureRepository storeProcedureRepository )
 		  {
 			_tblTeamRepository = tblTeamRepository;
 			_tblTeamsExcelExporter = tblTeamsExcelExporter;
 			_tblTeamMemberRepository = tblTeamMemberRepository;
 			_lookup_userRepository = lookup_userRepository;
+			_storeProcedureRepository = storeProcedureRepository;
 		  }
 
 		 public async Task<PagedResultDto<GetTblTeamForViewDto>> GetAll(GetAllTblTeamsInput input)
          {
-			
+
 			var filteredTblTeams = _tblTeamRepository.GetAll()
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.TeamName.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.TeamNameFilter),  e => e.TeamName == input.TeamNameFilter);
@@ -47,25 +52,46 @@ namespace GRC.LookUps
                 .OrderBy(input.Sorting ?? "id asc")
                 .PageBy(input);
 
-			var tblTeams = from o in pagedAndFilteredTblTeams
-                         select new GetTblTeamForViewDto() {
+			var tblTeamsData = await pagedAndFilteredTblTeams.ToListAsync();
+
+			var tblTeams = tblTeamsData.Select(o => new GetTblTeamForViewDto() {
 							TblTeam = new TblTeamDto
 							{
                                 TeamName = o.TeamName,
-                                Id = o.Id
+                                Id = o.Id,
+                                ManagerId = o.ManagerId,
+                                TeamLead = o.ManagerId != null ?
+                                    _lookup_userRepository.GetAll()
+                                        .Where(u => u.Id == o.ManagerId)
+                                        .Select(u => u.Name + " " + u.Surname)
+                                        .FirstOrDefault() ?? ""
+                                    : "",
+								Members = _tblTeamMemberRepository.GetAll()
+                                    .Where(tm => tm.TblTeamId == o.Id)
+                                    .Join(_lookup_userRepository.GetAll(),
+                                          tm => tm.UserId,
+                                          u => u.Id,
+                                          (tm, u) => new TeamMemberDto {
+											  Id = u.Id,
+											  Name = u.Name,
+											  Surname = u.Surname,
+											  FullName = u.Name + " " + u.Surname,
+											 ProfilePictureId = u.ProfilePictureId
+										  })
+                                    .ToList()
 							}
-						};
+						}).AsQueryable();
 
             var totalCount = await filteredTblTeams.CountAsync();
 
             return new PagedResultDto<GetTblTeamForViewDto>(
                 totalCount,
-                await tblTeams.ToListAsync()
+                tblTeams.ToList()
             );
          }
 
 
-public async Task<object> GetAll()
+public async Task<object> GetTeams()
 		{
 			var team= await _tblTeamRepository.GetAll()
 				.Select(Team => new TblTeamDto
@@ -186,6 +212,43 @@ public async Task<object> GetAll()
 
             return _tblTeamsExcelExporter.ExportToFile(tblTeamListDtos);
          }
+
+		public async Task<IEnumerable<Employee>> UserListWithDepartment()
+		{
+			var parameters = new SqlParameter[] {
+				new SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+			};
+			var data = ObjectMapper.Map<List<Employee>>(await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters));
+			var groupedData = data.GroupBy(c => new { c.DisplayName, c.Id, c.ParentId }).ToList();
+			List<Employee> result = new List<Employee>();
+
+			foreach (var group in groupedData)
+			{
+				if (group.Key.ParentId == null)
+				{
+					var employee = group.FirstOrDefault();
+					if (employee != null)
+					{
+						employee.HasTeam = data.Any(c => c.ParentId == employee.Id);
+						employee.Expanded = false;
+						employee.selectable = false;
+						result.Add(employee);
+					}
+				}
+				else
+				{
+					var employee = group.FirstOrDefault();
+					if (employee != null)
+					{
+						employee.HasTeam = data.Any(c => c.ParentId == employee.Id);
+						employee.Expanded = false;
+						employee.selectable = true;
+						result.Add(employee);
+					}
+				}
+			}
+			return result;
+		}
 
 
     }

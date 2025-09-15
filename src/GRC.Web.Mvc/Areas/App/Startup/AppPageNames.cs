@@ -4,10 +4,10 @@
     {
         public static class Common
         {
-            public const string BCExercises = "BCM.BCExercises";
+            public const string BCExercises = "Business Continuity Exercises";
             public const string DifficultyTypes = "BCN.DifficultyTypes";
             public const string ExerciseTypes = "BCM.ExerciseTypes";
-            public const string BCPlans = "BCM.BCPlans";
+            public const string BCPlans = "Business Continuity Plans";
 
             public const string BCRevoveryStrategies = "BCM.BCRevoveryStrategies";
 
@@ -47,8 +47,8 @@
             public const string BCMSTerms = "BCM.BCMSTerms";
             public const string Vendors = "BCM.Vendors";
             public const string BCMSetup = "BCMSetup";
-            public const string BusinessImpactDashboard = "BusinessImpactDashboard";
-            public const string BusinessImpactSetup = "BusinessImpactSetup";
+            public const string BusinessImpactDashboard = "Business Impact Dashboard";
+            public const string BusinessImpactSetup = "Business Impact Setup";
 
             public const string EstimatesLossValues = "RiskManagement.EstimatesLossValues";
             public const string EstimatedLossValues = "RiskManagement.EstimatedLossValues";
@@ -221,7 +221,7 @@
 
             public const string ApplicationCommentses = "Common.ApplicationCommentses";
             public const string TblTeamMembers = "Lookups.TblTeamMembers";
-            public const string TblTeams = "LookUps.TblTeams";
+            public const string TblTeams = "Teams";
             public const string ProjectSetup = "ProjectSetup";
 
             public const string KeyResults = "ObjectiveManagement.KeyResults";

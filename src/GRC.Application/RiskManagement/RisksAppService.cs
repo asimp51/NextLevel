@@ -424,7 +424,9 @@ namespace GRC.RiskManagement
                             {
                                 Id = u.Id,
                                 Name = u.Name,
-                                Surname = u.Surname
+                                Surname = u.Surname,
+                                ProfilePictureId = u.ProfilePictureId
+
                                 // Include other needed user fields
                             })
                             .ToList()

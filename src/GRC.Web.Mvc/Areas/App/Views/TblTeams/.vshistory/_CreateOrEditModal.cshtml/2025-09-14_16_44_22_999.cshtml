@@ -1,0 +1,136 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.TblTeams
+@model CreateOrEditTblTeamModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditTblTeam")) : L("CreateNewTblTeam")))
+
+<div class="modal-body">
+        <div id="TblTeamInformationsTab">
+            <form name="TblTeamInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.TblTeam.Id" />
+                }
+
+
+
+            <div class="row">
+                <div class="col-md-3"></div>
+                <div class="col-md-6 mb-3">
+                    <div class="form-group">
+                        <label for="TblTeam_TeamName">@L("TeamName")</label>
+                        <input class="form-control" id="TblTeam_TeamName" required value="@Model.TblTeam.TeamName" type="text" name="teamName" />
+                    </div>
+                </div>
+                <div class="col-md-3"></div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-3"></div>
+                <div class="col-md-6 mb-3">
+                    <div class="form-group">
+                        <label for="managerId">@L("Manager")</label>
+                        <ejs-dropdowntree id="managerId" name="managerId" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                          itemTemplate="${conditionalTemplate(data)}"
+                                          valueTemplate="${valueTemplate(data)}">
+                            <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.Manager" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
+                        </ejs-dropdowntree>
+                    </div>
+                </div>
+                <div class="col-md-3"></div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <label for="MemberedTeam">@L("TeamMembers")</label>
+                    <div id="employee-transfer" style="height: 400px;"></div>
+                    <input type="hidden" id="selected-members" name="selectedMembers" />
+                </div>
+            </div>
+
+
+
+</form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
+
+<!-- Include jQuery Transfer CSS and JS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/TechNotebookYT/jquery-transfer/dist/jquery.transfer.min.css">
+<script src="https://cdn.jsdelivr.net/gh/TechNotebookYT/jquery-transfer/dist/jquery.transfer.min.js"></script>
+
+<script type="text/javascript">
+    var managerData = @Html.Raw(Json.Serialize(Model.Manager));
+    var userData = @Html.Raw(Json.Serialize(Model.User));
+    var selectedMembers = @Html.Raw(Json.Serialize(Model.MemberedTeam ?? new List<long>()));
+    var isEditMode = @Html.Raw(Model.IsEditMode.ToString().ToLower());
+
+    $(document).ready(function () {
+        // Initialize Manager DropDownTree
+        var dropDownTreeInstance = ej.base.getComponent(document.getElementById('managerId'), 'dropdowntree');
+        var selectedItem = managerData.find(item => item.userId === '@Model.TblTeam.ManagerId');
+
+        if (selectedItem) {
+            dropDownTreeInstance.value = [selectedItem.id];
+            dropDownTreeInstance.dataBind();
+        }
+
+        // Group employees by department for transfer
+        var departmentGroups = {};
+        userData.forEach(function(user) {
+            var dept = user.OrganizationUnitDisplayName || 'No Department';
+            if (!departmentGroups[dept]) {
+                departmentGroups[dept] = [];
+            }
+
+            // Check if user is selected (for edit mode)
+            var isSelected = false;
+            if (isEditMode && selectedMembers && selectedMembers.length > 0) {
+                isSelected = selectedMembers.includes(user.Id);
+            }
+
+            departmentGroups[dept].push({
+                item: '<img src="/Profile/GetProfilePictureByUser?userId=' + user.Id + '" class="profile-image-sm rounded-circle me-2" style="width: 24px; height: 24px; margin-right: 8px;" onerror="this.style.display=\'none\'">' + user.FullName,
+                value: user.Id,
+                selected: isSelected
+            });
+        });
+
+        // Convert to groupDataArray format
+        var groupDataArray = [];
+        Object.keys(departmentGroups).forEach(function(deptName) {
+            groupDataArray.push({
+                groupName: deptName,
+                groupData: departmentGroups[deptName]
+            });
+        });
+
+        // Initialize Transfer
+        var transferSettings = {
+            itemName: "item",
+            groupItemName: "groupItem",
+            groupArrayName: "groupData",
+            valueName: "value",
+            tabNameText: "Available Employees",
+            rightTabNameText: "Selected Team Members",
+            searchPlaceholderText: "Search employees...",
+            groupDataArray: groupDataArray,
+            callable: function (selectedItems) {
+                // Update hidden field with selected member IDs
+                var selectedIds = selectedItems.map(function(item) { return item.value; });
+                $('#selected-members').val(selectedIds.join(','));
+            }
+        };
+
+        var myTransfer = $("#employee-transfer").transfer(transferSettings);
+
+        // Set initial selected members value for form submission
+        if (isEditMode && selectedMembers && selectedMembers.length > 0) {
+            $('#selected-members').val(selectedMembers.join(','));
+        }
+    });
+</script>
+<ejs-scripts></ejs-scripts>

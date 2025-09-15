@@ -170,7 +170,9 @@
     <text name="ERMAssessment">E r m assessment</text>
     <text name="GRC.RiskManagement.ERMAssessment">ERMAssessment</text>
     <text name="Team">Team</text>
-    <text name="Immature">Immature</text>
+	  <text name="Teamlead">Team lead</text>
+
+	  <text name="Immature">Immature</text>
     <text name="Optimised">Optimised</text>
     <text name="Managed">Managed</text>
     <text name="Performed">Performed</text>

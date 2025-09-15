@@ -51,15 +51,87 @@
             },
             columnDefs: [
                 {
-                    width: 120,
                     targets: 0,
+                    data: "tblTeam.teamName",
+                    name: "teamName"
+                },
+                {
+                    targets: 1,
+                    data: "tblTeam.teamLead",
+                    name: "teamLead",
+                    defaultContent: ""
+                },
+                {
+                    targets: 2,
+                    data: "tblTeam.members",
+                    name: "members",
+                    defaultContent: "",
+                    render: function (members, type, row, meta) {
+                        if (!members || members.length === 0) {
+                            return "";
+                        }
+
+                        var html = "<div class='dropdown fs-sm d-flex align-items-center'>";
+                        var html1 = '<div class="dropdown-menu dropdown-md">' +
+                            '<ul class="link-list-opt no-bdr">';
+                        var html3 = "";
+
+                        for (var i = 0; i < members.length; i++) {
+                            var profilePicture1 = "/Profile/GetProfilePictureByUser?userId=" + members[i].id;
+
+                            if (i < 4) {
+                                if (members[i].profilePictureId != null) {
+                                    html += '<a href="#" class="btn-m-s" title="' + members[i].fullName + '">' +
+                                        '<img src="' + profilePicture1 + '" class="profile-image-sm rounded-circle"></a>';
+                                } else {
+                                    html += '<a href="#" class="btn-m-s" title="' + members[i].fullName + '">' +
+                                        '<div class="user-avatar sm bg-primary">' +
+                                        '<span>' + members[i].name.charAt(0).toUpperCase() + members[i].surname.charAt(0).toUpperCase() + '</span>' +
+                                        '</div></a>';
+                                }
+                            } else if (i == 4) {
+                                html += '<a href="#" class="btn-m-s fs-xs dropdown-toggle" data-toggle="dropdown" title="' + members[i].fullName + '">' +
+                                    '<span data-hasmore="+' + (members.length - 4) + '" class="rounded-circle profile-image-sm">' +
+                                    '<img src="' + profilePicture1 + '" title="' + members[i].fullName + '" class="profile-image-sm rounded-circle" alt="' + members[i].fullName + '">' +
+                                    '</span>' +
+                                    '</a>';
+                            }
+
+                            // Add all members to dropdown
+                            html3 += '<li>' +
+                                '<div class="user-card">';
+                            if (members[i].profilePictureId != null) {
+                                html3 += '<div class="">' +
+                                    '<a href="#" class="btn-m-s" title="' + members[i].fullName + '">' +
+                                    '<img src="' + profilePicture1 + '" title="' + members[i].fullName + '" class="profile-image-sm rounded-circle" alt="' + members[i].fullName + '">' +
+                                    '</a>' +
+                                    '</div>';
+                            } else {
+                                html3 += '<div class="user-avatar sm bg-primary">' +
+                                    '<span>' + members[i].name.charAt(0).toUpperCase() + members[i].surname.charAt(0).toUpperCase() + '</span>' +
+                                    '</div>';
+                            }
+
+                            html3 += '<div class="user-name">' +
+                                '<span class="tb-lead">' + members[i].fullName + '</span>' +
+                                '</div>' +
+                                '</div>' +
+                                '</li>';
+                        }
+
+                        return html + html1 + html3 + '</ul></div></div>';
+                    }
+                },
+                {
+                  //  width: 120,
+                    targets: 3,
                     data: null,
                     orderable: false,
                     autoWidth: false,
                     defaultContent: '',
                     rowAction: {
-                        cssClass: 'btn btn-brand dropdown-toggle',
-                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
 						{
                                 text: app.localize('View'),
@@ -73,9 +145,9 @@
                                 return _permissions.edit;
                             },
                             action: function (data) {
-                            _createOrEditModal.open({ id: data.record.tblTeam.id });                                
+                            _createOrEditModal.open({ id: data.record.tblTeam.id });
                             }
-                        }, 
+                        },
 						{
                             text: app.localize('Delete'),
                             visible: function () {
@@ -86,12 +158,7 @@
                             }
                         }]
                     }
-                },
-					{
-						targets: 1,
-						 data: "tblTeam.teamName",
-						 name: "teamName"   
-					}
+                }
             ]
         });
 

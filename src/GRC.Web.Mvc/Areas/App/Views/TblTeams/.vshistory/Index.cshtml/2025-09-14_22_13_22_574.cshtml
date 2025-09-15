@@ -1,0 +1,176 @@
+﻿@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.TblTeams
+@using GRC.Web.Areas.App.Startup
+@model TblTeamsViewModel
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.TblTeams;
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/TblTeams/Index.js" asp-append-version="true"></script>
+    <!-- Include jQuery Transfer CSS and JS -->
+    <script src="/lib/Groupable-Searchable-Dual-Listbox-Transfer/js/dist/jquery.transfer.min.js"></script>
+
+}
+@section Styles
+{
+    <link rel="stylesheet" href="/lib/Groupable-Searchable-Dual-Listbox-Transfer/css/jquery.transfer.css">
+
+}
+
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fal fa-user-tie"></i>@L("BusinessImpacts") @*<span class="fw-300"> @L("TenantsHeaderInfo")</span>*@
+    </h1>
+    @if (IsGranted(AppPermissions.Pages_TblTeams_Create))
+    {
+        <button id="CreateNewTblTeamButton" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fa fa-plus"></i> @L("CreateNewTblTeam")</button>
+    }
+</div>
+
+
+<div class="row border">
+    <div class="col-lg-12">
+
+        <div id="panel-1" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+
+            <div class="panel-container show">
+                <div class="panel-content">
+                    <div class="row mt-3">
+                        <div class="col-md-3">
+                            <div class="input-group">
+                                <input type="text" id="TblTeamsTableFilter" class="form-control m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
+                                <span class="input-group-btn">
+                                    <button id="GetTblTeamsButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
+                                </span>
+                            </div>
+                        </div>
+
+                    </div>
+                    <!-- datatable start -->
+                    <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
+                        <div class="col-md-12">
+                            <div class="kt-separator kt-separator--border-dashed"></div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="TeamNameFilterId">@L("TeamName")</label>
+                                <input type="text" class="form-control" name="teamNameFilter" id="TeamNameFilterId">
+                            </div>
+                        </div>
+
+
+
+                    </div>
+                    <div class="row my-4">
+                        <div class="col-xl-12">
+                            <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                            <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                        </div>
+                    </div>
+
+
+
+                    <table id="TblTeamsTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover">
+                       
+                        <thead>
+                            <tr>
+                                
+                                <th>@L("TeamName")</th>
+                                <th>@L("Teamlead")</th>
+
+                                <th>@L("Members")</th>
+
+                                <th>@L("Actions")</th>
+                            </tr>
+                        </thead>
+
+                          
+                    </table>
+
+
+
+
+                    <!-- datatable end -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* <div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+
+
+                <div class="kt-subheader kt-grid__item">
+                  <div class="@(await GetContainerClass())">
+                    <div class="kt-subheader__main">
+                        <h3 class="kt-subheader__title">
+                            <span>@L("TblTeams")</span>
+                        </h3>
+                        <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                        <span class="kt-subheader__desc">
+                            @L("TblTeamsHeaderInfo")
+                        </span>
+                    </div>
+                    <div class="kt-subheader__toolbar">
+                        <div class="kt-subheader__wrapper">
+                            <button id="ExportToExcelButton" class="btn btn-outline-success"><i class="fa fa-file-excel"></i> @L("ExportToExcel")</button>
+            @if (IsGranted(AppPermissions.Pages_TblTeams_Create))
+                            {
+                                <button id="CreateNewTblTeamButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewTblTeam")</button>                
+                            }
+                        </div>
+                    </div>
+                  </div>
+                </div>
+            
+<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">   
+    <div class="kt-portlet kt-portlet--mobile">
+        <div class="kt-portlet__body">
+            <div class="kt-form">
+                <div class="row align-items-center mb-4">
+                    <div class="col-xl-12">
+                        <div class="form-group align-items-center">
+                            <div class="input-group">
+                                <input type="text" id="TblTeamsTableFilter" class="form-control m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
+                                <span class="input-group-btn">
+                                    <button id="GetTblTeamsButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+			</div>
+                <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
+                    <div class="col-md-12">
+						<div class="kt-separator kt-separator--border-dashed"></div>
+					</div>
+
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="TeamNameFilterId">@L("TeamName")</label>
+									<input type="text" class="form-control" name="teamNameFilter" id="TeamNameFilterId">
+								</div>
+                            </div>
+                </div>
+                <div class="row mb-4">
+                    <div class="col-xl-12">
+                        <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                        <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                    </div>
+                </div>
+            <div class="row align-items-center">
+                <table id="TblTeamsTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
+                    <thead>
+                        <tr>
+                            <th>@L("Actions")</th>
+								<th>@L("TeamName")</th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </div>
+    </div>
+  </div>
+</div> *@

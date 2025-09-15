@@ -1,0 +1,75 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.TblTeams
+@model CreateOrEditTblTeamModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditTblTeam")) : L("CreateNewTblTeam")))
+
+<div class="modal-body">
+        <div id="TblTeamInformationsTab">
+            <form name="TblTeamInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.TblTeam.Id" />
+                }
+
+
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <div class="form-group">
+                        <label for="TblTeam_TeamName">@L("TeamName")</label>
+                        <input class="form-control" id="TblTeam_TeamName" required value="@Model.TblTeam.TeamName" type="text" name="teamName" />
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <div class="form-group">
+                        <label for="managerId">@L("Manager")</label>
+                        <ejs-dropdowntree id="managerId" name="managerId" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                          itemTemplate="${conditionalTemplate(data)}"
+                                          valueTemplate="${valueTemplate(data)}">
+                            <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.Manager" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
+                        </ejs-dropdowntree>
+                    </div>
+                </div>
+            </div>
+
+          
+            <div class="row">
+                <div class="col-md-12">
+                    <label for="MemberedTeam">@L("TeamMembers")</label>
+                    <div id="employee-transfer" style="height: 400px;"></div>
+                    <input type="hidden" id="selected-members" name="selectedMembers" />
+                </div>
+            </div>
+
+
+
+</form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
+
+
+<script type="text/javascript">
+    // Global variables for the modal JS to access
+    var managerData = @Html.Raw(Json.Serialize(Model.Manager));
+   // var userData = @Html.Raw(Json.Serialize(Model.User));
+    var selectedMembers = @Html.Raw(Json.Serialize(Model.MemberedTeam ?? new List<long>()));
+    var isEditMode = @Html.Raw(Model.IsEditMode.ToString().ToLower());
+
+    $(document).ready(function () {
+        // Initialize Manager DropDownTree
+        var dropDownTreeInstance = ej.base.getComponent(document.getElementById('managerId'), 'dropdowntree');
+        var selectedItem = managerData.find(item => item.userId === '@Model.TblTeam.ManagerId');
+
+        if (selectedItem) {
+            dropDownTreeInstance.value = [selectedItem.id];
+            dropDownTreeInstance.dataBind();
+        }
+    });
+</script>
+<ejs-scripts></ejs-scripts>

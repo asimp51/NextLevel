@@ -26,7 +26,7 @@
                 }
                 else if (parentElement.hasClass('modal-fullscreen')) {
                     parentElement.removeClass('modal-fullscreen');
-                    parentElement.addClass('modal-xl');
+                    parentElement.addClass('modal-xl1');
                 }
             });
 
@@ -253,7 +253,7 @@
             // Add external dependencies
             if (dependencyData.externalDependencies && dependencyData.externalDependencies.length > 0) {
                 dependencyData.externalDependencies.forEach(function(ext, index) {
-                    var nodeId = createNodeId('external', ext.vendorId, ext.vendorName);
+                    var nodeId = createNodeId('external', ext.vendorId, ext.serviceName);
                     nodes.push({
                         id: nodeId,
                         name: ext.serviceName,

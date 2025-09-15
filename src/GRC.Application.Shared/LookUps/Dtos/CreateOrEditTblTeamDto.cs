@@ -10,6 +10,7 @@ namespace GRC.LookUps.Dtos
     {
 
 		public string TeamName { get; set; }
+        public virtual long? ManagerId { get; set; }
         public List<long> MemberedTeam { get; set; }
 
 
