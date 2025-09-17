@@ -1,26 +1,27 @@
 ﻿
 
-using System;
-using System.Linq;
-using System.Linq.Dynamic.Core;
-using Abp.Linq.Extensions;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using Abp.Domain.Repositories;
-using GRC.LookUps.Exporting;
-using GRC.LookUps.Dtos;
-using GRC.Dto;
 using Abp.Application.Services.Dto;
-using GRC.Authorization;
-using Abp.Extensions;
 using Abp.Authorization;
-using Microsoft.EntityFrameworkCore;
-using GRC.Lookups;
+using Abp.Domain.Repositories;
+using Abp.Extensions;
+using Abp.Linq.Extensions;
+using DocumentFormat.OpenXml.Office2010.Excel;
+using GRC.Authorization;
 using GRC.Authorization.Users;
+using GRC.Dto;
+using GRC.Lookups;
+using GRC.LookUps.Dtos;
+using GRC.LookUps.Exporting;
 using GRC.MRM.Dtos;
-using System.Data.SqlClient;
 using GRC.StoreProcedure;
 using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Data.SqlClient;
+using System.Linq;
+using System.Linq.Dynamic.Core;
+using System.Threading.Tasks;
 
 namespace GRC.LookUps
 {
@@ -133,41 +134,19 @@ public async Task<object> GetTeams()
 
 		 public async Task<object> CreateOrEdit(CreateOrEditTblTeamDto input)
          {
-			//         if(input.Id == null){
-			//	await Create(input);
-			//}
-			//else{
-			//	await Update(input);
-			//}
+            if (input.Id == null)
+            {
+                return await Create(input);
+            }
+            else
+            {
+               return await Update(input);
+            }
 
-			var tblTeam = ObjectMapper.Map<TblTeam>(input);
-
-
-			if (AbpSession.TenantId != null)
-			{
-				tblTeam.TenantId = (int?)AbpSession.TenantId;
-			}
-
-
-			var id= await _tblTeamRepository.InsertOrUpdateAndGetIdAsync(tblTeam);
-			foreach (var item in input.MemberedTeam)
-			{
-
-
-				var TblTeamMembers = new TblTeamMember();
-				TblTeamMembers.TblTeamId = id;
-				TblTeamMembers.UserId = Convert.ToInt32(item);
-				if (AbpSession.TenantId != null)
-				{
-					TblTeamMembers.TenantId = (int?)AbpSession.TenantId;
-				}
-
-				await _tblTeamMemberRepository.InsertOrUpdateAsync(TblTeamMembers);
-			}
-			return id;
+          
 		}
 
-		 protected virtual async Task Create(CreateOrEditTblTeamDto input)
+		 protected virtual async Task<object> Create(CreateOrEditTblTeamDto input)
          {
             var tblTeam = ObjectMapper.Map<TblTeam>(input);
 
@@ -176,16 +155,48 @@ public async Task<object> GetTeams()
 			{
 				tblTeam.TenantId = (int?) AbpSession.TenantId;
 			}
-		
 
-            await _tblTeamRepository.InsertAsync(tblTeam);
-         }
 
-		 protected virtual async Task Update(CreateOrEditTblTeamDto input)
+            var id = await _tblTeamRepository.InsertAndGetIdAsync(tblTeam);
+            foreach (var item in input.MemberedTeam)
+            {
+
+
+                var TblTeamMembers = new TblTeamMember();
+                TblTeamMembers.TblTeamId = id;
+                TblTeamMembers.UserId = Convert.ToInt32(item);
+                if (AbpSession.TenantId != null)
+                {
+                    TblTeamMembers.TenantId = (int?)AbpSession.TenantId;
+                }
+
+                await _tblTeamMemberRepository.InsertAsync(TblTeamMembers);
+            }
+            return id;
+        }
+
+		 protected virtual async Task<object> Update(CreateOrEditTblTeamDto input)
          {
             var tblTeam = await _tblTeamRepository.FirstOrDefaultAsync((int)input.Id);
              ObjectMapper.Map(input, tblTeam);
-         }
+            await _tblTeamMemberRepository.DeleteAsync(c => c.TblTeamId == input.Id);
+            foreach (var item in input.MemberedTeam)
+            {
+
+
+                var TblTeamMembers = new TblTeamMember();
+                TblTeamMembers.TblTeamId = input.Id;
+                TblTeamMembers.UserId = Convert.ToInt32(item);
+                if (AbpSession.TenantId != null)
+                {
+                    TblTeamMembers.TenantId = (int?)AbpSession.TenantId;
+                }
+
+                await _tblTeamMemberRepository.InsertAsync(TblTeamMembers);
+            }
+
+            return input.Id;
+        }
 
          public async Task Delete(EntityDto input)
          {

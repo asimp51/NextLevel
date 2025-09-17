@@ -36,92 +36,24 @@
                 dropdownParent: $('#' + modalId),
                 placeholder: 'Select processes...'
             });
-           // InitializeDependencyModal();
+            $('#Vendors').select2({
+                dropdownParent: $('#' + modalId),
+                     placeholder: '@L("SelectVendors")',
+                     allowClear: true
+                 });
+
+            $('#Services').select2({
+                dropdownParent: $('#' + modalId),
+                     placeholder: '@L("SelectServices")',
+                     allowClear: true
+                 });
+            
+            // Initialize all dependency functionality
+            InitializeDependencyModal();
+            
             _$biProcessInformationForm = _modalManager.getModal().find('form[name=BIProcessInformationsForm]');
             _$biProcessInformationForm.validate();
-            //modal.find('#kt_repeater_2').repeater({
-            //    initEmpty: false,
-
-            //    defaultValues: {
-            //        'text-input': 'foo'
-            //    },
-
-            //    show: function () {
-            //        debugger;
-            //        $(this).find("div[id='ion'").hide();
-
-            //        var repeaterItems = $('span[id="incrementH"]').length;
-            //        $(this).find("span[id='incrementH'").text(repeaterItems);
-            //        $(this).slideDown();
-            //    },
-
-            //    hide: function (deleteElement) {
-            //        var params = [this];
-            //        debugger
-            //        var id = "";
-            //        if ($(this).find("input").length != 0) {
-            //            id = $(this).find("input").val();
-            //        }
-            //        if (id != "") {
-            //            abp.message.confirm(
-            //                '',
-            //                app.localize('AreYouSure'),
-            //                function (isConfirmed) {
-            //                    if (isConfirmed) {
-            //                        _biProcessesService.delete({
-            //                            id: id
-            //                        }).done(function () {
-            //                            $(this).slideUp(deleteElement);
-            //                            abp.notify.success(app.localize('SuccessfullyDeleted'));
-            //                            abp.event.trigger('app.UpdateActivity', { id: $("#id").val() });
-
-            //                            var repeaterItems = $(".repeat").find('span[id="incrementH"]').length;
-
-            //                            for (let i = 0; i < repeaterItems; i++) {
-            //                                if ((parseInt(this.innerText) - 1) == i) {
-            //                                    //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
-
-            //                                }
-            //                                else if ((parseInt(this.innerText) - 1) < i) {
-            //                                    $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
-            //                                    $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i);
-
-            //                                }
-            //                                else {
-            //                                    $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
-            //                                    $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i + 1);
-
-            //                                }
-            //                                // $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
-            //                            }
-            //                        });
-            //                    }
-            //                }
-            //            );
-            //        }
-            //        else {
-            //            $(this).slideUp(deleteElement);
-            //            var repeaterItems = $(".repeat").find('span[id="incrementH"]').length;
-
-            //            for (let i = 0; i < repeaterItems; i++) {
-            //                if ((parseInt(this.innerText) - 1) == i) {
-            //                    //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
-
-            //                }
-            //                else if ((parseInt(this.innerText) - 1) < i) {
-            //                    $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
-            //                    $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i);
-
-            //                }
-            //                else {
-            //                    $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text("");
-            //                    $(".repeat").find("span[name='Repeated[" + i + "][incrementH]'").text(i + 1);
-
-            //                }
-            //            }
-            //        }
-            //    }
-            //});
+        
 
         };
 
@@ -172,17 +104,17 @@
 
             var biProcess = _$biProcessInformationForm.serializeFormToObject();
             debugger
-            Processes = [];
-            for (i in biProcess.Repeated) {
-                debugger;
-                var json = {};
-                json["Id"] = biProcess.Repeated[i].BIProcessId || '0';
-                json["Title"] = biProcess.Repeated[i].Title || '';
+            //Processes = [];
+            //for (i in biProcess.Repeated) {
+            //    debugger;
+            //    var json = {};
+            //    json["Id"] = biProcess.Repeated[i].BIProcessId || '0';
+            //    json["Title"] = biProcess.Repeated[i].Title || '';
 
-                Processes.push(json);
-            }
+            //    Processes.push(json);
+            //}
 
-            biProcess.BIProcesses = Processes;
+         //   biProcess.BIProcesses = Processes;
             var dependencyData = window.GetBIProcessDependencies();
 
             biProcess.UpstreamDependenciesJson = dependencyData.UpstreamDependenciesJson;
@@ -492,6 +424,7 @@
         // MOVED TO Dependency.js: LoadUpstreamDependenciesFromJSON and LoadDownstreamDependenciesFromJSON functions moved to match external pattern
 
         function LoadExternalDependenciesFromJSON(jsonData) {
+            console.log('=== LoadExternalDependenciesFromJSON called ===');
             if (!jsonData) return;
 
             try {
@@ -499,10 +432,15 @@
                 console.log('Loading external dependencies in edit mode:', dependencies);
 
                 if (dependencies && dependencies.length > 0) {
-                    // Set edit mode flags to prevent duplicate processing by service change handler
-                    editModeExternalDependencies = dependencies;
-                    isExternalDependencyEditMode = true;
-                    
+                    // Check if external elements exist
+                    if ($('#Vendors').length === 0) {
+                        console.warn('Vendors element not found, retrying...');
+                        setTimeout(function() {
+                            LoadExternalDependenciesFromJSON(jsonData);
+                        }, 500);
+                        return;
+                    }
+
                     // Extract unique vendor IDs and service names
                     var vendorIds = [];
                     var serviceNames = [];
@@ -520,18 +458,55 @@
                         }
                     });
 
+                    console.log('External edit mode - Vendor IDs:', vendorIds);
+                    console.log('External edit mode - Service names:', serviceNames);
+
                     // Select vendors in dropdown
                     $('#Vendors').val(vendorIds).trigger('change');
 
-                    // Wait for services to load with optgroups, then select them and populate matrix
-                    setTimeout(function () {
-                        $('#Services').val(serviceNames).trigger('change');
-
-                        // Wait for matrix table to be populated, then set dependency levels
-                        setTimeout(function () {
-                            SetExternalDependencyLevels(dependencies);
-                        }, 500);
-                    }, 1500);
+                    // Use a more robust waiting mechanism for services to load
+                    var checkServicesLoaded = function(attempts) {
+                        attempts = attempts || 0;
+                        if (attempts > 50) {
+                            console.warn('Timeout waiting for external services to load');
+                            return;
+                        }
+                        
+                        // Check if services dropdown is populated and not disabled
+                        if ($('#Services option').length > 1 && !$('#Services').prop('disabled')) {
+                            console.log('External services loaded, now selecting services:', serviceNames);
+                            $('#Services').val(serviceNames).trigger('change');
+                            
+                            // Wait for external table to be created with polling
+                            var checkExternalTable = function(tableAttempts) {
+                                tableAttempts = tableAttempts || 0;
+                                if (tableAttempts > 20) {
+                                    console.warn('Timeout waiting for external table');
+                                    return;
+                                }
+                                
+                                if ($('#externalTableBody tr').length > 0) {
+                                    console.log('External table ready, setting dependency levels');
+                                    setTimeout(function() {
+                                        SetExternalDependencyLevels(dependencies);
+                                    }, 200);
+                                } else {
+                                    setTimeout(function() {
+                                        checkExternalTable(tableAttempts + 1);
+                                    }, 100);
+                                }
+                            };
+                            
+                            checkExternalTable();
+                        } else {
+                            console.log('Waiting for external services to load, attempt:', attempts + 1);
+                            setTimeout(function() {
+                                checkServicesLoaded(attempts + 1);
+                            }, 100);
+                        }
+                    };
+                    
+                    checkServicesLoaded();
                 }
 
             } catch (e) {
@@ -540,6 +515,7 @@
         }
 
         function LoadUpstreamDependenciesFromJSON(jsonData) {
+            console.log('=== LoadUpstreamDependenciesFromJSON called ===');
             if (!jsonData) return;
 
             try {
@@ -547,9 +523,13 @@
                 console.log('Loading upstream dependencies in edit mode:', dependencies);
 
                 if (dependencies && dependencies.length > 0) {
-                    // Set JSON loading flag to prevent duplicate processing by change handlers
-                    if (window.setUpstreamJSONLoading) {
-                        window.setUpstreamJSONLoading(true);
+                    // Check if upstream elements exist
+                    if ($('#UpDepartments').length === 0) {
+                        console.warn('UpDepartments element not found, retrying...');
+                        setTimeout(function() {
+                            LoadUpstreamDependenciesFromJSON(jsonData);
+                        }, 500);
+                        return;
                     }
 
                     // Extract unique department IDs and process IDs for dropdown population
@@ -569,33 +549,50 @@
                         }
                     });
 
-                    // Select departments in dropdown - this will trigger the department change event in Dependency.js
+                    console.log('Upstream edit mode - Department IDs:', departmentIds);
+                    console.log('Upstream edit mode - Process IDs:', processIds);
+
+                    // Select departments and wait for processes to load using callback
                     $('#UpDepartments').val(departmentIds).trigger('change');
-
-                    // Wait for processes to load, then select them and populate matrix (same pattern as external)
-                    setTimeout(function () {
-                        $('#upstreamProcesses').val(processIds).trigger('change');
-
-                        // Wait for matrix table to be populated, then set dependency levels
-                        setTimeout(function () {
-                            SetUpstreamDependencyLevels(dependencies);
-                            // Reset JSON loading flag after everything is complete
-                            if (window.setUpstreamJSONLoading) {
-                                window.setUpstreamJSONLoading(false);
-                            }
-                        }, 500);
-                    }, 1000);
+                    
+                    // Use LoadProcessesForDepartments with callback to ensure completion
+                    LoadProcessesForDepartments(departmentIds, '#upstreamProcesses', 'upstream', function(success) {
+                        if (success) {
+                            console.log('Upstream processes loaded, now selecting processes:', processIds);
+                            $('#upstreamProcesses').val(processIds).trigger('change');
+                            
+                            // Wait for table to be created with polling
+                            var checkUpstreamTable = function(attempts) {
+                                attempts = attempts || 0;
+                                if (attempts > 20) {
+                                    console.warn('Timeout waiting for upstream table');
+                                    return;
+                                }
+                                
+                                if ($('#upstreamTableBody tr').length > 0) {
+                                    console.log('Upstream table ready, setting dependency levels');
+                                    SetUpstreamDependencyLevels(dependencies);
+                                } else {
+                                    setTimeout(function() {
+                                        checkUpstreamTable(attempts + 1);
+                                    }, 100);
+                                }
+                            };
+                            
+                            checkUpstreamTable();
+                        } else {
+                            console.error('Failed to load upstream processes');
+                        }
+                    });
                 }
 
             } catch (e) {
                 console.error('Error loading upstream dependencies:', e);
-                if (window.setUpstreamJSONLoading) {
-                    window.setUpstreamJSONLoading(false);
-                }
             }
         }
 
         function LoadDownstreamDependenciesFromJSON(jsonData) {
+            console.log('=== LoadDownstreamDependenciesFromJSON called ===');
             if (!jsonData) return;
 
             try {
@@ -603,9 +600,13 @@
                 console.log('Loading downstream dependencies in edit mode:', dependencies);
 
                 if (dependencies && dependencies.length > 0) {
-                    // Set JSON loading flag to prevent duplicate processing by change handlers
-                    if (window.setDownstreamJSONLoading) {
-                        window.setDownstreamJSONLoading(true);
+                    // Check if downstream elements exist
+                    if ($('#DnDepartments').length === 0) {
+                        console.warn('DnDepartments element not found, retrying...');
+                        setTimeout(function() {
+                            LoadDownstreamDependenciesFromJSON(jsonData);
+                        }, 500);
+                        return;
                     }
 
                     // Extract unique department IDs and process IDs for dropdown population
@@ -625,29 +626,45 @@
                         }
                     });
 
-                    // Select departments in dropdown - this will trigger the department change event in Dependency.js
+                    console.log('Downstream edit mode - Department IDs:', departmentIds);
+                    console.log('Downstream edit mode - Process IDs:', processIds);
+
+                    // Select departments and wait for processes to load using callback
                     $('#DnDepartments').val(departmentIds).trigger('change');
-
-                    // Wait for processes to load, then select them and populate matrix (same pattern as external)
-                    setTimeout(function () {
-                        $('#downstreamProcesses').val(processIds).trigger('change');
-
-                        // Wait for matrix table to be populated, then set dependency levels
-                        setTimeout(function () {
-                            SetDownstreamDependencyLevels(dependencies);
-                            // Reset JSON loading flag after everything is complete
-                            if (window.setDownstreamJSONLoading) {
-                                window.setDownstreamJSONLoading(false);
-                            }
-                        }, 500);
-                    }, 1000);
+                    
+                    // Use LoadProcessesForDepartments with callback to ensure completion
+                    LoadProcessesForDepartments(departmentIds, '#downstreamProcesses', 'downstream', function(success) {
+                        if (success) {
+                            console.log('Downstream processes loaded, now selecting processes:', processIds);
+                            $('#downstreamProcesses').val(processIds).trigger('change');
+                            
+                            // Wait for table to be created with polling
+                            var checkDownstreamTable = function(attempts) {
+                                attempts = attempts || 0;
+                                if (attempts > 20) {
+                                    console.warn('Timeout waiting for downstream table');
+                                    return;
+                                }
+                                
+                                if ($('#downstreamTableBody tr').length > 0) {
+                                    console.log('Downstream table ready, setting dependency levels');
+                                    SetDownstreamDependencyLevels(dependencies);
+                                } else {
+                                    setTimeout(function() {
+                                        checkDownstreamTable(attempts + 1);
+                                    }, 100);
+                                }
+                            };
+                            
+                            checkDownstreamTable();
+                        } else {
+                            console.error('Failed to load downstream processes');
+                        }
+                    });
                 }
 
             } catch (e) {
                 console.error('Error loading downstream dependencies:', e);
-                if (window.setDownstreamJSONLoading) {
-                    window.setDownstreamJSONLoading(false);
-                }
             }
         }
 
@@ -658,10 +675,15 @@
                 var processId = dep.ProcessId || dep.processId;
                 var level = dep.DependencyLevel || dep.dependencyLevel || 2;
                 
+                console.log('Setting upstream level for processId:', processId, 'to level:', level);
+                
                 // Find the slider for this process and set its level
                 var slider = $('#upstreamTableBody').find('.upstream-slider[data-process-id="' + processId + '"]');
                 if (slider.length > 0) {
                     slider.val(level).trigger('input');
+                    console.log('Upstream slider updated for process:', processId);
+                } else {
+                    console.warn('Upstream slider not found for process:', processId);
                 }
             });
         }
@@ -673,10 +695,15 @@
                 var processId = dep.ProcessId || dep.processId;
                 var level = dep.DependencyLevel || dep.dependencyLevel || 2;
                 
+                console.log('Setting downstream level for processId:', processId, 'to level:', level);
+                
                 // Find the slider for this process and set its level
                 var slider = $('#downstreamTableBody').find('.downstream-slider[data-process-id="' + processId + '"]');
                 if (slider.length > 0) {
                     slider.val(level).trigger('input');
+                    console.log('Downstream slider updated for process:', processId);
+                } else {
+                    console.warn('Downstream slider not found for process:', processId);
                 }
             });
         }
@@ -685,20 +712,13 @@
             console.log('Setting external dependency levels:', dependencies);
             console.log('Total external table rows:', $('#externalTableBody tr').length);
             console.log('Total external sliders found:', $('#externalTableBody .external-dependency-slider').length);
-            debugger
+            
             $.each(dependencies, function (index, dep) {
-                debugger;
                 var vendorId = dep.VendorId || dep.vendorId;
                 var serviceName = dep.ServiceName || dep.serviceName;
                 var level = dep.DependencyLevel || dep.dependencyLevel || 2;
                 
                 console.log('Looking for slider with vendorId:', vendorId, 'serviceName:', serviceName, 'level:', level);
-                
-                // Log all available sliders for debugging first
-                $('#externalTableBody .external-dependency-slider').each(function() {
-                    console.log('Available slider - HTML vendorId:', $(this).attr('data-vendor-id'), 'serviceName:', $(this).attr('data-service-name'));
-                    console.log('Available slider - jQuery vendorId:', $(this).data('vendorId'), 'serviceName:', $(this).data('serviceName'));
-                });
                 
                 // Try multiple selector approaches
                 var slider = $('#externalTableBody').find('.external-dependency-slider[data-vendor-id="' + vendorId + '"][data-service-name="' + serviceName + '"]');
@@ -726,6 +746,7 @@
                 if (slider.length > 0) {
                     console.log('Setting slider level to:', level);
                     slider.val(level).trigger('input');
+                    console.log('External slider updated for vendor:', vendorId, 'service:', serviceName);
                     
                     // Also manually update the badge states to ensure they're visible
                     var container = slider.closest('.dependency-level-container');
@@ -777,9 +798,9 @@
         });
 
         // Expose edit mode functions globally for use in CSHTML
-        window.LoadBIProcessUpstreamDependenciesFromJSON = LoadUpstreamDependenciesFromJSON;
-        window.LoadBIProcessDownstreamDependenciesFromJSON = LoadDownstreamDependenciesFromJSON;
-        window.LoadBIProcessExternalDependenciesFromJSON = LoadExternalDependenciesFromJSON;
+        //window.LoadBIProcessUpstreamDependenciesFromJSON = LoadUpstreamDependenciesFromJSON;
+        //window.LoadBIProcessDownstreamDependenciesFromJSON = LoadDownstreamDependenciesFromJSON;
+        //window.LoadBIProcessExternalDependenciesFromJSON = LoadExternalDependenciesFromJSON;
 
         // Initialize dependency modal when document is ready
         function InitializeDependencyModal() {
@@ -847,23 +868,11 @@
             // Initialize dependency save button
             InitializeDependencySaveButton();
             
-            // Initialize upstream/downstream dependency event handlers with delay to ensure DOM is ready
+            // Call dependency initialization directly (no global exposure needed)
             setTimeout(function() {
-                InitializeUpstreamDownstreamEventHandlers();
-                console.log('Upstream/downstream event handlers initialized');
-            }, 100);
-            
-            // Initialize Select2 dropdowns for dependencies modal
-         
-            
-            // Call the initialization function to load existing dependencies
-            setTimeout(function() {
-                if (typeof InitializeDependencyModalEditMode === 'function') {
-                    InitializeDependencyModalEditMode();
-                } else {
-                    console.warn('InitializeDependencyModalEditMode function not found');
-                }
-            }, 200); // Delay a bit more to ensure event handlers are set up first
+                console.log('Calling InitializeDependencyModalEditMode directly...');
+                InitializeDependencyModalEditMode();
+            }, 200);
         }
 
         // Initialize dependency save button
@@ -991,6 +1000,98 @@
             });
         }
 
+        // ============= DEPARTMENT DROPDOWN EVENT HANDLERS (Step 1) =============
+        
+        // UpDepartments change event handler
+        $('#UpDepartments').on('change', function () {
+            console.log('=== UpDepartments change event triggered ===');
+            var selectedDepartments = $(this).val();
+            console.log('Selected upstream departments:', selectedDepartments);
+            
+            if (selectedDepartments && selectedDepartments.length > 0) {
+                LoadProcessesForDepartments(selectedDepartments, '#upstreamProcesses', 'upstream');
+            } else {
+                $('#upstreamProcesses').empty().append('<option value="">Select departments first</option>');
+                $('#upstreamTableContainer').hide();
+            }
+        });
+
+        // DnDepartments change event handler  
+        $('#DnDepartments').on('change', function () {
+            console.log('=== DnDepartments change event triggered ===');
+            var selectedDepartments = $(this).val();
+            console.log('Selected downstream departments:', selectedDepartments);
+            
+            if (selectedDepartments && selectedDepartments.length > 0) {
+                LoadProcessesForDepartments(selectedDepartments, '#downstreamProcesses', 'downstream');
+            } else {
+                $('#downstreamProcesses').empty().append('<option value="">Select departments first</option>');
+                $('#downstreamTableContainer').hide();
+            }
+        });
+
+        // ============= PROCESS DROPDOWN EVENT HANDLERS (Step 2) =============
+        
+        // upstreamProcesses change event handler
+        $('#upstreamProcesses').on('change', function () {
+            console.log('=== upstreamProcesses change event triggered ===');
+            var selectedProcesses = $(this).val();
+            console.log('Selected upstream processes:', selectedProcesses);
+            
+            if (selectedProcesses && selectedProcesses.length > 0) {
+                UpdateUpstreamDownstreamDependencyTable('upstream');
+            } else {
+                $('#upstreamTableContainer').hide();
+            }
+        });
+
+        // downstreamProcesses change event handler  
+        $('#downstreamProcesses').on('change', function () {
+            console.log('=== downstreamProcesses change event triggered ===');
+            var selectedProcesses = $(this).val();
+            console.log('Selected downstream processes:', selectedProcesses);
+            
+            if (selectedProcesses && selectedProcesses.length > 0) {
+                UpdateUpstreamDownstreamDependencyTable('downstream');
+            } else {
+                $('#downstreamTableContainer').hide();
+            }
+        });
+
+        // ============= VENDOR DROPDOWN EVENT HANDLERS (Step 3) =============
+        
+        // Vendors change event handler
+        $('#Vendors').on('change', function () {
+            console.log('=== Vendors change event triggered ===');
+            var selectedVendors = $(this).val();
+            console.log('Selected vendors:', selectedVendors);
+            
+            if (selectedVendors && selectedVendors.length > 0) {
+                LoadServicesForVendors(selectedVendors);
+            } else {
+                $('#Services').prop('disabled', true);
+                $('#Services').empty().append('<option value="">Select vendors first</option>');
+                $('#externalTableContainer').hide();
+            }
+        });
+
+        // ============= SERVICES DROPDOWN EVENT HANDLERS (Step 4) =============
+        
+        // Services change event handler
+        $('#Services').on('change', function () {
+            console.log('=== Services change event triggered ===');
+            var selectedServices = $(this).val();
+            var selectedVendors = $('#Vendors').val();
+            console.log('Selected services:', selectedServices);
+            console.log('Selected vendors:', selectedVendors);
+            
+            if (selectedServices && selectedServices.length > 0 && selectedVendors && selectedVendors.length > 0) {
+                PopulateExternalDependencyTable(selectedVendors, selectedServices);
+            } else {
+                $('#externalTableContainer').hide();
+            }
+        });
+
         // Function to get highest dependency level in table
         function getHighestLevelInTable(type) {
             var tableSelector = type === 'upstream' ? '#upstreamTableBody' : 
@@ -1016,7 +1117,7 @@
             return highestLevel;
         }
         
-        // Function to update tab with badge showing highest level
+        //// Function to update tab with badge showing highest level
         function updateTabBadge(type, level) {
             var tabId = type === 'upstream' ? '#v-pills-upstream-tab' : 
                        type === 'downstream' ? '#v-pills-downstream-tab' : 
@@ -1061,50 +1162,69 @@
 
         // ============= EXTERNAL DEPENDENCY FUNCTIONS (moved from Dependency.js) =============
         
-        // External dependency edit mode variables
-        var editModeExternalDependencies = null;
-        var isExternalDependencyEditMode = false;
+        //// External dependency edit mode variables
+        //var editModeExternalDependencies = null;
+        //var isExternalDependencyEditMode = false;
         
         // Initialize all dependency loading functions when modal opens
         function InitializeDependencyModalEditMode() {
-            // Check for upstream dependencies JSON data (from hidden field)
-            var upstreamJson = $('#hiddenUpstreamDependenciesJson').val();
-            if (upstreamJson && upstreamJson !== '' && upstreamJson !== 'null') {
-                console.log('Loading upstream dependencies from JSON:', upstreamJson);
-                LoadUpstreamDependenciesInModal(upstreamJson);
-            }
+            console.log('=== InitializeDependencyModalEditMode called ===');
             
-            // Check for downstream dependencies JSON data (from hidden field)
-            var downstreamJson = $('#hiddenDownstreamDependenciesJson').val();
-            if (downstreamJson && downstreamJson !== '' && downstreamJson !== 'null') {
-                console.log('Loading downstream dependencies from JSON:', downstreamJson);
-                LoadDownstreamDependenciesInModal(downstreamJson);
-            }
+            // Wait for DOM elements to be ready and dropdowns to be initialized
+            setTimeout(function() {
+                console.log('Starting dependency initialization after DOM ready delay...');
+                
+                // Check for upstream dependencies JSON data (from hidden field)
+                var upstreamJson = $('#hiddenUpstreamDependenciesJson').val();
+                console.log('Upstream JSON from hidden field:', upstreamJson);
+                if (upstreamJson && upstreamJson !== '' && upstreamJson !== 'null') {
+                    console.log('Loading upstream dependencies from JSON:', upstreamJson);
+                    setTimeout(function() {
+                        LoadUpstreamDependenciesFromJSON(upstreamJson);
+                    }, 100);
+                }
+                
+                // Check for downstream dependencies JSON data (from hidden field)
+                var downstreamJson = $('#hiddenDownstreamDependenciesJson').val();
+                console.log('Downstream JSON from hidden field:', downstreamJson);
+                if (downstreamJson && downstreamJson !== '' && downstreamJson !== 'null') {
+                    console.log('Loading downstream dependencies from JSON:', downstreamJson);
+                    setTimeout(function() {
+                        LoadDownstreamDependenciesFromJSON(downstreamJson);
+                    }, 200);
+                }
+                
+                // Check for external dependencies JSON data (from hidden field)
+                var externalJson = $('#hiddenExternalDependenciesJson').val();
+                console.log('External JSON from hidden field:', externalJson);
+                if (externalJson && externalJson !== '' && externalJson !== 'null') {
+                    console.log('Loading external dependencies from JSON:', externalJson);
+                    setTimeout(function() {
+                        LoadExternalDependenciesFromJSON(externalJson);
+                    }, 300);
+                }
+                
+            }, 500); // Wait 500ms for modal and dropdowns to be fully initialized
             
-            // Check for external dependencies JSON data (from hidden field)
-            var externalJson = $('#hiddenExternalDependenciesJson').val();
-            if (externalJson && externalJson !== '' && externalJson !== 'null') {
-                console.log('Loading external dependencies from JSON:', externalJson);
-                LoadExternalDependenciesFromJSON(externalJson);
-            }
+            console.log('=== InitializeDependencyModalEditMode setup completed ===');
         }
 
-        // Global wrapper functions to call dependency loading functions
-        function LoadUpstreamDependenciesInModal(jsonData) {
-            if (window.LoadBIProcessUpstreamDependenciesFromJSON) {
-                window.LoadBIProcessUpstreamDependenciesFromJSON(jsonData);
-            } else {
-                console.error('LoadBIProcessUpstreamDependenciesFromJSON function not available');
-            }
-        }
+        //// Global wrapper functions to call dependency loading functions
+        //function LoadUpstreamDependenciesInModal(jsonData) {
+        //    if (window.LoadBIProcessUpstreamDependenciesFromJSON) {
+        //        window.LoadBIProcessUpstreamDependenciesFromJSON(jsonData);
+        //    } else {
+        //        console.error('LoadBIProcessUpstreamDependenciesFromJSON function not available');
+        //    }
+        //}
 
-        function LoadDownstreamDependenciesInModal(jsonData) {
-            if (window.LoadBIProcessDownstreamDependenciesFromJSON) {
-                window.LoadBIProcessDownstreamDependenciesFromJSON(jsonData);
-            } else {
-                console.error('LoadBIProcessDownstreamDependenciesFromJSON function not available');
-            }
-        }
+        //function LoadDownstreamDependenciesInModal(jsonData) {
+        //    if (window.LoadBIProcessDownstreamDependenciesFromJSON) {
+        //        window.LoadBIProcessDownstreamDependenciesFromJSON(jsonData);
+        //    } else {
+        //        console.error('LoadBIProcessDownstreamDependenciesFromJSON function not available');
+        //    }
+        //}
 
         // REMOVED: LoadExternalDependenciesInModal function - was duplicate of LoadExternalDependenciesFromJSON causing double trigger
 
@@ -1254,6 +1374,10 @@
                 return;
             }
 
+            // Save current process selections before loading new processes
+            var currentProcesses = $(processSelectId).val() || [];
+            console.log('Saved current processes before department change:', currentProcesses);
+
             console.log('Making AJAX call to GetProcessesByDepartments with:', departmentIds);
 
             var requestData = { departmentIds: departmentIds };
@@ -1275,6 +1399,25 @@
                     if (response.success && response.result) {
                         console.log('Calling PopulateProcessDropdown with', response.result.result.length, 'processes');
                         PopulateProcessDropdown(response.result.result, processSelectId);
+                        console.log('Process dropdown populated, now restoring previous selections');
+                        
+                        // Restore previously selected processes that are still available
+                        setTimeout(function () {
+                            if (currentProcesses.length > 0) {
+                                var availableProcesses = $(processSelectId + ' option').map(function () { return this.value; }).get();
+                                var restoreProcesses = currentProcesses.filter(function (process) {
+                                    return availableProcesses.includes(process);
+                                });
+
+                                if (restoreProcesses.length > 0) {
+                                    $(processSelectId).val(restoreProcesses).trigger('change');
+                                    console.log('Restored processes:', restoreProcesses);
+                                } else {
+                                    console.log('No previous processes could be restored');
+                                }
+                            }
+                        }, 100);
+                        
                         console.log('Process dropdown populated, calling callback with success=true');
                         if (callback) callback(true, response.result);
                     } else {
@@ -1346,94 +1489,94 @@
             }
         }
 
-        // Populate table from edit mode data
-        function populateTableFromEditModeData(vendorIds, serviceNames, editModeData, vendorData, tableBody) {
-            // Group edit mode data by vendor
-            var vendorServiceMap = {};
-            var totalServiceRows = 0;
+        //// Populate table from edit mode data
+        //function populateTableFromEditModeData(vendorIds, serviceNames, editModeData, vendorData, tableBody) {
+        //    // Group edit mode data by vendor
+        //    var vendorServiceMap = {};
+        //    var totalServiceRows = 0;
 
-            // Build vendor-service map from edit mode data
-            $.each(editModeData, function (index, dependency) {
-                var vendorId = dependency.VendorId || dependency.vendorId;
-                var serviceName = dependency.ServiceName || dependency.serviceName;
-                var dependencyLevel = dependency.DependencyLevel || dependency.dependencyLevel || 2;
+        //    // Build vendor-service map from edit mode data
+        //    $.each(editModeData, function (index, dependency) {
+        //        var vendorId = dependency.VendorId || dependency.vendorId;
+        //        var serviceName = dependency.ServiceName || dependency.serviceName;
+        //        var dependencyLevel = dependency.DependencyLevel || dependency.dependencyLevel || 2;
 
-                if (vendorId && serviceName) {
-                    if (!vendorServiceMap[vendorId]) {
-                        vendorServiceMap[vendorId] = {
-                            name: vendorData[vendorId] || 'Unknown Vendor',
-                            services: []
-                        };
-                    }
-                    vendorServiceMap[vendorId].services.push({
-                        name: serviceName,
-                        level: dependencyLevel
-                    });
-                }
-            });
+        //        if (vendorId && serviceName) {
+        //            if (!vendorServiceMap[vendorId]) {
+        //                vendorServiceMap[vendorId] = {
+        //                    name: vendorData[vendorId] || 'Unknown Vendor',
+        //                    services: []
+        //                };
+        //            }
+        //            vendorServiceMap[vendorId].services.push({
+        //                name: serviceName,
+        //                level: dependencyLevel
+        //            });
+        //        }
+        //    });
 
-            console.log('Edit mode vendor-service map:', vendorServiceMap);
+        //    console.log('Edit mode vendor-service map:', vendorServiceMap);
 
-            // Create table rows from edit mode data
-            $.each(vendorIds, function (vendorIndex, vendorId) {
-                if (vendorServiceMap[vendorId]) {
-                    var vendorInfo = vendorServiceMap[vendorId];
-                    var isFirstService = true;
+        //    // Create table rows from edit mode data
+        //    $.each(vendorIds, function (vendorIndex, vendorId) {
+        //        if (vendorServiceMap[vendorId]) {
+        //            var vendorInfo = vendorServiceMap[vendorId];
+        //            var isFirstService = true;
 
-                    $.each(vendorInfo.services, function (serviceIndex, serviceInfo) {
-                        var row = $('<tr>');
+        //            $.each(vendorInfo.services, function (serviceIndex, serviceInfo) {
+        //                var row = $('<tr>');
 
-                        // Vendor column (with rowspan for first service)
-                        if (isFirstService) {
-                            var vendorCell = $('<td>').attr('rowspan', vendorInfo.services.length).text(vendorInfo.name);
-                            row.append(vendorCell);
-                            isFirstService = false;
-                        }
+        //                // Vendor column (with rowspan for first service)
+        //                if (isFirstService) {
+        //                    var vendorCell = $('<td>').attr('rowspan', vendorInfo.services.length).text(vendorInfo.name);
+        //                    row.append(vendorCell);
+        //                    isFirstService = false;
+        //                }
 
-                        // Service column
-                        row.append($('<td>').text(serviceInfo.name));
+        //                // Service column
+        //                row.append($('<td>').text(serviceInfo.name));
 
-                        // Dependency Level column
-                        var levelCell = $('<td>').addClass('text-center');
-                        var sliderContainer = $('<div>').addClass('dependency-level-container');
+        //                // Dependency Level column
+        //                var levelCell = $('<td>').addClass('text-center');
+        //                var sliderContainer = $('<div>').addClass('dependency-level-container');
 
-                        var slider = $('<input>')
-                            .attr('type', 'range')
-                            .attr('min', '1')
-                            .attr('max', '3')
-                            .attr('value', serviceInfo.level)
-                            .addClass('form-control-range external-dependency-slider')
-                            .attr('data-vendor-id', vendorId)
-                            .attr('data-service-name', serviceInfo.name);
+        //                var slider = $('<input>')
+        //                    .attr('type', 'range')
+        //                    .attr('min', '1')
+        //                    .attr('max', '3')
+        //                    .attr('value', serviceInfo.level)
+        //                    .addClass('form-control-range external-dependency-slider')
+        //                    .attr('data-vendor-id', vendorId)
+        //                    .attr('data-service-name', serviceInfo.name);
 
-                        var badgeContainer = $('<div>').addClass('slider-labels mt-2 d-flex justify-content-between');
-                        badgeContainer.append('<span class="badge1 badge-success level-low' + (serviceInfo.level == 1 ? ' active' : '') + '">Low</span>');
-                        badgeContainer.append('<span class="badge1 badge-warning level-medium' + (serviceInfo.level == 2 ? ' active' : '') + '">Medium</span>');
-                        badgeContainer.append('<span class="badge1 badge-danger level-high' + (serviceInfo.level == 3 ? ' active' : '') + '">High</span>');
+        //                var badgeContainer = $('<div>').addClass('slider-labels mt-2 d-flex justify-content-between');
+        //                badgeContainer.append('<span class="badge1 badge-success level-low' + (serviceInfo.level == 1 ? ' active' : '') + '">Low</span>');
+        //                badgeContainer.append('<span class="badge1 badge-warning level-medium' + (serviceInfo.level == 2 ? ' active' : '') + '">Medium</span>');
+        //                badgeContainer.append('<span class="badge1 badge-danger level-high' + (serviceInfo.level == 3 ? ' active' : '') + '">High</span>');
 
-                        sliderContainer.append(slider);
-                        sliderContainer.append(badgeContainer);
-                        levelCell.append(sliderContainer);
-                        row.append(levelCell);
+        //                sliderContainer.append(slider);
+        //                sliderContainer.append(badgeContainer);
+        //                levelCell.append(sliderContainer);
+        //                row.append(levelCell);
 
-                        tableBody.append(row);
-                        totalServiceRows++;
-                    });
-                }
-            });
+        //                tableBody.append(row);
+        //                totalServiceRows++;
+        //            });
+        //        }
+        //    });
 
-            // Update counts and finalize
-            $('#externalVendorCount').text(vendorIds.length);
-            $('#externalServiceCount').text(totalServiceRows);
-            $('#externalTableContainer').show();
-            InitializeExternalDependencySliders();
+        //    // Update counts and finalize
+        //    $('#externalVendorCount').text(vendorIds.length);
+        //    $('#externalServiceCount').text(totalServiceRows);
+        //    $('#externalTableContainer').show();
+        //    InitializeExternalDependencySliders();
 
-            setTimeout(function () {
-                if (window.updateTabHighestLevel) {
-                    window.updateTabHighestLevel('external');
-                }
-            }, 100);
-        }
+        //    setTimeout(function () {
+        //        if (window.updateTabHighestLevel) {
+        //            window.updateTabHighestLevel('external');
+        //        }
+        //    }, 100);
+        //}
 
         function populateTableFromLiveData(vendorIds, serviceNames, vendorData, tableBody) {
             console.log('Populating from live data');
@@ -1516,9 +1659,7 @@
                             InitializeExternalDependencySliders();
 
                             setTimeout(function () {
-                                if (window.updateTabHighestLevel) {
-                                    window.updateTabHighestLevel('external');
-                                }
+                                updateTabHighestLevel('external');
                             }, 100);
                         }
                     },
@@ -1555,24 +1696,22 @@
                 }
                 
                 // Update external tab badge with highest level
-                if (window.updateTabHighestLevel) {
-                    window.updateTabHighestLevel('external');
-                }
+                updateTabHighestLevel('external');
             });
         }
 
         // Expose dependency modal functions globally
-    //    window.InitializeDependencyModal = InitializeDependencyModal;
-        window.InitializeDependencyModalEditMode = InitializeDependencyModalEditMode;
-        // REMOVED: InitializeExternalDependencyEventHandlers - moved to Dependency.js
-        window.LoadExternalDependenciesInModal = LoadExternalDependenciesInModal;
-        window.LoadUpstreamDependenciesInModal = LoadUpstreamDependenciesInModal;
-        window.LoadDownstreamDependenciesInModal = LoadDownstreamDependenciesInModal;
-        window.LoadServicesForVendors = LoadServicesForVendors;
-        window.LoadProcessesForDepartments = LoadProcessesForDepartments;
-        window.PopulateExternalDependencyTable = PopulateExternalDependencyTable;
+    ////    window.InitializeDependencyModal = InitializeDependencyModal;
+    //    window.InitializeDependencyModalEditMode = InitializeDependencyModalEditMode;
+    //    // REMOVED: InitializeExternalDependencyEventHandlers - moved to Dependency.js
+    //    window.LoadExternalDependenciesInModal = LoadExternalDependenciesInModal;
+    //    window.LoadUpstreamDependenciesInModal = LoadUpstreamDependenciesInModal;
+    //    window.LoadDownstreamDependenciesInModal = LoadDownstreamDependenciesInModal;
+    //    window.LoadServicesForVendors = LoadServicesForVendors;
+    //    window.LoadProcessesForDepartments = LoadProcessesForDepartments;
+    //    window.PopulateExternalDependencyTable = PopulateExternalDependencyTable;
 
-        // Update upstream/downstream dependency table (moved from Dependency.js to match external pattern)
+    //     Update upstream/downstream dependency table (moved from Dependency.js to match external pattern)
         function UpdateUpstreamDownstreamDependencyTable(type) {
             console.log('=== UpdateUpstreamDownstreamDependencyTable called for:', type, '===');
             console.log('Stack trace:', new Error().stack);
@@ -1731,12 +1870,8 @@
                 }
 
                 // Update tab badge with highest level after slider change
-                if (window.updateTabHighestLevel) {
-                    window.updateTabHighestLevel(type);
-                    console.log('Updated upstream tab highest level');
-                } else {
-                    console.warn('updateTabHighestLevel function not found');
-                }
+                updateTabHighestLevel(type);
+                console.log('Updated upstream tab highest level');
             });
 
             // Initialize downstream sliders
@@ -1760,97 +1895,93 @@
                 }
 
                 // Update tab badge with highest level after slider change
-                if (window.updateTabHighestLevel) {
-                    window.updateTabHighestLevel(type);
-                    console.log('Updated downstream tab highest level');
-                } else {
-                    console.warn('updateTabHighestLevel function not found');
-                }
+                updateTabHighestLevel(type);
+                console.log('Updated downstream tab highest level');
             });
 
             console.log('Upstream/downstream dependency sliders initialized successfully');
         }
 
-        // Expose upstream/downstream table function globally
-        window.UpdateUpstreamDownstreamDependencyTable = UpdateUpstreamDownstreamDependencyTable;
+        //// Expose upstream/downstream table function globally
+        //window.UpdateUpstreamDownstreamDependencyTable = UpdateUpstreamDownstreamDependencyTable;
 
-        // Expose flag setters for JSON loading state management
-        window.setUpstreamJSONLoading = function(state) {
-            isUpstreamJSONLoading = state;
-            console.log('Upstream JSON loading flag set to:', state);
-        };
+        //// Expose flag setters for JSON loading state management
+        //window.setUpstreamJSONLoading = function(state) {
+        //    isUpstreamJSONLoading = state;
+        //    console.log('Upstream JSON loading flag set to:', state);
+        //};
         
-        window.setDownstreamJSONLoading = function(state) {
-            isDownstreamJSONLoading = state;
-            console.log('Downstream JSON loading flag set to:', state);
-        };
+        //window.setDownstreamJSONLoading = function(state) {
+        //    isDownstreamJSONLoading = state;
+        //    console.log('Downstream JSON loading flag set to:', state);
+        //};
 
-        // Initialize dependency modal edit mode (moved from Dependency.js to match external pattern)
-        function InitializeDependencyModalEditMode() {
-            console.log('=== InitializeDependencyModalEditMode called ===');
+        //// Initialize dependency modal edit mode (moved from Dependency.js to match external pattern)
+        //function InitializeDependencyModalEditMode() {
+        //    console.log('=== InitializeDependencyModalEditMode called ===');
             
-            // Check for upstream dependencies JSON data (from hidden field)
-            var upstreamJson = $('#hiddenUpstreamDependenciesJson').val();
-            console.log('Upstream JSON from hidden field:', upstreamJson);
-            if (upstreamJson && upstreamJson !== '' && upstreamJson !== 'null') {
-                console.log('Loading upstream dependencies from JSON:', upstreamJson);
-                LoadUpstreamDependenciesFromJSON(upstreamJson);
-            }
+        //    // Check for upstream dependencies JSON data (from hidden field)
+        //    var upstreamJson = $('#hiddenUpstreamDependenciesJson').val();
+        //    console.log('Upstream JSON from hidden field:', upstreamJson);
+        //    if (upstreamJson && upstreamJson !== '' && upstreamJson !== 'null') {
+        //        console.log('Loading upstream dependencies from JSON:', upstreamJson);
+        //        LoadUpstreamDependenciesFromJSON(upstreamJson);
+        //    }
 
-            // Check for downstream dependencies JSON data (from hidden field)
-            var downstreamJson = $('#hiddenDownstreamDependenciesJson').val();
-            console.log('Downstream JSON from hidden field:', downstreamJson);
-            if (downstreamJson && downstreamJson !== '' && downstreamJson !== 'null') {
-                console.log('Loading downstream dependencies from JSON:', downstreamJson);
-                LoadDownstreamDependenciesFromJSON(downstreamJson);
-            }
+        //    // Check for downstream dependencies JSON data (from hidden field)
+        //    var downstreamJson = $('#hiddenDownstreamDependenciesJson').val();
+        //    console.log('Downstream JSON from hidden field:', downstreamJson);
+        //    if (downstreamJson && downstreamJson !== '' && downstreamJson !== 'null') {
+        //        console.log('Loading downstream dependencies from JSON:', downstreamJson);
+        //        LoadDownstreamDependenciesFromJSON(downstreamJson);
+        //    }
 
-            // Check for external dependencies JSON data (from hidden field)
-            var externalJson = $('#hiddenExternalDependenciesJson').val();
-            console.log('External JSON from hidden field:', externalJson);
-            if (externalJson && externalJson !== '' && externalJson !== 'null') {
-                console.log('Loading external dependencies from JSON:', externalJson);
-                LoadExternalDependenciesFromJSON(externalJson);
-            }
+        //    // Check for external dependencies JSON data (from hidden field)
+        //    var externalJson = $('#hiddenExternalDependenciesJson').val();
+        //    console.log('External JSON from hidden field:', externalJson);
+        //    if (externalJson && externalJson !== '' && externalJson !== 'null') {
+        //        console.log('Loading external dependencies from JSON:', externalJson);
+        //        LoadExternalDependenciesFromJSON(externalJson);
+        //    }
 
-            console.log('=== InitializeDependencyModalEditMode completed ===');
-        }
+        //    console.log('=== InitializeDependencyModalEditMode completed ===');
+        //}
 
-        // Initialize upstream/downstream event handlers (ensure they're set up)
-        function InitializeUpstreamDownstreamEventHandlers() {
-            console.log('=== Initializing upstream/downstream event handlers ===');
+        //// Initialize upstream/downstream event handlers (ensure they're set up)
+        //function InitializeUpstreamDownstreamEventHandlers() {
+        //    console.log('=== Initializing upstream/downstream event handlers ===');
             
-            // Check if elements exist before setting up handlers
-            if ($('#UpDepartments').length === 0) {
-                console.warn('#UpDepartments element not found');
-                return false;
-            }
-            if ($('#DnDepartments').length === 0) {
-                console.warn('#DnDepartments element not found'); 
-                return false;
-            }
-            if ($('#upstreamProcesses').length === 0) {
-                console.warn('#upstreamProcesses element not found');
-                return false;
-            }
-            if ($('#downstreamProcesses').length === 0) {
-                console.warn('#downstreamProcesses element not found');
-                return false;
-            }
+        //    // Check if elements exist before setting up handlers
+        //    if ($('#UpDepartments').length === 0) {
+        //        console.warn('#UpDepartments element not found');
+        //        return false;
+        //    }
+        //    if ($('#DnDepartments').length === 0) {
+        //        console.warn('#DnDepartments element not found'); 
+        //        return false;
+        //    }
+        //    if ($('#upstreamProcesses').length === 0) {
+        //        console.warn('#upstreamProcesses element not found');
+        //        return false;
+        //    }
+        //    if ($('#downstreamProcesses').length === 0) {
+        //        console.warn('#downstreamProcesses element not found');
+        //        return false;
+        //    }
             
-            console.log('All required DOM elements found, event handlers should already be set up in Dependency.js');
-            return true;
-        }
+        //    console.log('All required DOM elements found, event handlers should already be set up in Dependency.js');
+        //    return true;
+        //}
 
         // Expose the initialization function globally
-        window.InitializeDependencyModalEditMode = InitializeDependencyModalEditMode;
-        window.updateTabHighestLevel = updateTabHighestLevel;
-        window.getHighestLevelInTable = getHighestLevelInTable;
+        //window.InitializeDependencyModalEditMode = InitializeDependencyModalEditMode;
+        //window.updateTabHighestLevel = updateTabHighestLevel;
+        //window.getHighestLevelInTable = getHighestLevelInTable;
         
-        // Expose functions globally
-        window.GetBIProcessDependencies = GetAllDependencyFormats;
-        window.GetBIProcessDependenciesJson = GetDependenciesJsonFormat;
-        window.CollectBIProcessDependencyData = CollectDependencyData;
+        //// Expose functions globally
+        //window.GetBIProcessDependencies = GetAllDependencyFormats;
+        //window.GetBIProcessDependenciesJson = GetDependenciesJsonFormat;
+        //window.CollectBIProcessDependencyData = CollectDependencyData;
         
     };
 })(jQuery);

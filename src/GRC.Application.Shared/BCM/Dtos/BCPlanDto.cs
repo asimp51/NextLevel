@@ -19,9 +19,13 @@ namespace GRC.BCM.Dtos
 
         public string DisruptionJson { get; set; }
 
+        public string CommunicationJson { get; set; }
+
         public string LinkedProcess { get; set; }
 
         public string RecoveryStrategies { get; set; }
+
+        public string RecoveryStrategyDetail { get; set; }
 
         public string Teams { get; set; }
 

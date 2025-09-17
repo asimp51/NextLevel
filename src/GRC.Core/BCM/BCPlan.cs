@@ -30,10 +30,12 @@ namespace GRC.BCM
         public virtual string Criteria { get; set; }
 
         public virtual string DisruptionJson { get; set; }
+        public virtual string CommunicationJson { get; set; }
 
         public virtual string LinkedProcess { get; set; }
 
         public virtual string RecoveryStrategies { get; set; }
+        public virtual string RecoveryStrategyDetail { get; set; }
 
         public virtual string Teams { get; set; }
 

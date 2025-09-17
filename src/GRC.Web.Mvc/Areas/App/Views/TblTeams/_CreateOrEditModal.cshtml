@@ -64,12 +64,22 @@
     $(document).ready(function () {
         // Initialize Manager DropDownTree
         var dropDownTreeInstance = ej.base.getComponent(document.getElementById('managerId'), 'dropdowntree');
-        var selectedItem = managerData.find(item => item.userId === '@Model.TblTeam.ManagerId');
+
+        // Try both userId and id fields to find the selected manager
+        var managerId = '@Model.TblTeam.ManagerId';
+        var selectedItem = managerData.find(item =>
+            item.userId == managerId || item.id == managerId
+        );
 
         if (selectedItem) {
             dropDownTreeInstance.value = [selectedItem.id];
             dropDownTreeInstance.dataBind();
         }
+
+        // Debug log to check manager data structure and selection
+        console.log("Manager ID to select:", managerId);
+        console.log("Manager Data:", managerData);
+        console.log("Selected Item:", selectedItem);
     });
 </script>
 <ejs-scripts></ejs-scripts>

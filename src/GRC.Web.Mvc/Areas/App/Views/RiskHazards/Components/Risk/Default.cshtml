@@ -3045,8 +3045,9 @@ else
                 }
             });
 
+                                            var name = "RiskHazard_ContigencyPlan" + @Model.RiskHazard.Id;
 
-            // CKEDITOR.replace('RiskHazard_ContigencyPlan"'id", { height: 100 });
+                     CKEDITOR.replace(name, { height: 100 });
 
             $('#js_demo_accordion-1@(Model.RiskHazard.Id)').on('click', function (event) {
                 event.preventDefault(); // Prevent the default anchor behavior
@@ -3101,7 +3102,8 @@ else
 
                 source.onmessage = function (event) {
                     debugger;
-
+                              var editorInstance = CKEDITOR.instances[name];
+                                       var html = editorInstance.getData();
                     const stopFlags = ["lengthC", "stopC"];
 
                     if (stopFlags.includes(event.data)) {
@@ -3109,8 +3111,7 @@ else
                         source.close(); // stop retry
 
             // Get the HTML and process it
-                    var editorInstance = CKEDITOR.instances[name];
-                               var html = editorInstance.getData();
+                  
 
                   // Pattern to match all **Text** blocks
             html = html.replace(/\*\*(.+?)\*\*/g, function (match, p1, offset, fullString) {
@@ -3142,10 +3143,10 @@ else
                     }
 
                             if ($.isNumeric(event.data) || event.data === " -") {
-                                CKEDITOR.instances[name].insertHtml("<br>");
+                                        editorInstance.insertHtml("<br>");
                             }
 
-                            CKEDITOR.instances[name].insertHtml(event.data);
+                                    editorInstance.insertHtml(event.data);
                 };
             });
 
@@ -5008,9 +5009,10 @@ else
                                            riskHazard@(Model.RiskHazard.Id).ELVList = ELVList;
 
                  riskHazard@(Model.RiskHazard.Id).Progress = ($('#CT' + id).text().slice(0, -1).trim() =="" ? "0" : $('#CT' + id).text().slice(0, -1));
-                var name = "RiskHazard_ExistingControls" + id;
+                        var paln = "RiskHazard_ContigencyPlan" + id;
+                                           riskHazard@(Model.RiskHazard.Id).ContigencyPlan = CKEDITOR.instances[paln].getData();
+                            var name = "RiskHazard_ExistingControls" + id;
                            riskHazard@(Model.RiskHazard.Id).ExistingControls = CKEDITOR.instances[name].getData();
-
                 abp.ui.setBusy();
                 _riskHazardsService.update(
                     riskHazard@(Model.RiskHazard.Id)

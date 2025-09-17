@@ -2424,6 +2424,9 @@ namespace GRC.Migrations
                     b.Property<string>("BackUBCPRoleIds")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("CommunicationJson")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
 
@@ -2479,6 +2482,9 @@ namespace GRC.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("RecoveryStrategies")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RecoveryStrategyDetail")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Responsibilities")

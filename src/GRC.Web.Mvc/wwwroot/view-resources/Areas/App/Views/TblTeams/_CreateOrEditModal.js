@@ -133,11 +133,11 @@
                 if (!departmentGroups[deptName]) {
                     departmentGroups[deptName] = [];
                 }
-
+                debugger;
                 // Check if user is selected (for edit mode)
                 var isSelected = false;
                 if (typeof isEditMode !== 'undefined' && isEditMode && selectedMembers && selectedMembers.length > 0) {
-                    isSelected = selectedMembers.includes(employee.userId);
+                    isSelected = selectedMembers.includes(parseInt(employee.userId));
                 }
 
                 departmentGroups[deptName].push({
@@ -147,34 +147,58 @@
                 });
             });
 
-            // Convert to groupDataArray format
+            // Prepare data for transfer component - both grouped and non-grouped
             var groupDataArray = [];
+            var simpleDataArray = [];
+
+            // Create grouped data structure
             Object.keys(departmentGroups).forEach(function(deptName) {
                 groupDataArray.push({
                     groupName: deptName,
                     groupData: departmentGroups[deptName]
                 });
+
+                // Also add items to simple data array (non-grouped)
+                departmentGroups[deptName].forEach(function(employee) {
+                    simpleDataArray.push({
+                        item: employee.item,
+                        value: employee.value,
+                        selected: employee.selected
+                    });
+                });
             });
 
-            // Debug: Log the data structure
+            // Debug: Log both data structures
             console.log("Group Data Array:", groupDataArray);
+            console.log("Simple Data Array:", simpleDataArray);
             console.log("Department Groups:", departmentGroups);
 
-            // Initialize Transfer
+            // Initialize Transfer with complete settings
             var transferSettings = {
+                // Data item property names
                 itemName: "item",
-                groupItemName: "groupName", // Changed from "groupItem" to "groupName"
-                groupArrayName: "groupData",
                 valueName: "value",
+
+                // Group data property names
+                groupItemName: "groupName",
+                groupArrayName: "groupData",
+
+                // UI Text
                 tabNameText: "Available Employees",
                 rightTabNameText: "Selected Team Members",
                 searchPlaceholderText: "Search employees...",
-                groupDataArray: groupDataArray,
-                callable: function (selectedItems) {
+
+                // Data sources
+                dataArray: simpleDataArray, // For simple non-grouped data
+                groupDataArray: groupDataArray, // For grouped data
+                  // Callback function
+                   callable: function (selectedItems) {
                     // Update hidden field with selected member IDs
-                    var selectedIds = selectedItems.map(function(item) { return item.value; });
+                    var selectedIds = selectedItems.map(function (item) { return item.value; });
                     modal.find('#selected-members').val(selectedIds.join(','));
                 }
+
+                // Removed callback function to avoid performance issues on every checkbox click
             };
 
             _transferComponent = modal.find("#employee-transfer").transfer(transferSettings);
@@ -225,14 +249,25 @@
                 return;
             }
 
-            // Get selected members from transfer component
+            // Get selected members directly from transfer component
             var MemberedTeam = [];
+            debugger;
             var selectedMembersValue = _modalManager.getModal().find('#selected-members').val();
             if (selectedMembersValue) {
-                MemberedTeam = selectedMembersValue.split(',').map(function(id) { return parseInt(id); });
+                MemberedTeam = selectedMembersValue.split(',').map(function (id) { return parseInt(id); });
             }
 
             var tblTeam = _$tblTeamInformationForm.serializeFormToObject();
+
+            // Get ManagerId from dropdown tree (similar to Users module)
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('managerId'), 'dropdowntree');
+            if (dropDownTreeInstance && dropDownTreeInstance.value != null) {
+                var selectedItem = managerData.find(item => item.id == dropDownTreeInstance.value[0]);
+                if (selectedItem && selectedItem.userId) {
+                    tblTeam.managerId = selectedItem.userId;
+                }
+            }
+
             tblTeam.MemberedTeam = MemberedTeam;
 
 			 _modalManager.setBusy(true);

@@ -210,6 +210,7 @@
     <text name="IsRemoteWorkPosibble">Is remote work posibble</text>
     <text name="Teams">Teams</text>
 	  <text name="Rationale">Rationale</text>
+	  <text name="AssignedTeam">Assigned Team</text>
 
 	  <text name="FTEMax">F t e max</text>
     <text name="FTEMin">F t e min</text>

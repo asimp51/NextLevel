@@ -53,6 +53,87 @@
             
             // Initialize collapsible panels
             initializeCollapsiblePanels();
+
+            // Communication Matrix functionality
+            function initializeCommunicationMatrix() {
+                var modal = _modalManager.getModal();
+                var communicationRowCount = modal.find('#communicationTableBody tr').length;
+
+                // Add new communication row
+                modal.on('click', '.btn[onclick="addCommunicationRow()"]', function(e) {
+                    e.preventDefault();
+                    communicationRowCount++;
+
+                    var newRowHtml = `
+                        <tr>
+                            <td class="serial-number">${communicationRowCount}</td>
+                            <td>
+                                <textarea class="form-control communication-textarea" name="content[]" placeholder="What needs to be communicated" rows="3"></textarea>
+                            </td>
+                            <td>
+                                <textarea class="form-control communication-textarea" name="parties[]" placeholder="• Party name" rows="3"></textarea>
+                            </td>
+                            <td>
+                                <textarea class="form-control communication-textarea" name="frequency[]" placeholder="When to communicate" rows="3"></textarea>
+                            </td>
+                            <td>
+                                <select class="form-control communication-select" name="means[]">
+                                    <option value="" disabled selected>Select method</option>
+                                    <option value="Email">Email</option>
+                                    <option value="Newsletters">Newsletters</option>
+                                    <option value="Training materials">Training materials</option>
+                                    <option value="Meetings">Meetings</option>
+                                    <option value="Portal">Company Portal</option>
+                                    <option value="Phone">Phone</option>
+                                    <option value="SMS">SMS</option>
+                                    <option value="Social Media">Social Media</option>
+                                </select>
+                            </td>
+                            <td>
+                                <select class="form-control communication-select" name="responsibility[]">
+                                    <option value="" disabled selected>Select responsibility</option>
+                                    <option value="Legal">Legal</option>
+                                    <option value="BCSC">BCSC</option>
+                                    <option value="BC Manager">BC Manager</option>
+                                    <option value="BCMS Manager">BCMS Manager</option>
+                                    <option value="Management">Management</option>
+                                    <option value="HR">HR</option>
+                                    <option value="IT">IT</option>
+                                    <option value="Operations">Operations</option>
+                                </select>
+                            </td>
+                            <td class="text-center">
+                                <button type="button" class="btn btn-danger btn-sm communication-delete-btn" title="Delete row">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+
+                    modal.find('#communicationTableBody').append(newRowHtml);
+                });
+
+                // Delete communication row
+                modal.on('click', '.communication-delete-btn', function(e) {
+                    e.preventDefault();
+                    var $row = $(this).closest('tr');
+                    var totalRows = modal.find('#communicationTableBody tr').length;
+
+                    if (totalRows > 1) {
+                        $row.remove();
+                        // Update serial numbers
+                        modal.find('#communicationTableBody tr').each(function(index) {
+                            $(this).find('.serial-number').text(index + 1);
+                        });
+                        communicationRowCount = modal.find('#communicationTableBody tr').length;
+                    } else {
+                        abp.notify.warn('You need to have at least one communication item.');
+                    }
+                });
+            }
+
+            // Initialize Communication Matrix
+            initializeCommunicationMatrix();
         };
         
         function setupUploadMode() {
@@ -611,6 +692,7 @@
             // Initialize BCP view on modal open
             setTimeout(function() {
                 loadRaciMatrixForEdit();
+                loadCommunicationMatrixForEdit();
                 populateEditModeFields();
                 updateBCPView();
             }, 500);
@@ -796,6 +878,78 @@
             // Load pre-selected values for multi-select dropdowns
             loadMultiSelectValues();
         }
+
+        function loadCommunicationMatrixForEdit() {
+            var modal = _modalManager.getModal();
+            var communicationJsonInput = modal.find('input[name="communicationJson"]');
+
+            if (communicationJsonInput.length > 0 && communicationJsonInput.val()) {
+                try {
+                    var communicationMatrixData = JSON.parse(communicationJsonInput.val());
+
+                    if (Array.isArray(communicationMatrixData) && communicationMatrixData.length > 0) {
+                        // Clear existing table rows
+                        modal.find('#communicationTableBody').empty();
+
+                        // Rebuild table body with saved data
+                        communicationMatrixData.forEach(function(item, index) {
+                            var rowHtml = `
+                                <tr>
+                                    <td class="serial-number">${index + 1}</td>
+                                    <td>
+                                        <textarea class="form-control communication-textarea" name="content[]" placeholder="What needs to be communicated" rows="3">${item.content || ''}</textarea>
+                                    </td>
+                                    <td>
+                                        <textarea class="form-control communication-textarea" name="parties[]" placeholder="• Party name" rows="3">${item.parties || ''}</textarea>
+                                    </td>
+                                    <td>
+                                        <textarea class="form-control communication-textarea" name="frequency[]" placeholder="When to communicate" rows="3">${item.frequency || ''}</textarea>
+                                    </td>
+                                    <td>
+                                        <select class="form-control communication-select" name="means[]">
+                                            <option value="" disabled ${!item.means ? 'selected' : ''}>Select method</option>
+                                            <option value="Email" ${item.means === 'Email' ? 'selected' : ''}>Email</option>
+                                            <option value="Newsletters" ${item.means === 'Newsletters' ? 'selected' : ''}>Newsletters</option>
+                                            <option value="Training materials" ${item.means === 'Training materials' ? 'selected' : ''}>Training materials</option>
+                                            <option value="Meetings" ${item.means === 'Meetings' ? 'selected' : ''}>Meetings</option>
+                                            <option value="Portal" ${item.means === 'Portal' ? 'selected' : ''}>Company Portal</option>
+                                            <option value="Phone" ${item.means === 'Phone' ? 'selected' : ''}>Phone</option>
+                                            <option value="SMS" ${item.means === 'SMS' ? 'selected' : ''}>SMS</option>
+                                            <option value="Social Media" ${item.means === 'Social Media' ? 'selected' : ''}>Social Media</option>
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <select class="form-control communication-select" name="responsibility[]">
+                                            <option value="" disabled ${!item.responsibility ? 'selected' : ''}>Select responsibility</option>
+                                            <option value="Legal" ${item.responsibility === 'Legal' ? 'selected' : ''}>Legal</option>
+                                            <option value="BCSC" ${item.responsibility === 'BCSC' ? 'selected' : ''}>BCSC</option>
+                                            <option value="BC Manager" ${item.responsibility === 'BC Manager' ? 'selected' : ''}>BC Manager</option>
+                                            <option value="BCMS Manager" ${item.responsibility === 'BCMS Manager' ? 'selected' : ''}>BCMS Manager</option>
+                                            <option value="Management" ${item.responsibility === 'Management' ? 'selected' : ''}>Management</option>
+                                            <option value="HR" ${item.responsibility === 'HR' ? 'selected' : ''}>HR</option>
+                                            <option value="IT" ${item.responsibility === 'IT' ? 'selected' : ''}>IT</option>
+                                            <option value="Operations" ${item.responsibility === 'Operations' ? 'selected' : ''}>Operations</option>
+                                        </select>
+                                    </td>
+                                    <td class="text-center">
+                                        <button type="button" class="btn btn-danger btn-sm communication-delete-btn" title="Delete row">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            `;
+                            modal.find('#communicationTableBody').append(rowHtml);
+                        });
+
+                        // Update the row counter
+                        window.communicationRowCount = communicationMatrixData.length;
+                    }
+                } catch (e) {
+                    console.log('Error parsing Communication Matrix data:', e);
+                    // Keep default table if parsing fails
+                }
+            }
+        }
         
         function loadMultiSelectValues() {
             var modal = _modalManager.getModal();
@@ -971,8 +1125,24 @@
                 return $(this).text();
             }).get().join(', ');
             
+            // Collect Communication Matrix data
+            var communicationMatrixData = [];
+            modal.find('#communicationTableBody tr').each(function() {
+                var $row = $(this);
+                var communicationItem = {
+                    serialNumber: parseInt($row.find('.serial-number').text()) || 0,
+                    content: $row.find('textarea[name="content[]"]').val() || '',
+                    parties: $row.find('textarea[name="parties[]"]').val() || '',
+                    frequency: $row.find('textarea[name="frequency[]"]').val() || '',
+                    means: $row.find('select[name="means[]"]').val() || '',
+                    responsibility: $row.find('select[name="responsibility[]"]').val() || ''
+                };
+                communicationMatrixData.push(communicationItem);
+            });
+
             // Add BCP Builder data to bcPlan object
             bcPlan.disruptionJson = JSON.stringify(raciMatrixData);
+            bcPlan.communicationJson = JSON.stringify(communicationMatrixData);
             bcPlan.recoveryStrategies = recoveryStrategiesText;
             bcPlan.linkedProcess = linkedProcessesText;
             bcPlan.teams = teamsText;
@@ -1000,7 +1170,8 @@
                _modalManager.setBusy(false);
 			});
         };
-        
+
+
         // Global array for file uploads
         var bcplanAllFiles = [];
         
