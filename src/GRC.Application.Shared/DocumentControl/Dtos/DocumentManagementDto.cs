@@ -44,6 +44,6 @@ namespace GRC.DocumentControl.Dtos
 		public virtual bool? IsApproved { get; set; }
 		public virtual DateTime? ApprovalDate { get; set; }
 
-
-	}
+        public virtual DateTime? DueDate { get; set; }
+    }
 }
