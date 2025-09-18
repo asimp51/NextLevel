@@ -23,6 +23,6 @@ namespace GRC.BCM
         Task<List<BIProcessBusinessImpactLookupTableDto>> GetAllBusinessImpactForTableDropdown();
         Task<object> GetProcessesGroupedByDepartment(long[] departmentIds);
         Task<ProcessDependencyResponseDto> GetProcessDependencies(int processId);
-        Task UpdateProcessDependencies(int? processId, string upstreamJson, string downstreamJson, string dependenciesJson = null, string externalJson = null);
+        Task UpdateProcessDependencies(UpdateProcessDependenciesInput input);
     }
 }
