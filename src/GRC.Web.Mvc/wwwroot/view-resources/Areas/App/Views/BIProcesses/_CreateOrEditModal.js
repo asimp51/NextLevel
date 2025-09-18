@@ -115,7 +115,7 @@
             //}
 
          //   biProcess.BIProcesses = Processes;
-            var dependencyData = window.GetBIProcessDependencies();
+            var dependencyData = GetAllDependencyFormats();//window.GetBIProcessDependencies();
 
             biProcess.UpstreamDependenciesJson = dependencyData.UpstreamDependenciesJson;
             biProcess.DownstreamDependenciesJson = dependencyData.DownstreamDependenciesJson;

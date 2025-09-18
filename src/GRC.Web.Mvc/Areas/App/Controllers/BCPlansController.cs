@@ -76,6 +76,9 @@ namespace GRC.Web.Areas.App.Controllers
                 BCPlanTblTeamList = await _bcPlansAppService.GetAllTblTeamForTableDropdown(),
                 BCPlanBCRevoveryStrategyList = await _bcPlansAppService.GetAllBCRevoveryStrategyForTableDropdown(),
                 BCPlanBIProcessList = await _bcPlansAppService.GetAllBIProcessForTableDropdown(),
+                BCPlanBIProcessGroupedList = await _bcPlansAppService.GetAllBIProcessGroupedForTableDropdown(),
+                UserList = await _bcPlansAppService.UserListWithDepartment(),
+                BCPlanVendorList = await _bcPlansAppService.GetAllVendorForTableDropdown(),
 
             };
 

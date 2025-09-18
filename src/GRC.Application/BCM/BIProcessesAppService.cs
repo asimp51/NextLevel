@@ -168,7 +168,7 @@ namespace GRC.BCM
             //    await Create(input);
             //}
             //else
-            if(input.BIProcesses.Count >0)
+            if(input.BIProcesses!=null && input.BIProcesses.Count > 0)
             {
                 foreach (var itm in input.BIProcesses)
                 {
