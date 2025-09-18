@@ -921,8 +921,8 @@
             queryParameter5.Type = typeof(DevExpress.DataAccess.Expression);
             queryParameter5.Value = new DevExpress.DataAccess.Expression("?title", typeof(string));
             queryParameter6.Name = "@TenantId";
-            queryParameter6.Type = typeof(int);
-            queryParameter6.ValueInfo = "2";
+            queryParameter6.Type = typeof(DevExpress.DataAccess.Expression);
+            queryParameter6.Value = new DevExpress.DataAccess.Expression("?TenantId", typeof(int));
             queryParameter7.Name = "@StartDate";
             queryParameter7.Type = typeof(DevExpress.DataAccess.Expression);
             queryParameter7.Value = new DevExpress.DataAccess.Expression("?dateRange_Start", typeof(System.DateTime));

@@ -1,6 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="Exercises">Exercises</text>
+  <texts>
+    <text name="Exercises">Exercises</text>
     <text name="GRC.BCM.BCExercise">BCExercise</text>
     <text name="ScheduledDate">Scheduled date</text>
     <text name="Scenario">Scenario</text>

@@ -337,7 +337,7 @@ namespace GRC.DocumentControl
                         totalCount,
                         await documentManagements.ToListAsync()
                     );
-            //    }
+          
 
 
 			}
@@ -352,8 +352,9 @@ namespace GRC.DocumentControl
             if (await UserManager.IsInRoleAsync(await UserManager.FindByIdAsync(AbpSession.UserId.ToString()), "Admin"))
             {
                 var filteredDocumentManagements = _projectFileRepository.GetAll()
-         //  .Include(e => e.DisposalMethodFk)
-         //  .Include(e => e.DocumentTypeFk)
+
+        //  .Include(e => e.DisposalMethodFk)
+        //  .Include(e => e.DocumentTypeFk)
         //   .Include(e => e.DocumentCategoryFk)
         //   .Include(e => e.OrganizationUnitFk)
         //   .Include(e => e.ProjectFileWorkflows)
@@ -364,13 +365,34 @@ namespace GRC.DocumentControl
            .WhereIf(input.DocumentCategoryDocumentCategoryNameFilter != null, e => e.DocumentCategoryId == input.DocumentCategoryDocumentCategoryNameFilter)
            .WhereIf(input.OrganizationUnitDisplayNameFilter != null, e => e.OrganizationUnitId == input.OrganizationUnitDisplayNameFilter)
                   .WhereIf(!string.IsNullOrWhiteSpace(input.organizationUnitDisplayName), e => e.OrganizationUnitFk.DisplayName.Contains(input.organizationUnitDisplayName))
+                  .Where(c => c.IsApproved == true && c.ResolutionStatus == 2 && c.CurrentFile == true && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document);
+                // Handle sorting for userName3 (CreatorUserId)
+                IQueryable<ProjectFile> orderedQuery;
+                if (!string.IsNullOrWhiteSpace(input.Sorting))
+                {
+                    if (input.Sorting.ToLower().Contains("username3"))
+                    {
+                        // Sort by CreatorUserId directly from ProjectFile entity
+                        if (input.Sorting.ToLower().Contains("desc"))
+                            orderedQuery = filteredDocumentManagements.OrderByDescending(e => e.CreatorUserId);
+                        else
+                            orderedQuery = filteredDocumentManagements.OrderBy(e => e.CreatorUserId);
+                    }
+                    else
+                    {
+                        orderedQuery = filteredDocumentManagements.OrderBy(input.Sorting);
+                    }
+                }
+                else
+                {
+                    orderedQuery = filteredDocumentManagements.OrderBy("id asc");
+                }
 
-           .Where(c => c.IsApproved == true && c.ResolutionStatus==2 && c.CurrentFile == true && c.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document);
+                var pagedAndFilteredDocumentManagements = orderedQuery.PageBy(input);
 
-
-                var pagedAndFilteredDocumentManagements = filteredDocumentManagements
-                    .OrderBy(input.Sorting ?? "id asc")
-                    .PageBy(input);
+                //var pagedAndFilteredDocumentManagements = filteredDocumentManagements
+                //    .OrderBy(input.Sorting ?? "id asc")
+                //    .PageBy(input);
 
                 var documentManagements = from o in pagedAndFilteredDocumentManagements
                                           join o1 in _lookup_disposalMethodRepository.GetAll() on o.DisposalMethodId equals o1.Id into j1
@@ -392,7 +414,7 @@ namespace GRC.DocumentControl
                                           join o8 in _lookup_projectRepository.GetAll() on o.ProjectId equals o8.Id into j8
                                           from s8 in j8.DefaultIfEmpty()
 
-                                          join o9 in _managementOfChangeRepository.GetAll() on new { RecordId=o.ProjectId, ModuleId = (int?)9 } equals new { RecordId = (int?)o9.RecordId, ModuleId = o9.ModuleId } into j9
+                                          join o9 in _managementOfChangeRepository.GetAll() on new { RecordId = o.ProjectId, ModuleId = (int?)9 } equals new { RecordId = (int?)o9.RecordId, ModuleId = o9.ModuleId } into j9
                                           from s9 in j9.DefaultIfEmpty()
 
 
@@ -431,7 +453,8 @@ namespace GRC.DocumentControl
                                                   ParentId = o.ParentId,
                                                   ModuleId = o.ModuleId,
                                                   ResolutionStatus = o.ResolutionStatus,
-                                                  DepartmentId=o.OrganizationUnitId
+                                                  DepartmentId = o.OrganizationUnitId,
+                                                  DueDate = o.DueDate
                                               },
                                               DisposalMethodDisposalMethodName = s1 == null || s1.DisposalMethodName == null ? "" : s1.DisposalMethodName.ToString(),
                                               DocumentTypeDocumentTypeName = s2 == null || s2.DocumentTypeName == null ? "" : s2.DocumentTypeName.ToString(),

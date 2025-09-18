@@ -490,6 +490,7 @@
                 {
                     targets: 5,
                     data: "documentManagement.creationTime",
+                    name: "creationTime",
                     render: function (creationTime) {
                         return moment.utc(creationTime).local().format('L LT');
                     }
@@ -802,14 +803,14 @@
                                 },
                                 action: function (data) {
                                     debugger;
-                                    if (data.record.documentManagement.resolutionResult == 2) {
-                                        _createOrEditModalMOC.open({ id: data.record.documentManagement.id });
+                                    // if (data.record.documentManagement.resolutionResult == 2) {
+                                    _createOrEditModalMOC.open({ RecordId: data.record.documentManagement.id, OuId: data.record.documentManagement.departmentId });
 
-                                    }
-                                    else {
-                                        _createOrEditModalMOC.open({ RecordId: data.record.documentManagement.id });
+                                    //}
+                                    //else {
+                                    //    _createOrEditModalMOC.open({ RecordId: data.record.documentManagement.id });
 
-                                    }
+                                    //}
                                 }
                             }]
                     }
@@ -846,7 +847,7 @@
                 {
                     targets: 5,
                     data: "userName3",
-                    name: "userFk.FullName",
+                    name: "userName3",
 
                     render: function (userName2, type, row, meta) {
                         var $container = $("<span/>");
@@ -867,12 +868,21 @@
                     }
                 },
                 {
+                    //targets: 6,
+                    //data: "documentManagement.effectiveDate",
+                    //name: "effectiveDate",
+                    //render: function (effectiveDate) {
+                    //    if (effectiveDate)
+                    //        return moment(effectiveDate).format('L');
+                    //    else
+                    //        return "";
+                    //}
                     targets: 6,
-                    data: "documentManagement.effectiveDate",
-                    name: "effectiveDate",
-                    render: function (effectiveDate) {
-                        if (effectiveDate)
-                            return moment(effectiveDate).format('L');
+                    data: "documentManagement.dueDate",
+                    name: "dueDate",
+                    render: function (dueDate) {
+                        if (dueDate)
+                            return moment(dueDate).format('L');
                         else
                             return "";
                     }
