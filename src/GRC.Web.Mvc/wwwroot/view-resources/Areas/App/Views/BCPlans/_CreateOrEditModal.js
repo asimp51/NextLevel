@@ -1,7 +1,7 @@
 ﻿(function ($) {
     app.modals.CreateOrEditBCPlanModal = function () {
 
-        var _bcPlansService = abp.services.app.bcPlans;
+        var _bcPlansService = abp.services.app.bCPlans;
 
         var _modalManager;
         var _$bcPlanInformationForm = null;
@@ -59,9 +59,17 @@
                 var modal = _modalManager.getModal();
                 var communicationRowCount = modal.find('#communicationTableBody tr').length;
 
-                // Add new communication row
-                modal.on('click', '.btn[onclick="addCommunicationRow()"]', function(e) {
-                    e.preventDefault();
+                // Make functions globally accessible for onclick handlers
+                window.addCommunicationRow = function() {
+                    addCommunicationRowHandler();
+                };
+
+                window.deleteCommunicationRow = function(button) {
+                    deleteCommunicationRowHandler(button);
+                };
+
+                // Handler functions
+                function addCommunicationRowHandler() {
                     communicationRowCount++;
 
                     var newRowHtml = `
@@ -111,12 +119,10 @@
                     `;
 
                     modal.find('#communicationTableBody').append(newRowHtml);
-                });
+                }
 
-                // Delete communication row
-                modal.on('click', '.communication-delete-btn', function(e) {
-                    e.preventDefault();
-                    var $row = $(this).closest('tr');
+                function deleteCommunicationRowHandler(button) {
+                    var $row = $(button).closest('tr');
                     var totalRows = modal.find('#communicationTableBody tr').length;
 
                     if (totalRows > 1) {
@@ -129,11 +135,20 @@
                     } else {
                         abp.notify.warn('You need to have at least one communication item.');
                     }
+                }
+
+                // Delete communication row event delegation
+                modal.on('click', '.communication-delete-btn', function(e) {
+                    e.preventDefault();
+                    deleteCommunicationRowHandler(this);
                 });
             }
 
             // Initialize Communication Matrix
             initializeCommunicationMatrix();
+
+            // Load existing multi-select values in edit mode
+            loadMultiSelectValues();
         };
         
         function setupUploadMode() {
@@ -200,9 +215,24 @@
             var modal = _modalManager.getModal();
             
             // Initialize Select2 for multiselect dropdowns
-            modal.find('#recoveryStrategiesSelect, #linkedProcessesSelect, #tblTeamId').select2({
+            modal.find('#recoveryStrategiesSelect, #linkedProcessesSelect, #tblTeamId, #teamsIds, #vendorsIds').select2({
                 placeholder: 'Select options...',
                 width: '100%'
+            });
+
+            // Handle linked processes selection change to show RTO table and dependency panels
+            modal.find('#linkedProcessesSelect').on('change', function() {
+                var selectedProcesses = $(this).val() || [];
+                if (selectedProcesses.length > 0) {
+                    loadProcessRTOTable(selectedProcesses);
+                    modal.find('#processRTOContainer').show();
+                } else {
+                    modal.find('#processRTOContainer').hide();
+                    modal.find('#processRTOTableBody').empty();
+
+                    // Clear dependency panels
+                    clearDependencyPanels();
+                }
             });
             
             // Make table rows sortable
@@ -971,12 +1001,22 @@
             var linkedProcessInput = modal.find('input[name="linkedProcess"]');
             if (linkedProcessInput.length > 0 && linkedProcessInput.val()) {
                 var linkedProcessText = linkedProcessInput.val();
+                var selectedProcessIds = [];
                 modal.find('#linkedProcessesSelect option').each(function() {
                     if (linkedProcessText.includes($(this).text())) {
                         $(this).prop('selected', true);
+                        selectedProcessIds.push($(this).val());
                     }
                 });
                 modal.find('#linkedProcessesSelect').trigger('change');
+
+                // Load RTO table and dependency panels for existing processes
+                if (selectedProcessIds.length > 0) {
+                    setTimeout(function() {
+                        loadProcessRTOTable(selectedProcessIds);
+                        modal.find('#processRTOContainer').show();
+                    }, 500); // Small delay to ensure Select2 is fully initialized
+                }
             }
             
             // Load teams
@@ -990,6 +1030,444 @@
                 });
                 modal.find('#tblTeamId').trigger('change');
             }
+
+            // Load vendors
+            var vendorsInput = modal.find('input[name="vendorsIds"]');
+            if (vendorsInput.length > 0 && vendorsInput.val()) {
+                var vendorsIds = vendorsInput.val().split(',');
+                modal.find('#vendorsIds option').each(function() {
+                    if (vendorsIds.includes($(this).val())) {
+                        $(this).prop('selected', true);
+                    }
+                });
+                modal.find('#vendorsIds').trigger('change');
+            }
+
+            // Load Contact Detail fields
+
+            // Load UserId (Syncfusion single select)
+            var userIdInput = modal.find('input[name="userId"]');
+            if (userIdInput.length > 0 && userIdInput.val()) {
+                try {
+                    var userIdDropdown = modal.find('#userId').data('ej-dropdowntree');
+                    if (userIdDropdown) {
+                        userIdDropdown.setValue(userIdInput.val());
+                    }
+                } catch (e) {
+                    console.log('Error setting userId value:', e);
+                }
+            }
+
+            // Load TeamsIds (Select2 multi-select)
+            var teamsIdsInput = modal.find('input[name="teamsIds"]');
+            if (teamsIdsInput.length > 0 && teamsIdsInput.val()) {
+                var teamsIds = teamsIdsInput.val().split(',');
+                modal.find('#teamsIds option').each(function() {
+                    if (teamsIds.includes($(this).val())) {
+                        $(this).prop('selected', true);
+                    }
+                });
+                modal.find('#teamsIds').trigger('change');
+            }
+
+            // Load BCPRoleIds (Syncfusion multi-select)
+            var bcpRoleIdsInput = modal.find('input[name="bcpRoleIds"]');
+            if (bcpRoleIdsInput.length > 0 && bcpRoleIdsInput.val()) {
+                try {
+                    var bcpRoleDropdown = modal.find('#bcpRoleIds').data('ej-dropdowntree');
+                    if (bcpRoleDropdown) {
+                        var roleIds = bcpRoleIdsInput.val().split(',');
+                        bcpRoleDropdown.setValue(roleIds);
+                    }
+                } catch (e) {
+                    console.log('Error setting bcpRoleIds value:', e);
+                }
+            }
+
+            // Load BackUBCPRoleIds (Syncfusion multi-select)
+            var backUBCPRoleIdsInput = modal.find('input[name="backUBCPRoleIds"]');
+            if (backUBCPRoleIdsInput.length > 0 && backUBCPRoleIdsInput.val()) {
+                try {
+                    var backupRoleDropdown = modal.find('#backUBCPRoleIds').data('ej-dropdowntree');
+                    if (backupRoleDropdown) {
+                        var backupRoleIds = backUBCPRoleIdsInput.val().split(',');
+                        backupRoleDropdown.setValue(backupRoleIds);
+                    }
+                } catch (e) {
+                    console.log('Error setting backUBCPRoleIds value:', e);
+                }
+            }
+        }
+
+        function loadProcessRTOTable(processIds) {
+            if (!processIds || processIds.length === 0) {
+                return;
+            }
+
+            // Convert to integer array
+            var processIdsArray = processIds.map(function(id) {
+                return parseInt(id);
+            });
+            debugger;
+            // Call the backend method to get processes with RTO and dependencies
+            _bcPlansService.getProcessesWithRTO(
+                processIdsArray
+            )
+                .done(function(result) {
+                    var modal = _modalManager.getModal();
+
+                    // Update RTO table
+                    var tableBody = modal.find('#processRTOTableBody');
+                    tableBody.empty();
+
+                    if (result && result.length > 0) {
+                        result.forEach(function(item) {
+                            var row = '<tr>' +
+                                '<td>' + (item.processName || 'Unknown Process') + '</td>' +
+                                '<td>' + (item.rto || 'Not Defined') + '</td>' +
+                                '</tr>';
+                            tableBody.append(row);
+                        });
+
+                        // Also update dependency panels with the same data
+                        createDependencyPanels(result);
+                    } else {
+                        var emptyRow = '<tr><td colspan="2" class="text-center text-muted">No RTO data available for selected processes</td></tr>';
+                        tableBody.append(emptyRow);
+
+                        // Clear dependency panels
+                        clearDependencyPanels();
+                    }
+                })
+                .fail(function(error) {
+                    console.error('Error loading process RTO data:', error);
+                    var modal = _modalManager.getModal();
+                    var tableBody = modal.find('#processRTOTableBody');
+                    tableBody.empty();
+                    var errorRow = '<tr><td colspan="2" class="text-center text-danger">Error loading RTO data</td></tr>';
+                    tableBody.append(errorRow);
+
+                    // Clear dependency panels on error
+                    clearDependencyPanels();
+                });
+        }
+
+        function createDependencyPanels(processesData) {
+            var modal = _modalManager.getModal();
+            var container = modal.find('#processDependencyContainer');
+
+            // Clear existing panels
+            container.empty();
+
+            if (!processesData || processesData.length === 0) {
+                container.html('<div id="noDependencyMessage" class="text-center text-muted"><i class="fas fa-info-circle"></i><p>No dependency data available for selected processes.</p></div>');
+                return;
+            }
+
+            processesData.forEach(function(process) {
+                createSingleDependencyPanel(process, container);
+            });
+
+            // Auto-expand first panel
+            setTimeout(function() {
+                container.find('.dependency-panel:first .dependency-panel-header').click();
+            }, 100);
+        }
+
+        function getDependencyLevelBadge(jsonData) {
+            if (!jsonData || jsonData === '') {
+                return '';
+            }
+
+            try {
+                var dependencies = JSON.parse(jsonData);
+                if (!dependencies || dependencies.length === 0) {
+                    return '';
+                }
+
+                // Find the highest dependency level
+                var maxLevel = 0;
+                dependencies.forEach(function(dep) {
+                    var level = parseInt(dep.dependencyLevel || 0);
+                    if (level > maxLevel) {
+                        maxLevel = level;
+                    }
+                });
+
+                // Convert level to text and badge style
+                var levelText = '';
+                var badgeClass = '';
+
+                if (maxLevel >= 3) {
+                    levelText = 'High';
+                    badgeClass = 'badge-danger';
+                } else if (maxLevel >= 2) {
+                    levelText = 'Medium';
+                    badgeClass = 'badge-warning';
+                } else if (maxLevel >= 1) {
+                    levelText = 'Low';
+                    badgeClass = 'badge-success';
+                } else {
+                    return '';
+                }
+
+                return '<span class="badge1 ' + badgeClass + ' ml-1">' + levelText + '</span>';
+            } catch (e) {
+                console.error('Error parsing dependency JSON for badge:', e);
+                return '';
+            }
+        }
+
+        function createSingleDependencyPanel(process, container) {
+            var panelId = 'dependency-panel-' + process.processId;
+            var hasUpstream = process.upstreamDependenciesJson && process.upstreamDependenciesJson !== '';
+            var hasDownstream = process.downstreamDependenciesJson && process.downstreamDependenciesJson !== '';
+            var hasExternal = process.externalDependenciesJson && process.externalDependenciesJson !== '';
+
+            // Get dependency level badges
+            var upstreamBadge = hasUpstream ? getDependencyLevelBadge(process.upstreamDependenciesJson) : '';
+            var downstreamBadge = hasDownstream ? getDependencyLevelBadge(process.downstreamDependenciesJson) : '';
+            var externalBadge = hasExternal ? getDependencyLevelBadge(process.externalDependenciesJson) : '';
+
+            var panelHtml = `
+                <div class="dependency-panel" id="${panelId}">
+                    <div class="dependency-panel-header collapsed" data-toggle="collapse" data-target="#${panelId}-content" aria-expanded="false">
+                        <strong>${process.processName}</strong>
+                        <i class="fas fa-chevron-down float-right chevron"></i>
+                    </div>
+                    <div id="${panelId}-content" class="collapse">
+                        <div class="dependency-tabs">
+                            <ul class="nav nav-tabs" role="tablist">
+                                <li class="nav-item">
+                                    <a class="nav-link active" data-toggle="tab" href="#${panelId}-upstream" role="tab">
+                                        <i class="fas fa-arrow-up"></i> Upstream
+                                        ${upstreamBadge}
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" data-toggle="tab" href="#${panelId}-downstream" role="tab">
+                                        <i class="fas fa-arrow-down"></i> Downstream
+                                        ${downstreamBadge}
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" data-toggle="tab" href="#${panelId}-external" role="tab">
+                                        <i class="fas fa-external-link-alt"></i> External
+                                        ${externalBadge}
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="tab-content dependency-tab-content">
+                            <div class="tab-pane fade show active" id="${panelId}-upstream" role="tabpanel">
+                                ${createDependencyTable(process.upstreamDependenciesJson, 'upstream')}
+                            </div>
+                            <div class="tab-pane fade" id="${panelId}-downstream" role="tabpanel">
+                                ${createDependencyTable(process.downstreamDependenciesJson, 'downstream')}
+                            </div>
+                            <div class="tab-pane fade" id="${panelId}-external" role="tabpanel">
+                                ${createDependencyTable(process.externalDependenciesJson, 'external')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            container.append(panelHtml);
+
+            // Add click handler for panel header
+            var panel = container.find('#' + panelId);
+            panel.find('.dependency-panel-header').on('click', function() {
+                $(this).toggleClass('collapsed');
+            });
+        }
+
+        function createDependencyTable(jsonData, type) {
+            if (!jsonData || jsonData === '') {
+                return '<div class="no-dependencies-message"><i class="fas fa-info-circle text-muted"></i><p>No ' + type + ' dependencies defined for this process.</p></div>';
+            }
+
+            try {
+                var dependencies = JSON.parse(jsonData);
+                if (!dependencies || dependencies.length === 0) {
+                    return '<div class="no-dependencies-message"><i class="fas fa-info-circle text-muted"></i><p>No ' + type + ' dependencies found.</p></div>';
+                }
+
+                return createDependencyTableHTML(dependencies, type);
+            } catch (e) {
+                console.error('Error parsing ' + type + ' dependencies JSON:', e);
+                return '<div class="no-dependencies-message text-danger"><i class="fas fa-exclamation-triangle"></i><p>Error loading ' + type + ' dependencies data.</p></div>';
+            }
+        }
+
+        function createDependencyTableHTML(dependencies, type) {
+            if (type === 'external') {
+                return createExternalDependencyTable(dependencies);
+            } else {
+                return createInternalDependencyTable(dependencies, type);
+            }
+        }
+
+        function createInternalDependencyTable(dependencies, type) {
+            var tableHtml = `
+                <div class="table-responsive">
+                    <table class="table table-bordered dependency-table">
+                        <thead>
+                            <tr>
+                                <th width="25%">Department</th>
+                                <th width="45%">Process</th>
+                                <th width="30%">Dependency Level</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            // Group dependencies by department for rowspan
+            var groupedDependencies = {};
+            var validDeps = [];
+
+            dependencies.forEach(function(dep) {
+                var depType = dep.type || dep.Type;
+                var expectedType = type === 'upstream' ? 'Upstream' : 'Downstream';
+
+                if (depType === expectedType) {
+                    var deptName = dep.departmentName || dep.DepartmentName || 'Unknown Department';
+                    var processTitle = dep.processTitle || dep.ProcessTitle || 'Unknown Process';
+                    var dependencyLevel = dep.dependencyLevel || dep.DependencyLevel || 1;
+
+                    var depData = {
+                        departmentName: deptName,
+                        processTitle: processTitle,
+                        dependencyLevel: dependencyLevel
+                    };
+
+                    validDeps.push(depData);
+
+                    if (!groupedDependencies[deptName]) {
+                        groupedDependencies[deptName] = [];
+                    }
+                    groupedDependencies[deptName].push(depData);
+                }
+            });
+
+            if (validDeps.length === 0) {
+                tableHtml += '<tr><td colspan="3" class="text-center text-muted">No dependencies found</td></tr>';
+            } else {
+                Object.keys(groupedDependencies).forEach(function(deptName) {
+                    var deptProcesses = groupedDependencies[deptName];
+                    deptProcesses.forEach(function(process, index) {
+                        var isFirstInDept = index === 0;
+                        var rowspan = deptProcesses.length;
+
+                        tableHtml += '<tr>';
+
+                        if (isFirstInDept) {
+                            if (rowspan > 1) {
+                                tableHtml += `<td rowspan="${rowspan}" class="align-middle"><strong>${deptName}</strong></td>`;
+                            } else {
+                                tableHtml += `<td class="align-middle"><strong>${deptName}</strong></td>`;
+                            }
+                        }
+
+                        var levelText = process.dependencyLevel == 3 ? 'High' : (process.dependencyLevel == 2 ? 'Medium' : 'Low');
+                        var levelClass = process.dependencyLevel == 3 ? 'badge-danger' : (process.dependencyLevel == 2 ? 'badge-warning' : 'badge-success');
+
+                        tableHtml += `
+                            <td class="align-middle">${process.processTitle}</td>
+                            <td class="text-center">
+                                <span class="badge1 ${levelClass}">${levelText}</span>
+                            </td>
+                        </tr>`;
+                    });
+                });
+            }
+
+            tableHtml += '</tbody></table></div>';
+            return tableHtml;
+        }
+
+        function createExternalDependencyTable(dependencies) {
+            var tableHtml = `
+                <div class="table-responsive">
+                    <table class="table table-bordered dependency-table">
+                        <thead>
+                            <tr>
+                                <th width="30%">Vendor</th>
+                                <th width="40%">Service</th>
+                                <th width="30%">Dependency Level</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            var validDeps = dependencies.filter(function(dep) {
+                var depType = dep.type || dep.Type;
+                return depType === 'External';
+            });
+
+            if (validDeps.length === 0) {
+                tableHtml += '<tr><td colspan="3" class="text-center text-muted">No external dependencies found</td></tr>';
+            } else {
+                // Group dependencies by vendor for rowspan
+                var groupedDependencies = {};
+                var processedDeps = [];
+
+                validDeps.forEach(function(dep) {
+                    var vendorName = dep.vendorName || dep.VendorName || 'Unknown Vendor';
+                    var serviceName = dep.serviceName || dep.ServiceName || 'Unknown Service';
+                    var dependencyLevel = dep.dependencyLevel || dep.DependencyLevel || 1;
+
+                    var depData = {
+                        vendorName: vendorName,
+                        serviceName: serviceName,
+                        dependencyLevel: dependencyLevel
+                    };
+
+                    processedDeps.push(depData);
+
+                    if (!groupedDependencies[vendorName]) {
+                        groupedDependencies[vendorName] = [];
+                    }
+                    groupedDependencies[vendorName].push(depData);
+                });
+
+                Object.keys(groupedDependencies).forEach(function(vendorName) {
+                    var vendorServices = groupedDependencies[vendorName];
+                    vendorServices.forEach(function(service, index) {
+                        var isFirstInVendor = index === 0;
+                        var rowspan = vendorServices.length;
+
+                        tableHtml += '<tr>';
+
+                        if (isFirstInVendor) {
+                            if (rowspan > 1) {
+                                tableHtml += `<td rowspan="${rowspan}" class="align-middle"><strong>${vendorName}</strong></td>`;
+                            } else {
+                                tableHtml += `<td class="align-middle"><strong>${vendorName}</strong></td>`;
+                            }
+                        }
+
+                        var levelText = service.dependencyLevel == 3 ? 'High' : (service.dependencyLevel == 2 ? 'Medium' : 'Low');
+                        var levelClass = service.dependencyLevel == 3 ? 'badge-danger' : (service.dependencyLevel == 2 ? 'badge-warning' : 'badge-success');
+
+                        tableHtml += `
+                            <td class="align-middle">${service.serviceName}</td>
+                            <td class="text-center">
+                                <span class="badge1 ${levelClass}">${levelText}</span>
+                            </td>
+                        </tr>`;
+                    });
+                });
+            }
+
+            tableHtml += '</tbody></table></div>';
+            return tableHtml;
+        }
+
+        function clearDependencyPanels() {
+            var modal = _modalManager.getModal();
+            var container = modal.find('#processDependencyContainer');
+            container.html('<div id="noDependencyMessage" class="text-center text-muted"><i class="fas fa-info-circle"></i><p>Select processes in the Linked Processes section to view their dependencies.</p></div>');
         }
 
 		          $('#OpenTblTeamLookupTableButton').click(function () {
@@ -1124,7 +1602,51 @@
             var teamsText = modal.find('#tblTeamId option:selected').map(function() {
                 return $(this).text();
             }).get().join(', ');
-            
+
+            // Collect vendors
+            var selectedVendors = modal.find('#vendorsIds').val() || [];
+            var vendorsIds = selectedVendors.join(', ');
+
+            // Collect Contact Detail fields
+            // Primary Responsibility (Single select Syncfusion dropdown)
+            var userIdValue = '';
+            try {
+                var userIdDropdown = modal.find('#userId').data('ej-dropdowntree');
+                if (userIdDropdown) {
+                    userIdValue = userIdDropdown.getValue() || '';
+                }
+            } catch (e) {
+                console.log('Error getting userId value:', e);
+            }
+
+            // Teams (Select2 multi-select) - this is different from the other teams dropdown
+            var selectedTeamsIds = modal.find('#teamsIds').val() || [];
+            var teamsIdsValue = selectedTeamsIds.join(', ');
+
+            // BCP Role IDs (Multi-select Syncfusion dropdown)
+            var bcpRoleIdsValue = '';
+            try {
+                var bcpRoleDropdown = modal.find('#bcpRoleIds').data('ej-dropdowntree');
+                if (bcpRoleDropdown) {
+                    var bcpRoleValues = bcpRoleDropdown.getValue() || [];
+                    bcpRoleIdsValue = Array.isArray(bcpRoleValues) ? bcpRoleValues.join(', ') : bcpRoleValues;
+                }
+            } catch (e) {
+                console.log('Error getting bcpRoleIds value:', e);
+            }
+
+            // Backup BCP Role IDs (Multi-select Syncfusion dropdown)
+            var backUBCPRoleIdsValue = '';
+            try {
+                var backupRoleDropdown = modal.find('#backUBCPRoleIds').data('ej-dropdowntree');
+                if (backupRoleDropdown) {
+                    var backupRoleValues = backupRoleDropdown.getValue() || [];
+                    backUBCPRoleIdsValue = Array.isArray(backupRoleValues) ? backupRoleValues.join(', ') : backupRoleValues;
+                }
+            } catch (e) {
+                console.log('Error getting backUBCPRoleIds value:', e);
+            }
+
             // Collect Communication Matrix data
             var communicationMatrixData = [];
             modal.find('#communicationTableBody tr').each(function() {
@@ -1146,6 +1668,13 @@
             bcPlan.recoveryStrategies = recoveryStrategiesText;
             bcPlan.linkedProcess = linkedProcessesText;
             bcPlan.teams = teamsText;
+            bcPlan.vendorsIds = vendorsIds;
+
+            // Add Contact Detail fields
+            bcPlan.userId = userIdValue;
+            bcPlan.teamsIds = teamsIdsValue;
+            bcPlan.bcpRoleIds = bcpRoleIdsValue;
+            bcPlan.backUBCPRoleIds = backUBCPRoleIdsValue;
             
             // Check for upload mode, create mode, or regular attachment mode
             var isUploadMode = modal.find('input[name="isAttachmentUploadMode"]').length > 0;

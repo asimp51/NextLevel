@@ -115,7 +115,7 @@
             //}
 
          //   biProcess.BIProcesses = Processes;
-            var dependencyData = window.GetBIProcessDependencies();
+            var dependencyData = GetAllDependencyFormats();//window.GetBIProcessDependencies();
 
             biProcess.UpstreamDependenciesJson = dependencyData.UpstreamDependenciesJson;
             biProcess.DownstreamDependenciesJson = dependencyData.DownstreamDependenciesJson;
@@ -128,14 +128,14 @@
             ).done(function (result) {
                 // After saving the process, update dependencies with bidirectional logic
                 debugger;
-                var proId = parseInt(biProcess.id);
+                var proId = parseInt($('#ProcessId').val()) || parseInt(biProcess.id);
                 if (proId && (biProcess.UpstreamDependenciesJson || biProcess.DownstreamDependenciesJson || biProcess.ExternalDependenciesJson)) {
                     _biProcessesService.updateProcessDependencies({
-                        processId: 1,
-                        upstreamJson: biProcess.UpstreamDependenciesJson,
-                        downstreamJson: biProcess.DownstreamDependenciesJson,
-                        dependenciesJson: biProcess.DependenciesJson,
-                        externalJson: biProcess.ExternalDependenciesJson
+                        ProcessId: proId,
+                        UpstreamJson: biProcess.UpstreamDependenciesJson,
+                        DownstreamJson: biProcess.DownstreamDependenciesJson,
+                        DependenciesJson: biProcess.DependenciesJson,
+                        ExternalJson: biProcess.ExternalDependenciesJson
                     }).done(function () {
                         abp.notify.info(app.localize('SavedSuccessfully'));
                         _modalManager.close();
@@ -977,26 +977,26 @@
                 abp.ui.setBusy($('#DependencyModal'));
 
                 // Call UpdateProcessDependencies using BIGenerals AppService
-                _biGeneralsService.updateProcessDependencies({
-                    processId: processId,
-                    upstreamJson: upstreamJson,
-                    downstreamJson: downstreamJson,
-                    externalJson: externalJson,
-                    dependenciesJson: dependenciesJson
-                }).done(function(response) {
-                    abp.ui.clearBusy($('#DependencyModal'));
-                    abp.message.success('Dependencies saved successfully');
-                    $('#DependencyModal').modal('hide');
+                //_biGeneralsService.updateProcessDependencies({
+                //    processId: processId,
+                //    upstreamJson: upstreamJson,
+                //    downstreamJson: downstreamJson,
+                //    externalJson: externalJson,
+                //    dependenciesJson: dependenciesJson
+                //}).done(function(response) {
+                //    abp.ui.clearBusy($('#DependencyModal'));
+                //    abp.message.success('Dependencies saved successfully');
+                //    $('#DependencyModal').modal('hide');
                     
-                    // Refresh the main page if needed
-                    if (typeof refreshDependencyTables === 'function') {
-                        refreshDependencyTables();
-                    }
-                }).fail(function(error) {
-                    abp.ui.clearBusy($('#DependencyModal'));
-                    console.error('Error saving dependencies:', error);
-                    abp.message.error('Error saving dependencies');
-                });
+                //    // Refresh the main page if needed
+                //    if (typeof refreshDependencyTables === 'function') {
+                //        refreshDependencyTables();
+                //    }
+                //}).fail(function(error) {
+                //    abp.ui.clearBusy($('#DependencyModal'));
+                //    console.error('Error saving dependencies:', error);
+                //    abp.message.error('Error saving dependencies');
+                //});
             });
         }
 

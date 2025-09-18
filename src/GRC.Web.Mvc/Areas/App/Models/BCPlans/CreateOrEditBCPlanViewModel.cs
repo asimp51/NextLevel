@@ -1,6 +1,5 @@
 ﻿using GRC.BCM.Dtos;
-using System.Collections.Generic;
-using System.Collections.Generic;
+using GRC.MRM.Dtos;
 using System.Collections.Generic;
 
 using Abp.Extensions;
@@ -22,6 +21,12 @@ namespace GRC.Web.Areas.App.Models.BCPlans
         public List<BCPlanBCRevoveryStrategyLookupTableDto> BCPlanBCRevoveryStrategyList { get; set; }
 
         public List<BCPlanBIProcessLookupTableDto> BCPlanBIProcessList { get; set; }
+
+        public List<BCPlanBIProcessGroupedLookupTableDto> BCPlanBIProcessGroupedList { get; set; }
+
+        public IEnumerable<Employee> UserList { get; set; }
+
+        public List<BCPlanVendorLookupTableDto> BCPlanVendorList { get; set; }
 
         public bool IsEditMode => BCPlan.Id.HasValue;
     }

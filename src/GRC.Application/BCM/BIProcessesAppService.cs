@@ -168,7 +168,7 @@ namespace GRC.BCM
             //    await Create(input);
             //}
             //else
-            if(input.BIProcesses.Count >0)
+            if(input.BIProcesses!=null && input.BIProcesses.Count > 0)
             {
                 foreach (var itm in input.BIProcesses)
                 {
@@ -354,33 +354,33 @@ namespace GRC.BCM
         /// <summary>
         /// Update process dependencies with bidirectional synchronization
         /// </summary>
-        public async Task UpdateProcessDependencies(int? processId, string upstreamJson, string downstreamJson, string dependenciesJson = null, string externalJson = null)
+        public async Task UpdateProcessDependencies(UpdateProcessDependenciesInput input)
         {
-            var currentProcess = await _biProcessRepository.GetAsync((int)processId);
+            var currentProcess = await _biProcessRepository.GetAsync(input.ProcessId);
             
             // Parse new dependencies
-            var newUpstream = ParseDependencies(upstreamJson, "Upstream");
-            var newDownstream = ParseDependencies(downstreamJson, "Downstream");
+            var newUpstream = ParseDependencies(input.UpstreamJson, "Upstream");
+            var newDownstream = ParseDependencies(input.DownstreamJson, "Downstream");
             
             // Get existing dependencies for comparison
             var existingUpstream = ParseDependencies(currentProcess.UpstreamDependenciesJson, "Upstream");
             var existingDownstream = ParseDependencies(currentProcess.DownstreamDependenciesJson, "Downstream");
             
             // Update current process dependencies
-            currentProcess.UpstreamDependenciesJson = upstreamJson;
-            currentProcess.DownstreamDependenciesJson = downstreamJson;
-            currentProcess.ExternalDependenciesJson = externalJson;
-            
+            currentProcess.UpstreamDependenciesJson = input.UpstreamJson;
+            currentProcess.DownstreamDependenciesJson = input.DownstreamJson;
+            currentProcess.ExternalDependenciesJson = input.ExternalJson;
+
             // Update dependenciesJson if provided
-            if (!string.IsNullOrWhiteSpace(dependenciesJson))
+            if (!string.IsNullOrWhiteSpace(input.DependenciesJson))
             {
-                currentProcess.DependenciesJson = dependenciesJson;
+                currentProcess.DependenciesJson = input.DependenciesJson;
             }
             
             await _biProcessRepository.UpdateAsync(currentProcess);
 
             // Sync bidirectional dependencies
-            await SyncBidirectionalDependencies(processId, newUpstream, newDownstream, existingUpstream, existingDownstream);
+            await SyncBidirectionalDependencies(input.ProcessId, newUpstream, newDownstream, existingUpstream, existingDownstream);
         }
 
         /// <summary>

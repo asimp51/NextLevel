@@ -45,5 +45,19 @@ namespace GRC.BCM.Dtos
 
         public int? BIProcessId { get; set; }
 
+        public string BIProcessIds { get; set; }
+
+        public string DependencyJson { get; set; }
+
+        public string TeamsIds { get; set; }
+
+        public long? UserId { get; set; }
+
+        public string BCPRoleIds { get; set; }
+
+        public string BackUBCPRoleIds { get; set; }
+
+        public string VendorsIds { get; set; }
+
     }
 }

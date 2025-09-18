@@ -1,5 +1,6 @@
 ﻿using GRC.LookUps;
 using GRC.BCM;
+using Abp.Organizations;
 
 using System;
 using System.Linq;
@@ -23,6 +24,9 @@ using Microsoft.WindowsAzure.Storage.Blob;
 using System.Collections.Generic;
 using Abp.Timing;
 using GRC.FileStorage;
+using GRC.MRM.Dtos;
+using Microsoft.Data.SqlClient;
+using GRC.StoreProcedure;
 
 namespace GRC.BCM
 {
@@ -33,15 +37,23 @@ namespace GRC.BCM
         private readonly IRepository<TblTeam, int> _lookup_tblTeamRepository;
         private readonly IRepository<BCRevoveryStrategy, int> _lookup_bcRevoveryStrategyRepository;
         private readonly IRepository<BIProcess, int> _lookup_biProcessRepository;
+        private readonly IRepository<Vendor, int> _lookup_vendorRepository;
+        private readonly IRepository<BIGeneral, int> _lookup_biGeneralRepository;
+        private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
         private readonly IBlobMethods _blobMethods;
+        private readonly IStoreProcedureRepository _storeProcedureRepository;
 
-        public BCPlansAppService(IRepository<BCPlan> bcPlanRepository, IRepository<TblTeam, int> lookup_tblTeamRepository, IRepository<BCRevoveryStrategy, int> lookup_bcRevoveryStrategyRepository, IRepository<BIProcess, int> lookup_biProcessRepository, IBlobMethods blobMethods)
+        public BCPlansAppService(IRepository<BCPlan> bcPlanRepository, IRepository<TblTeam, int> lookup_tblTeamRepository, IRepository<BCRevoveryStrategy, int> lookup_bcRevoveryStrategyRepository, IRepository<BIProcess, int> lookup_biProcessRepository, IRepository<Vendor, int> lookup_vendorRepository, IRepository<BIGeneral, int> lookup_biGeneralRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IBlobMethods blobMethods, IStoreProcedureRepository storeProcedureRepository)
         {
             _bcPlanRepository = bcPlanRepository;
             _lookup_tblTeamRepository = lookup_tblTeamRepository;
             _lookup_bcRevoveryStrategyRepository = lookup_bcRevoveryStrategyRepository;
             _lookup_biProcessRepository = lookup_biProcessRepository;
+            _lookup_vendorRepository = lookup_vendorRepository;
+            _lookup_biGeneralRepository = lookup_biGeneralRepository;
+            _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
             _blobMethods = blobMethods;
+            _storeProcedureRepository = storeProcedureRepository;
         }
 
         public async Task<PagedResultDto<GetBCPlanForViewDto>> GetAll(GetAllBCPlansInput input)
@@ -98,6 +110,15 @@ namespace GRC.BCM
                               o.FileName,
                               o.FileSize,
                               o.IsAttachment,
+                              o.CommunicationJson,
+                              o.RecoveryStrategyDetail,
+                              o.BIProcessIds,
+                              o.DependencyJson,
+                              o.TeamsIds,
+                              o.UserId,
+                              o.BCPRoleIds,
+                              o.BackUBCPRoleIds,
+                              o.VendorsIds,
                               Id = o.Id,
                               TblTeamTeamName = s1 == null || s1.TeamName == null ? "" : s1.TeamName.ToString(),
                               BCRevoveryStrategyTitle = s2 == null || s2.Title == null ? "" : s2.Title.ToString(),
@@ -131,6 +152,15 @@ namespace GRC.BCM
                         FileName = o.FileName,
                         FileSize = o.FileSize,
                         IsAttachment = o.IsAttachment,
+                        CommunicationJson = o.CommunicationJson,
+                        RecoveryStrategyDetail = o.RecoveryStrategyDetail,
+                        BIProcessIds = o.BIProcessIds,
+                        DependencyJson = o.DependencyJson,
+                        TeamsIds = o.TeamsIds,
+                        UserId = o.UserId,
+                        BCPRoleIds = o.BCPRoleIds,
+                        BackUBCPRoleIds = o.BackUBCPRoleIds,
+                        VendorsIds = o.VendorsIds,
                         Id = o.Id,
                     },
                     TblTeamTeamName = o.TblTeamTeamName,
@@ -251,6 +281,70 @@ namespace GRC.BCM
                 }).ToListAsync();
         }
 
+        public async Task<List<BCPlanBIProcessGroupedLookupTableDto>> GetAllBIProcessGroupedForTableDropdown()
+        {
+            var processesWithDepartments = await (from biProcess in _lookup_biProcessRepository.GetAll()
+                                                  join orgUnit in _lookup_organizationUnitRepository.GetAll()
+                                                  on biProcess.OrganizationUnitId equals orgUnit.Id
+                                                  orderby orgUnit.DisplayName, biProcess.Title
+                                                  select new
+                                                  {
+                                                      ProcessId = biProcess.Id,
+                                                      ProcessTitle = biProcess.Title ?? "",
+                                                      DepartmentName = orgUnit.DisplayName ?? "Unknown Department"
+                                                  }).ToListAsync();
+
+            var groupedProcesses = processesWithDepartments
+                .GroupBy(p => p.DepartmentName)
+                .Select(g => new BCPlanBIProcessGroupedLookupTableDto
+                {
+                    DepartmentName = g.Key,
+                    Processes = g.Select(p => new BCPlanBIProcessLookupTableDto
+                    {
+                        Id = p.ProcessId,
+                        DisplayName = p.ProcessTitle
+                    }).ToList()
+                })
+                .OrderBy(g => g.DepartmentName)
+                .ToList();
+
+            return groupedProcesses;
+        }
+
+        public async Task<List<BCPlanVendorLookupTableDto>> GetAllVendorForTableDropdown()
+        {
+            return await _lookup_vendorRepository.GetAll()
+                .Select(vendor => new BCPlanVendorLookupTableDto
+                {
+                    Id = vendor.Id,
+                    DisplayName = vendor == null || vendor.SupplierName == null ? "" : vendor.SupplierName.ToString()
+                }).ToListAsync();
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_BCPlans)]
+        public async Task<List<ProcessWithRTODto>> GetProcessesWithRTO(int[] processIds)
+        {
+            if (processIds == null || processIds.Length == 0)
+                return new List<ProcessWithRTODto>();
+
+            var processesWithRTO = await (from process in _lookup_biProcessRepository.GetAll()
+                                         join biGeneral in _lookup_biGeneralRepository.GetAll()
+                                         on process.Id equals biGeneral.BIProcessId into biGeneralGroup
+                                         from biGeneral in biGeneralGroup.DefaultIfEmpty()
+                                         where processIds.Contains(process.Id)
+                                         select new ProcessWithRTODto
+                                         {
+                                             ProcessId = process.Id,
+                                             ProcessName = process.Title ?? "",
+                                             RTO = biGeneral != null ? biGeneral.RTO ?? "Not Defined" : "Not Defined",
+                                             UpstreamDependenciesJson = process.UpstreamDependenciesJson ?? "",
+                                             DownstreamDependenciesJson = process.DownstreamDependenciesJson ?? "",
+                                             ExternalDependenciesJson = process.ExternalDependenciesJson ?? ""
+                                         }).ToListAsync();
+
+            return processesWithRTO;
+        }
+
         public async Task<string> UploadDocument(IFormFile files, string documentFolder)
         {
             var URL = "";
@@ -298,6 +392,50 @@ namespace GRC.BCM
                 }
             }
             return URL;
+        }
+
+        public async Task<IEnumerable<Employee>> UserListWithDepartment()
+        {
+            var parameters = new SqlParameter[] {
+                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+            var data = ObjectMapper.Map<List<Employee>>(await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters));
+            var groupedData = data.GroupBy(c => new { c.DisplayName, c.Id, c.ParentId }).ToList();
+            List<Employee> result = new List<Employee>();
+
+            foreach (var group in groupedData)
+            {
+                var parentNode = new Employee
+                {
+                    Id = group.Key.Id,
+                    ParentId = group.Key.ParentId,
+                    Fullname = group.Key.DisplayName,
+                    Icon = "home",
+                    Expanded = false,
+                    HasTeam = true,
+                    selectable = false,
+                };
+                result.Add(parentNode);
+                if (group.Key.ParentId != null)
+                {
+                    foreach (var itm in group)
+                    {
+                        var childNode = new Employee
+                        {
+                            Id = (itm.Id + "-" + itm.UserId),
+                            ParentId = group.Key.Id,
+                            UserId = itm.UserId,
+                            Fullname = itm.Fullname,
+                            DesignationTitle = itm.DesignationTitle,
+                            Expanded = false,
+                            HasTeam = true,
+                            selectable = true,
+                        };
+                        result.Add(childNode);
+                    }
+                }
+            }
+            return result;
         }
 
     }
