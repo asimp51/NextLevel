@@ -490,6 +490,7 @@
                 {
                     targets: 5,
                     data: "documentManagement.creationTime",
+                    name: "creationTime",
                     render: function (creationTime) {
                         return moment.utc(creationTime).local().format('L LT');
                     }
