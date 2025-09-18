@@ -277,6 +277,7 @@
 				},
 				{
 					targets: 4,
+					"sortable": false,
 					data: "userName4",
 					name: "userFk.FullName",
 

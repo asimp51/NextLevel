@@ -245,6 +245,7 @@
 				{
 					targets: 6,
 					data: "correctiveAction.creationTime",
+					name: "creationTime",
 					render: function (creationTime) {
 						return moment.utc(creationTime).local().format('L');
 						//	return moment(creationTime).format('L');

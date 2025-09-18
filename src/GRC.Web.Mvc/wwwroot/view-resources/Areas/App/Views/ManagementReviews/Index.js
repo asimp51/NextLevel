@@ -318,8 +318,10 @@
                 },
                 {
                     targets: 4,
+                    "sortable": false,
                     data: "userName",
                     name: "userName",
+                    
                     render: function (userName, type, row, meta) {
                         var $container = $("<span/>");
                         var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.managementReview.creatorUserId;

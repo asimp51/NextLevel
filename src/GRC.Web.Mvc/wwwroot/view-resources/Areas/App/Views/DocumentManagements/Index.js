@@ -467,6 +467,7 @@
 
                 {
                     targets: 4,
+                    "sortable": false,
                     data: "userName3",
                     name: "userFk.FullName",
                     render: function (userName2, type, row, meta) {
