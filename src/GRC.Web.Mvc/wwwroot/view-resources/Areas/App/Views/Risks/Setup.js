@@ -437,6 +437,7 @@
                 },
                 {
                     targets: 1,
+                    sortable:false,
                     data: "userName",
                     render: function (userName3, type, row, meta) {
                         var $container = $("<span/>");

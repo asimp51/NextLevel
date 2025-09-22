@@ -179,6 +179,7 @@
                 {
                     targets: 3,
                     data: "project.creationTime",
+                    name: "creationTime",
                     render: function (creationTime) {
                         return moment.utc(creationTime).local().format('L LT');
 
