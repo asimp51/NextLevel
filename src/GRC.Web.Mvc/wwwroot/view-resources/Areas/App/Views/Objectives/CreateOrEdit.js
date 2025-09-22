@@ -308,6 +308,7 @@
 
                 {
                     targets: 2,
+                    "sortable": false,
                     data: "userName3",
                     name: "userName3",
                     render: function (userName3, type, row, meta) {

@@ -393,6 +393,7 @@
                 },
                 {
                     targets: 4,
+                    sortable: false,
                     data: "team",
                     name: "team",
                     render: function (assignees, type, row, meta) {
