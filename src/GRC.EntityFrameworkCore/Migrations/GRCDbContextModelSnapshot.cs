@@ -2211,6 +2211,9 @@ namespace GRC.Migrations
                     b.Property<int?>("DurationType")
                         .HasColumnType("int");
 
+                    b.Property<string>("DynamicJson")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime?>("EndDate")
                         .HasColumnType("datetime2");
 
@@ -2449,6 +2452,9 @@ namespace GRC.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("DisruptionJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DynamicJson")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("FileExtension")
@@ -2855,6 +2861,9 @@ namespace GRC.Migrations
                     b.Property<string>("DownstreamDependenciesJson")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("DynamicJson")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("EActivity")
                         .HasColumnType("nvarchar(max)");
 
@@ -3100,6 +3109,9 @@ namespace GRC.Migrations
 
                     b.Property<DateTime?>("DeletionTime")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("DynamicJson")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");

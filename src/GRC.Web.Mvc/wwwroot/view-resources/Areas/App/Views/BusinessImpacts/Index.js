@@ -59,7 +59,7 @@
 
                 {
                     width: 120,
-                    targets: 6,
+                    targets: 3,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -107,23 +107,23 @@
                     }
 
                 },
+                //{
+                //    targets: 2,
+                //    data: "businessImpact.methodology",
+                //    name: "methodology"
+                //},
+                //{
+                //    targets: 3,
+                //    data: "businessImpact.purpose",
+                //    name: "purpose"
+                //},
+                //{
+                //    targets: 4,
+                //    data: "businessImpact.steps",
+                //    name: "steps"
+                //},
                 {
                     targets: 2,
-                    data: "businessImpact.methodology",
-                    name: "methodology"
-                },
-                {
-                    targets: 3,
-                    data: "businessImpact.purpose",
-                    name: "purpose"
-                },
-                {
-                    targets: 4,
-                    data: "businessImpact.steps",
-                    name: "steps"
-                },
-                {
-                    targets: 5,
                     data: "businessImpact.organizationUnits",
                     name: "organizationUnits",
                     render: function (organizationUnits) {
@@ -133,6 +133,7 @@
                                 return '<span class="badge1 badge-secondary mr-1">' + unit.trim() + '</span>';
                             });
                             return units.join('');
+                            2
                         }
                         return "";
                     }

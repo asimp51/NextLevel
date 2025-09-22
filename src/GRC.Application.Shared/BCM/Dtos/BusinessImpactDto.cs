@@ -17,5 +17,9 @@ namespace GRC.BCM.Dtos
 
         public string OrganizationUnits { get; set; }
 
+        public string Teams { get; set; }
+
+        public string DynamicJson { get; set; }
+
     }
 }

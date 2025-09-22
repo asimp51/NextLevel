@@ -65,6 +65,7 @@ namespace GRC.BCM
         public virtual string TemplateJsonFields { get; set; }
         public virtual string SaveJsonFields { get; set; }
         public virtual int? BCPlanId { get; set; }
+        public virtual string DynamicJson { get; set; }
 
         [ForeignKey("BCPlanId")]
         public BCPlan BCPlanFk { get; set; }

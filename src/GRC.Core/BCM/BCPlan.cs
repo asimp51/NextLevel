@@ -68,6 +68,7 @@ namespace GRC.BCM
         public virtual string TeamsIds { get; set; }
 
         public virtual long? UserId { get; set; }
+        public virtual string DynamicJson { get; set; }
 
         public virtual string BCPRoleIds { get; set; }
         public virtual string BackUBCPRoleIds { get; set; }

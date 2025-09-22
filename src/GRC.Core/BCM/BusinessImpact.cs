@@ -27,6 +27,7 @@ namespace GRC.BCM
         public virtual string OrganizationUnits { get; set; }
         public virtual string Teams { get; set; }
 
+        public virtual string DynamicJson { get; set; }
 
     }
 }

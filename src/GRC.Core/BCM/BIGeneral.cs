@@ -69,6 +69,7 @@ namespace GRC.BCM
 
         public virtual string UComments { get; set; }
         public virtual string Rationale { get; set; }
+        public virtual string DynamicJson { get; set; }
 
         public virtual string RTO { get; set; }
         public virtual string MTPD { get; set; }

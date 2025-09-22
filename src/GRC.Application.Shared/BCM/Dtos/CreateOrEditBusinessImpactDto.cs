@@ -25,5 +25,7 @@ namespace GRC.BCM.Dtos
 
         public virtual string Teams { get; set; }
 
+        public virtual string DynamicJson { get; set; }
+
     }
 }
