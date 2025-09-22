@@ -380,7 +380,7 @@
         addPanelBtn.on('click', addPanel);
         addFirstPanelBtn.on('click', addPanel);
 
-        $('.input-option').on('click', function() {
+        $('.input-option').on('click', function () {
             const type = $(this).data('type');
             addInputToActivePanel(type);
         });
@@ -424,7 +424,7 @@
             setActivePanel(panelId);
 
             // Add event listeners for the new panel
-            $(`#${panelId} .toggle-panel`).on('click', function() {
+            $(`#${panelId} .toggle-panel`).on('click', function () {
                 const icon = $(this).find('i');
                 const panelBody = $(this).closest('.card').find('.card-body');
 
@@ -437,7 +437,7 @@
                 }
             });
 
-            $(`#${panelId} .delete-panel`).on('click', function() {
+            $(`#${panelId} .delete-panel`).on('click', function () {
                 if (confirm('Are you sure you want to delete this panel?')) {
                     $(this).closest('.card').remove();
                     if ($('.dynamic-panel').length === 0) {
@@ -448,8 +448,8 @@
         }
 
         function setActivePanel(panelId) {
-            $('.dynamic-panel').removeClass('active-panel').find('.card-header').removeClass('bg-primary text-white');
-            $(`#${panelId}`).addClass('active-panel').find('.card-header').addClass('bg-primary text-white');
+            $('.dynamic-panel').removeClass('active-panel').find('.card-header');//.removeClass('bg-primary text-white');
+            $(`#${panelId}`).addClass('active-panel').find('.card-header');//.addClass('bg-primary text-white');
         }
 
         function addInputToActivePanel(type) {
@@ -464,7 +464,7 @@
 
             let inputHtml = '';
 
-            switch(type) {
+            switch (type) {
                 case 'text':
                     inputHtml = createTextInput(inputId, 'Text Input');
                     break;
@@ -724,14 +724,14 @@
             const inputGroup = $(`.input-group-custom[data-input-id="${inputId}"]`);
 
             // Remove input button
-            inputGroup.find('.remove-input').on('click', function() {
+            inputGroup.find('.remove-input').on('click', function () {
                 if (confirm('Are you sure you want to remove this input?')) {
                     inputGroup.remove();
                 }
             });
 
             // Edit label button
-            inputGroup.find('.edit-label').on('click', function() {
+            inputGroup.find('.edit-label').on('click', function () {
                 const label = inputGroup.find('.form-label');
                 const currentText = label.text();
                 const newText = prompt('Enter new label:', currentText);
@@ -741,14 +741,14 @@
             });
 
             // Configure options button (for checkbox and radio)
-            inputGroup.find('.configure-options').on('click', function() {
+            inputGroup.find('.configure-options').on('click', function () {
                 currentEditingInput = inputGroup;
                 showOptionsModal(type);
             });
 
             // Range input value display
             if (type === 'range') {
-                inputGroup.find('input[type="range"]').on('input', function() {
+                inputGroup.find('input[type="range"]').on('input', function () {
                     inputGroup.find(`#${inputId}-value`).text($(this).val());
                 });
             }
@@ -758,7 +758,7 @@
             optionsContainer.empty();
 
             const currentOptions = currentEditingInput.find('.form-check');
-            currentOptions.each(function() {
+            currentOptions.each(function () {
                 const label = $(this).find('.form-check-label').text();
                 const value = $(this).find('.form-check-input').val();
                 addOptionField(label, value);
@@ -792,7 +792,7 @@
             optionsContainer.append(optionHtml);
 
             // Add remove option event listener
-            optionsContainer.find('.remove-option').last().on('click', function() {
+            optionsContainer.find('.remove-option').last().on('click', function () {
                 $(this).closest('.option-item').remove();
             });
         }
@@ -807,7 +807,7 @@
             optionsDiv.empty();
 
             let optionCounter = 1;
-            optionsContainer.find('.option-item').each(function() {
+            optionsContainer.find('.option-item').each(function () {
                 const text = $(this).find('.option-text').val().trim();
                 const value = $(this).find('.option-value').val().trim();
 
@@ -847,12 +847,12 @@
         }
 
         // Click event to set active panel
-        $(document).on('click', '.dynamic-panel', function() {
+        $(document).on('click', '.dynamic-panel', function () {
             setActivePanel($(this).attr('id'));
         });
 
         // Global function for editing panel titles
-        window.editPanelTitle = function(element) {
+        window.editPanelTitle = function (element) {
             const currentTitle = $(element).text();
             const newTitle = prompt('Enter new panel title:', currentTitle);
             if (newTitle && newTitle.trim() !== '') {
@@ -864,7 +864,7 @@
         function serializeDynamicPanels() {
             const panels = [];
 
-            $('.dynamic-panel').each(function() {
+            $('.dynamic-panel').each(function () {
                 const panel = $(this);
                 const panelData = {
                     id: panel.attr('id'),
@@ -874,7 +874,7 @@
                 };
 
                 // Serialize each input in the panel
-                panel.find('.input-group-custom').each(function() {
+                panel.find('.input-group-custom').each(function () {
                     const inputGroup = $(this);
                     const inputData = {
                         id: inputGroup.data('input-id'),
@@ -887,7 +887,7 @@
                     if (inputElement.length) {
                         if (inputData.type === 'checkbox') {
                             inputData.options = [];
-                            inputGroup.find('.checkbox-options .form-check').each(function() {
+                            inputGroup.find('.checkbox-options .form-check').each(function () {
                                 const checkbox = $(this).find('input[type="checkbox"]');
                                 const label = $(this).find('.form-check-label').text();
                                 inputData.options.push({
@@ -899,7 +899,7 @@
                         } else if (inputData.type === 'radio') {
                             inputData.options = [];
                             inputData.selectedValue = null;
-                            inputGroup.find('.radio-options .form-check').each(function() {
+                            inputGroup.find('.radio-options .form-check').each(function () {
                                 const radio = $(this).find('input[type="radio"]');
                                 const label = $(this).find('.form-check-label').text();
                                 inputData.options.push({
@@ -945,7 +945,7 @@
                     $('.dynamic-panel').remove();
 
                     // Recreate panels from JSON
-                    data.panels.forEach(function(panelData) {
+                    data.panels.forEach(function (panelData) {
                         recreatePanel(panelData);
                     });
 
@@ -989,7 +989,7 @@
             const panel = $(`#${panelData.id}`);
 
             // Add event listeners for the recreated panel
-            panel.find('.toggle-panel').on('click', function() {
+            panel.find('.toggle-panel').on('click', function () {
                 const icon = $(this).find('i');
                 const panelBody = $(this).closest('.card').find('.card-body');
 
@@ -1002,7 +1002,7 @@
                 }
             });
 
-            panel.find('.delete-panel').on('click', function() {
+            panel.find('.delete-panel').on('click', function () {
                 if (confirm('Are you sure you want to delete this panel?')) {
                     $(this).closest('.card').remove();
                     if ($('.dynamic-panel').length === 0) {
@@ -1016,7 +1016,7 @@
                 const panelBody = panel.find('.card-body');
                 panelBody.find('p.text-muted').remove(); // Remove placeholder text
 
-                panelData.inputs.forEach(function(inputData) {
+                panelData.inputs.forEach(function (inputData) {
                     recreateInput(panelBody, inputData);
                 });
             }
@@ -1032,7 +1032,7 @@
         function recreateInput(panelBody, inputData) {
             let inputHtml = '';
 
-            switch(inputData.type) {
+            switch (inputData.type) {
                 case 'text':
                     inputHtml = createTextInput(inputData.id, inputData.label);
                     break;
@@ -1089,7 +1089,7 @@
         function createCheckboxInputFromData(inputData) {
             let optionsHtml = '';
             if (inputData.options) {
-                inputData.options.forEach(function(option, index) {
+                inputData.options.forEach(function (option, index) {
                     const optionId = `${inputData.id}-${index + 1}`;
                     const checkedAttr = option.checked ? 'checked' : '';
                     optionsHtml += `
@@ -1126,7 +1126,7 @@
         function createRadioInputFromData(inputData) {
             let optionsHtml = '';
             if (inputData.options) {
-                inputData.options.forEach(function(option, index) {
+                inputData.options.forEach(function (option, index) {
                     const optionId = `${inputData.id}-${index + 1}`;
                     const checkedAttr = option.value === inputData.selectedValue ? 'checked' : '';
                     optionsHtml += `
@@ -1160,8 +1160,8 @@
         }
 
         // Load dynamic panels on page load if in edit mode
-        $(document).ready(function() {
-            setTimeout(function() {
+        $(document).ready(function () {
+            setTimeout(function () {
                 loadDynamicPanels();
             }, 500); // Small delay to ensure DOM is fully ready
         });
