@@ -31,5 +31,7 @@ namespace GRC.BCM
 
         Task<List<ProcessWithRTODto>> GetProcessesWithRTO(int[] processIds);
 
+        Task<List<TeamDetailDto>> GetTeamDetails(int[] teamIds);
+
     }
 }
