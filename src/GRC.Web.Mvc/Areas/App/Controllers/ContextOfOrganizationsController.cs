@@ -331,96 +331,206 @@ namespace GRC.Web.Areas.App.Controllers
             var departmentwithKeyProcess = await _contextIssuesAppService.GetAllOrganizationUnitDepartmentsForTableDropdown2(Id);
             if (getOrganizationUnitForEditOutput != null)
             {
-                var analyses = JsonConvert.DeserializeObject<List<AnalysisModel>>(getOrganizationUnitForEditOutput.ContextOfOrganization.SWOTData);
-                var mostRecentUpdatedate = analyses.OrderByDescending(a => a.UpdatedAt).Select(a => a.UpdatedAt).FirstOrDefault();
-                DateTime swotparsedDate = DateTime.Parse(mostRecentUpdatedate);
-               // string swotupdatedate = parsedDate.ToString("yyyy-MM-dd");
-                var pestelAnalyses = JsonConvert.DeserializeObject<List<PestelAnalysisModel>>(getOrganizationUnitForEditOutput.ContextOfOrganization.PESTELData);
-                var mostRecentUpdatedatePestel = pestelAnalyses.OrderByDescending(a => a.UpdatedAt).Select(a => a.UpdatedAt).FirstOrDefault();
-                DateTime pestelparsedDate = DateTime.Parse(mostRecentUpdatedatePestel);
-              //  string pestelupdatedate = pestelparsedDate.ToString("yyyy-MM-dd");
-                string Stakeholdershtml = getOrganizationUnitForEditOutput.ContextOfOrganization.Stakeholders;
-                Stakeholdershtml = System.Text.RegularExpressions.Regex.Replace(Stakeholdershtml, @"<th>Action</th>\s*</tr>","</tr>",System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-                Stakeholdershtml = System.Text.RegularExpressions.Regex.Replace(Stakeholdershtml, @"<td[^>]*>\s*<a[^>]*>.*?</a>\s*</td>\s*</tr>", "</tr>",System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-                Stakeholdershtml = System.Text.RegularExpressions.Regex.Replace(Stakeholdershtml, @"<th[^>]*>(\s*<img[^>]*>\s*)*(.*?)\s*</th>",@"<th>$2</th>", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-             //   Stakeholdershtml = System.Text.RegularExpressions.Regex.Replace(Stakeholdershtml, @"(<th[^>]*?)\s+src\s*=\s*[""'][^""']*[""']", "$1", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-                var strengths = analyses.SelectMany(a => a.Factors.Strengths).ToList();
-                var weaknesses = analyses.SelectMany(a => a.Factors.Weaknesses).ToList();
+                //var analyses = JsonConvert.DeserializeObject<List<AnalysisModel>>(getOrganizationUnitForEditOutput.ContextOfOrganization.SWOTData);
+                //var mostRecentUpdatedate = analyses.OrderByDescending(a => a.UpdatedAt).Select(a => a.UpdatedAt).FirstOrDefault();
+                //DateTime swotparsedDate = DateTime.Parse(mostRecentUpdatedate);
+                //var pestelAnalyses = JsonConvert.DeserializeObject<List<PestelAnalysisModel>>(getOrganizationUnitForEditOutput.ContextOfOrganization.PESTELData);
+                //var mostRecentUpdatedatePestel = pestelAnalyses.OrderByDescending(a => a.UpdatedAt).Select(a => a.UpdatedAt).FirstOrDefault();
+                //DateTime pestelparsedDate = DateTime.Parse(mostRecentUpdatedatePestel);
+                //string Stakeholdershtml = getOrganizationUnitForEditOutput.ContextOfOrganization.Stakeholders;
+                //Stakeholdershtml = System.Text.RegularExpressions.Regex.Replace(Stakeholdershtml, @"<th>Action</th>\s*</tr>","</tr>",System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                //Stakeholdershtml = System.Text.RegularExpressions.Regex.Replace(Stakeholdershtml, @"<td[^>]*>\s*<a[^>]*>.*?</a>\s*</td>\s*</tr>", "</tr>",System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                //Stakeholdershtml = System.Text.RegularExpressions.Regex.Replace(Stakeholdershtml, @"<th[^>]*>(\s*<img[^>]*>\s*)*(.*?)\s*</th>",@"<th>$2</th>", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                //var strengths = analyses.SelectMany(a => a.Factors.Strengths).ToList();
+                //var weaknesses = analyses.SelectMany(a => a.Factors.Weaknesses).ToList();
 
-                int maxLength = Math.Max(strengths.Count, weaknesses.Count);
+                //int maxLength = Math.Max(strengths.Count, weaknesses.Count);
+                //var swotPairs = new List<SwotPairSWDto>();
+
+                //for (int i = 0; i < maxLength; i++)
+                //{
+                //    swotPairs.Add(new SwotPairSWDto
+                //    {
+                //        Strength = i < strengths.Count ? strengths[i].Text : string.Empty,
+                //        Weakness = i < weaknesses.Count ? weaknesses[i].Text : string.Empty,
+                //       // SwotLastUpdated  = i == 0 ? DateTime.Parse(strengths[i].Text) : DateTime.MinValue
+                //    });
+                //}
+                //var opportunities = analyses.SelectMany(a => a.Factors.Opportunities).ToList();
+                //var threats = analyses.SelectMany(a => a.Factors.Threats).ToList();
+
+                //int maxLength1 = Math.Max(opportunities.Count, threats.Count);
+                //var swotOTPairs = new List<SwotPairOTDto>();
+
+                //for (int i = 0; i < maxLength1; i++)
+                //{
+                //    swotOTPairs.Add(new SwotPairOTDto
+                //    {
+                //        Opportunites = i < strengths.Count ? opportunities[i].Text : string.Empty,
+                //        Threats = i < threats.Count ? threats[i].Text : string.Empty
+                //    });
+                //}
+                //// PestelPE
+                //var political = pestelAnalyses.SelectMany(a => a.Factors.Political).ToList();
+                //var economic = pestelAnalyses.SelectMany(a => a.Factors.Economic).ToList();
+
+                //int maxLengthpe = Math.Max(political.Count, economic.Count);
+                //var pestelPairPE = new List<PestelPairPEDto>();
+
+                //for (int i = 0; i < maxLengthpe; i++)
+                //{
+                //    pestelPairPE.Add(new PestelPairPEDto
+                //    {
+                //        Political = i < political.Count ? political[i].Text : string.Empty,
+                //        Economic = i < economic.Count ? economic[i].Text : string.Empty,
+                //       // PestelLastUpdated = i == 0 ? DateTime.Parse(political[i].Text) : DateTime.MinValue
+
+                //    });
+                //}
+                //// PestelST
+                //var social = pestelAnalyses.SelectMany(a => a.Factors.Social).ToList();
+                //var technological = pestelAnalyses.SelectMany(a => a.Factors.Technological).ToList();
+
+                //int maxLengthst = Math.Max(social.Count, technological.Count);
+                //var pestelPairST = new List<PestelPairSTDto>();
+
+                //for (int i = 0; i < maxLengthst; i++)
+                //{
+                //    pestelPairST.Add(new PestelPairSTDto
+                //    {
+                //        Social = i < social.Count ? social[i].Text : string.Empty,
+                //        Technological = i < technological.Count ? technological[i].Text : string.Empty
+                //    });
+                //}
+                //// PestelEL
+                //var environment = pestelAnalyses.SelectMany(a => a.Factors.Environmental).ToList();
+                //var legel = pestelAnalyses.SelectMany(a => a.Factors.Legal).ToList();
+
+                //int maxLengthel = Math.Max(environment.Count, legel.Count);
+                //var pestelPairEL = new List<PestelPairELDto>();
+
+                //for (int i = 0; i < maxLengthel; i++)
+                //{
+                //    pestelPairEL.Add(new PestelPairELDto
+                //    {
+                //        Environmental = i < environment.Count ? environment[i].Text : string.Empty,
+                //        Legel = i < legel.Count ? legel[i].Text : string.Empty
+                //    });
+                //}
+                List<AnalysisModel> analyses = null;
+                List<PestelAnalysisModel> pestelAnalyses = null;
+                List<FactorItem> strengths = null;
+                List<FactorItem> weaknesses = null;
                 var swotPairs = new List<SwotPairSWDto>();
-
-                for (int i = 0; i < maxLength; i++)
-                {
-                    swotPairs.Add(new SwotPairSWDto
-                    {
-                        Strength = i < strengths.Count ? strengths[i].Text : string.Empty,
-                        Weakness = i < weaknesses.Count ? weaknesses[i].Text : string.Empty,
-                       // SwotLastUpdated  = i == 0 ? DateTime.Parse(strengths[i].Text) : DateTime.MinValue
-                    });
-                }
-                var opportunities = analyses.SelectMany(a => a.Factors.Opportunities).ToList();
-                var threats = analyses.SelectMany(a => a.Factors.Threats).ToList();
-
-                int maxLength1 = Math.Max(opportunities.Count, threats.Count);
                 var swotOTPairs = new List<SwotPairOTDto>();
-
-                for (int i = 0; i < maxLength1; i++)
-                {
-                    swotOTPairs.Add(new SwotPairOTDto
-                    {
-                        Opportunites = i < strengths.Count ? opportunities[i].Text : string.Empty,
-                        Threats = i < threats.Count ? threats[i].Text : string.Empty
-                    });
-                }
-                // PestelPE
-                var political = pestelAnalyses.SelectMany(a => a.Factors.Political).ToList();
-                var economic = pestelAnalyses.SelectMany(a => a.Factors.Economic).ToList();
-
-                int maxLengthpe = Math.Max(political.Count, economic.Count);
+                var political = new List<PestelFactorItem>();
+                var economic = new List<PestelFactorItem>();
+                var pestelPairST = new List<PestelPairSTDto>();
+                var pestelPairEL = new List<PestelPairELDto>();
                 var pestelPairPE = new List<PestelPairPEDto>();
 
-                for (int i = 0; i < maxLengthpe; i++)
+                DateTime? swotparsedDate = null;
+                DateTime? pestelparsedDate = null;
+
+                if (getOrganizationUnitForEditOutput.ContextOfOrganization.SWOTData != null)
                 {
-                    pestelPairPE.Add(new PestelPairPEDto
+                    analyses = JsonConvert.DeserializeObject<List<AnalysisModel>>(getOrganizationUnitForEditOutput.ContextOfOrganization.SWOTData);
+                    var mostRecentUpdatedate = analyses.OrderByDescending(a => a.UpdatedAt).Select(a => a.UpdatedAt).FirstOrDefault();
+                    swotparsedDate = DateTime.Parse(mostRecentUpdatedate);
+                    strengths = analyses.SelectMany(a => a.Factors.Strengths).ToList();
+                    weaknesses = analyses.SelectMany(a => a.Factors.Weaknesses).ToList();
+
+                    int maxLength = Math.Max(strengths.Count, weaknesses.Count);
+
+
+                    for (int i = 0; i < maxLength; i++)
                     {
-                        Political = i < political.Count ? political[i].Text : string.Empty,
-                        Economic = i < economic.Count ? economic[i].Text : string.Empty,
-                       // PestelLastUpdated = i == 0 ? DateTime.Parse(political[i].Text) : DateTime.MinValue
+                        swotPairs.Add(new SwotPairSWDto
+                        {
+                            Strength = i < strengths.Count ? strengths[i].Text : string.Empty,
+                            Weakness = i < weaknesses.Count ? weaknesses[i].Text : string.Empty,
+                            // SwotLastUpdated  = i == 0 ? DateTime.Parse(strengths[i].Text) : DateTime.MinValue
+                        });
+                    }
+                    var opportunities = analyses.SelectMany(a => a.Factors.Opportunities).ToList();
+                    var threats = analyses.SelectMany(a => a.Factors.Threats).ToList();
 
-                    });
+                    int maxLength1 = Math.Max(opportunities.Count, threats.Count);
+
+
+                    for (int i = 0; i < maxLength1; i++)
+                    {
+                        swotOTPairs.Add(new SwotPairOTDto
+                        {
+                            Opportunites = i < strengths.Count ? opportunities[i].Text : string.Empty,
+                            Threats = i < threats.Count ? threats[i].Text : string.Empty
+                        });
+                    }
+
                 }
-                // PestelST
-                var social = pestelAnalyses.SelectMany(a => a.Factors.Social).ToList();
-                var technological = pestelAnalyses.SelectMany(a => a.Factors.Technological).ToList();
-
-                int maxLengthst = Math.Max(social.Count, technological.Count);
-                var pestelPairST = new List<PestelPairSTDto>();
-
-                for (int i = 0; i < maxLengthst; i++)
+                if (getOrganizationUnitForEditOutput.ContextOfOrganization.PESTELData != null)
                 {
-                    pestelPairST.Add(new PestelPairSTDto
+                    pestelAnalyses = JsonConvert.DeserializeObject<List<PestelAnalysisModel>>(getOrganizationUnitForEditOutput.ContextOfOrganization.PESTELData);
+                    var mostRecentUpdatedatePestel = pestelAnalyses.OrderByDescending(a => a.UpdatedAt).Select(a => a.UpdatedAt).FirstOrDefault();
+                    pestelparsedDate = DateTime.Parse(mostRecentUpdatedatePestel);
+                    // PestelPE
+                    political = pestelAnalyses.SelectMany(a => a.Factors.Political).ToList();
+                    economic = pestelAnalyses.SelectMany(a => a.Factors.Economic).ToList();
+
+                    int maxLengthpe = Math.Max(political.Count, economic.Count);
+
+
+                    for (int i = 0; i < maxLengthpe; i++)
                     {
-                        Social = i < social.Count ? social[i].Text : string.Empty,
-                        Technological = i < technological.Count ? technological[i].Text : string.Empty
-                    });
+                        pestelPairPE.Add(new PestelPairPEDto
+                        {
+                            Political = i < political.Count ? political[i].Text : string.Empty,
+                            Economic = i < economic.Count ? economic[i].Text : string.Empty,
+                            // PestelLastUpdated = i == 0 ? DateTime.Parse(political[i].Text) : DateTime.MinValue
+
+                        });
+                    }
+                    // PestelST
+                    var social = pestelAnalyses.SelectMany(a => a.Factors.Social).ToList();
+                    var technological = pestelAnalyses.SelectMany(a => a.Factors.Technological).ToList();
+
+                    int maxLengthst = Math.Max(social.Count, technological.Count);
+
+
+                    for (int i = 0; i < maxLengthst; i++)
+                    {
+                        pestelPairST.Add(new PestelPairSTDto
+                        {
+                            Social = i < social.Count ? social[i].Text : string.Empty,
+                            Technological = i < technological.Count ? technological[i].Text : string.Empty
+                        });
+                    }
+                    // PestelEL
+                    var environment = pestelAnalyses.SelectMany(a => a.Factors.Environmental).ToList();
+                    var legel = pestelAnalyses.SelectMany(a => a.Factors.Legal).ToList();
+
+                    int maxLengthel = Math.Max(environment.Count, legel.Count);
+
+
+                    for (int i = 0; i < maxLengthel; i++)
+                    {
+                        pestelPairEL.Add(new PestelPairELDto
+                        {
+                            Environmental = i < environment.Count ? environment[i].Text : string.Empty,
+                            Legel = i < legel.Count ? legel[i].Text : string.Empty
+                        });
+                    }
+
                 }
-                // PestelEL
-                var environment = pestelAnalyses.SelectMany(a => a.Factors.Environmental).ToList();
-                var legel = pestelAnalyses.SelectMany(a => a.Factors.Legal).ToList();
-
-                int maxLengthel = Math.Max(environment.Count, legel.Count);
-                var pestelPairEL = new List<PestelPairELDto>();
-
-                for (int i = 0; i < maxLengthel; i++)
+                string Stakeholdershtml = "";
+                if (getOrganizationUnitForEditOutput.ContextOfOrganization.Stakeholders != null)
                 {
-                    pestelPairEL.Add(new PestelPairELDto
-                    {
-                        Environmental = i < environment.Count ? environment[i].Text : string.Empty,
-                        Legel = i < legel.Count ? legel[i].Text : string.Empty
-                    });
-                }
+                    Stakeholdershtml = getOrganizationUnitForEditOutput.ContextOfOrganization.Stakeholders;
+                    Stakeholdershtml = System.Text.RegularExpressions.Regex.Replace(Stakeholdershtml, @"<th>Action</th>\s*</tr>", "</tr>", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                    Stakeholdershtml = System.Text.RegularExpressions.Regex.Replace(Stakeholdershtml, @"<td[^>]*>\s*<a[^>]*>.*?</a>\s*</td>\s*</tr>", "</tr>", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                    Stakeholdershtml = System.Text.RegularExpressions.Regex.Replace(Stakeholdershtml, @"<th[^>]*>(\s*<img[^>]*>\s*)*(.*?)\s*</th>", @"<th>$2</th>", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
 
+                }
                 var viewModel = new GetContextOrganizationReportDto()
                 {
                     ContextOfOrganization = getOrganizationUnitForEditOutput.ContextOfOrganization,
@@ -430,7 +540,8 @@ namespace GRC.Web.Areas.App.Controllers
                     ContextUserList = await _contextIssuesAppService.UserListWithDepartment(),
                     Analyses = analyses,
                     PestelAnalyses = pestelAnalyses,
-                    SectorName = await _sectorRepository.GetAll().Where(x => x.Id == (int)getOrganizationUnitForEditOutput.ContextOfOrganization.Sector).Select(x => x.Title).FirstOrDefaultAsync(),
+             //     SectorName = await _sectorRepository.GetAll().Where(x => x.Id == (int)getOrganizationUnitForEditOutput.ContextOfOrganization.Sector).Select(x => x.Title).FirstOrDefaultAsync(),
+                    SectorName = await _sectorRepository.GetAll().Where(x => x.Id == (getOrganizationUnitForEditOutput.ContextOfOrganization.Sector ?? 0)).Select(x => x.Title).FirstOrDefaultAsync(),
                     swotUpdateDate = swotparsedDate,
                     PestelUpdateDate = pestelparsedDate
 
@@ -635,6 +746,7 @@ namespace GRC.Web.Areas.App.Controllers
                 return Json(new { success = false, message = ex.Message });
             }
         }
+       
 
     }
 }
