@@ -57,8 +57,8 @@ namespace GRC.BackgroundJob
             _lookup_TenentRepository = lookup_TenentRepository;
             //  _sentReminderLogRepository = sentReminderLogRepository;
 
-            Timer.Period = 86400000; //5000 for 5 seconds (good for tests, but normally will be more)
-         //   Timer.Period = 300000;
+          //  Timer.Period = 86400000; //5000 for 5 seconds (good for tests, but normally will be more)
+            Timer.Period = 300000;
 
         }
 
@@ -103,10 +103,10 @@ namespace GRC.BackgroundJob
                         var remainingDays = Math.Abs((endDate - today).TotalDays);
                         month = remainingDays.ToString();
                     }
-                    else if (endDate == today)
-                    {
-                        month = "today";
-                    }
+                    //else if (endDate == today)
+                    //{
+                    //    month = "today";
+                    //}
 
                     if (!string.IsNullOrEmpty(month))
                     {
