@@ -23,8 +23,8 @@
     }
 
     .dynamic-panel.active-panel {
-        border-color: var(--primary-color, #007bff);
-        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+            border-color: var(--primary-color, #341F97);
+            box-shadow: 0 0 0 0.2rem #341F97;
     }
 
     .dynamic-panel .card-header.bg-primary {
@@ -63,18 +63,19 @@
     }
 
     .input-group-custom:hover {
-        border-color: #007bff;
+            border-color: #341F97;
         box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
     }
 
     .input-actions {
         display: flex;
-        gap: 5px;
+       // gap: 5px;
         margin-bottom: 10px;
+        float:right;
     }
 
     .input-actions .btn {
-        padding: 4px 8px;
+        padding: 4px;
         font-size: 12px;
     }
 
@@ -94,12 +95,12 @@
 
     .input-option {
         transition: all 0.3s ease;
-        border: 1px solid #007bff;
+        border: 1px solid #341F97;
         background: transparent;
     }
 
     .input-option:hover {
-        background: #007bff;
+            background: #341F97;
         color: white;
         transform: translateY(-2px);
     }
@@ -213,86 +214,116 @@
 
             <div class="panel-content mt-3">
 
-                <div class="row">
-                    @* <div class="col-md-2">
-                        <label class="form-label" for="InternalAuditSchedule_AuditCode">@L("RiskCode")*</label>
-                        <input class="form-control form-control-sm" id="Risk_AuditCode" placeholder="Auto Generated" readonly value="@Model.BusinessImpact.AutoCode" type="text" name="riskCode" />
-                    </div> *@
-                    <div class="col-md-4 mb-3">
-                        <label class="form-label" for="ManagementReview_MeetingType">@L("Title")<span class="text-danger">*</span></label>
-                        <input class="form-control" id="BusinessImpact_Title" value="@Model.BusinessImpact.Title" type="text" name="title" required />
-
-
+                <!-- Panel 1: General Information -->
+                <div class="card mb-3">
+                    <div class="card-header" id="generalInfoHeading">
+                        <h5 class="mb-0">
+                            <button class="btn btn-link" type="button" data-toggle="collapse" data-target="#generalInfoCollapse" aria-expanded="true" aria-controls="generalInfoCollapse">
+                                <i class="fas fa-info-circle text-primary mr-2"></i>General Information
+                                <i class="fas fa-chevron-down float-right mt-1"></i>
+                            </button>
+                        </h5>
                     </div>
-                    <div class="col-md-3 mb-3">
-                        <label class="form-label" for="validationCustom01">@L("NextReviewDate")* </label>
-                        <input class="form-control m-input date-picker" id="BusinessImpact_NextReviewDate" type="text" name="nextReviewDate" value="@Model.BusinessImpact.NextReviewDate" />
-
-                   
-@*                         @Html.DropDownList("organizationUnits", (IEnumerable<SelectListItem>)Model.BusinessImpactOrganizationUnitList, @L("SelectAOrganizationUnit"), new { @class = "form-control", @id = "organizationUnitId", @required = "required" })
- *@                    </div>
-  <div class="col-md-5 mb-3">
-                        <label class="form-label" for="validationCustom01">@L("Teams") <span class="text-danger">*</span> </label>
-                        @Html.ListBoxFor(model => model.Teams, new SelectList(Model.BusinessImpactTblTeamList, "Id", "DisplayName"), new { @class = "form-control select2-employee", @multiple = "multiple", @id = "teams" })
-
+                    <div id="generalInfoCollapse" class="collapse show" aria-labelledby="generalInfoHeading">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label" for="BusinessImpact_Title">@L("Title")<span class="text-danger">*</span></label>
+                                    <input class="form-control" id="BusinessImpact_Title" value="@Model.BusinessImpact.Title" type="text" name="title" required />
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label" for="BusinessImpact_NextReviewDate">@L("NextReviewDate")<span class="text-danger">*</span></label>
+                                    <input class="form-control m-input date-picker" id="BusinessImpact_NextReviewDate" type="text" name="nextReviewDate" value="@Model.BusinessImpact.NextReviewDate" />
+                                </div>
+                                <div class="col-md-5 mb-3">
+                                    <label class="form-label" for="teams">@L("Teams") <span class="text-danger">*</span></label>
+                                    @Html.ListBoxFor(model => model.Teams, new SelectList(Model.BusinessImpactTblTeamList, "Id", "DisplayName"), new { @class = "form-control select2-employee", @multiple = "multiple", @id = "teams" })
+                                </div>
+                            </div>
+                        </div>
                     </div>
-
-
-                </div>
-                <div class="row">
-         
-                    <div class="col-md-12 mb-3">
-                        <label for="BusinessImpact_Methodology">@L("Methodology")</label>
-                        <textarea class="form-control" id="BusinessImpact_Methodology" value="@Model.BusinessImpact.Methodology" type="text" name="methodology">@Model.BusinessImpact.Methodology</textarea>
-                    </div>
-
-
                 </div>
 
-                 <div class="row">
-         
-                    <div class="col-md-12 mb-3">
-                        <label for="BusinessImpact_Purpose">@L("Purpose")</label>
-                        <textarea class="form-control" id="BusinessImpact_Purpose" value="@Model.BusinessImpact.Purpose" type="text" name="purpose">@Model.BusinessImpact.Purpose</textarea>
-
+                <!-- Panel 2: Purpose and Methodology -->
+                <div class="card mb-3">
+                    <div class="card-header" id="purposeMethodologyHeading">
+                        <h5 class="mb-0">
+                            <button class="btn btn-link collapsed" type="button" data-toggle="collapse" data-target="#purposeMethodologyCollapse" aria-expanded="false" aria-controls="purposeMethodologyCollapse">
+                                <i class="fas fa-bullseye text-success mr-2"></i>Purpose and Methodology
+                                <i class="fas fa-chevron-down float-right mt-1"></i>
+                            </button>
+                        </h5>
                     </div>
-
-
+                    <div id="purposeMethodologyCollapse" class="collapse" aria-labelledby="purposeMethodologyHeading">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-12 mb-3">
+                                    <label class="form-label" for="BusinessImpact_Purpose">@L("Purpose")</label>
+                                    <textarea class="form-control" id="BusinessImpact_Purpose" name="purpose" rows="3">@Model.BusinessImpact.Purpose</textarea>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-12 mb-3">
+                                    <label class="form-label" for="BusinessImpact_Methodology">@L("Methodology")</label>
+                                    <textarea class="form-control" id="BusinessImpact_Methodology" name="methodology" rows="3">@Model.BusinessImpact.Methodology</textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="row">
-
-                    <div class="col-md-12 mb-3">
-                        <label for="BusinessImpact_Steps">@L("Steps")</label>
-                        <textarea class="form-control" id="BusinessImpact_Steps" value="@Model.BusinessImpact.Steps" type="text" name="steps">@Model.BusinessImpact.Steps</textarea>
-
+                <!-- Panel 3: Steps -->
+                <div class="card mb-3">
+                    <div class="card-header" id="stepsHeading">
+                        <h5 class="mb-0">
+                            <button class="btn btn-link collapsed" type="button" data-toggle="collapse" data-target="#stepsCollapse" aria-expanded="false" aria-controls="stepsCollapse">
+                                <i class="fas fa-list-ol text-warning mr-2"></i>Steps
+                                <i class="fas fa-chevron-down float-right mt-1"></i>
+                            </button>
+                        </h5>
                     </div>
-
-
+                    <div id="stepsCollapse" class="collapse" aria-labelledby="stepsHeading">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-12 mb-3">
+                                    <label class="form-label" for="BusinessImpact_Steps">@L("Steps")</label>
+                                    <textarea class="form-control" id="BusinessImpact_Steps" name="steps" rows="4">@Model.BusinessImpact.Steps</textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="row">
-
-                    <div class="col-md-12 mb-3">
-                        <label class="form-label" for="validationCustom01">@L("Department") <span class="text-danger">*</span> </label>
-
-                    @Html.ListBoxFor(c => c.OrganizationUnits, (IEnumerable<SelectListItem>)Model.BusinessImpactOrganizationUnitList, new { @class = "form-control select2-employee", @multiple = "multiple", @id = "organizationUnits" })
-
+                <!-- Panel 4: Scope -->
+                <div class="card mb-3">
+                    <div class="card-header" id="scopeHeading">
+                        <h5 class="mb-0">
+                            <button class="btn btn-link collapsed" type="button" data-toggle="collapse" data-target="#scopeCollapse" aria-expanded="false" aria-controls="scopeCollapse">
+                                <i class="fas fa-sitemap text-info mr-2"></i>Scope
+                                <i class="fas fa-chevron-down float-right mt-1"></i>
+                            </button>
+                        </h5>
                     </div>
-
-
-                </div>
-
-                <div class="form-row mt-3">
-                    <div class="col-md-12 mb-3 RiskActivity">
-                        @{
-                            long[] Departments = Model.OrganizationUnits;
-                        }
-                        @if(Departments!=null)
-                        {
-                            @await Component.InvokeAsync(typeof(BusinessImpactDepartmentsViewComponent), new { Departments = Departments, businessImpactId = @Model.BusinessImpact.Id })
-
-                        }
+                    <div id="scopeCollapse" class="collapse" aria-labelledby="scopeHeading">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-12 mb-3">
+                                    <label class="form-label" for="organizationUnits">@L("Department") <span class="text-danger">*</span></label>
+                                    @Html.ListBoxFor(c => c.OrganizationUnits, (IEnumerable<SelectListItem>)Model.BusinessImpactOrganizationUnitList, new { @class = "form-control select2-employee", @multiple = "multiple", @id = "organizationUnits" })
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-12 mb-3 RiskActivity">
+                                    @{
+                                        long[] Departments = Model.OrganizationUnits;
+                                    }
+                                    @if(Departments!=null)
+                                    {
+                                        @await Component.InvokeAsync(typeof(BusinessImpactDepartmentsViewComponent), new { Departments = Departments, businessImpactId = @Model.BusinessImpact.Id })
+                                    }
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <!-- Dynamic Panel Generator Section -->
@@ -300,7 +331,7 @@
                     <div class="card-header" id="dynamicPanelHeading">
                         <h5 class="mb-0">
                             <button class="btn btn-link collapsed" type="button" data-toggle="collapse" data-target="#dynamicPanelCollapse" aria-expanded="false" aria-controls="dynamicPanelCollapse">
-                                <i class="fas fa-layer-group text-primary mr-2"></i>Custom Data Collection Panels
+                                <i class="fas fa-layer-group text-primary mr-2"></i> Add Custom Panels
                                 <i class="fas fa-chevron-down float-right mt-1"></i>
                             </button>
                         </h5>
@@ -315,30 +346,31 @@
                                         <button type="button" class="btn btn-outline-primary btn-sm mr-2 mb-2 input-option" data-type="text">
                                             <i class="fas fa-font"></i> Text Input
                                         </button>
+                                        <button type="button" class="btn btn-outline-primary btn-sm mr-2 mb-2 input-option" data-type="textarea">
+                                            <i class="fas fa-align-left"></i> Text Area
+                                        </button>
                                         <button type="button" class="btn btn-outline-primary btn-sm mr-2 mb-2 input-option" data-type="number">
                                             <i class="fas fa-hashtag"></i> Number Input
                                         </button>
-                                        <button type="button" class="btn btn-outline-primary btn-sm mr-2 mb-2 input-option" data-type="email">
+                                      @*   <button type="button" class="btn btn-outline-primary btn-sm mr-2 mb-2 input-option" data-type="email">
                                             <i class="fas fa-envelope"></i> Email Input
                                         </button>
                                         <button type="button" class="btn btn-outline-primary btn-sm mr-2 mb-2 input-option" data-type="password">
                                             <i class="fas fa-lock"></i> Password Input
-                                        </button>
+                                        </button> *@
                                         <button type="button" class="btn btn-outline-primary btn-sm mr-2 mb-2 input-option" data-type="date">
                                             <i class="fas fa-calendar"></i> Date Input
                                         </button>
-                                        <button type="button" class="btn btn-outline-primary btn-sm mr-2 mb-2 input-option" data-type="textarea">
-                                            <i class="fas fa-align-left"></i> Text Area
-                                        </button>
+                                       
                                         <button type="button" class="btn btn-outline-primary btn-sm mr-2 mb-2 input-option" data-type="range">
                                             <i class="fas fa-sliders-h"></i> Range Slider
                                         </button>
                                         <button type="button" class="btn btn-outline-primary btn-sm mr-2 mb-2 input-option" data-type="color">
                                             <i class="fas fa-palette"></i> Color Picker
                                         </button>
-                                        <button type="button" class="btn btn-outline-primary btn-sm mr-2 mb-2 input-option" data-type="file">
+                                      @*   <button type="button" class="btn btn-outline-primary btn-sm mr-2 mb-2 input-option" data-type="file">
                                             <i class="fas fa-file-upload"></i> File Upload
-                                        </button>
+                                        </button> *@
                                         <button type="button" class="btn btn-outline-primary btn-sm mr-2 mb-2 input-option" data-type="checkbox">
                                             <i class="fas fa-check-square"></i> Checkbox
                                         </button>

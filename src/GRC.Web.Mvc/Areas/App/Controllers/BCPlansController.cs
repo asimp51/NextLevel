@@ -212,5 +212,19 @@ namespace GRC.Web.Areas.App.Controllers
             return Json(new { success = true, message = "Files uploaded successfully", id = id });
         }
 
+        [HttpPost]
+        public async Task<JsonResult> GetTeamDetails(int[] teamIds)
+        {
+            try
+            {
+                var teamDetails = await _bcPlansAppService.GetTeamDetails(teamIds);
+                return Json(new { success = true, data = teamDetails });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
     }
 }

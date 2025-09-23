@@ -26,7 +26,7 @@
                 }
                 else if (parentElement.hasClass('modal-fullscreen')) {
                     parentElement.removeClass('modal-fullscreen');
-                    parentElement.addClass('modal-xl1');
+                    parentElement.addClass('modal-xl');
                 }
             });
 

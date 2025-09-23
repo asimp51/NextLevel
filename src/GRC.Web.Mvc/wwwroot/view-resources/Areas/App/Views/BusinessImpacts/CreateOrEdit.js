@@ -401,10 +401,10 @@
                         <h6 class="mb-0 d-flex justify-content-between align-items-center">
                             <span class="panel-title" ondblclick="editPanelTitle(this)">Panel ${panelCounter}</span>
                             <div class="panel-controls">
-                                <button type="button" class="btn btn-sm btn-outline-secondary toggle-panel mr-2" title="Collapse/Expand">
+                                <button type="button" class="btn btn-sm toggle-panel" title="Collapse/Expand">
                                     <i class="fas fa-minus"></i>
                                 </button>
-                                <button type="button" class="btn btn-sm btn-outline-danger delete-panel" title="Delete Panel">
+                                <button type="button" class="btn btn-sm delete-panel" title="Delete Panel">
                                     <i class="fas fa-trash"></i>
                                 </button>
                             </div>
@@ -513,10 +513,10 @@
                 <div class="form-group input-group-custom" data-input-id="${inputId}" data-type="text">
                     <label for="${inputId}" class="form-label">${label}</label>
                     <div class="input-actions mb-2">
-                        <button type="button" class="btn btn-sm btn-outline-secondary edit-label mr-2" title="Edit Label">
+                        <button type="button" class="btn btn-sm edit-label " title="Edit Label">
                             <i class="fas fa-edit"></i>
                         </button>
-                        <button type="button" class="btn btn-sm btn-outline-danger remove-input" title="Remove Input">
+                        <button type="button" class="btn btn-sm remove-input" title="Remove Input">
                             <i class="fas fa-trash"></i>
                         </button>
                     </div>
@@ -530,10 +530,10 @@
                 <div class="form-group input-group-custom" data-input-id="${inputId}" data-type="number">
                     <label for="${inputId}" class="form-label">${label}</label>
                     <div class="input-actions mb-2">
-                        <button type="button" class="btn btn-sm btn-outline-secondary edit-label mr-2" title="Edit Label">
+                        <button type="button" class="btn btn-sm edit-label" title="Edit Label">
                             <i class="fas fa-edit"></i>
                         </button>
-                        <button type="button" class="btn btn-sm btn-outline-danger remove-input" title="Remove Input">
+                        <button type="button" class="btn btn-sm remove-input" title="Remove Input">
                             <i class="fas fa-trash"></i>
                         </button>
                     </div>
@@ -547,10 +547,10 @@
                 <div class="form-group input-group-custom" data-input-id="${inputId}" data-type="email">
                     <label for="${inputId}" class="form-label">${label}</label>
                     <div class="input-actions mb-2">
-                        <button type="button" class="btn btn-sm btn-outline-secondary edit-label mr-2" title="Edit Label">
+                        <button type="button" class="btn btn-sm edit-label" title="Edit Label">
                             <i class="fas fa-edit"></i>
                         </button>
-                        <button type="button" class="btn btn-sm btn-outline-danger remove-input" title="Remove Input">
+                        <button type="button" class="btn btn-sm remove-input" title="Remove Input">
                             <i class="fas fa-trash"></i>
                         </button>
                     </div>
@@ -564,10 +564,10 @@
                 <div class="form-group input-group-custom" data-input-id="${inputId}" data-type="password">
                     <label for="${inputId}" class="form-label">${label}</label>
                     <div class="input-actions mb-2">
-                        <button type="button" class="btn btn-sm btn-outline-secondary edit-label mr-2" title="Edit Label">
+                        <button type="button" class="btn btn-sm edit-label" title="Edit Label">
                             <i class="fas fa-edit"></i>
                         </button>
-                        <button type="button" class="btn btn-sm btn-outline-danger remove-input" title="Remove Input">
+                        <button type="button" class="btn btn-sm remove-input" title="Remove Input">
                             <i class="fas fa-trash"></i>
                         </button>
                     </div>
@@ -581,10 +581,10 @@
                 <div class="form-group input-group-custom" data-input-id="${inputId}" data-type="date">
                     <label for="${inputId}" class="form-label">${label}</label>
                     <div class="input-actions mb-2">
-                        <button type="button" class="btn btn-sm btn-outline-secondary edit-label mr-2" title="Edit Label">
+                        <button type="button" class="btn btn-sm edit-label" title="Edit Label">
                             <i class="fas fa-edit"></i>
                         </button>
-                        <button type="button" class="btn btn-sm btn-outline-danger remove-input" title="Remove Input">
+                        <button type="button" class="btn btn-sm remove-input" title="Remove Input">
                             <i class="fas fa-trash"></i>
                         </button>
                     </div>
@@ -598,10 +598,10 @@
                 <div class="form-group input-group-custom" data-input-id="${inputId}" data-type="textarea">
                     <label for="${inputId}" class="form-label">${label}</label>
                     <div class="input-actions mb-2">
-                        <button type="button" class="btn btn-sm btn-outline-secondary edit-label mr-2" title="Edit Label">
+                        <button type="button" class="btn btn-sm edit-label" title="Edit Label">
                             <i class="fas fa-edit"></i>
                         </button>
-                        <button type="button" class="btn btn-sm btn-outline-danger remove-input" title="Remove Input">
+                        <button type="button" class="btn btn-sm remove-input" title="Remove Input">
                             <i class="fas fa-trash"></i>
                         </button>
                     </div>
@@ -615,10 +615,10 @@
                 <div class="form-group input-group-custom" data-input-id="${inputId}" data-type="range">
                     <label for="${inputId}" class="form-label">${label}</label>
                     <div class="input-actions mb-2">
-                        <button type="button" class="btn btn-sm btn-outline-secondary edit-label mr-2" title="Edit Label">
+                        <button type="button" class="btn btn-sm edit-label" title="Edit Label">
                             <i class="fas fa-edit"></i>
                         </button>
-                        <button type="button" class="btn btn-sm btn-outline-danger remove-input" title="Remove Input">
+                        <button type="button" class="btn btn-sm remove-input" title="Remove Input">
                             <i class="fas fa-trash"></i>
                         </button>
                     </div>
@@ -633,10 +633,10 @@
                 <div class="form-group input-group-custom" data-input-id="${inputId}" data-type="color">
                     <label for="${inputId}" class="form-label">${label}</label>
                     <div class="input-actions mb-2">
-                        <button type="button" class="btn btn-sm btn-outline-secondary edit-label mr-2" title="Edit Label">
+                        <button type="button" class="btn btn-sm edit-label" title="Edit Label">
                             <i class="fas fa-edit"></i>
                         </button>
-                        <button type="button" class="btn btn-sm btn-outline-danger remove-input" title="Remove Input">
+                        <button type="button" class="btn btn-sm remove-input" title="Remove Input">
                             <i class="fas fa-trash"></i>
                         </button>
                     </div>
@@ -650,10 +650,10 @@
                 <div class="form-group input-group-custom" data-input-id="${inputId}" data-type="file">
                     <label for="${inputId}" class="form-label">${label}</label>
                     <div class="input-actions mb-2">
-                        <button type="button" class="btn btn-sm btn-outline-secondary edit-label mr-2" title="Edit Label">
+                        <button type="button" class="btn btn-sm edit-label" title="Edit Label">
                             <i class="fas fa-edit"></i>
                         </button>
-                        <button type="button" class="btn btn-sm btn-outline-danger remove-input" title="Remove Input">
+                        <button type="button" class="btn btn-sm remove-input" title="Remove Input">
                             <i class="fas fa-trash"></i>
                         </button>
                     </div>
@@ -667,13 +667,13 @@
                 <div class="form-group input-group-custom" data-input-id="${inputId}" data-type="checkbox">
                     <label class="form-label">${label}</label>
                     <div class="input-actions mb-2">
-                        <button type="button" class="btn btn-sm btn-outline-secondary edit-label mr-2" title="Edit Label">
+                        <button type="button" class="btn btn-sm edit-label" title="Edit Label">
                             <i class="fas fa-edit"></i>
                         </button>
-                        <button type="button" class="btn btn-sm btn-outline-primary configure-options mr-2" title="Configure Options">
+                        <button type="button" class="btn btn-sm configure-options" title="Configure Options">
                             <i class="fas fa-cog"></i>
                         </button>
-                        <button type="button" class="btn btn-sm btn-outline-danger remove-input" title="Remove Input">
+                        <button type="button" class="btn btn-sm remove-input" title="Remove Input">
                             <i class="fas fa-trash"></i>
                         </button>
                     </div>
@@ -696,13 +696,13 @@
                 <div class="form-group input-group-custom" data-input-id="${inputId}" data-type="radio">
                     <label class="form-label">${label}</label>
                     <div class="input-actions mb-2">
-                        <button type="button" class="btn btn-sm btn-outline-secondary edit-label mr-2" title="Edit Label">
+                        <button type="button" class="btn btn-sm edit-label" title="Edit Label">
                             <i class="fas fa-edit"></i>
                         </button>
-                        <button type="button" class="btn btn-sm btn-outline-primary configure-options mr-2" title="Configure Options">
+                        <button type="button" class="btn btn-sm configure-options" title="Configure Options">
                             <i class="fas fa-cog"></i>
                         </button>
-                        <button type="button" class="btn btn-sm btn-outline-danger remove-input" title="Remove Input">
+                        <button type="button" class="btn btn-sm remove-input" title="Remove Input">
                             <i class="fas fa-trash"></i>
                         </button>
                     </div>
@@ -782,7 +782,7 @@
                         <input type="text" class="form-control option-value" placeholder="Option value" value="${value}">
                     </div>
                     <div class="col-2">
-                        <button type="button" class="btn btn-sm btn-outline-danger remove-option">
+                        <button type="button" class="btn btn-sm  remove-option">
                             <i class="fas fa-times"></i>
                         </button>
                     </div>
@@ -965,10 +965,10 @@
                         <h6 class="mb-0 d-flex justify-content-between align-items-center">
                             <span class="panel-title" ondblclick="editPanelTitle(this)">${panelData.title}</span>
                             <div class="panel-controls">
-                                <button type="button" class="btn btn-sm btn-outline-secondary toggle-panel mr-2" title="Collapse/Expand">
+                                <button type="button" class="btn btn-sm toggle-panel" title="Collapse/Expand">
                                     <i class="fas fa-${panelData.collapsed ? 'plus' : 'minus'}"></i>
                                 </button>
-                                <button type="button" class="btn btn-sm btn-outline-danger delete-panel" title="Delete Panel">
+                                <button type="button" class="btn btn-sm delete-panel" title="Delete Panel">
                                     <i class="fas fa-trash"></i>
                                 </button>
                             </div>
@@ -1105,13 +1105,13 @@
                 <div class="form-group input-group-custom" data-input-id="${inputData.id}" data-type="checkbox">
                     <label class="form-label">${inputData.label}</label>
                     <div class="input-actions mb-2">
-                        <button type="button" class="btn btn-sm btn-outline-secondary edit-label mr-2" title="Edit Label">
+                        <button type="button" class="btn btn-sm edit-label" title="Edit Label">
                             <i class="fas fa-edit"></i>
                         </button>
-                        <button type="button" class="btn btn-sm btn-outline-primary configure-options mr-2" title="Configure Options">
+                        <button type="button" class="btn btn-sm configure-options" title="Configure Options">
                             <i class="fas fa-cog"></i>
                         </button>
-                        <button type="button" class="btn btn-sm btn-outline-danger remove-input" title="Remove Input">
+                        <button type="button" class="btn btn-sm remove-input" title="Remove Input">
                             <i class="fas fa-trash"></i>
                         </button>
                     </div>
@@ -1142,13 +1142,13 @@
                 <div class="form-group input-group-custom" data-input-id="${inputData.id}" data-type="radio">
                     <label class="form-label">${inputData.label}</label>
                     <div class="input-actions mb-2">
-                        <button type="button" class="btn btn-sm btn-outline-secondary edit-label mr-2" title="Edit Label">
+                        <button type="button" class="btn btn-sm edit-label" title="Edit Label">
                             <i class="fas fa-edit"></i>
                         </button>
-                        <button type="button" class="btn btn-sm btn-outline-primary configure-options mr-2" title="Configure Options">
+                        <button type="button" class="btn btn-sm configure-options" title="Configure Options">
                             <i class="fas fa-cog"></i>
                         </button>
-                        <button type="button" class="btn btn-sm btn-outline-danger remove-input" title="Remove Input">
+                        <button type="button" class="btn btn-sm remove-input" title="Remove Input">
                             <i class="fas fa-trash"></i>
                         </button>
                     </div>

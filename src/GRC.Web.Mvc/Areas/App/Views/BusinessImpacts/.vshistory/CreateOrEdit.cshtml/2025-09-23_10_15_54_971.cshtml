@@ -1,0 +1,494 @@
+﻿
+@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.BusinessImpacts
+@using GRC.Web.Areas.App.Startup
+@using GRC.Web.Areas.App.Views.BusinessImpacts.Components.BusinessImpactDepartments
+@model CreateOrEditBusinessImpactViewModel
+@using Abp.Extensions
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.BusinessImpacts;
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/BusinessImpacts/CreateOrEdit.js" asp-append-version="true"></script>
+}
+
+<style>
+    /* Dynamic Panel Generator Styles */
+    .dynamic-panel {
+        transition: all 0.3s ease;
+        border: 1px solid #dee2e6;
+    }
+
+    .dynamic-panel.active-panel {
+            border-color: var(--primary-color, #341F97);
+        box-shadow: 0 0 0 0.2rem #341F97 ;
+    }
+
+    .dynamic-panel .card-header.bg-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .card-header {
+        background-color: var(--light-gray);
+        border-bottom: 1px solid var(--medium-gray);
+        padding: 0.75rem 1.25rem;
+    }
+
+    .card {
+        border: 1px solid var(--medium-gray);
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-header .btn-link {
+        color: var(--text-color);
+        text-decoration: none;
+        font-weight: 500;
+        width: 100%;
+        text-align: left;
+        padding: 0;
+        border: none;
+    }
+    .input-group-custom {
+        background-color: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 15px;
+        transition: all 0.3s ease;
+    }
+
+    .input-group-custom:hover {
+            border-color: #341F97;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .input-actions {
+        display: flex;
+        gap: 5px;
+        margin-bottom: 10px;
+        float:right;
+    }
+
+    .input-actions .btn {
+        padding: 4px 8px;
+        font-size: 12px;
+    }
+
+    .panel-controls {
+        display: flex;
+        gap: 5px;
+    }
+
+    .panel-controls .btn {
+        padding: 4px 8px;
+        font-size: 12px;
+    }
+
+    .input-options {
+        gap: 8px;
+    }
+
+    .input-option {
+        transition: all 0.3s ease;
+        border: 1px solid #341F97;
+        background: transparent;
+    }
+
+    .input-option:hover {
+            background: #341F97;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .empty-state {
+        padding: 40px 20px;
+        color: #6c757d;
+    }
+
+    .form-check {
+        margin-bottom: 8px;
+    }
+
+    .option-item {
+        background-color: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 4px;
+        padding: 10px;
+        margin-bottom: 10px;
+    }
+
+    .panel-title {
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .panel-title:hover {
+        text-decoration: underline;
+    }
+
+    /* Custom scrollbar for modal */
+    .modal-body {
+        max-height: 400px;
+        overflow-y: auto;
+    }
+
+    /* Range input styling */
+    .form-control-range {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+
+    /* Color input styling */
+    .form-control-color {
+        width: 100%;
+        height: 40px;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+    }
+
+    /* File input styling */
+    .form-control-file {
+        width: 100%;
+        padding: 6px 12px;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        background-color: #fff;
+    }
+
+    /* Responsive adjustments */
+    @@media (max-width: 768px) {
+        .input-options {
+            flex-direction: column;
+        }
+
+        .input-option {
+            margin-right: 0;
+            margin-bottom: 8px;
+        }
+
+        .panel-controls {
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .input-actions {
+            flex-wrap: wrap;
+        }
+    }
+</style>
+
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fas fa-business-time"></i> @L("BusinessImpacts")
+
+        <small>
+            @(Model.IsEditMode ? (L("EditBusinessImpact")) : L("CreateNewBusinessImpact"))
+        </small>
+    </h1>
+    <a href="\App\BusinessImpacts\Index" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fal fa-arrow-left"></i> @L("Home")</a>
+
+</div>
+
+<div class="row border">
+    <div class="col-lg-12">
+
+
+        <form name="BusinessImpactInformationsForm" role="form" novalidate class="form-validation">
+        @if (Model.IsEditMode)
+        {
+                <input type="hidden" name="id" value="@Model.BusinessImpact.Id" />
+                <input type="hidden" name="dynamicJson" id="dynamicJson" value="@Model.BusinessImpact.DynamicJson" />
+        }
+            else
+            {
+                <input type="hidden" id="id" name="id" value="" />
+                <input type="hidden" name="dynamicJson" id="dynamicJson" value="" />
+
+            }
+          
+
+            <div class="panel-content mt-3">
+
+                <div class="row">
+                    @* <div class="col-md-2">
+                        <label class="form-label" for="InternalAuditSchedule_AuditCode">@L("RiskCode")*</label>
+                        <input class="form-control form-control-sm" id="Risk_AuditCode" placeholder="Auto Generated" readonly value="@Model.BusinessImpact.AutoCode" type="text" name="riskCode" />
+                    </div> *@
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label" for="ManagementReview_MeetingType">@L("Title")<span class="text-danger">*</span></label>
+                        <input class="form-control" id="BusinessImpact_Title" value="@Model.BusinessImpact.Title" type="text" name="title" required />
+
+
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label" for="validationCustom01">@L("NextReviewDate")* </label>
+                        <input class="form-control m-input date-picker" id="BusinessImpact_NextReviewDate" type="text" name="nextReviewDate" value="@Model.BusinessImpact.NextReviewDate" />
+
+                   
+@*                         @Html.DropDownList("organizationUnits", (IEnumerable<SelectListItem>)Model.BusinessImpactOrganizationUnitList, @L("SelectAOrganizationUnit"), new { @class = "form-control", @id = "organizationUnitId", @required = "required" })
+ *@                    </div>
+  <div class="col-md-5 mb-3">
+                        <label class="form-label" for="validationCustom01">@L("Teams") <span class="text-danger">*</span> </label>
+                        @Html.ListBoxFor(model => model.Teams, new SelectList(Model.BusinessImpactTblTeamList, "Id", "DisplayName"), new { @class = "form-control select2-employee", @multiple = "multiple", @id = "teams" })
+
+                    </div>
+
+
+                </div>
+                <div class="row">
+         
+                    <div class="col-md-12 mb-3">
+                        <label for="BusinessImpact_Methodology">@L("Methodology")</label>
+                        <textarea class="form-control" id="BusinessImpact_Methodology" value="@Model.BusinessImpact.Methodology" type="text" name="methodology">@Model.BusinessImpact.Methodology</textarea>
+                    </div>
+
+
+                </div>
+
+                 <div class="row">
+         
+                    <div class="col-md-12 mb-3">
+                        <label for="BusinessImpact_Purpose">@L("Purpose")</label>
+                        <textarea class="form-control" id="BusinessImpact_Purpose" value="@Model.BusinessImpact.Purpose" type="text" name="purpose">@Model.BusinessImpact.Purpose</textarea>
+
+                    </div>
+
+
+                </div>
+
+                <div class="row">
+
+                    <div class="col-md-12 mb-3">
+                        <label for="BusinessImpact_Steps">@L("Steps")</label>
+                        <textarea class="form-control" id="BusinessImpact_Steps" value="@Model.BusinessImpact.Steps" type="text" name="steps">@Model.BusinessImpact.Steps</textarea>
+
+                    </div>
+
+
+                </div>
+
+                <div class="row">
+
+                    <div class="col-md-12 mb-3">
+                        <label class="form-label" for="validationCustom01">@L("Department") <span class="text-danger">*</span> </label>
+
+                    @Html.ListBoxFor(c => c.OrganizationUnits, (IEnumerable<SelectListItem>)Model.BusinessImpactOrganizationUnitList, new { @class = "form-control select2-employee", @multiple = "multiple", @id = "organizationUnits" })
+
+                    </div>
+
+
+                </div>
+
+                <div class="form-row mt-3">
+                    <div class="col-md-12 mb-3 RiskActivity">
+                        @{
+                            long[] Departments = Model.OrganizationUnits;
+                        }
+                        @if(Departments!=null)
+                        {
+                            @await Component.InvokeAsync(typeof(BusinessImpactDepartmentsViewComponent), new { Departments = Departments, businessImpactId = @Model.BusinessImpact.Id })
+
+                        }
+                    </div>
+                </div>
+                <!-- Dynamic Panel Generator Section -->
+                <div class="card mb-3 mt-4">
+                    <div class="card-header" id="dynamicPanelHeading">
+                        <h5 class="mb-0">
+                            <button class="btn btn-link collapsed" type="button" data-toggle="collapse" data-target="#dynamicPanelCollapse" aria-expanded="false" aria-controls="dynamicPanelCollapse">
+                                <i class="fas fa-layer-group text-primary mr-2"></i>Custom Data Collection Panels
+                                <i class="fas fa-chevron-down float-right mt-1"></i>
+                            </button>
+                        </h5>
+                    </div>
+                    <div id="dynamicPanelCollapse" class="collapse" aria-labelledby="dynamicPanelHeading">
+                        <div class="card-body">
+                            <!-- Input Selector -->
+                            <div class="row mb-4">
+                                <div class="col-12">
+                                    <h6 class="mb-3"><i class="fas fa-plus-circle mr-2"></i>Add Input Elements</h6>
+                                    <div class="input-options d-flex flex-wrap">
+                                        <button type="button" class="btn btn-outline-primary btn-sm mr-2 mb-2 input-option" data-type="text">
+                                            <i class="fas fa-font"></i> Text Input
+                                        </button>
+                                        <button type="button" class="btn btn-outline-primary btn-sm mr-2 mb-2 input-option" data-type="textarea">
+                                            <i class="fas fa-align-left"></i> Text Area
+                                        </button>
+                                        <button type="button" class="btn btn-outline-primary btn-sm mr-2 mb-2 input-option" data-type="number">
+                                            <i class="fas fa-hashtag"></i> Number Input
+                                        </button>
+                                      @*   <button type="button" class="btn btn-outline-primary btn-sm mr-2 mb-2 input-option" data-type="email">
+                                            <i class="fas fa-envelope"></i> Email Input
+                                        </button>
+                                        <button type="button" class="btn btn-outline-primary btn-sm mr-2 mb-2 input-option" data-type="password">
+                                            <i class="fas fa-lock"></i> Password Input
+                                        </button> *@
+                                        <button type="button" class="btn btn-outline-primary btn-sm mr-2 mb-2 input-option" data-type="date">
+                                            <i class="fas fa-calendar"></i> Date Input
+                                        </button>
+                                       
+                                        <button type="button" class="btn btn-outline-primary btn-sm mr-2 mb-2 input-option" data-type="range">
+                                            <i class="fas fa-sliders-h"></i> Range Slider
+                                        </button>
+                                        <button type="button" class="btn btn-outline-primary btn-sm mr-2 mb-2 input-option" data-type="color">
+                                            <i class="fas fa-palette"></i> Color Picker
+                                        </button>
+                                      @*   <button type="button" class="btn btn-outline-primary btn-sm mr-2 mb-2 input-option" data-type="file">
+                                            <i class="fas fa-file-upload"></i> File Upload
+                                        </button> *@
+                                        <button type="button" class="btn btn-outline-primary btn-sm mr-2 mb-2 input-option" data-type="checkbox">
+                                            <i class="fas fa-check-square"></i> Checkbox
+                                        </button>
+                                        <button type="button" class="btn btn-outline-primary btn-sm mr-2 mb-2 input-option" data-type="radio">
+                                            <i class="fas fa-dot-circle"></i> Radio Button
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Panel Controls -->
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <h6><i class="fas fa-layer-group mr-2"></i>Custom Panels</h6>
+                                <button type="button" id="add-panel-btn" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-plus mr-2"></i>Add New Panel
+                                </button>
+                            </div>
+
+                            <!-- Panels Container -->
+                            <div id="panels-container" class="panels-container">
+                                <div class="empty-state text-center py-4">
+                                    <i class="fas fa-inbox text-muted" style="font-size: 48px;"></i>
+                                    <p class="text-muted mt-3 mb-3">No panels created yet. Add your first panel to get started.</p>
+                                    <button type="button" id="add-first-panel" class="btn btn-primary btn-sm">
+                                        <i class="fas fa-plus mr-2"></i>Create First Panel
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Options Modal -->
+                <div class="modal fade" id="options-modal" tabindex="-1" role="dialog" aria-labelledby="optionsModalLabel" aria-hidden="true">
+                    <div class="modal-dialog" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="optionsModalLabel">Configure Options</h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <div id="options-container"></div>
+                                <button type="button" class="btn btn-outline-secondary btn-sm mt-2" id="add-option-btn">
+                                    <i class="fas fa-plus"></i> Add Option
+                                </button>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                                <button type="button" id="save-options" class="btn btn-success">Save Options</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <button type="button" id="saveBtn" class="btn btn-success mb-4 mr-3 float-right"><i class="fa fa-save"></i> @L("Save")</button>
+
+        </form>
+
+      
+
+    </div>
+</div>
+
+@* <div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor"> 
+
+
+                <div class="kt-subheader kt-grid__item">
+                  <div class="@(await GetContainerClass())">
+                    <div class="kt-subheader__main">
+                        <h3 class="kt-subheader__title">
+                            <span>@(Model.IsEditMode ? (L("EditBusinessImpact")) : L("CreateNewBusinessImpact"))</span>
+                        </h3>
+                        <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                        <div class="kt-subheader__breadcrumbs">
+                            <a href="/App/BusinessImpacts" class="kt-subheader__breadcrumbs-home"><i class="flaticon2-shelter"></i>&thinsp;@L("BusinessImpacts")</a>
+                            <span class="kt-subheader__breadcrumbs-separator"></span>
+                            <a href="javascript:;" class="kt-subheader__breadcrumbs-link kt-subheader__breadcrumbs-link--active">
+                               @(Model.IsEditMode ? (L("Edit")) : L("Create"))
+                            </a>
+                        </div>
+                    </div>
+                  </div>
+                </div>
+            
+
+<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
+    <div class="kt-portlet kt-portlet--mobile">
+        <form name="BusinessImpactInformationsForm" role="form" novalidate class="form-validation">
+            <div class="kt-portlet__body">
+                <div class="kt-form">
+                     <div id="BusinessImpactInformationsTab">   
+                            @if (Model.IsEditMode)
+                            {
+                                <input type="hidden" name="id" value="@Model.BusinessImpact.Id" />
+                            }
+
+				            
+                            
+				            
+								<div class="form-group">
+									<label for="BusinessImpact_Title">@L("Title")</label>
+									<input class="form-control" id="BusinessImpact_Title" value="@Model.BusinessImpact.Title" type="text" name="title"  required    />
+								</div>
+					
+								<div class="form-group position-relative">
+									<label for="BusinessImpact_NextReviewDate">@L("NextReviewDate")</label>
+									<input class="form-control m-input date-picker" id="BusinessImpact_NextReviewDate" type="text" name="nextReviewDate" value="@Model.BusinessImpact.NextReviewDate" />
+								</div>
+					
+								<div class="form-group">
+									<label for="BusinessImpact_Methodology">@L("Methodology")</label>
+									<input class="form-control" id="BusinessImpact_Methodology" value="@Model.BusinessImpact.Methodology" type="text" name="methodology"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="BusinessImpact_Purpose">@L("Purpose")</label>
+									<input class="form-control" id="BusinessImpact_Purpose" value="@Model.BusinessImpact.Purpose" type="text" name="purpose"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="BusinessImpact_Steps">@L("Steps")</label>
+									<input class="form-control" id="BusinessImpact_Steps" value="@Model.BusinessImpact.Steps" type="text" name="steps"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="BusinessImpact_OrganizationUnits">@L("OrganizationUnits")</label>
+									<input class="form-control" id="BusinessImpact_OrganizationUnits" value="@Model.BusinessImpact.OrganizationUnits" type="text" name="organizationUnits"     />
+								</div>
+					
+                            
+                    </div>
+			    </div>            
+            </div>
+            <div class="kt-portlet__foot">
+			    <div class="row align-items-center">
+				    <div class="col-lg-12">
+					    <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+					    @if (!Model.IsEditMode)
+                        {
+					        <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
+					    }
+				    </div>
+			    </div>
+		    </div>
+         </form>
+    </div>
+  </div>
+</div> *@

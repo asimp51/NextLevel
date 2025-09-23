@@ -3,8 +3,20 @@
 @using GRC.Web.Areas.App.Models.BCPlans
 @model CreateOrEditBCPlanModalViewModel
 @using Abp.Extensions
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel("Business Continuity Plan (BCP) Builder"))
+@* @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel("Business Continuity Plan (BCP) Builder"))
+ *@
+ <div class="modal-header">
+    <h3 class="modal-title">
+        <span><b>@Html.Raw("Business Continuity Plan (BCP) Builder")</b></span>
+    </h3>
+    <div class="panel-toolbar">
 
+        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">x</button>
+        <div class="panel-toolbar mt-1">
+            <button id="toggle_fullscreen" class="btn btn-panel bg-transparent fs-xl w-auto h-auto rounded-0 waves-effect waves-themed" data-action="panel-fullscreen" data-toggle="tooltip" data-original-title="Fullscreen"><i class="fal fa-expand"></i></button>
+        </div>
+    </div>
+</div>
 <style>
     :root {
         --primary-color: #341F97;
@@ -191,7 +203,7 @@
         padding: 12px;
         border: 1px solid var(--medium-gray);
         border-radius: 4px;
-        min-width: 400px;
+        min-width: 150px;
     }
 
     .legend {
@@ -331,6 +343,104 @@
         box-shadow: 0 0 0 2px rgba(52, 31, 151, 0.25);
     }
 
+    /* RACI Table Column Widths */
+    .raci-matrix th:nth-child(1) { width: 40%; } /* Response Steps - wider */
+    .raci-matrix th:nth-child(2) { width: 25%; } /* Category - wider */
+    .raci-matrix th:nth-child(3) { width: 120px; } /* Time Frame - fixed small width */
+    .raci-matrix th:nth-child(n+4) { width: auto; } /* RACI Role columns */
+
+    .raci-matrix td:nth-child(1) { width: 40%; }
+    .raci-matrix td:nth-child(2) { width: 25%; }
+    .raci-matrix td:nth-child(3) { width: 120px; }
+    .raci-matrix td:nth-child(n+4) { width: auto; }
+
+    .time-frame {
+        width: 100px; /* Fixed smaller width for time inputs */
+        max-width: 100px;
+        padding: 8px;
+        border: 1px solid var(--medium-gray);
+        border-radius: 4px;
+        font-size: 14px;
+    }
+
+    /* Responsive RACI Table - Simple horizontal scroll */
+    .raci-table-container {
+        overflow-x: auto;
+        max-width: 100%;
+        border: 1px solid var(--medium-gray);
+        border-radius: 8px;
+    }
+
+    .raci-matrix {
+        min-width: 800px; /* Minimum table width for horizontal scroll */
+        width: 100%;
+    }
+
+    /* Role columns styling */
+    .raci-matrix th:nth-child(n+4),
+    .raci-matrix td:nth-child(n+4) {
+        min-width: 120px; /* Minimum width for role columns */
+        white-space: nowrap;
+    }
+
+    /* Mobile responsive adjustments */
+    @@media (max-width: 768px) {
+        .raci-table-container {
+            font-size: 14px;
+        }
+
+        .raci-matrix {
+            min-width: 600px; /* Smaller minimum width for mobile */
+        }
+
+        .raci-matrix th:nth-child(n+4),
+        .raci-matrix td:nth-child(n+4) {
+            min-width: 100px;
+        }
+
+        .time-frame {
+            width: 80px;
+            max-width: 80px;
+            font-size: 12px;
+        }
+
+        .raci-matrix th:nth-child(3),
+        .raci-matrix td:nth-child(3) {
+            width: 90px;
+        }
+    }
+
+    /* Tablet responsive adjustments */
+    @@media (min-width: 769px) and (max-width: 1024px) {
+        .raci-matrix {
+            min-width: 700px;
+        }
+
+        .raci-matrix th:nth-child(n+4),
+        .raci-matrix td:nth-child(n+4) {
+            min-width: 110px;
+        }
+    }
+
+    /* Custom scrollbar for better UX */
+    .raci-table-container::-webkit-scrollbar {
+        height: 8px;
+    }
+
+    .raci-table-container::-webkit-scrollbar-track {
+        background: var(--light-gray);
+        border-radius: 4px;
+    }
+
+    .raci-table-container::-webkit-scrollbar-thumb {
+        background: var(--primary-color);
+        border-radius: 4px;
+    }
+
+    .raci-table-container::-webkit-scrollbar-thumb:hover {
+        background: var(--primary-light);
+    }
+
     .ui-droppable-hover {
         background-color: rgba(52, 31, 151, 0.1);
         border: 2px dashed var(--primary-color);
@@ -461,7 +571,7 @@
     
     /* Collapsible Panel Styles */
     .card-header {
-        background-color: var(--light-gray);
+        background-color: var(--white);
         border-bottom: 1px solid var(--medium-gray);
         padding: 0.75rem 1.25rem;
     }
@@ -538,9 +648,6 @@
         background-color: #f2f2f7;
     }
 
-    .communication-table tr:hover {
-        background-color: var(--primary-lighter);
-    }
 
     .serial-col {
         width: 80px;
@@ -604,6 +711,147 @@
         box-shadow: 0 0 0 2px rgba(52, 31, 151, 0.25);
     }
 
+    /* Team Cards Styles */
+    .team-cards-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 18px;
+        margin-top: 15px;
+    }
+
+    .team-card {
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 6px 20px -8px rgba(0,0,0,0.15), 0 2px 6px -2px rgba(0,0,0,0.05);
+        border: 1px solid rgba(52,31,151,0.08);
+        transition: transform .2s ease, box-shadow .2s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .team-card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(600px 100px at -10% -10%, rgba(106,89,184,0.08), transparent 40%);
+        pointer-events: none;
+    }
+
+    .team-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 28px -12px rgba(52,31,151,0.25), 0 4px 12px -4px rgba(0,0,0,0.1);
+    }
+
+    .team-card-body {
+        position: relative;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .team-name {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .team-badge {
+        flex: 0 0 auto;
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+        background: linear-gradient(145deg, var(--primary-color), #6A59B8);
+        margin-top: 4px;
+    }
+
+    .team-title {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1.3;
+        color: #111827;
+    }
+
+    .team-lead {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px;
+        border-radius: 8px;
+        background: rgba(52,31,151,0.05);
+        border: 1px solid rgba(52,31,151,0.1);
+    }
+
+    .team-lead img {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        object-fit: cover;
+        box-shadow: 0 0 0 2px #fff, 0 0 0 3px rgba(52,31,151,0.15);
+    }
+
+    .team-lead-text {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.2;
+    }
+
+    .team-lead .label {
+        font-size: 11px;
+        color: #6B7280;
+        font-weight: 500;
+    }
+
+    .team-lead .name {
+        font-size: 13px;
+        font-weight: 600;
+        color: #374151;
+    }
+
+    .team-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .team-avatars {
+        display: flex;
+        align-items: center;
+    }
+
+    .team-avatars img {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid #fff;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        margin-left: -6px;
+    }
+
+    .team-avatars img:first-child {
+        margin-left: 0;
+    }
+
+    .team-more {
+        margin-left: 6px;
+        font-size: 11px;
+        color: #6B7280;
+        font-weight: 500;
+    }
+
+    .team-count {
+        background: rgba(52,31,151,0.1);
+        color: var(--primary-color);
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
     .communication-delete-btn {
         width: 32px;
         height: 32px;
@@ -658,7 +906,7 @@
     }
 
     .dependency-panel-header {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: linear-gradient(135deg, #341F97 0%, #764ba2 100%);
         color: white;
         padding: 12px 15px;
         border-radius: 7px 7px 0 0;
@@ -1055,7 +1303,7 @@
         <input type="hidden" name="isAttachmentValue" value="@Model.BCPlan.IsAttachment.ToString().ToLower()" />
     }
 
-        <h2 id="matrix-title">Disruption Scenario: <input type="text" name="title" id="scenario-description" placeholder="Scenario description" style="width: 60%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;"></h2>
+        <h2 id="matrix-title" class="mb-4">Disruption Scenario: <input type="text" name="title" id="scenario-description" placeholder="Scenario description" style="width: 60%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;"></h2>
 
     <div class="form-group">
         <label class="form-label">@L("IsAttachment")</label>
@@ -1143,6 +1391,11 @@
                                 <option value="@team.Id">@team.DisplayName</option>
                             }
                         </select>
+
+                        <!-- Team Cards for tblTeamId -->
+                        <div id="tblTeamCards" class="team-cards-container" style="display: none; margin-top: 15px;">
+                            <!-- Team cards will be dynamically inserted here -->
+                        </div>
                     </div>
                     <div class="form-group">
                         <label for="responsibilities" class="form-label">Responsibilities</label>
@@ -1198,15 +1451,15 @@
                         <div class="raci-tag I" draggable="true">I</div>
                     </div>
 
-                    <table class="raci-matrix" id="raci-table">
+                    <div class="raci-table-container">
+                        <table class="raci-matrix" id="raci-table">
                 <thead>
                     <tr>
                         <th>Response Steps</th>
                         <th>Category</th>
                         <th>Time Frame</th>
                         <th><span class="drag-handle">↕</span>Role 1 <a href="#" class="remove-column" data-column="3">×</a></th>
-                        <th><span class="drag-handle">↕</span>Role 2 <a href="#" class="remove-column" data-column="4">×</a></th>
-                        <th><span class="drag-handle">↕</span>Role 3 <a href="#" class="remove-column" data-column="5">×</a></th>
+                     
                     </tr>
                 </thead>
                 <tbody>
@@ -1221,39 +1474,12 @@
                         </td>
                         <td><input type="text" class="time-frame" placeholder="Enter time frame"></td>
                         <td><div class="cell-dropzone" data-row="1" data-col="3"></div></td>
-                        <td><div class="cell-dropzone" data-row="1" data-col="4"></div></td>
-                        <td><div class="cell-dropzone" data-row="1" data-col="5"></div></td>
+                       
                     </tr>
-                    <tr>
-                        <td><span class="drag-handle">↔</span>Responsibility 2 <a href="#" class="remove-row">×</a></td>
-                        <td>
-                            <select class="category-dropdown">
-                                <option value="respond">Respond</option>
-                                <option value="communication">Communication</option>
-                                <option value="recovery">Recovery</option>
-                            </select>
-                        </td>
-                        <td><input type="text" class="time-frame" placeholder="Enter time frame"></td>
-                        <td><div class="cell-dropzone" data-row="2" data-col="3"></div></td>
-                        <td><div class="cell-dropzone" data-row="2" data-col="4"></div></td>
-                        <td><div class="cell-dropzone" data-row="2" data-col="5"></div></td>
-                    </tr>
-                    <tr>
-                        <td><span class="drag-handle">↔</span>Responsibility 3 <a href="#" class="remove-row">×</a></td>
-                        <td>
-                            <select class="category-dropdown">
-                                <option value="respond">Respond</option>
-                                <option value="communication">Communication</option>
-                                <option value="recovery">Recovery</option>
-                            </select>
-                        </td>
-                        <td><input type="text" class="time-frame" placeholder="Enter time frame"></td>
-                        <td><div class="cell-dropzone" data-row="3" data-col="3"></div></td>
-                        <td><div class="cell-dropzone" data-row="3" data-col="4"></div></td>
-                        <td><div class="cell-dropzone" data-row="3" data-col="5"></div></td>
-                    </tr>
+                  
                 </tbody>
             </table>
+                    </div>
 
                     <div class="controls mt-3">
                         <div class="control-group">
@@ -1333,58 +1559,16 @@
                                         </select>
                                     </td>
                                     <td class="text-center">
-                                        <button type="button" class="btn btn-danger btn-sm communication-delete-btn" title="Delete row">
+                                        <button type="button" class="btn btn-sm communication-delete-btn" title="Delete row">
                                             <i class="fas fa-trash"></i>
                                         </button>
                                     </td>
                                 </tr>
-                                <tr>
-                                    <td class="serial-number">2</td>
-                                    <td>
-                                        <textarea class="form-control communication-textarea" name="content[]" placeholder="What needs to be communicated" rows="3"></textarea>
-                                    </td>
-                                    <td>
-                                        <textarea class="form-control communication-textarea" name="parties[]" placeholder="• Party name" rows="3"></textarea>
-                                    </td>
-                                    <td>
-                                        <textarea class="form-control communication-textarea" name="frequency[]" placeholder="When to communicate" rows="3"></textarea>
-                                    </td>
-                                    <td>
-                                        <select class="form-control communication-select" name="means[]">
-                                            <option value="" disabled selected>Select method</option>
-                                            <option value="Email">Email</option>
-                                            <option value="Newsletters">Newsletters</option>
-                                            <option value="Training materials">Training materials</option>
-                                            <option value="Meetings">Meetings</option>
-                                            <option value="Portal">Company Portal</option>
-                                            <option value="Phone">Phone</option>
-                                            <option value="SMS">SMS</option>
-                                            <option value="Social Media">Social Media</option>
-                                        </select>
-                                    </td>
-                                    <td>
-                                        <select class="form-control communication-select" name="responsibility[]">
-                                            <option value="" disabled selected>Select responsibility</option>
-                                            <option value="Legal">Legal</option>
-                                            <option value="BCSC">BCSC</option>
-                                            <option value="BC Manager">BC Manager</option>
-                                            <option value="BCMS Manager">BCMS Manager</option>
-                                            <option value="Management">Management</option>
-                                            <option value="HR">HR</option>
-                                            <option value="IT">IT</option>
-                                            <option value="Operations">Operations</option>
-                                        </select>
-                                    </td>
-                                    <td class="text-center">
-                                        <button type="button" class="btn btn-danger btn-sm communication-delete-btn" title="Delete row">
-                                            <i class="fas fa-trash"></i>
-                                        </button>
-                                    </td>
-                                </tr>
+                              
                             </tbody>
                         </table>
 
-                        <div class="communication-controls mt-3">
+                        <div class="communication-controls mt-3 mb-3">
                             <button type="button" class="btn btn-primary" onclick="addCommunicationRow()">
                                 <i class="fas fa-plus"></i> Add Communication Item
                             </button>
@@ -1526,6 +1710,11 @@
                                     <option value="@team.Id">@team.DisplayName</option>
                                 }
                             </select>
+
+                            <!-- Team Cards for teamsIds -->
+                            <div id="teamsIdsCards" class="team-cards-container" style="display: none; margin-top: 15px;">
+                                <!-- Team cards will be dynamically inserted here -->
+                            </div>
                         </div>
 
                         <!-- Primary Responsibility (Syncfusion Single Select) -->
@@ -1625,6 +1814,7 @@
                     </div>
                 </div>
             </div>
+
 
         <div id="matrix-view-container"></div>
 

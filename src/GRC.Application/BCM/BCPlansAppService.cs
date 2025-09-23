@@ -1,4 +1,5 @@
 ﻿using GRC.LookUps;
+using GRC.Lookups;
 using GRC.BCM;
 using Abp.Organizations;
 
@@ -35,6 +36,7 @@ namespace GRC.BCM
     {
         private readonly IRepository<BCPlan> _bcPlanRepository;
         private readonly IRepository<TblTeam, int> _lookup_tblTeamRepository;
+        private readonly IRepository<TblTeamMember, int> _lookup_tblTeamMemberRepository;
         private readonly IRepository<BCRevoveryStrategy, int> _lookup_bcRevoveryStrategyRepository;
         private readonly IRepository<BIProcess, int> _lookup_biProcessRepository;
         private readonly IRepository<Vendor, int> _lookup_vendorRepository;
@@ -43,10 +45,11 @@ namespace GRC.BCM
         private readonly IBlobMethods _blobMethods;
         private readonly IStoreProcedureRepository _storeProcedureRepository;
 
-        public BCPlansAppService(IRepository<BCPlan> bcPlanRepository, IRepository<TblTeam, int> lookup_tblTeamRepository, IRepository<BCRevoveryStrategy, int> lookup_bcRevoveryStrategyRepository, IRepository<BIProcess, int> lookup_biProcessRepository, IRepository<Vendor, int> lookup_vendorRepository, IRepository<BIGeneral, int> lookup_biGeneralRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IBlobMethods blobMethods, IStoreProcedureRepository storeProcedureRepository)
+        public BCPlansAppService(IRepository<BCPlan> bcPlanRepository, IRepository<TblTeam, int> lookup_tblTeamRepository, IRepository<TblTeamMember, int> lookup_tblTeamMemberRepository, IRepository<BCRevoveryStrategy, int> lookup_bcRevoveryStrategyRepository, IRepository<BIProcess, int> lookup_biProcessRepository, IRepository<Vendor, int> lookup_vendorRepository, IRepository<BIGeneral, int> lookup_biGeneralRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IBlobMethods blobMethods, IStoreProcedureRepository storeProcedureRepository)
         {
             _bcPlanRepository = bcPlanRepository;
             _lookup_tblTeamRepository = lookup_tblTeamRepository;
+            _lookup_tblTeamMemberRepository = lookup_tblTeamMemberRepository;
             _lookup_bcRevoveryStrategyRepository = lookup_bcRevoveryStrategyRepository;
             _lookup_biProcessRepository = lookup_biProcessRepository;
             _lookup_vendorRepository = lookup_vendorRepository;
@@ -436,6 +439,44 @@ namespace GRC.BCM
                 }
             }
             return result;
+        }
+
+        public async Task<List<TeamDetailDto>> GetTeamDetails(int[] teamIds)
+        {
+            if (teamIds == null || teamIds.Length == 0)
+                return new List<TeamDetailDto>();
+
+            // Get team details with team leader and members using proper relationships
+            var teamDetails = await (from team in _lookup_tblTeamRepository.GetAll()
+                                   join manager in UserManager.Users on team.ManagerId equals manager.Id into managerGroup
+                                   from manager in managerGroup.DefaultIfEmpty()
+                                   where teamIds.Contains(team.Id)
+                                   select new TeamDetailDto
+                                   {
+                                       TeamId = team.Id,
+                                       TeamName = team.TeamName,
+                                       CreatedDate = team.CreationTime,
+                                       TeamLeader = manager != null ? new TeamLeaderDto
+                                       {
+                                           UserId = manager.Id,
+                                           FullName = manager.FullName,
+                                           Email = manager.EmailAddress,
+                                           ProfilePictureUrl = $"/Profile/GetProfilePictureByUser?userId={manager.Id}"
+                                       } : null,
+                                       TeamMembers = (from teamMember in _lookup_tblTeamMemberRepository.GetAll()
+                                                    join user in UserManager.Users on teamMember.UserId equals user.Id
+                                                    where teamMember.TblTeamId == team.Id
+                                                    select new TeamMemberDto
+                                                    {
+                                                        UserId = user.Id,
+                                                        FullName = user.FullName,
+                                                        Email = user.EmailAddress,
+                                                        ProfilePictureUrl = $"/Profile/GetProfilePictureByUser?userId={user.Id}",
+                                                        Role = "Member"
+                                                    }).ToList()
+                                   }).ToListAsync();
+
+            return teamDetails;
         }
 
     }

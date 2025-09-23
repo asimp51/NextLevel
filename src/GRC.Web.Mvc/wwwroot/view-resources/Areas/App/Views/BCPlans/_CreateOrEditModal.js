@@ -33,16 +33,31 @@
 
             _$bcPlanInformationForm = _modalManager.getModal().find('form[name=BCPlanInformationsForm]');
             _$bcPlanInformationForm.validate();
-            
+            $("#toggle_fullscreen").off('click').on('click', function (e) {
+                e.preventDefault();
+                var $this = $(this);
+                var parentElement = $this.closest('.modal-dialog');
+                if (parentElement.hasClass('modal-xl')) {
+                    parentElement.removeClass('modal-xl');
+                    parentElement.addClass('modal-fullscreen');
+                }
+                else if (parentElement.hasClass('modal-fullscreen')) {
+                    parentElement.removeClass('modal-fullscreen');
+                    parentElement.addClass('modal-xl');
+                }
+            });
+
+            // Initialize team cards events
+            setupTeamCardsEvents(modal);
             // Initialize BCP Builder functionality
             initializeBCPBuilder();
             
             // Check the mode and setup accordingly
             var args = _modalManager.getArgs();
             if (args && args.isUploadMode === true) {
-                setupUploadMode();
+                setupUploadMode(modal);
             } else if (args && args.isUploadMode === false) {
-                setupCreateMode();
+                setupCreateMode(modal);
             }
             
             // Initialize attachment visibility
@@ -111,7 +126,7 @@
                                 </select>
                             </td>
                             <td class="text-center">
-                                <button type="button" class="btn btn-danger btn-sm communication-delete-btn" title="Delete row">
+                                <button type="button" class="btn btn-sm communication-delete-btn" title="Delete row">
                                     <i class="fas fa-trash"></i>
                                 </button>
                             </td>
@@ -151,8 +166,7 @@
             loadMultiSelectValues();
         };
         
-        function setupUploadMode() {
-            var modal = _modalManager.getModal();
+        function setupUploadMode(modal) {
             
             // Hide the IsAttachment radio buttons section
             modal.find('.form-group').has('input[name="isAttachment"]').hide();
@@ -169,8 +183,7 @@
             modal.find('.modal-title').text('Upload Business Continuity Plan');
         }
         
-        function setupCreateMode() {
-            var modal = _modalManager.getModal();
+        function setupCreateMode(modal) {
             
             // Hide the IsAttachment radio buttons section
             modal.find('.form-group').has('input[name="isAttachment"]').hide();
@@ -184,7 +197,7 @@
             }
             
             // Update modal title to indicate create mode
-            modal.find('.modal-title').text('Create New Business Continuity Plan');
+            modal.find('.modal-title').text('Business Continuity Plan');
         }
         
         function initializeCollapsiblePanels() {
@@ -1097,6 +1110,11 @@
                     console.log('Error setting backUBCPRoleIds value:', e);
                 }
             }
+
+            // Load existing team cards in edit mode
+            setTimeout(function() {
+                handleTeamSelectionChange();
+            }, 1000); // Delay to ensure dropdowns are initialized
         }
 
         function loadProcessRTOTable(processIds) {
@@ -1597,11 +1615,9 @@
                 return $(this).text();
             }).get().join(', ');
             
-            // Collect teams
+            // Collect teams - save IDs instead of names
             var selectedTeams = modal.find('#tblTeamId').val() || [];
-            var teamsText = modal.find('#tblTeamId option:selected').map(function() {
-                return $(this).text();
-            }).get().join(', ');
+            var teamsIds = selectedTeams.join(',');
 
             // Collect vendors
             var selectedVendors = modal.find('#vendorsIds').val() || [];
@@ -1667,7 +1683,7 @@
             bcPlan.communicationJson = JSON.stringify(communicationMatrixData);
             bcPlan.recoveryStrategies = recoveryStrategiesText;
             bcPlan.linkedProcess = linkedProcessesText;
-            bcPlan.teams = teamsText;
+            bcPlan.teams = teamsIds;
             bcPlan.vendorsIds = vendorsIds;
 
             // Add Contact Detail fields
@@ -1864,7 +1880,139 @@
             
             abp.notify.success('File removed: ' + fileName);
         };
-        
-        
+
+        // Team Cards Functionality
+        function setupTeamCardsEvents(modal) {
+           // var modal = _modalManager.getModal();
+
+            // Event handlers for each team dropdown separately
+            modal.find('#tblTeamId').on('change', function() {
+                handleTblTeamIdChange(modal);
+            });
+
+            modal.find('#teamsIds').on('change', function() {
+                handleTeamsIdsChange(modal);
+            });
+        }
+
+        function handleTblTeamIdChange(modal) {
+            var tblTeamIds = modal.find('#tblTeamId').val() || [];
+
+            if (tblTeamIds.length > 0) {
+                loadTeamCards(tblTeamIds, '#tblTeamCards');
+            } else {
+                hideTeamCards('#tblTeamCards');
+            }
+        }
+
+        function handleTeamsIdsChange(modal) {
+            var teamsIds = modal.find('#teamsIds').val() || [];
+
+            if (teamsIds.length > 0) {
+                loadTeamCards(teamsIds, '#teamsIdsCards');
+            } else {
+                hideTeamCards('#teamsIdsCards');
+            }
+        }
+
+        // Legacy function for backward compatibility - now calls both handlers
+        function handleTeamSelectionChange(modal) {
+            handleTblTeamIdChange(modal);
+            handleTeamsIdsChange(modal);
+        }
+
+        function loadTeamCards(teamIds, containerSelector) {
+            // Show loading state
+            $(containerSelector).show();
+            $(containerSelector).html('<div class="text-center p-3"><i class="fas fa-spinner fa-spin"></i> Loading teams...</div>');
+
+            // Make AJAX call to get team details
+            $.ajax({
+                url: '/App/BCPlans/GetTeamDetails',
+                type: 'POST',
+                data: { teamIds: teamIds },
+                success: function(response) {
+                    if (response.success) {
+                        debugger
+                        generateTeamCards(response.result.data, containerSelector);
+                    } else {
+                        $(containerSelector).html('<div class="alert alert-danger">Error: ' + response.message + '</div>');
+                    }
+                },
+                error: function() {
+                    $(containerSelector).html('<div class="alert alert-danger">Failed to load team details</div>');
+                }
+            });
+        }
+
+        function generateTeamCards(teams, containerSelector) {
+            var cardsHtml = '';
+
+            teams.forEach(function(team) {
+                cardsHtml += createTeamCardHtml(team);
+            });
+
+            $(containerSelector).html(cardsHtml);
+        }
+
+        function createTeamCardHtml(team) {
+            var leadSection = '';
+            if (team.teamLeader) {
+                leadSection = `
+                    <div class="team-lead">
+                        <img alt="Team lead" src="${team.teamLeader.profilePictureUrl}" onerror="this.src='/images/default-avatar.png'" />
+                        <div class="team-lead-text">
+                            <span class="">Team Lead</span>
+                            <span class="name">${team.teamLeader.fullName}</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            var avatarsHtml = '';
+            var memberCount = 0;
+
+            if (team.teamMembers && team.teamMembers.length > 0) {
+                memberCount = team.teamMembers.length;
+                var visibleMembers = team.teamMembers.slice(0, 3);
+
+                visibleMembers.forEach(function(member) {
+                    avatarsHtml += `<img alt="${member.fullName}" src="${member.profilePictureUrl}" onerror="this.src='/images/default-avatar.png'" />`;
+                });
+
+                if (memberCount > 3) {
+                    avatarsHtml += `<span class="team-more">+${memberCount - 3}</span>`;
+                }
+            }
+
+            var createdDate = team.createdDate ? new Date(team.createdDate).toLocaleDateString() : 'N/A';
+
+            return `
+                <article class="team-card">
+                    <div class="team-card-body">
+                        <div class="team-name">
+                            <span class="team-badge"></span>
+                            <h4 class="team-title">${team.teamName}</h4>
+                        </div>
+
+                        ${leadSection}
+
+                        <div class="team-meta">
+                            <div class="team-avatars">
+                                ${avatarsHtml}
+                            </div>
+                            <span class="team-count">${memberCount} member${memberCount !== 1 ? 's' : ''}</span>
+                        </div>
+                    </div>
+                </article>
+            `;
+        }
+
+        function hideTeamCards(containerSelector) {
+            $(containerSelector).hide();
+        }
+
+      
+
     };
 })(jQuery);
