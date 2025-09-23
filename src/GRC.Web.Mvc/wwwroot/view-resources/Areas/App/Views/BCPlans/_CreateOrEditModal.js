@@ -1975,13 +1975,34 @@
             if (team.teamMembers && team.teamMembers.length > 0) {
                 memberCount = team.teamMembers.length;
                 var visibleMembers = team.teamMembers.slice(0, 3);
+                var remainingMembers = team.teamMembers.slice(3);
 
                 visibleMembers.forEach(function(member) {
                     avatarsHtml += `<img alt="${member.fullName}" src="${member.profilePictureUrl}" onerror="this.src='/images/default-avatar.png'" />`;
                 });
 
                 if (memberCount > 3) {
-                    avatarsHtml += `<span class="team-more">+${memberCount - 3}</span>`;
+                    var remainingMembersHtml = '';
+                    remainingMembers.forEach(function(member) {
+                        remainingMembersHtml += `
+                            <div class="remaining-member-item">
+                                <img src="${member.profilePictureUrl}" alt="${member.fullName}" onerror="this.src='/images/default-avatar.png'" />
+                                <span class="member-name">${member.fullName}</span>
+                            </div>
+                        `;
+                    });
+
+                    avatarsHtml += `
+                        <div class="team-more-container">
+                            <span class="team-more" onclick="toggleRemainingMembers(this)">+${memberCount - 3}</span>
+                            <div class="remaining-members-dropdown" style="display: none;">
+                                <div class="remaining-members-header">Remaining Members</div>
+                                <div class="remaining-members-list">
+                                    ${remainingMembersHtml}
+                                </div>
+                            </div>
+                        </div>
+                    `;
                 }
             }
 
@@ -2012,7 +2033,26 @@
             $(containerSelector).hide();
         }
 
-      
+        // Global function to toggle remaining members dropdown
+        window.toggleRemainingMembers = function(element) {
+            var dropdown = $(element).siblings('.remaining-members-dropdown');
+            var isVisible = dropdown.is(':visible');
+
+            // Close all other dropdowns first
+            $('.remaining-members-dropdown').hide();
+
+            if (!isVisible) {
+                dropdown.show();
+
+                // Close dropdown when clicking outside
+                $(document).on('click.remainingMembers', function(e) {
+                    if (!$(e.target).closest('.team-more-container').length) {
+                        dropdown.hide();
+                        $(document).off('click.remainingMembers');
+                    }
+                });
+            }
+        };
 
     };
 })(jQuery);
