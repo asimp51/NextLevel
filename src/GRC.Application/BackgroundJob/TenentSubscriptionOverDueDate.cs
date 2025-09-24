@@ -103,10 +103,10 @@ namespace GRC.BackgroundJob
                         var remainingDays = Math.Abs((endDate - today).TotalDays);
                         month = remainingDays.ToString();
                     }
-                    else if (endDate == today)
-                    {
-                        month = "today";
-                    }
+                    //else if (endDate == today)
+                    //{
+                    //    month = "today";
+                    //}
 
                     if (!string.IsNullOrEmpty(month))
                     {
