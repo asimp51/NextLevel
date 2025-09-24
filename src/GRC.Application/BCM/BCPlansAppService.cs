@@ -479,5 +479,43 @@ namespace GRC.BCM
             return teamDetails;
         }
 
+        public async Task<List<VendorDetailDto>> GetVendorDetails(int[] vendorIds)
+        {
+            if (vendorIds == null || vendorIds.Length == 0)
+                return new List<VendorDetailDto>();
+
+            // Get vendor details
+            var vendorDetails = await (from vendor in _lookup_vendorRepository.GetAll()
+                                     where vendorIds.Contains(vendor.Id)
+                                     select new VendorDetailDto
+                                     {
+                                         VendorId = vendor.Id,
+                                         VendorName = vendor.SupplierName,
+                                         Address = vendor.PrimaryAddress,
+                                         Services = vendor.Services,
+                                         CreatedDate = vendor.CreationTime,
+                                         PrimaryContact = new VendorContactDto
+                                         {
+                                             ContactPersonName = vendor.PrimaryContactPerson,
+                                             Email = vendor.PrimaryEmail,
+                                             Phone = vendor.PrimaryPhone,
+                                             Address = vendor.PrimaryAddress,
+                                             Resource = vendor.PrimaryResource,
+                                             IsPrimary = true
+                                         },
+                                         SecondaryContact = new VendorContactDto
+                                         {
+                                             ContactPersonName = vendor.SecondaryContactPerson,
+                                             Email = vendor.SecondaryEmail,
+                                             Phone = vendor.SecondaryPhone,
+                                             Address = vendor.SecondaryAddress,
+                                             Resource = vendor.BackupResource,
+                                             IsPrimary = false
+                                         }
+                                     }).ToListAsync();
+
+            return vendorDetails;
+        }
+
     }
 }

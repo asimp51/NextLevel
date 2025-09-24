@@ -1,0 +1,2225 @@
+﻿(function ($) {
+    app.modals.CreateOrEditBCPlanModal = function () {
+
+        var _bcPlansService = abp.services.app.bCPlans;
+
+        var _modalManager;
+        var _$bcPlanInformationForm = null;
+
+		        var _BCPlantblTeamLookupTableModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/BCPlans/TblTeamLookupTableModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/BCPlans/_BCPlanTblTeamLookupTableModal.js',
+            modalClass: 'TblTeamLookupTableModal'
+        });        var _BCPlanbcRevoveryStrategyLookupTableModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/BCPlans/BCRevoveryStrategyLookupTableModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/BCPlans/_BCPlanBCRevoveryStrategyLookupTableModal.js',
+            modalClass: 'BCRevoveryStrategyLookupTableModal'
+        });        var _BCPlanbiProcessLookupTableModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/BCPlans/BIProcessLookupTableModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/BCPlans/_BCPlanBIProcessLookupTableModal.js',
+            modalClass: 'BIProcessLookupTableModal'
+        });
+		
+		
+
+        this.init = function (modalManager) {
+            _modalManager = modalManager;
+
+			var modal = _modalManager.getModal();
+            modal.find('.date-picker').datetimepicker({
+                locale: abp.localization.currentLanguage.name,
+                format: 'L'
+            });
+
+            _$bcPlanInformationForm = _modalManager.getModal().find('form[name=BCPlanInformationsForm]');
+            _$bcPlanInformationForm.validate();
+            $("#toggle_fullscreen").off('click').on('click', function (e) {
+                e.preventDefault();
+                var $this = $(this);
+                var parentElement = $this.closest('.modal-dialog');
+                if (parentElement.hasClass('modal-xl')) {
+                    parentElement.removeClass('modal-xl');
+                    parentElement.addClass('modal-fullscreen');
+                }
+                else if (parentElement.hasClass('modal-fullscreen')) {
+                    parentElement.removeClass('modal-fullscreen');
+                    parentElement.addClass('modal-xl');
+                }
+            });
+
+            // Initialize team cards events
+            setupTeamCardsEvents(modal);
+            // Initialize BCP Builder functionality
+            initializeBCPBuilder();
+            
+            // Check the mode and setup accordingly
+            var args = _modalManager.getArgs();
+            if (args && args.isUploadMode === true) {
+                setupUploadMode(modal);
+            } else if (args && args.isUploadMode === false) {
+                setupCreateMode(modal);
+            }
+            
+            // Initialize attachment visibility
+            initializeAttachmentVisibility();
+            
+            // Initialize file upload functionality
+            setupBCPlanAttachmentPanel();
+            
+            // Initialize collapsible panels
+            initializeCollapsiblePanels();
+
+            // Communication Matrix functionality
+            function initializeCommunicationMatrix() {
+                var modal = _modalManager.getModal();
+                var communicationRowCount = modal.find('#communicationTableBody tr').length;
+
+                // Make functions globally accessible for onclick handlers
+                window.addCommunicationRow = function() {
+                    addCommunicationRowHandler();
+                };
+
+                window.deleteCommunicationRow = function(button) {
+                    deleteCommunicationRowHandler(button);
+                };
+
+                // Handler functions
+                function addCommunicationRowHandler() {
+                    communicationRowCount++;
+
+                    var newRowHtml = `
+                        <tr>
+                            <td class="serial-number">${communicationRowCount}</td>
+                            <td>
+                                <textarea class="form-control communication-textarea" name="content[]" placeholder="What needs to be communicated" rows="3"></textarea>
+                            </td>
+                            <td>
+                                <textarea class="form-control communication-textarea" name="parties[]" placeholder="• Party name" rows="3"></textarea>
+                            </td>
+                            <td>
+                                <textarea class="form-control communication-textarea" name="frequency[]" placeholder="When to communicate" rows="3"></textarea>
+                            </td>
+                            <td>
+                                <select class="form-control communication-select" name="means[]">
+                                    <option value="" disabled selected>Select method</option>
+                                    <option value="Email">Email</option>
+                                    <option value="Newsletters">Newsletters</option>
+                                    <option value="Training materials">Training materials</option>
+                                    <option value="Meetings">Meetings</option>
+                                    <option value="Portal">Company Portal</option>
+                                    <option value="Phone">Phone</option>
+                                    <option value="SMS">SMS</option>
+                                    <option value="Social Media">Social Media</option>
+                                </select>
+                            </td>
+                            <td>
+                                <select class="form-control communication-select" name="responsibility[]">
+                                    <option value="" disabled selected>Select responsibility</option>
+                                    <option value="Legal">Legal</option>
+                                    <option value="BCSC">BCSC</option>
+                                    <option value="BC Manager">BC Manager</option>
+                                    <option value="BCMS Manager">BCMS Manager</option>
+                                    <option value="Management">Management</option>
+                                    <option value="HR">HR</option>
+                                    <option value="IT">IT</option>
+                                    <option value="Operations">Operations</option>
+                                </select>
+                            </td>
+                            <td class="text-center">
+                                <button type="button" class="btn btn-sm communication-delete-btn" title="Delete row">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+
+                    modal.find('#communicationTableBody').append(newRowHtml);
+                }
+
+                function deleteCommunicationRowHandler(button) {
+                    var $row = $(button).closest('tr');
+                    var totalRows = modal.find('#communicationTableBody tr').length;
+
+                    if (totalRows > 1) {
+                        $row.remove();
+                        // Update serial numbers
+                        modal.find('#communicationTableBody tr').each(function(index) {
+                            $(this).find('.serial-number').text(index + 1);
+                        });
+                        communicationRowCount = modal.find('#communicationTableBody tr').length;
+                    } else {
+                        abp.notify.warn('You need to have at least one communication item.');
+                    }
+                }
+
+                // Delete communication row event delegation
+                modal.on('click', '.communication-delete-btn', function(e) {
+                    e.preventDefault();
+                    deleteCommunicationRowHandler(this);
+                });
+            }
+
+            // Initialize Communication Matrix
+            initializeCommunicationMatrix();
+
+            // Load existing multi-select values in edit mode
+            loadMultiSelectValues();
+        };
+        
+        function setupUploadMode(modal) {
+            
+            // Hide the IsAttachment radio buttons section
+            modal.find('.form-group').has('input[name="isAttachment"]').hide();
+            
+            // Set IsAttachment to true and trigger change
+            modal.find('input[name="isAttachment"][value="true"]').prop('checked', true).trigger('change');
+            
+            // Add a hidden input to ensure the value is submitted
+            if (!modal.find('input[name="isAttachmentUploadMode"]').length) {
+                modal.find('form[name="BCPlanInformationsForm"]').append('<input type="hidden" name="isAttachmentUploadMode" value="true" />');
+            }
+            
+            // Update modal title to indicate upload mode
+            modal.find('.modal-title').text('Upload Business Continuity Plan');
+        }
+        
+        function setupCreateMode(modal) {
+            
+            // Hide the IsAttachment radio buttons section
+            modal.find('.form-group').has('input[name="isAttachment"]').hide();
+            
+            // Set IsAttachment to false and trigger change
+            modal.find('input[name="isAttachment"][value="false"]').prop('checked', true).trigger('change');
+            
+            // Add a hidden input to ensure the value is submitted
+            if (!modal.find('input[name="isAttachmentCreateMode"]').length) {
+                modal.find('form[name="BCPlanInformationsForm"]').append('<input type="hidden" name="isAttachmentCreateMode" value="false" />');
+            }
+            
+            // Update modal title to indicate create mode
+            modal.find('.modal-title').text('Business Continuity Plan');
+        }
+        
+        function initializeCollapsiblePanels() {
+            var modal = _modalManager.getModal();
+            
+            // Handle collapse events for chevron rotation
+            modal.find('.collapse').on('show.bs.collapse', function() {
+                var button = modal.find('[data-target="#' + this.id + '"]');
+                button.removeClass('collapsed');
+            });
+            
+            modal.find('.collapse').on('hide.bs.collapse', function() {
+                var button = modal.find('[data-target="#' + this.id + '"]');
+                button.addClass('collapsed');
+            });
+            
+            // Expand first panel by default when in create mode
+            var args = _modalManager.getArgs();
+            if (args && args.isUploadMode === false) {
+                // In create mode, expand the first panel (Purpose and Objective)
+                setTimeout(function() {
+                    modal.find('#purposeCollapse').collapse('show');
+                }, 100);
+            }
+        }
+        
+        function initializeBCPBuilder() {
+            var modal = _modalManager.getModal();
+            
+            // Initialize Select2 for multiselect dropdowns
+            modal.find('#recoveryStrategiesSelect, #linkedProcessesSelect, #tblTeamId, #teamsIds, #vendorsIds').select2({
+                placeholder: 'Select options...',
+                width: '100%'
+            });
+
+            // Handle linked processes selection change to show RTO table and dependency panels
+            modal.find('#linkedProcessesSelect').on('change', function() {
+                var selectedProcesses = $(this).val() || [];
+                if (selectedProcesses.length > 0) {
+                    loadProcessRTOTable(selectedProcesses);
+                    modal.find('#processRTOContainer').show();
+                } else {
+                    modal.find('#processRTOContainer').hide();
+                    modal.find('#processRTOTableBody').empty();
+
+                    // Clear dependency panels
+                    clearDependencyPanels();
+                }
+            });
+            
+            // Make table rows sortable
+            modal.find('#raciTableBody').sortable({
+                handle: '.drag-handle',
+                helper: 'clone',
+                placeholder: 'ui-sortable-placeholder',
+                axis: 'y',
+                cursor: 'move',
+                tolerance: 'pointer',
+                start: function(e, ui) {
+                    ui.placeholder.html('<td colspan="' + ui.item.find('td').length + '"></td>');
+                }
+            });
+            
+            // Editable title functionality
+            modal.find('#bcpTitle').on('click', function() {
+                if (!$(this).attr('contenteditable') || $(this).attr('contenteditable') === 'false') {
+                    $(this).attr('contenteditable', 'true').addClass('editing').focus();
+                    var range = document.createRange();
+                    range.selectNodeContents(this);
+                    var sel = window.getSelection();
+                    sel.removeAllRanges();
+                    sel.addRange(range);
+                }
+            });
+            
+            modal.find('#bcpTitle').on('blur keypress', function(e) {
+                if (e.type === 'blur' || (e.type === 'keypress' && e.which === 13)) {
+                    $(this).attr('contenteditable', 'false').removeClass('editing');
+                    modal.find('#BCPlan_Title').val($(this).text());
+                    e.preventDefault();
+                }
+            });
+            
+            // RACI cell click functionality
+            modal.on('click', '.raci-cell', function() {
+                var currentValue = $(this).text();
+                var values = ['', 'R', 'A', 'C', 'I'];
+                var currentIndex = values.indexOf(currentValue);
+                var nextIndex = (currentIndex + 1) % values.length;
+                var newValue = values[nextIndex];
+                
+                $(this).text(newValue);
+                $(this).removeClass('R A C I').addClass(newValue);
+            });
+
+
+            // Add new task
+            modal.find('#add-task').on('click', function (e) {
+                e.preventDefault();
+                const taskName = $('#new-task').val().trim();
+                if (taskName) {
+                    const rowCount = $('#raci-table tbody tr').length + 1;
+                    const colCount = $('#raci-table thead th').length - 3; // Subtract Roles & Responsibilities, Category and Time Frame columns
+
+                    let cells = '';
+                    for (let i = 1; i <= colCount; i++) {
+                        cells += `<td><div class="cell-dropzone" data-row="${rowCount}" data-col="${i + 2}"></div></td>`;
+                    }
+
+                    const $newRow = $(`
+                        <tr>
+                            <td><span class="drag-handle">↔</span>${taskName} <a href="#" class="remove-row">×</a></td>
+                            <td>
+                                <select class="category-dropdown">
+                                    <option value="respond">Respond</option>
+                                    <option value="communication">Communication</option>
+                                    <option value="recovery">Recovery</option>
+                                </select>
+                            </td>
+                            <td><input type="text" class="time-frame" placeholder="Enter time frame"></td>
+                            ${cells}
+                        </tr>
+                    `);
+
+                    modal.find('#raci-table tbody').append($newRow);
+
+                    // Make new drop zones droppable
+                    initializeDropzones($newRow.find('.cell-dropzone'));
+
+                    // Initialize row dragging
+                    initRowDrag($newRow);
+
+                    modal.find('#new-task').val('');
+                }
+            });
+
+            // Add new role
+            modal.find('#add-role').on('click', function (e) {
+                e.preventDefault();
+                const roleName = modal.find('#new-role').val().trim();
+                if (roleName) {
+                    const colCount = modal.find('#raci-table thead th').length;
+
+                    // Add column header
+                    const $newHeader = $(`
+                        <th><span class="drag-handle">↕</span>${roleName} <a href="#" class="remove-column" data-column="${colCount}">×</a></th>
+                    `);
+                    modal.find('#raci-table thead tr').append($newHeader);
+
+                    // Add cells to each row
+                    modal.find('#raci-table tbody tr').each(function () {
+                        const row = $(this).find('.cell-dropzone').first().data('row');
+                        $(this).append(`
+                            <td><div class="cell-dropzone" data-row="${row}" data-col="${colCount}"></div></td>
+                        `);
+                    });
+
+                    // Make new drop zones droppable
+                    modal.find('#raci-table tbody tr').each(function () {
+                        initializeDropzones($(this).find('td:last .cell-dropzone'));
+                    });
+
+                    // Initialize column dragging
+                    initColumnDrag($newHeader);
+
+                    modal.find('#new-role').val('');
+                }
+            });
+
+            // Initialize row dragging
+            function initRowDrag($row) {
+                $row.draggable({
+                    axis: 'y',
+                    handle: '.drag-handle',
+                    helper: 'clone',
+                    cursor: 'move',
+                    opacity: 0.7,
+                    containment: 'parent',
+                    start: function () {
+                        $(this).addClass('dragging');
+                    },
+                    stop: function () {
+                        $(this).removeClass('dragging');
+                    }
+                });
+            }
+
+            // Initialize column dragging
+            function initColumnDrag($col) {
+                $col.draggable({
+                    axis: 'x',
+                    handle: '.drag-handle',
+                    helper: function () {
+                        return $('<div class="column-drag-helper">').text($(this).text().replace(' ×', '').replace('↕', ''));
+                    },
+                    cursor: 'move',
+                    opacity: 0.7,
+                    containment: 'parent',
+                    start: function () {
+                        $(this).addClass('dragging');
+                        $(this).data('originalIndex', $(this).index());
+                    },
+                    stop: function () {
+                        $(this).removeClass('dragging');
+                    }
+                });
+            }
+
+            // Initialize dropzones function
+            function initializeDropzones($elements) {
+                $elements.droppable({
+                    accept: '.raci-tag',
+                    hoverClass: 'ui-droppable-hover',
+                    drop: function (event, ui) {
+                        const tagType = ui.draggable.text();
+                        const existingTag = $(this).find('.raci-tag.' + tagType);
+
+                        if (existingTag.length === 0) {
+                            const newTag = ui.draggable.clone();
+                            newTag.removeClass('ui-draggable ui-draggable-dragging').addClass('fixed-raci-tag').draggable({
+                                revert: true,
+                                helper: 'clone'
+                            });
+
+                            // Add remove functionality
+                            newTag.on('dblclick', function () {
+                                $(this).remove();
+                            });
+
+                            $(this).append(newTag);
+                        }
+                    }
+                });
+            }
+
+            // Initialize existing dropzones
+            initializeDropzones(modal.find('.cell-dropzone'));
+
+            // Make RACI tags draggable
+            modal.find('.raci-tag').draggable({
+                revert: true,
+                helper: 'clone'
+            });
+
+            // Make the table body sortable for rows
+            modal.find('#raci-table tbody').sortable({
+                items: '> tr',
+                handle: '.drag-handle',
+                axis: 'y',
+                cursor: 'move',
+                opacity: 0.7,
+                placeholder: 'ui-sortable-placeholder',
+                containment: 'parent',
+                start: function (e, ui) {
+                    ui.placeholder.height(ui.item.height());
+                    ui.placeholder.width(ui.item.width());
+                },
+                update: function (event, ui) {
+                    // Update row indices after reordering
+                    modal.find('#raci-table tbody tr').each(function (index) {
+                        const rowIndex = index + 1;
+                        $(this).find('.cell-dropzone').each(function () {
+                            $(this).data('row', rowIndex);
+                        });
+                    });
+                }
+            }).disableSelection();
+
+            // Make the table header sortable for columns (excluding first three columns)
+            modal.find('#raci-table thead tr').sortable({
+                items: '> th:not(:first-child):not(:nth-child(2)):not(:nth-child(3))',
+                handle: '.drag-handle',
+                axis: 'x',
+                cursor: 'move',
+                opacity: 0.7,
+                placeholder: 'ui-sortable-placeholder',
+                containment: 'parent',
+                helper: 'clone',
+                start: function (e, ui) {
+                    ui.placeholder.width(ui.item.width());
+                    ui.item.data('originalIndex', ui.item.index());
+                },
+                stop: function (e, ui) {
+                    const $movedTh = ui.item;
+                    const originalIndex = $movedTh.data('originalIndex');
+                    const newIndex = $movedTh.index();
+
+                    if (originalIndex !== newIndex) {
+                        // Reorder the columns in all rows
+                        modal.find('#raci-table tbody tr').each(function () {
+                            const $row = $(this);
+                            const $cells = $row.children('td').not(':first').not(':nth-child(2)').not(':nth-child(3)').detach();
+                            const $firstCell = $row.children('td:first').detach();
+                            const $secondCell = $row.children('td:nth-child(2)').detach();
+                            const $thirdCell = $row.children('td:nth-child(3)').detach();
+
+                            $row.append($firstCell);
+                            $row.append($secondCell);
+                            $row.append($thirdCell);
+
+                            // Get the new order of columns from the header (excluding first three columns)
+                            const newOrder = [];
+                            modal.find('#raci-table thead th').each(function (index) {
+                                if (index > 2) {
+                                    newOrder.push($(this).data('originalIndex'));
+                                }
+                            });
+
+                            // Reattach cells in new order
+                            newOrder.forEach(function (originalColIndex) {
+                                const $cell = $cells.filter(function () {
+                                    return $(this).find('.cell-dropzone').data('col') === originalColIndex;
+                                });
+                                $row.append($cell);
+                            });
+                        });
+
+                        // Update column indices and data-col attributes
+                        modal.find('#raci-table thead th').each(function (index) {
+                            if (index > 2) {
+                                $(this).data('column', index);
+                                $(this).find('.remove-column').data('column', index);
+                            }
+                        });
+
+                        // Update data-col attributes in cells
+                        modal.find('#raci-table tbody td').each(function () {
+                            const colIndex = $(this).index();
+                            if (colIndex > 2) {
+                                $(this).find('.cell-dropzone').data('col', colIndex);
+                            }
+                        });
+                    }
+                }
+            }).disableSelection();
+
+            // Initialize existing rows and columns
+            modal.find('#raci-table tbody tr').each(function () {
+                initRowDrag($(this));
+            });
+
+            modal.find('#raci-table thead th').each(function (index) {
+                if (index > 2) { // Skip first three columns (Roles & Responsibilities, Category and Time Frame)
+                    $(this).data('column', index);
+                    initColumnDrag($(this));
+                }
+            });
+
+            // Remove row
+            $(document).on('click', '.remove-row', function (e) {
+                e.preventDefault();
+                $(this).closest('tr').remove();
+            });
+
+            // Remove column
+            $(document).on('click', '.remove-column', function (e) {
+                e.preventDefault();
+                const colIndex = $(this).data('column');
+                $('#raci-table thead th').eq(colIndex).remove();
+                $('#raci-table tbody tr').each(function () {
+                    $(this).find('td').eq(colIndex).remove();
+                });
+
+                // Update column indices
+                $('.remove-column').each(function () {
+                    const currentCol = $(this).data('column');
+                    if (currentCol > colIndex) {
+                        $(this).data('column', currentCol - 1);
+                    }
+                });
+            });
+            
+            //// Add activity functionality
+            //modal.find('#addActivity').on('click', function() {
+            //    var newActivityName = prompt('Enter activity name:');
+            //    if (newActivityName) {
+            //        var columnCount = modal.find('#raciMatrix thead tr th').length;
+            //        var newRow = '<tr data-activity="' + newActivityName.toLowerCase().replace(/\s+/g, '-') + '">';
+            //        newRow += '<td><span class="drag-handle">⋮⋮</span>' + newActivityName + '</td>';
+            //        for (var i = 1; i < columnCount; i++) {
+            //            newRow += '<td class="raci-cell"></td>';
+            //        }
+            //        newRow += '</tr>';
+            //        modal.find('#raciTableBody').append(newRow);
+            //    }
+            //});
+            
+            //// Remove activity functionality
+            //modal.find('#removeActivity').on('click', function() {
+            //    var $rows = modal.find('#raciTableBody tr');
+            //    if ($rows.length > 0) {
+            //        $rows.last().remove();
+            //    }
+            //});
+            
+            //// Add role functionality
+            //modal.find('#addRole').on('click', function() {
+            //    var newRoleName = prompt('Enter role name:');
+            //    if (newRoleName) {
+            //        modal.find('#raciMatrix thead tr').append('<th>' + newRoleName + '</th>');
+            //        modal.find('#raciTableBody tr').each(function() {
+            //            $(this).append('<td class="raci-cell"></td>');
+            //        });
+            //    }
+            //});
+            
+            //// Remove role functionality
+            //modal.find('#removeRole').on('click', function() {
+            //    var $headers = modal.find('#raciMatrix thead tr th');
+            //    if ($headers.length > 1) {
+            //        $headers.last().remove();
+            //        modal.find('#raciTableBody tr').each(function() {
+            //            $(this).find('td').last().remove();
+            //        });
+            //    }
+            //});
+            
+            //// Save matrix functionality
+            //modal.find('#saveMatrix').on('click', function() {
+            //    var matrixData = [];
+            //    modal.find('#raciTableBody tr').each(function() {
+            //        var rowData = {
+            //            activity: $(this).data('activity'),
+            //            name: $(this).find('td:first').text().replace('⋮⋮', '').trim(),
+            //            roles: []
+            //        };
+            //        $(this).find('.raci-cell').each(function(index) {
+            //            var headerText = modal.find('#raciMatrix thead tr th').eq(index + 1).text();
+            //            rowData.roles.push({
+            //                role: headerText,
+            //                responsibility: $(this).text()
+            //            });
+            //        });
+            //        matrixData.push(rowData);
+            //    });
+                
+            //    console.log('Matrix saved:', matrixData);
+            //    abp.notify.success('Matrix saved successfully!');
+            //});
+            
+            //// Reset matrix functionality
+            //modal.find('#resetMatrix').on('click', function() {
+            //    abp.message.confirm(
+            //        'Are you sure you want to reset the matrix?',
+            //        app.localize('AreYouSure'),
+            //        function (isConfirmed) {
+            //            if (isConfirmed) {
+            //                modal.find('.raci-cell').each(function() {
+            //                    $(this).text('').removeClass('R A C I');
+            //                });
+            //            }
+            //        }
+            //    );
+            //});
+            
+            // Tab switching functionality
+            modal.find('a[data-toggle="tab"]').on('shown.bs.tab', function(e) {
+                if ($(e.target).attr('href') === '#bcp') {
+                    updateBCPView();
+                }
+            });
+            
+            // Update BCP view with current form data
+            function updateBCPView() {
+                modal.find('#displayTitle').text(modal.find('#BCPlan_Title').val() || '-');
+                modal.find('#displayDescription').text(modal.find('#BCPlan_Description').val() || '-');
+                modal.find('#displayScope').text(modal.find('#BCPlan_Scope').val() || '-');
+                modal.find('#displayObjective').text(modal.find('#BCPlan_Objective').val() || '-');
+                modal.find('#displayCriteria').text(modal.find('#BCPlan_Criteria').val() || '-');
+                
+                // Update recovery strategies
+                var recoveryStrategies = modal.find('#recoveryStrategiesSelect').select2('data').map(function(item) {
+                    return item.text;
+                }).join(', ');
+                modal.find('#displayRecoveryStrategies').text(recoveryStrategies || '-');
+                
+                // Update linked processes
+                var linkedProcesses = modal.find('#linkedProcessesSelect').select2('data').map(function(item) {
+                    return item.text;
+                }).join(', ');
+                modal.find('#displayLinkedProcesses').text(linkedProcesses || '-');
+                
+                // Update teams
+                var teams = modal.find('#tblTeamId').select2('data').map(function(item) {
+                    return item.text;
+                }).join(', ');
+                modal.find('#displayTeams').text(teams || '-');
+                
+                // Generate matrix display
+                generateMatrixDisplay();
+            }
+            
+            // Generate matrix display for BCP tab
+            function generateMatrixDisplay() {
+                var matrixHtml = '<div class="table-responsive"><table class="table table-bordered table-hover">';
+                
+                // Header
+                matrixHtml += '<thead class="thead-dark"><tr><th>Activity</th>';
+                modal.find('#raciMatrix thead tr th').each(function(index) {
+                    if (index > 0) {
+                        matrixHtml += '<th>' + $(this).text() + '</th>';
+                    }
+                });
+                matrixHtml += '</tr></thead><tbody>';
+                
+                // Body
+                modal.find('#raciTableBody tr').each(function() {
+                    var activityName = $(this).find('td:first').text().replace('⋮⋮', '').trim();
+                    matrixHtml += '<tr><td><strong>' + activityName + '</strong></td>';
+                    $(this).find('.raci-cell').each(function() {
+                        var value = $(this).text();
+                        var className = $(this).attr('class').includes('R') ? 'table-danger' :
+                                       $(this).attr('class').includes('A') ? 'table-success' :
+                                       $(this).attr('class').includes('C') ? 'table-warning' :
+                                       $(this).attr('class').includes('I') ? 'table-info' : '';
+                        matrixHtml += '<td class="' + className + ' text-center"><strong>' + value + '</strong></td>';
+                    });
+                    matrixHtml += '</tr>';
+                });
+                
+                matrixHtml += '</tbody></table></div>';
+                
+                // Add RACI legend
+                matrixHtml += '<div class="mt-3"><h6>RACI Legend:</h6>';
+                matrixHtml += '<div class="row">';
+                matrixHtml += '<div class="col-md-3"><span class="badge badge-danger">R</span> Responsible</div>';
+                matrixHtml += '<div class="col-md-3"><span class="badge badge-success">A</span> Accountable</div>';
+                matrixHtml += '<div class="col-md-3"><span class="badge badge-warning">C</span> Consulted</div>';
+                matrixHtml += '<div class="col-md-3"><span class="badge badge-info">I</span> Informed</div>';
+                matrixHtml += '</div></div>';
+                
+                modal.find('#matrixDisplay').html(matrixHtml);
+            }
+            
+            // Initialize BCP view on modal open
+            setTimeout(function() {
+                loadRaciMatrixForEdit();
+                loadCommunicationMatrixForEdit();
+                populateEditModeFields();
+                updateBCPView();
+            }, 500);
+            
+            function populateEditModeFields() {
+                var modal = _modalManager.getModal();
+                
+                // Populate form fields from hidden inputs
+                var titleInput = modal.find('input[name="id"]');
+                if (titleInput.length > 0) {
+                    // This is edit mode
+                    var form = modal.find('form[name="BCPlanInformationsForm"]');
+                    
+                    // Get values from model and populate fields
+                    var titleValue = form.find('input[name="title"]').val() || '';
+                    var scopeValue = form.find('textarea[name="scope"]').val() || '';
+                    var objectiveValue = form.find('textarea[name="objective"]').val() || '';
+                    var responsibilitiesValue = form.find('textarea[name="responsibilities"]').val() || '';
+                    var criteriaValue = form.find('textarea[name="criteria"]').val() || '';
+                    
+                    // Populate the actual form fields
+                    modal.find('#scenario-description').val(titleValue);
+                    modal.find('#purpose-scope').val(scopeValue);
+                    modal.find('#objectives').val(objectiveValue);
+                    modal.find('#responsibilities').val(responsibilitiesValue);
+                    modal.find('#activation-criteria').val(criteriaValue);
+                    
+                    // Handle IsAttachment radio buttons
+                    var isAttachmentValue = form.find('input[name="isAttachmentValue"]').val();
+                    if (isAttachmentValue) {
+                        modal.find('input[name="isAttachment"][value="' + isAttachmentValue + '"]').prop('checked', true);
+                        // Trigger visibility update after setting the value
+                        modal.find('input[name="isAttachment"]:checked').trigger('change');
+                    }
+                }
+            }
+        }
+        
+        function initializeAttachmentVisibility() {
+            var modal = _modalManager.getModal();
+            
+            // Handle radio button change events
+            modal.find('input[name="isAttachment"]').on('change', function() {
+                toggleAttachmentVisibility();
+            });
+            
+            // Set initial visibility based on current selection
+            toggleAttachmentVisibility();
+            
+            function toggleAttachmentVisibility() {
+                var isAttachment = modal.find('input[name="isAttachment"]:checked').val() === 'true';
+                
+                if (isAttachment) {
+                    // Show attachment panel, hide regular content
+                    modal.find('#attachment-panel').show();
+                    modal.find('#regular-form-content').hide();
+                } else {
+                    // Hide attachment panel, show regular content
+                    modal.find('#attachment-panel').hide();
+                    modal.find('#regular-form-content').show();
+                }
+            }
+        }
+        
+        function loadRaciMatrixForEdit() {
+            var modal = _modalManager.getModal();
+            var disruptionJsonInput = modal.find('input[name="disruptionJson"]');
+            
+            if (disruptionJsonInput.length > 0 && disruptionJsonInput.val()) {
+                try {
+                    var raciMatrixData = JSON.parse(disruptionJsonInput.val());
+                    
+                    // Handle both old format (array) and new format (object with headers/activities)
+                    var headers = [];
+                    var activities = [];
+                    
+                    if (Array.isArray(raciMatrixData)) {
+                        // Old format - extract from first activity
+                        if (raciMatrixData.length > 0 && raciMatrixData[0].roles) {
+                            headers = raciMatrixData[0].roles.map(function(role) { return role.role; });
+                            activities = raciMatrixData;
+                        }
+                    } else if (raciMatrixData.headers && raciMatrixData.activities) {
+                        // New format
+                        headers = raciMatrixData.headers;
+                        activities = raciMatrixData.activities;
+                    }
+                    
+                    if (headers.length > 0 && activities.length > 0) {
+                        // Clear existing table
+                        modal.find('#raci-table tbody').empty();
+                        
+                        // Rebuild header
+                        var headerHtml = '<tr><th>Roles & Responsibilities</th><th>Category</th><th>Time Frame</th>';
+                        headers.forEach(function(header, index) {
+                            headerHtml += '<th><span class="drag-handle">↕</span>' + header + ' <a href="#" class="remove-column" data-column="' + (index + 3) + '">×</a></th>';
+                        });
+                        headerHtml += '</tr>';
+                        modal.find('#raci-table thead').html(headerHtml);
+                        
+                        // Rebuild table body
+                        activities.forEach(function(activity, rowIndex) {
+                            var rowHtml = '<tr>';
+                            rowHtml += '<td><span class="drag-handle">↔</span>' + activity.name + ' <a href="#" class="remove-row">×</a></td>';
+                            
+                            // Category dropdown
+                            rowHtml += '<td><select class="category-dropdown">';
+                            var categories = ['respond', 'communication', 'recovery'];
+                            categories.forEach(function(cat) {
+                                var selected = (activity.category === cat) ? ' selected' : '';
+                                var displayName = cat.charAt(0).toUpperCase() + cat.slice(1);
+                                rowHtml += '<option value="' + cat + '"' + selected + '>' + displayName + '</option>';
+                            });
+                            rowHtml += '</select></td>';
+                            
+                            // Time Frame input
+                            rowHtml += '<td><input type="text" class="time-frame" placeholder="Enter time frame" value="' + (activity.timeFrame || '') + '"></td>';
+                            
+                            // RACI cells
+                            activity.roles.forEach(function(roleData, colIndex) {
+                                rowHtml += '<td><div class="cell-dropzone" data-row="' + (rowIndex + 1) + '" data-col="' + (colIndex + 3) + '">';
+                                
+                                // Add RACI tags
+                                if (roleData.responsibility) {
+                                    var responsibilities = roleData.responsibility.split(',');
+                                    responsibilities.forEach(function(resp) {
+                                        resp = resp.trim();
+                                        if (resp && ['R', 'A', 'C', 'I'].includes(resp)) {
+                                            rowHtml += '<div class="fixed-raci-tag ' + resp + '">' + resp + '</div>';
+                                        }
+                                    });
+                                }
+                                
+                                rowHtml += '</div></td>';
+                            });
+                            
+                            rowHtml += '</tr>';
+                            modal.find('#raci-table tbody').append(rowHtml);
+                        });
+                        
+                        // Re-initialize all interactive elements
+                        initializeDropzones(modal.find('.cell-dropzone'));
+                        
+                        // Make RACI tags in cells draggable
+                        modal.find('.fixed-raci-tag').draggable({
+                            revert: true,
+                            helper: 'clone'
+                        }).on('dblclick', function() {
+                            $(this).remove();
+                        });
+                        
+                        // Re-initialize sortable
+                        modal.find('#raci-table tbody').sortable('destroy');
+                        modal.find('#raci-table tbody').sortable({
+                            items: '> tr',
+                            handle: '.drag-handle',
+                            axis: 'y',
+                            cursor: 'move',
+                            opacity: 0.7,
+                            placeholder: 'ui-sortable-placeholder',
+                            containment: 'parent',
+                            start: function (e, ui) {
+                                ui.placeholder.height(ui.item.height());
+                                ui.placeholder.width(ui.item.width());
+                            },
+                            update: function (event, ui) {
+                                // Update row indices after reordering
+                                modal.find('#raci-table tbody tr').each(function (index) {
+                                    const rowIndex = index + 1;
+                                    $(this).find('.cell-dropzone').each(function () {
+                                        $(this).data('row', rowIndex);
+                                    });
+                                });
+                            }
+                        }).disableSelection();
+                    }
+                } catch (e) {
+                    console.log('Error parsing RACI matrix data:', e);
+                    // Keep default matrix if parsing fails
+                }
+            }
+            
+            // Load pre-selected values for multi-select dropdowns
+            loadMultiSelectValues();
+        }
+
+        function loadCommunicationMatrixForEdit() {
+            var modal = _modalManager.getModal();
+            var communicationJsonInput = modal.find('input[name="communicationJson"]');
+
+            if (communicationJsonInput.length > 0 && communicationJsonInput.val()) {
+                try {
+                    var communicationMatrixData = JSON.parse(communicationJsonInput.val());
+
+                    if (Array.isArray(communicationMatrixData) && communicationMatrixData.length > 0) {
+                        // Clear existing table rows
+                        modal.find('#communicationTableBody').empty();
+
+                        // Rebuild table body with saved data
+                        communicationMatrixData.forEach(function(item, index) {
+                            var rowHtml = `
+                                <tr>
+                                    <td class="serial-number">${index + 1}</td>
+                                    <td>
+                                        <textarea class="form-control communication-textarea" name="content[]" placeholder="What needs to be communicated" rows="3">${item.content || ''}</textarea>
+                                    </td>
+                                    <td>
+                                        <textarea class="form-control communication-textarea" name="parties[]" placeholder="• Party name" rows="3">${item.parties || ''}</textarea>
+                                    </td>
+                                    <td>
+                                        <textarea class="form-control communication-textarea" name="frequency[]" placeholder="When to communicate" rows="3">${item.frequency || ''}</textarea>
+                                    </td>
+                                    <td>
+                                        <select class="form-control communication-select" name="means[]">
+                                            <option value="" disabled ${!item.means ? 'selected' : ''}>Select method</option>
+                                            <option value="Email" ${item.means === 'Email' ? 'selected' : ''}>Email</option>
+                                            <option value="Newsletters" ${item.means === 'Newsletters' ? 'selected' : ''}>Newsletters</option>
+                                            <option value="Training materials" ${item.means === 'Training materials' ? 'selected' : ''}>Training materials</option>
+                                            <option value="Meetings" ${item.means === 'Meetings' ? 'selected' : ''}>Meetings</option>
+                                            <option value="Portal" ${item.means === 'Portal' ? 'selected' : ''}>Company Portal</option>
+                                            <option value="Phone" ${item.means === 'Phone' ? 'selected' : ''}>Phone</option>
+                                            <option value="SMS" ${item.means === 'SMS' ? 'selected' : ''}>SMS</option>
+                                            <option value="Social Media" ${item.means === 'Social Media' ? 'selected' : ''}>Social Media</option>
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <select class="form-control communication-select" name="responsibility[]">
+                                            <option value="" disabled ${!item.responsibility ? 'selected' : ''}>Select responsibility</option>
+                                            <option value="Legal" ${item.responsibility === 'Legal' ? 'selected' : ''}>Legal</option>
+                                            <option value="BCSC" ${item.responsibility === 'BCSC' ? 'selected' : ''}>BCSC</option>
+                                            <option value="BC Manager" ${item.responsibility === 'BC Manager' ? 'selected' : ''}>BC Manager</option>
+                                            <option value="BCMS Manager" ${item.responsibility === 'BCMS Manager' ? 'selected' : ''}>BCMS Manager</option>
+                                            <option value="Management" ${item.responsibility === 'Management' ? 'selected' : ''}>Management</option>
+                                            <option value="HR" ${item.responsibility === 'HR' ? 'selected' : ''}>HR</option>
+                                            <option value="IT" ${item.responsibility === 'IT' ? 'selected' : ''}>IT</option>
+                                            <option value="Operations" ${item.responsibility === 'Operations' ? 'selected' : ''}>Operations</option>
+                                        </select>
+                                    </td>
+                                    <td class="text-center">
+                                        <button type="button" class="btn btn-danger btn-sm communication-delete-btn" title="Delete row">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            `;
+                            modal.find('#communicationTableBody').append(rowHtml);
+                        });
+
+                        // Update the row counter
+                        window.communicationRowCount = communicationMatrixData.length;
+                    }
+                } catch (e) {
+                    console.log('Error parsing Communication Matrix data:', e);
+                    // Keep default table if parsing fails
+                }
+            }
+        }
+        
+        function loadMultiSelectValues() {
+            var modal = _modalManager.getModal();
+            
+            // Load recovery strategies
+            var recoveryStrategiesInput = modal.find('input[name="recoveryStrategies"]');
+            if (recoveryStrategiesInput.length > 0 && recoveryStrategiesInput.val()) {
+                var recoveryStrategiesText = recoveryStrategiesInput.val();
+                // Try to match text with option values
+                modal.find('#recoveryStrategiesSelect option').each(function() {
+                    if (recoveryStrategiesText.includes($(this).text())) {
+                        $(this).prop('selected', true);
+                    }
+                });
+                modal.find('#recoveryStrategiesSelect').trigger('change');
+            }
+            
+            // Load linked processes
+            var linkedProcessInput = modal.find('input[name="linkedProcess"]');
+            if (linkedProcessInput.length > 0 && linkedProcessInput.val()) {
+                var linkedProcessText = linkedProcessInput.val();
+                var selectedProcessIds = [];
+                modal.find('#linkedProcessesSelect option').each(function() {
+                    if (linkedProcessText.includes($(this).text())) {
+                        $(this).prop('selected', true);
+                        selectedProcessIds.push($(this).val());
+                    }
+                });
+                modal.find('#linkedProcessesSelect').trigger('change');
+
+                // Load RTO table and dependency panels for existing processes
+                if (selectedProcessIds.length > 0) {
+                    setTimeout(function() {
+                        loadProcessRTOTable(selectedProcessIds);
+                        modal.find('#processRTOContainer').show();
+                    }, 500); // Small delay to ensure Select2 is fully initialized
+                }
+            }
+            
+            // Load teams
+            var teamsInput = modal.find('input[name="teams"]');
+            if (teamsInput.length > 0 && teamsInput.val()) {
+                var teamsText = teamsInput.val();
+                modal.find('#tblTeamId option').each(function() {
+                    if (teamsText.includes($(this).text())) {
+                        $(this).prop('selected', true);
+                    }
+                });
+                modal.find('#tblTeamId').trigger('change');
+            }
+
+            // Load vendors
+            var vendorsInput = modal.find('input[name="vendorsIds"]');
+            if (vendorsInput.length > 0 && vendorsInput.val()) {
+                var vendorsIds = vendorsInput.val().split(',');
+                modal.find('#vendorsIds option').each(function() {
+                    if (vendorsIds.includes($(this).val())) {
+                        $(this).prop('selected', true);
+                    }
+                });
+                modal.find('#vendorsIds').trigger('change');
+            }
+
+            // Load Contact Detail fields
+
+            // Load UserId (Syncfusion single select)
+            var userIdInput = modal.find('input[name="userId"]');
+            if (userIdInput.length > 0 && userIdInput.val()) {
+                try {
+                    var userIdDropdown = modal.find('#userId').data('ej-dropdowntree');
+                    if (userIdDropdown) {
+                        userIdDropdown.setValue(userIdInput.val());
+                    }
+                } catch (e) {
+                    console.log('Error setting userId value:', e);
+                }
+            }
+
+            // Load TeamsIds (Select2 multi-select)
+            var teamsIdsInput = modal.find('input[name="teamsIds"]');
+            if (teamsIdsInput.length > 0 && teamsIdsInput.val()) {
+                var teamsIds = teamsIdsInput.val().split(',');
+                modal.find('#teamsIds option').each(function() {
+                    if (teamsIds.includes($(this).val())) {
+                        $(this).prop('selected', true);
+                    }
+                });
+                modal.find('#teamsIds').trigger('change');
+            }
+
+            // Load BCPRoleIds (Syncfusion multi-select)
+            var bcpRoleIdsInput = modal.find('input[name="bcpRoleIds"]');
+            if (bcpRoleIdsInput.length > 0 && bcpRoleIdsInput.val()) {
+                try {
+                    var bcpRoleDropdown = modal.find('#bcpRoleIds').data('ej-dropdowntree');
+                    if (bcpRoleDropdown) {
+                        var roleIds = bcpRoleIdsInput.val().split(',');
+                        bcpRoleDropdown.setValue(roleIds);
+                    }
+                } catch (e) {
+                    console.log('Error setting bcpRoleIds value:', e);
+                }
+            }
+
+            // Load BackUBCPRoleIds (Syncfusion multi-select)
+            var backUBCPRoleIdsInput = modal.find('input[name="backUBCPRoleIds"]');
+            if (backUBCPRoleIdsInput.length > 0 && backUBCPRoleIdsInput.val()) {
+                try {
+                    var backupRoleDropdown = modal.find('#backUBCPRoleIds').data('ej-dropdowntree');
+                    if (backupRoleDropdown) {
+                        var backupRoleIds = backUBCPRoleIdsInput.val().split(',');
+                        backupRoleDropdown.setValue(backupRoleIds);
+                    }
+                } catch (e) {
+                    console.log('Error setting backUBCPRoleIds value:', e);
+                }
+            }
+
+            // Load existing team cards and vendor cards in edit mode
+            setTimeout(function() {
+                handleTeamSelectionChange();
+                handleVendorIdsChange(modal);
+            }, 1000); // Delay to ensure dropdowns are initialized
+        }
+
+        function loadProcessRTOTable(processIds) {
+            if (!processIds || processIds.length === 0) {
+                return;
+            }
+
+            // Convert to integer array
+            var processIdsArray = processIds.map(function(id) {
+                return parseInt(id);
+            });
+            debugger;
+            // Call the backend method to get processes with RTO and dependencies
+            _bcPlansService.getProcessesWithRTO(
+                processIdsArray
+            )
+                .done(function(result) {
+                    var modal = _modalManager.getModal();
+
+                    // Update RTO table
+                    var tableBody = modal.find('#processRTOTableBody');
+                    tableBody.empty();
+
+                    if (result && result.length > 0) {
+                        result.forEach(function(item) {
+                            var row = '<tr>' +
+                                '<td>' + (item.processName || 'Unknown Process') + '</td>' +
+                                '<td>' + (item.rto || 'Not Defined') + '</td>' +
+                                '</tr>';
+                            tableBody.append(row);
+                        });
+
+                        // Also update dependency panels with the same data
+                        createDependencyPanels(result);
+                    } else {
+                        var emptyRow = '<tr><td colspan="2" class="text-center text-muted">No RTO data available for selected processes</td></tr>';
+                        tableBody.append(emptyRow);
+
+                        // Clear dependency panels
+                        clearDependencyPanels();
+                    }
+                })
+                .fail(function(error) {
+                    console.error('Error loading process RTO data:', error);
+                    var modal = _modalManager.getModal();
+                    var tableBody = modal.find('#processRTOTableBody');
+                    tableBody.empty();
+                    var errorRow = '<tr><td colspan="2" class="text-center text-danger">Error loading RTO data</td></tr>';
+                    tableBody.append(errorRow);
+
+                    // Clear dependency panels on error
+                    clearDependencyPanels();
+                });
+        }
+
+        function createDependencyPanels(processesData) {
+            var modal = _modalManager.getModal();
+            var container = modal.find('#processDependencyContainer');
+
+            // Clear existing panels
+            container.empty();
+
+            if (!processesData || processesData.length === 0) {
+                container.html('<div id="noDependencyMessage" class="text-center text-muted"><i class="fas fa-info-circle"></i><p>No dependency data available for selected processes.</p></div>');
+                return;
+            }
+
+            processesData.forEach(function(process) {
+                createSingleDependencyPanel(process, container);
+            });
+
+            // Auto-expand first panel
+            setTimeout(function() {
+                container.find('.dependency-panel:first .dependency-panel-header').click();
+            }, 100);
+        }
+
+        function getDependencyLevelBadge(jsonData) {
+            if (!jsonData || jsonData === '') {
+                return '';
+            }
+
+            try {
+                var dependencies = JSON.parse(jsonData);
+                if (!dependencies || dependencies.length === 0) {
+                    return '';
+                }
+
+                // Find the highest dependency level
+                var maxLevel = 0;
+                dependencies.forEach(function(dep) {
+                    var level = parseInt(dep.dependencyLevel || 0);
+                    if (level > maxLevel) {
+                        maxLevel = level;
+                    }
+                });
+
+                // Convert level to text and badge style
+                var levelText = '';
+                var badgeClass = '';
+
+                if (maxLevel >= 3) {
+                    levelText = 'High';
+                    badgeClass = 'badge-danger';
+                } else if (maxLevel >= 2) {
+                    levelText = 'Medium';
+                    badgeClass = 'badge-warning';
+                } else if (maxLevel >= 1) {
+                    levelText = 'Low';
+                    badgeClass = 'badge-success';
+                } else {
+                    return '';
+                }
+
+                return '<span class="badge1 ' + badgeClass + ' ml-1">' + levelText + '</span>';
+            } catch (e) {
+                console.error('Error parsing dependency JSON for badge:', e);
+                return '';
+            }
+        }
+
+        function createSingleDependencyPanel(process, container) {
+            var panelId = 'dependency-panel-' + process.processId;
+            var hasUpstream = process.upstreamDependenciesJson && process.upstreamDependenciesJson !== '';
+            var hasDownstream = process.downstreamDependenciesJson && process.downstreamDependenciesJson !== '';
+            var hasExternal = process.externalDependenciesJson && process.externalDependenciesJson !== '';
+
+            // Get dependency level badges
+            var upstreamBadge = hasUpstream ? getDependencyLevelBadge(process.upstreamDependenciesJson) : '';
+            var downstreamBadge = hasDownstream ? getDependencyLevelBadge(process.downstreamDependenciesJson) : '';
+            var externalBadge = hasExternal ? getDependencyLevelBadge(process.externalDependenciesJson) : '';
+
+            var panelHtml = `
+                <div class="dependency-panel" id="${panelId}">
+                    <div class="dependency-panel-header collapsed" data-toggle="collapse" data-target="#${panelId}-content" aria-expanded="false">
+                        <strong>${process.processName}</strong>
+                        <i class="fas fa-chevron-down float-right chevron"></i>
+                    </div>
+                    <div id="${panelId}-content" class="collapse">
+                        <div class="dependency-tabs">
+                            <ul class="nav nav-tabs" role="tablist">
+                                <li class="nav-item">
+                                    <a class="nav-link active" data-toggle="tab" href="#${panelId}-upstream" role="tab">
+                                        <i class="fas fa-arrow-up"></i> Upstream
+                                        ${upstreamBadge}
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" data-toggle="tab" href="#${panelId}-downstream" role="tab">
+                                        <i class="fas fa-arrow-down"></i> Downstream
+                                        ${downstreamBadge}
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" data-toggle="tab" href="#${panelId}-external" role="tab">
+                                        <i class="fas fa-external-link-alt"></i> External
+                                        ${externalBadge}
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="tab-content dependency-tab-content">
+                            <div class="tab-pane fade show active" id="${panelId}-upstream" role="tabpanel">
+                                ${createDependencyTable(process.upstreamDependenciesJson, 'upstream')}
+                            </div>
+                            <div class="tab-pane fade" id="${panelId}-downstream" role="tabpanel">
+                                ${createDependencyTable(process.downstreamDependenciesJson, 'downstream')}
+                            </div>
+                            <div class="tab-pane fade" id="${panelId}-external" role="tabpanel">
+                                ${createDependencyTable(process.externalDependenciesJson, 'external')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            container.append(panelHtml);
+
+            // Add click handler for panel header
+            var panel = container.find('#' + panelId);
+            panel.find('.dependency-panel-header').on('click', function() {
+                $(this).toggleClass('collapsed');
+            });
+        }
+
+        function createDependencyTable(jsonData, type) {
+            if (!jsonData || jsonData === '') {
+                return '<div class="no-dependencies-message"><i class="fas fa-info-circle text-muted"></i><p>No ' + type + ' dependencies defined for this process.</p></div>';
+            }
+
+            try {
+                var dependencies = JSON.parse(jsonData);
+                if (!dependencies || dependencies.length === 0) {
+                    return '<div class="no-dependencies-message"><i class="fas fa-info-circle text-muted"></i><p>No ' + type + ' dependencies found.</p></div>';
+                }
+
+                return createDependencyTableHTML(dependencies, type);
+            } catch (e) {
+                console.error('Error parsing ' + type + ' dependencies JSON:', e);
+                return '<div class="no-dependencies-message text-danger"><i class="fas fa-exclamation-triangle"></i><p>Error loading ' + type + ' dependencies data.</p></div>';
+            }
+        }
+
+        function createDependencyTableHTML(dependencies, type) {
+            if (type === 'external') {
+                return createExternalDependencyTable(dependencies);
+            } else {
+                return createInternalDependencyTable(dependencies, type);
+            }
+        }
+
+        function createInternalDependencyTable(dependencies, type) {
+            var tableHtml = `
+                <div class="table-responsive">
+                    <table class="table table-bordered dependency-table">
+                        <thead>
+                            <tr>
+                                <th width="25%">Department</th>
+                                <th width="45%">Process</th>
+                                <th width="30%">Dependency Level</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            // Group dependencies by department for rowspan
+            var groupedDependencies = {};
+            var validDeps = [];
+
+            dependencies.forEach(function(dep) {
+                var depType = dep.type || dep.Type;
+                var expectedType = type === 'upstream' ? 'Upstream' : 'Downstream';
+
+                if (depType === expectedType) {
+                    var deptName = dep.departmentName || dep.DepartmentName || 'Unknown Department';
+                    var processTitle = dep.processTitle || dep.ProcessTitle || 'Unknown Process';
+                    var dependencyLevel = dep.dependencyLevel || dep.DependencyLevel || 1;
+
+                    var depData = {
+                        departmentName: deptName,
+                        processTitle: processTitle,
+                        dependencyLevel: dependencyLevel
+                    };
+
+                    validDeps.push(depData);
+
+                    if (!groupedDependencies[deptName]) {
+                        groupedDependencies[deptName] = [];
+                    }
+                    groupedDependencies[deptName].push(depData);
+                }
+            });
+
+            if (validDeps.length === 0) {
+                tableHtml += '<tr><td colspan="3" class="text-center text-muted">No dependencies found</td></tr>';
+            } else {
+                Object.keys(groupedDependencies).forEach(function(deptName) {
+                    var deptProcesses = groupedDependencies[deptName];
+                    deptProcesses.forEach(function(process, index) {
+                        var isFirstInDept = index === 0;
+                        var rowspan = deptProcesses.length;
+
+                        tableHtml += '<tr>';
+
+                        if (isFirstInDept) {
+                            if (rowspan > 1) {
+                                tableHtml += `<td rowspan="${rowspan}" class="align-middle"><strong>${deptName}</strong></td>`;
+                            } else {
+                                tableHtml += `<td class="align-middle"><strong>${deptName}</strong></td>`;
+                            }
+                        }
+
+                        var levelText = process.dependencyLevel == 3 ? 'High' : (process.dependencyLevel == 2 ? 'Medium' : 'Low');
+                        var levelClass = process.dependencyLevel == 3 ? 'badge-danger' : (process.dependencyLevel == 2 ? 'badge-warning' : 'badge-success');
+
+                        tableHtml += `
+                            <td class="align-middle">${process.processTitle}</td>
+                            <td class="text-center">
+                                <span class="badge1 ${levelClass}">${levelText}</span>
+                            </td>
+                        </tr>`;
+                    });
+                });
+            }
+
+            tableHtml += '</tbody></table></div>';
+            return tableHtml;
+        }
+
+        function createExternalDependencyTable(dependencies) {
+            var tableHtml = `
+                <div class="table-responsive">
+                    <table class="table table-bordered dependency-table">
+                        <thead>
+                            <tr>
+                                <th width="30%">Vendor</th>
+                                <th width="40%">Service</th>
+                                <th width="30%">Dependency Level</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            var validDeps = dependencies.filter(function(dep) {
+                var depType = dep.type || dep.Type;
+                return depType === 'External';
+            });
+
+            if (validDeps.length === 0) {
+                tableHtml += '<tr><td colspan="3" class="text-center text-muted">No external dependencies found</td></tr>';
+            } else {
+                // Group dependencies by vendor for rowspan
+                var groupedDependencies = {};
+                var processedDeps = [];
+
+                validDeps.forEach(function(dep) {
+                    var vendorName = dep.vendorName || dep.VendorName || 'Unknown Vendor';
+                    var serviceName = dep.serviceName || dep.ServiceName || 'Unknown Service';
+                    var dependencyLevel = dep.dependencyLevel || dep.DependencyLevel || 1;
+
+                    var depData = {
+                        vendorName: vendorName,
+                        serviceName: serviceName,
+                        dependencyLevel: dependencyLevel
+                    };
+
+                    processedDeps.push(depData);
+
+                    if (!groupedDependencies[vendorName]) {
+                        groupedDependencies[vendorName] = [];
+                    }
+                    groupedDependencies[vendorName].push(depData);
+                });
+
+                Object.keys(groupedDependencies).forEach(function(vendorName) {
+                    var vendorServices = groupedDependencies[vendorName];
+                    vendorServices.forEach(function(service, index) {
+                        var isFirstInVendor = index === 0;
+                        var rowspan = vendorServices.length;
+
+                        tableHtml += '<tr>';
+
+                        if (isFirstInVendor) {
+                            if (rowspan > 1) {
+                                tableHtml += `<td rowspan="${rowspan}" class="align-middle"><strong>${vendorName}</strong></td>`;
+                            } else {
+                                tableHtml += `<td class="align-middle"><strong>${vendorName}</strong></td>`;
+                            }
+                        }
+
+                        var levelText = service.dependencyLevel == 3 ? 'High' : (service.dependencyLevel == 2 ? 'Medium' : 'Low');
+                        var levelClass = service.dependencyLevel == 3 ? 'badge-danger' : (service.dependencyLevel == 2 ? 'badge-warning' : 'badge-success');
+
+                        tableHtml += `
+                            <td class="align-middle">${service.serviceName}</td>
+                            <td class="text-center">
+                                <span class="badge1 ${levelClass}">${levelText}</span>
+                            </td>
+                        </tr>`;
+                    });
+                });
+            }
+
+            tableHtml += '</tbody></table></div>';
+            return tableHtml;
+        }
+
+        function clearDependencyPanels() {
+            var modal = _modalManager.getModal();
+            var container = modal.find('#processDependencyContainer');
+            container.html('<div id="noDependencyMessage" class="text-center text-muted"><i class="fas fa-info-circle"></i><p>Select processes in the Linked Processes section to view their dependencies.</p></div>');
+        }
+
+		          $('#OpenTblTeamLookupTableButton').click(function () {
+
+            var bcPlan = _$bcPlanInformationForm.serializeFormToObject();
+
+            _BCPlantblTeamLookupTableModal.open({ id: bcPlan.tblTeamId, displayName: bcPlan.tblTeamTeamName }, function (data) {
+                _$bcPlanInformationForm.find('input[name=tblTeamTeamName]').val(data.displayName); 
+                _$bcPlanInformationForm.find('input[name=tblTeamId]').val(data.id); 
+            });
+        });
+		
+		$('#ClearTblTeamTeamNameButton').click(function () {
+                _$bcPlanInformationForm.find('input[name=tblTeamTeamName]').val(''); 
+                _$bcPlanInformationForm.find('input[name=tblTeamId]').val(''); 
+        });
+		
+        $('#OpenBCRevoveryStrategyLookupTableButton').click(function () {
+
+            var bcPlan = _$bcPlanInformationForm.serializeFormToObject();
+
+            _BCPlanbcRevoveryStrategyLookupTableModal.open({ id: bcPlan.bcRevoveryStrategyId, displayName: bcPlan.bcRevoveryStrategyTitle }, function (data) {
+                _$bcPlanInformationForm.find('input[name=bcRevoveryStrategyTitle]').val(data.displayName); 
+                _$bcPlanInformationForm.find('input[name=bcRevoveryStrategyId]').val(data.id); 
+            });
+        });
+		
+		$('#ClearBCRevoveryStrategyTitleButton').click(function () {
+                _$bcPlanInformationForm.find('input[name=bcRevoveryStrategyTitle]').val(''); 
+                _$bcPlanInformationForm.find('input[name=bcRevoveryStrategyId]').val(''); 
+        });
+		
+        $('#OpenBIProcessLookupTableButton').click(function () {
+
+            var bcPlan = _$bcPlanInformationForm.serializeFormToObject();
+
+            _BCPlanbiProcessLookupTableModal.open({ id: bcPlan.biProcessId, displayName: bcPlan.biProcessTitle }, function (data) {
+                _$bcPlanInformationForm.find('input[name=biProcessTitle]').val(data.displayName); 
+                _$bcPlanInformationForm.find('input[name=biProcessId]').val(data.id); 
+            });
+        });
+		
+		$('#ClearBIProcessTitleButton').click(function () {
+                _$bcPlanInformationForm.find('input[name=biProcessTitle]').val(''); 
+                _$bcPlanInformationForm.find('input[name=biProcessId]').val(''); 
+        });
+		
+
+
+        this.save = function () {
+            if (!_$bcPlanInformationForm.valid()) {
+                return;
+            }
+            if ($('#tblTeamId').prop('required') && (!$('#tblTeamId').val() || $('#tblTeamId').val().length === 0)) {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('TblTeam')));
+                return;
+            }
+            if ($('#BCPlan_BCRevoveryStrategyId').prop('required') && $('#BCPlan_BCRevoveryStrategyId').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('BCRevoveryStrategy')));
+                return;
+            }
+            if ($('#BCPlan_BIProcessId').prop('required') && $('#BCPlan_BIProcessId').val() == '') {
+                abp.message.error(app.localize('{0}IsRequired', app.localize('BIProcess')));
+                return;
+            }
+
+            var modal = _modalManager.getModal();
+            var bcPlan = _$bcPlanInformationForm.serializeFormToObject();
+            
+            // Collect RACI matrix data
+            var raciMatrixData = {
+                headers: [],
+                activities: []
+            };
+            
+            // Collect headers (roles) - skip first 3 columns (Roles & Responsibilities, Category, Time Frame)
+            modal.find('#raci-table thead tr th').each(function(index) {
+                if (index > 2) {
+                    var headerText = $(this).text().replace('↕', '').replace('×', '').trim();
+                    raciMatrixData.headers.push(headerText);
+                }
+            });
+            
+            // Collect activities and responsibilities
+            modal.find('#raci-table tbody tr').each(function() {
+                var $row = $(this);
+                var activityName = $row.find('td:first').text().replace('↔', '').replace('×', '').trim();
+                var category = $row.find('.category-dropdown').val() || '';
+                var timeFrame = $row.find('.time-frame').val() || '';
+                
+                var rowData = {
+                    activity: activityName.toLowerCase().replace(/\s+/g, '-'),
+                    name: activityName,
+                    category: category,
+                    timeFrame: timeFrame,
+                    roles: []
+                };
+                
+                // Collect RACI assignments for each role
+                $row.find('.cell-dropzone').each(function(index) {
+                    var roleIndex = index;
+                    if (roleIndex < raciMatrixData.headers.length) {
+                        var raciTags = [];
+                        $(this).find('.raci-tag, .fixed-raci-tag').each(function() {
+                            raciTags.push($(this).text().trim());
+                        });
+                        
+                        rowData.roles.push({
+                            role: raciMatrixData.headers[roleIndex],
+                            responsibility: raciTags.join(',')
+                        });
+                    }
+                });
+                
+                raciMatrixData.activities.push(rowData);
+            });
+            
+            // Collect recovery strategies
+            var selectedRecoveryStrategies = modal.find('#recoveryStrategiesSelect').val() || [];
+            var recoveryStrategiesText = modal.find('#recoveryStrategiesSelect option:selected').map(function() {
+                return $(this).text();
+            }).get().join(', ');
+            
+            // Collect linked processes
+            var selectedLinkedProcesses = modal.find('#linkedProcessesSelect').val() || [];
+            var linkedProcessesText = modal.find('#linkedProcessesSelect option:selected').map(function() {
+                return $(this).text();
+            }).get().join(', ');
+            
+            // Collect teams - save IDs instead of names
+            var selectedTeams = modal.find('#tblTeamId').val() || [];
+            var teamsIds = selectedTeams.join(',');
+
+            // Collect vendors
+            var selectedVendors = modal.find('#vendorsIds').val() || [];
+            var vendorsIds = selectedVendors.join(', ');
+
+            // Collect Contact Detail fields
+            // Primary Responsibility (Single select Syncfusion dropdown)
+            var userIdValue = '';
+            try {
+                var userIdDropdown = modal.find('#userId').data('ej-dropdowntree');
+                if (userIdDropdown) {
+                    userIdValue = userIdDropdown.getValue() || '';
+                }
+            } catch (e) {
+                console.log('Error getting userId value:', e);
+            }
+
+            // Teams (Select2 multi-select) - this is different from the other teams dropdown
+            var selectedTeamsIds = modal.find('#teamsIds').val() || [];
+            var teamsIdsValue = selectedTeamsIds.join(', ');
+
+            // BCP Role IDs (Multi-select Syncfusion dropdown)
+            var bcpRoleIdsValue = '';
+            try {
+                var bcpRoleDropdown = modal.find('#bcpRoleIds').data('ej-dropdowntree');
+                if (bcpRoleDropdown) {
+                    var bcpRoleValues = bcpRoleDropdown.getValue() || [];
+                    bcpRoleIdsValue = Array.isArray(bcpRoleValues) ? bcpRoleValues.join(', ') : bcpRoleValues;
+                }
+            } catch (e) {
+                console.log('Error getting bcpRoleIds value:', e);
+            }
+
+            // Backup BCP Role IDs (Multi-select Syncfusion dropdown)
+            var backUBCPRoleIdsValue = '';
+            try {
+                var backupRoleDropdown = modal.find('#backUBCPRoleIds').data('ej-dropdowntree');
+                if (backupRoleDropdown) {
+                    var backupRoleValues = backupRoleDropdown.getValue() || [];
+                    backUBCPRoleIdsValue = Array.isArray(backupRoleValues) ? backupRoleValues.join(', ') : backupRoleValues;
+                }
+            } catch (e) {
+                console.log('Error getting backUBCPRoleIds value:', e);
+            }
+
+            // Collect Communication Matrix data
+            var communicationMatrixData = [];
+            modal.find('#communicationTableBody tr').each(function() {
+                var $row = $(this);
+                var communicationItem = {
+                    serialNumber: parseInt($row.find('.serial-number').text()) || 0,
+                    content: $row.find('textarea[name="content[]"]').val() || '',
+                    parties: $row.find('textarea[name="parties[]"]').val() || '',
+                    frequency: $row.find('textarea[name="frequency[]"]').val() || '',
+                    means: $row.find('select[name="means[]"]').val() || '',
+                    responsibility: $row.find('select[name="responsibility[]"]').val() || ''
+                };
+                communicationMatrixData.push(communicationItem);
+            });
+
+            // Add BCP Builder data to bcPlan object
+            bcPlan.disruptionJson = JSON.stringify(raciMatrixData);
+            bcPlan.communicationJson = JSON.stringify(communicationMatrixData);
+            bcPlan.recoveryStrategies = recoveryStrategiesText;
+            bcPlan.linkedProcess = linkedProcessesText;
+            bcPlan.teams = teamsIds;
+            bcPlan.vendorsIds = vendorsIds;
+
+            // Add Contact Detail fields
+            bcPlan.userId = userIdValue;
+            bcPlan.teamsIds = teamsIdsValue;
+            bcPlan.bcpRoleIds = bcpRoleIdsValue;
+            bcPlan.backUBCPRoleIds = backUBCPRoleIdsValue;
+            
+            // Check for upload mode, create mode, or regular attachment mode
+            var isUploadMode = modal.find('input[name="isAttachmentUploadMode"]').length > 0;
+            var isCreateMode = modal.find('input[name="isAttachmentCreateMode"]').length > 0;
+            
+            if (isUploadMode) {
+                bcPlan.isAttachment = true;
+            } else if (isCreateMode) {
+                bcPlan.isAttachment = false;
+            } else {
+                bcPlan.isAttachment = modal.find('input[name="isAttachment"]:checked').val() === 'true';
+            }
+            
+			 _modalManager.setBusy(true);
+			 _bcPlansService.createOrEdit(
+				bcPlan
+			 ).done(function () {
+               abp.notify.info(app.localize('SavedSuccessfully'));
+               _modalManager.close();
+               abp.event.trigger('app.createOrEditBCPlanModalSaved');
+			 }).always(function () {
+               _modalManager.setBusy(false);
+			});
+        };
+
+
+        // Global array for file uploads
+        var bcplanAllFiles = [];
+        
+        // File upload functionality
+        function setupBCPlanAttachmentPanel() {
+            var $area = $('#bcplanUploadArea');
+            var $input = $('#BCPlanFiles');
+            var $preview = $('#BCPlanFilesPreview');
+
+            // Prevent click bubbling from input to area
+            $input.on('click', function (e) {
+                e.stopPropagation();
+            });
+
+            // Click to open file dialog
+            $area.on('click', function () { 
+                $input.click(); 
+            });
+
+            // Drag and drop handlers
+            $area.on('dragover', function (e) {
+                e.preventDefault();
+                $area.addClass('highlight');
+            });
+
+            $area.on('dragleave', function () {
+                $area.removeClass('highlight');
+            });
+
+            $area.on('drop', function (e) {
+                e.preventDefault();
+                $area.removeClass('highlight');
+                var newFiles = Array.from(e.originalEvent.dataTransfer.files);
+                addBCPlanFiles(newFiles);
+            });
+
+            $input.on('change', function () {
+                var newFiles = Array.from(this.files);
+                addBCPlanFiles(newFiles);
+            });
+
+            function addBCPlanFiles(newFiles) {
+                newFiles.forEach(function (file) {
+                    if (isValidBCPlanFileType(file)) {
+                        // Check for duplicates
+                        var isDuplicate = bcplanAllFiles.some(function (existingFile) {
+                            return existingFile.name === file.name && existingFile.size === file.size;
+                        });
+
+                        if (!isDuplicate) {
+                            bcplanAllFiles.push(file);
+                            displayBCPlanFile(file, $preview);
+                        } else {
+                            abp.notify.warn('File already added: ' + file.name);
+                        }
+                    }
+                });
+                
+                updateBCPlanInputFiles('#BCPlanFiles', bcplanAllFiles);
+            }
+        }
+
+        function displayBCPlanFile(file, $preview) {
+            var fileId = 'file_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            var iconClass = getBCPlanFileIcon(file.name);
+            var isImage = file.type.startsWith('image/');
+
+            var fileHtml = `
+                <div class="file-item" id="${fileId}">
+                    <div class="file-preview">
+                        ${isImage ? 
+                            `<img src="${URL.createObjectURL(file)}" alt="${file.name}" class="preview-img" />` : 
+                            `<i class="${iconClass}"></i>`
+                        }
+                    </div>
+                    <span class="file-name" title="${file.name}">
+                        ${file.name.length > 20 ? file.name.substring(0, 17) + '...' : file.name}
+                    </span>
+                    <button type="button" class="btn btn-sm btn-danger delete-cross" onclick="removeBCPlanFile('${fileId}', '${file.name}')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `;
+
+            $preview.append(fileHtml);
+        }
+
+        function getBCPlanFileIcon(fileName) {
+            var extension = fileName.toLowerCase().split('.').pop();
+            switch (extension) {
+                case 'pdf': return 'fas fa-file-pdf text-danger';
+                case 'doc':
+                case 'docx': return 'fas fa-file-word text-primary';
+                case 'xls':
+                case 'xlsx': return 'fas fa-file-excel text-success';
+                case 'ppt':
+                case 'pptx': return 'fas fa-file-powerpoint text-warning';
+                case 'jpg':
+                case 'jpeg':
+                case 'png':
+                case 'gif':
+                case 'bmp':
+                case 'webp': return 'fas fa-file-image text-info';
+                default: return 'fas fa-file text-secondary';
+            }
+        }
+
+        function isValidBCPlanFileType(file) {
+            var allowedTypes = [
+                'application/msword',
+                'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                'application/vnd.ms-excel',
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                'application/vnd.ms-powerpoint',
+                'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+                'application/pdf',
+                'image/jpeg',
+                'image/jpg',
+                'image/png',
+                'image/gif',
+                'image/bmp',
+                'image/webp'
+            ];
+            
+            if (!allowedTypes.includes(file.type)) {
+                abp.notify.error('Invalid file type: ' + file.name);
+                return false;
+            }
+            
+            if (file.size > 10 * 1024 * 1024) { // 10MB limit
+                abp.notify.error('File too large: ' + file.name + '. Maximum size is 10MB.');
+                return false;
+            }
+            
+            return true;
+        }
+
+        function updateBCPlanInputFiles(inputSelector, filesArray) {
+            var $input = $(inputSelector);
+            var dt = new DataTransfer();
+            
+            filesArray.forEach(function(file) {
+                dt.items.add(file);
+            });
+            
+            $input[0].files = dt.files;
+        }
+
+        // Global function to remove files
+        window.removeBCPlanFile = function(fileId, fileName) {
+            // Remove from DOM
+            $('#' + fileId).remove();
+            
+            // Remove from files array
+            bcplanAllFiles = bcplanAllFiles.filter(function(file) {
+                return file.name !== fileName;
+            });
+            
+            // Update input files
+            updateBCPlanInputFiles('#BCPlanFiles', bcplanAllFiles);
+            
+            abp.notify.success('File removed: ' + fileName);
+        };
+
+        // Team Cards Functionality
+        function setupTeamCardsEvents(modal) {
+           // var modal = _modalManager.getModal();
+
+            // Event handlers for each team dropdown separately
+            modal.find('#tblTeamId').on('change', function() {
+                handleTblTeamIdChange(modal);
+            });
+
+            modal.find('#teamsIds').on('change', function() {
+                handleTeamsIdsChange(modal);
+            });
+
+            modal.find('#vendorsIds').on('change', function() {
+                handleVendorIdsChange(modal);
+            });
+        }
+
+        function handleTblTeamIdChange(modal) {
+            var tblTeamIds = modal.find('#tblTeamId').val() || [];
+
+            if (tblTeamIds.length > 0) {
+                loadTeamCards(tblTeamIds, '#tblTeamCards');
+            } else {
+                hideTeamCards('#tblTeamCards');
+            }
+        }
+
+        function handleTeamsIdsChange(modal) {
+            var teamsIds = modal.find('#teamsIds').val() || [];
+
+            if (teamsIds.length > 0) {
+                loadTeamCards(teamsIds, '#teamsIdsCards');
+            } else {
+                hideTeamCards('#teamsIdsCards');
+            }
+        }
+
+        function handleVendorIdsChange(modal) {
+            var vendorIds = modal.find('#vendorsIds').val() || [];
+
+            if (vendorIds.length > 0) {
+                loadVendorCards(vendorIds, '#vendorCards');
+            } else {
+                hideVendorCards('#vendorCards');
+            }
+        }
+
+        // Legacy function for backward compatibility - now calls all handlers
+        function handleTeamSelectionChange(modal) {
+            handleTblTeamIdChange(modal);
+            handleTeamsIdsChange(modal);
+            handleVendorIdsChange(modal);
+        }
+
+        function loadTeamCards(teamIds, containerSelector) {
+            // Show loading state
+            $(containerSelector).show();
+            $(containerSelector).html('<div class="text-center p-3"><i class="fas fa-spinner fa-spin"></i> Loading teams...</div>');
+
+            // Make AJAX call to get team details
+            $.ajax({
+                url: '/App/BCPlans/GetTeamDetails',
+                type: 'POST',
+                data: { teamIds: teamIds },
+                success: function(response) {
+                    if (response.success) {
+                        debugger
+                        generateTeamCards(response.result.data, containerSelector);
+                    } else {
+                        $(containerSelector).html('<div class="alert alert-danger">Error: ' + response.message + '</div>');
+                    }
+                },
+                error: function() {
+                    $(containerSelector).html('<div class="alert alert-danger">Failed to load team details</div>');
+                }
+            });
+        }
+
+        function generateTeamCards(teams, containerSelector) {
+            var cardsHtml = '';
+
+            teams.forEach(function(team) {
+                cardsHtml += createTeamCardHtml(team);
+            });
+
+            $(containerSelector).html(cardsHtml);
+        }
+
+        function createTeamCardHtml(team) {
+            var leadSection = '';
+            if (team.teamLeader) {
+                leadSection = `
+                    <div class="team-lead">
+                        <img alt="Team lead" src="${team.teamLeader.profilePictureUrl}" onerror="this.src='/images/default-avatar.png'" />
+                        <div class="team-lead-text">
+                            <span class="">Team Lead</span>
+                            <span class="name">${team.teamLeader.fullName}</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            var avatarsHtml = '';
+            var memberCount = 0;
+
+            if (team.teamMembers && team.teamMembers.length > 0) {
+                memberCount = team.teamMembers.length;
+                var visibleMembers = team.teamMembers.slice(0, 3);
+                var remainingMembers = team.teamMembers.slice(3);
+
+                visibleMembers.forEach(function(member) {
+                    avatarsHtml += `<img alt="${member.fullName}" src="${member.profilePictureUrl}" onerror="this.src='/images/default-avatar.png'" />`;
+                });
+
+                if (memberCount > 3) {
+                    var remainingMembersHtml = '';
+                    remainingMembers.forEach(function(member) {
+                        remainingMembersHtml += `
+                            <div class="remaining-member-item">
+                                <img src="${member.profilePictureUrl}" alt="${member.fullName}" onerror="this.src='/images/default-avatar.png'" />
+                                <span class="member-name">${member.fullName}</span>
+                            </div>
+                        `;
+                    });
+
+                    avatarsHtml += `
+                        <div class="team-more-container">
+                            <span class="team-more" onclick="toggleRemainingMembers(this)">+${memberCount - 3}</span>
+                            <div class="remaining-members-dropdown" style="display: none;">
+                                <div class="remaining-members-header">Remaining Members</div>
+                                <div class="remaining-members-list">
+                                    ${remainingMembersHtml}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+
+            var createdDate = team.createdDate ? new Date(team.createdDate).toLocaleDateString() : 'N/A';
+
+            return `
+                <article class="team-card">
+                    <div class="team-card-body">
+                        <div class="team-name">
+                            <span class="team-badge"></span>
+                            <h4 class="team-title">${team.teamName}</h4>
+                        </div>
+
+                        ${leadSection}
+
+                        <div class="team-meta">
+                            <div class="team-avatars">
+                                ${avatarsHtml}
+                            </div>
+                            <span class="team-count">${memberCount} member${memberCount !== 1 ? 's' : ''}</span>
+                        </div>
+                    </div>
+                </article>
+            `;
+        }
+
+        function hideTeamCards(containerSelector) {
+            $(containerSelector).hide();
+        }
+
+        function loadVendorCards(vendorIds, containerSelector) {
+            // Show loading state
+            $(containerSelector).show();
+            $(containerSelector).html('<div class="text-center p-3"><i class="fas fa-spinner fa-spin"></i> Loading vendors...</div>');
+
+            // Make AJAX call to get vendor details
+            $.ajax({
+                url: '/App/BCPlans/GetVendorDetails',
+                type: 'POST',
+                data: { vendorIds: vendorIds },
+                success: function(response) {
+                    if (response.success) {
+                        generateVendorCards(response.data, containerSelector);
+                    } else {
+                        $(containerSelector).html('<div class="alert alert-danger">Error: ' + response.message + '</div>');
+                    }
+                },
+                error: function() {
+                    $(containerSelector).html('<div class="alert alert-danger">Failed to load vendor details</div>');
+                }
+            });
+        }
+
+        function generateVendorCards(vendors, containerSelector) {
+            var cardsHtml = '';
+
+            vendors.forEach(function(vendor) {
+                cardsHtml += createVendorCardHtml(vendor);
+            });
+
+            $(containerSelector).html(cardsHtml);
+        }
+
+        function hideVendorCards(containerSelector) {
+            $(containerSelector).hide();
+        }
+
+        function createVendorCardHtml(vendor) {
+            // Build contacts dropdown content
+            var contactsHtml = '';
+            var contactCount = 0;
+
+            if (vendor.primaryContact && vendor.primaryContact.contactPersonName) {
+                contactCount++;
+                contactsHtml += `
+                    <div class="contact-item">
+                        <div class="contact-type">PRIMARY CONTACT</div>
+                        <div class="contact-name">${vendor.primaryContact.contactPersonName}</div>
+                        <div class="contact-info">
+                            ${vendor.primaryContact.email ? `<div class="contact-email"><i class="fas fa-envelope"></i> ${vendor.primaryContact.email}</div>` : ''}
+                            ${vendor.primaryContact.phone ? `<div class="contact-phone"><i class="fas fa-phone"></i> ${vendor.primaryContact.phone}</div>` : ''}
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (vendor.secondaryContact && vendor.secondaryContact.contactPersonName) {
+                contactCount++;
+                contactsHtml += `
+                    <div class="contact-item">
+                        <div class="contact-type">SECONDARY CONTACT</div>
+                        <div class="contact-name">${vendor.secondaryContact.contactPersonName}</div>
+                        <div class="contact-info">
+                            ${vendor.secondaryContact.email ? `<div class="contact-email"><i class="fas fa-envelope"></i> ${vendor.secondaryContact.email}</div>` : ''}
+                            ${vendor.secondaryContact.phone ? `<div class="contact-phone"><i class="fas fa-phone"></i> ${vendor.secondaryContact.phone}</div>` : ''}
+                        </div>
+                    </div>
+                `;
+            }
+
+            var contactsSection = '';
+            if (contactCount > 0) {
+                contactsSection = `
+                    <div class="vendor-contacts-container">
+                        <span class="vendor-contacts-btn" onclick="toggleVendorContacts(this)">
+                            <i class="fas fa-address-book"></i> Contacts (${contactCount})
+                            <i class="fas fa-chevron-down"></i>
+                        </span>
+                        <div class="vendor-contacts-dropdown" style="display: none;">
+                            <div class="contacts-header">Contact Information</div>
+                            <div class="contacts-list">
+                                ${contactsHtml}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            return `
+                <article class="vendor-card">
+                    <div class="vendor-card-body">
+                        <div class="vendor-name">
+                            <span class="vendor-badge"><i class="fas fa-building"></i></span>
+                            <h4 class="vendor-title">${vendor.vendorName}</h4>
+                        </div>
+
+                        ${vendor.address ? `
+                        <div class="vendor-address">
+                            <i class="fas fa-map-marker-alt text-info"></i>
+                            <span class="address-text">${vendor.address}</span>
+                        </div>
+                        ` : ''}
+
+                        ${vendor.services ? `
+                        <div class="vendor-services">
+                            <i class="fas fa-cogs text-success"></i>
+                            <span class="services-text">${vendor.services}</span>
+                        </div>
+                        ` : ''}
+
+                        ${contactsSection}
+                    </div>
+                </article>
+            `;
+        }
+
+        // Global function to toggle remaining members dropdown
+        window.toggleRemainingMembers = function(element) {
+            var dropdown = $(element).siblings('.remaining-members-dropdown');
+            var isVisible = dropdown.is(':visible');
+            var teamCard = $(element).closest('.team-card');
+
+            // Close all other dropdowns and reset elevations first
+            $('.remaining-members-dropdown').hide();
+            $('.team-card').removeClass('team-card-elevated');
+
+            if (!isVisible) {
+                // Elevate the current team card above others
+                teamCard.addClass('team-card-elevated');
+
+                dropdown.show();
+
+                // Close dropdown when clicking outside
+                $(document).on('click.remainingMembers', function(e) {
+                    if (!$(e.target).closest('.team-more-container').length) {
+                        dropdown.hide();
+                        teamCard.removeClass('team-card-elevated');
+                        $(document).off('click.remainingMembers');
+                    }
+                });
+            }
+        };
+
+        // Global function to toggle vendor contacts dropdown
+        window.toggleVendorContacts = function(element) {
+            var dropdown = $(element).siblings('.vendor-contacts-dropdown');
+            var isVisible = dropdown.is(':visible');
+            var vendorCard = $(element).closest('.vendor-card');
+
+            // Close all other dropdowns and reset elevations first
+            $('.vendor-contacts-dropdown').hide();
+            $('.remaining-members-dropdown').hide();
+            $('.vendor-card').removeClass('vendor-card-elevated');
+            $('.team-card').removeClass('team-card-elevated');
+
+            if (!isVisible) {
+                // Elevate the current vendor card above others
+                vendorCard.addClass('vendor-card-elevated');
+
+                dropdown.show();
+
+                // Close dropdown when clicking outside
+                $(document).on('click.vendorContacts', function(e) {
+                    if (!$(e.target).closest('.vendor-contacts-container').length) {
+                        dropdown.hide();
+                        vendorCard.removeClass('vendor-card-elevated');
+                        $(document).off('click.vendorContacts');
+                    }
+                });
+            }
+        };
+
+    };
+})(jQuery);

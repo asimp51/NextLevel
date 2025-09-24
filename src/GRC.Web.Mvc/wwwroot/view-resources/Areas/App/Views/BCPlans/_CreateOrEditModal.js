@@ -1111,9 +1111,10 @@
                 }
             }
 
-            // Load existing team cards in edit mode
+            // Load existing team cards and vendor cards in edit mode
             setTimeout(function() {
                 handleTeamSelectionChange();
+                handleVendorIdsChange(modal);
             }, 1000); // Delay to ensure dropdowns are initialized
         }
 
@@ -1893,6 +1894,10 @@
             modal.find('#teamsIds').on('change', function() {
                 handleTeamsIdsChange(modal);
             });
+
+            modal.find('#vendorsIds').on('change', function() {
+                handleVendorIdsChange(modal);
+            });
         }
 
         function handleTblTeamIdChange(modal) {
@@ -1915,10 +1920,21 @@
             }
         }
 
-        // Legacy function for backward compatibility - now calls both handlers
+        function handleVendorIdsChange(modal) {
+            var vendorIds = modal.find('#vendorsIds').val() || [];
+
+            if (vendorIds.length > 0) {
+                loadVendorCards(vendorIds, '#vendorCards');
+            } else {
+                hideVendorCards('#vendorCards');
+            }
+        }
+
+        // Legacy function for backward compatibility - now calls all handlers
         function handleTeamSelectionChange(modal) {
             handleTblTeamIdChange(modal);
             handleTeamsIdsChange(modal);
+            handleVendorIdsChange(modal);
         }
 
         function loadTeamCards(teamIds, containerSelector) {
@@ -2033,22 +2049,178 @@
             $(containerSelector).hide();
         }
 
+        function loadVendorCards(vendorIds, containerSelector) {
+            // Show loading state
+            $(containerSelector).show();
+            $(containerSelector).html('<div class="text-center p-3"><i class="fas fa-spinner fa-spin"></i> Loading vendors...</div>');
+
+            // Make AJAX call to get vendor details
+            $.ajax({
+                url: '/App/BCPlans/GetVendorDetails',
+                type: 'POST',
+                data: { vendorIds: vendorIds },
+                success: function(response) {
+                    if (response.success) {
+                        generateVendorCards(response.result.data, containerSelector);
+                    } else {
+                        $(containerSelector).html('<div class="alert alert-danger">Error: ' + response.message + '</div>');
+                    }
+                },
+                error: function() {
+                    $(containerSelector).html('<div class="alert alert-danger">Failed to load vendor details</div>');
+                }
+            });
+        }
+
+        function generateVendorCards(vendors, containerSelector) {
+            var cardsHtml = '';
+
+            vendors.forEach(function(vendor) {
+                cardsHtml += createVendorCardHtml(vendor);
+            });
+
+            $(containerSelector).html(cardsHtml);
+        }
+
+        function hideVendorCards(containerSelector) {
+            $(containerSelector).hide();
+        }
+
+        function createVendorCardHtml(vendor) {
+            // Build contacts dropdown content
+            var contactsHtml = '';
+            var contactCount = 0;
+
+            if (vendor.primaryContact && vendor.primaryContact.contactPersonName) {
+                contactCount++;
+                contactsHtml += `
+                    <div class="contact-item">
+                        <div class="contact-type">PRIMARY CONTACT</div>
+                        <div class="contact-name">${vendor.primaryContact.contactPersonName}</div>
+                        <div class="contact-info">
+                            ${vendor.primaryContact.email ? `<div class="contact-email"><i class="fas fa-envelope"></i> ${vendor.primaryContact.email}</div>` : ''}
+                            ${vendor.primaryContact.phone ? `<div class="contact-phone"><i class="fas fa-phone"></i> ${vendor.primaryContact.phone}</div>` : ''}
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (vendor.secondaryContact && vendor.secondaryContact.contactPersonName) {
+                contactCount++;
+                contactsHtml += `
+                    <div class="contact-item">
+                        <div class="contact-type">SECONDARY CONTACT</div>
+                        <div class="contact-name">${vendor.secondaryContact.contactPersonName}</div>
+                        <div class="contact-info">
+                            ${vendor.secondaryContact.email ? `<div class="contact-email"><i class="fas fa-envelope"></i> ${vendor.secondaryContact.email}</div>` : ''}
+                            ${vendor.secondaryContact.phone ? `<div class="contact-phone"><i class="fas fa-phone"></i> ${vendor.secondaryContact.phone}</div>` : ''}
+                        </div>
+                    </div>
+                `;
+            }
+
+            var contactsSection = '';
+            if (contactCount > 0) {
+                contactsSection = `
+                    <div class="vendor-contacts-container">
+                        <span class="vendor-contacts-btn" onclick="toggleVendorContacts(this)">
+                            <i class="fas fa-address-book"></i> Contacts (${contactCount})
+                            <i class="fas fa-chevron-down"></i>
+                        </span>
+                        <div class="vendor-contacts-dropdown" style="display: none;">
+                            <div class="contacts-header">Contact Information</div>
+                            <div class="contacts-list">
+                                ${contactsHtml}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            return `
+                <article class="vendor-card">
+                    <div class="vendor-card-body">
+                        <div class="vendor-name">
+                            <span class="vendor-badge"><i class="fas fa-building"></i></span>
+                            <h4 class="vendor-title">${vendor.vendorName}</h4>
+                        </div>
+
+                        ${vendor.address ? `
+                        <div class="vendor-address">
+                            <i class="fas fa-map-marker-alt text-info"></i>
+                            <span class="address-text">${vendor.address}</span>
+                        </div>
+                        ` : ''}
+
+                        ${vendor.services ? `
+                        <div class="vendor-services">
+                            <div class="services-header">
+                                <i class="fas fa-cogs text-success"></i>
+                                <span class="services-label">Services:</span>
+                            </div>
+                            <div class="services-list">
+                                ${vendor.services.split(';').map(service => service.trim()).filter(service => service).map(service => `<div class="service-item">• ${service}</div>`).join('')}
+                            </div>
+                        </div>
+                        ` : ''}
+
+                        ${contactsSection}
+                    </div>
+                </article>
+            `;
+        }
+
         // Global function to toggle remaining members dropdown
         window.toggleRemainingMembers = function(element) {
             var dropdown = $(element).siblings('.remaining-members-dropdown');
             var isVisible = dropdown.is(':visible');
+            var teamCard = $(element).closest('.team-card');
 
-            // Close all other dropdowns first
+            // Close all other dropdowns and reset elevations first
             $('.remaining-members-dropdown').hide();
+            $('.team-card').removeClass('team-card-elevated');
 
             if (!isVisible) {
+                // Elevate the current team card above others
+                teamCard.addClass('team-card-elevated');
+
                 dropdown.show();
 
                 // Close dropdown when clicking outside
                 $(document).on('click.remainingMembers', function(e) {
                     if (!$(e.target).closest('.team-more-container').length) {
                         dropdown.hide();
+                        teamCard.removeClass('team-card-elevated');
                         $(document).off('click.remainingMembers');
+                    }
+                });
+            }
+        };
+
+        // Global function to toggle vendor contacts dropdown
+        window.toggleVendorContacts = function(element) {
+            var dropdown = $(element).siblings('.vendor-contacts-dropdown');
+            var isVisible = dropdown.is(':visible');
+            var vendorCard = $(element).closest('.vendor-card');
+
+            // Close all other dropdowns and reset elevations first
+            $('.vendor-contacts-dropdown').hide();
+            $('.remaining-members-dropdown').hide();
+            $('.vendor-card').removeClass('vendor-card-elevated');
+            $('.team-card').removeClass('team-card-elevated');
+
+            if (!isVisible) {
+                // Elevate the current vendor card above others
+                vendorCard.addClass('vendor-card-elevated');
+
+                dropdown.show();
+
+                // Close dropdown when clicking outside
+                $(document).on('click.vendorContacts', function(e) {
+                    if (!$(e.target).closest('.vendor-contacts-container').length) {
+                        dropdown.hide();
+                        vendorCard.removeClass('vendor-card-elevated');
+                        $(document).off('click.vendorContacts');
                     }
                 });
             }

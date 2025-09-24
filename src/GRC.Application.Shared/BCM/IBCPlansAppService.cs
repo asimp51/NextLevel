@@ -33,5 +33,7 @@ namespace GRC.BCM
 
         Task<List<TeamDetailDto>> GetTeamDetails(int[] teamIds);
 
+        Task<List<VendorDetailDto>> GetVendorDetails(int[] vendorIds);
+
     }
 }

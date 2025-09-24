@@ -226,5 +226,19 @@ namespace GRC.Web.Areas.App.Controllers
             }
         }
 
+        [HttpPost]
+        public async Task<JsonResult> GetVendorDetails(int[] vendorIds)
+        {
+            try
+            {
+                var vendorDetails = await _bcPlansAppService.GetVendorDetails(vendorIds);
+                return Json(new { success = true, data = vendorDetails });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
     }
 }
