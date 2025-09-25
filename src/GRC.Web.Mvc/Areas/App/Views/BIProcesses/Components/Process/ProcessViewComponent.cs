@@ -112,9 +112,22 @@ namespace GRC.Web.Areas.App.Views.BIProcesses.Components.Process
                 // Check if we have existing ResourcesJson data (edit mode) or need to load subcategories (new mode)
                 if (!string.IsNullOrEmpty(biGeneralData.ResourcesJson))
                 {
-                    // Edit mode: Use saved ResourcesJson data
-                    ViewBag.ResourcesJsonData = biGeneralData.ResourcesJson;
-                    ViewBag.IsEditMode = true;
+                    try
+                    {
+                        // Validate and properly escape JSON for HTML rendering
+                        var testParse = JsonConvert.DeserializeObject(biGeneralData.ResourcesJson);
+
+                        // Use proper JSON serialization to ensure safe HTML rendering
+                        ViewBag.ResourcesJsonData = JsonConvert.SerializeObject(testParse);
+                        ViewBag.IsEditMode = true;
+                    }
+                    catch (JsonException ex)
+                    {
+                        // Invalid JSON, fall back to new mode
+                        ViewBag.IsEditMode = false;
+                        // Log the error for debugging
+                        Logger.Warn($"Invalid ResourcesJson for BIProcess {Id}: {ex.Message}");
+                    }
                 }
                 else
                 {

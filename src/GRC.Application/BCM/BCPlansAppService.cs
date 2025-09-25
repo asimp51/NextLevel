@@ -461,6 +461,7 @@ namespace GRC.BCM
                                            UserId = manager.Id,
                                            FullName = manager.FullName,
                                            Email = manager.EmailAddress,
+                                           PhoneNumber = manager.PhoneNumber,
                                            ProfilePictureUrl = $"/Profile/GetProfilePictureByUser?userId={manager.Id}"
                                        } : null,
                                        TeamMembers = (from teamMember in _lookup_tblTeamMemberRepository.GetAll()
@@ -471,6 +472,7 @@ namespace GRC.BCM
                                                         UserId = user.Id,
                                                         FullName = user.FullName,
                                                         Email = user.EmailAddress,
+                                                        PhoneNumber = user.PhoneNumber,
                                                         ProfilePictureUrl = $"/Profile/GetProfilePictureByUser?userId={user.Id}",
                                                         Role = "Member"
                                                     }).ToList()

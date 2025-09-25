@@ -134,7 +134,10 @@
                         <input type="hidden" id="hiddenUpstreamDependenciesJson" name="upstreamDependenciesJson" value="@Model.BIProcess?.UpstreamDependenciesJson" />
                         <input type="hidden" id="hiddenDownstreamDependenciesJson" name="downstreamDependenciesJson" value="@Model.BIProcess?.DownstreamDependenciesJson" />
                         <input type="hidden" id="hiddenExternalDependenciesJson" name="externalDependenciesJson" value="@Model.BIProcess?.ExternalDependenciesJson" />
-                        
+
+                        <!-- Hidden field for Impact Matrix JSON -->
+                        <input type="hidden" id="hiddenImpactMatrixJson" name="impactMatrixJson" value="@Html.Raw(Model.BIGeneral?.ImpactMatrix ?? "")" />
+
                         <!-- Hidden fields for comma-separated values -->
                      @*    <input type="hidden" id="BIGeneral_UpDepartments" name="upDepartments" value="@(Model.BIGeneral?.UpDepartments)" />
                         <input type="hidden" id="BIGeneral_DNDepartments" name="dnDepartments" value="@(Model.BIGeneral?.DNDepartments)" />
@@ -248,14 +251,18 @@
                                             </div>
                                             <div id="resource_panel_@(i)" class="collapse resource-panel-content" data-parent="#js_demo_accordion-3" data-resource-category="@itm.ResourceCategory" style="">
                                                 <div class="card-body">
-                                                    <table id="resourceTable_@(i)" class="table table-bordered resource-table" data-resource-category="@itm.ResourceCategory">
-                                                        <thead id="resourceTableHeader_@(i)">
-                                                            <!-- Headers will be dynamically added here -->
-                                                        </thead>
-                                                        <tbody id="resourceTableBody_@(i)">
-                                                            <!-- Rows will be dynamically added here -->
-                                                        </tbody>
-                                                    </table>
+                                                    <div class="table-responsive-wrapper">
+                                                        <div class="resource-table-container">
+                                                            <table id="resourceTable_@(i)" class="table table-bordered resource-table" data-resource-category="@itm.ResourceCategory">
+                                                                <thead id="resourceTableHeader_@(i)">
+                                                                    <!-- Headers will be dynamically added here -->
+                                                                </thead>
+                                                                <tbody id="resourceTableBody_@(i)">
+                                                                    <!-- Rows will be dynamically added here -->
+                                                                </tbody>
+                                                            </table>
+                                                        </div>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
@@ -797,9 +804,15 @@
                                     var resourcesJsonData = @Html.Raw(!string.IsNullOrEmpty(ViewBag.ResourcesJsonData?.ToString()) ? ViewBag.ResourcesJsonData : "null");
                                     var allResourceSubcategories = @Html.Raw(!string.IsNullOrEmpty(ViewBag.AllResourceSubcategories?.ToString()) ? ViewBag.AllResourceSubcategories : "{}");
                                     var resourceHeaders = @Html.Raw(ViewBag.Headers);
-                                    
+
                                     // Track custom columns for each table
                                     var customColumns = {};
+
+                                    // Debug logging
+                                    console.log('Resource Tab Initialization');
+                                    console.log('isEditMode:', isEditMode);
+                                    console.log('resourcesJsonData:', resourcesJsonData);
+                                    console.log('allResourceSubcategories:', allResourceSubcategories);
 
                                     // Initialize all resource tables based on mode
                                     function initializeAllResourceTables() {
@@ -813,26 +826,87 @@
                                     // Function to load resources from JSON data (edit mode)
                                     function loadResourcesFromJson() {
                                         try {
-                                            var resourceData = JSON.parse(resourcesJsonData);
-                                            
+                                            // Debug logging
+                                            console.log('Edit Mode - Loading resources from JSON');
+                                            console.log('Raw resourcesJsonData:', resourcesJsonData);
+                                            console.log('Type of resourcesJsonData:', typeof resourcesJsonData);
+
+                                            // Check if resourcesJsonData is valid
+                                            if (!resourcesJsonData || resourcesJsonData === 'null' || resourcesJsonData === null) {
+                                                console.warn('No valid JSON data found, falling back to subcategories');
+                                                loadResourcesFromSubcategories();
+                                                return;
+                                            }
+
+                                            var resourceData;
+                                            if (typeof resourcesJsonData === 'string') {
+                                                resourceData = JSON.parse(resourcesJsonData);
+                                            } else {
+                                                resourceData = resourcesJsonData;
+                                            }
+
+                                            console.log('Parsed resourceData:', resourceData);
+                                            console.log('Available categories:', Object.keys(resourceData));
+
                                             $('.resource-table').each(function() {
                                                 var resourceCategory = $(this).data('resource-category');
                                                 var tableId = $(this).attr('id');
                                                 var headerTableId = tableId.replace('resourceTable_', 'resourceTableHeader_');
                                                 var bodyTableId = tableId.replace('resourceTable_', 'resourceTableBody_');
-                                                
+
+                                                console.log(`Processing category: ${resourceCategory}`);
+
                                                 if (resourceData[resourceCategory] && resourceData[resourceCategory].subcategories) {
                                                     var categoryData = resourceData[resourceCategory];
-                                                    
-                                                    // Create headers with any saved custom columns
+                                                    console.log(`Found data for ${resourceCategory}:`, categoryData);
+
+                                                    // Restore custom column headers from saved data
+                                                    if (categoryData.customColumnHeaders && Array.isArray(categoryData.customColumnHeaders)) {
+                                                        customColumns[tableId] = categoryData.customColumnHeaders.map(header => ({
+                                                            name: header.name,
+                                                            id: header.id || Date.now(),
+                                                            index: header.index || 0
+                                                        }));
+                                                        console.log(`Restored ${customColumns[tableId].length} custom columns for ${resourceCategory}`);
+                                                    } else {
+                                                        // Fallback: try to extract headers from subcategory data
+                                                        customColumns[tableId] = [];
+                                                        if (categoryData.subcategories.length > 0 && categoryData.subcategories[0].customColumns) {
+                                                            Object.keys(categoryData.subcategories[0].customColumns).forEach((headerName, index) => {
+                                                                customColumns[tableId].push({
+                                                                    name: headerName,
+                                                                    id: Date.now() + index,
+                                                                    index: index
+                                                                });
+                                                            });
+                                                        }
+                                                    }
+
+                                                    // Create headers with restored custom columns
                                                     createResourceTableHeaders(headerTableId, tableId);
-                                                    
+
                                                     // Populate table with saved data
                                                     populateResourceTableWithData(bodyTableId, categoryData.subcategories, tableId);
+
+                                                    // Ensure minimum subcategory rows exist
+                                                    ensureMinimumSubcategoryRows(bodyTableId, resourceCategory, tableId);
+
+                                                    // Adjust column widths after population
+                                                    adjustTableColumnWidths(tableId);
+                                                } else {
+                                                    console.warn(`No data found for category: ${resourceCategory}`);
                                                 }
                                             });
                                         } catch (error) {
                                             console.error('Error loading resources from JSON:', error);
+                                            console.error('Error details:', error.message);
+                                            console.error('Stack trace:', error.stack);
+
+                                            // Show user-friendly message
+                                            if (typeof toastr !== 'undefined') {
+                                                toastr.warning('Unable to load saved resource data. Loading default structure.');
+                                            }
+
                                             // Fallback to subcategories mode
                                             loadResourcesFromSubcategories();
                                         }
@@ -854,18 +928,33 @@
                                                 
                                                 // Create rows for each subcategory
                                                 createResourceTableRows(bodyTableId, subcategories, tableId);
+
+                                                // Adjust column widths after creation
+                                                adjustTableColumnWidths(tableId);
                                             }
                                         });
                                     }
 
                                     // Function to populate table with existing data
                                     function populateResourceTableWithData(tableBodyId, subcategoriesData, tableId) {
+                                        console.log(`Populating table ${tableId} with data:`, subcategoriesData);
+
                                         const tableBody = document.getElementById(tableBodyId);
-                                        if (!tableBody) return;
-                                        
+                                        if (!tableBody) {
+                                            console.error(`Table body not found: ${tableBodyId}`);
+                                            return;
+                                        }
+
+                                        if (!subcategoriesData || !Array.isArray(subcategoriesData)) {
+                                            console.error('Invalid subcategories data:', subcategoriesData);
+                                            return;
+                                        }
+
                                         tableBody.innerHTML = '';
-                                        
+                                        console.log(`Processing ${subcategoriesData.length} subcategories`);
+
                                         subcategoriesData.forEach((subcat, index) => {
+                                            console.log(`Processing subcategory ${index}:`, subcat);
                                             const row = document.createElement('tr');
                                             
                                             // Category name cell
@@ -894,16 +983,22 @@
                                                 row.appendChild(critCell);
                                             });
                                             
-                                            // Custom column cells
-                                            if (subcat.customColumns) {
-                                                Object.values(subcat.customColumns).forEach((customValue, customIndex) => {
+                                            // Custom column cells - use correct header order
+                                            if (customColumns[tableId] && customColumns[tableId].length > 0) {
+                                                customColumns[tableId].forEach((customHeader, customIndex) => {
                                                     const customCell = document.createElement('td');
                                                     customCell.className = "custom-column";
                                                     customCell.setAttribute('data-custom-index', customIndex);
                                                     const customInput = document.createElement('input');
                                                     customInput.type = 'text';
                                                     customInput.className = 'form-control';
-                                                    customInput.value = customValue || '';
+
+                                                    // Get value from JSON data using header name
+                                                    const customValue = subcat.customColumns && subcat.customColumns[customHeader.name]
+                                                        ? subcat.customColumns[customHeader.name]
+                                                        : '';
+                                                    customInput.value = customValue;
+
                                                     customCell.appendChild(customInput);
                                                     row.appendChild(customCell);
                                                 });
@@ -918,35 +1013,175 @@
                                         });
                                     }
 
+                                    // Function to calculate optimal column width
+                                    function calculateColumnWidth(text, isHeader = false) {
+                                        // Create temporary element to measure text width
+                                        const temp = document.createElement('span');
+                                        temp.style.visibility = 'hidden';
+                                        temp.style.position = 'absolute';
+                                        temp.style.whiteSpace = 'nowrap';
+                                        temp.style.padding = isHeader ? '8px 12px' : '4px 8px';
+                                        temp.style.fontSize = isHeader ? '0.9rem' : '0.9rem';
+                                        temp.style.fontWeight = isHeader ? '600' : 'normal';
+                                        temp.textContent = text || 'Sample Text';
+
+                                        document.body.appendChild(temp);
+                                        const width = Math.max(temp.offsetWidth + (isHeader ? 40 : 20), isHeader ? 100 : 80);
+                                        document.body.removeChild(temp);
+
+                                        return Math.min(width, 250); // Cap maximum width
+                                    }
+
+                                    // Function to ensure minimum subcategory rows exist
+                                    function ensureMinimumSubcategoryRows(tableBodyId, resourceCategory, tableId) {
+                                        const tableBody = document.getElementById(tableBodyId);
+                                        if (!tableBody) return;
+
+                                        const currentRows = tableBody.querySelectorAll('tr');
+
+                                        // Get expected subcategories from allResourceSubcategories
+                                        if (allResourceSubcategories && allResourceSubcategories[resourceCategory]) {
+                                            const expectedSubcategories = allResourceSubcategories[resourceCategory];
+                                            const existingRowNames = Array.from(currentRows).map(row => {
+                                                const firstCell = row.querySelector('td:first-child');
+                                                return firstCell ? firstCell.textContent.trim().toLowerCase() : '';
+                                            });
+
+                                            // Add missing subcategory rows
+                                            expectedSubcategories.forEach(subcategoryName => {
+                                                const subcatLower = subcategoryName.toLowerCase();
+                                                if (!existingRowNames.includes(subcatLower)) {
+                                                    console.log(`Adding missing subcategory row: ${subcategoryName}`);
+
+                                                    const row = document.createElement('tr');
+
+                                                    // Category name cell
+                                                    const categoryCell = document.createElement('td');
+                                                    categoryCell.textContent = subcategoryName;
+                                                    categoryCell.className = "align-middle";
+                                                    row.appendChild(categoryCell);
+
+                                                    // Normal Business cell
+                                                    const normalBusinessCell = document.createElement('td');
+                                                    const normalInput = document.createElement('input');
+                                                    normalInput.type = 'text';
+                                                    normalInput.className = 'form-control';
+                                                    normalInput.value = '';
+                                                    normalBusinessCell.appendChild(normalInput);
+                                                    row.appendChild(normalBusinessCell);
+
+                                                    // Criticality cells
+                                                    const criticalityCount = resourceHeaders ? resourceHeaders.length : 7;
+                                                    for (let i = 0; i < criticalityCount; i++) {
+                                                        const critCell = document.createElement('td');
+                                                        const critInput = document.createElement('input');
+                                                        critInput.type = 'text';
+                                                        critInput.className = 'form-control';
+                                                        critInput.value = '';
+                                                        critCell.appendChild(critInput);
+                                                        row.appendChild(critCell);
+                                                    }
+
+                                                    // Custom column cells
+                                                    if (customColumns[tableId] && customColumns[tableId].length > 0) {
+                                                        customColumns[tableId].forEach((customHeader, customIndex) => {
+                                                            const customCell = document.createElement('td');
+                                                            customCell.className = "custom-column";
+                                                            customCell.setAttribute('data-custom-index', customIndex);
+                                                            const customInput = document.createElement('input');
+                                                            customInput.type = 'text';
+                                                            customInput.className = 'form-control';
+                                                            customInput.value = '';
+                                                            customCell.appendChild(customInput);
+                                                            row.appendChild(customCell);
+                                                        });
+                                                    }
+
+                                                    // Empty cell for add column button
+                                                    const addCell = document.createElement('td');
+                                                    addCell.className = "add-column-cell";
+                                                    row.appendChild(addCell);
+
+                                                    tableBody.appendChild(row);
+                                                }
+                                            });
+                                        }
+                                    }
+
+                                    // Function to adjust all column widths after table is populated
+                                    function adjustTableColumnWidths(tableId) {
+                                        setTimeout(() => {
+                                            const table = document.getElementById(tableId);
+                                            if (!table) return;
+
+                                            const headers = table.querySelectorAll('th');
+                                            const rows = table.querySelectorAll('tbody tr');
+
+                                            headers.forEach((header, columnIndex) => {
+                                                let maxWidth = header.offsetWidth;
+                                                const headerText = header.textContent.trim();
+
+                                                // Check all cells in this column
+                                                rows.forEach(row => {
+                                                    const cell = row.cells[columnIndex];
+                                                    if (cell) {
+                                                        const input = cell.querySelector('input');
+                                                        const cellText = input ? input.value : cell.textContent.trim();
+                                                        if (cellText) {
+                                                            const cellWidth = calculateColumnWidth(cellText, false);
+                                                            maxWidth = Math.max(maxWidth, cellWidth);
+                                                        }
+                                                    }
+                                                });
+
+                                                // Apply the calculated width
+                                                const finalWidth = Math.max(maxWidth, calculateColumnWidth(headerText, true));
+                                                header.style.width = finalWidth + 'px';
+
+                                                // Also set width for all cells in this column
+                                                rows.forEach(row => {
+                                                    const cell = row.cells[columnIndex];
+                                                    if (cell) {
+                                                        cell.style.width = finalWidth + 'px';
+                                                    }
+                                                });
+                                            });
+                                        }, 100);
+                                    }
+
                                     // Function to create resource table headers
                                     function createResourceTableHeaders(tableHeaderId, tableId) {
                                         const tableHeader = document.getElementById(tableHeaderId);
                                         if (!tableHeader) return;
-                                        
+
                                         // Initialize custom columns for this table if not exists
                                         if (!customColumns[tableId]) {
                                             customColumns[tableId] = [];
                                         }
-                                        
+
                                         // Clear existing headers
                                         tableHeader.innerHTML = '';
-                                        
+
                                         const headerRow = document.createElement('tr');
-                                        
+
                                         // Fixed columns (cannot be dragged)
-                                        
+
                                         // Category column
                                         const categoryTh = document.createElement('th');
-                                        categoryTh.textContent = "Category";
+                                        const categoryText = "Category";
+                                        categoryTh.textContent = categoryText;
                                         categoryTh.className = "fixed-column resizable";
-                                        categoryTh.style.minWidth = "120px";
+                                        categoryTh.style.width = calculateColumnWidth(categoryText, true) + 'px';
+                                        categoryTh.style.minWidth = "100px";
                                         headerRow.appendChild(categoryTh);
-                                        
+
                                         // Normal Business column
                                         const normalBusinessTh = document.createElement('th');
-                                        normalBusinessTh.textContent = "Normal Business";
+                                        const normalBusinessText = "Normal Business";
+                                        normalBusinessTh.textContent = normalBusinessText;
                                         normalBusinessTh.className = "fixed-column resizable";
-                                        normalBusinessTh.style.minWidth = "150px";
+                                        normalBusinessTh.style.width = calculateColumnWidth(normalBusinessText, true) + 'px';
+                                        normalBusinessTh.style.minWidth = "120px";
                                         headerRow.appendChild(normalBusinessTh);
                                         
                                         // BCCriticality headers (fixed, from matrix)
@@ -954,7 +1189,8 @@
                                             const th = document.createElement('th');
                                             th.textContent = header;
                                             th.className = "fixed-column resizable criticality-column";
-                                            th.style.minWidth = "100px";
+                                            th.style.width = calculateColumnWidth(header, true) + 'px';
+                                            th.style.minWidth = "90px";
                                             th.setAttribute('data-column-type', 'criticality');
                                             th.setAttribute('data-column-index', index);
                                             headerRow.appendChild(th);
@@ -964,6 +1200,7 @@
                                         customColumns[tableId].forEach((customCol, index) => {
                                             const th = document.createElement('th');
                                             th.className = "custom-column resizable draggable";
+                                            th.style.width = calculateColumnWidth(customCol.name, true) + 'px';
                                             th.style.minWidth = "100px";
                                             th.setAttribute('data-column-type', 'custom');
                                             th.setAttribute('data-custom-index', index);
@@ -1118,35 +1355,66 @@
                                         }
                                     });
 
-                                    // Add Column Functionality
-                                    $(document).on('click', '.add-column', function() {
+                                    // Add Column Functionality - Prevent multiple triggers
+                                    $(document).off('click', '.add-column').on('click', '.add-column', function(e) {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+
+                                        // Prevent multiple rapid clicks
+                                        if ($(this).data('processing')) return;
+                                        $(this).data('processing', true);
+
                                         const tableId = $(this).attr('data-table-id');
-                                        const columnName = prompt('Enter column name:', `Custom Column ${customColumns[tableId].length + 1}`);
-                                        
+                                        const columnName = prompt('Enter column name:', `Custom Column ${customColumns[tableId] ? customColumns[tableId].length + 1 : 1}`);
+
                                         if (columnName && columnName.trim()) {
+                                            // Ensure customColumns exists for this table
+                                            if (!customColumns[tableId]) {
+                                                customColumns[tableId] = [];
+                                            }
+
                                             // Add to custom columns
                                             customColumns[tableId].push({
                                                 name: columnName.trim(),
                                                 id: Date.now() // Unique ID
                                             });
-                                            
+
                                             // Refresh table
                                             refreshTable(tableId);
                                         }
+
+                                        // Reset processing flag
+                                        setTimeout(() => {
+                                            $(this).data('processing', false);
+                                        }, 500);
                                     });
 
-                                    // Delete Column Functionality
-                                    $(document).on('click', '.delete-column', function() {
+                                    // Delete Column Functionality - Prevent multiple triggers
+                                    $(document).off('click', '.delete-column').on('click', '.delete-column', function(e) {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+
+                                        // Prevent multiple rapid clicks
+                                        if ($(this).data('processing')) return;
+                                        $(this).data('processing', true);
+
                                         const tableId = $(this).attr('data-table-id');
                                         const customIndex = parseInt($(this).attr('data-custom-index'));
-                                        
-                                        if (confirm('Are you sure you want to delete this column?')) {
-                                            // Remove from custom columns
-                                            customColumns[tableId].splice(customIndex, 1);
-                                            
-                                            // Refresh table
-                                            refreshTable(tableId);
+
+                                        if (customIndex >= 0 && customColumns[tableId] && customColumns[tableId][customIndex]) {
+                                            if (confirm('Are you sure you want to delete this column?')) {
+                                                // Remove from custom columns
+                                                customColumns[tableId].splice(customIndex, 1);
+
+                                                // Refresh table
+                                                refreshTable(tableId);
+                                            }
                                         }
+
+                                        // Reset processing flag
+                                        setTimeout(() => {
+                                            $(this).data('processing', false);
+                                        }, 500);
                                     });
 
                                     // Refresh Table Function
@@ -1161,7 +1429,17 @@
                                             try {
                                                 var resourceData = JSON.parse(resourcesJsonData);
                                                 if (resourceData[resourceCategory] && resourceData[resourceCategory].subcategories) {
-                                                    populateResourceTableWithData(tableBodyId, resourceData[resourceCategory].subcategories, tableId);
+                                                    // Restore custom column headers if they exist in JSON
+                                                    var categoryData = resourceData[resourceCategory];
+                                                    if (categoryData.customColumnHeaders && Array.isArray(categoryData.customColumnHeaders)) {
+                                                        customColumns[tableId] = categoryData.customColumnHeaders.map(header => ({
+                                                            name: header.name,
+                                                            id: header.id || Date.now(),
+                                                            index: header.index || 0
+                                                        }));
+                                                    }
+
+                                                    populateResourceTableWithData(tableBodyId, categoryData.subcategories, tableId);
                                                 }
                                             } catch (error) {
                                                 console.error('Error refreshing from JSON:', error);
@@ -1171,6 +1449,9 @@
                                                 createResourceTableRows(tableBodyId, allResourceSubcategories[resourceCategory], tableId);
                                             }
                                         }
+
+                                        // Adjust column widths after refresh
+                                        adjustTableColumnWidths(tableId);
                                     }
 
                                     // Initialize Column Drag & Drop
@@ -1283,20 +1564,196 @@
                                             customColumns[tableId][customIndex].name = newName;
                                         }
                                     });
+
+                                    // Edit Header Name Functionality - ensure consistent naming
+                                    $(document).on('blur', '.editable-header', function() {
+                                        const newName = $(this).text().trim();
+                                        const customIndex = parseInt($(this).closest('th').attr('data-custom-index'));
+                                        const tableId = $(this).closest('table').attr('id');
+
+                                        if (newName && customColumns[tableId] && customColumns[tableId][customIndex]) {
+                                            // Update the header name in the customColumns array
+                                            customColumns[tableId][customIndex].name = newName;
+                                            console.log(`Header updated: ${newName} for table ${tableId}`);
+                                        }
+                                    });
+
+                                    // Function to populate Impact Matrix table from JSON (edit mode)
+                                    function populateImpactMatrixFromJson(impactMatrixJson) {
+                                        if (!impactMatrixJson) {
+                                            console.log('No impact matrix JSON data to populate');
+                                            return;
+                                        }
+
+                                        try {
+                                            const impactData = JSON.parse(impactMatrixJson);
+                                            console.log('Populating Impact Matrix from JSON:', impactData);
+
+                                            // Check if this is the full BIGeneral.ImpactMatrix structure or just matrix data
+                                            let matrixData = null;
+                                            let rationaleData = '';
+                                            let rtoData = '';
+                                            let mtpdData = '';
+
+                                            if (impactData.matrix && Array.isArray(impactData.matrix)) {
+                                                // Standard nested structure: { rationale, rto, mtpd, matrix }
+                                                matrixData = impactData.matrix;
+                                                rationaleData = impactData.rationale || '';
+                                                rtoData = impactData.rto || '';
+                                                mtpdData = impactData.mtpd || '';
+                                            } else if (Array.isArray(impactData)) {
+                                                // Direct array structure: BIGeneral.ImpactMatrix is the matrix array directly
+                                                matrixData = impactData;
+                                                console.log('Using BIGeneral.ImpactMatrix directly as matrix array');
+                                            } else if (impactData.consequenceType && impactData.scores) {
+                                                // Single row structure
+                                                matrixData = [impactData];
+                                            }
+
+                                            // Populate RTO, MTPD, and Rationale fields if available
+                                            if (rationaleData) {
+                                                $('#BIGeneral_Rationale').val(rationaleData);
+                                            }
+                                            if (rtoData) {
+                                                $('#BIGeneral_RTO').val(rtoData);
+                                            }
+                                            if (mtpdData) {
+                                                $('#BIGeneral_MTPD').val(mtpdData);
+                                            }
+
+                                            // Populate matrix table data
+                                            if (matrixData && Array.isArray(matrixData)) {
+                                                matrixData.forEach((row, rowIndex) => {
+                                                    const tableRow = $(`#impactTable tbody tr:eq(${rowIndex})`);
+                                                    if (tableRow.length > 0 && row.scores && Array.isArray(row.scores)) {
+                                                        row.scores.forEach((score, colIndex) => {
+                                                            const input = tableRow.find(`td:eq(${colIndex + 1}) input`);
+                                                            if (input.length > 0) {
+                                                                input.val(score);
+                                                                // Trigger color update
+                                                                input.trigger('input');
+                                                            }
+                                                        });
+                                                    }
+                                                });
+
+                                                console.log(`Populated ${matrixData.length} impact matrix rows from ${Array.isArray(impactData) ? 'direct BIGeneral.ImpactMatrix' : 'nested structure'}`);
+                                            } else {
+                                                console.log('No valid matrix data found in JSON structure');
+                                            }
+
+                                        } catch (error) {
+                                            console.error('Error populating Impact Matrix from JSON:', error);
+                                        }
+                                    }
+
+                                    // Initialize resource tables on page load
+                                    console.log('Calling initializeAllResourceTables...');
+                                    setTimeout(function() {
+                                        initializeAllResourceTables();
+                                    }, 300);
+
+                                    // Initialize Impact Matrix from hidden field (edit mode)
+                                    setTimeout(function() {
+                                        const impactMatrixJson = $('#hiddenImpactMatrixJson').val();
+                                        if (impactMatrixJson && impactMatrixJson.trim() !== '') {
+                                            console.log('Found Impact Matrix JSON, populating table...');
+                                            populateImpactMatrixFromJson(impactMatrixJson);
+                                        } else {
+                                            console.log('No Impact Matrix JSON data found');
+                                        }
+                                    }, 500); // Wait a bit longer to ensure impact table is created
                                 </script>
                                 
                                 <!-- CSS for Resource Table Features -->
                                 <style>
-                                    .resource-table {
+                                    .table-responsive-wrapper {
                                         width: 100%;
-                                        table-layout: fixed;
                                         overflow-x: auto;
-                                        white-space: nowrap;
+                                        overflow-y: visible;
+                                        border: 1px solid #dee2e6;
+                                        border-radius: 0.375rem;
+                                        background: white;
                                     }
-                                    
+
                                     .resource-table-container {
-                                        overflow-x: auto;
-                                        max-width: 100%;
+                                        min-width: max-content;
+                                        width: auto;
+                                        overflow: visible;
+                                    }
+
+                                    .resource-table {
+                                        width: auto;
+                                        min-width: 100%;
+                                        table-layout: auto;
+                                        white-space: nowrap;
+                                        margin-bottom: 0;
+                                        border: none;
+                                    }
+
+                                    .resource-table th,
+                                    .resource-table td {
+                                        min-width: 120px;
+                                        width: auto;
+                                        padding: 8px 12px;
+                                        vertical-align: middle;
+                                        border: 1px solid #dee2e6;
+                                        background: white;
+                                    }
+
+                                    .resource-table th {
+                                        background-color: #341F97 !important;
+                                        color: white;
+                                        font-weight: 600;
+                                        position: sticky;
+                                        top: 0;
+                                        z-index: 10;
+                                    }
+
+                                    /* Auto-adjust column width based on content */
+                                    .resource-table th.fixed-column {
+                                        width: auto;
+                                        min-width: 120px;
+                                        max-width: 200px;
+                                    }
+
+                                    .resource-table th.criticality-column {
+                                        width: auto;
+                                        min-width: 100px;
+                                        max-width: 150px;
+                                    }
+
+                                    .resource-table th.custom-column {
+                                        width: auto;
+                                        min-width: 100px;
+                                        max-width: 200px;
+                                    }
+
+                                    .resource-table input.form-control {
+                                        width: 100%;
+                                        min-width: 80px;
+                                        border: 1px solid #ced4da;
+                                        padding: 4px 8px;
+                                        font-size: 0.9rem;
+                                    }
+
+                                    /* Ensure horizontal scroll works properly */
+                                    .table-responsive-wrapper::-webkit-scrollbar {
+                                        height: 8px;
+                                    }
+
+                                    .table-responsive-wrapper::-webkit-scrollbar-track {
+                                        background: #f1f1f1;
+                                        border-radius: 4px;
+                                    }
+
+                                    .table-responsive-wrapper::-webkit-scrollbar-thumb {
+                                        background: #888;
+                                        border-radius: 4px;
+                                    }
+
+                                    .table-responsive-wrapper::-webkit-scrollbar-thumb:hover {
+                                        background: #555;
                                     }
                                     
                                     .fixed-column {
@@ -1596,13 +2053,27 @@
                         if (!resourceCategory) return;
                         
                         var categoryData = {
-                            subcategories: []
+                            subcategories: [],
+                            customColumnHeaders: [] // Store custom column headers with order
                         };
                         
                         // Find the resource table for this category
                         var resourceTable = $(this).find('.resource-table');
                         if (resourceTable.length > 0) {
                             var tableBody = resourceTable.find('tbody');
+
+                            // First, collect custom column headers for this category
+                            var customColumnHeaders = resourceTable.find('thead th.custom-column');
+                            customColumnHeaders.each(function(index) {
+                                var headerText = $(this).find('.editable-header').text().trim() || $(this).text().trim();
+                                if (headerText) {
+                                    categoryData.customColumnHeaders.push({
+                                        name: headerText,
+                                        index: index,
+                                        id: Date.now() + index // Unique identifier
+                                    });
+                                }
+                            });
                             
                             // Collect data from each row (subcategory)
                             tableBody.find('tr').each(function() {
@@ -1658,8 +2129,11 @@
                                         }
                                     });
                                     
-                                    // Only add row if it has meaningful data
-                                    if (rowData.name || rowData.normalBusiness || rowData.criticalities.some(c => c) || Object.keys(rowData.customColumns).length > 0) {
+                                    // Add row if it has meaningful data OR is a subcategory row (preserve structure)
+                                    var hasData = rowData.name || rowData.normalBusiness || rowData.criticalities.some(c => c) || Object.values(rowData.customColumns).some(v => v);
+                                    var isSubcategoryRow = rowData.name || $(this).find('td:first').text().trim();
+
+                                    if (hasData || isSubcategoryRow) {
                                         categoryData.subcategories.push(rowData);
                                     }
                                 }
@@ -1714,6 +2188,10 @@
                 biGeneral.DependenciesJson = JSON.stringify(dependencyJson);
                 biGeneral.UpstreamDependenciesJson = JSON.stringify(flattenDependencies(upstreamDependencies, 'Upstream'));
                 biGeneral.DownstreamDependenciesJson = JSON.stringify(flattenDependencies(downstreamDependencies, 'Downstream'));
+
+                // Collect and save External Dependencies JSON
+                biGeneral.ExternalDependenciesJson = saveExternalDependencies();
+                console.log('External Dependencies JSON being saved:', biGeneral.ExternalDependenciesJson);
                 
                 // Collect Resources data and save as JSON
                 biGeneral.resourcesJson = collectAllResourcesData();

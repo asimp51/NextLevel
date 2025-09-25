@@ -194,3 +194,4 @@ This implementation ensures proper segregation of duties while providing adminis
 - DependencyDiagram
 - Teams
 - BCP
+- BIGeneral ProcessVC

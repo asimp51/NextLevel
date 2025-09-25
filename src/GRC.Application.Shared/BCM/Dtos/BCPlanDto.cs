@@ -59,5 +59,7 @@ namespace GRC.BCM.Dtos
 
         public string VendorsIds { get; set; }
 
+        public string DynamicJson { get; set; }
+
     }
 }

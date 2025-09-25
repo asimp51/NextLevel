@@ -28,12 +28,14 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IBusinessImpactsAppService _businessImpactsAppService;
         private readonly IBIProcessesAppService _biProcessesAppService;
         private readonly IBIVendorsAppService _biVendorsAppService;
+        private readonly IBCPlansAppService _bcPlansAppService;
 
-        public BusinessImpactsController(IBIProcessesAppService biProcessesAppService, IBusinessImpactsAppService businessImpactsAppService, IBIVendorsAppService biVendorsAppService)
+        public BusinessImpactsController(IBIProcessesAppService biProcessesAppService, IBusinessImpactsAppService businessImpactsAppService, IBIVendorsAppService biVendorsAppService, IBCPlansAppService bcPlansAppService)
         {
             _biProcessesAppService = biProcessesAppService;
             _businessImpactsAppService = businessImpactsAppService;
             _biVendorsAppService = biVendorsAppService;
+            _bcPlansAppService = bcPlansAppService;
 
         }
         public ActionResult Setup()
@@ -220,6 +222,20 @@ namespace GRC.Web.Areas.App.Controllers
         {
             long[] longOrganizationUnits = Departments.Split(',').Select(item => long.TryParse(item.Trim(), out long id) ? id : 0).ToArray();
             return ViewComponent("BusinessImpactDepartments", new { Departments = longOrganizationUnits , businessImpactId= businessImpactId });
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> GetTeamDetails(int[] teamIds)
+        {
+            try
+            {
+                var teamDetails = await _bcPlansAppService.GetTeamDetails(teamIds);
+                return Json(new { success = true, data = teamDetails });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
         }
     }
 }

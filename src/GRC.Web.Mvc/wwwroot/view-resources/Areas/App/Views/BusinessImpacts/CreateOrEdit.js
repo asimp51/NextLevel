@@ -1159,10 +1159,168 @@
             `;
         }
 
+        // Team Cards functionality
+        $('#teams').on('change', function () {
+            var selectedTeamIds = $(this).val() || [];
+            if (selectedTeamIds.length > 0) {
+                loadTeamCards(selectedTeamIds);
+            } else {
+                $('#teams-cards-container').empty();
+            }
+        });
+
+        function loadTeamCards(teamIds) {
+            $.ajax({
+                url: '/App/BusinessImpacts/GetTeamDetails',
+                type: 'POST',
+                data: { teamIds: teamIds },
+                success: function (response) {
+                    if (response.success) {
+                        renderTeamCards(response.result.data);
+                    } else {
+                        console.error('Error loading team details:', response.message);
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.error('Error loading team details:', error);
+                }
+            });
+        }
+
+        function renderTeamCards(teams) {
+            var container = $('#teams-cards-container');
+            container.empty();
+
+            teams.forEach(function (team) {
+                var teamCardHtml = createTeamCardHtml(team);
+                container.append(teamCardHtml);
+            });
+        }
+
+        function createTeamCardHtml(team) {
+            var leadSection = '';
+            if (team.teamLeader) {
+                var leaderProfilePicture = `/Profile/GetProfilePictureByUser?userId=${team.teamLeader.userId}&profilePictureId=${team.teamLeader.profilePictureId || ''}`;
+                leadSection = `
+                    <div class="team-lead">
+                        <img alt="Team lead" src="${leaderProfilePicture}" onerror="this.src='/Common/Images/default-profile-picture.png'" />
+                        <div class="team-lead-text">
+                            <span class="">Team Lead</span>
+                            <span class="name">${team.teamLeader.fullName}</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            var avatarsHtml = '';
+            var memberCount = 0;
+
+            if (team.teamMembers && team.teamMembers.length > 0) {
+                memberCount = team.teamMembers.length;
+                var visibleMembers = team.teamMembers.slice(0, 3);
+
+                // Generate avatars for first 3 members
+                visibleMembers.forEach(function(member) {
+                    var memberProfilePicture = `/Profile/GetProfilePictureByUser?userId=${member.userId}&profilePictureId=${member.profilePictureId || ''}`;
+                    avatarsHtml += `<img alt="${member.fullName}" src="${memberProfilePicture}" onerror="this.src='/Common/Images/default-profile-picture.png'" />`;
+                });
+
+                // Always show dropdown if there are members, showing ALL members with details
+                if (memberCount > 0) {
+                    var allMembersHtml = '';
+                    team.teamMembers.forEach(function(member) {
+                        var memberProfilePicture = `/Profile/GetProfilePictureByUser?userId=${member.userId}&profilePictureId=${member.profilePictureId || ''}`;
+                        var email = member.email || 'No email';
+                        var phone = member.phoneNumber || 'No phone';
+
+                        allMembersHtml += `
+                            <div class="enhanced-member-item">
+                                <img src="${memberProfilePicture}" alt="${member.fullName}" onerror="this.src='/Common/Images/default-profile-picture.png'" />
+                                <div class="member-details">
+                                    <span class="member-name">${member.fullName}</span>
+                                    <span class="member-email">${email}</span>
+                                    <span class="member-phone">${phone}</span>
+                                </div>
+                            </div>
+                        `;
+                    });
+
+                    var moreText = memberCount > 3 ? `+${memberCount - 3}` : 'View All';
+                    avatarsHtml += `
+                        <div class="team-more-container">
+                            <span class="team-more" onclick="toggleRemainingMembers(this)">${moreText}</span>
+                            <div class="remaining-members-dropdown" style="display: none;">
+                                <div class="remaining-members-header">All Team Members (${memberCount})</div>
+                                <div class="remaining-members-list">
+                                    ${allMembersHtml}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+
+            return `
+                <article class="team-card">
+                    <div class="team-card-body">
+                        <div class="team-name">
+                            <span class="team-badge"></span>
+                            <h4 class="team-title">${team.teamName}</h4>
+                        </div>
+
+                        ${leadSection}
+
+                        <div class="team-meta">
+                            <div class="team-avatars">
+                                ${avatarsHtml}
+                            </div>
+                            <span class="team-count">${memberCount} member${memberCount !== 1 ? 's' : ''}</span>
+                        </div>
+                    </div>
+                </article>
+            `;
+        }
+
+        // Global function for toggle remaining members dropdown (matches BCP exactly)
+        window.toggleRemainingMembers = function (element) {
+            var teamCard = $(element).closest('.team-card');
+            var dropdown = teamCard.find('.remaining-members-dropdown');
+
+            // Hide all other dropdowns and remove elevation from other cards
+            $('.remaining-members-dropdown').not(dropdown).hide();
+            $('.team-card').not(teamCard).removeClass('team-card-elevated');
+
+            if (dropdown.is(':visible')) {
+                dropdown.hide();
+                teamCard.removeClass('team-card-elevated');
+            } else {
+                dropdown.show();
+                teamCard.addClass('team-card-elevated');
+
+                // Close dropdown when clicking outside
+                $(document).on('click.teamMembers', function (e) {
+                    if (!$(e.target).closest('.team-card').length) {
+                        dropdown.hide();
+                        teamCard.removeClass('team-card-elevated');
+                        $(document).off('click.teamMembers');
+                    }
+                });
+            }
+        };
+
+        // Load existing team cards in edit mode
+        function loadExistingTeamCards() {
+            var selectedTeams = $('#teams').val();
+            if (selectedTeams && selectedTeams.length > 0) {
+                loadTeamCards(selectedTeams);
+            }
+        }
+
         // Load dynamic panels on page load if in edit mode
         $(document).ready(function () {
             setTimeout(function () {
                 loadDynamicPanels();
+                loadExistingTeamCards(); // Load team cards in edit mode
             }, 500); // Small delay to ensure DOM is fully ready
         });
 
