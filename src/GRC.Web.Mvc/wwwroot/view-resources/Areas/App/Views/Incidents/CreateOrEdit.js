@@ -47,7 +47,6 @@
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Incidents/_IncidentIncidentPreventionLookupTableModal.js',
             modalClass: 'IncidentPreventionLookupTableModal'
         });
-        SubCategoryShowHide();
 
         $('.date-picker').datetimepicker({
             locale: abp.localization.currentLanguage.name,
@@ -486,11 +485,8 @@
                                 debugger;
                                 abp.ui.clearBusy();
                                 abp.notify.success(app.localize('SuccessfullyDeleted'));
-                                // Remove the file item (works for both old table rows and new file-item structure)
-                                var $fileItem = $this.closest('tr').length > 0 ? $this.closest('tr') : $this.closest('.file-item');
-                                $fileItem.remove();
-                                // Refresh document vault after successful deletion
-                                refreshDocumentVault();
+                                $this.closest('tr').remove();
+
                             },
                             error: function (e) {
                                 abp.ui.clearBusy();
@@ -744,14 +740,6 @@
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/FiveWhies/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditFiveWhyModal'
         });
-
-
-        //var _createOrEditModal10 = new app.ModalManager({
-        //    viewUrl: abp.appPath + 'App/IncidentEstimators/CreateOrEditModal',
-        //    scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/IncidentEstimators/_CreateOrEditModal.js',
-        //    modalClass: 'CreateOrEditIncidentEstimatorModal'
-        //});
-
         //$('input:radio[name="rca"]').on('change', function (e) {
         //    e.stopImmediatePropagation();
         //    debugger;
@@ -1061,120 +1049,6 @@
 
         });
 
-        function SubCategoryShowHide() {
-            var id = $("#incidentSubCategoryId option:selected").text();
-            if (id == "Assault or workplace violence") {
-                $("#Assaultdiv").show();
-                $("#Transportationdiv").hide();
-                $("#AllAccident").hide();
-                $("#AllAccidentdiv").hide();
-                $("#EquipmentLabel").text("Perpetrator Details");
-                $("#SafetyMeasuresLabel").text("Security Measures in Place");
-
-
-            }
-            else if (id == "Transportation and vehicle-related accident") {
-                $("#Transportationdiv").show();
-                $("#Assaultdiv").hide();
-                $("#AllAccident").show();
-                $("#AllAccidentdiv").hide();
-                $("#EquipmentLabel").text();
-                $("#SafetyMeasuresLabel").text();
-
-            }
-            else if (id == "Struck by moving machinery") {
-                $("#Assaultdiv").hide();
-                $("#Transportationdiv").hide();
-                $("#AllAccident").show();
-                $("#AllAccidentdiv").show();
-                $("#EquipmentLabel").text("Machine Involved");
-                $("#SafetyMeasuresLabel").text("Safety Measures in Place");
-
-            }
-            else if (id == "Falling object accident") {
-                $("#Assaultdiv").hide();
-                $("#Transportationdiv").hide();
-                $("#AllAccident").show();
-                $("#AllAccidentdiv").show();
-                $("#EquipmentLabel").text("Object Details");
-                $("#SafetyMeasuresLabel").text("Safety Measures in Place");
-
-            }
-            else if (id == "Structural collapse") {
-                $("#Assaultdiv").hide();
-                $("#Transportationdiv").hide();
-                $("#AllAccident").show();
-                $("#AllAccidentdiv").show();
-                $("#EquipmentLabel").text("Structure Details");
-                $("#SafetyMeasuresLabel").text("Safety Measures in Place");
-
-            }
-            else if (id == "Machine entanglement") {
-                $("#Assaultdiv").hide();
-                $("#Transportationdiv").hide();
-                $("#AllAccident").show();
-                $("#AllAccidentdiv").show();
-                $("#EquipmentLabel").text("Machine Involved");
-                $("#SafetyMeasuresLabel").text("Safety Measures in Place");
-            }
-            else if (id == "Electrical accident (shock, burn, electrocution)") {
-                $("#Assaultdiv").hide();
-                $("#Transportationdiv").hide();
-                $("#AllAccident").show();
-                $("#AllAccidentdiv").show();
-                $("#EquipmentLabel").text("Electrical Source");
-                $("#SafetyMeasuresLabel").text("Safety Measures in Place");
-            }
-            else if (id == "Confined space accident (slip, trip, fall, suffocation, fire, explosion)") {
-                $("#Assaultdiv").hide();
-                $("#Transportationdiv").hide();
-                $("#AllAccident").show();
-                $("#AllAccidentdiv").show();
-                $("#EquipmentLabel").text("Confined Space Details");
-                $("#SafetyMeasuresLabel").text("Safety Measures in Place");
-            }
-            else if (id == "Fire incident/ Explosion") {
-                $("#Assaultdiv").hide();
-                $("#Transportationdiv").hide();
-                $("#AllAccident").show();
-                $("#AllAccidentdiv").show();
-                $("#EquipmentLabel").text("Cause of Fire/Explosion");
-                $("#SafetyMeasuresLabel").text("Safety Measures in Place");
-            }
-            else if (id == "Oil/ Gas/ Chemical spill and leakage") {
-                $("#Assaultdiv").hide();
-                $("#Transportationdiv").hide();
-                $("#AllAccident").show();
-                $("#AllAccidentdiv").show();
-                $("#EquipmentLabel").text("Substance Details");
-                $("#SafetyMeasuresLabel").text("Containment Measures in Place");
-            }
-            else if (id == "Major release of hazardous substance") {
-                $("#Assaultdiv").hide();
-                $("#Transportationdiv").hide();
-                $("#AllAccident").show();
-                $("#AllAccidentdiv").show();
-                $("#EquipmentLabel").text("Substance Details");
-                $("#SafetyMeasuresLabel").text("Containment Measures in Place");
-            }
-            else if (id == "Other (not calssified elsewhere)") {
-                $("#Assaultdiv").hide();
-                $("#Transportationdiv").hide();
-                $("#AllAccident").show();
-                $("#AllAccidentdiv").show();
-                $("#EquipmentLabel").text("Immediate Actions Taken");
-                $("#SafetyMeasuresLabel").text("Safety Measures in Place");
-            }
-            else {
-                $("#Assaultdiv").hide();
-                $("#Transportationdiv").hide();
-                $("#AllAccident").show();
-                $("#AllAccidentdiv").show();
-                $("#EquipmentLabel").text();
-                $("#SafetyMeasuresLabel").text();
-            }
-
-        }
 
         $('#incidentSubCategoryId').on('change', function (e) {
             debugger
@@ -1512,6 +1386,7 @@
                 incident
             ).done(function () {
                 abp.notify.info(app.localize('SavedSuccessfully'));
+                debugger;
                 abp.event.trigger('app.createOrEditIncidentModalSaved');
 
                 if (typeof (successCallback) === 'function') {
@@ -1607,8 +1482,15 @@
                 debugger;
 
                 abp.notify.info(app.localize('SavedSuccessfully'));
+
+
                 if ($("#Incident_Status").val() != 2 && $("#Incident_Status").val() != 3)
+                    debugger;
+                var isCreate = $("#id").val();
+                if (isCreate === "0" || typeof isCreate === "undefined") {
                     window.location = "/App/Incidents";
+                }
+
             }).always(function () {
                 abp.ui.clearBusy();
             });
@@ -1700,19 +1582,19 @@
             'delete': abp.auth.hasPermission('Pages.Todolists.Delete')
         };
 
-        var _createOrEditModal1 = new app.XLModalManager({
+        var _createOrEditModal1 = new app.ModalManager({
             viewUrl: abp.appPath + 'App/Todolists/CreateOrEditModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Todolists/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditTaskModal'
         });
 
-        var _createOrEditModal2 = new app.XLModalManager({
+        var _createOrEditModal2 = new app.ModalManager({
             viewUrl: abp.appPath + 'App/Todolists/CreateInvestigationIncidentModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Todolists/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditTaskModal'
         });
 
-        var _createOrEditModal3 = new app.XLModalManager({
+        var _createOrEditModal3 = new app.ModalManager({
             viewUrl: abp.appPath + 'App/Todolists/CreateRCAIncidentModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Todolists/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditTaskModal'
@@ -1727,18 +1609,6 @@
 
             _createOrEditModal1.open({ Title: $("#autoCode").val(), Description: window.location.href, MasterRecordId: this.id, ModuleId: 7 });
         });
-
-        //$('input:radio[name="incidentCostId"]').on('change', function (e) {
-        //    e.stopImmediatePropagation();
-        //    debugger;
-        //    var id = this.value;
-        //    if (id == 1) {
-        //        _createOrEditModal10.open();
-        //    }
-
-        //});
-
-
 
 
         $(document).on('click', ".addInvestigationTask", function (e) {
@@ -1912,43 +1782,11 @@
             scriptUrl: abp.appPath + "view-resources/Areas/App/Views/Incidents/SingleFileExplorer.js",
             modalClass: "UploadSingleFileModal"
         });
-
-        // Add modal close callbacks to refresh document vault
-        _uploadFiles.onClose(function () {
-            refreshDocumentVault();
-        });
-        
-        _uploadFile.onClose(function () {
-            refreshDocumentVault();
-        });
         $(document).on("click", "#file-upload", function (event) {
             event.preventDefault();
             event.stopImmediatePropagation()
 
             _uploadFiles.open({ id: $("#id").val(), incidentCategoryId: $("#IncidentCategoryId").val(), organizationUnitId: $("#organizationUnitId").val(), autoCode: $("#autoCode").val() })
-        });
-
-        // Handle image annotation clicks
-        $(document).on("click", ".annotate-image", function (event) {
-            event.preventDefault();
-            event.stopImmediatePropagation();
-
-            var imageUrl = $(this).data('image-url');
-            var imageName = $(this).data('image-name');
-            var incidentId = $("#id").val();
-
-            if (!incidentId) {
-                abp.notify.error('Please save the incident first before annotating images.');
-                return;
-            }
-
-            // Open annotation tool in new window/tab
-            var annotationUrl = abp.appPath + 'App/Incidents/AnnotateImage?' + 
-                'imageUrl=' + encodeURIComponent(imageUrl) + 
-                '&imageName=' + encodeURIComponent(imageName) + 
-                '&incidentId=' + incidentId;
-            
-            window.open(annotationUrl, '_blank', 'width=1400,height=900,scrollbars=yes,resizable=yes');
         });
         function deleteTodolist(todolist) {
             abp.message.confirm(
@@ -2388,89 +2226,4 @@
             }
         });
     });
-
-    // Document Vault Grid/List View Functionality
-    var isIncidentGridView = true;
-
-    // Function to refresh document vault section
-    function refreshDocumentVault() {
-        var incidentId = $("#id").val();
-        if (incidentId && incidentId > 0) {
-            $.ajax({
-                type: "GET",
-                url: abp.appPath + "App/Incidents/FileExplorer",
-                data: { id: incidentId },
-                success: function (response) {
-                    // Find existing file explorer container or create wrapper if needed
-                    var $existingFileExplorer = $('#js_demo_accordion-3g .incident-document-vault');
-                    var $uploadButton = $('#js_demo_accordion-3g #file-upload');
-                    
-                    if ($existingFileExplorer.length > 0) {
-                        // Replace existing file explorer
-                        $existingFileExplorer.replaceWith(response);
-                    } else {
-                        // If no existing file explorer, add after upload button
-                        $uploadButton.after(response);
-                    }
-                    
-                    // Re-initialize document vault functionality
-                    setTimeout(function() {
-                        initDocumentVault();
-                    }, 100);
-                },
-                error: function (xhr, status, error) {
-                    console.error('Error refreshing document vault:', error);
-                }
-            });
-        }
-    }
-
-    // Initialize document vault view functionality
-    function initDocumentVault() {
-        // Grid view button click
-        $(document).off('click', '#incidentGridView').on('click', '#incidentGridView', function(e) {
-            e.preventDefault();
-            setIncidentGridView();
-        });
-
-        // List view button click
-        $(document).off('click', '#incidentListView').on('click', '#incidentListView', function(e) {
-            e.preventDefault();
-            setIncidentListView();
-        });
-
-        // Set grid view
-        function setIncidentGridView() {
-            isIncidentGridView = true;
-            $('#incidentGridView').addClass('active');
-            $('#incidentListView').removeClass('active');
-            $('#incidentDocumentsContainer').removeClass('incident-documents-list').addClass('incident-documents-grid');
-            console.log('Document Vault: Grid view activated');
-        }
-
-        // Set list view
-        function setIncidentListView() {
-            isIncidentGridView = false;
-            $('#incidentListView').addClass('active');
-            $('#incidentGridView').removeClass('active');
-            $('#incidentDocumentsContainer').removeClass('incident-documents-grid').addClass('incident-documents-list');
-            console.log('Document Vault: List view activated');
-        }
-
-        // Initialize with grid view
-        setTimeout(function() {
-            setIncidentGridView();
-        }, 200);
-    }
-
-    // Initialize document vault when page loads
-    $(document).ready(function() {
-        initDocumentVault();
-    });
-
-    // Re-initialize when document vault is expanded (collapsible opened)
-    $('#js_demo_accordion-3g').on('shown.bs.collapse', function () {
-        initDocumentVault();
-    });
-
 })(jQuery);
