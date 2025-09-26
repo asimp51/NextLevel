@@ -1149,10 +1149,11 @@ namespace GRC.Inspection
                 var data = await UserManager.GetUsersInRoleAsync(StaticRoleNames.Tenants.QHSEReviewer);
                 foreach (var itm in data)
                 {
+                    
                     var user = await UserManager.GetUserByIdAsync(itm.Id);
                     var usermain = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
                  //   await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), "An incident is reported with Id" + incident.AutoCode, NotificationSeverity.Info);
-                    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), new LocalizableString("AnincidentisreportedwithId{0}", GRCConsts.LocalizationSourceName), new Dictionary<string, object> { { "0", incident.AutoCode } }, Abp.Notifications.NotificationSeverity.Info);
+                    await _appNotifier.SendMessageAsync(usermain.ToUserIdentifier(), new LocalizableString("AnincidentisreportedwithId{0}", GRCConsts.LocalizationSourceName), new Dictionary<string, object> { { "0", incident.AutoCode } }, Abp.Notifications.NotificationSeverity.Info);
 
                 }
             }

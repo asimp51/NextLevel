@@ -1779,8 +1779,21 @@ namespace GRC.CAR
                     });
 
                 }
-               
-                }
+                
+            }
+            else
+            {
+                var correctiveActionDto1 = ObjectMapper.Map<CreateOrEditCorrectiveActionDto>(correctiveAction);
+                await BackgroundJobManager.EnqueueAsync<CANotificationJob, CANotificationJobArgs>(new CANotificationJobArgs
+                {
+                    TenantId = (int?)AbpSession.TenantId,
+                    Corrective = correctiveActionDto1,
+                    UserId = AbpSession.UserId.Value,
+                    NotificationType = 4,
+                    Status = 0,
+                    SenderId = AbpSession.UserId
+                });
+            }
 
 
                 return Id;
