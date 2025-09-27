@@ -635,10 +635,12 @@
 
                                     // Function to create table rows
                                     function createTableRows(data) {
+                                        console.log('Creating table rows with data:', data);
                                         const tableBody = document.getElementById('tableBody');
                                         tableBody.innerHTML = '';
 
-                                        data.forEach(item => {
+                                        data.forEach((item, index) => {
+                                            console.log(`Row ${index} - ConsequenceType: ${item.ConsequenceType}, Scores: ${JSON.stringify(item.Scores1 || item.Scores)}`);
                                             const row = document.createElement('tr');
 
                                             // Create the first cell for the ConsequenceType
@@ -650,7 +652,11 @@
                                     var minScore = Math.min(item.Scores1);
                                     var maxScore = Math.max(item.Scores1);
                                                                               // Create cells for each level
-                                            item.Scores.forEach((level, index) => {
+                                            // Use Scores1 (actual values) if available, otherwise use Scores (default values)
+                                            const scoresToUse = (useExistingMatrix && item.Scores1 && item.Scores1.length > 0) ? item.Scores1 : item.Scores;
+                                            console.log(`Using scores for ${item.ConsequenceType}:`, scoresToUse);
+
+                                            scoresToUse.forEach((level, index) => {
                                                 const cell = document.createElement('td');
                                                 cell.style.backgroundColor = getColor(level.toString());
                                                 const input = document.createElement('input');
@@ -749,9 +755,33 @@
                                         });
                                     }
 
+                                    // Check if we're using existing matrix data or generated data
+                                    var useExistingMatrix = @Html.Raw(ViewBag.UseExistingMatrix?.ToString().ToLower() ?? "false");
+
+                                    console.log('Impact Matrix Data Source:', useExistingMatrix ? 'Existing BIGeneral.ImpactMatrix' : 'Generated from BC Matrix');
+                                    console.log('Matrix data:', data);
+
                                     // Initialize the table with headers and data from ViewBag
                                     createTableHeaders(headers);
                                     createTableRows(data);
+
+                                    // If we're using existing matrix data, the values should already be populated
+                                    // If we're using generated data, we may need additional initialization
+                                    if (useExistingMatrix) {
+                                        console.log('Using existing Impact Matrix data - values should be pre-populated');
+
+                                        // Trigger any necessary updates for existing data
+                                        setTimeout(() => {
+                                            // Trigger input events to update colors based on existing values
+                                            $('#impactTable tbody input').each(function() {
+                                                if ($(this).val()) {
+                                                    $(this).trigger('input');
+                                                }
+                                            });
+                                        }, 100);
+                                    } else {
+                                        console.log('Using generated matrix data - initializing with default values');
+                                    }
                                     
                                     // Auto-populate RTO field based on matching colors in matrix
                                     function updateRTOFieldFromTable() {
@@ -1653,14 +1683,19 @@
                                         initializeAllResourceTables();
                                     }, 300);
 
-                                    // Initialize Impact Matrix from hidden field (edit mode)
+                                    // Initialize Impact Matrix from hidden field (edit mode) only if not already handled by ViewBag
                                     setTimeout(function() {
-                                        const impactMatrixJson = $('#hiddenImpactMatrixJson').val();
-                                        if (impactMatrixJson && impactMatrixJson.trim() !== '') {
-                                            console.log('Found Impact Matrix JSON, populating table...');
-                                            populateImpactMatrixFromJson(impactMatrixJson);
+                                        if (!useExistingMatrix) {
+                                            // Only populate from hidden field if ViewBag didn't already handle it
+                                            const impactMatrixJson = $('#hiddenImpactMatrixJson').val();
+                                            if (impactMatrixJson && impactMatrixJson.trim() !== '') {
+                                                console.log('Found Impact Matrix JSON in hidden field, populating table...');
+                                                populateImpactMatrixFromJson(impactMatrixJson);
+                                            } else {
+                                                console.log('No Impact Matrix JSON data found in hidden field');
+                                            }
                                         } else {
-                                            console.log('No Impact Matrix JSON data found');
+                                            console.log('Impact Matrix already populated from ViewBag data, skipping hidden field population');
                                         }
                                     }, 500); // Wait a bit longer to ensure impact table is created
                                 </script>

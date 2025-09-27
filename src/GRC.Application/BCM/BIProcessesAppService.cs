@@ -225,10 +225,24 @@ namespace GRC.BCM
             // Convert dynamic input to proper structure with safe conversion
             var processIdValue = input.id ?? input.Id;
             var processId = SafeConvertToInt(processIdValue) ?? 0;
-            
+
+            // Get existing BIGeneral record to determine if this is an update
+            var existingBIGeneral = await _biGeneralsAppService.GetBIGeneralForEdit(processId);
+
+            // Log the operation type for debugging
+            if (existingBIGeneral?.Id != null)
+            {
+                Logger.Info($"UpdateGeneral: Updating existing BIGeneral record ID {existingBIGeneral.Id} for BIProcess {processId}");
+            }
+            else
+            {
+                Logger.Info($"UpdateGeneral: Creating new BIGeneral record for BIProcess {processId}");
+            }
+
             // Create BIGeneralDto from the flat input structure
             var biGeneralDto = new CreateOrEditBIGeneralDto
             {
+                Id = existingBIGeneral?.Id, // Set the BIGeneral ID for update, null for create
                 BIProcessId = processId,
                 Description = Convert.ToString(input.description),
                 PeakPeriod = Convert.ToString(input.peakPeriod),
