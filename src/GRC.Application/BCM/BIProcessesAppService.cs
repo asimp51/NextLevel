@@ -65,6 +65,7 @@ namespace GRC.BCM
 
                                   o.Title,
                                   o.Description,
+                                  o.IsProcessActive,
                                   Id = o.Id,
                                   OrganizationUnitDisplayName = s1 == null || s1.DisplayName == null ? "" : s1.DisplayName.ToString(),
                                   BusinessImpactTitle = s2 == null || s2.Title == null ? "" : s2.Title.ToString()
@@ -85,6 +86,7 @@ namespace GRC.BCM
 
                         Title = o.Title,
                         Description = o.Description,
+                        IsProcessActive = o.IsProcessActive,
                         Id = o.Id,
                     },
                     OrganizationUnitDisplayName = o.OrganizationUnitDisplayName,
@@ -176,6 +178,7 @@ namespace GRC.BCM
                     {
                         var biProcess = await _biProcessRepository.FirstOrDefaultAsync((int)itm.Id);
                         biProcess.Title = itm.Title;
+                        biProcess.IsProcessActive = itm.IsProcessActive;
                         await _biProcessRepository.InsertOrUpdateAsync(biProcess);
                     }
                     else

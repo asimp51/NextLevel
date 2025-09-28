@@ -21,6 +21,8 @@ namespace GRC.BCM
 
         public virtual long? OrganizationUnitId { get; set; }
 
+        public virtual bool IsProcessActive { get; set; }
+
         [ForeignKey("OrganizationUnitId")]
         public OrganizationUnit OrganizationUnitFk { get; set; }
 

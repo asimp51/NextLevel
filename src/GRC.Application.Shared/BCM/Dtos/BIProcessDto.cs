@@ -13,6 +13,8 @@ namespace GRC.BCM.Dtos
 
         public int? BusinessImpactId { get; set; }
 
+        public bool IsProcessActive { get; set; }
+
         public virtual string DependenciesJson { get; set; }
         
         public virtual string UpstreamDependenciesJson { get; set; }

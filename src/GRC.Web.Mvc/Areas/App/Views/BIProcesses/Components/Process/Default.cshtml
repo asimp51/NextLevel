@@ -110,9 +110,9 @@
                         <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js7" data-id="7" href="#js_pill_border_icon-7">@L("ImpactAnalysis")</a></li>
                     <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js6" data-id="6" href="#js_pill_border_icon-6">@L("Dependencies")</a></li>
 
-                        <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js2" data-id="2" href="#js_pill_border_icon-2">@L("Vendors")</a></li>
-                        <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js3" data-id="3" href="#js_pill_border_icon-3">@L("StaffDetail")</a></li>
-                        <li class="nav-item"><a class="nav-link " data-toggle="tab" data-id="4" id="js4" href="#js_pill_border_icon-4">@L("DepartmentDetails")</a></li>
+                        <li class="nav-item" style="display: none;"><a class="nav-link" data-toggle="tab" id="js2" data-id="2" href="#js_pill_border_icon-2">@L("Vendors")</a></li>
+                        <li class="nav-item" style="display: none;"><a class="nav-link" data-toggle="tab" id="js3" data-id="3" href="#js_pill_border_icon-3">@L("StaffDetail")</a></li>
+                        <li class="nav-item" style="display: none;"><a class="nav-link " data-toggle="tab" data-id="4" id="js4" href="#js_pill_border_icon-4">@L("DepartmentDetails")</a></li>
                         <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js5" data-id="5" href="#js_pill_border_icon-5">@L("Resources")</a></li>
 
                     </ul>
@@ -999,6 +999,7 @@
                                             normalInput.type = 'text';
                                             normalInput.className = 'form-control';
                                             normalInput.value = subcat.normalBusiness || '';
+                                            normalInput.placeholder = 'Enter value';
                                             normalBusinessCell.appendChild(normalInput);
                                             row.appendChild(normalBusinessCell);
                                             
@@ -1009,25 +1010,32 @@
                                                 critInput.type = 'text';
                                                 critInput.className = 'form-control';
                                                 critInput.value = critValue || '';
+                                                critInput.placeholder = 'Enter value';
                                                 critCell.appendChild(critInput);
                                                 row.appendChild(critCell);
                                             });
                                             
                                             // Custom column cells - use correct header order
                                             if (customColumns[tableId] && customColumns[tableId].length > 0) {
+                                                console.log(`PopulateResourceTableWithData: Creating ${customColumns[tableId].length} custom columns as TEXTAREA`);
                                                 customColumns[tableId].forEach((customHeader, customIndex) => {
                                                     const customCell = document.createElement('td');
                                                     customCell.className = "custom-column";
                                                     customCell.setAttribute('data-custom-index', customIndex);
-                                                    const customInput = document.createElement('input');
-                                                    customInput.type = 'text';
+                                                    const customInput = document.createElement('textarea');
+                                                    console.log(`Created textarea for custom column: ${customHeader.name}`);
                                                     customInput.className = 'form-control';
+                                                    customInput.rows = 2;
+                                                    customInput.style.resize = 'vertical';
 
                                                     // Get value from JSON data using header name
                                                     const customValue = subcat.customColumns && subcat.customColumns[customHeader.name]
                                                         ? subcat.customColumns[customHeader.name]
                                                         : '';
                                                     customInput.value = customValue;
+
+                                                    // Always add placeholder for better UX
+                                                    customInput.placeholder = 'Enter text...';
 
                                                     customCell.appendChild(customInput);
                                                     row.appendChild(customCell);
@@ -1118,10 +1126,12 @@
                                                             const customCell = document.createElement('td');
                                                             customCell.className = "custom-column";
                                                             customCell.setAttribute('data-custom-index', customIndex);
-                                                            const customInput = document.createElement('input');
-                                                            customInput.type = 'text';
+                                                            const customInput = document.createElement('textarea');
                                                             customInput.className = 'form-control';
+                                                            customInput.rows = 2;
+                                                            customInput.style.resize = 'vertical';
                                                             customInput.value = '';
+                                                            customInput.placeholder = 'Enter text...';
                                                             customCell.appendChild(customInput);
                                                             row.appendChild(customCell);
                                                         });
@@ -1155,7 +1165,7 @@
                                                 rows.forEach(row => {
                                                     const cell = row.cells[columnIndex];
                                                     if (cell) {
-                                                        const input = cell.querySelector('input');
+                                                        const input = cell.querySelector('input') || cell.querySelector('textarea');
                                                         const cellText = input ? input.value : cell.textContent.trim();
                                                         if (cellText) {
                                                             const cellWidth = calculateColumnWidth(cellText, false);
@@ -1326,14 +1336,17 @@
                                             
                                             // Custom columns (if any exist for this table)
                                             if (customColumns[tableId]) {
+                                                console.log(`CreateResourceTableRows: Creating ${customColumns[tableId].length} custom columns as TEXTAREA`);
                                                 customColumns[tableId].forEach((customCol, customIndex) => {
                                                     const customCell = document.createElement('td');
                                                     customCell.className = "custom-column";
                                                     customCell.setAttribute('data-custom-index', customIndex);
-                                                    const customInput = document.createElement('input');
-                                                    customInput.type = 'text';
+                                                    const customInput = document.createElement('textarea');
+                                                    console.log(`Created textarea for custom column: ${customCol.name}`);
                                                     customInput.className = 'form-control';
-                                                    customInput.placeholder = 'Enter value';
+                                                    customInput.rows = 2;
+                                                    customInput.style.resize = 'vertical';
+                                                    customInput.placeholder = 'Enter text...';
                                                     customCell.appendChild(customInput);
                                                     row.appendChild(customCell);
                                                 });
@@ -1365,7 +1378,14 @@
                                                     if (isEditMode && resourcesJsonData) {
                                                         // Load from JSON data
                                                         try {
-                                                            var resourceData = JSON.parse(resourcesJsonData);
+                                                            // Handle both parsed object and JSON string
+                                                            var resourceData;
+                                                            if (typeof resourcesJsonData === 'string') {
+                                                                resourceData = JSON.parse(resourcesJsonData);
+                                                            } else {
+                                                                resourceData = resourcesJsonData; // Already parsed
+                                                            }
+
                                                             if (resourceData[resourceCategory] && resourceData[resourceCategory].subcategories) {
                                                                 createResourceTableHeaders(tableHeaderId, tableId);
                                                                 populateResourceTableWithData(tableBodyId, resourceData[resourceCategory].subcategories, tableId);
@@ -1449,24 +1469,52 @@
 
                                     // Refresh Table Function
                                     function refreshTable(tableId) {
+                                        console.log(`RefreshTable called for: ${tableId}`);
                                         const tableHeaderId = tableId.replace('resourceTable_', 'resourceTableHeader_');
                                         const tableBodyId = tableId.replace('resourceTable_', 'resourceTableBody_');
                                         const resourceCategory = $(`#${tableId}`).data('resource-category');
-                                        
+
+                                        console.log(`Edit mode: ${isEditMode}, Resource category: ${resourceCategory}`);
+                                        console.log(`Custom columns for ${tableId}:`, customColumns[tableId]);
+
                                         createResourceTableHeaders(tableHeaderId, tableId);
                                         
                                         if (isEditMode && resourcesJsonData) {
+                                            console.log(`Taking JSON path for ${resourceCategory}`);
                                             try {
-                                                var resourceData = JSON.parse(resourcesJsonData);
+                                                // Handle both parsed object and JSON string
+                                                var resourceData;
+                                                if (typeof resourcesJsonData === 'string') {
+                                                    resourceData = JSON.parse(resourcesJsonData);
+                                                } else {
+                                                    resourceData = resourcesJsonData; // Already parsed
+                                                }
+
+                                                console.log('Resource data type:', typeof resourcesJsonData);
+                                                console.log('Parsed resource data:', resourceData);
+
                                                 if (resourceData[resourceCategory] && resourceData[resourceCategory].subcategories) {
-                                                    // Restore custom column headers if they exist in JSON
+                                                    console.log(`Found JSON data for ${resourceCategory}, calling populateResourceTableWithData`);
+                                                    // Merge custom column headers from JSON with any new ones
                                                     var categoryData = resourceData[resourceCategory];
                                                     if (categoryData.customColumnHeaders && Array.isArray(categoryData.customColumnHeaders)) {
-                                                        customColumns[tableId] = categoryData.customColumnHeaders.map(header => ({
+                                                        // Get existing custom columns (preserves newly added ones)
+                                                        var existingCustomColumns = customColumns[tableId] || [];
+
+                                                        // Merge saved headers with newly added ones
+                                                        var savedHeaders = categoryData.customColumnHeaders.map(header => ({
                                                             name: header.name,
                                                             id: header.id || Date.now(),
                                                             index: header.index || 0
                                                         }));
+
+                                                        // Find new columns that aren't in saved data
+                                                        var newColumns = existingCustomColumns.filter(existing =>
+                                                            !savedHeaders.some(saved => saved.name === existing.name)
+                                                        );
+
+                                                        // Combine saved and new columns
+                                                        customColumns[tableId] = [...savedHeaders, ...newColumns];
                                                     }
 
                                                     populateResourceTableWithData(tableBodyId, categoryData.subcategories, tableId);
@@ -1475,7 +1523,9 @@
                                                 console.error('Error refreshing from JSON:', error);
                                             }
                                         } else {
+                                            console.log(`Taking subcategories path for ${resourceCategory}`);
                                             if (allResourceSubcategories[resourceCategory]) {
+                                                console.log(`Found subcategories for ${resourceCategory}, calling createResourceTableRows`);
                                                 createResourceTableRows(tableBodyId, allResourceSubcategories[resourceCategory], tableId);
                                             }
                                         }
@@ -1772,6 +1822,19 @@
                                         font-size: 0.9rem;
                                     }
 
+                                    .resource-table textarea.form-control {
+                                        width: 100%;
+                                        min-width: 120px;
+                                        border: 1px solid #ced4da;
+                                        padding: 4px 8px;
+                                        font-size: 0.9rem;
+                                        font-family: inherit;
+                                        line-height: 1.4;
+                                        resize: vertical;
+                                        min-height: 38px;
+                                        max-height: 120px;
+                                    }
+
                                     /* Ensure horizontal scroll works properly */
                                     .table-responsive-wrapper::-webkit-scrollbar {
                                         height: 8px;
@@ -1799,8 +1862,13 @@
                                     }
                                     
                                     .custom-column {
-                                        min-width: 100px;
+                                        min-width: 120px;
                                         border-left: 2px solid #dee2e6;
+                                    }
+
+                                    .custom-column textarea {
+                                        margin: 0;
+                                        box-sizing: border-box;
                                     }
                                     
                                     .draggable {
@@ -1879,7 +1947,12 @@
                                         }
                                         
                                         .custom-column {
-                                            min-width: 80px;
+                                            min-width: 100px;
+                                        }
+
+                                        .custom-column textarea {
+                                            min-width: 100px;
+                                            font-size: 11px;
                                         }
                                         
                                         .delete-column {
@@ -2158,7 +2231,7 @@
                                         var cellIndex = customColumnStartIndex + index;
                                         
                                         if (cellIndex < cells.length) {
-                                            var customInput = $(cells[cellIndex]).find('input');
+                                            var customInput = $(cells[cellIndex]).find('input, textarea');
                                             var customValue = customInput.length > 0 ? customInput.val() : $(cells[cellIndex]).text().trim();
                                             rowData.customColumns[headerText] = customValue || '';
                                         }
@@ -2233,6 +2306,21 @@
                 
                 // Collect Impact Analysis data and save as JSON
                 biGeneral.impactMatrix = collectImpactMatrixData();
+
+                // Manually collect ProcessOwner value from DropDownTree component (following RiskOwner pattern)
+                var processOwnerDropDownTreeInstance = ej.base.getComponent(document.getElementById('processOwner'), 'dropdowntree');
+                if (processOwnerDropDownTreeInstance && processOwnerDropDownTreeInstance.value != null) {
+                    var selectedItem = processOwnerDropDownTreeInstance.value[0];
+                    if (selectedItem && selectedItem.includes("-")) {
+                        var selectedItemParts = selectedItem.split("-");
+                        biGeneral.processOwner = selectedItemParts[1]; // Get the userId part
+                    } else {
+                        biGeneral.processOwner = selectedItem; // If no split needed, use directly
+                    }
+                    console.log('ProcessOwner value collected:', biGeneral.processOwner);
+                } else {
+                    console.warn('ProcessOwner DropDownTree component not found or no value selected');
+                }
 
                 abp.ui.setBusy();
                 _biProcessesService.updateGeneral(
@@ -3263,7 +3351,7 @@
             // Function to add dependency management notice
             function addDependencyManagementNotice() {
                 var noticeHtml = `
-                    <div class="alert alert-info mt-3" id="dependencyManagementNotice">
+                    <div class="alert alert-info mt-3" id="dependencyManagementNotice" style="display: none;">
                         <div class="row align-items-center">
                             <div class="col-md-9">
                                 <strong><i class="fas fa-info-circle mr-2"></i>Dependencies Managed Centrally</strong>

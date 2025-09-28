@@ -1,12 +1,5 @@
 ﻿
-         @*    <form name="BIProcessInformationsForm" role="form" novalidate class="form-validation">
-
-          
-                
-
-            </form> *@
- 
-
+   
 
 @using System.Globalization
 @using GRC.Web.Areas.App.Models.Common.Modals
@@ -93,7 +86,7 @@
         <div id="panel-15" class="panel" data-panel-collapsed="" data-panel-close="" data-panel-locked="" data-panel-refresh="" data-panel-reset="" data-panel-custombutton="" data-panel-color="">
             <div class="panel-hdr text-primary">
                 <h2>
-                    <span><img src="/Images/management.png" height="30"><b class="ml-2" id="Htitle" data-Id="@Model.BIProcesses.FirstOrDefault().Id" data.Title="@Model.BIProcesses.FirstOrDefault().Title">@Model.BIProcesses.FirstOrDefault().Title </b></span>
+                    <span><img src="/Images/process.png" height="30"><b class="ml-2" id="Htitle" data-Id="@Model.BIProcesses.FirstOrDefault().Id" data.Title="@Model.BIProcesses.FirstOrDefault().Title">@Model.BIProcesses.FirstOrDefault().Title </b></span>
                    
                 </h2>
                 @* <div class="panel-toolbar">
@@ -114,7 +107,7 @@
                             {
 
                                     <a data-val="@itm.Title" class="nav-link @(i==1  ? "active" :"") id="v-pills-@(itm.Id)" data-Id="@itm.Id" data-toggle="pill" href="#v-pills-H@(itm.Id)" role="tab" aria-controls="v-pills-@(itm.Id)" aria-selected="true">
-                                        <i class="fal fa-cog"></i>
+                                        <img src="/Images/process.png" height="20px" />
                                         <span class="hidden-sm-down ml-1"> @L("Process") @i</span>
                                 </a>
 
@@ -146,7 +139,7 @@
      $('#AuditReportScroll').slimScroll(
             {
                 position: 'right',
-                height: '670px',
+                height: '470px',
                 railVisible: true,
                 alwaysVisible: false,
                 //    start:'bottom'

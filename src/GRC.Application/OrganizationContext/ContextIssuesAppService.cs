@@ -486,6 +486,7 @@ select new OrganizationUnitDto
                               {
                                   Id = rh.Id,
                                   Title = rh.Title,
+                                  IsProcessActive=rh.IsProcessActive,
                                   RTO = s1.RTO
                               }).ToList();
 

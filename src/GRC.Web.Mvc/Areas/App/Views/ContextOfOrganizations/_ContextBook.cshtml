@@ -48,8 +48,16 @@
                                                         </div>
                                                         <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" id="Title" type="text" maxlength="50" name="Title">@itm.Title</textarea>
                                                         <div class="input-group-append" id="@itm.Id" data-repeater-delete="">
-                                                            <span class="input-group-text bg-transparent border-left-0">
+                                                            <span class="input-group-text bg-transparent border-left-0 border-right-0">
                                                                 <i class="fal fa-trash"></i>
+                                                            </span>
+                                                        </div>
+                                                        <div class="input-group-append">
+                                                            <span class="input-group-text bg-transparent border-left-0" style="padding: 8px 12px;">
+                                                                <div class="custom-control custom-switch">
+                                                                    <input id="process-active-@itm.Id" type="checkbox" class="custom-control-input process-active-toggle" name="IsProcessActive" @(itm.IsProcessActive ? "checked=\"checked\"" : "") data-debug="@itm.IsProcessActive">
+                                                                    <label class="custom-control-label" for="process-active-@itm.Id"></label>
+                                                                </div>
                                                             </span>
                                                         </div>
 
@@ -90,8 +98,16 @@
                                                     </div>
                                                     <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" id="RiskHazard_Description" maxlength="50" type="text" name="Title"></textarea>
                                                     <div class="input-group-append" id=" " data-repeater-delete="">
-                                                        <span class="input-group-text bg-transparent border-left-0">
+                                                        <span class="input-group-text bg-transparent border-left-0 border-right-0">
                                                             <i class="fal fa-trash"></i>
+                                                        </span>
+                                                    </div>
+                                                    <div class="input-group-append">
+                                                        <span class="input-group-text bg-transparent border-left-0" style="padding: 8px 12px;">
+                                                            <div class="custom-control custom-switch">
+                                                                <input id="process-active-" type="checkbox" class="custom-control-input process-active-toggle" name="IsProcessActive" checked="checked">
+                                                                <label class="custom-control-label" for="process-active-"></label>
+                                                            </div>
                                                         </span>
                                                     </div>
 
@@ -168,6 +184,7 @@
                 var json = {};
                 json["Id"] = biProcess.Repeated[i].BIProcessId || '0';
                 json["Title"] = biProcess.Repeated[i].Title || '';
+                json["IsProcessActive"] = biProcess.Repeated[i].IsProcessActive ? true : false;
 
                 Processes.push(json);
             }
@@ -190,6 +207,61 @@
                 abp.ui.clearBusy();
             });
         })
+
+        // Initialize repeater and handle dynamic ID generation
+        $(document).ready(function() {
+            var counter = 1;
+
+            // Function to generate unique IDs for new items
+            function generateUniqueIds() {
+                $('[data-repeater-item]').each(function(index) {
+                    var $item = $(this);
+                    var $toggle = $item.find('.process-active-toggle');
+                    var $label = $item.find('.custom-control-label');
+
+                    if ($toggle.length) {
+                        var currentId = $toggle.attr('id');
+                        // Only update if it doesn't have a proper unique ID or is empty
+                        if (!currentId || currentId === 'process-active-' || currentId.indexOf('process-active-') !== 0 || currentId.split('-').length < 3) {
+                            var uniqueId = 'process-active-' + Date.now() + '-' + index;
+                            var isChecked = $toggle.is(':checked'); // Preserve checked state
+                            $toggle.attr('id', uniqueId);
+                            $label.attr('for', uniqueId);
+                            // Restore checked state if it was lost
+                            if (isChecked) {
+                                $toggle.prop('checked', true);
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Handle add button click
+            $(document).on('click', '[data-repeater-create]', function() {
+                setTimeout(function() {
+                    // Find the newly added item (last item)
+                    var $newItem = $('[data-repeater-item]').last();
+                    var $newToggle = $newItem.find('.process-active-toggle');
+
+                    // Set new toggle to checked by default
+                    if ($newToggle.length) {
+                        $newToggle.prop('checked', true);
+                    }
+
+                    generateUniqueIds();
+                }, 100);
+            });
+
+            // Initialize existing items
+            generateUniqueIds();
+
+            // Debug: Check toggle states
+            console.log('Debug: Checking toggle states...');
+            $('.process-active-toggle').each(function() {
+                var $this = $(this);
+                console.log('Toggle ID:', $this.attr('id'), 'Checked:', $this.is(':checked'), 'Debug value:', $this.data('debug'));
+            });
+        });
 
 </script>
 
