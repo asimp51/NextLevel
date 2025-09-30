@@ -174,7 +174,7 @@ namespace GRC.InternalAudit
                     mailMessage.Replace("{Priority}", (args.InternalAuditSchedule.Status == 1 ? "New" : args.InternalAuditSchedule.Status == 2 ? "In Planning" : args.InternalAuditSchedule.Status == 3 ? "Audit Plan Notified" : args.InternalAuditSchedule.Status == 4 ? "Cancelled" : args.InternalAuditSchedule.Status == 5 ? "In Progress" : args.InternalAuditSchedule.Status == 6 ? "Completed" : " "));
                     mailMessage.Replace("{Sender}", senderUser.FullName);
                     mailMessage.Replace("{Date}", args.InternalAuditSchedule.Date.ToString("dd/MM/yyyy"));
-                    mailMessage.Replace("{Task_Title}", auditTitle);
+                    mailMessage.Replace("{Audit_Title}", auditTitle);
                     mailMessage.Replace("{EMAIL_LOGO_URL}", logoUrl);
 
                     mailMessage.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
