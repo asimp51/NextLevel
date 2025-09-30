@@ -8,6 +8,20 @@
             var modal = _modalManager.getModal();
             _$executeExerciseForm = modal.find('form[name=ExecuteExerciseForm]');
             _$executeExerciseForm.validate();
+            $("#toggle_fullscreen").off('click').on('click', function (e) {
+                e.preventDefault();
+                var $this = $(this);
+                var parentElement = $this.closest('.modal-dialog');
+                if (parentElement.hasClass('modal-xl')) {
+                    parentElement.removeClass('modal-xl');
+                    parentElement.addClass('modal-fullscreen');
+                }
+                else if (parentElement.hasClass('modal-fullscreen')) {
+                    parentElement.removeClass('modal-fullscreen');
+                    parentElement.addClass('modal-xl');
+                }
+            });
+
 
             // Initialize date range picker
             const dateRange = flatpickr("#dateRange", {
@@ -34,30 +48,43 @@
                 allowClear: true
             });
 
-            initializePlanSelection();
+            // Small delay to ensure Select2 is fully initialized
+            setTimeout(function() {
+                initializePlanSelection();
+            }, 100);
+
             initializeEventHandlers();
         };
 
         function initializePlanSelection() {
-            const bcPlanIds = document.getElementById('BCPlanIds');
             const planReviewContainer = document.getElementById('planReviewContainer');
             let selectedPlans = [];
 
-            bcPlanIds.addEventListener('change', function() {
-                const selectedOptions = Array.from(bcPlanIds.selectedOptions);
-                
+            console.log('initializePlanSelection - Setting up change handler');
+            console.log('BCPlanIds element exists:', $('#BCPlanIds').length > 0);
+            console.log('Is Select2 initialized:', $('#BCPlanIds').hasClass('select2-hidden-accessible'));
+
+            // Use jQuery .on() for Select2 change event
+            $('#BCPlanIds').on('change', function() {
+                console.log('BCPlanIds change event triggered!');
+                const selectedValues = $(this).val() || [];
+                console.log('Selected values:', selectedValues);
+
                 // Add new plans
-                selectedOptions.forEach(option => {
-                    if (!selectedPlans.includes(option.value)) {
-                        selectedPlans.push(option.value);
-                        addPlanReviewSection(option.value, option.text);
+                selectedValues.forEach(planId => {
+                    if (!selectedPlans.includes(planId)) {
+                        console.log('Adding plan:', planId);
+                        selectedPlans.push(planId);
+                        const planText = $('#BCPlanIds option[value="' + planId + '"]').text();
+                        addPlanReviewSection(planId, planText);
                     }
                 });
-                
+
                 // Remove plans that were deselected
                 selectedPlans = selectedPlans.filter(planId => {
-                    const shouldKeep = selectedOptions.some(option => option.value === planId);
+                    const shouldKeep = selectedValues.includes(planId);
                     if (!shouldKeep) {
+                        console.log('Removing plan:', planId);
                         const sectionToRemove = document.getElementById(`plan-${planId}`);
                         if (sectionToRemove) {
                             sectionToRemove.remove();

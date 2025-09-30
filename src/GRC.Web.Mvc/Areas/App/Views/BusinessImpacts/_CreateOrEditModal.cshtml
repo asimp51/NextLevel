@@ -1,6 +1,7 @@
 ﻿@using System.Globalization
 @using GRC.Web.Areas.App.Models.Common.Modals
 @using GRC.Web.Areas.App.Models.BusinessImpacts
+
 @model CreateOrEditBusinessImpactViewModel
 @using Abp.Extensions
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditBusinessImpact")) : L("CreateNewBusinessImpact")))
@@ -52,4 +53,5 @@
             </form>
         </div>
 </div>
+
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

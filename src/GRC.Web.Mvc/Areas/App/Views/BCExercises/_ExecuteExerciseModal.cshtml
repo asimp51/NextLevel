@@ -2,7 +2,20 @@
 @using GRC.Web.Areas.App.Models.Common.Modals
 @model CreateOrEditBCExerciseModalViewModel
 
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel("Execute Exercise - " + Model.ExecuteExercise.Name))
+
+<div class="modal-header">
+    <h3 class="modal-title">
+        <span><b>@Html.Raw("Execute Exercise - " + Model.ExecuteExercise.Name)</b></span>
+    </h3>
+    <div class="panel-toolbar">
+
+        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">x</button>
+        <div class="panel-toolbar mt-1">
+            <button id="toggle_fullscreen" class="btn btn-panel bg-transparent fs-xl w-auto h-auto rounded-0 waves-effect waves-themed" data-action="panel-fullscreen" data-toggle="tooltip" data-original-title="Fullscreen"><i class="fal fa-expand"></i></button>
+        </div>
+    </div>
+</div>
+
 
 <div class="modal-body" style="max-height: 80vh; overflow-y: auto;">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">

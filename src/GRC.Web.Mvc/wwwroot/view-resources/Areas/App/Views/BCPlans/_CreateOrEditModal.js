@@ -141,12 +141,21 @@
                     var totalRows = modal.find('#communicationTableBody tr').length;
 
                     if (totalRows > 1) {
-                        $row.remove();
-                        // Update serial numbers
-                        modal.find('#communicationTableBody tr').each(function(index) {
-                            $(this).find('.serial-number').text(index + 1);
-                        });
-                        communicationRowCount = modal.find('#communicationTableBody tr').length;
+                        // Show confirmation dialog before deleting
+                        abp.message.confirm(
+                            'Are you sure you want to delete this communication item?',
+                            'Delete Communication',
+                            function(confirmed) {
+                                if (confirmed) {
+                                    $row.remove();
+                                    // Update serial numbers
+                                    modal.find('#communicationTableBody tr').each(function(index) {
+                                        $(this).find('.serial-number').text(index + 1);
+                                    });
+                                    communicationRowCount = modal.find('#communicationTableBody tr').length;
+                                }
+                            }
+                        );
                     } else {
                         abp.notify.warn('You need to have at least one communication item.');
                     }
@@ -252,17 +261,28 @@
             });
             
             // Make table rows sortable
-            modal.find('#raciTableBody').sortable({
+            modal.find('#raci-table tbody').sortable({
+                items: '> tr',
                 handle: '.drag-handle',
-                helper: 'clone',
-                placeholder: 'ui-sortable-placeholder',
                 axis: 'y',
                 cursor: 'move',
-                tolerance: 'pointer',
+                opacity: 0.7,
+                placeholder: 'ui-sortable-placeholder',
+                containment: 'parent',
                 start: function(e, ui) {
-                    ui.placeholder.html('<td colspan="' + ui.item.find('td').length + '"></td>');
+                    ui.placeholder.height(ui.item.height());
+                    ui.placeholder.width(ui.item.width());
+                },
+                update: function(event, ui) {
+                    // Update row indices after reordering
+                    modal.find('#raci-table tbody tr').each(function(index) {
+                        const rowIndex = index + 1;
+                        $(this).find('.cell-dropzone').each(function() {
+                            $(this).data('row', rowIndex);
+                        });
+                    });
                 }
-            });
+            }).disableSelection();
             
             // Editable title functionality
             modal.find('#bcpTitle').on('click', function() {
@@ -412,15 +432,15 @@
             // Initialize dropzones function
             function initializeDropzones($elements) {
                 $elements.droppable({
-                    accept: '.raci-tag',
+                    accept: '.raci-tag, .fixed-raci-tag',
                     hoverClass: 'ui-droppable-hover',
                     drop: function (event, ui) {
-                        const tagType = ui.draggable.text();
-                        const existingTag = $(this).find('.raci-tag.' + tagType);
+                        const tagType = ui.draggable.text().trim();
+                        const existingTag = $(this).find('.fixed-raci-tag.' + tagType + ', .raci-tag.' + tagType);
 
                         if (existingTag.length === 0) {
                             const newTag = ui.draggable.clone();
-                            newTag.removeClass('ui-draggable ui-draggable-dragging').addClass('fixed-raci-tag').draggable({
+                            newTag.removeClass('ui-draggable ui-draggable-dragging ui-draggable-handle').addClass('fixed-raci-tag').draggable({
                                 revert: true,
                                 helper: 'clone'
                             });
@@ -734,11 +754,12 @@
                 
                 modal.find('#matrixDisplay').html(matrixHtml);
             }
-            
+
             // Initialize BCP view on modal open
             setTimeout(function() {
                 loadRaciMatrixForEdit();
                 loadCommunicationMatrixForEdit();
+                loadDynamicPanels();
                 populateEditModeFields();
                 updateBCPView();
             }, 500);
@@ -880,16 +901,62 @@
                         });
                         
                         // Re-initialize all interactive elements
-                        initializeDropzones(modal.find('.cell-dropzone'));
-                        
-                        // Make RACI tags in cells draggable
-                        modal.find('.fixed-raci-tag').draggable({
+
+                        // Destroy existing draggable instances on source tags only (not newly created cells)
+                        modal.find('.raci-tags .raci-tag').each(function() {
+                            if ($(this).hasClass('ui-draggable')) {
+                                $(this).draggable('destroy');
+                            }
+                        });
+
+                        // Make source RACI tags draggable
+                        modal.find('.raci-tags .raci-tag').draggable({
                             revert: true,
                             helper: 'clone'
-                        }).on('dblclick', function() {
-                            $(this).remove();
                         });
-                        
+
+                        // Make RACI tags in cells draggable and add delete functionality
+                        modal.find('.fixed-raci-tag').each(function() {
+                            $(this).draggable({
+                                revert: true,
+                                helper: 'clone'
+                            }).on('dblclick', function() {
+                                $(this).remove();
+                            });
+                        });
+
+                        // Initialize ALL dropzones (newly created from JSON)
+                        modal.find('.cell-dropzone').each(function() {
+                            // Destroy if already initialized
+                            if ($(this).hasClass('ui-droppable')) {
+                                $(this).droppable('destroy');
+                            }
+                            // Initialize as droppable
+                            $(this).droppable({
+                                accept: '.raci-tag, .fixed-raci-tag',
+                                hoverClass: 'ui-droppable-hover',
+                                drop: function (event, ui) {
+                                    const tagType = ui.draggable.text().trim();
+                                    const existingTag = $(this).find('.fixed-raci-tag.' + tagType + ', .raci-tag.' + tagType);
+
+                                    if (existingTag.length === 0) {
+                                        const newTag = ui.draggable.clone();
+                                        newTag.removeClass('ui-draggable ui-draggable-dragging ui-draggable-handle').addClass('fixed-raci-tag').draggable({
+                                            revert: true,
+                                            helper: 'clone'
+                                        });
+
+                                        // Add remove functionality
+                                        newTag.on('dblclick', function () {
+                                            $(this).remove();
+                                        });
+
+                                        $(this).append(newTag);
+                                    }
+                                }
+                            });
+                        });
+
                         // Re-initialize sortable
                         modal.find('#raci-table tbody').sortable('destroy');
                         modal.find('#raci-table tbody').sortable({
@@ -999,48 +1066,45 @@
         
         function loadMultiSelectValues() {
             var modal = _modalManager.getModal();
-            
-            // Load recovery strategies
+
+            // Load recovery strategies - now using IDs
             var recoveryStrategiesInput = modal.find('input[name="recoveryStrategies"]');
             if (recoveryStrategiesInput.length > 0 && recoveryStrategiesInput.val()) {
-                var recoveryStrategiesText = recoveryStrategiesInput.val();
-                // Try to match text with option values
+                var recoveryStrategiesIds = recoveryStrategiesInput.val().split(',');
                 modal.find('#recoveryStrategiesSelect option').each(function() {
-                    if (recoveryStrategiesText.includes($(this).text())) {
+                    if (recoveryStrategiesIds.includes($(this).val())) {
                         $(this).prop('selected', true);
                     }
                 });
                 modal.find('#recoveryStrategiesSelect').trigger('change');
             }
-            
-            // Load linked processes
+
+            // Load linked processes - now using IDs
             var linkedProcessInput = modal.find('input[name="linkedProcess"]');
             if (linkedProcessInput.length > 0 && linkedProcessInput.val()) {
-                var linkedProcessText = linkedProcessInput.val();
-                var selectedProcessIds = [];
+                var linkedProcessIds = linkedProcessInput.val().split(',');
                 modal.find('#linkedProcessesSelect option').each(function() {
-                    if (linkedProcessText.includes($(this).text())) {
+                    if (linkedProcessIds.includes($(this).val())) {
                         $(this).prop('selected', true);
-                        selectedProcessIds.push($(this).val());
                     }
                 });
                 modal.find('#linkedProcessesSelect').trigger('change');
 
                 // Load RTO table and dependency panels for existing processes
-                if (selectedProcessIds.length > 0) {
+                if (linkedProcessIds.length > 0) {
                     setTimeout(function() {
-                        loadProcessRTOTable(selectedProcessIds);
+                        loadProcessRTOTable(linkedProcessIds);
                         modal.find('#processRTOContainer').show();
                     }, 500); // Small delay to ensure Select2 is fully initialized
                 }
             }
             
-            // Load teams
+            // Load teams - now using IDs
             var teamsInput = modal.find('input[name="teams"]');
             if (teamsInput.length > 0 && teamsInput.val()) {
-                var teamsText = teamsInput.val();
+                var teamsIds = teamsInput.val().split(',');
                 modal.find('#tblTeamId option').each(function() {
-                    if (teamsText.includes($(this).text())) {
+                    if (teamsIds.includes($(this).val())) {
                         $(this).prop('selected', true);
                     }
                 });
@@ -1408,6 +1472,36 @@
             return tableHtml;
         }
 
+        // Load dynamic panels from JSON
+        function loadDynamicPanels() {
+            const dynamicJsonValue = $('#dynamicJson').val();
+
+            if (!dynamicJsonValue || dynamicJsonValue.trim() === '') {
+                return;
+            }
+
+            try {
+                const data = JSON.parse(dynamicJsonValue);
+
+                if (data.panels && data.panels.length > 0) {
+                    // Remove empty state
+                    $('.empty-state').hide();
+
+                    // Clear existing panels
+                    $('.dynamic-panel').remove();
+
+                    // Recreate panels from JSON
+                    data.panels.forEach(function (panelData) {
+                        recreatePanel(panelData);
+                    });
+
+                    console.log('Loaded Dynamic Panels:', data.panels.length + ' panels restored');
+                }
+            } catch (error) {
+                console.error('Error loading dynamic panels:', error);
+                abp.notify.error('Error loading saved dynamic panels');
+            }
+        }
         function createExternalDependencyTable(dependencies) {
             var tableHtml = `
                 <div class="table-responsive">
@@ -1612,64 +1706,85 @@
                 raciMatrixData.activities.push(rowData);
             });
             
-            // Collect recovery strategies
+            // Collect recovery strategies - save IDs instead of text
             var selectedRecoveryStrategies = modal.find('#recoveryStrategiesSelect').val() || [];
-            var recoveryStrategiesText = modal.find('#recoveryStrategiesSelect option:selected').map(function() {
-                return $(this).text();
-            }).get().join(', ');
-            
-            // Collect linked processes
+            var recoveryStrategiesIds = selectedRecoveryStrategies.join(',');
+
+            // Collect linked processes - save IDs instead of text
             var selectedLinkedProcesses = modal.find('#linkedProcessesSelect').val() || [];
-            var linkedProcessesText = modal.find('#linkedProcessesSelect option:selected').map(function() {
-                return $(this).text();
-            }).get().join(', ');
+            var linkedProcessesIds = selectedLinkedProcesses.join(',');
             
             // Collect teams - save IDs instead of names
             var selectedTeams = modal.find('#tblTeamId').val() || [];
             var teamsIds = selectedTeams.join(',');
 
-            // Collect vendors
+            // Collect vendors - save IDs without spaces
             var selectedVendors = modal.find('#vendorsIds').val() || [];
-            var vendorsIds = selectedVendors.join(', ');
+            var vendorsIds = selectedVendors.join(',');
 
             // Collect Contact Detail fields
             // Primary Responsibility (Single select Syncfusion dropdown)
-            var userIdValue = '';
-            try {
-                var userIdDropdown = modal.find('#userId').data('ej-dropdowntree');
-                if (userIdDropdown) {
-                    userIdValue = userIdDropdown.getValue() || '';
+            var userIdValue = null;
+            var element = document.getElementById('userId');
+            if (element) {
+                var dropDownTreeInstance = ej.base.getComponent(element, 'dropdowntree');
+                console.log('userId dropdown instance:', dropDownTreeInstance);
+                if (dropDownTreeInstance && dropDownTreeInstance.value != null) {
+                    var selectedId = dropDownTreeInstance.value;
+                    console.log('userId selected value:', selectedId);
+
+                    // Handle both array and string values
+                    if (Array.isArray(selectedId)) {
+                        selectedId = selectedId[0]; // Take first element if array
+                    }
+
+                    // Extract user ID from format "orgUnit-userId"
+                    if (selectedId && typeof selectedId === 'string') {
+                        var parts = selectedId.split('-');
+                        userIdValue = parts.length > 1 ? parseInt(parts[1]) : parseInt(selectedId);
+                        console.log('userId extracted value:', userIdValue);
+                    }
                 }
-            } catch (e) {
-                console.log('Error getting userId value:', e);
             }
 
             // Teams (Select2 multi-select) - this is different from the other teams dropdown
             var selectedTeamsIds = modal.find('#teamsIds').val() || [];
-            var teamsIdsValue = selectedTeamsIds.join(', ');
+            var teamsIdsValue = selectedTeamsIds.join(',');
 
             // BCP Role IDs (Multi-select Syncfusion dropdown)
             var bcpRoleIdsValue = '';
-            try {
-                var bcpRoleDropdown = modal.find('#bcpRoleIds').data('ej-dropdowntree');
-                if (bcpRoleDropdown) {
-                    var bcpRoleValues = bcpRoleDropdown.getValue() || [];
-                    bcpRoleIdsValue = Array.isArray(bcpRoleValues) ? bcpRoleValues.join(', ') : bcpRoleValues;
+            var bcpRoleElement = document.getElementById('bcpRoleIds');
+            if (bcpRoleElement) {
+                var bcpRoleDropdownInstance = ej.base.getComponent(bcpRoleElement, 'dropdowntree');
+                if (bcpRoleDropdownInstance && bcpRoleDropdownInstance.value != null) {
+                    var selectedIds = bcpRoleDropdownInstance.value;
+                    // Extract user IDs from format "orgUnit-userId"
+                    var transformedValues = selectedIds.map(function(val) {
+                        var parts = val.split('-');
+                        return parts.length > 1 ? parts[1] : val;
+                    }).filter(function(val) {
+                        return val !== null;
+                    });
+                    bcpRoleIdsValue = transformedValues.join(',');
                 }
-            } catch (e) {
-                console.log('Error getting bcpRoleIds value:', e);
             }
 
             // Backup BCP Role IDs (Multi-select Syncfusion dropdown)
             var backUBCPRoleIdsValue = '';
-            try {
-                var backupRoleDropdown = modal.find('#backUBCPRoleIds').data('ej-dropdowntree');
-                if (backupRoleDropdown) {
-                    var backupRoleValues = backupRoleDropdown.getValue() || [];
-                    backUBCPRoleIdsValue = Array.isArray(backupRoleValues) ? backupRoleValues.join(', ') : backupRoleValues;
+            var backupRoleElement = document.getElementById('backUBCPRoleIds');
+            if (backupRoleElement) {
+                var backupRoleDropdownInstance = ej.base.getComponent(backupRoleElement, 'dropdowntree');
+                if (backupRoleDropdownInstance && backupRoleDropdownInstance.value != null) {
+                    var selectedIds = backupRoleDropdownInstance.value;
+                    // Extract user IDs from format "orgUnit-userId"
+                    var transformedValues = selectedIds.map(function(val) {
+                        var parts = val.split('-');
+                        return parts.length > 1 ? parts[1] : val;
+                    }).filter(function(val) {
+                        return val !== null;
+                    });
+                    backUBCPRoleIdsValue = transformedValues.join(',');
                 }
-            } catch (e) {
-                console.log('Error getting backUBCPRoleIds value:', e);
             }
 
             // Collect Communication Matrix data
@@ -1690,14 +1805,19 @@
             // Add BCP Builder data to bcPlan object
             bcPlan.disruptionJson = JSON.stringify(raciMatrixData);
             bcPlan.communicationJson = JSON.stringify(communicationMatrixData);
-            bcPlan.recoveryStrategies = recoveryStrategiesText;
-            bcPlan.linkedProcess = linkedProcessesText;
+            bcPlan.recoveryStrategies = recoveryStrategiesIds;
+            bcPlan.linkedProcess = linkedProcessesIds;
             bcPlan.teams = teamsIds;
             bcPlan.vendorsIds = vendorsIds;
 
-            // Add Contact Detail fields
+            // Add Contact Detail fields - use PascalCase to match C# DTOs
+            // Remove any auto-serialized values and set our manually extracted values
+            //delete bcPlan.userId;
+            //delete bcPlan['bcpRoleIds[]'];
+            //delete bcPlan['backUBCPRoleIds[]'];
+            debugger;
             bcPlan.userId = userIdValue;
-            bcPlan.teamsIds = teamsIdsValue;
+          //  bcPlan.TeamsIds = teamsIdsValue;
             bcPlan.bcpRoleIds = bcpRoleIdsValue;
             bcPlan.backUBCPRoleIds = backUBCPRoleIdsValue;
             
@@ -1712,15 +1832,49 @@
             } else {
                 bcPlan.isAttachment = modal.find('input[name="isAttachment"]:checked').val() === 'true';
             }
-            
+
+            // Debug: Log Contact Detail values before sending
+            console.log('Contact Detail Values:', {
+                UserId: bcPlan.UserId,
+                TeamsIds: bcPlan.TeamsIds,
+                BCPRoleIds: bcPlan.BCPRoleIds,
+                BackUBCPRoleIds: bcPlan.BackUBCPRoleIds
+            });
+            console.log('Complete bcPlan object:', bcPlan);
+
 			 _modalManager.setBusy(true);
 			 _bcPlansService.createOrEdit(
 				bcPlan
-			 ).done(function () {
-               abp.notify.info(app.localize('SavedSuccessfully'));
-               _modalManager.close();
-               abp.event.trigger('app.createOrEditBCPlanModalSaved');
-			 }).always(function () {
+			 ).done(function (result) {
+                 // Get the returned BCP ID
+                 var bcPlanId = result;
+
+                 // Check if there are files to upload
+                 if (bcplanAllFiles && bcplanAllFiles.length > 0) {
+                     console.log('BCP saved with ID:', bcPlanId, 'Now uploading', bcplanAllFiles.length, 'files...');
+                     uploadBCPlanFiles(bcPlanId).then(function(uploadResult) {
+                         if (uploadResult.success) {
+                             abp.notify.info('BCP and files saved successfully!');
+                         } else {
+                             abp.notify.warn('BCP saved but file upload failed: ' + uploadResult.message);
+                         }
+                         _modalManager.close();
+                         abp.event.trigger('app.createOrEditBCPlanModalSaved');
+                         _modalManager.setBusy(false);
+                     }).catch(function(error) {
+                         abp.notify.error('BCP saved but file upload failed: ' + error);
+                         _modalManager.close();
+                         abp.event.trigger('app.createOrEditBCPlanModalSaved');
+                         _modalManager.setBusy(false);
+                     });
+                 } else {
+                     // No files to upload, just complete the save
+                     abp.notify.info(app.localize('SavedSuccessfully'));
+                     _modalManager.close();
+                     abp.event.trigger('app.createOrEditBCPlanModalSaved');
+                     _modalManager.setBusy(false);
+                 }
+			 }).fail(function () {
                _modalManager.setBusy(false);
 			});
         };
@@ -1728,6 +1882,49 @@
 
         // Global array for file uploads
         var bcplanAllFiles = [];
+
+        // Function to upload files to BCP record
+        function uploadBCPlanFiles(bcPlanId) {
+            return new Promise(function(resolve, reject) {
+                if (!bcplanAllFiles || bcplanAllFiles.length === 0) {
+                    resolve({ success: true, message: 'No files to upload' });
+                    return;
+                }
+
+                var formData = new FormData();
+
+                // Add all files to FormData
+                bcplanAllFiles.forEach(function(file) {
+                    formData.append('files', file);
+                });
+
+                console.log('Uploading', bcplanAllFiles.length, 'files for BCP ID:', bcPlanId);
+
+                $.ajax({
+                    url: abp.appPath + 'App/BCPlans/AddFile?bcPlanId=' + bcPlanId,
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function(result) {
+                        console.log('File upload result:', result);
+                        if (result.success) {
+                            // Clear the files array after successful upload
+                            bcplanAllFiles = [];
+                            updateBCPlanInputFiles('#BCPlanFiles', bcplanAllFiles);
+                            $('#BCPlanFilesPreview').empty();
+                            resolve(result);
+                        } else {
+                            reject(result.message || 'File upload failed');
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('File upload error:', error);
+                        reject('File upload error: ' + error);
+                    }
+                });
+            });
+        }
         
         // File upload functionality
         function setupBCPlanAttachmentPanel() {
@@ -1910,10 +2107,13 @@
 
         function handleTblTeamIdChange(modal) {
             var tblTeamIds = modal.find('#tblTeamId').val() || [];
+            console.log('handleTblTeamIdChange - tblTeamIds:', tblTeamIds);
 
             if (tblTeamIds.length > 0) {
+                console.log('Loading team cards for tblTeamId into #tblTeamCards');
                 loadTeamCards(tblTeamIds, '#tblTeamCards');
             } else {
+                console.log('No teams selected, hiding #tblTeamCards');
                 hideTeamCards('#tblTeamCards');
             }
         }
@@ -1946,6 +2146,8 @@
         }
 
         function loadTeamCards(teamIds, containerSelector) {
+            console.log('loadTeamCards called with teamIds:', teamIds, 'containerSelector:', containerSelector);
+
             // Show loading state
             $(containerSelector).show();
             $(containerSelector).html('<div class="text-center p-3"><i class="fas fa-spinner fa-spin"></i> Loading teams...</div>');
@@ -1956,14 +2158,17 @@
                 type: 'POST',
                 data: { teamIds: teamIds },
                 success: function(response) {
+                    console.log('GetTeamDetails response:', response);
                     if (response.success) {
-                        debugger
+                        console.log('Generating team cards for:', response.result.data);
                         generateTeamCards(response.result.data, containerSelector);
                     } else {
+                        console.log('Error in response:', response.message);
                         $(containerSelector).html('<div class="alert alert-danger">Error: ' + response.message + '</div>');
                     }
                 },
-                error: function() {
+                error: function(xhr, status, error) {
+                    console.log('AJAX error:', status, error);
                     $(containerSelector).html('<div class="alert alert-danger">Failed to load team details</div>');
                 }
             });
@@ -2807,36 +3012,7 @@
                 console.log('Serialized Dynamic Panels:', dynamicJson);
             }
 
-            // Load dynamic panels from JSON
-            function loadDynamicPanels() {
-                const dynamicJsonValue = $('#dynamicJson').val();
-
-                if (!dynamicJsonValue || dynamicJsonValue.trim() === '') {
-                    return;
-                }
-
-                try {
-                    const data = JSON.parse(dynamicJsonValue);
-
-                    if (data.panels && data.panels.length > 0) {
-                        // Remove empty state
-                        $('.empty-state').hide();
-
-                        // Clear existing panels
-                        $('.dynamic-panel').remove();
-
-                        // Recreate panels from JSON
-                        data.panels.forEach(function (panelData) {
-                            recreatePanel(panelData);
-                        });
-
-                        console.log('Loaded Dynamic Panels:', data.panels.length + ' panels restored');
-                    }
-                } catch (error) {
-                    console.error('Error loading dynamic panels:', error);
-                    abp.notify.error('Error loading saved dynamic panels');
-                }
-            }
+            
 
             // Recreate a panel from saved data
             function recreatePanel(panelData) {
@@ -3039,13 +3215,6 @@
                     </div>
                 `;
             }
-
-            // Load dynamic panels on page load if in edit mode
-            $(document).ready(function () {
-                setTimeout(function () {
-                    loadDynamicPanels();
-                }, 500); // Small delay to ensure DOM is fully ready
-            });
 
             // Serialize dynamic panels before saving (will be called during form submission)
             window.serializeDynamicPanels = serializeDynamicPanels;

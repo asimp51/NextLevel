@@ -60,16 +60,16 @@
                     }
                     .dependency-title {
                         color: #333;
-                        text-align: center;
+                    //    text-align: center;
                         margin-bottom: 15px;
                     }
                     .info-panel {
-                        margin: 15px auto;
-                        padding: 10px;
+                      //  margin: 15px auto;
+                    //    padding: 10px;
                         background: #e8f4f8;
                         border-radius: 5px;
                         max-width: 600px;
-                        text-align: center;
+                    //    text-align: center;
                         margin-bottom: 20px;
                     }
                     .node {
@@ -114,7 +114,7 @@
                         border-radius: 5px;
                         background-color: #fff;
                         max-width: 400px;
-                        margin-left: auto;
+                     //   margin-left: auto;
                         margin-right: auto;
                     }
                     .legend-item {

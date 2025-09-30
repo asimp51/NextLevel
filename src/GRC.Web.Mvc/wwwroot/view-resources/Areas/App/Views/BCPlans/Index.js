@@ -88,7 +88,7 @@
                         items: [
                             {
                                 text: app.localize('Edit'),
-                                iconStyle: 'far fa-edit mr-2',
+                                iconStyle: 'fas fa-edit mr-2',
                                 visible: function (data) {
                                     return _permissions.edit && !data.record.bcPlan.isAttachment;
                                 },
@@ -97,40 +97,30 @@
                                 }
                             },
                             {
-                                text: app.localize('View'),
-                                iconStyle: 'far fa-eye mr-2',
+                                text: function (data) {
+                                    return 'Files (' + (data.fileCount || 0) + ')';
+                                },
+                                iconStyle: 'fas fa-paperclip mr-2',
                                 visible: function (data) {
-                                    return data.record.bcPlan.isAttachment;
+                                    return data.record.fileCount && data.record.fileCount > 0;
                                 },
                                 action: function (data) {
-                                    // Open in view mode - you can modify this URL as needed
-                                    window.open('/App/BCPlans/ViewFile?id=' + data.record.bcPlan.id, '_blank');
+                                    showBCPlanFilesModal(data.record.bcPlan.id);
                                 }
                             },
-                            {
-                                text: app.localize('Download'),
-                                iconStyle: 'far fa-download mr-2',
-                                visible: function (data) {
-                                    return data.record.bcPlan.isAttachment;
-                                },
-                                action: function (data) {
-                                    // Download file - you can modify this URL as needed
-                                    window.location.href = '/App/BCPlans/DownloadFile?id=' + data.record.bcPlan.id;
-                                }
-                            },
-                            {
-                                text: app.localize('History'),
-                                iconStyle: 'fas fa-history mr-2',
-                                visible: function () {
-                                    return entityHistoryIsEnabled();
-                                },
-                                action: function (data) {
-                                    _entityTypeHistoryModal.open({
-                                        entityTypeFullName: _entityTypeFullName,
-                                        entityId: data.record.bcPlan.id
-                                    });
-                                }
-                            },
+                            //{
+                            //    text: app.localize('History'),
+                            //    iconStyle: 'fas fa-history mr-2',
+                            //    visible: function () {
+                            //        return entityHistoryIsEnabled();
+                            //    },
+                            //    action: function (data) {
+                            //        _entityTypeHistoryModal.open({
+                            //            entityTypeFullName: _entityTypeFullName,
+                            //            entityId: data.record.bcPlan.id
+                            //        });
+                            //    }
+                            //},
                             {
                                 text: app.localize('Delete'),
                                 iconStyle: 'far fa-trash-alt mr-2',
@@ -209,7 +199,158 @@
             }
         });
 
+        // ============= BCP FILES MODAL FUNCTIONALITY =============
 
+        function showBCPlanFilesModal(bcPlanId) {
+            console.log('Opening files modal for BCP ID:', bcPlanId);
+
+            // Show loading modal
+            abp.ui.setBusy();
+
+            _bcPlansService.getBCPlanFiles(bcPlanId).done(function (result) {
+                abp.ui.clearBusy();
+                console.log('Files loaded:', result);
+
+                if (!result || result.length === 0) {
+                    abp.message.info('No files found for this BCP.');
+                    return;
+                }
+
+                // Create modal HTML
+                var modalHtml = createFilesModalHtml(result, bcPlanId);
+
+                // Remove existing modal if present
+                $('#bcpFilesModal').remove();
+
+                // Append modal to body
+                $('body').append(modalHtml);
+
+                // Show modal
+                $('#bcpFilesModal').modal('show');
+
+                // Add event handlers
+                setupFileModalEventHandlers();
+
+            }).fail(function (error) {
+                abp.ui.clearBusy();
+                console.error('Error loading files:', error);
+                abp.message.error('Failed to load files.');
+            });
+        }
+
+        function createFilesModalHtml(files, bcPlanId) {
+            var modalHtml = `
+                <div class="modal fade" id="bcpFilesModal" tabindex="-1" role="dialog">
+                    <div class="modal-dialog modal-lg" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h4 class="modal-title">
+                                    <i class="fas fa-paperclip"></i> BCP Files (${files.length})
+                                </h4>
+                                <button type="button" class="close" data-dismiss="modal">
+                                    <span>&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="table-responsive">
+                                    <table class="table table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>File Name</th>
+                                                <th>Size</th>
+                                                <th>Type</th>
+                                                <th>Upload Date</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>`;
+
+            files.forEach(function (file) {
+                var fileName = file.documentName || file.fileName || 'Unknown';
+                var fileSize = file.fileSize ? formatFileSize(file.fileSize) : 'N/A';
+                var fileType = file.fileExtension || 'N/A';
+                var uploadDate = file.creationTime ? new Date(file.creationTime).toLocaleDateString() : 'N/A';
+                var fileUrl = file.filePath || '';
+                var fileExt = file.fileExtension || '';
+
+                modalHtml += `
+                                            <tr>
+                                                <td>
+                                                    <i class="${getFileIcon(file.fileExtension)}"></i>
+                                                    <span class="ml-2">${fileName}</span>
+                                                </td>
+                                                <td>${fileSize}</td>
+                                                <td><span class="badge1 badge-secondary">${fileType}</span></td>
+                                                <td>${uploadDate}</td>
+                                                <td>
+                                                    <div class="btn-group">
+                                                        <button type="button" class="btn btn-sm btn-outline-primary file-view-btn"
+                                                                data-file-url="${fileUrl}" data-file-ext="${fileExt}" title="View File">
+                                                            <i class="fas fa-eye"></i>
+                                                        </button>
+                                                        <button type="button" class="btn btn-sm btn-outline-success file-download-btn"
+                                                                data-file-url="${fileUrl}" title="Download File">
+                                                            <i class="fas fa-download"></i>
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>`;
+            });
+
+            modalHtml += `
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+
+            return modalHtml;
+        }
+
+        function setupFileModalEventHandlers() {
+            // View file handler
+            $(document).off('click', '.file-view-btn').on('click', '.file-view-btn', function () {
+                var fileUrl = $(this).data('file-url');
+                var fileExt = $(this).data('file-ext');
+                window.open('/App/BCPlans/ViewFile?url=' + encodeURIComponent(fileUrl) + '&ext=' + encodeURIComponent(fileExt), '_blank');
+            });
+
+            // Download file handler
+            $(document).off('click', '.file-download-btn').on('click', '.file-download-btn', function () {
+                var fileUrl = $(this).data('file-url');
+                window.location.href = '/App/BCPlans/DownloadFile?url=' + encodeURIComponent(fileUrl);
+            });
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function getFileIcon(extension) {
+            if (!extension) return 'fas fa-file';
+
+            extension = extension.toLowerCase();
+            if (extension.includes('pdf')) return 'fas fa-file-pdf text-danger';
+            if (extension.includes('doc') || extension.includes('docx')) return 'fas fa-file-word text-primary';
+            if (extension.includes('xls') || extension.includes('xlsx')) return 'fas fa-file-excel text-success';
+            if (extension.includes('ppt') || extension.includes('pptx')) return 'fas fa-file-powerpoint text-warning';
+            if (extension.includes('jpg') || extension.includes('jpeg') || extension.includes('png') || extension.includes('gif')) return 'fas fa-file-image text-info';
+            if (extension.includes('zip') || extension.includes('rar')) return 'fas fa-file-archive text-secondary';
+
+            return 'fas fa-file';
+        }
+
+        // Make showBCPlanFilesModal globally accessible
+        window.showBCPlanFilesModal = showBCPlanFilesModal;
 
     });
 })();

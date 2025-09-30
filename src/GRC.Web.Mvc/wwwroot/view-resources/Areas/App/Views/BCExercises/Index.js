@@ -22,7 +22,7 @@
             modalClass: 'CreateOrEditBCExerciseModal'
         });
 
-        var _executeExerciseModal = new app.ModalManager({
+        var _executeExerciseModal = new app.XLModalManager({
             viewUrl: abp.appPath + 'App/BCExercises/ExecuteExerciseModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/BCExercises/_ExecuteExerciseModal.js',
             modalClass: 'ExecuteExerciseModal'
@@ -112,19 +112,19 @@
                                     _executeExerciseModal.open({ id: data.record.bcExercise.id });
                                 }
                             },
-                            {
-                                text: app.localize('History'),
-                                iconStyle: 'fas fa-history mr-2',
-                                visible: function () {
-                                    return entityHistoryIsEnabled();
-                                },
-                                action: function (data) {
-                                    _entityTypeHistoryModal.open({
-                                        entityTypeFullName: _entityTypeFullName,
-                                        entityId: data.record.bcExercise.id
-                                    });
-                                }
-                            },
+                            //{
+                            //    text: app.localize('History'),
+                            //    iconStyle: 'fas fa-history mr-2',
+                            //    visible: function () {
+                            //        return entityHistoryIsEnabled();
+                            //    },
+                            //    action: function (data) {
+                            //        _entityTypeHistoryModal.open({
+                            //            entityTypeFullName: _entityTypeFullName,
+                            //            entityId: data.record.bcExercise.id
+                            //        });
+                            //    }
+                            //},
                             {
                                 text: app.localize('Delete'),
                                 iconStyle: 'far fa-trash-alt mr-2',
@@ -138,17 +138,17 @@
                     }
                 },
                 {
-                    targets: 4,
+                    targets: 1,
                     data: "bcExercise.name",
                     name: "name"
                 },
                 {
-                    targets: 1,
+                    targets: 2,
                     data: "bcExercise.description",
                     name: "description"
                 },
                 {
-                    targets: 2,
+                    targets: 3,
                     data: "bcExercise.scheduledDate",
                     name: "scheduledDate",
                     render: function (scheduledDate) {
@@ -160,7 +160,7 @@
 
                 },
                 {
-                    targets: 3,
+                    targets: 4,
                     data: "bcExercise.duration",
                     name: "duration"
                 },

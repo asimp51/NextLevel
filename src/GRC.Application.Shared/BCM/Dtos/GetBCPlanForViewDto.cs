@@ -10,5 +10,7 @@
 
         public string BIProcessTitle { get; set; }
 
+        public int FileCount { get; set; }
+
     }
 }

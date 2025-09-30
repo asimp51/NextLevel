@@ -35,5 +35,9 @@ namespace GRC.BCM
 
         Task<List<VendorDetailDto>> GetVendorDetails(int[] vendorIds);
 
+        Task<List<object>> GetBCPlanFiles(int bcPlanId);
+        Task<Tuple<Byte[], string>> DownloadDocument(string url);
+
+        Task<bool> DeleteDocument(string Uri);
     }
 }

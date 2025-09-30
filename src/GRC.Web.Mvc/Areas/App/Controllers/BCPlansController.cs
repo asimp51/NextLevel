@@ -85,71 +85,28 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_CreateOrEditModal", viewModel);
         }
 
-        public async Task<IActionResult> ViewFile(int id)
+        public async Task<IActionResult> ViewFile(string url, string ext)
         {
-            var getBCPlanForEditOutput = await _bcPlansAppService.GetBCPlanForEdit(new EntityDto { Id = (int)id });
-            
-            if (string.IsNullOrEmpty(getBCPlanForEditOutput.BCPlan.FilePath))
+
+            if (ext == ".docx" || ext == ".xlsx" || ext == ".pptx")
             {
-                return NotFound("File not found");
-            }
 
-            var filePath = Path.Combine(_env.ContentRootPath, getBCPlanForEditOutput.BCPlan.FilePath.TrimStart('/').Replace('/', '\\'));
-            
-            if (!System.IO.File.Exists(filePath))
-            {
-                return NotFound("File not found");
-            }
-
-            var fileBytes = await System.IO.File.ReadAllBytesAsync(filePath);
-            var contentType = GetContentType(getBCPlanForEditOutput.BCPlan.FileExtension);
-            
-            if (getBCPlanForEditOutput.BCPlan.FileExtension == ".docx" || getBCPlanForEditOutput.BCPlan.FileExtension == ".xlsx" || getBCPlanForEditOutput.BCPlan.FileExtension == ".pptx")
-            {
-                string tenant = "Next Level";
-
-                if (AbpSession.TenantId != null)
-                {
-                    tenant = _tenantManager.GetByIdAsync(AbpSession.GetTenantId()).Result.TenancyName;
-                }
-                var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant);
-                if (!Directory.Exists(dir))
-                {
-                    Directory.CreateDirectory(dir);
-                }
-                string tempFilePath = Path.Combine(dir, (getBCPlanForEditOutput.BCPlan.FileName + getBCPlanForEditOutput.BCPlan.FileExtension));
-                using var stream = System.IO.File.Create(tempFilePath);
-                stream.Write(fileBytes, 0, fileBytes.Length);
-
-                string url = "https://mynextlevel.online/Clients/" + $"{tenant}/{getBCPlanForEditOutput.BCPlan.FileName + getBCPlanForEditOutput.BCPlan.FileExtension}";
                 return View(model: url);
             }
             else
             {
-                return File(fileBytes, contentType);
+                var file = await _bcPlansAppService.DownloadDocument(url);
+
+                return File(file.Item1, file.Item2);
+
             }
         }
 
-        public async Task<IActionResult> DownloadFile(int id)
+        public async Task<IActionResult> DownloadFile(string url)
         {
-            var getBCPlanForEditOutput = await _bcPlansAppService.GetBCPlanForEdit(new EntityDto { Id = (int)id });
+            var file = await _bcPlansAppService.DownloadDocument(url);
 
-            if (string.IsNullOrEmpty(getBCPlanForEditOutput.BCPlan.FilePath))
-            {
-                return NotFound("File not found");
-            }
-
-            var filePath = Path.Combine(_env.ContentRootPath, getBCPlanForEditOutput.BCPlan.FilePath.TrimStart('/').Replace('/', '\\'));
-            
-            if (!System.IO.File.Exists(filePath))
-            {
-                return NotFound("File not found");
-            }
-
-            var fileBytes = await System.IO.File.ReadAllBytesAsync(filePath);
-            var contentType = GetContentType(getBCPlanForEditOutput.BCPlan.FileExtension);
-
-            return File(fileBytes, contentType, getBCPlanForEditOutput.BCPlan.FileName + getBCPlanForEditOutput.BCPlan.FileExtension);
+            return File(file.Item1, file.Item2);
         }
 
         private string GetContentType(string fileExtension)
@@ -168,11 +125,14 @@ namespace GRC.Web.Areas.App.Controllers
             };
         }
 
-        public async Task<ActionResult> AddFile(CreateOrEditBCPlanDto obj)
+        public async Task<ActionResult> AddFile(int bcPlanId)
         {
-            var id = await _bcPlansAppService.CreateOrEdit(obj);
+            if (Request.Form.Files.Count == 0)
+            {
+                return Json(new { success = false, message = "No files selected" });
+            }
 
-            if (Request.Form.Files.Count > 0)
+            try
             {
                 foreach (var itm in Request.Form.Files)
                 {
@@ -189,7 +149,7 @@ namespace GRC.Web.Areas.App.Controllers
                         throw new UserFriendlyException(L("File_SizeLimit_Error"));
                     }
 
-                    var URL = await _bcPlansAppService.UploadDocument(file, "BCPlan/" + id);
+                    var URL = await _bcPlansAppService.UploadDocument(file, "BCPlan/" + bcPlanId);
 
                     Pf.FileExtension = Path.GetExtension(file.FileName);
                     Pf.FilePath = SimpleStringCipher.Instance.Encrypt(URL);
@@ -197,19 +157,26 @@ namespace GRC.Web.Areas.App.Controllers
                     Pf.FileName = Path.GetFileNameWithoutExtension(file.FileName);
                     Pf.DocumentName = Path.GetFileNameWithoutExtension(file.FileName);
                     Pf.FileSize = file.Length;
-                    Pf.RecordId = (int)id;
-                    Pf.ModuleId = 8; // BCM Module ID
+                    Pf.RecordId = bcPlanId;
+                    Pf.ModuleId = 15; // BCM Module ID
                     Pf.Hierarchy = "BCPlan >";
                     Pf.ActiveFile = true;
                     Pf.CurrentFile = false;
                     Pf.RetentionType = 1;
                     Pf.ResolutionStatus = 4;
-
+                    if (AbpSession.TenantId != null)
+                    {
+                        Pf.TenantId = (int?)AbpSession.TenantId;
+                    }
                     await _projectFileRepository.InsertAsync(Pf);
                 }
-            }
 
-            return Json(new { success = true, message = "Files uploaded successfully", id = id });
+                return Json(new { success = true, message = "Files uploaded successfully", bcPlanId = bcPlanId });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
         }
 
         [HttpPost]

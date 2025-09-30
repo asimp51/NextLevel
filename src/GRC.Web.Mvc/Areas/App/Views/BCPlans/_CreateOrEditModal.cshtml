@@ -1906,25 +1906,33 @@
         <input type="hidden" name="isAttachmentValue" value="@Model.BCPlan.IsAttachment.ToString().ToLower()" />
     }
 
-        <h2 id="matrix-title" class="mb-4">Disruption Scenario: <input type="text" name="title" id="scenario-description" placeholder="Scenario description" style="width: 60%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;"></h2>
+        <h2 id="matrix-title" class="mb-4">Disruption Scenario: <input type="text" name="title" id="scenario-description" placeholder="Scenario description" value="@Model.BCPlan.Title" style="width: 60%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;"></h2>
 
-    <div class="form-group">
-        <label class="form-label">@L("IsAttachment")</label>
-        <div class="form-check-inline">
-            <div class="form-check form-check-inline">
-                <input class="form-check-input" type="radio" name="isAttachment" id="isAttachmentYes" value="true" @(Model.IsEditMode && Model.BCPlan.IsAttachment ? "checked" : "")>
-                <label class="form-check-label" for="isAttachmentYes">
-                    Yes
-                </label>
-            </div>
-            <div class="form-check form-check-inline">
-                <input class="form-check-input" type="radio" name="isAttachment" id="isAttachmentNo" value="false" @(Model.IsEditMode && !Model.BCPlan.IsAttachment ? "checked" : (!Model.IsEditMode ? "checked" : ""))>
-                <label class="form-check-label" for="isAttachmentNo">
-                    No
-                </label>
+    @if (!Model.IsEditMode)
+    {
+        <div class="form-group">
+            <label class="form-label">@L("IsAttachment")</label>
+            <div class="form-check-inline">
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="isAttachment" id="isAttachmentYes" value="true">
+                    <label class="form-check-label" for="isAttachmentYes">
+                        Yes
+                    </label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="isAttachment" id="isAttachmentNo" value="false" checked>
+                    <label class="form-check-label" for="isAttachmentNo">
+                        No
+                    </label>
+                </div>
             </div>
         </div>
-    </div>
+    }
+    else
+    {
+        <!-- Hidden input to preserve IsAttachment value in edit mode -->
+        <input type="hidden" name="isAttachment" value="@Model.BCPlan.IsAttachment.ToString().ToLower()" />
+    }
 
     <!-- Attachment Panel (Hidden by default) -->
     <div id="attachment-panel" style="display: none;">
@@ -1964,11 +1972,11 @@
                 <div class="card-body">
                     <div class="form-group">
                         <label for="purpose-scope" class="form-label">Purpose and Scope</label>
-                        <textarea id="purpose-scope" class="form-control" name="scope" placeholder="Describe the purpose and scope of this BCP"></textarea>
+                        <textarea id="purpose-scope" class="form-control" name="scope" placeholder="Describe the purpose and scope of this BCP">@Model.BCPlan.Scope</textarea>
                     </div>
                     <div class="form-group">
                         <label for="objectives" class="form-label">Objectives</label>
-                        <textarea class="form-control" id="objectives" name="objective" placeholder="List the objectives of this BCP"></textarea>
+                        <textarea class="form-control" id="objectives" name="objective" placeholder="List the objectives of this BCP">@Model.BCPlan.Objective</textarea>
                     </div>
                 </div>
             </div>
@@ -2002,7 +2010,7 @@
                     </div>
                     <div class="form-group">
                         <label for="responsibilities" class="form-label">Responsibilities</label>
-                        <textarea class="form-control" id="responsibilities" name="responsibilities" placeholder="Describe the responsibilities of the assigned teams"></textarea>
+                        <textarea class="form-control" id="responsibilities" name="responsibilities" placeholder="Describe the responsibilities of the assigned teams">@Model.BCPlan.Responsibilities</textarea>
                     </div>
                 </div>
             </div>
@@ -2022,7 +2030,7 @@
                 <div class="card-body">
                     <div class="form-group">
                         <label for="activation-criteria" class="form-label">BCP Activation Threshold / Criteria / Process</label>
-                        <textarea class="form-control" id="activation-criteria" name="criteria" placeholder="Describe the activation criteria and process"></textarea>
+                        <textarea class="form-control" id="activation-criteria" name="criteria" placeholder="Describe the activation criteria and process">@Model.BCPlan.Criteria</textarea>
                     </div>
                 </div>
             </div>
@@ -2523,9 +2531,103 @@
     </div> <!-- End regular-form-content -->
 
     </form>
-    
+
 </div>
 
+<script>
+    var userData = @Html.Raw(Json.Serialize(Model.UserList));
+
+    $(document).ready(function () {
+        // Set Contact Detail dropdown values in edit mode
+        @if (Model.IsEditMode)
+        {
+            <text>
+            try {
+                // Set Primary Responsibility (Single select)
+                @if (Model.BCPlan.UserId.HasValue)
+                {
+                    <text>
+                    var userId = '@Model.BCPlan.UserId';
+                    console.log('BCPlan - Saved userId:', userId);
+                    console.log('BCPlan - Data structure sample:', userData.length > 0 ? userData[0] : 'No data');
+                    debugger;
+
+                                     var dropDownTreeInstance = ej.base.getComponent(document.getElementById('userId'), 'dropdowntree');
+                        var selectedItem = userData.find(item => item.userId === '@Model.BCPlan.UserId');
+                if (selectedItem) {
+                    dropDownTreeInstance.value = [selectedItem.id];
+                    dropDownTreeInstance.dataBind();
+                }
+                   @*  var userIdDropdown = ej.base.getComponent(document.getElementById('userId'), 'dropdowntree');
+                    if (userIdDropdown && userId) {
+                        // Find the composite ID for the saved user ID
+                      //  var userCompositeId = userData.find(item => parseInt(item.userId) === parseInt(userId));
+                    //    if (userCompositeId) {
+                            console.log('BCPlan - Found composite ID for userId:', userId);
+                                    userIdDropdown.value =userId;
+                            userIdDropdown.dataBind();
+                            console.log('BCPlan - userId set successfully');
+                    ////    } else {
+                            console.log('BCPlan - Could not find composite ID for userId:', userId);
+                    //    }
+                    } *@
+                    </text>
+                }
+
+                // Set Role in BCP (Multi-select)
+                @if (!string.IsNullOrEmpty(Model.BCPlan.BCPRoleIds))
+                {
+                    <text>
+                    var bcpRoleIdsArray = '@Model.BCPlan.BCPRoleIds'.split(',').map(Number);
+                    console.log('BCPlan - Saved bcpRoleIds:', bcpRoleIdsArray);
+
+                    var bcpRoleDropdown = ej.base.getComponent(document.getElementById('bcpRoleIds'), 'dropdowntree');
+                    if (bcpRoleDropdown && bcpRoleIdsArray.length > 0) {
+                        // Filter data to find items matching the saved user IDs and get their composite IDs
+                        var selectedBcpRoleIds = userData.filter(item => bcpRoleIdsArray.includes(parseInt(item.userId)))
+                            .map(item => item.id);
+
+                        console.log('BCPlan - Found composite IDs for bcpRoleIds:', selectedBcpRoleIds);
+
+                        if (selectedBcpRoleIds && selectedBcpRoleIds.length > 0) {
+                            bcpRoleDropdown.value = selectedBcpRoleIds;
+                            bcpRoleDropdown.dataBind();
+                            console.log('BCPlan - bcpRoleIds set successfully');
+                        }
+                    }
+                    </text>
+                }
+
+                // Set Backup Role in BCP (Multi-select)
+                @if (!string.IsNullOrEmpty(Model.BCPlan.BackUBCPRoleIds))
+                {
+                    <text>
+                    var backupRoleIdsArray = '@Model.BCPlan.BackUBCPRoleIds'.split(',').map(Number);
+                    console.log('BCPlan - Saved backUBCPRoleIds:', backupRoleIdsArray);
+
+                    var backupRoleDropdown = ej.base.getComponent(document.getElementById('backUBCPRoleIds'), 'dropdowntree');
+                    if (backupRoleDropdown && backupRoleIdsArray.length > 0) {
+                        // Filter data to find items matching the saved user IDs and get their composite IDs
+                        var selectedBackupRoleIds = userData.filter(item => backupRoleIdsArray.includes(parseInt(item.userId)))
+                            .map(item => item.id);
+
+                        console.log('BCPlan - Found composite IDs for backUBCPRoleIds:', selectedBackupRoleIds);
+
+                        if (selectedBackupRoleIds && selectedBackupRoleIds.length > 0) {
+                            backupRoleDropdown.value = selectedBackupRoleIds;
+                            backupRoleDropdown.dataBind();
+                            console.log('BCPlan - backUBCPRoleIds set successfully');
+                        }
+                    }
+                    </text>
+                }
+            } catch (e) {
+                console.log('Error setting Contact Detail dropdowns:', e);
+            }
+            </text>
+        }
+    });
+</script>
 
 <ejs-scripts></ejs-scripts>
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

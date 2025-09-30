@@ -1,33 +1,35 @@
-﻿using GRC.LookUps;
-using GRC.Lookups;
-using GRC.BCM;
-using Abp.Organizations;
-
-using System;
-using System.Linq;
-using System.Linq.Dynamic.Core;
-using Abp.Linq.Extensions;
-using System.Collections.Generic;
-using System.Threading.Tasks;
+﻿using Abp.Application.Services.Dto;
+using Abp.Authorization;
 using Abp.Domain.Repositories;
+using Abp.Extensions;
+using Abp.Linq.Extensions;
+using Abp.Organizations;
+using Abp.Runtime.Security;
+using Abp.Timing;
+using Abp.UI;
+using GRC.Authorization;
+using GRC.BCM;
 using GRC.BCM.Dtos;
 using GRC.Dto;
-using Abp.Application.Services.Dto;
-using GRC.Authorization;
-using Abp.Extensions;
-using Abp.Authorization;
-using Microsoft.EntityFrameworkCore;
-using Abp.UI;
-using GRC.Storage;
-using Microsoft.AspNetCore.Http;
-using System.IO;
-using Microsoft.WindowsAzure.Storage.Blob;
-using System.Collections.Generic;
-using Abp.Timing;
 using GRC.FileStorage;
+using GRC.Lookups;
+using GRC.LookUps;
 using GRC.MRM.Dtos;
-using Microsoft.Data.SqlClient;
+using GRC.Storage;
 using GRC.StoreProcedure;
+using GRC.WorkManagement;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.WindowsAzure.Storage.Blob;
+using System;
+using System.Collections.Generic;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Linq.Dynamic.Core;
+using System.Security.Policy;
+using System.Threading.Tasks;
 
 namespace GRC.BCM
 {
@@ -42,10 +44,11 @@ namespace GRC.BCM
         private readonly IRepository<Vendor, int> _lookup_vendorRepository;
         private readonly IRepository<BIGeneral, int> _lookup_biGeneralRepository;
         private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
+        private readonly IRepository<ProjectFile> _projectFileRepository;
         private readonly IBlobMethods _blobMethods;
         private readonly IStoreProcedureRepository _storeProcedureRepository;
 
-        public BCPlansAppService(IRepository<BCPlan> bcPlanRepository, IRepository<TblTeam, int> lookup_tblTeamRepository, IRepository<TblTeamMember, int> lookup_tblTeamMemberRepository, IRepository<BCRevoveryStrategy, int> lookup_bcRevoveryStrategyRepository, IRepository<BIProcess, int> lookup_biProcessRepository, IRepository<Vendor, int> lookup_vendorRepository, IRepository<BIGeneral, int> lookup_biGeneralRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IBlobMethods blobMethods, IStoreProcedureRepository storeProcedureRepository)
+        public BCPlansAppService(IRepository<BCPlan> bcPlanRepository, IRepository<TblTeam, int> lookup_tblTeamRepository, IRepository<TblTeamMember, int> lookup_tblTeamMemberRepository, IRepository<BCRevoveryStrategy, int> lookup_bcRevoveryStrategyRepository, IRepository<BIProcess, int> lookup_biProcessRepository, IRepository<Vendor, int> lookup_vendorRepository, IRepository<BIGeneral, int> lookup_biGeneralRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<ProjectFile> projectFileRepository, IBlobMethods blobMethods, IStoreProcedureRepository storeProcedureRepository)
         {
             _bcPlanRepository = bcPlanRepository;
             _lookup_tblTeamRepository = lookup_tblTeamRepository;
@@ -55,6 +58,7 @@ namespace GRC.BCM
             _lookup_vendorRepository = lookup_vendorRepository;
             _lookup_biGeneralRepository = lookup_biGeneralRepository;
             _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
+            _projectFileRepository = projectFileRepository;
             _blobMethods = blobMethods;
             _storeProcedureRepository = storeProcedureRepository;
         }
@@ -168,7 +172,8 @@ namespace GRC.BCM
                     },
                     TblTeamTeamName = o.TblTeamTeamName,
                     BCRevoveryStrategyTitle = o.BCRevoveryStrategyTitle,
-                    BIProcessTitle = o.BIProcessTitle
+                    BIProcessTitle = o.BIProcessTitle,
+                    FileCount = _projectFileRepository.GetAll().Count(f => f.RecordId == o.Id && f.ModuleId == 15)
                 };
 
                 results.Add(res);
@@ -517,6 +522,51 @@ namespace GRC.BCM
                                      }).ToListAsync();
 
             return vendorDetails;
+        }
+        public async Task<Tuple<Byte[], string>> DownloadDocument(string url)
+        {
+
+            //https://developer.telerik.com/products/kendo-ui/file-uploads-azure-asp-angular/
+            // Connect to Azure
+            var container = await _blobMethods.SetUpContainer();
+
+            var blob = await _blobMethods.DownloadToByteArray(container, url);
+
+
+            return blob;
+        }
+
+        public async Task<bool> DeleteDocument(string url)
+        {
+
+            //https://developer.telerik.com/products/kendo-ui/file-uploads-azure-asp-angular/
+            // Connect to Azure
+            var container = await _blobMethods.SetUpContainer();
+
+            var blob = await _blobMethods.DeleteBlob(container, url);
+
+
+            return blob;
+        }
+        public async Task<List<object>> GetBCPlanFiles(int bcPlanId)
+        {
+            var files = await _projectFileRepository.GetAll()
+                .Where(f => f.RecordId == bcPlanId && f.ModuleId == 15)
+                .ToListAsync();
+
+            var result = files.Select(f => new
+            {
+                Id = f.Id,
+                FileName = f.FileName,
+                DocumentName = f.DocumentName,
+                FileExtension = f.FileExtension,
+                ContentType = f.ContentType,
+                FileSize = f.FileSize,
+                CreationTime = f.CreationTime,
+                FilePath = SimpleStringCipher.Instance.Decrypt(f.FilePath)
+            }).Cast<object>().ToList();
+
+            return result;
         }
 
     }

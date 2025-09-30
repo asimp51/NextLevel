@@ -7,7 +7,7 @@
     $(function () {
 
         // Initialize page
-        LoadCompanies();
+        //  LoadCompanies();
 
         var _businessImpactsService = abp.services.app.businessImpacts;
 
@@ -26,8 +26,8 @@
 
         var _OpenDependencyModal = new app.XLModalManager({
             viewUrl: abp.appPath + 'App/BusinessImpacts/DependencyModal',
-            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/BIProcesses/_CreateOrEditModal.js',
-            modalClass: 'CreateOrEditBIProcessModal'
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/BusinessImpacts/_DependencyModal.js',
+            modalClass: 'BusinessImpactsDependencyModal'
         });
 
 
@@ -175,6 +175,7 @@
             // Bootstrap tab event handler for proper tab switching (same as ContextOfOrganizations)
             $(document).off('shown.bs.tab', '#myTab .nav-link');
             $(document).on('shown.bs.tab', '#myTab .nav-link', function (e) {
+                debugger
                 var departmentId = $(e.target).attr('id');
                 var departmentName = $(e.target).data('title');
 
