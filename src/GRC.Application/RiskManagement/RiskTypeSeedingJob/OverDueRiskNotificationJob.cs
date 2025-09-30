@@ -165,7 +165,7 @@ namespace GRC.InternalAudit
                     mailMessage.Replace("{Priority}", (args.RiskType));
                     mailMessage.Replace("{Sender}", senderUser.FullName);
                     mailMessage.Replace("{Date}", args.Risk.NextRiskDate?.ToString("dd/MM/yyyy"));
-                    mailMessage.Replace("{Task_Title}", riskTitle);
+                    mailMessage.Replace("{Risk_Title}", riskTitle);
                     mailMessage.Replace("{EMAIL_LOGO_URL}", logoUrl);
                     mailMessage.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
 
@@ -175,7 +175,7 @@ namespace GRC.InternalAudit
                         Body = mailMessage.ToString(),
                         IsBodyHtml = true,
                         To = { userInfo.EmailAddress },
-                        From = new MailAddress(senderUser.EmailAddress)
+                        From = new MailAddress(senderemail)
                     };
                     await _emailSender.SendAsync(mail);
 
