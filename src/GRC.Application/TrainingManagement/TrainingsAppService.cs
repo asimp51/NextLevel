@@ -912,145 +912,71 @@ namespace GRC.TrainingManagement
 
         public async Task<List<SkillSetDto>> GetTrainingMatrix(long?[] UserIds, int?[] SkillSetIds, long?[] DepartmentIds)
 		{
-            //var skillSets = from o0 in _skillsetCategoryRepository.GetAll()
+            var query = _skillSetRepository.GetAll()
+     .AsNoTracking() // Important for read-only operations
+     .WhereIf(SkillSetIds.Any(), c => SkillSetIds.Contains(c.Id))
+     .WhereIf(UserIds.Any(), c => c.SkillSetRoles.Any(sr => UserIds.Contains(sr.UserId)))
+     .WhereIf(DepartmentIds.Any(), c => c.SkillSetRoles.Any(sr => DepartmentIds.Contains(sr.OrganizationUnitId)));
 
-            //				join  o in _skillSetRepository.GetAll() on o0.Id equals o.SkillsetCategoryId into j1
-            //				from s1 in j1.DefaultIfEmpty()
+            // If you want to use ASP.NET Zero's repository methods
+            var skillSetIds = await query.Select(s => s.Id).ToListAsync();
 
-            //                         join o2 in _skillSetRoleRepository.GetAll() on s1.Id equals o2.SkillSetId into j3
-            //                         from s3 in j3.DefaultIfEmpty()
+            if (!skillSetIds.Any())
+                return new List<SkillSetDto>();
 
-            //                         join o1 in _skillSetTrainingRepository.GetAll() on s1.Id equals o1.SkillSetId into j2
-            //				from s2 in j2.DefaultIfEmpty()
-
-            //				join o3 in _lookup_userRepository.GetAll() on s3.UserId equals o3.Id into j4
-            //				from s4 in j4.DefaultIfEmpty()
-
-
-            //				join o5 in _trainingRepository.GetAll() on s2.TrainingId equals o5.Id into j5
-            //				from s5 in j5.DefaultIfEmpty()
-
-            //				join o8 in _trainingRegisterRepository.GetAll() on s5.Id equals o8.TrainingId into j8
-            //				from s8 in j8.DefaultIfEmpty()
-
-            //				join o6 in _organizationUnitRepository.GetAll() on s3.OrganizationUnitId equals o6.Id into j6
-            //				from s6 in j6.DefaultIfEmpty()
-
-            //				join o7 in _ltDesignationRepository.GetAll() on s3.LTDesignationId equals o7.Id into j7
-            //				from s7 in j7.DefaultIfEmpty()
-            //					//let UserRole=  RoleManager.GetRoleByIdAsync(o3.Id)
-            //				//where o3.Id == id
-            //				select new
-            //				{
-            //					Category = o0.Title,
-            //					SkillSetTitle= s1.Title,
-            //					TrainingTitle=s5.Title,
-            //					s2.IsRequired,
-            //					Expiry=(s8 ==null  ? " ": s8.Expiry.Value.ToString("dd/MM/yyyy")),
-            //                             Booking = (s8 == null ? " " : s8.BookingDate.Value.ToString("dd/MM/yyyy")),
-            //                             s8.Notes,
-            //					RegisterId = s8.Id,
-            //					s4.FullName,
-            //					DepartmentName = s6.DisplayName,
-            //					s7.DesignationTitle,
-            //                             s1.CompetencyMatrixId,
-            //					//Id = o.Id,
-            //					//UserId = o3.Id,
-
-            //				};
-
-
-
-            //return skillSets;
-
-            var filteredSkillSets = _skillSetRepository.GetAll()
-                          .Include(e => e.SkillSetRoles).ThenInclude(c=>c.UserFk).Include(c=>c.SkillSetRoles).ThenInclude(c=>c.OrganizationUnitFk).Include(c=>c.SkillSetRoles).ThenInclude(c => c.LTDesignationFk)
-                       //   .Include(e => e.SkillSetTrainings)
-                          .Include(c => c.SkillsetCategoryFk)
-                          .Include(c=>c.SkillSetResults)
-                          .WhereIf(SkillSetIds.Count() !=0 ,c => SkillSetIds.Contains(c.Id))
-                          .WhereIf(UserIds.Count() != 0 , c => c.SkillSetRoles.Any(c=>UserIds.Contains(c.UserId)))
-                          .WhereIf(DepartmentIds.Count() != 0, c => c.SkillSetRoles.Any(c => DepartmentIds.Contains(c.OrganizationUnitId)));
-
-
-            var skillSets = from o in filteredSkillSets
-                            join o1 in _skillsetCategoryRepository.GetAll() on o.SkillsetCategoryId equals o1.Id into j1
-                            from s1 in j1.DefaultIfEmpty()
-
-                            //join sr in _skillSetRoleRepository.GetAll() on o.Id equals sr.SkillSetId into j2
-                            //from s2 in j2.DefaultIfEmpty()
-
-                            //join ssr in _skillSetResultRepository.GetAll() on new { P1 = (int)o.Id, P2 = s2.UserId } equals new { P1 = ssr.SkillSetId, P2 = ssr.UserId } into j3
-                            //from s3 in j3.DefaultIfEmpty()
-
-                                //join o3 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o3.Id into j3
-                                //from s3 in j3.DefaultIfEmpty()
-                                //join o4 in _lookup_userRepository.GetAll() on o.LastModifierUserId equals o4.Id into j4
-                                //from s4 in j4.DefaultIfEmpty()
-                            select new
-                            {
-
-                                SkillsetTitle= o.Title,
-                                o.Target,
-                                o.SkillSetResults,
-                                o.TrainTo,
-                                //o.SkillSetResults.ManagerAssessmentId,
-                                //o.SelfAssessmentId,
-                                //o.SelfValidateDate,
-                                //o.ManagerValidateDate,
-                                Id = o.Id,
-                                o.CompetencyMatrixId,
-                                CategoryName = s1 == null || s1.Title == null ? "" : s1.Title.ToString(),
-                                TrainingCount = o.SkillSetTrainings.Count,
-                                SkillSetTrainings= o.SkillSetTrainings,
-                                SkillSetRoles = o.SkillSetRoles,
-                                o.CreationTime,
-                                o.CreatorUserId,
-                                o.LastModificationTime,
-                                o.LastModifierUserId,
-                             //   CreatorName = s3 == null || s3.FullName == null ? "" : s3.FullName.ToString(),
-                             //   ModifierName = s4 == null || s4.FullName == null ? "" : s4.FullName.ToString(),
-
-
-                            };
-
-            var totalCount = await filteredSkillSets.CountAsync();
-
-            var dbList = await skillSets.ToListAsync();
-            var results = new List<SkillSetDto>();
-
-            foreach (var o in dbList)
-            {
-
-                var SkillSet = new SkillSetDto
+            // Use GetAllIncluding for specific includes if needed
+            var skillSets = await _skillSetRepository.GetAll()
+                .AsNoTracking()
+                .Where(s => skillSetIds.Contains(s.Id))
+                .Include(s => s.SkillsetCategoryFk)
+                .Include(s => s.SkillSetRoles)
+                    .ThenInclude(sr => sr.UserFk)
+                .Include(s => s.SkillSetRoles)
+                    .ThenInclude(sr => sr.OrganizationUnitFk)
+                .Include(s => s.SkillSetRoles)
+                    .ThenInclude(sr => sr.LTDesignationFk)
+                .Include(s => s.SkillSetResults)
+                .Select(o => new
                 {
+                    o.Id,
+                    o.Title,
+                    o.Target,
+                    o.TrainTo,
+                    o.CompetencyMatrixId,
+                    o.CreationTime,
+                    o.CreatorUserId,
+                    o.LastModificationTime,
+                    o.LastModifierUserId,
+                    SkillsetCategoryFk = o.SkillsetCategoryFk,
+                    // FIXED: Only include SkillSetRoles where UserFk is not null and not deleted
+                    SkillSetRoles = o.SkillSetRoles.Where(sr => !sr.IsDeleted && sr.UserFk != null && !sr.UserFk.IsDeleted),
+                    SkillSetResults = o.SkillSetResults.Where(ssr => !ssr.IsDeleted),
+                    SkillSetTrainings = o.SkillSetTrainings.Where(sst => !sst.IsDeleted)
+                })
+                .ToListAsync();
 
-                    Title = o.SkillsetTitle,
-                    Target = o.Target,
-                    TrainTo = o.TrainTo,
-                    Id = o.Id,
-                    SkillSetResults = ObjectMapper.Map<List<SkillSetResultDto>>(o.SkillSetResults),
-                     TrainingCount = o.TrainingCount,
-                    CategoryName = o.CategoryName,
-                    //   CompetencyMatrixId = o.ManagerAssessmentId ==null ? o.SelfAssessmentId : o.ManagerAssessmentId,
-                    CreationTime = o.CreationTime,
-                    CreatorUserId = o.CreatorUserId,
-                    LastModificationTime = o.LastModificationTime,
-                    LastModifierUserId = o.LastModifierUserId,
-                    //    CreatorName = o.CreatorName,
-                    //    ModifierName = o.ModifierName,
-                    SkillSetRoleList = ObjectMapper.Map<List<SkillSetRoleDto>>(o.SkillSetRoles),
-                    DesignationCount = o.SkillSetRoles.GroupBy(c => c.LTDesignationId).Count(),
-                    DepartmentCount = o.SkillSetRoles.GroupBy(c => c.OrganizationUnitId).Count(),
-
-                };
-
-                results.Add(SkillSet);
-            }
+            var results = skillSets.Select(o => new SkillSetDto
+            {
+                Id = o.Id,
+                Title = o.Title,
+                Target = o.Target,
+                TrainTo = o.TrainTo,
+                CompetencyMatrixId = o.CompetencyMatrixId,
+                CreationTime = o.CreationTime,
+                CreatorUserId = o.CreatorUserId,
+                LastModificationTime = o.LastModificationTime,
+                LastModifierUserId = o.LastModifierUserId,
+                CategoryName = o.SkillsetCategoryFk?.Title ?? "",
+                TrainingCount = o.SkillSetTrainings.Count(),
+                SkillSetResults = ObjectMapper.Map<List<SkillSetResultDto>>(o.SkillSetResults),
+                // FIXED: SkillSetRoleList will now only contain roles with valid UserFk
+                SkillSetRoleList = ObjectMapper.Map<List<SkillSetRoleDto>>(o.SkillSetRoles),
+                // FIXED: Counts only include roles with valid UserFk
+                DesignationCount = o.SkillSetRoles.Where(r => r.LTDesignationId.HasValue).Select(r => r.LTDesignationId).Distinct().Count(),
+                DepartmentCount = o.SkillSetRoles.Where(r => r.OrganizationUnitId.HasValue).Select(r => r.OrganizationUnitId).Distinct().Count()
+            }).ToList();
 
             return results;
-           
-
         }
 
 
