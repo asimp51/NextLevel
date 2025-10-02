@@ -117,9 +117,9 @@
                     </thead>
                     <tbody>
                         <tr>
-                            <td><textarea rows="3" placeholder="Section name and description"></textarea></td>
+                            <td><textarea rows="3" class="form-control" placeholder="Section name and description"></textarea></td>
                             <td>
-                                <select class="review-findings">
+                                <select class="review-findings form-control">
                                     <option value="">-- Select finding --</option>
                                     <option value="accurate">Accurate & Current: No changes needed; information is correct</option>
                                     <option value="outdated">Outdated: Contains incorrect or obsolete information</option>
@@ -128,19 +128,19 @@
                                     <option value="not-feasible">Not Feasible: A step is unrealistic or can't be performed as written</option>
                                 </select>
                             </td>
-                            <td><textarea rows="3" placeholder="Enter notes"></textarea></td>
-                            <td class="checkbox-cell"><button type="button" class="btn-remove"><i class="fas fa-trash"></i></button></td>
+                            <td><textarea rows="3" class="form-control" placeholder="Enter notes"></textarea></td>
+                            <td class="checkbox-cell"><button type="button" class="btn btn-outline-danger"><i class="fas fa-trash"></i></button></td>
                         </tr>
                     </tbody>
                 </table>
                 
                 <div class="row-actions">
-                    <button type="button" class="btn-add"><i class="fas fa-plus icon"></i>Add Row</button>
+                    <button type="button" class="btn btn-outline-primary"><i class="fas fa-plus icon"></i>Add Row</button>
                 </div>
                 
                 <h3>Overall Assessment</h3>
                 <label for="readiness-${planId}" class="required">How would you rate the overall readiness of this plan?</label>
-                <select id="readiness-${planId}" name="readiness-${planId}" class="readiness-dropdown" required>
+                <select id="readiness-${planId}" name="readiness-${planId}" class="readiness-dropdown form-control" required>
                     <option value="">-- Select rating --</option>
                     <option value="1">1 - Not Ready (Significant issues)</option>
                     <option value="2">2 - Partially Ready (Several concerns)</option>
@@ -150,7 +150,7 @@
                 </select>
                 
                 <label for="summary-${planId}">Summary of walkthrough outcomes and next steps:</label>
-                <textarea id="summary-${planId}" name="summary-${planId}" placeholder="Provide a brief summary of the session outcomes and planned next steps"></textarea>
+                <textarea id="summary-${planId}" class="form-control" name="summary-${planId}" placeholder="Provide a brief summary of the session outcomes and planned next steps"></textarea>
                 
                 <div class="analytics-container">
                     <div class="analytics-title">Review Findings Analytics</div>
@@ -168,7 +168,7 @@
 
         function initializeSectionEventListeners(section, planId) {
             // Remove buttons
-            const removeButtons = section.querySelectorAll('.btn-remove');
+            const removeButtons = section.querySelectorAll('.btn-outline-danger');
             removeButtons.forEach(button => {
                 button.addEventListener('click', function() {
                     this.closest('tr').remove();
@@ -191,7 +191,7 @@
             });
             
             // Add Row button
-            const addRowButton = section.querySelector('.btn-add');
+            const addRowButton = section.querySelector('.btn-outline-primary');
             addRowButton.addEventListener('click', function() {
                 addRow(this, planId);
             });
@@ -202,9 +202,9 @@
             const newRow = document.createElement('tr');
             
             newRow.innerHTML = `
-                <td><textarea rows="3" placeholder="Section name and description"></textarea></td>
+                <td><textarea rows="3" class="form-control" placeholder="Section name and description"></textarea></td>
                 <td>
-                    <select class="review-findings">
+                    <select class="review-findings form-control">
                         <option value="">-- Select finding --</option>
                         <option value="accurate">Accurate & Current: No changes needed; information is correct</option>
                         <option value="outdated">Outdated: Contains incorrect or obsolete information</option>
@@ -213,14 +213,14 @@
                         <option value="not-feasible">Not Feasible: A step is unrealistic or can't be performed as written</option>
                     </select>
                 </td>
-                <td><textarea rows="3" placeholder="Enter notes"></textarea></td>
-                <td class="checkbox-cell"><button type="button" class="btn-remove"><i class="fas fa-trash"></i></button></td>
+                <td><textarea rows="3" class="form-control" placeholder="Enter notes"></textarea></td>
+                <td class="checkbox-cell"><button type="button" class="btn btn-outline-danger"><i class="fas fa-trash"></i></button></td>
             `;
             
             table.appendChild(newRow);
             
             // Add event listeners to the new row
-            newRow.querySelector('.btn-remove').addEventListener('click', function() {
+            newRow.querySelector('.btn-outline-danger').addEventListener('click', function() {
                 this.closest('tr').remove();
                 updateAnalytics(planId);
             });
@@ -353,7 +353,7 @@
 
         function initializeEventHandlers() {
             // Add Task button (first one in general gaps section)
-            $('.task-section .btn-add').on('click', function() {
+            $('.task-section .btn-outline-primary').on('click', function() {
                 abp.message.info('Task creation functionality would be integrated here.');
             });
         }

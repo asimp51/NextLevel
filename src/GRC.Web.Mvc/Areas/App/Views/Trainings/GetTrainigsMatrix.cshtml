@@ -32,6 +32,9 @@
     .container1 {
         width: 100%;
         margin: auto;
+        overflow-x: auto;
+        overflow-y: auto;
+        max-height: 70vh;
     }
     .verti{
   
@@ -255,6 +258,37 @@
                     </div>
                 </div> *@
             </header>
+            <div class="row mb-3">
+                <div class="col-md-12 text-right">
+                    <button type="button" class="btn btn-success btn-sm" id="exportImageBtn">
+                        <i class="fa fa-image"></i> Export as Image
+                    </button>
+                    <button type="button" class="btn btn-danger btn-sm" id="exportPdfBtn">
+                        <i class="fa fa-file-pdf"></i> Export as PDF
+                    </button>
+                </div>
+            </div>
+
+            <!-- Analytics Charts Section -->
+            <div class="row mb-4" style="background-color: #f8f9fa; padding: 15px; border-radius: 5px;">
+                <div class="col-md-8">
+                    <h5>Skill Capability Trend</h5>
+                    <div style="height: 250px; position: relative;">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <h5>Overall Completion</h5>
+                    <div style="height: 250px; position: relative;">
+                        <canvas id="completionChart"></canvas>
+                    </div>
+                    <div id="completionStats" class="text-center mt-3">
+                        <h3 id="completionPercent">0%</h3>
+                        <p class="text-muted">Skills Completion Rate</p>
+                    </div>
+                </div>
+            </div>
+
             <div class="row">
                 <div class="col-md-12 table-responsive table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl">
                     <table class="table table-bordered m-0" id="TrainingMatrix">
@@ -600,9 +634,9 @@
 
 
                   
-                                       <script> 
+                                       <script>
                                           $(document).ready(function() {
-                                           var movies = $('input[name="rowId[]"]').map(function(){
+                                           var movies = $('input[name="UId[]"]').map(function(){
    return this.value;
 }).get();
 
@@ -612,43 +646,57 @@ $.each( reversedMovies, function( index, value ){
      var Tcount=0;
      var Csum=0;
      var Tsum=0;
-     var Ci=1;
-     var Ti=1;
      var d= value.substring(1);
 
     $("tr#"+value+" td span").each(function() {
-        
+        var spanId = this.id;
 
-        if(this.id==("S"+d))
+        // Check for Current assessment (Self or Manager)
+        if(spanId && (spanId.startsWith("S") || spanId.startsWith("M")))
         {
-        var spanValue = parseInt($(this).text());
-        if (!isNaN(spanValue) && spanValue >= 3) {
-            console.log("Value greater than or equal to 3:", spanValue);
-            Ccount=Ci;
-            Csum+=spanValue;
-            Ci++;
+            var spanValue = parseInt($(this).text());
+            if (!isNaN(spanValue) && spanValue >= 3) {
+                Ccount++;
+                Csum+=spanValue;
+            }
         }
-        }
-        if(this.id==("T"+d))
+        // Check for Target assessment
+        if(spanId && spanId.startsWith("T"))
         {
-        var spanValue = parseInt($(this).text());
-        if (!isNaN(spanValue) && spanValue >= 3) {
-            console.log("Value greater than or equal to 3:", spanValue);
-            Tcount=Ti;
-            Tsum+=spanValue;
-            Ti++;
+            var spanValue = parseInt($(this).text());
+            if (!isNaN(spanValue) && spanValue >= 3) {
+                Tcount++;
+                Tsum+=spanValue;
+            }
         }
-       }
-       
     });
-    if((Tcount-Ccount)==0)
+
+    var gap = Tcount - Ccount;
+    var currentPercent = Tsum > 0 ? parseInt((Csum*100)/Tsum) : 0;
+    var targetPercent = Tcount > 0 ? parseInt((Ccount*100)/Tcount) : 0;
+
+    // Color-code rows based on performance gap
+    var rowColor = '';
+    if (gap > 3) {
+        rowColor = '#f8d7da'; // Red/Pink for high gap
+    } else if (gap > 0) {
+        rowColor = '#fff3cd'; // Yellow/Orange for medium gap
+    } else if (gap == 0) {
+        rowColor = '#d4edda'; // Green for no gap
+    }
+
+    // Apply color to entire row
+    if (rowColor) {
+        $("tr#"+value).css('background-color', rowColor);
+    }
+
+    if(gap == 0)
     {
-              $("tr#"+value).append("<td><span class='badge1 text-dark'>"+Ccount+"</span></td><td><span class='badge1  text-dark'>"+Tcount+"</span></td><td><span class='badge1 text-dark'>"+(Tcount-Ccount)+"</span></td><td><span class='badge1 text-dark'>0%</span></td><td><span class='badge1 text-dark'>0%</span></td>");
+        $("tr#"+value).append("<td><span class='badge1 text-dark'>"+Ccount+"</span></td><td><span class='badge1 text-dark'>"+Tcount+"</span></td><td><span class='badge1 text-dark'>"+gap+"</span></td><td><span class='badge1 text-dark'>"+currentPercent+"%</span></td><td><span class='badge1 text-dark'>"+targetPercent+"%</span></td>");
     }
     else
     {
-      $("tr#"+value).append("<td><span class='badge1 text-dark'>"+Ccount+"</span></td><td><span class='badge1 text-dark'>"+Tcount+"</span></td><td style='background-color:red'><span class='badge1 text-light'>"+(Tcount-Ccount)+"</span></td><td><span class='badge1 text-dark'>"+parseInt((Csum*100)/Tsum)+"%</span></td><td><span class='badge1 text-dark'>"+parseInt((Ccount*100)/Tcount)+"%</span></td>");
-
+        $("tr#"+value).append("<td><span class='badge1 text-dark'>"+Ccount+"</span></td><td><span class='badge1 text-dark'>"+Tcount+"</span></td><td style='background-color:red'><span class='badge1 text-light'>"+gap+"</span></td><td><span class='badge1 text-dark'>"+currentPercent+"%</span></td><td><span class='badge1 text-dark'>"+targetPercent+"%</span></td>");
     }
 
     });
@@ -666,6 +714,8 @@ var Ctd="";
           var Gtd="";
           CCtd="";
           TCtd="";
+     var SkillsMetTd="";
+     var SkillsNotMetTd="";
        var movies = $("tr#SkillSetRow > th > span").map(function(){
            if (this.id.indexOf("S") !== -1)
    return this.id;
@@ -705,6 +755,10 @@ $.each( movies, function( index, value ){
        }
        
     });
+    // Calculate Skills Met/Not Met
+    var skillsMet = Ccount;
+    var skillsNotMet = Tcount - Ccount;
+
     if((Tcount-Ccount)==0)
     {
        Ctd+="<td style='vertical-align: middle;text-align: center;'>"+Ccount +"</td>";
@@ -712,6 +766,8 @@ $.each( movies, function( index, value ){
        Gtd+="<td style='vertical-align: middle;text-align: center;'>"+(Tcount - Ccount) +"</td>";
        CCtd+="<td style='vertical-align: middle;text-align: center;'>0%</td>";
        TCtd+="<td style='vertical-align: middle;text-align: center;'>0%</td>";
+       SkillsMetTd+="<td style='vertical-align: middle;text-align: center; background-color: #d4edda;'>"+skillsMet+"</td>";
+       SkillsNotMetTd+="<td style='vertical-align: middle;text-align: center;'>"+skillsNotMet+"</td>";
 
              // $("tr#"+value).append("<td><span class='badge1 text-dark'>"+Ccount+"</span></td><td><span class='badge1  text-dark'>"+Tcount+"</span></td><td><span class='badge1 text-dark'>"+(Tcount-Ccount)+"</span></td><td><span class='badge1 text-dark'>0%</span></td><td><span class='badge1 text-dark'>0%</span></td>");
     }
@@ -722,17 +778,21 @@ $.each( movies, function( index, value ){
        Gtd+="<td class='text-light' style='vertical-align: middle;text-align: center;background-color:red'>"+(Tcount - Ccount) +"</td>";
         CCtd+="<td style='vertical-align: middle;text-align: center;'>"+parseInt((Csum*100)/Tsum)+"%</td>";
        TCtd+="<td style='vertical-align: middle;text-align: center;'>"+parseInt((Ccount*100)/Tcount)+"%</td>";
+       SkillsMetTd+="<td style='vertical-align: middle;text-align: center; background-color: #d4edda;'>"+skillsMet+"</td>";
+       SkillsNotMetTd+="<td class='text-light' style='vertical-align: middle;text-align: center; background-color: #f8d7da;'>"+skillsNotMet+"</td>";
       //$("tr#"+value).append("<td><span class='badge1 text-dark'>"+Ccount+"</span></td><td><span class='badge1 text-dark'>"+Tcount+"</span></td><td style='background-color:red'><span class='badge1 text-light'>"+(Tcount-Ccount)+"</span></td><td><span class='badge1 text-dark'>"+parseInt((Csum*100)/Tsum)+"%</span></td><td><span class='badge1 text-dark'>"+parseInt((Ccount*100)/Tcount)+"%</span></td>");
 
     }
 
     });
 
-               $("#TrainingMatrix > tbody").append("<tr><td colspan='4'><b>Count of Capable Staff, Per Skill</b> <br/> The number of fully capable(level 3 or above) employee, per skill</td>"+Ctd+"</tr>");
-                                                     $("#TrainingMatrix > tbody").append("<tr><td colspan='4'><b>Required Count of Capable Staff, Per Skill</b>  <br/> The minimum number of fully capable employee required per skill</td>"+Ttd+"</tr>");
-                                                $("#TrainingMatrix > tbody").append("<tr><td colspan='4'><b>Capability Gap(No of Staff Per Process / Skill)</b>  <br/> RED = Capability Gap</td>"+Gtd+"</tr>");
-                                                $("#TrainingMatrix > tbody").append("<tr><td colspan='4'><b>Current Skill Capability % </b> <br/> The current skills capability percentage of all combined team members</td>"+CCtd+"</tr>");
-                                          $("#TrainingMatrix > tbody").append("<tr><td colspan='4'><b>Target Skill Capability %</b>  <br/> The target skills capability percentage of all combined team members</td>"+TCtd+"</tr>");
+               $("#TrainingMatrix > tbody").append("<tr><td colspan='4'><b>Count of Capable Staff, Per Skill</b> <br/> The number of fully capable(level 3 or above) employee, per skill</td>"+Ctd+"<td colspan='5'></td></tr>");
+                                                     $("#TrainingMatrix > tbody").append("<tr><td colspan='4'><b>Required Count of Capable Staff, Per Skill</b>  <br/> The minimum number of fully capable employee required per skill</td>"+Ttd+"<td colspan='5'></td></tr>");
+                                                $("#TrainingMatrix > tbody").append("<tr><td colspan='4'><b>Capability Gap(No of Staff Per Process / Skill)</b>  <br/> RED = Capability Gap</td>"+Gtd+"<td colspan='5'></td></tr>");
+                                                $("#TrainingMatrix > tbody").append("<tr><td colspan='4'><b>Current Skill Capability % </b> <br/> The current skills capability percentage of all combined team members</td>"+CCtd+"<td colspan='5'></td></tr>");
+                                          $("#TrainingMatrix > tbody").append("<tr><td colspan='4'><b>Target Skill Capability %</b>  <br/> The target skills capability percentage of all combined team members</td>"+TCtd+"<td colspan='5'></td></tr>");
+                                          $("#TrainingMatrix > tbody").append("<tr style='background-color: #e7f3e7;'><td colspan='4'><b>Skills Met By Grade</b> <br/> Number of employees who met the requirement for each skill</td>"+SkillsMetTd+"<td colspan='5'></td></tr>");
+                                          $("#TrainingMatrix > tbody").append("<tr style='background-color: #f8e8e8;'><td colspan='4'><b>Skills Not Met By Grade</b> <br/> Number of employees who did NOT meet the requirement for each skill</td>"+SkillsNotMetTd+"<td colspan='5'></td></tr>");
 
      
 });
@@ -767,14 +827,263 @@ $.each( movies, function( index, value ){
 
 @* @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
  *@
-                        <script>
- 
-     $('#AuditReportScroll').slimScroll(
-            {
-                position: 'right',
-                height: '820px',
-                railVisible: true,
-                alwaysVisible: true,
-                //    start:'bottom'
+
+<!-- Add html2canvas library for image export -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<!-- Add jsPDF library for PDF export -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<!-- Add Chart.js for analytics charts -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<script>
+    $('#AuditReportScroll').slimScroll(
+        {
+            position: 'right',
+            height: '820px',
+            railVisible: true,
+            alwaysVisible: true,
+            //    start:'bottom'
+        });
+
+    // Export as Image
+    $(document).on('click', '#exportImageBtn', function() {
+        abp.ui.setBusy();
+
+        var element = document.getElementById('TrainingMatrix');
+
+        html2canvas(element, {
+            scale: 2,
+            logging: false,
+            useCORS: true,
+            allowTaint: true
+        }).then(function(canvas) {
+            var link = document.createElement('a');
+            link.download = 'CompetencyMatrix_' + new Date().getTime() + '.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+
+            abp.ui.clearBusy();
+            abp.notify.success('Matrix exported as image successfully!');
+        }).catch(function(error) {
+            console.error('Export error:', error);
+            abp.ui.clearBusy();
+            abp.notify.error('Failed to export matrix as image');
+        });
+    });
+
+    // Export as PDF
+    $(document).on('click', '#exportPdfBtn', function() {
+        abp.ui.setBusy();
+
+        var element = document.getElementById('TrainingMatrix');
+
+        html2canvas(element, {
+            scale: 2,
+            logging: false,
+            useCORS: true,
+            allowTaint: true
+        }).then(function(canvas) {
+            var imgData = canvas.toDataURL('image/png');
+            var imgWidth = 297; // A4 width in mm (landscape)
+            var pageHeight = 210; // A4 height in mm (landscape)
+            var imgHeight = canvas.height * imgWidth / canvas.width;
+            var heightLeft = imgHeight;
+
+            const { jsPDF } = window.jspdf;
+            var pdf = new jsPDF('l', 'mm', 'a4'); // landscape orientation
+            var position = 0;
+
+            // Add first page
+            pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+            heightLeft -= pageHeight;
+
+            // Add additional pages if content is longer than one page
+            while (heightLeft >= 0) {
+                position = heightLeft - imgHeight;
+                pdf.addPage();
+                pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+                heightLeft -= pageHeight;
+            }
+
+            pdf.save('CompetencyMatrix_' + new Date().getTime() + '.pdf');
+
+            abp.ui.clearBusy();
+            abp.notify.success('Matrix exported as PDF successfully!');
+        }).catch(function(error) {
+            console.error('Export error:', error);
+            abp.ui.clearBusy();
+            abp.notify.error('Failed to export matrix as PDF');
+        });
+    });
+
+    // Initialize Charts with Dynamic Data
+    function initializeCharts() {
+        // Calculate overall statistics from actual matrix data
+        var totalSkills = 0;
+        var completedSkills = 0;
+        var totalTarget = 0;
+        var totalCurrent = 0;
+
+        $('input[name="UId[]"]').each(function() {
+            var rowId = this.value;
+            var $row = $("#" + rowId);
+
+            $row.find("td span").each(function() {
+                var spanId = this.id;
+
+                // Count current assessments
+                if (spanId && (spanId.startsWith("S") || spanId.startsWith("M"))) {
+                    var value = parseInt($(this).text());
+                    if (!isNaN(value)) {
+                        totalSkills++;
+                        totalCurrent += value;
+                        if (value >= 3) {
+                            completedSkills++;
+                        }
+                    }
+                }
+
+                // Count target values
+                if (spanId && spanId.startsWith("T")) {
+                    var value = parseInt($(this).text());
+                    if (!isNaN(value)) {
+                        totalTarget += value;
+                    }
+                }
             });
-                    </script>
+        });
+
+        var completionRate = totalSkills > 0 ? Math.round((completedSkills * 100) / totalSkills) : 0;
+        var capabilityScore = totalTarget > 0 ? Math.round((totalCurrent * 100) / totalTarget) : 0;
+
+        $('#completionPercent').text(completionRate + '%');
+
+        // Donut Chart - Overall Completion (Dynamic)
+        var ctxCompletion = document.getElementById('completionChart').getContext('2d');
+        new Chart(ctxCompletion, {
+            type: 'doughnut',
+            data: {
+                labels: ['Completed (Level 3+)', 'In Progress (Level 1-2)', 'Not Started (Level 0)'],
+                datasets: [{
+                    data: [completedSkills, totalSkills - completedSkills, 0],
+                    backgroundColor: ['#28a745', '#ffc107', '#dc3545'],
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            font: { size: 10 }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                var label = context.label || '';
+                                var value = context.parsed || 0;
+                                var total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                var percentage = total > 0 ? Math.round((value * 100) / total) : 0;
+                                return label + ': ' + value + ' (' + percentage + '%)';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Trend Line Chart - Calculate from skill categories
+        var skillCategories = [];
+        var skillScores = [];
+
+        $("#SkillSetRow > th > span[id^='S']").each(function() {
+            var skillId = this.id.substring(1);
+            var skillName = $(this).text().substring(0, 20); // Truncate long names
+            var skillTotal = 0;
+            var skillCount = 0;
+
+            // Calculate average score for this skill across all users
+            $("span[data-sid='" + skillId + "']").each(function() {
+                var spanId = this.id;
+                if (spanId && (spanId.startsWith("S") || spanId.startsWith("M"))) {
+                    var value = parseInt($(this).text());
+                    if (!isNaN(value)) {
+                        skillTotal += value;
+                        skillCount++;
+                    }
+                }
+            });
+
+            if (skillCount > 0) {
+                skillCategories.push(skillName);
+                var avgScore = Math.round((skillTotal / skillCount) * 25); // Convert to percentage (4 max * 25 = 100%)
+                skillScores.push(avgScore);
+            }
+        });
+
+        // Trend Line Chart - Skill Performance
+        var ctxTrend = document.getElementById('trendChart').getContext('2d');
+        new Chart(ctxTrend, {
+            type: 'line',
+            data: {
+                labels: skillCategories.slice(0, 10), // Show first 10 skills
+                datasets: [{
+                    label: 'Average Capability %',
+                    data: skillScores.slice(0, 10),
+                    borderColor: '#007bff',
+                    backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                    tension: 0.4,
+                    fill: true,
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: {
+                            callback: function(value) {
+                                return value + '%';
+                            }
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            maxRotation: 45,
+                            minRotation: 45,
+                            font: { size: 9 }
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top'
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.dataset.label + ': ' + context.parsed.y + '%';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Call initializeCharts after matrix calculations are complete
+    $(document).ready(function() {
+        setTimeout(function() {
+            initializeCharts();
+        }, 1500); // Wait for all inline scripts to complete
+    });
+</script>

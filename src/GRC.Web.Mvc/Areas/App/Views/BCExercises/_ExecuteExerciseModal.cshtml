@@ -45,69 +45,14 @@
             font-size: 18px;
             margin: 15px 0 10px;
         }
-        .form-section label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: 600;
-            color: #341F97;
-        }
-        .form-section input[type="text"],
-        .form-section input[type="date"],
-        .form-section input[type="time"],
-        .form-section select,
-        .form-section textarea {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            margin-bottom: 15px;
-            font-size: 16px;
-        }
-        .form-section textarea {
-            min-height: 100px;
-            resize: vertical;
-        }
+      
+       
+      
         .required::after {
             content: " *";
             color: #e74c3c;
         }
-        .btn-secondary {
-            background: #4A37BC;
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 4px;
-            margin: 15px 0;
-        }
-        .btn-secondary:hover {
-            background: #3d2d9c;
-        }
-        .btn-add {
-            background: #5a6268;
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            font-size: 16px;
-            border-radius: 4px;
-            margin: 5px;
-            cursor: pointer;
-        }
-        .btn-add:hover {
-            background: #495057;
-        }
-        .btn-remove {
-            background: #dc3545;
-            color: white;
-            border: none;
-            padding: 8px 15px;
-            font-size: 14px;
-            border-radius: 4px;
-            margin: 5px;
-            cursor: pointer;
-        }
-        .btn-remove:hover {
-            background: #bd2130;
-        }
+      
         .multi-select {
             width: 100%;
             padding: 10px;
@@ -263,19 +208,19 @@
                 <h2><i class="fas fa-info-circle icon"></i>Exercise Details</h2>
                 
                 <label>Exercise Title</label>
-                <input type="text" value="@Model.ExecuteExercise.Name" readonly style="background-color: #f8f9fa; color: #6c757d;">
+                <input type="text" value="@Model.ExecuteExercise.Name" readonly class="form-control">
                 
                 <label>Exercise Description</label>
-                <textarea readonly style="background-color: #f8f9fa; color: #6c757d; min-height: 80px;">@Model.ExecuteExercise.Description</textarea>
+                <textarea readonly class="form-control">@Model.ExecuteExercise.Description</textarea>
                 
                 <label for="dateRange" class="required">Date of Walkthrough</label>
                 <input type="text" id="dateRange" class="flatpickr-input" name="dateRange" required placeholder="Select date range">
                 
-                <div class="time-range">
+                <div class="time-range mt-2">
                     <span>Time:</span>
-                    <input type="time" id="timeFrom" name="timeFrom" required>
+                    <input type="time" id="timeFrom" class="form-control" name="timeFrom" required>
                     <span>to</span>
-                    <input type="time" id="timeTo" name="timeTo" required>
+                    <input type="time" id="timeTo" class="form-control" name="timeTo" required>
                 </div>
                 
                 <label for="facilitator" class="required">Facilitator</label>
@@ -350,7 +295,7 @@
             <div class="form-section">
                 <h2><i class="fas fa-tasks icon"></i>General Gaps Identification</h2>
                 <label for="gaps">List any general gaps, inconsistencies, or areas for improvement identified during the walkthrough:</label>
-                <textarea id="gaps" name="gaps" placeholder="Describe any general issues found"></textarea>
+                <textarea id="gaps" name="gaps" class="form-control" placeholder="Describe any general issues found"></textarea>
                 
                 <div class="file-upload">
                     <p><i class="fas fa-cloud-upload-alt"></i> Drop files here or click to upload</p>
@@ -367,7 +312,7 @@
                 <h2><i class="fas fa-chart-line icon"></i>Exercise Evaluation</h2>
                 
                 <label for="successRating" class="required">How successful was the exercise in meeting its objectives?</label>
-                <select id="successRating" name="successRating" required>
+                <select id="successRating" name="successRating" required class="form-control">
                     <option value="">-- Select rating --</option>
                     <option value="1">1 - Not Successful (Objectives not met)</option>
                     <option value="2">2 - Partially Successful (Some objectives met)</option>
@@ -377,15 +322,15 @@
                 </select>
                 
                 <label for="participantFeedback">Feedback from participants about the exercise</label>
-                <textarea id="participantFeedback" name="participantFeedback" placeholder="Enter participant feedback"></textarea>
+                <textarea id="participantFeedback" name="participantFeedback" class="form-control" placeholder="Enter participant feedback"></textarea>
                 
                 <label for="suggestions">Suggestions for Improving Future Exercises</label>
-                <textarea id="suggestions" name="suggestions" placeholder="What could be done better in future exercises?"></textarea>
+                <textarea id="suggestions" name="suggestions" class="form-control" placeholder="What could be done better in future exercises?"></textarea>
             </div>
 
             <div class="signature-line">
                 <label for="signature" class="required">Facilitator's Signature</label>
-                <input type="text" id="signature" name="signature" required placeholder="Type your full name to sign">
+                <input type="text" id="signature" class="form-control" name="signature" required placeholder="Type your full name to sign">
             </div>
             
             <p style="text-align: center; margin-top: 30px; color: #6c757d; font-size: 14px;">
