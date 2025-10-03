@@ -52,71 +52,58 @@
         DepartmentChart();
         DesignationChart();
         $(document).on("click", "#Search", function (e) {
-            debugger
             var Users = $('#Users option:selected')
                 .toArray().map(item => item.value);
 
             var SkillSets = $('#SkillSets option:selected')
                 .toArray().map(item => item.value);
 
-
             var Departments = $('#department option:selected')
                 .toArray().map(item => item.value);
 
+            // First, show all rows in TrainingMatrix tbody (excluding summary rows)
+            $("#TrainingMatrix > tbody > tr").each(function() {
+                if ($(this).find('input[name="UId[]"]').length > 0) {
+                    $(this).show();
+                }
+            });
+
+            // Filter by Users if selected
             if (Users.length != 0) {
-                var movies = $('input[name="UId[]"]').map(function () {
+                var userRows = $('input[name="UId[]"]').map(function () {
                     return this.value;
                 }).get();
-                $.each(movies, function (index, value) {
-                    debugger;
-                    var d = value.substring(1);
 
-                    if (jQuery.inArray(d, Users) != -1) {
-                        //     console.log("is in array");
-                        if ($("tr#" + value).is(':hidden')) {
-                            $("tr#" + value).show();
+                $.each(userRows, function (index, rowId) {
+                    var userId = rowId.substring(1); // Remove "R" prefix to get actual user ID
 
-                        }
+                    if (jQuery.inArray(userId, Users) == -1) {
+                        // User not in filter - hide the row
+                        $("tr#" + rowId).hide();
                     }
-                    else {
-                        $("tr#" + value).hide();
-                        //     console.log("is NOT in array");
-                    }
-
-                    //$("tr#R" + value).each(function () {
-                    //   if (!$(this).is(':hidden')) {
-                    //    alert('visible');
-                    //    }
-                    //  });
                 });
             }
 
+            // Filter by Departments if selected
             if (Departments.length != 0) {
-                var movies = $('input[name="OId[]"]').map(function () {
+                var deptRows = $('input[name="OId[]"]').map(function () {
                     return this.value;
                 }).get();
-                $.each(movies, function (index, value) {
-                    debugger;
-                    var d = value.substring(1);
 
-                    if (jQuery.inArray(d, Departments) != -1) {
-                        //     console.log("is in array");
-                        if ($("tr#" + value).is(':hidden')) {
-                            $("tr#" + value).show();
+                $.each(deptRows, function (index, rowId) {
+                    var deptId = rowId.substring(1); // Remove "R" prefix
 
-                        }
+                    if (jQuery.inArray(deptId, Departments) == -1) {
+                        // Department not in filter - hide the row
+                        $("tr#" + rowId).hide();
                     }
-                    else {
-                        $("tr#" + value).hide();
-                        //     console.log("is NOT in array");
-                    }
-
-                    //$("tr#R" + value).each(function () {
-                    //   if (!$(this).is(':hidden')) {
-                    //    alert('visible');
-                    //    }
-                    //  });
                 });
+            }
+
+            // Filter by SkillSets if selected (column filtering)
+            if (SkillSets.length != 0) {
+                // TODO: Implement SkillSets column filtering if needed
+                // This would hide/show specific skill columns based on selection
             }
 
             //if (Users.length != 0) {

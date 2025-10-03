@@ -910,7 +910,7 @@ namespace GRC.TrainingManagement
         }
 
 
-        public async Task<List<SkillSetDto>> GetTrainingMatrix(long?[] UserIds, int?[] SkillSetIds, long?[] DepartmentIds)
+        public async Task<List<SkillSetDto>> GetTrainingMatrix(long?[] UserIds, int?[] SkillSetIds, long?[] DepartmentIds, bool isSelf = true, DateTime? from = null, DateTime? to = null)
 		{
             var query = _skillSetRepository.GetAll()
      .AsNoTracking() // Important for read-only operations
@@ -950,7 +950,16 @@ namespace GRC.TrainingManagement
                     SkillsetCategoryFk = o.SkillsetCategoryFk,
                     // FIXED: Only include SkillSetRoles where UserFk is not null and not deleted
                     SkillSetRoles = o.SkillSetRoles.Where(sr => !sr.IsDeleted && sr.UserFk != null && !sr.UserFk.IsDeleted),
-                    SkillSetResults = o.SkillSetResults.Where(ssr => !ssr.IsDeleted),
+                    // Filter SkillSetResults based on assessment type (Self or Manager) and date range
+                    SkillSetResults = isSelf
+                        ? o.SkillSetResults.Where(ssr => !ssr.IsDeleted
+                            && ssr.SelfAssessmentId.HasValue
+                            && (!from.HasValue || ssr.CreationTime >= from.Value)
+                            && (!to.HasValue || ssr.CreationTime <= to.Value))
+                        : o.SkillSetResults.Where(ssr => !ssr.IsDeleted
+                            && ssr.ManagerAssessmentId.HasValue
+                            && (!from.HasValue || ssr.CreationTime >= from.Value)
+                            && (!to.HasValue || ssr.CreationTime <= to.Value)),
                     SkillSetTrainings = o.SkillSetTrainings.Where(sst => !sst.IsDeleted)
                 })
                 .ToListAsync();

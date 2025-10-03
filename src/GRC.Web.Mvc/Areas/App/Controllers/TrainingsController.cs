@@ -101,7 +101,7 @@ namespace GRC.Web.Areas.App.Controllers
 
         public async Task<PartialViewResult> GetTrainigsMatrix(long?[] UserIds, int?[] SkillSetIds, long?[] DepartmentIds, DateTime? From, DateTime? To, bool IsSelf = true)
         {
-            var data = await _trainingsAppService.GetTrainingMatrix(UserIds, SkillSetIds, DepartmentIds);
+            var data = await _trainingsAppService.GetTrainingMatrix(UserIds, SkillSetIds, DepartmentIds, IsSelf, From, To);
             var model = new TrainingsViewModel
             {
                 FilterText = "",

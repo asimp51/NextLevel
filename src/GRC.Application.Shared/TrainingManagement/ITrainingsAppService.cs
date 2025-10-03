@@ -31,7 +31,7 @@ namespace GRC.TrainingManagement
         Task<dynamic> GetDesignationTrainingList(int id);
         Task<dynamic> GetDepartmentTrainingList(int id);
 
-        Task<List<SkillSetDto>> GetTrainingMatrix(long?[] UserIds, int?[] SkillSetIds, long?[] DepartmentIds);
+        Task<List<SkillSetDto>> GetTrainingMatrix(long?[] UserIds, int?[] SkillSetIds, long?[] DepartmentIds, bool isSelf = true, DateTime? from = null, DateTime? to = null);
 
 		Task<GetTrainingForEditOutput> GetTrainingForEdit(EntityDto input);
 
