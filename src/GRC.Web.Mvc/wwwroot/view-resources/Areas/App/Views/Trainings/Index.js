@@ -61,44 +61,64 @@
             var Departments = $('#department option:selected')
                 .toArray().map(item => item.value);
 
-            // First, show all rows in TrainingMatrix tbody (excluding summary rows)
-            $("#TrainingMatrix > tbody > tr").each(function() {
-                if ($(this).find('input[name="UId[]"]').length > 0) {
-                    $(this).show();
-                }
-            });
+            // Get all row IDs
+            var allRowIds = $('input[name="UId[]"]').map(function () {
+                return this.value;
+            }).get();
+
+            // Start with all rows visible
+            var visibleRows = new Set(allRowIds);
 
             // Filter by Users if selected
             if (Users.length != 0) {
-                var userRows = $('input[name="UId[]"]').map(function () {
-                    return this.value;
-                }).get();
+                var filteredByUser = new Set();
 
-                $.each(userRows, function (index, rowId) {
+                $.each(allRowIds, function (index, rowId) {
                     var userId = rowId.substring(1); // Remove "R" prefix to get actual user ID
 
-                    if (jQuery.inArray(userId, Users) == -1) {
-                        // User not in filter - hide the row
-                        $("tr#" + rowId).hide();
+                    if (jQuery.inArray(userId, Users) != -1) {
+                        filteredByUser.add(rowId);
                     }
                 });
+
+                // Intersect with visible rows
+                visibleRows = new Set([...visibleRows].filter(x => filteredByUser.has(x)));
             }
 
             // Filter by Departments if selected
             if (Departments.length != 0) {
-                var deptRows = $('input[name="OId[]"]').map(function () {
+                var filteredByDept = new Set();
+
+                // Get department mapping from hidden inputs
+                var deptInputs = $('input[name="OId[]"]').map(function () {
                     return this.value;
                 }).get();
 
-                $.each(deptRows, function (index, rowId) {
-                    var deptId = rowId.substring(1); // Remove "R" prefix
+                // For each department input, find the corresponding user row
+                $.each(deptInputs, function (index, deptValue) {
+                    var deptId = deptValue.substring(1); // Remove "R" prefix to get actual dept ID
 
-                    if (jQuery.inArray(deptId, Departments) == -1) {
-                        // Department not in filter - hide the row
-                        $("tr#" + rowId).hide();
+                    if (jQuery.inArray(deptId, Departments) != -1) {
+                        // This department is selected - find the corresponding user row
+                        // The index matches between UId[] and OId[] arrays
+                        if (index < allRowIds.length) {
+                            filteredByDept.add(allRowIds[index]);
+                        }
                     }
                 });
+
+                // Intersect with visible rows
+                visibleRows = new Set([...visibleRows].filter(x => filteredByDept.has(x)));
             }
+
+            // Apply visibility: show rows in visibleRows, hide others
+            $.each(allRowIds, function (index, rowId) {
+                if (visibleRows.has(rowId)) {
+                    $("tr#" + rowId).show();
+                } else {
+                    $("tr#" + rowId).hide();
+                }
+            });
 
             // Filter by SkillSets if selected (column filtering)
             if (SkillSets.length != 0) {
