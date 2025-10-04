@@ -491,11 +491,64 @@
                         
                     </table>
                 </div>
-                  @foreach (var itm5 in SkillSetResults)
+                  @{
+                      // Group SkillSetResults by UserId + SkillSetId to handle multiple assessments per cell
+                      var groupedResults = SkillSetResults.GroupBy(r => new { r.UserId, r.SkillSetId }).ToList();
+                  }
+
+                  @foreach (var resultGroup in groupedResults)
 {
-                    @* Unified logic: Backend filters and returns only Self OR Manager assessment based on Model.IsSelf *@
+                    var userId = resultGroup.Key.UserId;
+                    var skillSetId = resultGroup.Key.SkillSetId;
+                    var assessments = resultGroup.OrderByDescending(r => r.CreationTime).ToList(); // Latest first
+
+                    <script>
+                        $(document).ready(function() {
+                            var $cell = $("#TrainingMatrix > tbody").find("tr#R@(userId) > td").find("span[data-uid='@(userId)'][data-sid='@(skillSetId)']");
+
+                            if ($cell.length > 0) {
+                                var spanIndex = @(Model.IsSelf ? 0 : 1); // Self uses first span [0], Manager uses second span [1]
+                                var $targetSpan = $cell.eq(spanIndex);
+
+                                // Clear existing content
+                                $targetSpan.html('');
+
+                                // Build vertically stacked assessments
+                                var assessmentHtml = '';
+                                @foreach(var assessment in assessments)
+                                {
+                                    var assessmentValue = Model.IsSelf ? assessment.SelfAssessmentId : assessment.ManagerAssessmentId;
+                                    var displayValue = (assessmentValue ?? 1) - 1; // Convert 1-5 to 0-4
+                                    var dateStr = assessment.CreationTime.ToString("dd-MMM-yyyy");
+                                    var bgColor = "";
+
+                                    switch(assessmentValue) {
+                                        case 1: bgColor = "#a7a6a7"; break;
+                                        case 2: bgColor = "#b50707"; break;
+                                        case 3: bgColor = "#e99013"; break;
+                                        case 4: bgColor = "#62c32e"; break;
+                                        case 5: bgColor = "#6a329c"; break;
+                                    }
+
+                                    <text>
+                                    assessmentHtml += '<div style="margin: 2px 0;"><span style="background-color: @bgColor; color: white; padding: 2px 6px; border-radius: 3px; cursor: help;" title="@dateStr">@displayValue</span></div>';
+                                    </text>
+                                }
+
+                                $targetSpan.html(assessmentHtml);
+                                $targetSpan.css('background-color', '');
+                                $targetSpan.attr('id', '@(Model.IsSelf ? "S" : "M")@(userId)');
+                            }
+                        });
+                    </script>
+}
+
+                  @* Keep first assessment for legacy compatibility *@
+                  @if (false && SkillSetResults.Any())
+                  {
+                    var itm5 = SkillSetResults.First();
                     var assessmentId = Model.IsSelf ? itm5.SelfAssessmentId : itm5.ManagerAssessmentId;
-                    var spanIndex = Model.IsSelf ? 0 : 1; // Self uses first span [0], Manager uses second span [1]
+                    var spanIndex = Model.IsSelf ? 0 : 1;
                     var spanIdPrefix = Model.IsSelf ? "S" : "M";
 
                     @if (assessmentId == 1)

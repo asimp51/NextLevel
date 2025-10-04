@@ -951,6 +951,7 @@ namespace GRC.TrainingManagement
                     // FIXED: Only include SkillSetRoles where UserFk is not null and not deleted
                     SkillSetRoles = o.SkillSetRoles.Where(sr => !sr.IsDeleted && sr.UserFk != null && !sr.UserFk.IsDeleted),
                     // Filter SkillSetResults based on assessment type (Self or Manager) and date range
+                    // Return ALL SkillSetResults in date range (will be ordered after materialization)
                     SkillSetResults = isSelf
                         ? o.SkillSetResults.Where(ssr => !ssr.IsDeleted
                             && ssr.SelfAssessmentId.HasValue
@@ -977,7 +978,7 @@ namespace GRC.TrainingManagement
                 LastModifierUserId = o.LastModifierUserId,
                 CategoryName = o.SkillsetCategoryFk?.Title ?? "",
                 TrainingCount = o.SkillSetTrainings.Count(),
-                SkillSetResults = ObjectMapper.Map<List<SkillSetResultDto>>(o.SkillSetResults),
+                SkillSetResults = ObjectMapper.Map<List<SkillSetResultDto>>(o.SkillSetResults.OrderByDescending(ssr => ssr.CreationTime).ToList()),
                 // FIXED: SkillSetRoleList will now only contain roles with valid UserFk
                 SkillSetRoleList = ObjectMapper.Map<List<SkillSetRoleDto>>(o.SkillSetRoles),
                 // FIXED: Counts only include roles with valid UserFk
