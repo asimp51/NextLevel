@@ -403,7 +403,7 @@
                                          //   {
                                          //       UserSkillSetResult = @itm1.SkillSetResults.Where(c => c.UserId == item1.UserId && c.SkillSetId == item1.SkillSetId).FirstOrDefault();
                                          //       if (UserSkillSetResult == null) 
-                                                    span = "<span class='badge1 border text-light' id='S" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "'>0</span><span class='badge1 border text-light' id='M" + @item1.UserId + "' style='display:none;font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "'>0</span>";
+                                                    span = "<span class='badge1 border text-light' id='S" + @item1.UserId + "' style='display: inline-block; font-size: 10px; padding: 2px 4px; border-radius: 3px; background-color: #a7a6a7; color: white;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "'>0</span><span class='badge1 border text-light' id='M" + @item1.UserId + "' style='display:none;font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "'>0</span>";
                                        //            else if (UserSkillSetResult.ManagerAssessmentId == 1)
                                        //             span = "<span id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "' style='font-size: unset;background-color: #a7a6a7;color: white' class='badge1 text-light'>0</span>";
                                        //         else if (UserSkillSetResult.ManagerAssessmentId == 2)
@@ -432,15 +432,15 @@
                                 //                    span = "<span id='C" + @item1.UserId + "' style='font-size: unset;' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "' style='font-size: unset;background-color: #6a329c;color: white' class='badge1 text-light'>4</span>";
                                //             } 
                                             if (item1.Target == 0)
-                                                td += "<td>"+@span+" > <span id='T" + @item1.UserId + "' style='font-size: unset;background-color: #a7a6a7;color: white' class='badge1' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "'>" + item1.Target + "</span></td>";
+                                                td += "<td>"+@span+"<span style='display: inline-block; color: #666; font-size: 10px; padding: 0 2px;'>></span><span id='T" + @item1.UserId + "' style='display: inline-block; font-size: 10px; padding: 2px 4px; border-radius: 3px; background-color: #a7a6a7;color: white' class='badge1' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "'>" + item1.Target + "</span></td>";
                                             else if (item1.Target == 1)
-                                                td += "<td>" + @span + " > <span id='T" + @item1.UserId + "' style='font-size: unset;background-color: #b50707;color: white' class='badge1' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "'>" + item1.Target + "</span></td>";
+                                                td += "<td>" + @span + "<span style='display: inline-block; color: #666; font-size: 10px; padding: 0 2px;'>></span><span id='T" + @item1.UserId + "' style='display: inline-block; font-size: 10px; padding: 2px 4px; border-radius: 3px; background-color: #b50707;color: white' class='badge1' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "'>" + item1.Target + "</span></td>";
                                             else if (item1.Target == 2)
-                                                td += "<td>" + @span + " > <span id='T" + @item1.UserId + "' style='font-size: unset;background-color: #e99013;color: white' class='badge1' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "'>" + item1.Target + "</span></td>";
+                                                td += "<td>" + @span + "<span style='display: inline-block; color: #666; font-size: 10px; padding: 0 2px;'>></span><span id='T" + @item1.UserId + "' style='display: inline-block; font-size: 10px; padding: 2px 4px; border-radius: 3px; background-color: #e99013;color: white' class='badge1' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "'>" + item1.Target + "</span></td>";
                                             else if (item1.Target == 3)
-                                                td += "<td>" + @span + " > <span id='T" + @item1.UserId + "' style='font-size: unset;background-color: #62c32e;color: white' class='badge1' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "'>" + item1.Target + "</span></td>";
+                                                td += "<td>" + @span + "<span style='display: inline-block; color: #666; font-size: 10px; padding: 0 2px;'>></span><span id='T" + @item1.UserId + "' style='display: inline-block; font-size: 10px; padding: 2px 4px; border-radius: 3px; background-color: #62c32e;color: white' class='badge1' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "'>" + item1.Target + "</span></td>";
                                             else if (item1.Target == 4)
-                                                td += "<td>" + @span + " > <span id='T" + @item1.UserId + "' style='font-size: unset;background-color: #6a329c;color: white' class='badge1' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "'>" + item1.Target + "</span></td>";
+                                                td += "<td>" + @span + "<span style='display: inline-block; color: #666; font-size: 10px; padding: 0 2px;'>></span><span id='T" + @item1.UserId + "' style='display: inline-block; font-size: 10px; padding: 2px 4px; border-radius: 3px; background-color: #6a329c;color: white' class='badge1' data-uid='" + @item1.UserId + "' data-sid='" + @item1.SkillSetId + "'>" + item1.Target + "</span></td>";
                                      //       if (UserSkillSetResult != null)
                                      //       {
                                     //                                        <script>
@@ -502,6 +502,12 @@
                     var skillSetId = resultGroup.Key.SkillSetId;
                     var assessments = resultGroup.OrderByDescending(r => r.CreationTime).ToList(); // Latest first
 
+                    // Get the target value from backend data
+                    var skillSetRole = Model.SkillSetData
+                        .FirstOrDefault(s => s.Id == skillSetId)?.SkillSetRoleList
+                        .FirstOrDefault(r => r.UserId == userId);
+                    var targetValue = skillSetRole?.Target ?? 0;
+
                     <script>
                         $(document).ready(function() {
                             var $cell = $("#TrainingMatrix > tbody").find("tr#R@(userId) > td").find("span[data-uid='@(userId)'][data-sid='@(skillSetId)']");
@@ -513,31 +519,52 @@
                                 // Clear existing content
                                 $targetSpan.html('');
 
-                                // Build vertically stacked assessments
+                                // Build assessments with format: Current > Target
                                 var assessmentHtml = '';
+                                var assessmentIndex = 0;
                                 @foreach(var assessment in assessments)
                                 {
                                     var assessmentValue = Model.IsSelf ? assessment.SelfAssessmentId : assessment.ManagerAssessmentId;
                                     var displayValue = (assessmentValue ?? 1) - 1; // Convert 1-5 to 0-4
                                     var dateStr = assessment.CreationTime.ToString("dd-MMM-yyyy");
-                                    var bgColor = "";
+                                    var currentBgColor = "";
+                                    var targetBgColor = "";
 
+                                    // Color for current value
                                     switch(assessmentValue) {
-                                        case 1: bgColor = "#a7a6a7"; break;
-                                        case 2: bgColor = "#b50707"; break;
-                                        case 3: bgColor = "#e99013"; break;
-                                        case 4: bgColor = "#62c32e"; break;
-                                        case 5: bgColor = "#6a329c"; break;
+                                        case 1: currentBgColor = "#a7a6a7"; break;
+                                        case 2: currentBgColor = "#b50707"; break;
+                                        case 3: currentBgColor = "#e99013"; break;
+                                        case 4: currentBgColor = "#62c32e"; break;
+                                        case 5: currentBgColor = "#6a329c"; break;
+                                    }
+
+                                    // Color for target value
+                                    switch(targetValue) {
+                                        case 0: targetBgColor = "#a7a6a7"; break;
+                                        case 1: targetBgColor = "#b50707"; break;
+                                        case 2: targetBgColor = "#e99013"; break;
+                                        case 3: targetBgColor = "#62c32e"; break;
+                                        case 4: targetBgColor = "#6a329c"; break;
                                     }
 
                                     <text>
-                                    assessmentHtml += '<div style="margin: 2px 0;"><span style="background-color: @bgColor; color: white; padding: 2px 6px; border-radius: 3px; cursor: help;" title="@dateStr">@displayValue</span></div>';
+                                    // Only the FIRST (latest) assessment gets the main ID for calculation compatibility
+                                    var spanId = assessmentIndex === 0 ? 'id="@(Model.IsSelf ? "S" : "M")@(userId)"' : '';
+                                    assessmentHtml += '<div style="margin: 2px 0; white-space: nowrap; display: block;"><span ' + spanId + ' data-sid="@skillSetId" data-uid="@userId" style="display: inline-block; background-color: @currentBgColor; color: white; padding: 2px 4px; border-radius: 3px; cursor: help; font-size: 10px;" title="@dateStr">@displayValue</span><span style="display: inline-block; color: #666; font-size: 10px; padding: 0 2px;">></span><span style="display: inline-block; background-color: @targetBgColor; color: white; padding: 2px 4px; border-radius: 3px; font-size: 10px;">@targetValue</span></div>';
+                                    assessmentIndex++;
                                     </text>
                                 }
 
                                 $targetSpan.html(assessmentHtml);
                                 $targetSpan.css('background-color', '');
-                                $targetSpan.attr('id', '@(Model.IsSelf ? "S" : "M")@(userId)');
+
+                                // Hide the standalone Target span and separator since we're including target in each assessment line
+                                // Find the next sibling spans (separator ">" and target) and hide them
+                                $targetSpan.nextAll("span").filter(function() {
+                                    return $(this).text().trim() === '>' && !$(this).attr('id') && !$(this).attr('data-uid');
+                                }).first().hide();
+                                $targetSpan.nextAll("span[id^='T']").first().hide(); // Hide Target span
                             }
                         });
                     </script>

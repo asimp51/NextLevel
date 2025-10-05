@@ -431,23 +431,26 @@ namespace GRC.TrainingManagement
 
                 foreach (var itm in input.User)
                 {
-                    var user = await UserManager.GetUserByIdAsync((long)itm);
-                    SkillSetRole Skillsetrole = new SkillSetRole();
-                    Skillsetrole.SkillSetId = input.Id.Value;
-                    Skillsetrole.UserId = itm;
-                    Skillsetrole.LTDesignationId = user.DesignationId;
-                    Skillsetrole.OrganizationUnitId = user.OrganizationUnitId;
-                    Skillsetrole.Target = skillSet.Target;
-
-                    if (AbpSession.TenantId != null)
+                    var userData = await _skillSetRoleRepository.FirstOrDefaultAsync(x => x.UserId == itm && x.SkillSetId == input.Id);
+                    if (userData == null)
                     {
-                        Skillsetrole.TenantId = (int?)AbpSession.TenantId;
+                        var user = await UserManager.GetUserByIdAsync((long)itm);
+                        SkillSetRole Skillsetrole = new SkillSetRole();
+                        Skillsetrole.SkillSetId = input.Id.Value;
+                        Skillsetrole.UserId = itm;
+                        Skillsetrole.LTDesignationId = user.DesignationId;
+                        Skillsetrole.OrganizationUnitId = user.OrganizationUnitId;
+                        Skillsetrole.Target = skillSet.Target;
+
+                        if (AbpSession.TenantId != null)
+                        {
+                            Skillsetrole.TenantId = (int?)AbpSession.TenantId;
+                        }
+                        await _skillSetRoleRepository.InsertOrUpdateAsync(Skillsetrole);
+                        await _unitOfWorkManager.Current.SaveChangesAsync();
+
+                        unitOfWork.Complete();
                     }
-                    await _skillSetRoleRepository.InsertOrUpdateAsync(Skillsetrole);
-                    await _unitOfWorkManager.Current.SaveChangesAsync();
-
-                    unitOfWork.Complete();
-
 
                 }
 

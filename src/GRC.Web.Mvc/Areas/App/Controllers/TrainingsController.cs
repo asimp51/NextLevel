@@ -123,6 +123,19 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("GetTrainigsMatrix", model);
         }
 
+        [HttpPost]
+        public async Task<PartialViewResult> loadDepartmentChart()
+        {
+            var chartData = await _trainingsAppService.GetDepartmentChartData();
+            return PartialView("_DepartmentChart", chartData);
+        }
+
+        [HttpPost]
+        public async Task<PartialViewResult> loadDesignationChart()
+        {
+            var chartData = await _trainingsAppService.GetDesignationChartData();
+            return PartialView("_DesignationChart", chartData);
+        }
 
         [AbpMvcAuthorize(AppPermissions.Pages_Trainings_Create, AppPermissions.Pages_Trainings_Edit)]
         public async Task<PartialViewResult> CreateOrEditModal(int? id)
