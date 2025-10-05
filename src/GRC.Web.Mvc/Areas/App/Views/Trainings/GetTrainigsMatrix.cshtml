@@ -549,9 +549,8 @@
                                     }
 
                                     <text>
-                                    // Only the FIRST (latest) assessment gets the main ID for calculation compatibility
-                                    var spanId = assessmentIndex === 0 ? 'id="@(Model.IsSelf ? "S" : "M")@(userId)"' : '';
-                                    assessmentHtml += '<div style="margin: 2px 0; white-space: nowrap; display: block;"><span ' + spanId + ' data-sid="@skillSetId" data-uid="@userId" style="display: inline-block; background-color: @currentBgColor; color: white; padding: 2px 4px; border-radius: 3px; cursor: help; font-size: 10px;" title="@dateStr">@displayValue</span><span style="display: inline-block; color: #666; font-size: 10px; padding: 0 2px;">></span><span style="display: inline-block; background-color: @targetBgColor; color: white; padding: 2px 4px; border-radius: 3px; font-size: 10px;">@targetValue</span></div>';
+                                    // Don't add ID to injected spans - original hidden span retains the ID for calculations
+                                    assessmentHtml += '<div style="margin: 2px 0; white-space: nowrap; display: block;"><span data-sid="@skillSetId" data-uid="@userId" style="display: inline-block; background-color: @currentBgColor; color: white; padding: 2px 4px; border-radius: 3px; cursor: help; font-size: 10px;" title="@dateStr">@displayValue</span><span style="display: inline-block; color: #666; font-size: 10px; padding: 0 2px;">></span><span style="display: inline-block; background-color: @targetBgColor; color: white; padding: 2px 4px; border-radius: 3px; font-size: 10px;">@targetValue</span></div>';
                                     assessmentIndex++;
                                     </text>
                                 }
@@ -559,12 +558,11 @@
                                 $targetSpan.html(assessmentHtml);
                                 $targetSpan.css('background-color', '');
 
-                                // Hide the standalone Target span and separator since we're including target in each assessment line
-                                // Find the next sibling spans (separator ">" and target) and hide them
+                                // Hide the standalone separator and target since we're including them in assessment lines
                                 $targetSpan.nextAll("span").filter(function() {
                                     return $(this).text().trim() === '>' && !$(this).attr('id') && !$(this).attr('data-uid');
                                 }).first().hide();
-                                $targetSpan.nextAll("span[id^='T']").first().hide(); // Hide Target span
+                                $targetSpan.nextAll("span[id^='T']").first().hide();
                             }
                         });
                     </script>
@@ -634,71 +632,124 @@
                   
                                        <script>
                                           $(document).ready(function() {
-                                           var movies = $('input[name="UId[]"]').map(function(){
-   return this.value;
-}).get();
+                                           // Delay calculation to ensure all assessment injections complete first
+                                           setTimeout(function() {
+                                               calculateCapabilitySummary();
+                                           }, 500);
+                                          });
 
-var reversedMovies = movies.reverse();
-$.each( reversedMovies, function( index, value ){
-     var Ccount=0;
-     var Tcount=0;
-     var Csum=0;
-     var Tsum=0;
-     var d= value.substring(1);
+function calculateCapabilitySummary() {
+    // Get current assessment type from radio button
+    var isSelf = $('#defaultInline1Radio').is(':checked');
+    var assessmentPrefix = isSelf ? "S" : "M";
 
-    $("tr#"+value+" td span").each(function() {
-        var spanId = this.id;
+    console.log("Calculating capability summary - isSelf:", isSelf, "prefix:", assessmentPrefix);
 
-        // Check for Current assessment (Self or Manager)
-        if(spanId && (spanId.startsWith("S") || spanId.startsWith("M")))
-        {
-            var spanValue = parseInt($(this).text());
-            if (!isNaN(spanValue) && spanValue >= 3) {
-                Ccount++;
-                Csum+=spanValue;
+    var movies = $('input[name="UId[]"]').map(function(){
+        return this.value;
+    }).get();
+
+    var reversedMovies = movies.reverse();
+
+    $.each( reversedMovies, function( index, value ){
+        var Ccount=0;
+        var Tcount=0;
+        var Csum=0;
+        var Tsum=0;
+        var d= value.substring(1);
+
+        $("tr#"+value+" td > span[id]").each(function() {
+            var $span = $(this);
+            var spanId = this.id;
+
+            // Skip spans without IDs
+            if (!spanId) {
+                return true; // continue to next iteration
             }
+
+            // Check for Current assessment (Self OR Manager based on selected radio button)
+            if(spanId.startsWith(assessmentPrefix))
+            {
+                // Skip hidden current assessment spans
+                if ($span.is(':hidden') || $span.css('display') === 'none') {
+                    return true;
+                }
+
+                var spanText = $.trim($span.text());
+                var spanValue = parseInt(spanText);
+                console.log("Found assessment span:", spanId, "value:", spanValue, "text:", spanText, "row:", value);
+                if (!isNaN(spanValue)) {
+                    Csum += spanValue; // Add all values to sum
+                    if (spanValue >= 3) {
+                        Ccount++; // Only count >= 3 for capability
+                        console.log("  -> Counted (>=3)");
+                    }
+                }
+            }
+            // Check for Target assessment - DON'T skip hidden targets (they're hidden for display but needed for calculation)
+            if(spanId.startsWith("T"))
+            {
+                var spanText = $.trim($span.text());
+                var spanValue = parseInt(spanText);
+                console.log("Found target span:", spanId, "value:", spanValue, "row:", value);
+                if (!isNaN(spanValue)) {
+                    Tsum += spanValue; // Add all values to sum
+                    if (spanValue >= 3) {
+                        Tcount++; // Only count >= 3 for required capability
+                        console.log("  -> Target counted (>=3)");
+                    }
+                }
+            }
+        });
+
+        var gap = Tcount - Ccount;
+        var currentPercent = Tsum > 0 ? parseInt((Csum*100)/Tsum) : 0;
+        var targetPercent = Tcount > 0 ? parseInt((Ccount*100)/Tcount) : 0;
+
+        // Color-code rows based on performance gap
+        var rowColor = '';
+        if (gap > 3) {
+            rowColor = '#f8d7da'; // Red/Pink for high gap
+        } else if (gap > 0) {
+            rowColor = '#fff3cd'; // Yellow/Orange for medium gap
+        } else if (gap == 0) {
+            rowColor = '#d4edda'; // Green for no gap
         }
-        // Check for Target assessment
-        if(spanId && spanId.startsWith("T"))
-        {
-            var spanValue = parseInt($(this).text());
-            if (!isNaN(spanValue) && spanValue >= 3) {
-                Tcount++;
-                Tsum+=spanValue;
+
+        // Apply color to entire row
+        if (rowColor) {
+            $("tr#"+value).css('background-color', rowColor);
+        }
+
+        // Remove existing capability summary cells if they exist
+        // Summary cells: single number or percentage (e.g., "0", "3", "0%")
+        // Skill cells: contain ">" separator or have data-sid/data-uid spans
+        var $row = $("tr#"+value);
+
+        // Find and remove all summary cells (after the first 4 base columns)
+        $row.find("td:gt(3)").each(function() {
+            var $cell = $(this);
+            var cellText = $.trim($cell.text());
+            var hasSkillSpan = $cell.find("span[data-sid][data-uid]").length > 0;
+            var hasSeparator = cellText.indexOf('>') > -1;
+
+            // Summary cells: Don't have skill spans AND don't contain ">" separator
+            // (Summary cells are single values like "0", "2", "0%", "-2")
+            if (!hasSkillSpan && !hasSeparator && cellText.length > 0) {
+                $cell.remove();
             }
+        });
+
+        if(gap == 0)
+        {
+            $("tr#"+value).append("<td><span class='badge1 text-dark'>"+Ccount+"</span></td><td><span class='badge1 text-dark'>"+Tcount+"</span></td><td><span class='badge1 text-dark'>"+gap+"</span></td><td><span class='badge1 text-dark'>"+currentPercent+"%</span></td><td><span class='badge1 text-dark'>"+targetPercent+"%</span></td>");
+        }
+        else
+        {
+            $("tr#"+value).append("<td><span class='badge1 text-dark'>"+Ccount+"</span></td><td><span class='badge1 text-dark'>"+Tcount+"</span></td><td style='background-color:red'><span class='badge1 text-light'>"+gap+"</span></td><td><span class='badge1 text-dark'>"+currentPercent+"%</span></td><td><span class='badge1 text-dark'>"+targetPercent+"%</span></td>");
         }
     });
-
-    var gap = Tcount - Ccount;
-    var currentPercent = Tsum > 0 ? parseInt((Csum*100)/Tsum) : 0;
-    var targetPercent = Tcount > 0 ? parseInt((Ccount*100)/Tcount) : 0;
-
-    // Color-code rows based on performance gap
-    var rowColor = '';
-    if (gap > 3) {
-        rowColor = '#f8d7da'; // Red/Pink for high gap
-    } else if (gap > 0) {
-        rowColor = '#fff3cd'; // Yellow/Orange for medium gap
-    } else if (gap == 0) {
-        rowColor = '#d4edda'; // Green for no gap
-    }
-
-    // Apply color to entire row
-    if (rowColor) {
-        $("tr#"+value).css('background-color', rowColor);
-    }
-
-    if(gap == 0)
-    {
-        $("tr#"+value).append("<td><span class='badge1 text-dark'>"+Ccount+"</span></td><td><span class='badge1 text-dark'>"+Tcount+"</span></td><td><span class='badge1 text-dark'>"+gap+"</span></td><td><span class='badge1 text-dark'>"+currentPercent+"%</span></td><td><span class='badge1 text-dark'>"+targetPercent+"%</span></td>");
-    }
-    else
-    {
-        $("tr#"+value).append("<td><span class='badge1 text-dark'>"+Ccount+"</span></td><td><span class='badge1 text-dark'>"+Tcount+"</span></td><td style='background-color:red'><span class='badge1 text-light'>"+gap+"</span></td><td><span class='badge1 text-dark'>"+currentPercent+"%</span></td><td><span class='badge1 text-dark'>"+targetPercent+"%</span></td>");
-    }
-
-    });
-});
+}
                                        </script>  
                        
 
@@ -1120,10 +1171,13 @@ $.each( movies, function( index, value ){
                 abp.ui.clearBusy();
                 abp.notify.success('Matrix reloaded successfully!');
 
-                // Reinitialize charts after reload
+                // Reinitialize charts and recalculate capability summary after reload
                 setTimeout(function() {
+                    if (typeof calculateCapabilitySummary === 'function') {
+                        calculateCapabilitySummary();
+                    }
                     initializeCharts();
-                }, 1500);
+                }, 2000); // Increased timeout to ensure assessment injections complete
             },
             error: function() {
                 abp.ui.clearBusy();
