@@ -9,20 +9,15 @@
         $.validator.setDefaults({
             ignore: ":hidden:not('textarea,select')" // validate all hidden select elements
         });
-        debugger;
+
         if ($("#Planview").val() == "0") {
-            debugger;
             $("#Planviewer").show()
         }
 
         _$internalAuditPlanInformationForm.validate({
             errorPlacement: function (error, element) {
-                console.log("placement");
                 if (element.is("select.form-control")) {
-                    debugger
-                    console.log("placement for chosen");
-                    // placement for chosen
-                    debugger;
+                    // placement for select2
                     element.next("span.select2-container").append(error);
                 } else {
                     // standard placement
@@ -39,7 +34,6 @@
             if (!_$internalAuditPlanInformationForm.valid()) {
                 return;
             }
-            debugger;
             var id = this.id;
 
             if ($("input[name='" + id + "InternalAuditPlanActivity_DayDate']").val() == "") {
@@ -52,9 +46,6 @@
                 $("#hfInternalAuditPlanActivity_DayDate").val("")
                 $("#hfInternalAuditPlanActivity_DayDate").val($("input[name='" + id + "InternalAuditPlanActivity_DayDate']").val())
             }
-            //     _createModal.open({ id: null, auditPlanid: $("#id").val() });
-
-
         });
         var _createModal = new app.RightModalManager({
             viewUrl: abp.appPath + "App/InternalAuditActivities/GetAuditPlanActivityModel",
@@ -80,16 +71,89 @@
             if (id == 1) {
                 $("#planActivities").show();
                 $("#planActivitiesUpload").hide();
-
-
             }
             else {
                 $("#planActivities").hide();
                 $("#planActivitiesUpload").show();
-
             }
+        });
 
+        // File upload handling - use event delegation
+        $(document).on('change', '#auditPlanFile', function (e) {
+            var file = e.target.files[0];
+            if (file) {
+                // Validate file size (10MB max)
+                var maxSize = 10 * 1024 * 1024; // 10MB in bytes
+                if (file.size > maxSize) {
+                    abp.notify.error(app.localize('FileSizeExceeds10MB'));
+                    $(this).val('');
+                    $(this).next('.custom-file-label').html(app.localize('ChooseFile'));
+                    return;
+                }
 
+                // Validate file type
+                var allowedExtensions = ['.pdf', '.doc', '.docx', '.xls', '.xlsx'];
+                var fileExtension = '.' + file.name.split('.').pop().toLowerCase();
+                if (allowedExtensions.indexOf(fileExtension) === -1) {
+                    abp.notify.error(app.localize('InvalidFileType'));
+                    $(this).val('');
+                    $(this).next('.custom-file-label').html(app.localize('ChooseFile'));
+                    return;
+                }
+
+                // Update file label
+                $(this).next('.custom-file-label').html(file.name);
+
+                // Validate form
+                if (!_$internalAuditPlanInformationForm.valid()) {
+                    return;
+                }
+
+                abp.ui.setBusy();
+
+                var isPlanUpload = $('input[name="isPlanUpload"]:checked').val();
+
+                if (isPlanUpload == '2') {
+                    // File upload mode - use FormData like CorrectiveActions
+                    var formData = new FormData($('form[name=InternalAuditPlanInformationsForm]')[0]);
+
+                    // Add auditor and team selections
+                    $("#MemberedAuditor :selected").each(function () {
+                        formData.append('MemberedAuditor', this.value);
+                    });
+                    $("#MemberedAuditTeam :selected").each(function () {
+                        formData.append('MemberedAuditTeam', this.value);
+                    });
+
+                    // Submit with FormData
+                    $.ajax({
+                        method: 'POST',
+                        url: abp.appPath + "App/InternalAuditPlans/AddFile",
+                        datatype: 'Json',
+                        data: formData,
+                        processData: false,
+                        contentType: false,
+                        success: function (data) {
+                            abp.notify.info(app.localize('SavedSuccessfully'));
+                            abp.event.trigger('app.createOrEditInternalAuditPlanModalSaved');
+                            $("#id").val(data);
+                            abp.ui.clearBusy();
+                        },
+                        error: function (xhr, status, error) {
+                            abp.notify.error(app.localize('ErrorOccurred'));
+                            abp.ui.clearBusy();
+                        }
+                    });
+                }
+            }
+        });
+
+        // File download handling
+        $('#downloadPlanFile').click(function () {
+            var planId = $('#id').val();
+            if (planId) {
+                window.location = abp.appPath + 'App/InternalAuditPlans/DownloadAuditPlanFile?id=' + planId;
+            }
         });
         function formatState1(state) {
             if (!state.id) {
@@ -114,33 +178,6 @@
             templateSelection: formatState
 
         });
-
-        //$('.add').click(function (e) {
-        //    debugger;
-        //    var name = $(this)[0].name;
-        //    var id = name.substring(0, (name.length - 9));
-
-        //    if ($("input[name='" + id + "[InternalAuditPlanActivity_DayDate]']").val() == "") {
-        //        ($("div[name='" + id + "[invalid-feedback]']")).show()
-        //        return false;
-        //    }
-        //    else {
-        //        abp.ui.setBusy();
-
-
-
-        //        ($("div[name='" + id + "[invalid-feedback]']")).hide()
-        //        _createModal.open({ id: $("a[name='" + id + "[addplan]']").attr("data-id"), auditPlanid: $("#InternalAuditPlan_Id").val() });
-        //        $("#hfInternalAuditPlanActivity_DayDate").val("")
-
-        //        $("#hfInternalAuditPlanActivity_DayDate").val($("input[name='" + id + "[InternalAuditPlanActivity_DayDate]']").val())
-        //        abp.ui.clearBusy();
-        //    }
-
-        //});
-
-
-
 
 
         $('#InternalAuditPlan_StartDate').datetimepicker({
@@ -168,13 +205,7 @@
             },
 
             show: function () {
-                debugger
                 var params = [this];
-                //  var preparams = params.prev();
-                //for each input value check
-                //jQuery($(this).parents("#kt_repeater_1").find("div[data-repeater-item]")).each(function (e) {
-                //    alert($(this).prev().find("input").val());
-                //});
                 var repeaterItems = $('label[for="dayName"]').length;
                 $(this).find('label').text("Day " + repeaterItems);
                 $(this).find("a[id='addplan'").html("<i class='la la-plus'></i> Add Day " + repeaterItems + " Audit Activity");
@@ -183,7 +214,6 @@
                     format: 'L'
                 });
                 $('.add').click(function () {
-                    debugger;
                     var name = $(this)[0].name;
                     var id = name.substring(0, (name.length - 9));
 
@@ -201,18 +231,6 @@
                     }
 
                 });
-                //$(this).find("label[for]").each(function (index, element) {
-                //    debugger;
-                //   // var currentRepeater = params[0];
-                //    var originalFieldId = $(element).attr("name");
-                //   // var newField = $("#" + originalFieldId).text("input[id='" + originalFieldId + "']");
-                //    $("input[name='" + originalFieldId + "']").text("hello");
-                //    //if ($(newField).length > 0) {
-                //    //    var newFieldName = $(newField).attr('name');
-                //    //    $(newField).attr('id', newFieldName);
-                //    //    $(currentRepeater).find("label[for='" + originalFieldId + "']").attr('for', newFieldName);
-                //    //}
-                //}, params);	
                 $(this).slideDown();
             },
 
@@ -223,8 +241,6 @@
             }
         });
 
-
-        //$("#MemberedAuditCriteria,#MemberedOrganizationUnits,#MemberedAuditTeam,#MemberedAuditor").selectpicker()
         var _ViewPlanModal = new app.RightModalManager({
             viewUrl: abp.appPath + 'App/InternalAuditPlans/GetPlan',
             // scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AgendaTasks/_CreateOrEditModal.js',
@@ -238,10 +254,8 @@
 
         $('#ViewPlan').click(function () {
             window.open("/App/InternalAuditPlans/AuditPlanReport/" + $("#id").val(), '_blank');
-
-            //   _ViewPlanModal.open({ id: $("#id").val() });
-
         });
+
         $('#Notification').click(function () {
             $.ajax({
                 url: abp.appPath + "App/InternalAuditPlans/SendNotification",
@@ -250,55 +264,87 @@
                 data: { id: $("#id").val() },
                 success: function (data) {
                     abp.ui.clearBusy();
-
                     window.location = "/App/InternalAuditSchedules";
-
+                },
+                error: function (xhr, status, error) {
+                    abp.ui.clearBusy();
+                    abp.notify.error(app.localize('ErrorOccurred'));
                 }
-
             });
-            //  _NotificationModal.open({ id: $("#id").val() });
         });
 
-        function save() {
+        function save(successCallback) {
             if (!_$internalAuditPlanInformationForm.valid()) {
                 return;
             }
 
-            debugger;
-            var MemberedAuditor = [];// $('#MemberedOrganizationUnits').find('option').map(function () { return this.value }).get().join(", ");
-            var MemberedAuditTeam = [];// $('#MemberedAuditCriteria').find('option').map(function () { return this.value }).get().join(", ");
+            abp.ui.setBusy();
 
-            $("#MemberedAuditor :selected").each(function () {
-                MemberedAuditor.push(this.value);
-            });
-            $("#MemberedAuditTeam :selected").each(function () {
-                MemberedAuditTeam.push(this.value);
-            });
-            var internalAuditPlan = _$internalAuditPlanInformationForm.serializeFormToObject();
-            //internalAuditPlan.InternalAuditPlan_StartDate = $("#InternalAuditPlan_StartDate").val(),
-            //    internalAuditPlan.InternalAuditPlan_EndDate = $("#InternalAuditPlan_EndDate").val(),
-            //    internalAuditPlan.ManDays = $("#InternalAuditPlan_ManDays").val(),
+            var isPlanUpload = $('input[name="isPlanUpload"]:checked').val();
 
-            internalAuditPlan.MemberedAuditor = MemberedAuditor,
-                internalAuditPlan.MemberedAuditTeam = MemberedAuditTeam,
+            if (isPlanUpload == '2') {
+                // File upload mode - use FormData like CorrectiveActions
+                var formData = new FormData($('form[name=InternalAuditPlanInformationsForm]')[0]);
 
-                abp.ui.setBusy();
-            _internalAuditPlansService.createOrEdit(
-                internalAuditPlan
-            ).done(function (data) {
-                debugger;
-                abp.notify.info(app.localize('SavedSuccessfully'));
-                abp.event.trigger('app.createOrEditInternalAuditPlanModalSaved');
-                $("#id").val(data);
-                //  $("#kt_repeater_1").show();
-                //   $("#activityHead").show();
-                //   $("#notificationBtn").show();
-                if (typeof (successCallback) === 'function') {
-                    successCallback();
-                }
-            }).always(function () {
-                abp.ui.clearBusy();
-            });
+                // Add auditor and team selections
+                $("#MemberedAuditor :selected").each(function () {
+                    formData.append('MemberedAuditor', this.value);
+                });
+                $("#MemberedAuditTeam :selected").each(function () {
+                    formData.append('MemberedAuditTeam', this.value);
+                });
+
+                // Submit with FormData
+                $.ajax({
+                    method: 'POST',
+                    url: abp.appPath + "App/InternalAuditPlans/AddFile",
+                    datatype: 'Json',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function (data) {
+                        abp.notify.info(app.localize('SavedSuccessfully'));
+                        abp.event.trigger('app.createOrEditInternalAuditPlanModalSaved');
+                        $("#id").val(data);
+                        if (typeof (successCallback) === 'function') {
+                            successCallback();
+                        }
+                        abp.ui.clearBusy();
+                    },
+                    error: function (xhr, status, error) {
+                        abp.notify.error(app.localize('ErrorOccurred'));
+                        abp.ui.clearBusy();
+                    }
+                });
+            } else {
+                // Normal mode - no file upload
+                var MemberedAuditor = [];
+                var MemberedAuditTeam = [];
+
+                $("#MemberedAuditor :selected").each(function () {
+                    MemberedAuditor.push(this.value);
+                });
+                $("#MemberedAuditTeam :selected").each(function () {
+                    MemberedAuditTeam.push(this.value);
+                });
+
+                var internalAuditPlan = _$internalAuditPlanInformationForm.serializeFormToObject();
+                internalAuditPlan.MemberedAuditor = MemberedAuditor;
+                internalAuditPlan.MemberedAuditTeam = MemberedAuditTeam;
+
+                _internalAuditPlansService.createOrEdit(
+                    internalAuditPlan
+                ).done(function (data) {
+                    abp.notify.info(app.localize('SavedSuccessfully'));
+                    abp.event.trigger('app.createOrEditInternalAuditPlanModalSaved');
+                    $("#id").val(data);
+                    if (typeof (successCallback) === 'function') {
+                        successCallback();
+                    }
+                }).always(function () {
+                    abp.ui.clearBusy();
+                });
+            }
         };
 
         function clearForm() {
@@ -306,7 +352,6 @@
         }
 
         $('#InternalAuditPlan_StartDate,#InternalAuditPlan_EndDate,#InternalAuditPlan_ManDays').focusout(function () {
-            debugger
             var startdate = $('#InternalAuditPlan_StartDate').val()
             var enddate = $('#InternalAuditPlan_EndDate').val()
             var id = $('#id').val()
@@ -467,7 +512,6 @@
             //});
         });
         $('#MemberedAuditor').change(function () {
-            debugger
             var startdate = $('#InternalAuditPlan_StartDate').val()
             var enddate = $('#InternalAuditPlan_EndDate').val()
             if (!_$internalAuditPlanInformationForm.valid()) {
@@ -512,7 +556,6 @@
         });
 
         $('#saveBtn').click(function () {
-            debugger;
             save(function () {
                 if (!$('input[name=id]').val()) {//if it is create page
                     clearForm();
@@ -546,7 +589,6 @@
             });
         });
         function GetSignature(data) {
-            debugger;
             var id = data.Id;
             abp.ui.setBusy();
 
@@ -557,7 +599,6 @@
                 data: { userId: $("#MemberedAuditor").val() },
                 success: function (data) {
                     abp.ui.clearBusy();
-                    debugger;
 
                     $("#sSig").html("");
                     $("#sSig").html(data);
@@ -596,6 +637,9 @@
                             id: internalAuditActivity
                         }).done(function () {
                             abp.notify.success(app.localize('SuccessfullyDeleted'));
+                            var startdate = $('#InternalAuditPlan_StartDate').val();
+                            var enddate = $('#InternalAuditPlan_EndDate').val();
+
                             $.ajax({
                                 url: abp.appPath + "App/InternalAuditPlans/GetDays",
                                 type: 'POST',
@@ -603,20 +647,18 @@
                                 data: { Startdate: startdate, Enddate: enddate, planId: $("#id").val() },
                                 success: function (data) {
                                     abp.ui.clearBusy();
-
-                                    $("#planActivities").html("");
                                     $("#planActivities").html(data);
                                     $('.date-picker').datetimepicker({
                                         locale: abp.localization.currentLanguage.name,
                                         format: 'L',
                                     });
-                                    save(function () {
-                                        //  window.location = "/App/InternalAuditPlans";
-                                    });
+                                    save(function () {});
+                                },
+                                error: function (xhr, status, error) {
+                                    abp.ui.clearBusy();
+                                    abp.notify.error(app.localize('ErrorOccurred'));
                                 }
-
                             });
-
                         });
                     }
                 }

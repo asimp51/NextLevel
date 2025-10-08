@@ -42,5 +42,11 @@ namespace GRC.InternalAudit
 
         Task<IEnumerable<Employee>> UserListWithDepartmentEmail();
 
+        Task<string> UploadAuditPlanDocument(Microsoft.AspNetCore.Http.IFormFile file, string documentFolder);
+
+        Task UpdatePlanWithFileInfo(int planId, InternalAuditPlanFileDto fileDto);
+
+        Task<byte[]> DownloadAuditPlanDocument(string fileUrl);
+
     }
 }

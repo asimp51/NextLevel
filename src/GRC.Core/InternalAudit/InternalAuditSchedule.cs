@@ -40,8 +40,9 @@ namespace GRC.InternalAudit
 
 
 		public virtual DateTime Date { get; set; }
-		
-		public virtual string OrganizationName { get; set; }
+        public virtual string TentativeDate { get; set; }
+
+        public virtual string OrganizationName { get; set; }
 		
 		public virtual int? SupplierId { get; set; }
 		public virtual string SupplierName { get; set; }

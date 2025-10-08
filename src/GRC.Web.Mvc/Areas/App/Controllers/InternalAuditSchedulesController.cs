@@ -38,7 +38,7 @@ namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
     [AbpMvcAuthorize(AppPermissions.Pages_InternalAuditSchedules)]
-    public class InternalAuditSchedulesController : GRCControllerBase
+    public partial class InternalAuditSchedulesController : GRCControllerBase
     {
         //private readonly IInternalAuditSchedulesAppService _internalAuditSchedulesAppService;
         //private readonly IOrganizationUnitAppService  _organizationUnitAppService;
@@ -130,31 +130,7 @@ namespace GRC.Web.Areas.App.Controllers
         [AbpMvcAuthorize(AppPermissions.Pages_InternalAuditSchedules_Create, AppPermissions.Pages_InternalAuditSchedules_Edit)]
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
-			GetInternalAuditScheduleForEditOutput getInternalAuditScheduleForEditOutput;
-
-			if (id.HasValue){
-				getInternalAuditScheduleForEditOutput = await _internalAuditSchedulesAppService.GetInternalAuditScheduleForEdit(new EntityDto { Id = (int)id });
-			
-			}
-				else {
-				getInternalAuditScheduleForEditOutput = new GetInternalAuditScheduleForEditOutput
-				{
-					InternalAuditSchedule = new CreateOrEditInternalAuditScheduleDto()
-				};
-			
-
-				getInternalAuditScheduleForEditOutput.InternalAuditSchedule.Date = DateTime.Now;
-			}
-
-			var viewModel = new CreateOrEditInternalAuditScheduleViewModel()
-			{
-				InternalAuditSchedule = getInternalAuditScheduleForEditOutput.InternalAuditSchedule,
-				AuditType= getInternalAuditScheduleForEditOutput.InternalAuditSchedule.AuditTypeId==0 ? 1 : getInternalAuditScheduleForEditOutput.InternalAuditSchedule.AuditTypeId,
-                //InternalAuditSchedulesOrganizationUnitWithDepartmentList = await _internalAuditSchedulesAppService.GetAllOrganizationUnitForTableDropdown(),
-                //OrganizationUnits = getInternalAuditScheduleForEditOutput.InternalAuditSchedule.OrganizationUnits != null ? getInternalAuditScheduleForEditOutput.InternalAuditSchedule.OrganizationUnits.Split(',').Select(item => { long.TryParse(item, out long id); return id; }).ToArray() : null,
-          
-			};
-            return View(viewModel);
+				return await CreateOrEditOptimized(id);
         }
         [AbpMvcAuthorize(AppPermissions.Pages_InternalAuditSchedules_Create, AppPermissions.Pages_InternalAuditSchedules_Edit)]
 		public async Task<PartialViewResult> CreateOrEditByAudit(int? id,int auditTypeId)

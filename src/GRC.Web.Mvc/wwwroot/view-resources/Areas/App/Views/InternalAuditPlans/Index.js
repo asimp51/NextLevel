@@ -29,35 +29,16 @@
             modalClass: 'SendEmailModal'
         });
         abp.event.on('app.SendEmail', function () {
-            debugger
             _sendEmailModal.open();
         });
+
         $('.checklist').click(function () {
-            debugger;
             var id = $(this)[0].id;
             if (id == "") {
                 abp.notify.info(app.localize('AuditplanOrChecklistNotExist'));
-
-                //abp.ui.setBusy();
-                //abp.ajax({
-                //    dataType: "json",
-                //    url: abp.appPath + "App/InternalAuditPlans/AuditChecklistChecking?AuditTypeId=" + id,
-
-                //}).done(function (data) {
-                //    abp.ui.clearBusy();
-                //    debugger
-                ////    if (data) {
-                //        window.location = "/App/InternalAuditPlans/InternalAuditPlanChecklist/?auditPlanId=" + data.internalAuditPlanId + "&checklistId=" + data.checklistId;
-
-                //  //  }
-
-                //});
             }
             else {
-                // _createModal.open({ auditPlanid: id });
                 abp.ui.setBusy();
-
-                //   }
                 $.ajax({
                     type: "POST",
                     url: abp.appPath + "App/InternalAuditPlans/AuditChecklistChecking",
@@ -67,58 +48,24 @@
                         "auditTypeId": id
                     },
                     success: function (data) {
-                        debugger;
-                        abp.ui.clearBusy()
+                        abp.ui.clearBusy();
                         if (data.result != null) {
                             window.location = "/App/InternalAuditPlans/InternalAuditPlanChecklist/?auditPlanId=" + data.result.internalAuditPlanId + "&checklistId=" + data.result.checklistId;
-
                         }
                         else {
                             _createModal.open({ auditPlanid: id });
-
                         }
-                        // Dual Listbox
-
+                    },
+                    error: function (xhr, status, error) {
+                        abp.ui.clearBusy();
+                        abp.notify.error(app.localize('ErrorOccurred'));
                     }
-                    //});
-
-
-
                 });
 
             }
 
         });
 
-
-        //var uppy = Uppy.Core()
-        //    .use(Uppy.Dashboard, {
-        //        inline: true,
-        //        target: '#drag-drop-area'
-        //    })
-        //    .use(Uppy.Tus, { endpoint: 'https://master.tus.io/files/' })
-
-        //uppy.on('complete', (result) => {
-        //    console.log('Upload complete! We’ve uploaded these files:', result.successful)
-        //})
-        //Kineto.create('.carousel', {
-
-        //    // navigation arrows
-        //    arrows: true,
-        //    arrowsInto: null,
-        //    arrowTemplate: null,
-
-        //    // slide counter
-        //    count: true,
-        //    countInto: null,
-        //    countTemplate: '<em class="current">{{current}}</em> / {{total}}',
-
-        //    // pagination bullets
-        //    pagination: true,
-        //    paginationInto: null,
-        //    paginationTemplate: '{{index}}',
-
-        //});
         var getDateFilter = function (element) {
             if (element.data("DateTimePicker").date() == null) {
                 return null;

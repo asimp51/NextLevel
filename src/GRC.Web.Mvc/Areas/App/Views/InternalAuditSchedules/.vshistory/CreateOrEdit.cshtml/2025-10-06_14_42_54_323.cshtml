@@ -1,0 +1,221 @@
+@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.InternalAuditSchedules
+@using GRC.Web.Areas.App.Startup
+@model CreateOrEditInternalAuditScheduleViewModel
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.InternalAuditSchedules;
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/InternalAuditSchedules/CreateOrEdit.js" asp-append-version="true"></script>
+    <!-- Include jQuery Transfer CSS and JS -->
+    <script src="/lib/Groupable-Searchable-Dual-Listbox-Transfer/js/jquery.transfer.js"></script>
+}
+
+@section Styles
+{
+    <link rel="stylesheet" href="/lib/Groupable-Searchable-Dual-Listbox-Transfer/icon_font/css/icon_font.css">
+    <link rel="stylesheet" href="/lib/Groupable-Searchable-Dual-Listbox-Transfer/css/jquery.transfer.css">
+}
+
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fal fa-calendar"></i>@L("InternalAuditSchedule")
+        <small>
+            @(Model.IsEditMode ? (L("EditInternalAuditSchedule")) : L("CreateNewInternalAuditSchedule"))
+        </small>
+    </h1>
+    <a href="\App\InternalAuditSchedules\Index" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fal fa-arrow-left"></i> @L("Home")</a>
+</div>
+
+<div class="row">
+    <div class="col-lg-12">
+        <div id="panel-1" class="panel">
+            <div class="panel-container show">
+                <div class="panel-content">
+                    <form id="InternalAuditScheduleInformationsForm" name="InternalAuditScheduleInformationsForm" role="form" novalidate class="smart-form">
+                        @if (Model.IsEditMode)
+                        {
+                            <input type="hidden" name="id" id="InternalAuditSchedule_Id" value="@Model.InternalAuditSchedule.Id" />
+                        }
+                        <input type="hidden" id="InternalAuditSchedule_AuditTypeId" name="auditTypeId" value="@Model.AuditType" />
+                        <input type="hidden" id="selected-departments" name="selectedDepartments" />
+                        <input type="hidden" id="selected-criteria" name="selectedCriteria" />
+
+                        <!-- Basic Information Section -->
+                        <div class="row">
+                            <div class="col-md-3 mb-3">
+                                <div class="form-group">
+                                    <label class="form-label" for="InternalAuditSchedule_AuditCode">@L("AuditCode")*</label>
+                                    <input class="form-control" id="InternalAuditSchedule_AuditCode" placeholder="@L("AuditCode")" readonly value="@Model.InternalAuditSchedule.AuditCode" type="text" name="auditCode" />
+                                </div>
+                            </div>
+
+@*                             <div class="col-md-3 mb-3">
+                                <div class="form-group">
+                                    <label class="form-label" for="InternalAuditSchedule_AuditType">@L("AuditType")<span class="text-danger">*</span></label>
+                                    <select class="form-control" id="InternalAuditSchedule_AuditType" name="auditTypeDisplay" disabled>
+                                        <option value="1" @(Model.AuditType == 1 ? "selected" : "")>@L("InternalAudit")</option>
+                                        <option value="2" @(Model.AuditType == 2 ? "selected" : "")>@L("OperationalAudit")</option>
+                                        <option value="3" @(Model.AuditType == 3 ? "selected" : "")>@L("FinancialAudit")</option>
+                                        <option value="4" @(Model.AuditType == 4 ? "selected" : "")>@L("SupplyChainAudit")</option>
+                                        <option value="5" @(Model.AuditType == 5 ? "selected" : "")>@L("CustomerAudit")</option>
+                                        <option value="6" @(Model.AuditType == 6 ? "selected" : "")>@L("ExternalAudit")</option>
+                                    </select>
+                                </div>
+                            </div>
+ *@
+                            <div class="col-md-3 mb-3">
+                                <div class="form-group">
+                                    <label class="form-label" for="InternalAuditSchedule_Date">@L("TentativeAuditDate")<span class="text-danger">*</span></label>
+                                    <input type="text" id="InternalAuditSchedule_Date" class="form-control date-picker" placeholder="@L("TentativeAuditDate")" name="date" value="@Model.InternalAuditSchedule.Date" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Conditional Fields Based on Audit Type -->
+                        @if (Model.AuditType == 4)
+                        {
+                            <!-- Supply Chain Audit Fields -->
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <div class="form-group">
+                                        <label class="form-label" for="InternalAuditSchedule_SupplierName">@L("SupplierName")</label>
+                                        <div class="input-group">
+                                            <textarea rows="1" type="text" id="InternalAuditSchedule_SupplierName" class="form-control" placeholder="@L("SupplierName")" name="supplierName">@Model.InternalAuditSchedule.SupplierName</textarea>
+                                            <div class="input-group-append">
+                                                <span class="input-group-text">
+                                                    <i class="fal fa-user"></i>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4 mb-3">
+                                    <div class="form-group">
+                                        <label class="form-label" for="InternalAuditSchedule_AuditLocation">@L("Location")</label>
+                                        <div class="input-group">
+                                            <textarea rows="1" id="InternalAuditSchedule_AuditLocation" placeholder="@L("Location")" name="auditLocation" class="form-control">@Model.InternalAuditSchedule.AuditLocation</textarea>
+                                            <div class="input-group-append">
+                                                <span class="input-group-text">
+                                                    <i class="fal fa-map-marker"></i>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        else if (Model.AuditType == 5)
+                        {
+                            <!-- Customer Audit Fields -->
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <div class="form-group">
+                                        <label class="form-label" for="InternalAuditSchedule_CustomerName">@L("CustomerName")</label>
+                                        <div class="input-group">
+                                            <input type="text" id="InternalAuditSchedule_CustomerName" class="form-control" placeholder="@L("CustomerName")" name="customerName" value="@Model.InternalAuditSchedule.CustomerName" />
+                                            <div class="input-group-append">
+                                                <span class="input-group-text">
+                                                    <i class="fal fa-user"></i>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        else if (Model.AuditType == 6)
+                        {
+                            <!-- External Audit Fields -->
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <div class="form-group">
+                                        <label class="form-label" for="InternalAuditSchedule_OrganizationName">@L("OrganizationName")</label>
+                                        <div class="input-group">
+                                            <textarea rows="1" type="text" id="InternalAuditSchedule_OrganizationName" class="form-control" placeholder="@L("OrganizationName")" name="organizationName">@Model.InternalAuditSchedule.OrganizationName</textarea>
+                                            <div class="input-group-append">
+                                                <span class="input-group-text">
+                                                    <i class="fal fa-building"></i>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+
+                        <!-- Audit Purpose (Common for all) -->
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <div class="form-group">
+                                    <label class="form-label" for="InternalAuditSchedule_AuditPurpose">@L("AuditPurpose")</label>
+                                    <div class="input-group">
+                                        <textarea id="InternalAuditSchedule_AuditPurpose" rows="2" placeholder="@L("AuditPurpose")" name="auditPurpose" class="form-control">@Model.InternalAuditSchedule.AuditPurpose</textarea>
+                                        <div class="input-group-append">
+                                            <span class="input-group-text">
+                                                <i class="fal fa-comment"></i>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Department Dual Listbox (Hidden for Supply Chain Audit) -->
+                        @if (Model.AuditType != 4)
+                        {
+                            <div class="row">
+                                <div class="col-md-12 mb-3">
+                                    <label class="form-label">@L("Department")</label>
+                                    <div id="department-transfer" style="height: 400px;"></div>
+                                </div>
+                            </div>
+                        }
+
+                        <!-- Audit Criteria Dual Listbox -->
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label">@L("LTAuditCriteria")</label>
+                                <div id="criteria-transfer" style="height: 400px;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="row mt-4">
+                            <div class="col-md-12">
+                                <div class="panel-content">
+                                    <button type="button" id="saveBtn" class="btn btn-primary"><i class="fa fa-save"></i> @L("Save")</button>
+                                    <button type="button" class="btn btn-default" onclick="window.history.back();">@L("Cancel")</button>
+                                </div>
+                            </div>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@using System.Text.Json
+<script type="text/javascript">
+    // Global variables for the JS to access
+    var departmentData = @Html.Raw(JsonSerializer.Serialize(Model.DepartmentData ?? new List<DepartmentHierarchyItem>(), new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase }));
+    var criteriaData = @Html.Raw(JsonSerializer.Serialize(Model.CriteriaData ?? new List<AuditCriteriaItem>(), new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase }));
+    var selectedDepartments = @Html.Raw(JsonSerializer.Serialize(Model.MemberedOrganizationUnits ?? new List<long>()));
+    var selectedCriteria = @Html.Raw(JsonSerializer.Serialize(Model.MemberedAuditCriteria ?? new List<int>()));
+    var isEditMode = @Html.Raw(Model.IsEditMode.ToString().ToLower());
+    var auditType = @Model.AuditType;
+
+    // Debug logging
+    console.log('Department Data:', departmentData);
+    console.log('Criteria Data:', criteriaData);
+    console.log('Selected Departments:', selectedDepartments);
+    console.log('Selected Criteria:', selectedCriteria);
+    console.log('Is Edit Mode:', isEditMode);
+    console.log('Audit Type:', auditType);
+</script>

@@ -33,6 +33,8 @@ namespace GRC.InternalAudit.Dtos
 
         public DateTime Date { get; set; }
 
+		public string TentativeDate { get; set; }
+
 		public string OrganizationName { get; set; }
 
 		public int? SupplierId { get; set; }

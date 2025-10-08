@@ -82,11 +82,13 @@ namespace GRC.BackgroundJob
                         {
                             await SendNotifications(status, "No");
 
-                            // Update status to indicate notification was sent
-                            status.Status = 5;
-                            Logger.Info($"Task {status.Id} marked as notified.");
+                        
                         }
                     }
+
+                    // Update status to indicate notification was sent
+                    status.Status = 5;
+                    Logger.Info($"Task {status.Id} marked as notified.");
                 }
 
                 // Handle document retention

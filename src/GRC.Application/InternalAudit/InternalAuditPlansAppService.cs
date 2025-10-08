@@ -46,6 +46,7 @@ using GRC.MRM.Dtos;
 using GRC.QMS.InternalAudit.Question.Dtos;
 using GRC.QMS.InternalAudit.Question;
 using GRC.QMS.App.InternalAudit;
+using GRC.FileStorage;
 
 namespace GRC.InternalAudit
 {
@@ -76,13 +77,14 @@ namespace GRC.InternalAudit
         protected readonly IBackgroundJobManager BackgroundJobManager;
         private readonly IRepository<AuditQuestion> _auditQuestionRepository;
         private readonly IRepository<InternalAuditPlanChecklist> _internalAuditPlanChecklistRepository;
-
         private readonly IRepository<ChecklistQuestion> _checklistQuestionRepository;
         private readonly IRepository<ChecklistSubClause> _checklistSubClauseRepository;
         private readonly IRepository<ChecklistQuestionOrganizationProcess> _checklistQuestionOrganizationProcessRepository;
+        private readonly IBlobMethods _blobMethods;
 
-        public InternalAuditPlansAppService(IRepository<ChecklistQuestionOrganizationProcess> checklistQuestionOrganizationProcessRepository,IRepository<ChecklistSubClause> checklistSubClauseRepository,IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository,IRepository<ChecklistQuestion> checklistQuestionRepository,IRepository<AuditQuestion> auditQuestionRepository,IBackgroundJobManager backgroundJobManager,IRepository<InternalAuditActivityAuditTeam> internalAuditActivityAuditTeamRepository,IRepository<InternalAuditActivityAuditor> internalAuditActivityAuditorRepository,IRepository<InternalAuditActivity> internalAuditActivityRepository,IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriasRepository,IRepository<LTAuditCriteria> ltAuditCriteriaRepository,IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository,IRepository<InternalAuditActivityDepartment> internalAuditActivityDepartmentRepository,IRepository<OrganizationUnit, long> organizationUnitRepository,IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IRepository<User, long> userRepository,IHostEnvironment env, TenantManager tenantManager, IEmailSender emailSender, UserManager userManager, IAppNotifier appNotifier, IUserEmailer userEmailer, IStoreProcedureRepository storeProcedureRepository,IRepository<InternalAuditSchedule> internalAuditScheduleRepository,IRepository<InternalAuditPlan> internalAuditPlanRepository , IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository, IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository) 
+        public InternalAuditPlansAppService(IBlobMethods blobMethods, IRepository<ChecklistQuestionOrganizationProcess> checklistQuestionOrganizationProcessRepository,IRepository<ChecklistSubClause> checklistSubClauseRepository,IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository,IRepository<ChecklistQuestion> checklistQuestionRepository,IRepository<AuditQuestion> auditQuestionRepository,IBackgroundJobManager backgroundJobManager,IRepository<InternalAuditActivityAuditTeam> internalAuditActivityAuditTeamRepository,IRepository<InternalAuditActivityAuditor> internalAuditActivityAuditorRepository,IRepository<InternalAuditActivity> internalAuditActivityRepository,IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriasRepository,IRepository<LTAuditCriteria> ltAuditCriteriaRepository,IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository,IRepository<InternalAuditActivityDepartment> internalAuditActivityDepartmentRepository,IRepository<OrganizationUnit, long> organizationUnitRepository,IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IRepository<User, long> userRepository,IHostEnvironment env, TenantManager tenantManager, IEmailSender emailSender, UserManager userManager, IAppNotifier appNotifier, IUserEmailer userEmailer, IStoreProcedureRepository storeProcedureRepository,IRepository<InternalAuditSchedule> internalAuditScheduleRepository,IRepository<InternalAuditPlan> internalAuditPlanRepository , IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository, IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository) 
 		  {
+            _blobMethods = blobMethods;
             _checklistQuestionOrganizationProcessRepository = checklistQuestionOrganizationProcessRepository;
             _checklistSubClauseRepository = checklistSubClauseRepository;
             _internalAuditPlanChecklistRepository = internalAuditPlanChecklistRepository;
@@ -1044,6 +1046,86 @@ namespace GRC.InternalAudit
             }
             return result;
 
+        }
+
+        /// <summary>
+        /// Upload audit plan document to Azure Blob Storage
+        /// </summary>
+        public async Task<string> UploadAuditPlanDocument(Microsoft.AspNetCore.Http.IFormFile file, string documentFolder)
+        {
+            var URL = "";
+
+            // Connect to Azure Blob Storage
+            var container = await _blobMethods.SetUpContainer();
+
+            if (file.Length > 0)
+            {
+                using (var ms = new MemoryStream())
+                {
+                    var FileName = file.FileName;
+                    var FileNameWithoutExtension = Path.GetFileNameWithoutExtension(FileName);
+                    var Extension = Path.GetExtension(FileName);
+
+                    // Add timestamp to filename to ensure uniqueness
+                    var newFileName = FileNameWithoutExtension + "_" + DateTime.Now.ToString("yyyyMMddHHmmss") + Extension;
+                    var blobName = documentFolder + "/" + newFileName;
+
+                    // Copy file to memory stream
+                    await file.CopyToAsync(ms);
+                    ms.Position = 0;
+
+                    // Upload to Azure Blob
+                    var blob = container.GetBlockBlobReference(blobName);
+                    await blob.UploadFromStreamAsync(ms);
+
+                    // Return the blob URL
+                    URL = blob.Uri.ToString();
+                }
+            }
+
+            return URL;
+        }
+
+        /// <summary>
+        /// Update InternalAuditPlan with file information after upload
+        /// </summary>
+        public async Task UpdatePlanWithFileInfo(int planId, InternalAuditPlanFileDto fileDto)
+        {
+            var plan = await _internalAuditPlanRepository.GetAsync(planId);
+
+            if (plan == null)
+            {
+                throw new UserFriendlyException(L("InternalAuditPlanNotFound"));
+            }
+
+            // Update file-related fields
+            plan.FileName = fileDto.FileName;
+            plan.FilePath = fileDto.FilePath;
+            plan.FileExtension = fileDto.FileExtension;
+            plan.ContentType = fileDto.ContentType;
+            plan.FileSize = fileDto.FileSize;
+
+            await _internalAuditPlanRepository.UpdateAsync(plan);
+        }
+
+        /// <summary>
+        /// Download audit plan document from Azure Blob Storage
+        /// </summary>
+        public async Task<byte[]> DownloadAuditPlanDocument(string fileUrl)
+        {
+            var container = await _blobMethods.SetUpContainer();
+
+            // Extract blob name from URL
+            var uri = new Uri(fileUrl);
+            var blobName = uri.AbsolutePath.Substring(uri.AbsolutePath.IndexOf('/', 1) + 1);
+
+            var blob = container.GetBlockBlobReference(blobName);
+
+            using (var ms = new MemoryStream())
+            {
+                await blob.DownloadToStreamAsync(ms);
+                return ms.ToArray();
+            }
         }
 
     }

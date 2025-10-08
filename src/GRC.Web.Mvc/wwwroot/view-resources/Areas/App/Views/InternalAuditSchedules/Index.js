@@ -175,6 +175,17 @@
                         text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
                             {
+                                text: app.localize("Edit"),
+                                visible: function (data) {
+                                    // Show only if status is 1 (New) AND user has edit permission OR is admin
+                                    return data.record.internalAuditSchedule.status == 1 && (_permissions.edit || abp.auth.hasPermission('Pages.Administration'));
+                                },
+                                action: function (full) {
+                                    window.location = "/App/InternalAuditSchedules/CreateOrEdit?id=" + full.record.internalAuditSchedule.id;
+                                },
+                                iconStyle: "fal fa-edit pr-2"
+                            },
+                            {
                                 text: app.localize("GotoAuditPlan"),
                                 visible: function (data) {
                                     if (data.record.internalAuditSchedule.status == 4 || data.record.internalAuditSchedule.auditTypeId == 5 || data.record.internalAuditSchedule.auditTypeId == 6)
@@ -397,6 +408,21 @@
 
                             //},
                             {
+                                text: app.localize('Cancel'),
+                                visible: function (data) {
+                                    if (data.record.internalAuditSchedule.status == 4 || data.record.internalAuditSchedule.status >= 2) {
+                                        return false;
+                                    }
+                                    else {
+                                        return true;
+                                    }
+                                },
+                                action: function (data) {
+                                    cancelInternalAuditSchedule(data.record.internalAuditSchedule.id);
+                                },
+                                iconStyle: "fas fa-ban pr-2"
+                            },
+                            {
                                 text: app.localize('Delete'),
                                 visible: function (data) {
                                     if (data.record.internalAuditSchedule.status == 4 || data.record.internalAuditSchedule.status >= 2) {
@@ -407,8 +433,9 @@
                                     }
                                 },
                                 action: function (data) {
-                                    deleteInternalAuditPlan(data.record.internalAuditSchedule.id)
-                                }
+                                    deleteInternalAuditSchedule(data.record.internalAuditSchedule);
+                                },
+                                iconStyle: "fas fa-trash-alt pr-2"
                             }]
                     }
 
@@ -871,10 +898,10 @@
         $(document).on('click', '.jsdelete', function (e) {
             e.preventDefault();
             var id = this.id
-            deleteInternalAuditPlan(id)
+            cancelInternalAuditSchedule(id)
         });
 
-        function deleteInternalAuditPlan(internalAuditPlan) {
+        function cancelInternalAuditSchedule(internalAuditScheduleId) {
             //    abp.message.confirm(
             //        '',
             //        app.localize('AreYouSureYouWanttoCancelThisAudit'),
@@ -910,22 +937,21 @@
                 },
             })
                 .then(reason => {
-                    debugger;
                     if (!reason) {
                         return swal(app.localize('GiveTheReason'));
                     }
                     else {
                         _internalAuditSchedulesService.createOrEdit({
-                            id: internalAuditPlan,
+                            id: internalAuditScheduleId,
                             cancelReason: reason
                         }).done(function () {
-                            //  getInternalAuditPlans(true);
-                            abp.notify.success(app.localize('SuccessfullyDeleted'));
-                            window.location = "/App/InternalAuditSchedules";
+                            swal.close(); // Close the SweetAlert popup
+                            abp.notify.success(app.localize('SuccessfullyCancelled'));
+                            getInternalAuditSchedules(true);
 
+                            //  window.location = "/App/InternalAuditSchedules";
                         });
                     }
-                    //  fetch(`https://itunes.apple.com/search?term=${name}&entity=movie`);
                 })
             //Swal.fire(
             //    {

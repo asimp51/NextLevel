@@ -177,72 +177,28 @@ namespace GRC.Web.Areas.App.Controllers
 
         public async Task<ActionResult> CreateOrEdit(int? id, int? InternalAuditScheduleId)
         {
-
-            //var AuditorRole = (from u in _userRepository.GetAllList()
-            //          join ur in _userRoleRepository.GetAllList() on u.Id equals ur.UserId
-            //          join r in _roleRepository.GetAllList() on ur.RoleId equals r.Id
-            //          where r.Name == "Auditor" && u.Id==AbpSession.UserId
-            //          select u).FirstOrDefault();
-            //if(AuditorRole == null)
-            //{
-            //    throw new UserFriendlyException(L("OnlyAnAutorizedAuditorsCanAccess"));
-
-            //}
-
             GetInternalAuditPlanForEditOutput getInternalAuditPlanForEditOutput;
             GetInternalAuditScheduleForEditOutput getInternalAuditScheduleForEditOutput = null;
-            List<InternalAuditActivityDto> getInternalAuditActivityForEditOutput = null;
             string MemberedOrganizationUnits = null;
             string MemberedAuditCriteria = null;
             long? MemberedAuditor = null;
             List<long> MemberedAuditTeam = null;
-            IEnumerable<SelectListItem> Auditor = null;
-            List<User> AuditTeam = null;
+
             if (id.HasValue)
             {
                 getInternalAuditPlanForEditOutput = await _internalAuditPlansAppService.GetInternalAuditPlanForEdit(new EntityDto { Id = (int)id });
                 getInternalAuditScheduleForEditOutput = await _internalAuditSchedulesAppService.GetInternalAuditScheduleForEdit(new EntityDto { Id = (int)getInternalAuditPlanForEditOutput.InternalAuditPlan.InternalAuditScheduleId });
 
-                //IEnumerable<IGrouping<DateTime, int>> query = (from p in _internalAuditPlanRepository.GetAll()
-                //                                       join a in _internalAuditActivityRepository.GetAll() on p.Id equals a.InternalAuditPlanId
-                //                                         where a.InternalAuditPlanId == id
-                //                                         select a).ToList().GroupBy(pet => pet.DayDate, pet => pet.Id);
-                ////foreach (var itm in getInternalAuditActivityForEditOutput1)
-                ////{
-                ////    InternalAuditActivityDtoNew activity = new InternalAuditActivityDtoNew();
-                ////    activity.InternalAuditActivityDto = new List<InternalAuditActivityDto>();
-                ////    activity.DayDate = itm.Key;
-                ////    //foreach (var itm1 in itm)
-                ////    //{
-                ////    //    InternalAuditActivityDto activity1 = new InternalAuditActivityDto();
-                ////    //    activity1.Id = itm1.Id;
-                ////    //    activity1.StartTime = itm1.StartTime;
-                ////    //    activity1.EndTime = itm1.EndTime;
-                ////    //    activity1.Description = itm1.Description;
-                ////    //    activity.InternalAuditActivityDto.Add(activity1);
-                ////    //}
-                ////    getInternalAuditActivityForEditOutput.Add(activity);
-                //// }
-                //    OrganizationUnits = _organizationUnitRepository.GetAllList();
-                //AuditCriterias = (from o in _ltAuditCriteriaRepository.GetAll()
-                //                 // join o1 in _lookup_ltAuditTypeRepository.GetAll() on o.LTAuditTypeId equals o1.Id
-                //                  where o.LTAuditTypeId == getInternalAuditScheduleForEditOutput.InternalAuditSchedule.AuditTypeId
-                //                  select new LTAuditCriteriaLTAuditTypeLookupTableDto
-                //                  {
-                //                      Id = o.Id,
-                //                      DisplayName = o.AuditCriteriaName
-
-                //                  }).ToList();
-
-                MemberedAuditCriteria = String.Join(",", (from o in _internalAuditScheduleAuditCriteriasRepository.GetAll()
+                MemberedAuditCriteria = String.Join(", ", (from o in _internalAuditScheduleAuditCriteriasRepository.GetAll()
                                                           join ac in _ltAuditCriteriaRepository.GetAll() on o.LTAuditCriteriaId equals ac.Id
-                                                          where o.InternalAuditScheduleId == InternalAuditScheduleId
+                                                          where o.InternalAuditScheduleId == getInternalAuditPlanForEditOutput.InternalAuditPlan.InternalAuditScheduleId
                                                           select ac.AuditCriteriaName).ToList());
 
-                MemberedOrganizationUnits = String.Join(",", (from o1 in _internalAuditScheduleDepartmentsRepository.GetAll()
+                MemberedOrganizationUnits = String.Join(", ", (from o1 in _internalAuditScheduleDepartmentsRepository.GetAll()
                                                               join ou in _organizationUnitRepository.GetAll() on o1.OrganizationUnitId equals ou.Id
-                                                              where o1.InternalAuditScheduleId == InternalAuditScheduleId
+                                                              where o1.InternalAuditScheduleId == getInternalAuditPlanForEditOutput.InternalAuditPlan.InternalAuditScheduleId
                                                               select ou.DisplayName).ToList());
+
                 MemberedAuditor = (from o in _internalAuditPlanAuditorRepository.GetAll()
                                    where o.InternalAuditPlanId == id
                                    select (long)o.AuditorId).FirstOrDefault();
@@ -250,65 +206,27 @@ namespace GRC.Web.Areas.App.Controllers
                 MemberedAuditTeam = (from o in _internalAuditPlanAuditTeamRepository.GetAll()
                                      where o.InternalAuditPlanId == id
                                      select (long)o.AuditTeamId).ToList();
-                //Auditor = (from user in _userRepository.GetAll()
-                //           join ur in _userRoleRepository.GetAll() on user.Id equals ur.UserId
-                //           join r in _roleRepository.GetAll() on ur.RoleId equals r.Id
-                //           where r.Name== StaticRoleNames.Tenants.Auditor
-                //           select new SelectListItem
-                //           {
-                //               Value = user.Id.ToString(),
-                //               Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
-                //           });
-
-
-
-
-                // AuditTeam = _userRepository.GetAllList();
             }
             else
             {
-
                 getInternalAuditScheduleForEditOutput = await _internalAuditSchedulesAppService.GetInternalAuditScheduleForEdit(new EntityDto { Id = (int)InternalAuditScheduleId });
-                //OrganizationUnits = _organizationUnitRepository.GetAllList();
-                //AuditCriterias = (from o in _ltAuditCriteriaRepository.GetAll()
-                //                 // join o1 in _lookup_ltAuditTypeRepository.GetAll() on o.LTAuditTypeId equals o1.Id
-                //                  where o.LTAuditTypeId == getInternalAuditScheduleForEditOutput.InternalAuditSchedule.AuditTypeId
-                //                  select new LTAuditCriteriaLTAuditTypeLookupTableDto
-                //                  {
-                //                      Id = o.Id,
-                //                      DisplayName = o.AuditCriteriaName
 
-                //                  }).ToList();
-
-                MemberedAuditCriteria = String.Join(",", (from o in _internalAuditScheduleAuditCriteriasRepository.GetAll()
+                MemberedAuditCriteria = String.Join(", ", (from o in _internalAuditScheduleAuditCriteriasRepository.GetAll()
                                                           join ac in _ltAuditCriteriaRepository.GetAll() on o.LTAuditCriteriaId equals ac.Id
                                                           where o.InternalAuditScheduleId == InternalAuditScheduleId
                                                           select ac.AuditCriteriaName).ToList());
 
-                MemberedOrganizationUnits = String.Join(",", (from o in _internalAuditScheduleDepartmentsRepository.GetAll()
+                MemberedOrganizationUnits = String.Join(", ", (from o in _internalAuditScheduleDepartmentsRepository.GetAll()
                                                               join ou in _organizationUnitRepository.GetAll() on o.OrganizationUnitId equals ou.Id
                                                               where o.InternalAuditScheduleId == InternalAuditScheduleId
                                                               select ou.DisplayName).ToList());
-                //  AuditTeam = _userRepository.GetAllList();
-                //   var  getInternalAuditSchduleForEditOutput = await _internalAuditPlanDapperRepository.QueryAsync($"SELECT Id FROM internalauditplans  WHERE InternalAuditScheduleId = @InternalAuditScheduleId", new { InternalAuditScheduleId = InternalAuditScheduleId });
 
                 getInternalAuditPlanForEditOutput = new GetInternalAuditPlanForEditOutput
                 {
                     InternalAuditPlan = new CreateOrEditInternalAuditPlanDto()
                 };
-                //	getInternalAuditPlanForEditOutput.InternalAuditPlan.EndTime = DateTime.Now;
-                //	getInternalAuditPlanForEditOutput.InternalAuditPlan.StartDate = DateTime.Now;
-                //	getInternalAuditPlanForEditOutput.InternalAuditPlan.EndDate = DateTime.Now;
             }
-            //var viewModel = new CreateOrEditInternalAuditScheduleViewModel()
-            //{
-            //    InternalAuditSchedule = getInternalAuditScheduleForEditOutput.InternalAuditSchedule,
-            //    AllOrganizationUnits = OrganizationUnits,
-            //    AuditCriteria = AuditCriterias,
-            //    MemberedOrganizationUnits = MemberedOrganizationUnits,
-            //    MemberedAuditCriteria = MemberedAuditCriteria
 
-            //};
             var viewModel = new CreateOrEditInternalAuditPlanViewModel()
             {
                 InternalAuditPlan = getInternalAuditPlanForEditOutput.InternalAuditPlan,
@@ -316,14 +234,71 @@ namespace GRC.Web.Areas.App.Controllers
                 MemberedOrganizationUnits = MemberedOrganizationUnits,
                 MemberedAuditCriteria = MemberedAuditCriteria,
                 Auditor = await _internalAuditPlansAppService.Auditor(),
-                AuditTeam = AuditTeam,
+                AuditTeam = null,
                 MemberedAuditor = MemberedAuditor,
                 MemberedAuditTeam = MemberedAuditTeam,
-                InterAuditPlanActivity = getInternalAuditActivityForEditOutput
-
+                InterAuditPlanActivity = null
             };
 
             return View(viewModel);
+        }
+
+        [HttpPost]
+        public async Task<ActionResult> AddFile(CreateOrEditInternalAuditPlanDto obj)
+        {
+            // Step 1: Save the InternalAuditPlan first to get the ID
+            var id = await _internalAuditPlansAppService.CreateOrEdit(obj);
+
+            // Step 2: Upload file if provided
+            if (Request.Form.Files.Count > 0)
+            {
+                var file = Request.Form.Files[0];
+
+                // Validate file
+                if (file == null)
+                {
+                    throw new UserFriendlyException(L("File_Empty_Error"));
+                }
+
+                if (file.Length > 10000000) // 10MB
+                {
+                    throw new UserFriendlyException(L("File_SizeLimit_Error"));
+                }
+
+                // Upload to Azure Blob and get URL
+                var fileUrl = await _internalAuditPlansAppService.UploadAuditPlanDocument(file, "InternalAuditPlan/" + id);
+
+                // Step 3: Update the InternalAuditPlan with file info
+                await _internalAuditPlansAppService.UpdatePlanWithFileInfo((int)id, new InternalAuditPlanFileDto
+                {
+                    FileName = System.IO.Path.GetFileNameWithoutExtension(file.FileName),
+                    FilePath = fileUrl,
+                    FileExtension = System.IO.Path.GetExtension(file.FileName),
+                    ContentType = file.ContentType,
+                    FileSize = (int)file.Length
+                });
+            }
+
+            return Json(id);
+        }
+
+        [HttpGet]
+        public async Task<ActionResult> DownloadAuditPlanFile(int id)
+        {
+            var plan = await _internalAuditPlanRepository.FirstOrDefaultAsync(id);
+
+            if (plan == null || string.IsNullOrEmpty(plan.FilePath))
+            {
+                throw new UserFriendlyException(L("FileNotFound"));
+            }
+
+            // Download from Azure Blob
+            var fileBytes = await _internalAuditPlansAppService.DownloadAuditPlanDocument(plan.FilePath);
+
+            var fileName = plan.FileName + plan.FileExtension;
+            var contentType = plan.ContentType ?? "application/octet-stream";
+
+            return File(fileBytes, contentType, fileName);
         }
 
         public async Task<ActionResult> GetPlan(int id)

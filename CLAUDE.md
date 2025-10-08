@@ -196,3 +196,4 @@ This implementation ensures proper segregation of duties while providing adminis
 - BCP
 - BIGeneral ProcessVC
 - Training Matrix
+- Audit Module

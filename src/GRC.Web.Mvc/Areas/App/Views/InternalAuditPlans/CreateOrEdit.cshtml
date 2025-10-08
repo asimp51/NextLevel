@@ -29,43 +29,44 @@
     <div class="col-lg-12 ml-6 mt-4">
         @if (Model.InternalAuditSchedule.AuditTypeId != 6)
         {
-            
-            @*     List<string> DepartmentList = new List<string>();
-            
-            foreach (var flag in Model.AllOrganizationUnits)
-            {
+            <div class="mb-3">
+                <label class="form-label font-weight-bold">@L("Departments")</label>
+                <div class="mt-2">
+                    @if (!string.IsNullOrEmpty(Model.MemberedOrganizationUnits))
+                    {
+                        foreach (var dept in Model.MemberedOrganizationUnits.Split(new[] { ", " }, StringSplitOptions.RemoveEmptyEntries))
+                        {
+                            <span class="badge badge-primary badge-pill mr-1 mb-1 p-2">
+                                <i class="fal fa-building mr-1"></i>@dept
+                            </span>
+                        }
+                    }
+                    else
+                    {
+                        <span class="text-muted">@L("NoDepartmentsSelected")</span>
+                    }
+                </div>
+            </div>
+        }
 
-                if (Model.MemberedOrganizationUnits.Contains(flag.Id))
+        <div class="mb-3">
+            <label class="form-label font-weight-bold">@L("AuditCriteria")</label>
+            <div class="mt-2">
+                @if (!string.IsNullOrEmpty(Model.MemberedAuditCriteria))
                 {
-                    DepartmentList.Add(flag.DisplayName);
+                    foreach (var criteria in Model.MemberedAuditCriteria.Split(new[] { ", " }, StringSplitOptions.RemoveEmptyEntries))
+                    {
+                        <span class="badge badge-info badge-pill mr-1 mb-1 p-2">
+                            <i class="fal fa-check-circle mr-1"></i>@criteria
+                        </span>
+                    }
                 }
-
-            }
-            
-                var Department = string.Join(", ", DepartmentList); *@
-            
-            <p>
-                <label class="form-label">@L("Departments")</label>  :            @Model.MemberedOrganizationUnits
-            </p>
-
-
-        }
-      @*   @{
-            List<string> AuditCriteriaList = new List<string>();
-        }
-        @foreach (var flag in Model.AuditCriteria)
-        {
-
-            if (Model.MemberedAuditCriteria.Contains(flag.Id))
-            {
-                AuditCriteriaList.Add(flag.DisplayName);
-            }
-
-        }
-        @{
-            var AuditCriteria = string.Join(", ", AuditCriteriaList);
-        } *@
-    <p><label class="form-label">@L("AuditCriteria")</label> :  @Model.MemberedAuditCriteria</p>
+                else
+                {
+                    <span class="text-muted">@L("NoAuditCriteriaSelected")</span>
+                }
+            </div>
+        </div>
         
 
         <div class="row">
@@ -209,10 +210,38 @@
                     </div>
 
                      <div id="planActivitiesUpload" @Html.Raw(@Model.InternalAuditPlan.IsPlanUpload == 2 ? "" : "style=display:none") >
-                      
-                            <input type="file"  class="form-control mb-3"/>
-                       
+                        <div class="form-row">
+                            <div class="col-md-8 mb-3">
+                                <label class="form-label">@L("UploadAuditPlan")</label>
+                                <div class="custom-file">
+                                    <input type="file" class="custom-file-input" id="auditPlanFile" name="auditPlanFile" accept=".pdf,.doc,.docx,.xls,.xlsx">
+                                    <label class="custom-file-label" for="auditPlanFile">@L("ChooseFile")</label>
+                                </div>
+                                <small class="form-text text-muted">@L("AllowedFileTypes"): PDF, Word, Excel (Max 10MB)</small>
+                            </div>
+                        </div>
 
+                        @if (Model.IsEditMode && !string.IsNullOrEmpty(Model.InternalAuditPlan.FileName))
+                        {
+                            <div class="form-row mt-3">
+                                <div class="col-md-8">
+                                    <div class="alert alert-info">
+                                        <i class="fal fa-file-alt mr-2"></i>
+                                        <strong>@L("CurrentFile"):</strong>
+                                        <a href="javascript:void(0);" id="downloadPlanFile" class="alert-link">
+                                            @Model.InternalAuditPlan.FileName
+                                        </a>
+                                        <small class="ml-2">(@(Model.InternalAuditPlan.FileSize / 1024) KB)</small>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+
+                        <input type="hidden" id="uploadedFileName" name="uploadedFileName" value="@Model.InternalAuditPlan.FileName" />
+                        <input type="hidden" id="uploadedFilePath" name="uploadedFilePath" value="@Model.InternalAuditPlan.FilePath" />
+                        <input type="hidden" id="uploadedFileExtension" name="uploadedFileExtension" value="@Model.InternalAuditPlan.FileExtension" />
+                        <input type="hidden" id="uploadedFileSize" name="uploadedFileSize" value="@Model.InternalAuditPlan.FileSize" />
+                        <input type="hidden" id="uploadedContentType" name="uploadedContentType" value="@Model.InternalAuditPlan.ContentType" />
                     </div>
 
 

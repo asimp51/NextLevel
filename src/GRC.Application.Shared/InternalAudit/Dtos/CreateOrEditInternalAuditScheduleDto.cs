@@ -27,6 +27,8 @@ namespace GRC.InternalAudit.Dtos
 		public int? Status { get; set; }
 
 		public DateTime? Date { get; set; }
+
+		public string TentativeDate { get; set; }
 		
 		
 		[StringLength(InternalAuditScheduleConsts.MaxOrganizationNameLength, MinimumLength = InternalAuditScheduleConsts.MinOrganizationNameLength)]
@@ -49,6 +51,7 @@ namespace GRC.InternalAudit.Dtos
 		public virtual string Objective { get; set; }
 		public List<long> MemberedOrganizationUnits { get; set; }
 		public virtual string AuditCode { get; set; }
+		public virtual string AutoCode { get; set; }
 
 		public virtual int? Procedure { get; set; }
 		public virtual int? Control { get; set; }
