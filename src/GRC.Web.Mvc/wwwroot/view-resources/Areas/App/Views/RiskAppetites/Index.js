@@ -523,6 +523,7 @@
                 {
                     targets: 1,
                     data: "userName",
+                    sortable: false,
                     render: function (userName3, type, row, meta) {
                         var $container = $("<span/>");
                         var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.riskMatrix.creatorUserId;
