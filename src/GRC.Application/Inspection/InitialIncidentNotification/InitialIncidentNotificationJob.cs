@@ -162,7 +162,7 @@ namespace GRC.Inspection.InitialIncidentNotification
                     string incidentTitle;
                     string dff;
                     //    incidentTitle = $"The Incident titled <b>\"{args.UserId}\"</b> that \"{senderUser.FullName}\" assigned to you is now overdue by \"{daysRemaining} day\". Note that this was a \"{(args.Incident.Status == 1 ? "New" : args.Incident.Status == 2 ? "In Planning" : args.Incident.Status == 3 ? "Audit Plan Notified" : args.Incident.Status == 4 ? "Cancelled" : args.Incident.Status == 5 ? "In Progress" : args.Incident.Status == 6 ? "Completed" : " ")}\" audit with a due date of \"{args.Incident.ReportedDate.Value.Date.ToString("dd/MM/yyyy")}\". Please report any issue or questions to the audit assignor. ";
-                    incidentTitle = $"The incident <b>\"{args.IncidentType}\"</b>  is now awaiting your review. As this incident is significantly overdue by {daysRemaining} days from the reported date of \"{args.Incident.ReportedDate.Value.Date.ToString("dd/MM/yyyy")}\", your immediate action is requested to move this process forward.";
+                    incidentTitle = $"The  <b>\"{args.IncidentType} {args.Incident.AutoCode}\"</b>  is now awaiting your review. As this incident is significantly overdue by {daysRemaining} days from the reported date of \"{args.Incident.ReportedDate.Value.Date.ToString("dd/MM/yyyy")}\", your immediate action is requested to move this process forward.";
                     var logoUrl = $"https://mynextlevel.online/TenantCustomization/GetLogo?tenantId={args.Incident.TenantId}&UserId={args.UserId.Value}";
                     var mailMessage = new StringBuilder();
 
