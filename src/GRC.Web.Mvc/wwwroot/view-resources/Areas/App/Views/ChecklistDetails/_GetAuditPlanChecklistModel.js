@@ -139,13 +139,18 @@
             modal.find(':button:contains("View")').click(function () {
                 auditPlanId = modal.find("#auditPlanId").val();
                 auditscheduleId = modal.find("#InternalAuditScheduleCLId").val();
-                checklistId =modal.find("input[type='radio'][name='chkName']:checked").val();
+
+                var checkedRadio = modal.find("input[type='radio'][name='chkName']:checked");
+                checklistId = checkedRadio.length > 0 ? checkedRadio.val() : undefined;
                 clType = $("#clType").val()
                 debugger;
                if(checklistId!=undefined)
                 {
               //  if (clType == "1") {
                 _viewChecklistModal.open({ checklistId: checklistId, chklistType: clType, Title: $("#CheckT").val(), Description: $("#CheckD").val()});
+                }
+                else {
+                    abp.message.warn('Please select a checklist first.');
                 }
                    // link = "/App/InternalAuditPlans/InternalAuditPlanChecklist/?auditPlanId=" + auditPlanId + "&checklistId=" + checklistId + "&auditscheduleId=" + auditscheduleId;
              //   }
@@ -171,7 +176,9 @@
                 if (clType == "2") {
                     auditPlanId = modal.find("#auditPlanId").val();
                     auditscheduleId = modal.find("#InternalAuditScheduleCLId").val();
-                    checklistId = modal.find("input[type='radio'][name='chkName']:checked").val();
+
+                    var checkedRadio = modal.find("input[type='radio'][name='chkName']:checked");
+                    checklistId = checkedRadio.length > 0 ? checkedRadio.val() : undefined;
                     if (checklistId != undefined) {
 
                         $.ajax({
@@ -200,7 +207,9 @@
             modal.find(':button:contains("Save")').click(function () {
                 auditPlanId = modal.find("#auditPlanId").val();
                 auditscheduleId = modal.find("#InternalAuditScheduleCLId").val();
-                checklistId = modal.find("input[name='chkName']:checked").val();
+
+                var checkedRadio = modal.find("input[name='chkName']:checked");
+                checklistId = checkedRadio.length > 0 ? checkedRadio.val() : undefined;
                 clType = $("#clType").val()
                 debugger;
                 if(checklistId!=undefined)

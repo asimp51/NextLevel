@@ -10,6 +10,7 @@ using GRC.Common.Dtos;
 using GRC.Inspection.Dtos;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using GRC.MRM.Dtos;
+using GRC.LookUps.Dtos;
 
 
 namespace GRC.InternalAudit
@@ -46,5 +47,11 @@ namespace GRC.InternalAudit
         Task<IEnumerable<SelectListItem>> GetAllOrganizationUnitForTableDropdown();
         Task<IEnumerable<Employee>> UserListWithDepartment();
         Task<AuditReportTypeDataViewModel> GetInternalAuditScheduleForViewDateWise(DateTime? fdate, DateTime? todate, long? departmentIds, int? auditCriteriaIds);
+
+        Task<bool> IsUserAuditorOrMR(long userId);
+        Task<List<LTAuditCriteriaLTAuditTypeLookupTableDto>> GetAuditCriteriasByType(int auditTypeId);
+        Task<List<int>> GetMemberedAuditCriteria(int scheduleId);
+        Task<List<long>> GetMemberedOrganizationUnits(int scheduleId);
+        Task<AuditReportFilterDataDto> GetAuditReportFilterData();
     }
 }

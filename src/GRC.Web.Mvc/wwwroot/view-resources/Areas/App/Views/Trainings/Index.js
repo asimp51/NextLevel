@@ -122,8 +122,51 @@
 
             // Filter by SkillSets if selected (column filtering)
             if (SkillSets.length != 0) {
-                // TODO: Implement SkillSets column filtering if needed
-                // This would hide/show specific skill columns based on selection
+                // Hide all skill columns first
+                $("th[id^='SS'], td[id^='SS']").hide();
+
+                // Show only selected skill columns
+                $.each(SkillSets, function(index, skillSetId) {
+                    $("th#SS" + skillSetId + ", td#SS" + skillSetId).show();
+                });
+
+                // Update category header colspans
+                $("th[data-category]").each(function() {
+                    var $categoryHeader = $(this);
+                    var categoryName = $categoryHeader.data('category');
+
+                    // Count visible columns in this category
+                    var visibleCount = 0;
+                    $("th[data-category-name='" + categoryName + "']").each(function() {
+                        if ($(this).is(':visible')) {
+                            visibleCount++;
+                        }
+                    });
+
+                    // Update colspan
+                    if (visibleCount > 0) {
+                        $categoryHeader.attr('colspan', visibleCount);
+                        $categoryHeader.show();
+                    } else {
+                        $categoryHeader.hide();
+                    }
+                });
+            } else {
+                // Show all skill columns when no filter selected
+                $("th[id^='SS'], td[id^='SS']").show();
+
+                // Reset category header colspans to original values
+                $("th[data-category]").each(function() {
+                    var $categoryHeader = $(this);
+                    var categoryName = $categoryHeader.data('category');
+
+                    // Count all columns in this category
+                    var totalCount = $("th[data-category-name='" + categoryName + "']").length;
+
+                    // Update colspan
+                    $categoryHeader.attr('colspan', totalCount);
+                    $categoryHeader.show();
+                });
             }
 
             //if (Users.length != 0) {

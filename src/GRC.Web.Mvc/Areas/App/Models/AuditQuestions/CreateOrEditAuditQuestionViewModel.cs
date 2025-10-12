@@ -19,6 +19,15 @@ namespace GRC.Web.Areas.App.Models.AuditQuestions
 
         public int AQ { get; set; }
 
+        // Pagination properties
+        public int? CurrentPage { get; set; }
+        public int? TotalPages { get; set; }
+        public bool HasPrevious { get; set; }
+        public bool HasNext { get; set; }
+        public bool IsAnswered { get; set; }
+        public decimal ProgressPercent { get; set; }
+        public int TotalAnswered { get; set; }
+        public decimal CompletionPercent { get; set; }
 
         public bool IsEditMode => AuditQuestion.Id.HasValue;
     }

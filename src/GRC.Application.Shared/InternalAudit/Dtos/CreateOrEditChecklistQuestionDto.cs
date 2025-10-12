@@ -9,12 +9,13 @@ namespace GRC.InternalAudit.Dtos
     {
 
 		public int ChecklistSubClauseId { get; set; }
-		
-		
+
+		public bool IsClauseQuestion { get; set; }
+
 		[StringLength(ChecklistQuestionConsts.MaxQuestionLength, MinimumLength = ChecklistQuestionConsts.MinQuestionLength)]
 		public string Question { get; set; }
-		
-		
+
+
 
     }
 }

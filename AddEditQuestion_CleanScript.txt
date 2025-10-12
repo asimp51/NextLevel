@@ -1,0 +1,17 @@
+<script>
+    // Initialize pagination data for this partial view
+    window.AuditQuestionPaginationData = {
+        currentPage: @(Model.CurrentPage ?? 1),
+        totalPages: @(Model.TotalPages ?? 0),
+        hasPrevious: @(Model.HasPrevious ? "true" : "false"),
+        hasNext: @(Model.HasNext ? "true" : "false"),
+        isAnswered: @(Model.IsAnswered ? "true" : "false"),
+        questionId: @Model.QuestionId,
+        checklistSubClauseId: @Model.ChecklistSubClauseId,
+        internalAuditPlanChecklistId: @Model.InternalAuditPlanChecklistId,
+        isView: $("#isView").val()
+    };
+
+    // Trigger event for AuditQuestion.js to initialize pagination
+    $(document).trigger('auditQuestionPartialLoaded', window.AuditQuestionPaginationData);
+</script>

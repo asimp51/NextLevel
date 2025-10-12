@@ -90,18 +90,7 @@ namespace GRC.Web.Areas.App.Controllers
 
 
 			var filteredInternalAuditSchedules = await _internalAuditSchedulesAppService.GetAll(input);
-			ViewBag.Auditor = false;
-			var AuditorRole = (from u in _userRepository.GetAllList()
-                               join ur in _userRoleRepository.GetAllList() on u.Id equals ur.UserId
-                               join r in _roleRepository.GetAllList() on ur.RoleId equals r.Id
-                               where (r.Name == StaticRoleNames.Tenants.Auditor || r.Name== StaticRoleNames.Tenants.ManagementRepresentative) && u.Id == AbpSession.UserId
-                               select u).FirstOrDefault();
-            if (AuditorRole != null)
-            {
-				ViewBag.Auditor = true;
-
-
-			}
+			ViewBag.Auditor = await _internalAuditSchedulesAppService.IsUserAuditorOrMR(AbpSession.UserId.Value);
 
             return View(filteredInternalAuditSchedules);
 			
@@ -136,31 +125,16 @@ namespace GRC.Web.Areas.App.Controllers
 		public async Task<PartialViewResult> CreateOrEditByAudit(int? id,int auditTypeId)
 		{
 			GetInternalAuditScheduleForEditOutput getInternalAuditScheduleForEditOutput;
-			List<OrganizationUnit> OrganizationUnits = null;
-			List<LTAuditCriteriaLTAuditTypeLookupTableDto> AuditCriterias = null;
+			List<OrganizationUnit> OrganizationUnits = _organizationUnitRepository.GetAllList();
+			List<LTAuditCriteriaLTAuditTypeLookupTableDto> AuditCriterias = await _internalAuditSchedulesAppService.GetAuditCriteriasByType(auditTypeId);
 			List<long> MemberedOrganizationUnits = null;
 			List<int> MemberedAuditCriteria = null;
+
 			if (id.HasValue)
 			{
 				getInternalAuditScheduleForEditOutput = await _internalAuditSchedulesAppService.GetInternalAuditScheduleForEdit(new EntityDto { Id = (int)id });
-				OrganizationUnits = _organizationUnitRepository.GetAllList();
-				AuditCriterias = (from o in _ltAuditCriteriaRepository.GetAll()
-								//  join o1 in _lookup_ltAuditTypeRepository.GetAll() on o.LTAuditTypeId equals o1.Id
-								  where o.LTAuditTypeId== auditTypeId
-								  select new LTAuditCriteriaLTAuditTypeLookupTableDto
-								  {
-									  Id = o.Id,
-									  DisplayName = o.AuditCriteriaName
-
-								  }).ToList();
-
-				MemberedAuditCriteria = (from o in _internalAuditScheduleAuditCriteriasRepository.GetAll()
-										 where o.InternalAuditScheduleId == id
-										 select o.LTAuditCriteriaId).ToList();
-
-				MemberedOrganizationUnits = (from o in _internalAuditScheduleDepartmentsRepository.GetAll()
-											 where o.InternalAuditScheduleId == id
-											 select o.OrganizationUnitId).ToList();
+				MemberedAuditCriteria = await _internalAuditSchedulesAppService.GetMemberedAuditCriteria(id.Value);
+				MemberedOrganizationUnits = await _internalAuditSchedulesAppService.GetMemberedOrganizationUnits(id.Value);
 			}
 			else
 			{
@@ -168,17 +142,6 @@ namespace GRC.Web.Areas.App.Controllers
 				{
 					InternalAuditSchedule = new CreateOrEditInternalAuditScheduleDto()
 				};
-				OrganizationUnits = _organizationUnitRepository.GetAllList();
-				AuditCriterias = (from o in _ltAuditCriteriaRepository.GetAll()
-									  //  join o1 in _lookup_ltAuditTypeRepository.GetAll() on o.LTAuditTypeId equals o1.Id
-								  where o.LTAuditTypeId == auditTypeId
-								  select new LTAuditCriteriaLTAuditTypeLookupTableDto
-								  {
-									  Id = o.Id,
-									  DisplayName = o.AuditCriteriaName
-
-								  }).ToList();
-
 				getInternalAuditScheduleForEditOutput.InternalAuditSchedule.Date = DateTime.Now;
 			}
 
@@ -560,22 +523,14 @@ namespace GRC.Web.Areas.App.Controllers
              
         public async Task<ActionResult> GetAllAuditReport()
         {
+            var filterData = await _internalAuditSchedulesAppService.GetAuditReportFilterData();
+
             var model = new InternalAuditScheduleReportFilter()
             {
-                AuditCriteria = await _ltAuditCriteriaRepository.GetAll().Select(x => new AuditCriteriaDto
-                {
-                    Id = x.Id,
-                    AuditCriteriaName = x.AuditCriteriaName
-                }).ToListAsync(),
-				Department = await _organizationUnitRepository.GetAll().Select(x=> new DepartmentDto
-				{
-					Id=x.Id,
-					DisplayName  = x.DisplayName
-				}).ToListAsync()
-
+                AuditCriteria = filterData.AuditCriteria,
+                Department = filterData.Department
             };
-            //var getInternalAuditScheduleForViewDto = await _internalAuditSchedulesAppService.GetInternalAuditScheduleForViewDateWise(fdate, todate);
-            //         return Json(getInternalAuditScheduleForViewDto);
+
             return View(model);
         }
 		[HttpGet]

@@ -8,18 +8,27 @@ using System.Collections.Generic;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using GRC.MRM.Dtos;
 using GRC.QMS.InternalAudit.Question.Dtos;
+using GRC.QMS.App.InternalAudit.Dtos;
+using GRC.Authorization.Users.Dto;
 
 namespace GRC.InternalAudit
 {
     public interface IInternalAuditPlansAppService : IApplicationService 
     {
         Task<PagedResultDto<GetInternalAuditPlanForViewDto>> GetAll(GetAllInternalAuditPlansInput input);
+        /// <summary>
+        /// Get list of question numbers (page numbers) that are answered
+        /// </summary>
+        Task<List<int>> GetAnsweredQuestions(
+            int checklistSubClauseId,
+            int planId,
+            int internalAuditPlanChecklistId);
 
         Task<GetInternalAuditPlanForViewDto> GetInternalAuditPlanForView(int id);
 
 		Task<GetInternalAuditPlanForEditOutput> GetInternalAuditPlanForEdit(EntityDto input);
         Task<GetChecklistQuestionForEditOutput> AddEditQuestion(int id, int ChecklistSubClauseId, int PlanId,
-     int InternalAuditPlanChecklistId, string flow = "", int CLC = 1);
+     int InternalAuditPlanChecklistId, string flow = "", int CLC = 1, int PageNumber = 1);
 
         Task<GetChecklistQuestionForEditOutput> AddEditQuestionByProcess(int id, int OrganizationProcessId, int PlanId,
             int ChecklistSubClauseId, int InternalAuditPlanChecklistId, string flow = "", int CLC = 1);
@@ -47,6 +56,30 @@ namespace GRC.InternalAudit
         Task UpdatePlanWithFileInfo(int planId, InternalAuditPlanFileDto fileDto);
 
         Task<byte[]> DownloadAuditPlanDocument(string fileUrl);
+
+        Task<object> GetChecklistViewData(int checklistId, int chklistType);
+
+        Task<string> GetMemberedAuditCriteriaNamesForPlan(int scheduleId);
+        Task<string> GetMemberedOrganizationUnitNamesForPlan(int scheduleId);
+        Task<long?> GetPlanAuditor(int planId);
+        Task<List<long>> GetPlanAuditTeam(int planId);
+        Task<List<string>> GetAuditorsNames(int planId);
+        Task<List<string>> GetAuditTeamNames(int planId);
+        Task<List<UserListDto>> GetAuditorsUserList(int planId);
+        Task<List<UserListDto>> GetAuditTeamUserList(int planId);
+        Task<List<string>> GetDepartmentsNames(int scheduleId);
+        Task<List<string>> GetCriteriaNames(int scheduleId);
+
+        Task<List<GetInternalAuditScheduleForViewDto>> GetAllSchedulesForIndex();
+        Task<List<InternalAuditActivityDto>> GetPlanActivities(int planId);
+        Task<GetInternalAuditScheduleForViewDto> GetPlanDetails(int planId);
+        Task<List<InternalAuditActivityDto>> GetPlanActivitiesForReport(int planId);
+        Task<GetInternalAuditScheduleForViewDto> GetAuditPlanReportData(int planId, long? userId, int? tenantId);
+        Task<List<OrganizationProcessDto>> GetOrganizationProcessesForChecklist(int checklistId);
+        Task UpdateScheduleStatusForNotification(int planId);
+        Task<InternalAuditPlanChecklistDto> GetAuditPlanChecklist(int planId);
+        Task<object> CheckAuditFinishStatus(int planId, bool isProcess);
+        Task<int> InitializePlanChecklist(int auditPlanId, int checklistId, int? auditScheduleId, bool isthere, int? tenantId);
 
     }
 }

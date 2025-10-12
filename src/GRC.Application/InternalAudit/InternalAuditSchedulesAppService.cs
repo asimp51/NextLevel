@@ -41,6 +41,7 @@ using Abp.MultiTenancy;
 using Abp.Runtime.Session;
 using GRC.EntityFrameworkCore.StoreProcedure;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using GRC.LookUps.Dtos;
 
 namespace GRC.InternalAudit
 {
@@ -1104,6 +1105,81 @@ namespace GRC.InternalAudit
             }
             return model;
 
+        }
+
+        /// <summary>
+        /// Check if user is Auditor or Management Representative
+        /// </summary>
+        public async Task<bool> IsUserAuditorOrMR(long userId)
+        {
+            var auditorRole = await (from u in _userRepository.GetAll()
+                                     join ur in _userRoleRepository.GetAll() on u.Id equals ur.UserId
+                                     join r in _roleRepository.GetAll() on ur.RoleId equals r.Id
+                                     where (r.Name == StaticRoleNames.Tenants.Auditor || r.Name == StaticRoleNames.Tenants.ManagementRepresentative)
+                                           && u.Id == userId
+                                     select u).FirstOrDefaultAsync();
+
+            return auditorRole != null;
+        }
+
+        /// <summary>
+        /// Get audit criterias by audit type
+        /// </summary>
+        public async Task<List<LTAuditCriteriaLTAuditTypeLookupTableDto>> GetAuditCriteriasByType(int auditTypeId)
+        {
+            return await (from o in _ltAuditCriteriaRepository.GetAll()
+                          where o.LTAuditTypeId == auditTypeId
+                          select new LTAuditCriteriaLTAuditTypeLookupTableDto
+                          {
+                              Id = o.Id,
+                              DisplayName = o.AuditCriteriaName
+                          }).ToListAsync();
+        }
+
+        /// <summary>
+        /// Get membered audit criterias for schedule
+        /// </summary>
+        public async Task<List<int>> GetMemberedAuditCriteria(int scheduleId)
+        {
+            return await (from o in _internalAuditScheduleAuditCriteriasRepository.GetAll()
+                          where o.InternalAuditScheduleId == scheduleId
+                          select o.LTAuditCriteriaId).ToListAsync();
+        }
+
+        /// <summary>
+        /// Get membered organization units for schedule
+        /// </summary>
+        public async Task<List<long>> GetMemberedOrganizationUnits(int scheduleId)
+        {
+            return await (from o in _internalAuditScheduleDepartmentsRepository.GetAll()
+                          where o.InternalAuditScheduleId == scheduleId
+                          select o.OrganizationUnitId).ToListAsync();
+        }
+
+        /// <summary>
+        /// Get audit report filter data (criteria and departments)
+        /// </summary>
+        public async Task<AuditReportFilterDataDto> GetAuditReportFilterData()
+        {
+            var auditCriteria = await _ltAuditCriteriaRepository.GetAll()
+                .Select(x => new AuditCriteriaDto
+                {
+                    Id = x.Id,
+                    AuditCriteriaName = x.AuditCriteriaName
+                }).ToListAsync();
+
+            var departments = await _organizationUnitRepository.GetAll()
+                .Select(x => new DepartmentDto
+                {
+                    Id = x.Id,
+                    DisplayName = x.DisplayName
+                }).ToListAsync();
+
+            return new AuditReportFilterDataDto
+            {
+                AuditCriteria = auditCriteria,
+                Department = departments
+            };
         }
 
     }

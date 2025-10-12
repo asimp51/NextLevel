@@ -310,7 +310,7 @@
                             </td>
                             @foreach(var itm in skillset)
                             {
-                                <td colspan="@itm.Count()" class="textcenter" style="font-weight: bold;background-color: #f3f2f7;">
+                                <td colspan="@itm.Count()" class="textcenter category-header" data-category="@itm.Key" style="font-weight: bold;background-color: #f3f2f7;">
                                 @itm.Key
                             </td>
                             }
@@ -326,11 +326,11 @@
                             {
                                 @foreach(var itm1 in itm)
                                 {
-                             <th id="SS@(itm1.Id)">
+                             <th id="SS@(itm1.Id)" data-category-name="@itm.Key">
                                <span class="verti" id="S@(itm1.Id)"> @itm1.Title</span>
                             </th>
                                 }
-                            
+
                             }
                              <td rowspan="2">
                                 <span class="verti"> <b>Count of Capability ( level 3+ )</b> <span style="font-weight:50; color:red"> Count of  <br />skills that the individual is <u>currenlty</u> <br />capable</span></span>
@@ -357,7 +357,7 @@
                             {
                                 @foreach(var itm1 in itm)
                                 {
-                                    <td id="SS@(itm1.Id)">
+                                    <td id="SS@(itm1.Id)" data-category-name="@itm.Key">
                                     <span class="verti">Cur <br> Tar</span>
 
                                 </td>
