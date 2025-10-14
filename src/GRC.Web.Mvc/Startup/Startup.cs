@@ -168,10 +168,11 @@ namespace GRC.Web.Startup
             services.AddScoped<TodoDataSource>();
             services.AddScoped<IncidentDataSource>();
             services.AddScoped<ViewMinutesDataSource>();
-
+            services.AddScoped<DocumentManagementDataSource>();
             
 
-           
+
+
             services.AddSingleton(typeof(IConverter), new SynchronizedConverter(new PdfTools()));
             services.AddDevExpressControls();
             ScriptPermissionManager.GlobalInstance = new ScriptPermissionManager(ExecutionMode.Unrestricted);

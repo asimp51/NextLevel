@@ -1,15 +1,16 @@
-﻿using System;
-using System.Threading.Tasks;
-using Abp.Application.Services;
+﻿using Abp.Application.Services;
 using Abp.Application.Services.Dto;
+using GRC.Authorization.Users.Dto;
 using GRC.DocumentControl.Dtos;
 using GRC.Dto;
-using System.Collections.Generic;
+using GRC.MRM.Dtos;
+using GRC.WorkManagement.Dtos;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using GRC.WorkManagement.Dtos;
-using GRC.Authorization.Users.Dto;
-using GRC.MRM.Dtos;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using static GRC.GRCDashboardCustomizationConsts.Widgets;
 
 namespace GRC.DocumentControl
 {
@@ -66,6 +67,7 @@ namespace GRC.DocumentControl
 		Task<dynamic> ByDocCategoryCount();
 
 		Task<dynamic> DocImplementationProgress();
+        Task<List<GetDocumentManagementForViewDto>> GetObjectiveType(int? Id);
 
-	}
+    }
 }

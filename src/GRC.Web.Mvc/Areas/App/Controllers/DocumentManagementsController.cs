@@ -1,89 +1,95 @@
-﻿using System;
-using System.Threading.Tasks;
+﻿using Abp.Application.Services.Dto;
 using Abp.AspNetCore.Mvc.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using GRC.Web.Areas.App.Models.DocumentManagements;
-using GRC.Web.Controllers;
-using GRC.Authorization;
-using GRC.DocumentControl;
-using GRC.DocumentControl.Dtos;
-using Abp.Application.Services.Dto;
-using Abp.Extensions;
-using System.Collections.Generic;
-using Abp.Domain.Repositories;
-using System.Linq;
-using Azure.AI.OpenAI;
-using Azure;
-using System.Linq.Dynamic.Core;
-using Syncfusion.EJ2.PdfViewer;
-using System.IO;
-using GRC.Authorization.Users;
-using GRC.MultiTenancy;
-using Microsoft.Extensions.Hosting;
-using Abp.Runtime.Session;
-using Syncfusion.DocIO.DLS;
-using Syncfusion.DocIO;
-using Syncfusion.XlsIO;
-using MariGold.OpenXHTML;
-using Microsoft.AspNetCore.Http;
-using Newtonsoft.Json;
-using Syncfusion.EJ2.DocumentEditor;
-using Microsoft.AspNetCore.Cors;
-using WDocument = Syncfusion.DocIO.DLS.WordDocument;
-using WFormatType = Syncfusion.DocIO.FormatType;
-using Syncfusion.EJ2.Spreadsheet;
-using Microsoft.Extensions.Caching.Memory;
-using Microsoft.Extensions.Caching.Distributed;
-using Microsoft.AspNetCore.Mvc.ViewFeatures;
-using Syncfusion.EJ2.Diagrams;
-using System.ComponentModel;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using GRC.MRM;
-using System.Net;
-
-using GRC.Status;
-using System.Collections;
-using GRC.WorkManagement;
-using Abp.IO.Extensions;
-using Abp.UI;
-using DinkToPdf;
-using DinkToPdf.Contracts;
-using GRC.WorkManagement.Dtos;
-using GRC.Web.Areas.App.Models.ProjectFiles;
-using GRC.Web.Areas.App.Models.Projects;
-using Abp.Organizations;
-using static SkiaSharp.HarfBuzz.SKShaper;
-using DocumentFormat.OpenXml.Drawing.Diagrams;
-using static GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats.AuditStatsViewComponent;
-using static DevExpress.Xpo.Helpers.AssociatedCollectionCriteriaHelper;
-using static IdentityServer4.Models.IdentityResources;
-using System.Threading;
-using static DevExpress.Xpo.Helpers.CannotLoadObjectsHelper;
-using GRC.Configuration;
-using Microsoft.Extensions.Configuration;
-using Abp.Runtime.Security;
-using DevExpress.DashboardWeb;
-using OpenAI.Chat;
-using System.ClientModel;
-using DocumentFormat.OpenXml.ExtendedProperties;
-using Microsoft.EntityFrameworkCore;
 using Abp.Authorization.Users;
-using Syncfusion.EJ2.FileManager.Base;
-using Syncfusion.EJ2.FileManager.PhysicalFileProvider;
-using System.Text.Json;
+using Abp.Dependency;
+using Abp.Domain.Repositories;
+using Abp.Domain.Uow;
+using Abp.Extensions;
+using Abp.IO.Extensions;
+using Abp.Linq;
+using Abp.Organizations;
+using Abp.Runtime.Security;
+using Abp.Runtime.Session;
+using Abp.UI;
+using Azure;
+using Azure.AI.OpenAI;
 using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
 using Azure.Storage.Blobs.Specialized;
-using System.Text;
-using System.IO.Compression;
-using System.Text.RegularExpressions;
-using GRC.FileStorage;
-using GRC.TrainingManagement.Dtos;
-using Microsoft.WindowsAzure.Storage.Blob;
-using NPOI.POIFS.FileSystem;
+using DevExpress.DashboardWeb;
+using DevExpress.XtraReports.Parameters;
+using DevExpress.XtraReports.UI;
+using DinkToPdf;
+using DinkToPdf.Contracts;
+using DocumentFormat.OpenXml.Drawing.Diagrams;
+using DocumentFormat.OpenXml.ExtendedProperties;
 using DocumentFormat.OpenXml.Office2010.Excel;
+using GRC.Authorization;
+using GRC.Authorization.Users;
+using GRC.Authorization.Users.Dto;
+using GRC.Configuration;
+using GRC.DocumentControl;
+using GRC.DocumentControl.Dtos;
+using GRC.FileStorage;
+using GRC.MRM;
 using GRC.MRM.Dtos;
-using Abp.Linq;
+using GRC.MultiTenancy;
+using GRC.ObjectiveManagement.Dtos;
+using GRC.Status;
+using GRC.TrainingManagement.Dtos;
+using GRC.Web.Areas.App.Models.DocumentManagements;
+using GRC.Web.Areas.App.Models.ProjectFiles;
+using GRC.Web.Areas.App.Models.Projects;
+using GRC.Web.Areas.App.PredefinedReports;
+using GRC.Web.Controllers;
+using GRC.WorkManagement;
+using GRC.WorkManagement.Dtos;
+using MariGold.OpenXHTML;
+using Microsoft.AspNetCore.Cors;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
+using Microsoft.WindowsAzure.Storage.Blob;
+using Newtonsoft.Json;
+using NPOI.POIFS.FileSystem;
+using OpenAI.Chat;
+using Syncfusion.DocIO;
+using Syncfusion.DocIO.DLS;
+using Syncfusion.EJ2.Diagrams;
+using Syncfusion.EJ2.DocumentEditor;
+using Syncfusion.EJ2.FileManager.Base;
+using Syncfusion.EJ2.FileManager.PhysicalFileProvider;
+using Syncfusion.EJ2.PdfViewer;
+using Syncfusion.EJ2.Spreadsheet;
+using Syncfusion.XlsIO;
+using System;
+using System.ClientModel;
+using System.Collections;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Linq.Dynamic.Core;
+using System.Net;
+using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Threading.Tasks;
+using static DevExpress.Xpo.Helpers.AssociatedCollectionCriteriaHelper;
+using static DevExpress.Xpo.Helpers.CannotLoadObjectsHelper;
+using static GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats.AuditStatsViewComponent;
+using static IdentityServer4.Models.IdentityResources;
+using static SkiaSharp.HarfBuzz.SKShaper;
+using WDocument = Syncfusion.DocIO.DLS.WordDocument;
+using WFormatType = Syncfusion.DocIO.FormatType;
 
 
 namespace GRC.Web.Areas.App.Controllers
@@ -92,6 +98,14 @@ namespace GRC.Web.Areas.App.Controllers
     [AbpMvcAuthorize(AppPermissions.Pages_DocumentManagements)]
     public class DocumentManagementsController : GRCControllerBase
     {
+        
+        private readonly IAbpSession _abpSession;
+        private readonly IRepository<Project, int> _lookup_projectRepository;
+        private readonly IRepository<DocumentCategory, int> _lookup_documentCategoryRepository;
+        private readonly IRepository<User, long> _lookup_userRepository;
+        private readonly IRepository<DocumentType, int> _lookup_documentTypeRepository;
+        private readonly IRepository<DisposalMethod, int> _lookup_disposalMethodRepository;
+        private readonly IUnitOfWorkManager _unitOfWorkManager;
         private readonly IDocumentManagementsAppService _documentManagementsAppService;
         private readonly IRepository<DocumentFlowLine> _documentFlowLineRepository;
         private readonly IRepository<MediaType> _mediaTypeRepository;
@@ -115,7 +129,7 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRepository<UserOrganizationUnit, long> _userOrganizationUnitRepository;
         private readonly PhysicalFileProvider _operation;
         private readonly IBlobMethods _blobMethods;
-
+        private readonly IIocResolver _iocResolver;
         List<FileManagerDirectoryContent> directoryContentItems = new List<FileManagerDirectoryContent>();
         BlobContainerClient container;
         AccessDetails AccessDetails = new AccessDetails();
@@ -135,8 +149,18 @@ namespace GRC.Web.Areas.App.Controllers
         List<FileManagerDirectoryContent> copiedFiles = new List<FileManagerDirectoryContent>();
         DateTime lastUpdated = DateTime.MinValue;
         DateTime prevUpdated = DateTime.MinValue;
-        public DocumentManagementsController(IBlobMethods blobMethods,IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository,IAppConfigurationAccessor configurationAccessor, IAbpSession session, IHttpContextAccessor contextAccessor, IRepository<Project> projectRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<ProjectFileWorkflow> projectFileWorkflowRepository, IProjectFilesAppService projectFilesAppService, IConverter converter, IProjectsAppService projectsAppService, IRepository<ProjectFile> projectFileRepository, IRepository<Todolist> todolistRepository, TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IRepository<DocumentChangeRight> documentChangeRightRepository, IRepository<DocumentViewRight> documentViewRightRepository, IRepository<DocumentManagementReviewer> documentManagementReviewerRepository, IRepository<MediaType> mediaTypeRepository, IRepository<DocumentFlowLine> documentFlowLineRepository, IDocumentManagementsAppService documentManagementsAppService)
+       
+
+        public DocumentManagementsController(IAbpSession abpSession, IRepository<Project, int> lookup_projectRepository, IRepository<User, long> lookup_userRepository, IRepository<DocumentCategory, int> lookup_documentCategoryRepository, IRepository<DocumentType, int> lookup_documentTypeRepository, IRepository<DisposalMethod, int> lookup_disposalMethodRepository, IUnitOfWorkManager unitOfWorkManager, IIocResolver iocResolver,IBlobMethods blobMethods,IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository,IAppConfigurationAccessor configurationAccessor, IAbpSession session, IHttpContextAccessor contextAccessor, IRepository<Project> projectRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<ProjectFileWorkflow> projectFileWorkflowRepository, IProjectFilesAppService projectFilesAppService, IConverter converter, IProjectsAppService projectsAppService, IRepository<ProjectFile> projectFileRepository, IRepository<Todolist> todolistRepository, TenantManager tenantManager, UserManager userManager, IHostEnvironment env, IRepository<DocumentChangeRight> documentChangeRightRepository, IRepository<DocumentViewRight> documentViewRightRepository, IRepository<DocumentManagementReviewer> documentManagementReviewerRepository, IRepository<MediaType> mediaTypeRepository, IRepository<DocumentFlowLine> documentFlowLineRepository, IDocumentManagementsAppService documentManagementsAppService)
         {
+            _abpSession = abpSession;
+            _lookup_projectRepository = lookup_projectRepository;
+            _lookup_documentCategoryRepository = lookup_documentCategoryRepository;
+            _lookup_userRepository = lookup_userRepository;
+            _lookup_documentTypeRepository = lookup_documentTypeRepository;
+            _lookup_disposalMethodRepository = lookup_disposalMethodRepository;
+            _unitOfWorkManager = unitOfWorkManager;
+            _iocResolver = iocResolver;
             _blobMethods = blobMethods;
             _userOrganizationUnitRepository = userOrganizationUnitRepository;
             _projectRepository = projectRepository;
@@ -2781,6 +2805,93 @@ return PartialView("_FileExplorer");
         {
             return (await _projectRepository.GetAsync(id)).Code;
         }
+        public async Task<ActionResult> Report()
+        {
+            var report = new DocumentManagementReport();
+            int tenantId = 0;
+            long userId = 0;
+            tenantId = (int)_abpSession.TenantId;
+            userId = (long)_abpSession.UserId;
+
+            report.Parameters["TenantId"].Value = tenantId;
+            report.Parameters["UserId"].Value = userId;
+            // Get objectives for dropdown
+            var documentType = await _documentManagementsAppService.GetAllDocumentTypeForTableDropdown();
+
+            // Configure the parameter with lookup settings
+            var objParam = report.Parameters["DocumentTypeId"];
+            if (objParam != null)
+            {
+                objParam.LookUpSettings = new DynamicListLookUpSettings
+                {
+                    DataSource = documentType,
+                    DisplayMember = "DisplayName",
+                    ValueMember = "Id"
+                };
+                objParam.Visible = true; // Ensure parameter is visible
+                objParam.MultiValue = false; // Ensure single selection
+                objParam.Description = "Select Document Type"; // Optional: Friendly name
+
+                // Set default value
+                if (documentType.Any())
+                {
+                    objParam.Value = documentType.First().Id;
+                }
+            }
+            report.RequestParameters = true;
+            // Handle parameter submission
+            
+            report.DataSourceDemanded += (s, e) =>
+            {
+                int tenantId = 0;
+                long userId = 0;
+                tenantId = (int)_abpSession.TenantId;
+                userId = (long)_abpSession.UserId;
+
+                report.Parameters["TenantId"].Value = tenantId;
+                report.Parameters["UserId"].Value = userId;
+                UpdateReportData(s as DocumentManagementReport, null);
+            };
+
+            var initialObjectiveId = objParam?.Value != null ? Convert.ToInt32(objParam.Value) : (documentType.Any() ? documentType.First().Id : 0);
+            if (initialObjectiveId > 0)
+            {
+                var initialObjective = await _documentManagementsAppService.GetObjectiveType(initialObjectiveId);
+                report.DataSource = initialObjective;
+            }
+
+            return View(report);
+        }
+        private void UpdateReportData(DocumentManagementReport report, ParametersRequestEventArgs e)
+        {
+            int selectedId = 0;
+
+            // Get the selected ID either from event args or from report parameter
+            if (e != null)
+            {
+                var parameter = e.ParametersInformation.FirstOrDefault(p => p.Parameter.Name == "DocumentTypeId");
+                if (parameter != null)
+                {
+                    selectedId = Convert.ToInt32(parameter.Parameter.Value);
+                }
+            }
+            else if (report.Parameters["DocumentTypeId"]?.Value != null)
+            {
+                selectedId = Convert.ToInt32(report.Parameters["DocumentTypeId"].Value);
+            }
+
+            if (selectedId > 0)
+            {
+               // GetDocumentManagementForViewDto objective = _documentManagementsAppService.GetObjectiveType(selectedId).GetAwaiter().GetResult();
+                var documentmanagement = _documentManagementsAppService.GetObjectiveType(selectedId).GetAwaiter().GetResult();
+                if (documentmanagement != null && documentmanagement.Count > 0)
+                {
+                    // Update main report
+                    report.DataSource = documentmanagement;
+                }
+                
+            }
+        }
 
         //[IgnoreAntiforgeryToken]
         //public IActionResult Open(IFormCollection openRequest)
@@ -2807,22 +2918,12 @@ return PartialView("_FileExplorer");
         //    string tenant = "Next Level";
 
         //    tenant = _tenantManager.GetByIdAsync(AbpSession.TenantId.Value).Result.TenancyName;
-        //    var getDocumentManagementForEditOutput = await _documentManagementsAppService.GetDocumentManagementForEdit(new EntityDto { Id = Convert.ToInt32(data[1]) });
+        //    var getDocumentManagementForEditOutput = await _documentManagementsAppService.GetDocumentManagementForEdit(new EntityDto { Id = (int)data[1] });
 
         //    //// Add your code to get files from database
         //    var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant, "DocumentManagement", getDocumentManagementForEditOutput.OrganizationUnitDisplayName, getDocumentManagementForEditOutput.DocumentCategoryDocumentCategoryName, saveSettings.FileName);
-        //    FileStream outputStream = new FileStream(dir, FileMode.Create);
-        //    Syncfusion.DocIO.DLS.WordDocument document = new Syncfusion.DocIO.DLS.WordDocument(outputStream, Syncfusion.DocIO.FormatType.Docx);
-        //    //Iterates into all the revisions in Word document
-        //    //for (int i = document.Revisions.Count - 1; i >= 0; i--)
-        //    //{
-        //    //    //Checks the author of current revision and accepts it.
-        //    //    if (document.Revisions[i].Author == getDocumentManagementForEditOutput.UserName)
-        //    //        document.Revisions[i].Accept();
-        //    //    //Resets to last item when accept the moving related revisions.
-        //    //    if (i > document.Revisions.Count - 1)
-        //    //        i = document.Revisions.Count;
-
+        //    FileStream outputStream = new FileStream(dir, FileMode.Create, FileAccess.ReadWrite);
+    
         //    //    if (document.Revisions[i].Author == getDocumentManagementForEditOutput.UserName)
         //    //        document.Revisions[i].Reject();
         //    //    //Resets to last item when reject the moving related revisions.
