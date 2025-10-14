@@ -17,12 +17,22 @@ namespace GRC.InternalAudit
     {
         Task<PagedResultDto<GetInternalAuditPlanForViewDto>> GetAll(GetAllInternalAuditPlansInput input);
         /// <summary>
-        /// Get list of question numbers (page numbers) that are answered
+        /// Get compliant and non-compliant page numbers for Clause-based audits
+        /// Returns: CompliantPages (FindingId=1, Green) and NonCompliantPages (FindingId=2, Red)
         /// </summary>
-        Task<List<int>> GetAnsweredQuestions(
+        Task<AnsweredPagesStatusDto> GetAnsweredQuestions(
             int checklistSubClauseId,
             int planId,
             int internalAuditPlanChecklistId);
+        /// <summary>
+        /// Get compliant and non-compliant page numbers for Process-based audits
+        /// Returns: CompliantPages (FindingId=1, Green) and NonCompliantPages (FindingId=2, Red)
+        /// </summary>
+        Task<AnsweredPagesStatusDto> GetAnsweredQuestionsForProcess(
+            int checklistSubClauseId,
+            int organizationProcessId,
+            int internalAuditPlanChecklistId,
+            int planId);
 
         Task<GetInternalAuditPlanForViewDto> GetInternalAuditPlanForView(int id);
 
@@ -30,8 +40,12 @@ namespace GRC.InternalAudit
         Task<GetChecklistQuestionForEditOutput> AddEditQuestion(int id, int ChecklistSubClauseId, int PlanId,
      int InternalAuditPlanChecklistId, string flow = "", int CLC = 1, int PageNumber = 1);
 
-        Task<GetChecklistQuestionForEditOutput> AddEditQuestionByProcess(int id, int OrganizationProcessId, int PlanId,
-            int ChecklistSubClauseId, int InternalAuditPlanChecklistId, string flow = "", int CLC = 1);
+        Task<GetChecklistQuestionForEditOutput> AddEditQuestionByProcess(
+            int pageNumber,
+            int checklistSubClauseId,
+            int organizationProcessId,
+            int internalAuditPlanChecklistId,
+            int planId);
 
         Task<AuditQuestionCountsDto> ChecklistProgress(int? ChecklistSubClauseId, int? InternalAuditPlanChecklistId, bool isProcess, bool isOverall, int? OrganizationProcessId);
 

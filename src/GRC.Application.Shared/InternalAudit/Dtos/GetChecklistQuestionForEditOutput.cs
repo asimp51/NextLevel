@@ -1,7 +1,8 @@
-﻿using System;
+using System;
 using Abp.Application.Services.Dto;
 using System.ComponentModel.DataAnnotations;
 using GRC.QMS.InternalAudit.Question.Dtos;
+using System.Collections.Generic;
 
 namespace GRC.InternalAudit.Dtos
 {
@@ -39,6 +40,7 @@ namespace GRC.InternalAudit.Dtos
         public int ChecklistSubClauseId { get; set; }
         public int InternalAuditPlanChecklistId { get; set; }
         public int OrganizationProcessId { get; set; }
+        public int PlanId { get; set; }
 
         // AuditQuestion fields
         public int AuditQuestionId { get; set; }
@@ -49,6 +51,50 @@ namespace GRC.InternalAudit.Dtos
         public long? CreatorUserId { get; set; }
         public long? LastModifierUserId { get; set; }
 
+        // Pagination properties
+        public int CurrentPage { get; set; }
+        public int TotalPages { get; set; }
+        public int QuestionNumber { get; set; }
+        public int TotalQuestions { get; set; }
+        public bool HasPrevious { get; set; }
+        public bool HasNext { get; set; }
+        public decimal ProgressPercent { get; set; }
+        public int TotalAnswered { get; set; }
+        public decimal CompletionPercent { get; set; }
+        public bool IsAnswered { get; set; }
+
         public int CLC { get; set; }
+    }
+
+    /// <summary>
+    /// DTO for returning compliant, non-compliant, and other finding page numbers
+    /// Used for pagination button color-coding
+    /// </summary>
+    public class AnsweredPagesStatusDto
+    {
+        /// <summary>
+        /// Page numbers where FindingId = 1 (Compliant) - shown in GREEN
+        /// </summary>
+        public List<int> CompliantPages { get; set; }
+
+        /// <summary>
+        /// Page numbers where FindingId = 2 (Non-Compliant) - shown in RED
+        /// </summary>
+        public List<int> NonCompliantPages { get; set; }
+
+        /// <summary>
+        /// Page numbers where FindingId is other values (not 1 or 2) - shown in YELLOW
+        /// </summary>
+        public List<int> NotApplicablePages { get; set; }
+        public List<int> NotAuditedPages { get; set; }
+
+        public AnsweredPagesStatusDto()
+        {
+            CompliantPages = new List<int>();
+            NonCompliantPages = new List<int>();
+            NotApplicablePages = new List<int>();
+            NotAuditedPages = new List<int>();
+
+        }
     }
 }

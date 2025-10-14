@@ -1,0 +1,67 @@
+using System;
+using Abp.Application.Services.Dto;
+using System.ComponentModel.DataAnnotations;
+using GRC.QMS.InternalAudit.Question.Dtos;
+
+namespace GRC.InternalAudit.Dtos
+{
+    public class GetChecklistQuestionForEditOutput
+    {
+		public CreateOrEditChecklistQuestionDto ChecklistQuestion { get; set; }
+        public CreateOrEditAuditQuestionDto AuditQuestion { get; set; }
+        public int CLC { get; set; }
+
+        // Pagination properties
+        public int CurrentPage { get; set; }
+        public int TotalPages { get; set; }
+        public bool HasPrevious { get; set; }
+        public bool HasNext { get; set; }
+        public int PreviousPage { get; set; }
+        public int NextPage { get; set; }
+        public bool IsAnswered { get; set; }
+        public decimal ProgressPercent { get; set; }
+        public int TotalAnswered { get; set; }
+        public decimal CompletionPercent { get; set; }
+
+    }
+    public class AuditQuestionCountsDto
+    {
+        public int CLQ { get; set; }
+        public int AQ { get; set; }
+        public bool IsOverall { get; set; }
+    }
+
+    public class SpQuestionResultDto
+    {
+        // ChecklistQuestion fields
+        public int ChecklistQuestionId { get; set; }
+        public string Question { get; set; }
+        public int ChecklistSubClauseId { get; set; }
+        public int InternalAuditPlanChecklistId { get; set; }
+        public int OrganizationProcessId { get; set; }
+        public int PlanId { get; set; }
+
+        // AuditQuestion fields
+        public int AuditQuestionId { get; set; }
+        public string Description { get; set; }
+        public int? FindingId { get; set; }
+        public bool? ReportFinding { get; set; }
+        public string FilePath { get; set; }
+        public long? CreatorUserId { get; set; }
+        public long? LastModifierUserId { get; set; }
+
+        // Pagination properties
+        public int CurrentPage { get; set; }
+        public int TotalPages { get; set; }
+        public int QuestionNumber { get; set; }
+        public int TotalQuestions { get; set; }
+        public bool HasPrevious { get; set; }
+        public bool HasNext { get; set; }
+        public decimal ProgressPercent { get; set; }
+        public int TotalAnswered { get; set; }
+        public decimal CompletionPercent { get; set; }
+        public bool IsAnswered { get; set; }
+
+        public int CLC { get; set; }
+    }
+}

@@ -10,9 +10,26 @@
 
 <div id="panel-8" class="">
     <div id="chkqProg">
-
-        @await Component.InvokeAsync("ChecklistProgress", new { ChecklistSubClauseId = Model.ChecklistSubClauseId, CLC = Model.CLC, InternalAuditPlanChecklistId = Model.InternalAuditPlanChecklistId, isProcess = true, isOverall = false ,OrganizationProcessId = Model.OrganizationProessId })
+        <!-- Checklist Progress - Inline (replaced ViewComponent for performance) -->
+        <div class="panel-hdr">
+            <h2></h2>
+            <div class="progress progress-md mr-3 width-sm rounded bg-warning-200">
+                <div id="ChecklistProgress" class="progress-bar progress-bar-striped bg-primary-500 progress-bar-animated"
+                     role="progressbar"
+                     style="width: @Model.CompletionPercent%;"
+                     aria-valuenow="@Model.CompletionPercent"
+                     aria-valuemin="0"
+                     aria-valuemax="100">
+                    @Model.CompletionPercent%
+                </div>
+            </div>
+            <div class="panel-toolbar">
+                <h5 class="m-0">
+                    <span class="badge badge-pill badge-success fw-400 l-h-n paging">@Model.CurrentPage of @Model.TotalPages</span>
+                </h5>
+            </div>
         </div>
+    </div>
     <div class="panel-container show">
         <div class="panel-content">
             <div class="panel-tag">
@@ -31,10 +48,22 @@
                         <input type="hidden" id="CLQ" value="" />
                         <input type="hidden" id="Paging" value="" />
 
-                        <input type="hidden" name="creatorUserId" id="creatorUserId" value="@Model.AuditQuestion.CreatorUserId" />
-                        <input type="hidden" name="lastModifierUserId" id="lastModifierUserId" value="@Model.AuditQuestion.LastModifierUserId" />
+                        <!-- Pagination Data -->
+                        <input type="hidden" id="CurrentPage" value="@(Model.CurrentPage ?? 1)" />
+                        <input type="hidden" id="TotalPages" value="@(Model.TotalPages ?? 0)" />
+                        <input type="hidden" id="HasPrevious" value="@(Model.HasPrevious ? "1" : "0")" />
+                        <input type="hidden" id="HasNext" value="@(Model.HasNext ? "1" : "0")" />
+
+                      @*   <input type="hidden" name="creatorUserId" id="creatorUserId" value="@Model.AuditQuestion.CreatorUserId" />
+                        <input type="hidden" name="lastModifierUserId" id="lastModifierUserId" value="@Model.AuditQuestion.LastModifierUserId" /> *@
                         <input type="hidden" id="OrganizationProessId1" name="organizationProessId" value="@Model.OrganizationProessId" />
                         <input type="hidden" id="OrganizationProcessIdold" name="OrganizationProcessIdold" value="@Model.OrganizationProessId" />
+
+                        <!-- Hidden fields for tracking sub-clause and process IDs -->
+                        <input type="hidden" id="OldChecklistSubClauseId" value="@Model.ChecklistSubClauseId" />
+                        <input type="hidden" id="ChecklistSubClauseId" value="@Model.ChecklistSubClauseId" />
+                        <input type="hidden" id="OldOrganizationProcessId" value="@Model.OrganizationProessId" />
+                        <input type="hidden" id="OrganizationProcessId" value="@Model.OrganizationProessId" />
 
 
 
@@ -100,15 +129,42 @@
                             </div>
                         }
 
+                        <!-- Pagination Controls -->
                         <div class="button-row d-flex mt-4 mb-2">
-                            @await Component.InvokeAsync("GetPrevAndNextProcess", new { Id = @Model.QuestionId, ChecklistSubClauseId = @Model.ChecklistSubClauseId, OrganizationProcessId = @Model.OrganizationProessId })
+                            <div class="pagination-controls-wrapper w-100">
+                                <!-- Pagination Legend -->
+                                <div class="pagination-legend mb-3">
+                                    <span class="legend-item">
+                                        <span class="legend-box legend-compliant"></span>
+                                        Compliant
+                                    </span>
+                                    <span class="legend-item">
+                                        <span class="legend-box legend-noncompliant"></span>
+                                        Non-Compliant
+                                    </span>
+                                    <span class="legend-item">
+                                        <span class="legend-box legend-notapplicable"></span>
+                                        Not Applicable
+                                    </span>
+                                    <span class="legend-item">
+                                        <span class="legend-box legend-notaudited"></span>
+                                        Not Audited
+                                    </span>
+                                    <span class="legend-item">
+                                        <span class="legend-box legend-current"></span>
+                                        Current
+                                    </span>
+                                    <span class="legend-item">
+                                        <span class="legend-box legend-unanswered"></span>
+                                        @L("NotAnswered")
+                                    </span>
+                                </div>
 
-                            @*<button class="btn btn-primary js-btn-prev" type="button" title="Prev" id="btnPrevious">@L("Previous")</button>
-            <button class="btn btn-primary ml-auto js-btn-next" type="button" title="Save" id="btnNext">@L("Next")</button>
-
-            <button class="btn btn-success" type="button" title="Save" id="btnNext" style="display:none">Save</button>*@
-
-
+                                <!-- Pagination Buttons Container (Linked to ProcessId + SubClauseId) -->
+                                <div id="paginationButtons@(Model.OrganizationProessId)_@(Model.ChecklistSubClauseId)" class="pagination-controls">
+                                    <!-- Pagination buttons will be rendered here by JavaScript -->
+                                </div>
+                            </div>
                         </div>
 
 
@@ -136,14 +192,32 @@
         </div>
         <!-- panel footer with utility classes -->
         <div id="auditQ">
-            @await Component.InvokeAsync("AuditQuestionProfile", new { Id = Model.AuditQuestion.Id, ChecklistSubClauseId = Model.ChecklistSubClauseId, InternalAuditPlanChecklistId = Model.InternalAuditPlanChecklistId, IsPorcess = false })
+            <!-- Audit Question Profile - Inline (replaced ViewComponent for performance) -->
+            <div class="panel-content py-2 rounded-bottom border-faded border-left-0 border-right-0 border-bottom-0 text-muted d-flex">
+                <span class="mr-2">
+                    @L("CreatedBy") :
+                </span>
+                @if (Model.AuditQuestion.CreatorUserId != null)
+                {
+                    var creatorProfilePicture = "/Profile/GetProfilePictureByUser?userId=" + Model.AuditQuestion.CreatorUserId;
+                    <img src="@creatorProfilePicture" alt="creator" class="profile-image-sm rounded-circle" />
+                }
 
-        </div>
+                <span class="ml-auto mr-2">
+                    @L("LastModifiedBy")
+                </span>
+                @if (Model.AuditQuestion.LastModifierUserId != null)
+                {
+                    var modifierProfilePicture = "/Profile/GetProfilePictureByUser?userId=" + Model.AuditQuestion.LastModifierUserId;
+                    <img src="@modifierProfilePicture" alt="modifier" class="profile-image-sm rounded-circle" />
+                }
+            </div>
         </div>
     </div>
+</div>
 
 <script>
-    var IsView = $("#isView").val()
+ @*    var IsView = $("#isView").val()
     if (IsView != "1") {
         $(function () {
             var _auditQuestionsService = abp.services.app.auditQuestions;
@@ -633,5 +707,148 @@
             });
         });
 
-    }
+    } *@
+
+    // Initialize pagination data for this partial view (Process-based)
+    window.AuditQuestionByProcessPaginationData = {
+        currentPage: @(Model.CurrentPage ?? 1),
+        totalPages: @(Model.TotalPages ?? 0),
+        hasPrevious: @(Model.HasPrevious ? "true" : "false"),
+        hasNext: @(Model.HasNext ? "true" : "false"),
+        isAnswered: @(Model.IsAnswered ? "true" : "false"),
+        questionId: @Model.QuestionId,
+        checklistSubClauseId: @Model.ChecklistSubClauseId,
+        organizationProcessId: @Model.OrganizationProessId,
+        internalAuditPlanChecklistId: @Model.InternalAuditPlanChecklistId,
+        isView: $("#isView").val()
+    };
+
+    // DEBUG: Log pagination data
+    console.log('Process Pagination Data:', window.AuditQuestionByProcessPaginationData);
+
+    // Trigger event for AuditQuestionByProcess.js to initialize pagination
+    $(document).trigger('auditQuestionByProcessPartialLoaded', window.AuditQuestionByProcessPaginationData);
 </script>
+
+<!-- Pagination CSS Styles -->
+<style>
+    /* Question Header */
+    .question-header-wrapper {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #e9ecef;
+    }
+
+    .question-meta-info {
+        display: flex;
+        align-items: center;
+    }
+
+    .question-page-number {
+        margin: 0;
+        color: #341F97;
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    /* Pagination Controls */
+    .pagination-controls-wrapper {
+        text-align: center;
+    }
+
+    .pagination-controls {
+        margin: 10px 0;
+        text-align: center;
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 5px;
+    }
+
+    .btn-pagination {
+        margin: 0 3px;
+        min-width: 40px;
+        font-size: 14px;
+    }
+
+    /* Current page - Blue */
+    .btn-pagination.active {
+        background-color: #341F97 !important;
+        color: white !important;
+        border-color: #341F97 !important;
+        font-weight: bold;
+    }
+
+    /* Answered pages - Green */
+    .btn-pagination.btn-answered {
+        background-color: #28a745 !important;
+        color: white !important;
+        border-color: #28a745 !important;
+    }
+
+    .btn-pagination.btn-answered:hover {
+        background-color: #218838 !important;
+    }
+
+    /* Check icon on answered pages */
+    .page-check {
+        margin-right: 5px;
+        font-size: 11px;
+    }
+
+    /* Pagination legend */
+    .pagination-legend {
+        text-align: center;
+        margin-bottom: 15px;
+        padding: 10px;
+        background: #f9f9f9;
+        border-radius: 5px;
+    }
+
+    .pagination-legend .legend-item {
+        display: inline-block;
+        margin: 0 15px;
+        font-size: 13px;
+    }
+
+    .pagination-legend .legend-box {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        margin-right: 5px;
+        border-radius: 3px;
+        vertical-align: middle;
+    }
+
+    .pagination-legend .legend-compliant {
+        background-color: #28a745;
+    }
+
+    .pagination-legend .legend-noncompliant {
+        background-color: #dc3545;
+    }
+
+    .pagination-legend .legend-notapplicable {
+        background-color: #007bff;
+    }
+
+    .pagination-legend .legend-notaudited {
+        background-color: #ffc107;
+    }
+
+    .pagination-legend .legend-current {
+        background-color: #341F97;
+    }
+
+    .pagination-legend .legend-unanswered {
+        background-color: #6c757d;
+    }
+
+    .pagination-ellipsis {
+        margin: 0 10px;
+        color: #999;
+        font-size: 18px;
+    }
+</style>

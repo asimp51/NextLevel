@@ -362,89 +362,87 @@ namespace GRC.InternalAudit
             return output;
         }
 
-        public async Task<GetChecklistQuestionForEditOutput> AddEditQuestionByProcess(int id, int OrganizationProcessId, int PlanId,
-            int ChecklistSubClauseId, int InternalAuditPlanChecklistId, string flow = "", int CLC = 1)
+        public async Task<GetChecklistQuestionForEditOutput> AddEditQuestionByProcess(
+            int pageNumber,
+            int checklistSubClauseId,
+            int organizationProcessId,
+            int internalAuditPlanChecklistId,
+            int planId)
         {
-
             var parameters = new SqlParameter[] {
-                new  SqlParameter("@Id",id ),
-                new  SqlParameter("@OrganizationProcessId", OrganizationProcessId),
-                new  SqlParameter("@PlanId", PlanId),
-                 new  SqlParameter("@ChecklistSubClauseId",ChecklistSubClauseId ),
-                new  SqlParameter("@InternalAuditPlanChecklistId", InternalAuditPlanChecklistId),
-                new  SqlParameter("@Flow", flow),
-                 new  SqlParameter("@CLC", CLC),
-
+                new SqlParameter("@PageNumber", pageNumber),
+                new SqlParameter("@ChecklistSubClauseId", checklistSubClauseId),
+                new SqlParameter("@OrganizationProcessId", organizationProcessId),
+                new SqlParameter("@InternalAuditPlanChecklistId", internalAuditPlanChecklistId),
+                new SqlParameter("@PlanId", planId)
             };
 
             var data = await _storeProcedureRepository.GetStoreProcedureService("sp_AddEditQuestionForProcess", parameters);
-
-            //ChecklistQuestion questionForEdit = null;
-            //CreateOrEditAuditQuestionDto auditQuestionDto = new CreateOrEditAuditQuestionDto();
-
-            //// Common query for getting checklist questions
-            //Func<IQueryable<ChecklistQuestion>> getBaseQuestionQuery = () =>
-            //    from clr in _checklistQuestionOrganizationProcessRepository.GetAll()
-            //    join clq in _checklistQuestionRepository.GetAll() on clr.ChecklistQuestionId equals clq.Id
-            //    join cls in _checklistSubClauseRepository.GetAll() on clq.ChecklistSubClauseId equals cls.Id
-            //    where clq.ChecklistSubClauseId == ChecklistSubClauseId
-            //          && clr.OrganizationProcessId == OrganizationProcessId
-            //    select clq;
-
-            //// Common query for getting audit questions
-            //Func<int, IQueryable<CreateOrEditAuditQuestionDto>> getAuditQuestionQuery = (questionId) =>
-            //    from aq in _auditQuestionRepository.GetAll()
-            //    join pck in _internalAuditPlanChecklistRepository.GetAll() on aq.InternalAuditPlanChecklistId equals pck.Id
-            //    where aq.QuestionId == questionId
-            //          && aq.ChecklistSubClauseId == ChecklistSubClauseId
-            //          && aq.OrganizationProessId == OrganizationProcessId
-            //          && aq.InternalAuditPlanChecklistId == InternalAuditPlanChecklistId
-            //          && pck.InternalAuditPlanId == PlanId
-            //    select new CreateOrEditAuditQuestionDto
-            //    {
-            //        Id = aq.Id,
-            //        Description = aq.Description,
-            //        FindingId = aq.FindingId,
-            //        ReportFinding = aq.ReportFinding,
-            //        FilePath = aq.FilePath,
-            //        QuestionId = aq.QuestionId,
-            //        InternalAuditPlanChecklistId = aq.InternalAuditPlanChecklistId,
-            //        ChecklistSubClauseId = aq.ChecklistSubClauseId,
-            //        OrganizationProessId = aq.OrganizationProessId,
-            //        CreatorUserId = aq.CreatorUserId,
-            //        LastModifierUserId = aq.LastModifierUserId
-            //    };
-
-            //// Handle different flow scenarios
-            //if (flow == "Next" || flow == "Previous")
-            //{
-            //    questionForEdit = getBaseQuestionQuery()
-            //        .FirstOrDefault(c => c.ChecklistSubClauseId == ChecklistSubClauseId && c.Id == id)
-            //        ?? new ChecklistQuestion();
-
-            //    if (flow == "Previous" && CLC == 0)
-            //    {
-            //        CLC = getBaseQuestionQuery()
-            //            .Where(c => c.Id < id)
-            //            .Count() + 1;
-            //    }
-            //}
-            //else
-            //{
-            //    questionForEdit = id == 0
-            //        ? getBaseQuestionQuery().FirstOrDefault() ?? new ChecklistQuestion()
-            //        : getBaseQuestionQuery().FirstOrDefault();
-            //}
-
-            //// Get audit question data if we have a valid question
-            //if (questionForEdit?.Id > 0)
-            //{
-            //    auditQuestionDto = getAuditQuestionQuery(questionForEdit.Id)
-            //        .FirstOrDefault() ?? new CreateOrEditAuditQuestionDto();
-            //}
-            var output = MapToOutput(data);
+            var output = MapToOutputProcess(data);
             return output;
         }
+
+        // NEW METHOD: Get answered questions for Process-based audits
+        public async Task<AnsweredPagesStatusDto> GetAnsweredQuestionsForProcess(
+            int checklistSubClauseId,
+            int organizationProcessId,
+            int internalAuditPlanChecklistId,
+            int planId)
+        {
+            var parameters = new SqlParameter[] {
+                new SqlParameter("@ChecklistSubClauseId", checklistSubClauseId),
+                new SqlParameter("@OrganizationProcessId", organizationProcessId),
+                new SqlParameter("@InternalAuditPlanChecklistId", internalAuditPlanChecklistId),
+                new SqlParameter("@PlanId", planId)
+            };
+
+            // Get three result sets: Compliant (FindingId=1), NonCompliant (FindingId=2), and OtherFindings (FindingId=other)
+          
+            var (compliantData, nonCompliantData, notApplicableData, notAuditedData) = await _storeProcedureRepository.GetFourResultSets(
+              "sp_GetAnsweredQuestionsForProcess",
+              parameters
+          );
+
+            var result = new AnsweredPagesStatusDto();
+
+            // Add compliant pages (Green)
+            if (compliantData != null)
+            {
+                foreach (var item in compliantData)
+                {
+                    result.CompliantPages.Add((int)item.PageNumber);
+                }
+            }
+
+            // Add non-compliant pages (Red)
+            if (nonCompliantData != null)
+            {
+                foreach (var item in nonCompliantData)
+                {
+                    result.NonCompliantPages.Add((int)item.PageNumber);
+                }
+            }
+
+            // Add Not-Applicable pages (Blue)
+            if (notApplicableData != null)
+            {
+                foreach (var item in notApplicableData)
+                {
+                    result.NotApplicablePages.Add((int)item.PageNumber);
+                }
+            }
+            // Add Not-Audited pages (Yellow)
+            if (notAuditedData != null)
+            {
+                foreach (var item in notAuditedData)
+                {
+                    result.NotAuditedPages.Add((int)item.PageNumber);
+                }
+            }
+
+            return result;
+        }
+
 
 
         private GetChecklistQuestionForEditOutput MapToOutput(List<dynamic> result)
@@ -483,6 +481,109 @@ namespace GRC.InternalAudit
                     ChecklistSubClauseId = item.ChecklistSubClauseId,
                 },
                 CLC = item.CLC
+            };
+        }
+
+        // NEW METHOD: Paginated question retrieval for Process-based audits
+        //public async Task<GetChecklistQuestionForEditOutput> GetChecklistQuestionForEditByProcessPagination(
+        //    int pageNumber,
+        //    int checklistSubClauseId,
+        //    int organizationProcessId,
+        //    int internalAuditPlanChecklistId,
+        //    int planId)
+        //{
+        //    var parameters = new SqlParameter[] {
+        //        new SqlParameter("@PageNumber", pageNumber),
+        //        new SqlParameter("@ChecklistSubClauseId", checklistSubClauseId),
+        //        new SqlParameter("@OrganizationProcessId", organizationProcessId),
+        //        new SqlParameter("@InternalAuditPlanChecklistId", internalAuditPlanChecklistId),
+        //        new SqlParameter("@PlanId", planId)
+        //    };
+
+        //    var data = await _storeProcedureRepository.GetStoreProcedureService("sp_AddEditQuestionForProcess", parameters);
+        //    var output = MapToOutputProcess(data);
+        //    return output;
+        //}
+
+        // NEW METHOD: Get answered questions for Process-based audits
+        //public async Task<List<int>> GetAnsweredQuestionsForProcess(
+        //    int checklistSubClauseId,
+        //    int organizationProcessId,
+        //    int internalAuditPlanChecklistId,
+        //    int planId)
+        //{
+        //    var parameters = new SqlParameter[] {
+        //        new SqlParameter("@ChecklistSubClauseId", checklistSubClauseId),
+        //        new SqlParameter("@OrganizationProcessId", organizationProcessId),
+        //        new SqlParameter("@InternalAuditPlanChecklistId", internalAuditPlanChecklistId),
+        //        new SqlParameter("@PlanId", planId)
+        //    };
+
+        //    var data = await _storeProcedureRepository.GetStoreProcedureService("sp_GetAnsweredQuestionsForProcess", parameters);
+
+        //    var answeredPages = new List<int>();
+        //    foreach (var item in data)
+        //    {
+        //        answeredPages.Add(Convert.ToInt32(item.PageNumber));
+        //    }
+
+        //    return answeredPages;
+        //}
+
+        // NEW METHOD: Map Process pagination results to output
+        private GetChecklistQuestionForEditOutput MapToOutputProcess(List<dynamic> result)
+        {
+            var item = result?.FirstOrDefault();
+
+            if (item == null)
+            {
+                return new GetChecklistQuestionForEditOutput
+                {
+                    AuditQuestion = new CreateOrEditAuditQuestionDto(),
+                    ChecklistQuestion = new CreateOrEditChecklistQuestionDto(),
+                    CurrentPage = 1,
+                    TotalPages = 0,
+                    HasPrevious = false,
+                    HasNext = false,
+                    IsAnswered = false,
+                    ProgressPercent = 0,
+                    TotalAnswered = 0,
+                    CompletionPercent = 0
+                };
+            }
+
+            return new GetChecklistQuestionForEditOutput
+            {
+                AuditQuestion = new CreateOrEditAuditQuestionDto
+                {
+                    Id = item.AuditQuestionId == 0 ? (int?)null : item.AuditQuestionId,
+                    Description = item.Description ?? string.Empty,
+                    FindingId = item.FindingId != 0 ? item.FindingId : (int?)null,
+                    ReportFinding = item.ReportFinding != null ? Convert.ToBoolean(item.ReportFinding) : false,
+                    FilePath = item.FilePath ?? string.Empty,
+                    QuestionId = item.Id,
+                    InternalAuditPlanChecklistId = item.InternalAuditPlanChecklistId,
+                    ChecklistSubClauseId = item.ChecklistSubClauseId,
+                    OrganizationProessId = item.OrganizationProcessId,
+                    CreatorUserId = item.CreatorUserId,
+                    LastModifierUserId = item.LastModifierUserId,
+                },
+                ChecklistQuestion = new CreateOrEditChecklistQuestionDto
+                {
+                    Id = item.Id,
+                    Question = item.Question,
+                    ChecklistSubClauseId = item.ChecklistSubClauseId,
+                },
+                CLC = 0, // Not used in pagination mode
+                // Pagination properties
+                CurrentPage = item.CurrentPage != null ? Convert.ToInt32(item.CurrentPage) : 1,
+                TotalPages = item.TotalPages != null ? Convert.ToInt32(item.TotalPages) : 0,
+                HasPrevious = item.HasPrevious != null ? Convert.ToBoolean(item.HasPrevious) : false,
+                HasNext = item.HasNext != null ? Convert.ToBoolean(item.HasNext) : false,
+                IsAnswered = item.IsAnswered != null ? Convert.ToBoolean(item.IsAnswered) : false,
+                ProgressPercent = item.ProgressPercent != null ? Convert.ToDecimal(item.ProgressPercent) : 0,
+                TotalAnswered = item.TotalAnswered != null ? Convert.ToInt32(item.TotalAnswered) : 0,
+                CompletionPercent = item.CompletionPercent != null ? Convert.ToDecimal(item.CompletionPercent) : 0
             };
         }
 
@@ -1644,7 +1745,7 @@ namespace GRC.InternalAudit
         //    return answeredPageNumbers;
         //}
 
-        public async Task<List<int>> GetAnsweredQuestions(
+        public async Task<AnsweredPagesStatusDto> GetAnsweredQuestions(
     int checklistSubClauseId,
     int planId,
     int internalAuditPlanChecklistId)
@@ -1655,19 +1756,50 @@ namespace GRC.InternalAudit
         new SqlParameter("@InternalAuditPlanChecklistId", internalAuditPlanChecklistId)
     };
 
-            var data = await _storeProcedureRepository.GetStoreProcedureService(
+            // Get three result sets: Compliant (FindingId=1), NonCompliant (FindingId=2), NotApplicable (FindingId=4) and NotAudited (FindingId=3)
+            var (compliantData, nonCompliantData, notApplicableData,notAuditedData) = await _storeProcedureRepository.GetFourResultSets(
                 "sp_GetAnsweredQuestions",
                 parameters
             );
 
-            // Convert dynamic results to List<int>
-            var answeredPages = new List<int>();
-            foreach (var item in data)
+            var result = new AnsweredPagesStatusDto();
+
+            // Add compliant pages (Green)
+            if (compliantData != null)
             {
-                answeredPages.Add((int)item.PageNumber);
+                foreach (var item in compliantData)
+                {
+                    result.CompliantPages.Add((int)item.PageNumber);
+                }
             }
 
-            return answeredPages;
+            // Add non-compliant pages (Red)
+            if (nonCompliantData != null)
+            {
+                foreach (var item in nonCompliantData)
+                {
+                    result.NonCompliantPages.Add((int)item.PageNumber);
+                }
+            }
+
+            // Add Not-Applicable pages (Blue)
+            if (notApplicableData != null)
+            {
+                foreach (var item in notApplicableData)
+                {
+                    result.NotApplicablePages.Add((int)item.PageNumber);
+                }
+            }
+            // Add Not-Audited pages (Yellow)
+            if (notAuditedData != null)
+            {
+                foreach (var item in notAuditedData)
+                {
+                    result.NotAuditedPages.Add((int)item.PageNumber);
+                }
+            }
+
+            return result;
         }
 
 

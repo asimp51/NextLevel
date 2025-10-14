@@ -7,7 +7,10 @@
         // Pagination state variables
         var currentPage = 1;
         var totalPages = 0;
-        var answeredPages = [];
+        var compliantPages = [];  // FindingId = 1 (Green)
+        var nonCompliantPages = [];  // FindingId = 2 (Red)
+        var notApplicablePages = [];  // FindingId = 4 (Blue)
+        var notAuditedPages = [];  // FindingId = 3 (Yellow)
         var isLoadingAnsweredPages = false; // Flag to prevent concurrent AJAX calls
         var isNavigating = false; // Flag to prevent concurrent navigation calls
 
@@ -214,7 +217,10 @@
 
             if (!checklistSubClauseId || !planId || !internalAuditPlanChecklistId) {
                 console.warn('loadAnsweredPages - missing required parameters, rendering pagination without answered status');
-                answeredPages = [];
+                compliantPages = [];
+                nonCompliantPages = [];
+                notApplicablePages = [];
+                notAuditedPages = [];
                 renderPaginationControls();
                 if (callback) callback();
                 return;
@@ -234,22 +240,57 @@
                 },
                 success: function (data) {
                     console.log('GetAnsweredQuestions response:', data);
-                    console.log('Response type:', typeof data, 'Is Array:', Array.isArray(data));
+                    console.log('Response type:', typeof data);
 
-                    // Ensure answeredPages is always an array
-                    if (Array.isArray(data)) {
-                        answeredPages = data;
-                    } else if (data && Array.isArray(data.result)) {
-                        // ABP might wrap it in { result: [...] }
-                        answeredPages = data.result;
+                    // NEW: Handle AnsweredPagesStatusDto with CompliantPages, NonCompliantPages, NotApplicablePages, and NotAuditedPages
+                    if (data && typeof data === 'object') {
+                        // Direct response: { compliantPages: [...], nonCompliantPages: [...], notApplicablePages: [...], notAuditedPages: [...] }
+                        if (Array.isArray(data.compliantPages)) {
+                            compliantPages = data.compliantPages;
+                        } else if (data.result && Array.isArray(data.result.compliantPages)) {
+                            // ABP wrapped: { result: { compliantPages: [...], nonCompliantPages: [...], notApplicablePages: [...], notAuditedPages: [...] } }
+                            compliantPages = data.result.compliantPages;
+                        } else {
+                            compliantPages = [];
+                        }
+
+                        if (Array.isArray(data.nonCompliantPages)) {
+                            nonCompliantPages = data.nonCompliantPages;
+                        } else if (data.result && Array.isArray(data.result.nonCompliantPages)) {
+                            nonCompliantPages = data.result.nonCompliantPages;
+                        } else {
+                            nonCompliantPages = [];
+                        }
+
+                        if (Array.isArray(data.notApplicablePages)) {
+                            notApplicablePages = data.notApplicablePages;
+                        } else if (data.result && Array.isArray(data.result.notApplicablePages)) {
+                            notApplicablePages = data.result.notApplicablePages;
+                        } else {
+                            notApplicablePages = [];
+                        }
+
+                        if (Array.isArray(data.notAuditedPages)) {
+                            notAuditedPages = data.notAuditedPages;
+                        } else if (data.result && Array.isArray(data.result.notAuditedPages)) {
+                            notAuditedPages = data.result.notAuditedPages;
+                        } else {
+                            notAuditedPages = [];
+                        }
                     } else {
-                        console.warn('GetAnsweredQuestions returned non-array data:', data);
-                        answeredPages = [];
+                        console.warn('GetAnsweredQuestions returned unexpected data format:', data);
+                        compliantPages = [];
+                        nonCompliantPages = [];
+                        notApplicablePages = [];
+                        notAuditedPages = [];
                     }
 
-                    console.log('answeredPages set to:', answeredPages);
+                    console.log('Compliant pages (Green):', compliantPages);
+                    console.log('Non-Compliant pages (Red):', nonCompliantPages);
+                    console.log('Not Applicable pages (Blue):', notApplicablePages);
+                    console.log('Not Audited pages (Yellow):', notAuditedPages);
 
-                    // NOW render pagination with answered status
+                    // NOW render pagination with color-coded status
                     renderPaginationControls();
                     if (callback) callback();
 
@@ -259,7 +300,10 @@
                 error: function (xhr, status, error) {
                     console.error('GetAnsweredQuestions failed:', { xhr, status, error });
                     // Render pagination without answered status
-                    answeredPages = [];
+                    compliantPages = [];
+                    nonCompliantPages = [];
+                    notApplicablePages = [];
+                    notAuditedPages = [];
                     renderPaginationControls();
                     if (callback) callback();
 
@@ -348,21 +392,52 @@
             debugger;
             var isCurrentPage = (pageNum === currentPage);
 
-            // Safely check if page is answered
-            var isAnswered = false;
-            if (Array.isArray(answeredPages)) {
-                isAnswered = answeredPages.indexOf(pageNum) !== -1;
+            // Check if page is compliant (FindingId = 1), non-compliant (FindingId = 2), not applicable (FindingId = 4), or not audited (FindingId = 3)
+            var isCompliant = false;
+            var isNonCompliant = false;
+            var isNotApplicable = false;
+            var isNotAudited = false;
+
+            if (Array.isArray(compliantPages)) {
+                isCompliant = compliantPages.indexOf(pageNum) !== -1;
+            }
+
+            if (Array.isArray(nonCompliantPages)) {
+                isNonCompliant = nonCompliantPages.indexOf(pageNum) !== -1;
+            }
+
+            if (Array.isArray(notApplicablePages)) {
+                isNotApplicable = notApplicablePages.indexOf(pageNum) !== -1;
+            }
+
+            if (Array.isArray(notAuditedPages)) {
+                isNotAudited = notAuditedPages.indexOf(pageNum) !== -1;
             }
 
             var btnClass = 'btn-default';
             var iconHtml = '';
 
             if (isCurrentPage) {
+                // Current page - Active (primary color)
                 btnClass = 'btn-primary active';
-            } else if (isAnswered) {
+            } else if (isCompliant) {
+                // Compliant (FindingId = 1) - Green with checkmark
                 btnClass = 'btn-answered';
                 iconHtml = '<i class="fal fa-check page-check"></i>';
+            } else if (isNonCompliant) {
+                // Non-Compliant (FindingId = 2) - Red with X
+                btnClass = 'btn-noncompliant';
+                iconHtml = '<i class="fal fa-times page-cross"></i>';
+            } else if (isNotApplicable) {
+                // Not Applicable (FindingId = 4) - Blue with info icon
+                btnClass = 'btn-notapplicable';
+                iconHtml = '<i class="fal fa-info-circle page-info"></i>';
+            } else if (isNotAudited) {
+                // Not Audited (FindingId = 3) - Yellow with warning icon
+                btnClass = 'btn-notaudited';
+                iconHtml = '<i class="fal fa-exclamation-triangle page-warning"></i>';
             }
+            // else: Unanswered - Gray (btn-default)
 
             return '<button type="button" class="btn ' + btnClass + ' btn-pagination btn-page-num" data-page="' + pageNum + '">' +
                 iconHtml + pageNum + '</button>';
@@ -582,10 +657,16 @@
 
             console.log('Master clause clicked');
 
+            var newMasterId = parseInt($(this).attr('id')) || 0;
+
             // Find the first sub-clause tab in the newly visible ChildVerticalTab
             setTimeout(function () {
                 var firstSubClause = $('.ChildVerticalTab:visible .InnerUl li').first();
-                $("#InnerUl-" + firstSubClause.attr('id')).css({ 'height': '500px', 'overflow-y': 'scroll' })
+                $("#InnerUl-" + newMasterId).find('li.resp-tab-active').removeClass("resp-tab-active");
+
+                $("#InnerUl-" + newMasterId).css({ 'height': '500px', 'overflow-y': 'scroll' });
+
+                $("#" + firstSubClause.attr('id')).addClass("resp-tab-active");
 
                 if (firstSubClause.length > 0) {
                     var newSubClauseId = parseInt(firstSubClause.attr('id')) || 0;
@@ -753,10 +834,10 @@
                     //  abp.event.trigger('app.ChecklistProgress', { ChecklistSubClauseId: ChecklistSubClauseId, InternalAuditPlanChecklistId: InternalAuditPlanChecklistId, isProcess: false, isOverall: false });
                     //  abp.event.trigger('app.AuditQuestionProfile', { Id: data, ChecklistSubClauseId: ChecklistSubClauseId, InternalAuditPlanChecklistId: InternalAuditPlanChecklistId, isProcess: false, isOverall: false });
 
-                    // Reload answered pages after save - use hidden field value
-                    var planId = $("#InternalAuditPlanId").val();
-                    var currentSubClauseIdFromField = parseInt($("#ChecklistSubClauseId").val()) || 0;
-                    loadAnsweredPages(currentSubClauseIdFromField, planId, InternalAuditPlanChecklistId);
+                    // Option B: Reload the current page to show saved data fresh from database
+                    // This will update the form, progress bar, and pagination status (green button)
+                    console.log('Save successful - reloading current page:', currentPage);
+                    navigateToPage(currentPage);
                 }).always(function () {
                     abp.ui.clearBusy();
                 });
