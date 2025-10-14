@@ -117,35 +117,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="xrLabel11.ExpressionBindings" xml:space="preserve">
-    <value>Iif([DocumentManagement].[ResolutionStatus] == 1,'Pending', 
-Iif([DocumentManagement].[ResolutionStatus] == 2,'Approved', 
-Iif([DocumentManagement].[ResolutionStatus] == 3,'Rejected', 
-Iif([DocumentManagement].[ResolutionStatus] == 4,'Draft',''))))
-</value>
-  </data>
-  <data name="xrLabel11.ExpressionBindings1" xml:space="preserve">
-    <value>Iif([DocumentManagement].[ResolutionStatus] == 1, '#fff', 
-Iif([DocumentManagement].[ResolutionStatus] == 2, '#fff',  
-Iif([DocumentManagement].[ResolutionStatus] == 3, '#fff', 
-Iif([DocumentManagement].[ResolutionStatus] == 4, '#fff', '#fff'))))
-</value>
-  </data>
-  <data name="xrLabel11.ExpressionBindings2" xml:space="preserve">
-    <value>Iif([DocumentManagement].[ResolutionStatus] == 1, '#fff', 
-Iif([DocumentManagement].[ResolutionStatus] == 2, '#fff',  
-Iif([DocumentManagement].[ResolutionStatus] == 3, '#fff', 
-Iif([DocumentManagement].[ResolutionStatus] == 4, '#fff', '#fff'))))
-</value>
-  </data>
-  <data name="xrShape3.ExpressionBindings" xml:space="preserve">
-    <value>Iif([DocumentManagement].[ResolutionStatus] == 1, rgb(216, 216, 216), 
-Iif([DocumentManagement].[ResolutionStatus] == 2, '#1dc9b7', 
-Iif([DocumentManagement].[ResolutionStatus] == 3, rgb(255, 204, 0), 
-Iif([DocumentManagement].[ResolutionStatus] == 4, rgb(245, 0, 0), ''))))
-
-</value>
-  </data>
   <data name="label2.Text" xml:space="preserve">
     <value>This report contains confidential information about the organization’s operations and controls. Neither this report, nor the information contained herein may be reproduced or disclosed to any unauthorized party without the consent of the management.</value>
   </data>
