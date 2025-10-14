@@ -47,8 +47,8 @@ namespace GRC.BackgroundJob
             _lookup_userRepository = lookup_userRepository;
             ObjectMapper = objectMapper;
             _internalAuditScheduleRepository = internalAuditScheduleRepository;
-          //  Timer.Period = 86400000; //5000 for 5 seconds (good for tests, but normally will be more)
-            Timer.Period = 300000;           
+            Timer.Period = 86400000; //5000 for 5 seconds (good for tests, but normally will be more)
+          //  Timer.Period = 300000;           
         }
 
         [UnitOfWork]
