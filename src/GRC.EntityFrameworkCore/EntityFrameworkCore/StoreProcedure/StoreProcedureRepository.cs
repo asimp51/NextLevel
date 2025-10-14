@@ -184,6 +184,160 @@ namespace GRC.EntityFrameworkCore.StoreProcedure
             }
         }
 
+        /// <summary>
+        /// Get two separate result sets from a stored procedure
+        /// Returns a tuple with both result sets separated
+        /// </summary>
+        public async Task<(List<dynamic> firstResultSet, List<dynamic> secondResultSet)> GetTwoResultSets(string query, SqlParameter[] Parameters)
+        {
+            await EnsureConnectionOpenAsync();
+            try
+            {
+                using (var command = CreateCommand(query, CommandType.StoredProcedure, Parameters))
+                {
+                    using (var dataReader = await command.ExecuteReaderAsync())
+                    {
+                        var firstResultSet = new List<dynamic>();
+                        var secondResultSet = new List<dynamic>();
+
+                        // Read first result set
+                        while (dataReader.Read())
+                        {
+                            firstResultSet.Add(SqlDataReaderToExpando(dataReader));
+                        }
+
+                        // Move to second result set
+                        if (await dataReader.NextResultAsync())
+                        {
+                            // Read second result set
+                            while (dataReader.Read())
+                            {
+                                secondResultSet.Add(SqlDataReaderToExpando(dataReader));
+                            }
+                        }
+
+                        return (firstResultSet, secondResultSet);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                return (new List<dynamic>(), new List<dynamic>());
+            }
+        }
+
+        /// <summary>
+        /// Get three separate result sets from a stored procedure
+        /// Returns a tuple with all three result sets separated
+        /// </summary>
+        public async Task<(List<dynamic> firstResultSet, List<dynamic> secondResultSet, List<dynamic> thirdResultSet)> GetThreeResultSets(string query, SqlParameter[] Parameters)
+        {
+            await EnsureConnectionOpenAsync();
+            try
+            {
+                using (var command = CreateCommand(query, CommandType.StoredProcedure, Parameters))
+                {
+                    using (var dataReader = await command.ExecuteReaderAsync())
+                    {
+                        var firstResultSet = new List<dynamic>();
+                        var secondResultSet = new List<dynamic>();
+                        var thirdResultSet = new List<dynamic>();
+
+                        // Read first result set
+                        while (dataReader.Read())
+                        {
+                            firstResultSet.Add(SqlDataReaderToExpando(dataReader));
+                        }
+
+                        // Move to second result set
+                        if (await dataReader.NextResultAsync())
+                        {
+                            // Read second result set
+                            while (dataReader.Read())
+                            {
+                                secondResultSet.Add(SqlDataReaderToExpando(dataReader));
+                            }
+                        }
+
+                        // Move to third result set
+                        if (await dataReader.NextResultAsync())
+                        {
+                            // Read third result set
+                            while (dataReader.Read())
+                            {
+                                thirdResultSet.Add(SqlDataReaderToExpando(dataReader));
+                            }
+                        }
+
+                        return (firstResultSet, secondResultSet, thirdResultSet);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                return (new List<dynamic>(), new List<dynamic>(), new List<dynamic>());
+            }
+        }
+
+
+        public async Task<(List<dynamic> firstResultSet, List<dynamic> secondResultSet, List<dynamic> thirdResultSet, List<dynamic> forthResultSet)> GetFourResultSets(string query, SqlParameter[] Parameters)
+        {
+            await EnsureConnectionOpenAsync();
+            try
+            {
+                using (var command = CreateCommand(query, CommandType.StoredProcedure, Parameters))
+                {
+                    using (var dataReader = await command.ExecuteReaderAsync())
+                    {
+                        var firstResultSet = new List<dynamic>();
+                        var secondResultSet = new List<dynamic>();
+                        var thirdResultSet = new List<dynamic>();
+                        var forthResultSet = new List<dynamic>();
+                        // Read first result set
+                        while (dataReader.Read())
+                        {
+                            firstResultSet.Add(SqlDataReaderToExpando(dataReader));
+                        }
+
+                        // Move to second result set
+                        if (await dataReader.NextResultAsync())
+                        {
+                            // Read second result set
+                            while (dataReader.Read())
+                            {
+                                secondResultSet.Add(SqlDataReaderToExpando(dataReader));
+                            }
+                        }
+
+                        // Move to third result set
+                        if (await dataReader.NextResultAsync())
+                        {
+                            // Read third result set
+                            while (dataReader.Read())
+                            {
+                                thirdResultSet.Add(SqlDataReaderToExpando(dataReader));
+                            }
+                        }
+                        // Move to forth result set
+                        if (await dataReader.NextResultAsync())
+                        {
+                            // Read forth result set
+                            while (dataReader.Read())
+                            {
+                                forthResultSet.Add(SqlDataReaderToExpando(dataReader));
+                            }
+                        }
+
+                        return (firstResultSet, secondResultSet, thirdResultSet,forthResultSet);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                return (new List<dynamic>(), new List<dynamic>(), new List<dynamic>(), new List<dynamic>());
+            }
+        }
+
         private dynamic SqlDataReaderToExpando(DbDataReader reader)
         {
             var expandoObject = new ExpandoObject() as IDictionary<string, object>;

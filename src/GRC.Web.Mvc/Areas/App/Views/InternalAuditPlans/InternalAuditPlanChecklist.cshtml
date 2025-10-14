@@ -22,6 +22,77 @@
     <link rel="stylesheet" href="/SmartAdmin1/css/page-invoice.css" asp-append-version="true" /> *@
 
 }
+<style>
+    /* Pagination button styles for audit questions */
+    /* Green button for compliant (FindingId = 1) */
+    .btn-answered {
+        background-color: #28a745 !important;
+        border-color: #28a745 !important;
+        color: white !important;
+    }
+
+    .btn-answered:hover {
+        background-color: #218838 !important;
+        border-color: #1e7e34 !important;
+    }
+
+    /* Red button for non-compliant (FindingId = 2) */
+    .btn-noncompliant {
+        background-color: #dc3545 !important;
+        border-color: #dc3545 !important;
+        color: white !important;
+    }
+
+    .btn-noncompliant:hover {
+        background-color: #c82333 !important;
+        border-color: #bd2130 !important;
+    }
+
+    /* Blue button for not applicable (FindingId = 4) */
+    .btn-notapplicable {
+        background-color: #007bff !important;
+        border-color: #007bff !important;
+        color: white !important;
+    }
+
+    .btn-notapplicable:hover {
+        background-color: #0056b3 !important;
+        border-color: #004085 !important;
+    }
+
+    /* Yellow button for not audited (FindingId = 3) */
+    .btn-notaudited {
+        background-color: #ffc107 !important;
+        border-color: #ffc107 !important;
+        color: #000 !important;
+    }
+
+    .btn-notaudited:hover {
+        background-color: #e0a800 !important;
+        border-color: #d39e00 !important;
+    }
+
+    /* Icon styles */
+    .page-check {
+        margin-right: 4px;
+        font-size: 12px;
+    }
+
+    .page-cross {
+        margin-right: 4px;
+        font-size: 12px;
+    }
+
+    .page-info {
+        margin-right: 4px;
+        font-size: 12px;
+    }
+
+    .page-warning {
+        margin-right: 4px;
+        font-size: 12px;
+    }
+</style>
 @{
     var data = ViewBag.Data;
 }

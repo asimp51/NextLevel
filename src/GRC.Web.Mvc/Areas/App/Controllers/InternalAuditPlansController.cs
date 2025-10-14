@@ -971,28 +971,71 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult> AddEditQuestionByProcess(int id, int OrganizationProcessId, int PlanId,
-    int ChecklistSubClauseId, int InternalAuditPlanChecklistId, string flow = "", int CLC = 1)
+        public async Task<ActionResult> AddEditQuestionByProcess(
+            int pageNumber = 1,  // NEW: Page number parameter for pagination
+            int checklistSubClauseId = 0,
+            int organizationProcessId = 0,
+            int internalAuditPlanChecklistId = 0,
+            int planId = 0,
+            int id = 0,  // Keep for backward compatibility but not used in pagination mode
+            string flow = "",  // Keep for backward compatibility
+            int CLC = 1)  // Keep for backward compatibility
         {
-            // Initialize common variables
+            // Use pagination method
             GetChecklistQuestionForEditOutput getChecklistQuestionForEditOutput;
-            getChecklistQuestionForEditOutput = await _internalAuditPlansAppService.AddEditQuestionByProcess(id, OrganizationProcessId, PlanId,
-                ChecklistSubClauseId, InternalAuditPlanChecklistId, flow, CLC);
+            getChecklistQuestionForEditOutput = await _internalAuditPlansAppService.AddEditQuestionByProcess(
+                pageNumber,
+                checklistSubClauseId,
+                organizationProcessId,
+                internalAuditPlanChecklistId,
+                planId
+            );
 
-            // Prepare view model
+            // Prepare view model with pagination properties
             var model = new CreateOrEditAuditQuestionViewModel()
             {
                 AuditQuestion = getChecklistQuestionForEditOutput.AuditQuestion,
                 Question = getChecklistQuestionForEditOutput.ChecklistQuestion?.Question ?? string.Empty,
                 QuestionId = getChecklistQuestionForEditOutput.ChecklistQuestion?.Id ?? 0,
-                ChecklistSubClauseId = ChecklistSubClauseId,
-                InternalAuditPlanChecklistId = InternalAuditPlanChecklistId,
-                OrganizationProessId = OrganizationProcessId,
-                CLQ = 0, // These values weren't being set in the original code
-                AQ = 0   // except in some cases that were commented out
+                ChecklistSubClauseId = checklistSubClauseId,
+                InternalAuditPlanChecklistId = internalAuditPlanChecklistId,
+                OrganizationProessId = organizationProcessId,
+
+                // Pagination properties
+                CurrentPage = getChecklistQuestionForEditOutput.CurrentPage,
+                TotalPages = getChecklistQuestionForEditOutput.TotalPages,
+                HasPrevious = getChecklistQuestionForEditOutput.HasPrevious,
+                HasNext = getChecklistQuestionForEditOutput.HasNext,
+                IsAnswered = getChecklistQuestionForEditOutput.IsAnswered,
+                ProgressPercent = getChecklistQuestionForEditOutput.ProgressPercent,
+                TotalAnswered = getChecklistQuestionForEditOutput.TotalAnswered,
+                CompletionPercent = getChecklistQuestionForEditOutput.CompletionPercent,
+
+                CLQ = 0, // Not used in pagination mode
+                AQ = 0   // Not used in pagination mode
             };
 
             return PartialView(model);
+        }
+
+        /// <summary>
+        /// Get list of answered question page numbers for Process-based pagination highlighting
+        /// </summary>
+        [HttpPost]
+        public async Task<JsonResult> GetAnsweredQuestionsForProcess(
+            int checklistSubClauseId,
+            int organizationProcessId,
+            int internalAuditPlanChecklistId,
+            int planId)
+        {
+            var answeredPages = await _internalAuditPlansAppService.GetAnsweredQuestionsForProcess(
+                checklistSubClauseId,
+                organizationProcessId,
+                internalAuditPlanChecklistId,
+                planId
+            );
+
+            return Json(answeredPages);
         }
         //public PartialViewResult AddEditQuestionByProcess(int id, int OrganizationProcessId, int PlanId, int ChecklistSubClauseId, int InternalAuditPlanChecklistId, string flow = "", int CLC = 1)
         //{

@@ -19,6 +19,20 @@ namespace GRC.StoreProcedure
 
         List<dynamic> GetStoreProcedureService1(string query, SqlParameter[] Parameters);
 
+        /// <summary>
+        /// Get two separate result sets from a stored procedure
+        /// Returns a tuple: (FirstResultSet, SecondResultSet)
+        /// </summary>
+        Task<(List<dynamic> firstResultSet, List<dynamic> secondResultSet)> GetTwoResultSets(string query, SqlParameter[] Parameters);
+
+        /// <summary>
+        /// Get three separate result sets from a stored procedure
+        /// Returns a tuple: (FirstResultSet, SecondResultSet, ThirdResultSet)
+        /// </summary>
+        Task<(List<dynamic> firstResultSet, List<dynamic> secondResultSet, List<dynamic> thirdResultSet)> GetThreeResultSets(string query, SqlParameter[] Parameters);
+
+        Task<(List<dynamic> firstResultSet, List<dynamic> secondResultSet, List<dynamic> thirdResultSet, List<dynamic> forthResultSet)> GetFourResultSets(string query, SqlParameter[] Parameters);
+
         // Task<List<dynamic>> GetConsultancyService(string query);
 
 
