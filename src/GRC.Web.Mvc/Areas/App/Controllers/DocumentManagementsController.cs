@@ -2831,12 +2831,12 @@ return PartialView("_FileExplorer");
                 objParam.Visible = true; // Ensure parameter is visible
                 objParam.MultiValue = false; // Ensure single selection
                 objParam.Description = "Select Document Type"; // Optional: Friendly name
-
+                objParam.Value = 0;
                 // Set default value
-                if (documentType.Any())
-                {
-                    objParam.Value = documentType.First().Id;
-                }
+                //if (documentType.Any())
+                //{
+                //    objParam.Value = documentType.First().Id;
+                //}
             }
             report.RequestParameters = true;
             // Handle parameter submission
