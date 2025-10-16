@@ -163,6 +163,8 @@ namespace GRC.Web.Startup
             workManager.Add(IocManager.Resolve<RiskOverDueDate>());
             workManager.Add(IocManager.Resolve<TenentSubscriptionOverDueDate>());
             workManager.Add(IocManager.Resolve<InitialIncident>());
+            workManager.Add(IocManager.Resolve<DocumentManagement>());
+            
             if (Configuration.Auditing.IsEnabled && ExpiredAuditLogDeleterWorker.IsEnabled)
             {
                 workManager.Add(IocManager.Resolve<ExpiredAuditLogDeleterWorker>());
