@@ -83,7 +83,8 @@
 
                 console.log('Loading first question for subClause:', { subClauseId, planId, planChecklistId });
 
-                if (subClauseId && planId && planChecklistId) {
+                // In view mode, planId and planChecklistId may be undefined - that's OK
+                if (subClauseId) {
                     // Update BOTH hidden fields AND JS variables (no old ID on initial load)
                     $("#OldChecklistSubClauseId").val(0);
                     $("#ChecklistSubClauseId").val(subClauseId);
@@ -97,7 +98,7 @@
                     // Load page 1 of this sub-clause
                     navigateToPage(1);
                 } else {
-                    console.warn('Missing required fields:', { subClauseId, planId, planChecklistId });
+                    console.warn('Missing subClauseId:', { subClauseId, planId, planChecklistId });
                 }
             } else {
                 console.warn('No sub-clause tabs found');
@@ -458,12 +459,19 @@
             var planId = $("#InternalAuditPlanId").val();
             // Try both field IDs (with and without the "1" suffix)
             var internalAuditPlanChecklistId = $("#InternalAuditPlanChecklistId").val() || $("#InternalAuditPlanChecklistId1").val();
+            var isViewMode = $("#isView").val() === "1";
 
-            console.log('navigateToPage called:', { pageNumber, ckId, planId, internalAuditPlanChecklistId });
+            console.log('navigateToPage called:', { pageNumber, ckId, planId, internalAuditPlanChecklistId, isViewMode });
 
-            // Validate required fields
-            if (!ckId || !planId || !internalAuditPlanChecklistId) {
+            // Validate required fields (in view mode, planId and internalAuditPlanChecklistId are optional)
+            if (!ckId) {
                 console.error('Missing required fields for navigation:', { ckId, planId, internalAuditPlanChecklistId });
+                abp.message.error('Missing required fields for navigation');
+                return;
+            }
+
+            if (!isViewMode && (!planId || !internalAuditPlanChecklistId)) {
+                console.error('Missing required fields for navigation (edit mode):', { ckId, planId, internalAuditPlanChecklistId });
                 abp.message.error('Missing required fields for navigation');
                 return;
             }
@@ -485,8 +493,8 @@
                 data: {
                     "PageNumber": pageNumber,
                     "ChecklistSubClauseId": ckId,
-                    "InternalAuditPlanChecklistId": internalAuditPlanChecklistId,
-                    "PlanId": planId,
+                    "InternalAuditPlanChecklistId": internalAuditPlanChecklistId || 0,
+                    "PlanId": planId || 0,
                     "Id": 0,
                     "ChecklistMasterClauseId": 0
                 },
@@ -580,10 +588,8 @@
         $(document).on('auditQuestionPartialLoaded', function (event, paginationData) {
             console.log('Event received - auditQuestionPartialLoaded:', paginationData);
             debugger;
-            if (paginationData.isView === "1") {
-                console.log('Skipping pagination - in view mode');
-                return; // Skip if in view mode
-            }
+
+            var isViewMode = paginationData.isView === "1";
 
             // Update pagination state
             currentPage = paginationData.currentPage;
@@ -592,7 +598,7 @@
             // If we update it here, it causes issues when the server returns data for a different subclause
             // currentSubClauseId = paginationData.checklistSubClauseId;
 
-            console.log('Pagination state:', { currentPage: currentPage, totalPages: totalPages, currentSubClauseId: currentSubClauseId });
+            console.log('Pagination state:', { currentPage: currentPage, totalPages: totalPages, currentSubClauseId: currentSubClauseId, isViewMode: isViewMode });
 
             // Update hidden fields
             $("#CurrentPage").val(currentPage);
@@ -600,31 +606,55 @@
             $("#HasPrevious").val(paginationData.hasPrevious ? "1" : "0");
             $("#HasNext").val(paginationData.hasNext ? "1" : "0");
 
-            // Load answered pages and render pagination
-            var planId = $("#InternalAuditPlanId").val();
-            var internalAuditPlanChecklistId = $("#InternalAuditPlanChecklistId").val();
+            if (isViewMode) {
+                // In view mode, render simple pagination without color-coding
+                console.log('View mode - rendering simple pagination without colors');
 
-            // Always read current sub-clause ID from hidden field
-            var currentSubClauseIdFromField = parseInt($("#ChecklistSubClauseId").val()) || 0;
+                // Hide the legend in view mode
+                $("#paginationLegend" + currentSubClauseId).hide();
 
-            console.log('Calling loadAnsweredPages with:', { currentSubClauseId: currentSubClauseIdFromField, planId: planId, internalAuditPlanChecklistId: internalAuditPlanChecklistId });
-            debugger;
-            loadAnsweredPages(currentSubClauseIdFromField, planId, internalAuditPlanChecklistId, function () {
-                console.log('Pagination rendered successfully');
-                // Initialize form validation after pagination is rendered
+                compliantPages = [];
+                nonCompliantPages = [];
+                notApplicablePages = [];
+                notAuditedPages = [];
+                renderPaginationControls();
+
+                // Initialize form validation and CKEDITOR
                 var questionId = paginationData.questionId;
                 var _$auditQuestionInformationForm = $('form[name="AuditQuestionInformationsForm' + questionId + '"]');
 
                 if (_$auditQuestionInformationForm.length > 0) {
                     _$auditQuestionInformationForm.validate();
-
-                    // Initialize CKEDITOR after partial view is fully loaded
                     initializeCKEditor(currentSubClauseId, _$auditQuestionInformationForm);
-
-                    // Bind event handlers
                     bindEventHandlers(questionId, _$auditQuestionInformationForm);
                 }
-            });
+            } else {
+                // Edit mode - load answered pages and render with color-coding
+                var planId = $("#InternalAuditPlanId").val();
+                var internalAuditPlanChecklistId = $("#InternalAuditPlanChecklistId").val();
+
+                // Always read current sub-clause ID from hidden field
+                var currentSubClauseIdFromField = parseInt($("#ChecklistSubClauseId").val()) || 0;
+
+                console.log('Calling loadAnsweredPages with:', { currentSubClauseId: currentSubClauseIdFromField, planId: planId, internalAuditPlanChecklistId: internalAuditPlanChecklistId });
+                debugger;
+                loadAnsweredPages(currentSubClauseIdFromField, planId, internalAuditPlanChecklistId, function () {
+                    console.log('Pagination rendered successfully');
+                    // Initialize form validation after pagination is rendered
+                    var questionId = paginationData.questionId;
+                    var _$auditQuestionInformationForm = $('form[name="AuditQuestionInformationsForm' + questionId + '"]');
+
+                    if (_$auditQuestionInformationForm.length > 0) {
+                        _$auditQuestionInformationForm.validate();
+
+                        // Initialize CKEDITOR after partial view is fully loaded
+                        initializeCKEditor(currentSubClauseId, _$auditQuestionInformationForm);
+
+                        // Bind event handlers
+                        bindEventHandlers(questionId, _$auditQuestionInformationForm);
+                    }
+                });
+            }
         });
 
         // Pagination button click handler
@@ -846,6 +876,15 @@
             // Finding ID change handler
             $("input[name = 'findingId']").off('click').on('click', function (e) {
                 e.stopImmediatePropagation();
+
+                // Check if in view mode - prevent saving
+                var isViewMode = $("#isView").val() === "1";
+                if (isViewMode) {
+                    console.log('View mode - preventing save on findingId change');
+                    e.preventDefault();
+                    return false;
+                }
+
                 var id = this.value;
 
                 // Find CKEDITOR instance scoped to this form

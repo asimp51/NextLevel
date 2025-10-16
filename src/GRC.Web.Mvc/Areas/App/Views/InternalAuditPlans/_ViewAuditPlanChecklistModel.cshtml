@@ -80,7 +80,7 @@
 
             <script src="/view-resources/Areas/App/Views/InternalAuditPlans/AuditQuestionByProcess.js"></script>
 
-        
+
         <div class="row border">
             <div class="col-lg-12">
 
@@ -93,7 +93,7 @@
                         }
                     </ul>
 
-                    <div class="resp-tabs-container hor_1">
+                    <div class="resp-tabs-container hor_1" style="border-color: #341F97">
                         @for (int i = 0; i < data.Count; i++)
                         {
                             <div>
@@ -102,15 +102,17 @@
 
                                 </p>
                                 <div id="ChildVerticalTab_1" class="ChildVerticalTab">
-                                    <ul class="resp-tabs-list ver_1 InnerUl" id="InnerUl-@(data[i].ProcessId)" @*style="height:300px;overflow:scroll"*@>
+                                    <ul class="resp-tabs-list ver_1 InnerUl" id="InnerUl-@(data[i].ProcessId)" style="height:520px;overflow:scroll;border-color: #341F97">
 
                                         @for (int j = 0; j < data[i].SubClause.Count; j++)
                                         {
-                                            <li id="@(data[i].ProcessId)Sub@(data[i].SubClause[j].ClauseId)">@data[i].SubClause[j].ClauseName</li>
+                                            <li id="@(data[i].ProcessId)-Sub-@(data[i].SubClause[j].ClauseId)">@data[i].SubClause[j].ClauseName</li>
                                         }
 
 
                                     </ul>
+                                    <input type="hidden" id="SubClauseText" value="@data[0].SubClause[0].ClauseName" />
+
                                     <input type="hidden" id="OldChecklistSubClauseId" value="@data[0].SubClause[0].ClauseId" />
                                     <input type="hidden" id="ChecklistSubClauseId" value="@data[0].SubClause[0].ClauseId" />
 
@@ -143,6 +145,8 @@
 
             </div>
         </div>
+
+
     }
 </div>
 

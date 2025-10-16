@@ -132,32 +132,32 @@
                         <!-- Pagination Controls -->
                         <div class="button-row d-flex mt-4 mb-2">
                             <div class="pagination-controls-wrapper w-100">
-                                <!-- Pagination Legend -->
-                                <div class="pagination-legend mb-3">
-                                    <span class="legend-item">
-                                        <span class="legend-box legend-compliant"></span>
-                                        Compliant
-                                    </span>
-                                    <span class="legend-item">
-                                        <span class="legend-box legend-noncompliant"></span>
-                                        Non-Compliant
-                                    </span>
-                                    <span class="legend-item">
-                                        <span class="legend-box legend-notapplicable"></span>
-                                        Not Applicable
-                                    </span>
-                                    <span class="legend-item">
-                                        <span class="legend-box legend-notaudited"></span>
-                                        Not Audited
-                                    </span>
-                                    <span class="legend-item">
-                                        <span class="legend-box legend-current"></span>
-                                        Current
-                                    </span>
-                                    <span class="legend-item">
-                                        <span class="legend-box legend-unanswered"></span>
-                                        @L("NotAnswered")
-                                    </span>
+                                <!-- Pagination Legend (Hidden in view mode via JavaScript) -->
+                                <div class="pagination-legend mb-3" id="paginationLegend@(Model.OrganizationProessId)_@(Model.ChecklistSubClauseId)">
+                                        <span class="legend-item">
+                                            <span class="legend-box legend-compliant"></span>
+                                            @L("Compliant")
+                                        </span>
+                                        <span class="legend-item">
+                                            <span class="legend-box legend-noncompliant"></span>
+                                            @L("NonCompliant")
+                                        </span>
+                                        <span class="legend-item">
+                                            <span class="legend-box legend-notapplicable"></span>
+                                            @L("NotApplicable")
+                                        </span>
+                                        <span class="legend-item">
+                                            <span class="legend-box legend-notaudited"></span>
+                                            @L("NotAudited")
+                                        </span>
+                                        <span class="legend-item">
+                                            <span class="legend-box legend-current"></span>
+                                            @L("Current")
+                                        </span>
+                                        <span class="legend-item">
+                                            <span class="legend-box legend-unanswered"></span>
+                                            @L("NotAnswered")
+                                        </span>
                                 </div>
 
                                 <!-- Pagination Buttons Container (Linked to ProcessId + SubClauseId) -->

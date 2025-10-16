@@ -14,9 +14,10 @@ namespace GRC.WorkManagement
     public class ProjectFileWorkflow : FullAuditedEntity , IMayHaveTenant
     {
 			public int? TenantId { get; set; }
-			
 
-		public virtual string Comment { get; set; }
+        public virtual string Description { get; set; }
+
+        public virtual string Comment { get; set; }
 		
 		public virtual int? Status { get; set; }
 		

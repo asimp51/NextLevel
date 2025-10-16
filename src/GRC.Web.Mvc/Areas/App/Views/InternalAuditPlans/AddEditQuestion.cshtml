@@ -151,27 +151,27 @@
                         <!-- Pagination Controls -->
                         <div class="button-row d-flex mt-4 mb-2">
                             <div class="pagination-controls-wrapper w-100">
-                                <!-- Pagination Legend -->
-                                <div class="pagination-legend mb-3">
+                                <!-- Pagination Legend (Hidden in view mode via JavaScript) -->
+                                <div class="pagination-legend mb-3" id="paginationLegend@(Model.ChecklistSubClauseId)">
                                     <span class="legend-item">
                                         <span class="legend-box legend-compliant"></span>
-                                        Compliant
+                                        @L("Compliant")
                                     </span>
                                     <span class="legend-item">
                                         <span class="legend-box legend-noncompliant"></span>
-                                        Non-Compliant
+                                        @L("NonCompliant")
                                     </span>
                                     <span class="legend-item">
                                         <span class="legend-box legend-notapplicable"></span>
-                                        Not Applicable
+                                        @L("NotApplicable")
                                     </span>
                                     <span class="legend-item">
                                         <span class="legend-box legend-notaudited"></span>
-                                        Not Audited
+                                        @L("NotAudited")
                                     </span>
                                     <span class="legend-item">
                                         <span class="legend-box legend-current"></span>
-                                        Current
+                                        @L("Current")
                                     </span>
                                     <span class="legend-item">
                                         <span class="legend-box legend-unanswered"></span>

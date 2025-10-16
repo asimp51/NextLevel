@@ -332,7 +332,7 @@ namespace GRC.InternalAudit
                     Id = (int)item.Id,
                     Question = item.Question,
                     ChecklistSubClauseId = (int)item.ChecklistSubClauseId,
-                    IsClauseQuestion = item.IsClauseQuestion != null ? (bool)item.IsClauseQuestion : false
+                    IsClauseQuestion = item.IsClauseQuestion != null ? Convert.ToBoolean(item.IsClauseQuestion) : false
                 },
 
                 AuditQuestion = new CreateOrEditAuditQuestionDto
@@ -340,7 +340,7 @@ namespace GRC.InternalAudit
                     Id = item.AuditQuestionId != null ? (int?)item.AuditQuestionId : null,
                     Description = item.Description,
                     FindingId = item.FindingId != null ? (int?)item.FindingId : null,
-                    ReportFinding = item.ReportFinding != null ? (bool)item.ReportFinding : false,
+                    ReportFinding = item.ReportFinding != null ? Convert.ToBoolean(item.ReportFinding) : false,
                     FilePath = item.FilePath,
                     CreatorUserId = item.CreatorUserId != null ? (long?)item.CreatorUserId : null,
                     LastModifierUserId = item.LastModifierUserId != null ? (long?)item.LastModifierUserId : null
