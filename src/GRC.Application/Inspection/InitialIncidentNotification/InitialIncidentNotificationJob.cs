@@ -48,7 +48,7 @@ using static UglyToad.PdfPig.Core.PdfSubpath;
 
 namespace GRC.Inspection.InitialIncidentNotification
 {
-    public class ProjectFileWorkFlowNotificationJob : AsyncBackgroundJob<InitiatedIncidentNotificationJobArgs>, ITransientDependency
+    public class InitialIncidentNotificationJob : AsyncBackgroundJob<InitiatedIncidentNotificationJobArgs>, ITransientDependency
     {
         private readonly RoleManager _roleManager;
         private readonly IUserListExcelDataReader _userListExcelDataReader;
@@ -65,7 +65,7 @@ namespace GRC.Inspection.InitialIncidentNotification
         private readonly IRepository<User, long> _lookup_userRepository;
         public UserManager UserManager { get; set; }
 
-        public ProjectFileWorkFlowNotificationJob(
+        public InitialIncidentNotificationJob(
             RoleManager roleManager,
             IUserListExcelDataReader userListExcelDataReader,
             IInvalidUserExporter invalidUserExporter,
