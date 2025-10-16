@@ -166,7 +166,7 @@ namespace GRC.WorkManagement.ProjectFileWorkFlowNotification
                     int daysRemaining = Math.Abs(difference.Days);
                     string documentTitle;
                     string dff;
-                      documentTitle = $"The document <b>\"{args.ProjectFileWorkFlow.FileName}\"</b>  is now awaiting your review. As this Document Management is significantly overdue by {daysRemaining} days from the Creation date of \"{args.ProjectFileWorkFlow.CreationTime.Date.ToString("dd/MM/yyyy")}\", your immediate action is requested to move this process forward.";
+                      documentTitle = $"The document <b>\"{args.ProjectFileWorkFlow.FileName}\"</b>  is now awaiting your review and approval. As this Document Management is significantly overdue by {daysRemaining} days from the Creation date of \"{args.ProjectFileWorkFlow.CreationTime.Date.ToString("dd/MM/yyyy")}\", your immediate action is requested to move this process forward.";
                    // documentTitle = $"The document <b>\"{args.ProjectFileWorkFlow.FileName}\"</b> has been assigned to you by {senderUser.FullName} for review and approval.Please open the following link, review the document, and provide your feedback.";
 
 
