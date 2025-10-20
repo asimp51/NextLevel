@@ -48,8 +48,8 @@
 
             definition.stages.forEach(function (stage, index) {
                 var executionMode = stage.isParallelStage ?
-                    '<span class="badge badge-info ml-2">' + app.localize('Parallel') + '</span>' :
-                    '<span class="badge badge-success ml-2">' + app.localize('Serial') + '</span>';
+                    '<span class="badge1 badge-info ml-2">' + app.localize('Parallel') + '</span>' :
+                    '<span class="badge1 badge-success ml-2">' + app.localize('Serial') + '</span>';
 
                 previewHtml += '<div class="stage-preview mb-3 p-2 border rounded bg-light">';
                 previewHtml += '<div class="font-weight-bold mb-2">';
@@ -61,7 +61,7 @@
                         // Show parallel execution
                         previewHtml += '<div class="d-flex flex-wrap">';
                         stage.steps.forEach(function (step) {
-                            previewHtml += '<div class="badge badge-primary m-1 p-2">';
+                            previewHtml += '<div class="badge1 badge-primary m-1 p-2">';
                             previewHtml += '<i class="fa fa-user"></i> ' + step.userName;
                             previewHtml += '</div>';
                         });
@@ -70,7 +70,7 @@
                         // Show serial execution with arrows
                         previewHtml += '<div class="d-flex flex-wrap align-items-center">';
                         stage.steps.forEach(function (step, stepIndex) {
-                            previewHtml += '<div class="badge badge-primary m-1 p-2">';
+                            previewHtml += '<div class="badge1 badge-primary m-1 p-2">';
                             previewHtml += '<i class="fa fa-user"></i> ' + step.userName;
                             previewHtml += '</div>';
                             if (stepIndex < stage.steps.length - 1) {

@@ -388,28 +388,27 @@
           buttonContainer : '<div id="aFilterBy" class="screen single-selector" /><svg viewBox="0 -4 16 16"><path d="M1.8,0c0.2,0,0.4,0.1,0.6,0.2L7.2,5l4.7-4.7c0.3-0.3,0.9-0.3,1.2,0c0.2,0.2,0.2,0.4,0.2,0.6s-0.1,0.4-0.2,0.6L7.8,6.8c-0.3,0.3-0.9,0.3-1.2,0L1.2,1.5c-0.3-0.3-0.3-0.9,0-1.2C1.4,0.1,1.6,0,1.8,0z"></path></svg>',
           buttonClass: '',
            onChange: function(option, checked, select) {
-               debugger;
-               if(checked)
-               {
-               $("#dataTR > tbody").each(function () {
-                   if(option.val()!= $(this).find('tr').attr('data-kpi-id'))
-                   {
-                       $("#K"+$(this).find('tr').attr('data-kpi-id')).addClass("d-none");
-                   }
-               });
-           }
-           else
-           {
-                $("#dataTR > tbody").each(function () {
-                       $("#K"+$(this).find('tr').attr('data-kpi-id')).removeClass("d-none");
-               });
-           }
-               // alert(option.val());
+               // Get all currently selected KPI IDs
+               var selectedKPIs = $('#kpiCategory').val();
+
+               // If no selections, show all KPIs
+               if (!selectedKPIs || selectedKPIs.length === 0) {
+                   $('#tbKPIEntries tr').removeClass('d-none');
+               }
+               else {
+                   // Hide all KPIs first
+                   $('#tbKPIEntries tr').addClass('d-none');
+
+                   // Show only selected KPIs
+                   selectedKPIs.forEach(function(kpiId) {
+                       $('#K' + kpiId).removeClass('d-none');
+                   });
+               }
             },
             templates: {
                 button: '<span class="multiselect dropdown-toggle" data-toggle="dropdown">All KPIs </span> '
             },
-                        enableClickableOptGroups: true
+            enableClickableOptGroups: true
 
       });
 </script>

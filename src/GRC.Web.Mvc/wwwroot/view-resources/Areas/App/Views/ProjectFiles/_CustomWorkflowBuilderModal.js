@@ -130,13 +130,17 @@
                 itemTemplate: '${conditionalTemplate(data) }',
                 valueTemplate: '${valueTemplate(data) }',
                 fields: {
-                    dataSource: dataSource, // Replace with your data source
+                    dataSource: workflowBuilderUserData,
                     value: 'id',
                     parentValue: 'parentId',
                     text: 'fullname',
                     hasChildren: 'hasTeam',
                     expanded: 'expanded',
                     selectable: 'selectable'
+                },
+                change: function() {
+                    // Update preview when user selection changes
+                    updatePreview();
                 },
                 //created: function () {
                 //    // Use the create event to dynamically set the item template  

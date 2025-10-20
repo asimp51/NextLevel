@@ -972,7 +972,7 @@ namespace GRC.WorkManagement
                         // Create custom workflow from definition
                         if (input.WorkflowDefinition != null)
                         {
-                            await CreateCustomWorkflow(input.Id.Value, input.WorkflowDefinition);
+                            await CreateCustomWorkflow(input.Id.Value, input.WorkflowDefinition, input);
                         }
                     }
 
@@ -1280,7 +1280,7 @@ namespace GRC.WorkManagement
         /// Create Custom Workflow from WorkflowDefinition (FlowType = 3)
         /// Maintains backward compatibility with existing Serial (FlowType=2) and Parallel (FlowType=1) workflows
         /// </summary>
-        public async Task CreateCustomWorkflow(int projectFileId, WorkflowDefinitionDto definition)
+        public async Task CreateCustomWorkflow(int projectFileId, WorkflowDefinitionDto definition, EditProjectFileDto approvalDto = null)
         {
             if (definition == null || definition.Stages == null || !definition.Stages.Any())
             {
@@ -1316,7 +1316,7 @@ namespace GRC.WorkManagement
                     // Send notification only to Stage 1 users
                     if (stage.StageNumber == 1)
                     {
-                        await SendWorkflowNotificationAsync(workflow, projectFileId);
+                        await SendWorkflowNotificationAsync(workflow, projectFileId, approvalDto);
                     }
                 }
             }
@@ -1485,8 +1485,11 @@ namespace GRC.WorkManagement
                 step.ActivateFlow = true;
                 await _projectFileWorkflowRepository.UpdateAsync(step);
 
+                // Build approval DTO from projectFile for notification
+                var approvalDto = ObjectMapper.Map<EditProjectFileDto>(projectFile);
+
                 // Send notification
-                await SendWorkflowNotificationAsync(step, projectFileId);
+                await SendWorkflowNotificationAsync(step, projectFileId, approvalDto);
             }
         }
 
@@ -1509,7 +1512,7 @@ namespace GRC.WorkManagement
         /// <summary>
         /// Send workflow notification to user
         /// </summary>
-        private async Task SendWorkflowNotificationAsync(ProjectFileWorkflow workflow, int projectFileId)
+        private async Task SendWorkflowNotificationAsync(ProjectFileWorkflow workflow, int projectFileId, EditProjectFileDto approvalDto = null)
         {
             var projectFile = await _projectFileRepository.GetAsync(projectFileId);
             var user = await UserManager.GetUserByIdAsync(workflow.UserId.Value);
@@ -1519,6 +1522,7 @@ namespace GRC.WorkManagement
                 new TaskNotificationJobArgs
                 {
                     TenantId = AbpSession.TenantId,
+                    Approval = approvalDto,  // Add approval DTO for custom workflows
                     NotificationType = 2,
                     UserId = workflow.UserId.Value,
                     SenderId = AbpSession.UserId
