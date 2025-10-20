@@ -54,11 +54,18 @@ namespace GRC.Web.Areas.App.Controllers
             _cacheManager = cacheManager;
         }
 
-        public ActionResult Index()
+        public async Task<ActionResult> Index()
         {
             var model = new RisksViewModel
             {
-                FilterText = ""
+                FilterText = "",
+                RiskAssessmentTypeList =  await _risksAppService.GetAllRiskTypeForTableDropdown(),
+                DepartmentList = await _risksAppService.GetAllDepartmentForTableDropdown(),
+                RiskAutoCode = await _risksAppService.GetAllRiskAutoCodeForTableDropdown(),
+                //DocumentManagementDocumentCategoryList = await _documentManagementsAppService.GetAllDocumentCategoryForTableDropdown(),
+                //DocumentManagementOrganizationUnitList = await _documentManagementsAppService.GetAllOrganizationUnitForTableDropdown(),
+                //DocumentManagementUserList = await _documentManagementsAppService.GetAllUserForTableDropdown(),
+
             };
 
             return View(model);

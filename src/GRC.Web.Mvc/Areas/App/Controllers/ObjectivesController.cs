@@ -102,11 +102,13 @@ namespace GRC.Web.Areas.App.Controllers
             _abpSession = abpSession;
         }
 
-        public ActionResult Index()
+        public async Task<ActionResult> Index()
         {
             var model = new ObjectivesViewModel
             {
-                FilterText = ""
+                FilterText = "",
+                ObjectiveLevelList =  await _objectivesAppService.GetAllObjectiveLevelForTableDropdown1(),
+                OrganizationUnitList = await _objectivesAppService.GetAllDepartmentForTableDropdown1()
             };
 
             return View(model);

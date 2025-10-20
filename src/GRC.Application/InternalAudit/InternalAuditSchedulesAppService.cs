@@ -42,6 +42,7 @@ using Abp.Runtime.Session;
 using GRC.EntityFrameworkCore.StoreProcedure;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using GRC.LookUps.Dtos;
+using DepartmentDto = GRC.InternalAudit.Dtos.DepartmentDto;
 
 namespace GRC.InternalAudit
 {

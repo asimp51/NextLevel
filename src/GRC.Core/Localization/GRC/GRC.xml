@@ -4909,5 +4909,6 @@
 	  <text name="PlanningHub">Planning Hub</text>
 	  <text name="TeamHub">Team Hub</text>	  
 	  <text name="CompanyHub">Company Hub</text>
+	  <text name="RiskAutoCode">Risk AutoCode</text>
   </texts>
 </localizationDictionary>

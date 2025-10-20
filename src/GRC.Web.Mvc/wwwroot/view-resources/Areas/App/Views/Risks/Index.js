@@ -126,6 +126,7 @@
             listAction: {
                 ajaxFunction: _risksService.getAll,
                 inputFilter: function () {
+
                     return {
                         filter: $('#RisksTableFilter').val(),
                         titleFilter: $('#TitleFilterId').val(),
@@ -136,7 +137,11 @@
                         maxRiskScopeFilter: $('#MaxRiskScopeFilterId').val(),
                         //minDueDateFilter:  getDateFilter($('#MinDueDateFilterId')),
                         //maxDueDateFilter:  getDateFilter($('#MaxDueDateFilterId')),
-                        organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val()
+                        riskAutoCodeFilter: $('#riskAutoCode').val(),
+                        organizationUnitDisplayNameFilter1: $('#departmentId').val(),
+                        riskAssessmentTypeFilter: $('#riskAssessmentType').val(),
+                        organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val(),
+
                     };
                 }
             },
@@ -432,7 +437,7 @@
                                     }
                                     else {
                                         html3 += '<div class="user-avatar sm bg-primary">' +
-                                            '<span>' + assignees[i].name.charAt(0).toUpperCase() + '' + assignees[i].surname.charAt(0).toUpperCase() + '</span>' +
+                                            '<span>"' + assignees[i].name.charAt(0).toUpperCase() + ' " "' + assignees[i].surname.charAt(0).toUpperCase() + '"</span>' +
                                             '</div>';
                                     }
 
@@ -500,6 +505,10 @@
             ]
         });
 
+        $('#searchRisk').click(function () {
+            debugger;
+            dataTable.ajax.reload();
+        });
 
 
         $('#RisksTable tbody').on('click', 'tr.group-start', function () {
@@ -571,7 +580,7 @@
                         $row.append($("<td/>", {
                             id: "a" + j,
                             rowspan: activity.riskHazards.length
-                        }).html(activity.activity));
+                        }).text(activity.activity));
                     }
 
                     $row.append($("<td/>", {
@@ -579,7 +588,7 @@
                         "data-rId": hazard.id
                     }).html(hazard.description + ' <span style="font-size: 1em; color: #f10909; display: none" id="RS' + hazard.id + '"><i class="fas fa-flag"></i></span>'));
 
-                    var controlCount = hazard.riskControlCount + hazard.riskMitigationCount;
+                    var controlCount = hazard.riskControls.length + hazard.riskMitigations.length;
                     var $controlTd = $("<td/>", {
                         align: "center",
                         class: "demo",
@@ -631,7 +640,7 @@
 
                     var ctrlScore = 0;
                     var TotalctrlScore = 0;
-                    var TaskCount = hazard.todolistCount //== null ? 0 : hazard.todolists.length;
+                    var TaskCount = hazard.todolists == null ? 0 : hazard.todolists.length;
                     var progress = hazard.progress == null ? 0 : hazard.progress;
 
                     $row.append($("<td/>", {
@@ -645,7 +654,7 @@
                     if (TaskCount > 0) {
                         $row.find("#RS" + hazard.id).css("display", "inline");
                     }
-                    if (hazard.riskControlCount > 0) {
+                    if (hazard.riskControls.length > 0) {
                         debugger
                         if (abp.features.isEnabled("App.AIFeature")) {
                             $row.append($("<td/>").html('<a href="#" data-row="' + j + '" id="' + hazard.id + '" class="ml-3 badge1 border border-secondary text-secondary AIbutton"><i class="fas fa-book-reader"></i></a>'));
@@ -720,6 +729,17 @@
             $('#HideAdvancedFiltersSpan').hide();
             $('#ShowAdvancedFiltersSpan').show();
             $('#AdvacedAuditFiltersArea').slideUp();
+        });
+        $('#ShowAdvancedFiltersSpan1').click(function () {
+            $('#ShowAdvancedFiltersSpan1').hide();
+            $('#HideAdvancedFiltersSpan1').show();
+            $('#AdvacedAuditFiltersArea1').slideDown();
+        });
+
+        $('#HideAdvancedFiltersSpan1').click(function () {
+            $('#HideAdvancedFiltersSpan1').hide();
+            $('#ShowAdvancedFiltersSpan1').show();
+            $('#AdvacedAuditFiltersArea1').slideUp();
         });
         var _createOrEditRModal = new app.FullScreenModalManager({
             viewUrl: abp.appPath + 'App/RiskHazards/CreateOrEditModal',
@@ -965,6 +985,7 @@
                                 {
                                     targets: 5,
                                     data: "risk.creationTime",
+                                    name: "creationTime",
                                     render: function (creationTime) {
                                         return moment(creationTime).format('L');
                                     }
@@ -1385,6 +1406,7 @@
                         {
                             targets: 6,
                             data: "correctiveAction.creationTime",
+                            name: "creationTime",
                             render: function (creationTime) {
                                 return moment.utc(creationTime).local().format('L');
                                 //	return moment(creationTime).format('L');
@@ -1402,6 +1424,7 @@
                 $("#SelectedRegister").html("");
 
             }
+
 
         });
 
