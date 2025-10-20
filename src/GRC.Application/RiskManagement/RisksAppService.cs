@@ -123,6 +123,9 @@ namespace GRC.RiskManagement
         .WhereIf(input.MaxRiskScopeFilter != null, e => e.RiskScope <= input.MaxRiskScopeFilter)
         .WhereIf(input.MinDueDateFilter != null, e => e.NextRiskDate >= input.MinDueDateFilter)
         .WhereIf(input.MaxDueDateFilter != null, e => e.NextRiskDate <= input.MaxDueDateFilter)
+        .WhereIf(input.RiskAutoCodeFilter != null, e => e.Id == input.RiskAutoCodeFilter)
+        .WhereIf(input.RiskAssessmentTypeFilter != null, e => e.RiskType == input.RiskAssessmentTypeFilter)
+        .WhereIf(input.OrganizationUnitDisplayNameFilter1 != null, e => e.OrganizationUnitId == input.OrganizationUnitDisplayNameFilter1)
         .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter),
             e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter).AsNoTracking();
 
@@ -302,8 +305,10 @@ namespace GRC.RiskManagement
       .WhereIf(input.MaxRiskScopeFilter != null, e => e.RiskScope <= input.MaxRiskScopeFilter)
       .WhereIf(input.MinDueDateFilter != null, e => e.NextRiskDate >= input.MinDueDateFilter)
       .WhereIf(input.MaxDueDateFilter != null, e => e.NextRiskDate <= input.MaxDueDateFilter)
-      .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
-       .Where(c => organizationUnitIds.Contains((long)c.OrganizationUnitId)).AsNoTracking();
+      .WhereIf(input.RiskAssessmentTypeFilter != null, e => e.RiskType == input.RiskAssessmentTypeFilter)
+      .WhereIf(input.OrganizationUnitDisplayNameFilter1 != null, e => e.OrganizationUnitId == input.OrganizationUnitDisplayNameFilter1)
+      .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter),e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter).AsNoTracking()
+      .Where(c => organizationUnitIds.Contains((long)c.OrganizationUnitId)).AsNoTracking();
               
                 
                 var pagedAndFilteredRisks = await result
@@ -1046,6 +1051,38 @@ namespace GRC.RiskManagement
 
             return output;
         }
+        public async Task<List<RiskAssessmentTypeDto>> GetAllRiskTypeForTableDropdown()
+        {
+            var riskAssessmentType = new List<RiskAssessmentTypeDto>
+            {
+              new RiskAssessmentTypeDto { Id = 1,  RiskTypeName= "Project Risk" },
+              new RiskAssessmentTypeDto { Id = 2, RiskTypeName = "Departmental Risk" },
+              new RiskAssessmentTypeDto { Id = 3, RiskTypeName = "Project Risk" },
+            };
+            return  riskAssessmentType;
+        }
+        public async Task<List<DepartmentDto>> GetAllDepartmentForTableDropdown()
+        {
+            var query = (from risk in _riskRepository.GetAll()
+                         join org in _lookup_organizationUnitRepository.GetAll()
+                             on risk.OrganizationUnitId equals org.Id
+                         select new DepartmentDto
+                         {
+                             Id = org.Id,
+                             DisplayName = org.DisplayName
+                         }).Distinct();
 
+            return await query.ToListAsync();
+        }
+        public async Task<List<RiskAutoCodeDto>> GetAllRiskAutoCodeForTableDropdown()
+        {
+            return await _riskRepository.GetAll()
+                .Select(x => new RiskAutoCodeDto
+                {
+                    Id = x.Id,
+                    DisplayName = x == null || x.AutoCode == null ? "" : x.AutoCode.ToString()
+                }).ToListAsync();
+
+        }
     }
 }

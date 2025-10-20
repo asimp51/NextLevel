@@ -386,6 +386,8 @@ namespace GRC.ObjectiveManagement
                 .WhereIf(!string.IsNullOrWhiteSpace(input.ScoreFilter), e => e.Score == input.ScoreFilter)
                 .WhereIf(input.MinProgressFilter != null, e => e.Progress >= input.MinProgressFilter)
                 .WhereIf(input.MaxProgressFilter != null, e => e.Progress <= input.MaxProgressFilter)
+                .WhereIf(input.OrganizationUnitDisplayNameFilter1 != null, e => e.OrganizationUnitId == input.OrganizationUnitDisplayNameFilter1)
+                .WhereIf(input.ObjectiveLevelId != null, e => e.ObjectiveLevelId == input.ObjectiveLevelId)
                 .Where(e => e.Type == (int?)GRC.Status.ModuleStatusNames.ObjectiveType.Objective);
 
             // Get total count before pagination
@@ -2395,7 +2397,7 @@ namespace GRC.ObjectiveManagement
             }
         
     
-    public async Task<List<ObjectiveDto>> GetAllObjective()
+             public async Task<List<ObjectiveDto>> GetAllObjective()
         {
             return await (from o in _objectiveRepository.GetAll().Where(x=>x.Type==4)
                            select new ObjectiveDto
@@ -2420,5 +2422,30 @@ namespace GRC.ObjectiveManagement
                                            Duration = o.Duration
                                        }).ToListAsync();
         }
+        public async Task<List<ObjectiveObjectiveLevelLookupTableDto>> GetAllObjectiveLevelForTableDropdown1()
+        {
+
+            return await _lookup_objectiveLevelRepository.GetAll().Where(e => e.Type == 2)
+                .Select(objectiveLevel => new ObjectiveObjectiveLevelLookupTableDto
+                {
+                    Id = objectiveLevel.Id,
+                    DisplayName = objectiveLevel == null || objectiveLevel.LevelName == null ? "" : objectiveLevel.LevelName.ToString()
+                }).ToListAsync();
+
+        }
+        public async Task<List<GetOrganizationUnitDto>> GetAllDepartmentForTableDropdown1()
+        {
+            var query = (from o in _objectiveRepository.GetAll()
+                         join org in _lookup_organizationUnitRepository.GetAll()
+                             on o.OrganizationUnitId equals org.Id
+                         select new GetOrganizationUnitDto
+                         {
+                             Id = org.Id,
+                             DisplayName = org.DisplayName
+                         }).Distinct();
+
+            return await query.ToListAsync();
+        }
     }
+
 }

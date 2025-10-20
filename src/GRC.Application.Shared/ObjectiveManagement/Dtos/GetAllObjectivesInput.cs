@@ -40,7 +40,9 @@ namespace GRC.ObjectiveManagement.Dtos
 		 		 public string TblTeamTeamNameFilter { get; set; }
 
 		 		 public string StrategyHubOrganizationUnitFilter { get; set; }
+        public int? ObjectiveLevelId { get; set; }
 
-		 
+        public int? OrganizationUnitDisplayNameFilter1 { get; set; }
+
     }
 }

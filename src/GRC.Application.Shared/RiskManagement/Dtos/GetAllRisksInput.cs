@@ -21,9 +21,12 @@ namespace GRC.RiskManagement.Dtos
 		public DateTime? MinDueDateFilter { get; set; }
 		public DateTime? CreationTime { get; set; }
 
+        public int? RiskAutoCodeFilter { get; set; }
+        public string OrganizationUnitDisplayNameFilter { get; set; }
+        public int? RiskAssessmentTypeFilter { get; set; }
 
-		public string OrganizationUnitDisplayNameFilter { get; set; }
+        public int? OrganizationUnitDisplayNameFilter1 { get; set; }
+      
 
-		 
     }
 }
