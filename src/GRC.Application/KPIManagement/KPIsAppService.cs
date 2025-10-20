@@ -41,6 +41,7 @@ using System.Globalization;
 using System.Linq;
 using System.Linq.Dynamic.Core;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 using static GRC.GRCDashboardCustomizationConsts.Widgets;
 using static GRC.KPIManagement.KPIsAppService;
@@ -1239,7 +1240,7 @@ namespace GRC.KPIManagement
  }
     //**RAG Color Mapping**                                                                                                                                                                                  
 
-          public async Task<decimal> GetKPIValue(int kpiId, DateTime calculationDate,int? StartDayOfWeek, int? FinancialYearMonth)
+      public async Task<decimal> GetKPIValue(int kpiId, DateTime calculationDate,int? StartDayOfWeek, int? FinancialYearMonth)
      {
          // Create cache key based on KPI ID, date, and tenant
          var cacheKey = $"KPIValue_{AbpSession.TenantId}_{kpiId}_{calculationDate:yyyyMMdd}_{StartDayOfWeek}_{FinancialYearMonth}";
@@ -2225,149 +2226,6 @@ namespace GRC.KPIManagement
            
         }
 
-
-    }
-  
-}
-
-public static class DateTimeExtensions
-{
-    public static long ToUnixTimeMilliseconds(this DateTime dateTime)
-    {
-        var dateTimeOffset = new DateTimeOffset(dateTime.ToUniversalTime());
-        return dateTimeOffset.ToUnixTimeMilliseconds();
-    }
-    public static DateTime StartOfWeek(this DateTime dt, DayOfWeek startOfWeek = DayOfWeek.Sunday)
-    {
-        int diff = (7 + (dt.DayOfWeek - startOfWeek)) % 7;
-        return dt.AddDays(-1 * diff).Date;
-    }
-    public static DateTime StartOfQuarter(this DateTime dt)
-    {
-        int quarter = (dt.Month - 1) / 3 + 1;
-        int startMonth = (quarter - 1) * 3 + 1;
-        return new DateTime(dt.Year, startMonth, 1);
-    }
-
-        /// <summary>
-        /// PRIORITY 3.3: Get KPI dependency graph data for visualization
-        /// </summary>
-        public async Task<KPIDependencyGraphDto> GetKPIDependencyGraph()
-        {
-            var allKPIs = await _kpiRepository.GetAllListAsync();
-            var allDependencies = await _kpiFormulaDependencyRepository.GetAllListAsync();
-
-            var nodes = new List<KPIDependencyNodeDto>();
-            var links = new List<KPIDependencyLinkDto>();
-
-            // Build nodes
-            foreach (var kpi in allKPIs)
-            {
-                var dependencyCount = allDependencies.Count(d => d.ParentKPIId == kpi.Id);
-                var dependentCount = allDependencies.Count(d => d.DependentKPIId == kpi.Id);
-
-                // Check if part of circular dependency
-                var isCircular = await IsPartOfCircularDependency(kpi.Id, allDependencies);
-
-                nodes.Add(new KPIDependencyNodeDto
-                {
-                    Id = kpi.Id,
-                    Name = kpi.KPIName,
-                    Description = kpi.Description,
-                    HasFormula = !string.IsNullOrEmpty(kpi.Formula),
-                    Formula = kpi.Formula,
-                    DependencyCount = dependencyCount,
-                    DependentCount = dependentCount,
-                    IsCircular = isCircular
-                });
-            }
-
-            // Build links
-            foreach (var dependency in allDependencies)
-            {
-                if (dependency.ParentKPIId.HasValue && dependency.DependentKPIId.HasValue)
-                {
-                    links.Add(new KPIDependencyLinkDto
-                    {
-                        Source = dependency.ParentKPIId.Value,
-                        Target = dependency.DependentKPIId.Value
-                    });
-                }
-            }
-
-            return new KPIDependencyGraphDto
-            {
-                Nodes = nodes,
-                Links = links
-            };
-        }
-
-        /// <summary>
-        /// Check if KPI is part of a circular dependency
-        /// </summary>
-        private async Task<bool> IsPartOfCircularDependency(int kpiId, List<KPIFormulaDependency> allDependencies)
-        {
-            var visited = new HashSet<int>();
-            var recursionStack = new HashSet<int>();
-
-            return await HasCircularDependencyRecursive(kpiId, allDependencies, visited, recursionStack);
-        }
-
-        private async Task<bool> HasCircularDependencyRecursive(
-            int kpiId,
-            List<KPIFormulaDependency> allDependencies,
-            HashSet<int> visited,
-            HashSet<int> recursionStack)
-        {
-            if (recursionStack.Contains(kpiId))
-                return true; // Circular dependency found
-
-            if (visited.Contains(kpiId))
-                return false;
-
-            visited.Add(kpiId);
-            recursionStack.Add(kpiId);
-
-            var dependencies = allDependencies
-                .Where(d => d.ParentKPIId == kpiId && d.DependentKPIId.HasValue)
-                .Select(d => d.DependentKPIId.Value);
-
-            foreach (var depId in dependencies)
-            {
-                if (await HasCircularDependencyRecursive(depId, allDependencies, visited, recursionStack))
-                    return true;
-            }
-
-            recursionStack.Remove(kpiId);
-            return false;
-        }
-}
-
-// DTO classes for dependency graph
-public class KPIDependencyGraphDto
-{
-    public List<KPIDependencyNodeDto> Nodes { get; set; }
-    public List<KPIDependencyLinkDto> Links { get; set; }
-}
-
-public class KPIDependencyNodeDto
-{
-    public int Id { get; set; }
-    public string Name { get; set; }
-    public string Description { get; set; }
-    public bool HasFormula { get; set; }
-    public string Formula { get; set; }
-    public int DependencyCount { get; set; }
-    public int DependentCount { get; set; }
-    public bool IsCircular { get; set; }
-}
-
-public class KPIDependencyLinkDto
-{
-    public int Source { get; set; }
-    public int Target { get; set; }
-}
-
         /// <summary>
         /// PRIORITY 4.1: Get KPI trend data for historical charts
         /// </summary>
@@ -2384,11 +2242,14 @@ public class KPIDependencyLinkDto
             {
                 KPIId = kpi.Id,
                 KPIName = kpi.KPIName,
-                Unit = kpi.Unit,
+                Metric = kpi.Metric,              // ✅ Add this
+                MetricName = kpi.MetricName,      // ✅ Add this
+                Unit = GetMetricDisplayValue(kpi.Metric, kpi.MetricName), // ✅ Computed
                 TargetValue = kpi.TargetValue ?? 0,
                 ActualValues = new List<object[]>(),
                 TargetValues = new List<object[]>()
             };
+
 
             // Group data by specified level
             var groupedData = GroupDataByLevel(entries, input.Level, input.FromDate, input.ToDate);
@@ -2551,7 +2412,7 @@ public class KPIDependencyLinkDto
 
             foreach (var entry in recentEntries)
             {
-                var kpi = await _kpiRepository.GetAsync(entry.KPIId);
+                var kpi = await _kpiRepository.GetAsync((int)entry.KPIId);
                 result.Add(new RecentCalculationDto
                 {
                     KPIName = kpi.KPIName,
@@ -2579,7 +2440,192 @@ public class KPIDependencyLinkDto
 
             return Math.Max(0, Math.Min(100, score));
         }
+
+
+        /// <summary>
+        /// PRIORITY 3.3: Get KPI dependency graph data for visualization
+        /// </summary>
+        public async Task<KPIDependencyGraphDto> GetKPIDependencyGraph()
+        {
+            var allKPIs = await _kpiRepository.GetAllListAsync();
+            var allDependencies = await _kpiFormulaDependencyRepository.GetAllListAsync();
+
+            var nodes = new List<KPIDependencyNodeDto>();
+            var links = new List<KPIDependencyLinkDto>();
+
+            // Build nodes
+            foreach (var kpi in allKPIs)
+            {
+                var dependencyCount = allDependencies.Count(d => d.ParentKPIId == kpi.Id);
+                var dependentCount = allDependencies.Count(d => d.DependentKPIId == kpi.Id);
+
+                // Check if part of circular dependency
+                var isCircular = await IsPartOfCircularDependency(kpi.Id, allDependencies);
+
+                nodes.Add(new KPIDependencyNodeDto
+                {
+                    Id = kpi.Id,
+                    Name = kpi.KPIName,
+                    Description = kpi.Description,
+                    HasFormula = !string.IsNullOrEmpty(kpi.Formula),
+                    Formula = kpi.Formula,
+                    DependencyCount = dependencyCount,
+                    DependentCount = dependentCount,
+                    IsCircular = isCircular
+                });
+            }
+
+            // Build links
+            foreach (var dependency in allDependencies)
+            {
+                if (dependency.ParentKPIId.HasValue && dependency.DependentKPIId.HasValue)
+                {
+                    links.Add(new KPIDependencyLinkDto
+                    {
+                        Source = dependency.ParentKPIId.Value,
+                        Target = dependency.DependentKPIId.Value
+                    });
+                }
+            }
+
+            return new KPIDependencyGraphDto
+            {
+                Nodes = nodes,
+                Links = links
+            };
+        }
+
+        /// <summary>
+        /// Check if KPI is part of a circular dependency
+        /// </summary>
+        private async Task<bool> IsPartOfCircularDependency(int kpiId, List<KPIFormulaDependency> allDependencies)
+        {
+            var visited = new HashSet<int>();
+            var recursionStack = new HashSet<int>();
+
+            return await HasCircularDependencyRecursive(kpiId, allDependencies, visited, recursionStack);
+        }
+
+        private async Task<bool> HasCircularDependencyRecursive(
+            int kpiId,
+            List<KPIFormulaDependency> allDependencies,
+            HashSet<int> visited,
+            HashSet<int> recursionStack)
+        {
+            if (recursionStack.Contains(kpiId))
+                return true; // Circular dependency found
+
+            if (visited.Contains(kpiId))
+                return false;
+
+            visited.Add(kpiId);
+            recursionStack.Add(kpiId);
+
+            var dependencies = allDependencies
+                .Where(d => d.ParentKPIId == kpiId && d.DependentKPIId.HasValue)
+                .Select(d => d.DependentKPIId.Value);
+
+            foreach (var depId in dependencies)
+            {
+                if (await HasCircularDependencyRecursive(depId, allDependencies, visited, recursionStack))
+                    return true;
+            }
+
+            recursionStack.Remove(kpiId);
+            return false;
+        }
+
+
+        private string GetMetricDisplayValue(int? metricId, string metricName)
+        {
+            if (metricId == null) return "";
+
+            switch (metricId)
+            {
+                case 1: return "%";
+                case 2: return "$";
+                case 3: return "€";
+                case 4: return "£";
+                case 5: return "¥";
+                case 6: return "USD";
+                case 7: return "EUR";
+                case 8: return "GBP";
+                case 9: return "dollars";
+                case 10: return "euros";
+                case 11: return "pounds";
+                case 12: return "answers";
+                case 13: return "articles";
+                case 14: return "clients";
+                case 15: return "items";
+                case 16: return "meetings";
+                case 17: return "NPS";
+                case 18: return "people";
+                case 19: return "persons";
+                case 20: return "posts";
+                case 21: return "projects";
+                case 22: return "signups";
+                case 23: return "trials";
+                case 24: return "visitors";
+                case 25: return metricName ?? "Other";
+                default: return metricName ?? "";
+            }
+        }
+
+    }
+
 }
+
+public static class DateTimeExtensions
+{
+    public static long ToUnixTimeMilliseconds(this DateTime dateTime)
+    {
+        var dateTimeOffset = new DateTimeOffset(dateTime.ToUniversalTime());
+        return dateTimeOffset.ToUnixTimeMilliseconds();
+    }
+    public static DateTime StartOfWeek(this DateTime dt, DayOfWeek startOfWeek = DayOfWeek.Sunday)
+    {
+        int diff = (7 + (dt.DayOfWeek - startOfWeek)) % 7;
+        return dt.AddDays(-1 * diff).Date;
+    }
+    public static DateTime StartOfQuarter(this DateTime dt)
+    {
+        int quarter = (dt.Month - 1) / 3 + 1;
+        int startMonth = (quarter - 1) * 3 + 1;
+        return new DateTime(dt.Year, startMonth, 1);
+    }
+
+     
+}
+
+
+
+
+// DTO classes for dependency graph
+public class KPIDependencyGraphDto
+{
+    public List<KPIDependencyNodeDto> Nodes { get; set; }
+    public List<KPIDependencyLinkDto> Links { get; set; }
+}
+
+public class KPIDependencyNodeDto
+{
+    public int Id { get; set; }
+    public string Name { get; set; }
+    public string Description { get; set; }
+    public bool HasFormula { get; set; }
+    public string Formula { get; set; }
+    public int DependencyCount { get; set; }
+    public int DependentCount { get; set; }
+    public bool IsCircular { get; set; }
+}
+
+public class KPIDependencyLinkDto
+{
+    public int Source { get; set; }
+    public int Target { get; set; }
+}
+
+    
 
 // DTOs for trend charts
 public class GetKPITrendDataInput
@@ -2594,6 +2640,11 @@ public class KPITrendDataDto
 {
     public int KPIId { get; set; }
     public string KPIName { get; set; }
+    // Add these:
+    public int? Metric { get; set; }
+    public string MetricName { get; set; }
+
+    // This is computed from Metric/MetricName
     public string Unit { get; set; }
     public decimal TargetValue { get; set; }
     public List<object[]> ActualValues { get; set; }
@@ -2639,4 +2690,3 @@ public class RecentCalculationDto
     public string Status { get; set; }
 }
 
-}
