@@ -1620,6 +1620,7 @@
     <None Include="Areas\App\Views\ProjectFiles\RetnsionFile.cshtml" />
     <None Include="Areas\App\Views\ProjectFiles\ViewFile.cshtml" />
     <None Include="Areas\App\Views\ProjectFiles\_CreateOrEditModal.cshtml" />
+    <None Include="Areas\App\Views\ProjectFiles\_CustomWorkflowBuilderModal.cshtml" />
     <None Include="Areas\App\Views\ProjectFiles\_ProjectFileApprovalModal.cshtml" />
     <None Include="Areas\App\Views\ProjectFiles\_RestoreProjectFile.cshtml" />
     <None Include="Areas\App\Views\ProjectFiles\_RetentionFile.cshtml" />

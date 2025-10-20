@@ -10,6 +10,7 @@ using Abp.Localization;
 using Abp.Net.Mail;
 using Abp.Notifications;
 using Abp.RealTime;
+using Abp.UI;
 using GRC.Authorization;
 using GRC.Authorization.Users;
 using GRC.Authorization.Users.Dto;
@@ -873,7 +874,7 @@ namespace GRC.WorkManagement
                             }
                         }
                     }
-                    else
+                    else if (input.FlowType == 2)  // Serial workflow
                     {
                         int i = 1;
                     var allApprovers = _projectFileWorkflowRepository.GetAll().Where(u => u.ProjectFileId == input.Id).ToList();
@@ -955,6 +956,23 @@ namespace GRC.WorkManagement
                             }
 
                             i++;
+                        }
+                    }
+                    else if (input.FlowType == 3)  // Custom workflow
+                    {
+                        // Delete existing workflow steps if any (for update scenarios)
+                        var existingWorkflows = await _projectFileWorkflowRepository.GetAllListAsync(
+                            w => w.ProjectFileId == input.Id
+                        );
+                        foreach (var workflow in existingWorkflows)
+                        {
+                            await _projectFileWorkflowRepository.DeleteAsync(workflow);
+                        }
+
+                        // Create custom workflow from definition
+                        if (input.WorkflowDefinition != null)
+                        {
+                            await CreateCustomWorkflow(input.Id.Value, input.WorkflowDefinition);
                         }
                     }
 
@@ -1245,7 +1263,7 @@ namespace GRC.WorkManagement
             };
             var space = ObjectMapper.Map<List<ProjectDto>>(await _storeProcedureRepository.GetStoreProcedureService("GetSapceId", parameters1));
 
-           
+
 
             var projects = _lookup_projectRepository.GetAll().Where(c=>c.ParentId== space.FirstOrDefault().Id);
             return  projects.Where(c=>c.Type!=4)
@@ -1255,6 +1273,326 @@ namespace GRC.WorkManagement
                     DisplayName = project == null || project.Name == null ? "" : project.Name.ToString()
                 }).ToList();
         }
+
+        #region Custom Workflow Methods (FlowType = 3)
+
+        /// <summary>
+        /// Create Custom Workflow from WorkflowDefinition (FlowType = 3)
+        /// Maintains backward compatibility with existing Serial (FlowType=2) and Parallel (FlowType=1) workflows
+        /// </summary>
+        public async Task CreateCustomWorkflow(int projectFileId, WorkflowDefinitionDto definition)
+        {
+            if (definition == null || definition.Stages == null || !definition.Stages.Any())
+            {
+                throw new UserFriendlyException(L("PleaseDefineAtLeastOneWorkflowStage"));
+            }
+
+            foreach (var stage in definition.Stages.OrderBy(s => s.StageNumber))
+            {
+                foreach (var step in stage.Steps.OrderBy(s => s.StepOrder))
+                {
+                    var workflow = new ProjectFileWorkflow
+                    {
+                        ProjectFileId = projectFileId,
+                        UserId = step.UserId,
+                        CreatorUserId = AbpSession.UserId,
+                        TenantId = AbpSession.TenantId,
+
+                        // Custom Workflow Fields
+                        StageNumber = stage.StageNumber,
+                        StageName = stage.StageName,
+                        StepOrder = step.StepOrder,
+                        IsParallelStep = stage.IsParallelStage,
+                        WorkflowStepType = definition.WorkflowType,
+
+                        // Only activate Stage 1 initially
+                        ActivateFlow = (stage.StageNumber == 1),
+
+                        Status = null  // Pending
+                    };
+
+                    await _projectFileWorkflowRepository.InsertAsync(workflow);
+
+                    // Send notification only to Stage 1 users
+                    if (stage.StageNumber == 1)
+                    {
+                        await SendWorkflowNotificationAsync(workflow, projectFileId);
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Process Custom Workflow Step (Approve/Reject)
+        /// </summary>
+        public async Task ProcessCustomWorkflowStep(ProcessCustomWorkflowStepInput input)
+        {
+            var workflow = await _projectFileWorkflowRepository.GetAsync(input.WorkflowId);
+
+            if (workflow.UserId != AbpSession.UserId)
+            {
+                throw new UserFriendlyException(L("YouAreNotAuthorizedToPerformThisAction"));
+            }
+
+            if (!workflow.ActivateFlow)
+            {
+                throw new UserFriendlyException(L("ThisWorkflowStepIsNotActiveYet"));
+            }
+
+            // Update current step
+            workflow.Status = input.Status;  // 1=Approved, 2=Rejected
+            workflow.Comment = input.Comments;
+
+            await _projectFileWorkflowRepository.UpdateAsync(workflow);
+
+            // Check if stage is complete and activate next
+            await CheckAndActivateNextStageAsync(workflow.ProjectFileId.Value, workflow.StageNumber.Value, input.Status);
+        }
+
+        /// <summary>
+        /// Acknowledge Document (for Acknowledgement workflow type)
+        /// </summary>
+        public async Task AcknowledgeDocument(AcknowledgeDocumentInput input)
+        {
+            var workflow = await _projectFileWorkflowRepository.GetAsync(input.WorkflowId);
+
+            if (workflow.UserId != AbpSession.UserId)
+            {
+                throw new UserFriendlyException(L("YouAreNotAuthorizedToAcknowledge"));
+            }
+
+            workflow.IsAcknowledged = true;
+            workflow.AcknowledgedDate = DateTime.Now;
+            workflow.Status = 1; // Completed
+
+            await _projectFileWorkflowRepository.UpdateAsync(workflow);
+
+            // Activate next stage if this was custom workflow
+            if (workflow.StageNumber.HasValue)
+            {
+                await CheckAndActivateNextStageAsync(workflow.ProjectFileId.Value, workflow.StageNumber.Value, 1);
+            }
+        }
+
+        /// <summary>
+        /// Review Document (for Review workflow type)
+        /// </summary>
+        public async Task ReviewDocument(ReviewDocumentInput input)
+        {
+            var workflow = await _projectFileWorkflowRepository.GetAsync(input.WorkflowId);
+
+            if (workflow.UserId != AbpSession.UserId)
+            {
+                throw new UserFriendlyException(L("YouAreNotAuthorizedToReview"));
+            }
+
+            workflow.IsReviewed = true;
+            workflow.ReviewedDate = DateTime.Now;
+            workflow.Comment = input.Comments;
+            workflow.Status = 1; // Completed
+
+            await _projectFileWorkflowRepository.UpdateAsync(workflow);
+
+            if (workflow.StageNumber.HasValue)
+            {
+                await CheckAndActivateNextStageAsync(workflow.ProjectFileId.Value, workflow.StageNumber.Value, 1);
+            }
+        }
+
+        /// <summary>
+        /// Sign Document (for eSign workflow type)
+        /// </summary>
+        public async Task SignDocument(SignDocumentInput input)
+        {
+            var workflow = await _projectFileWorkflowRepository.GetAsync(input.WorkflowId);
+
+            if (workflow.UserId != AbpSession.UserId)
+            {
+                throw new UserFriendlyException(L("YouAreNotAuthorizedToSign"));
+            }
+
+            workflow.IsSigned = true;
+            workflow.SignedDate = DateTime.Now;
+            workflow.SignatureData = input.SignatureData; // Base64 signature
+            workflow.Status = 1; // Completed
+
+            await _projectFileWorkflowRepository.UpdateAsync(workflow);
+
+            if (workflow.StageNumber.HasValue)
+            {
+                await CheckAndActivateNextStageAsync(workflow.ProjectFileId.Value, workflow.StageNumber.Value, 1);
+            }
+        }
+
+        /// <summary>
+        /// Check if current stage is complete and activate next stage
+        /// </summary>
+        private async Task CheckAndActivateNextStageAsync(int projectFileId, int currentStageNumber, int lastStatus)
+        {
+            var currentStageSteps = await _projectFileWorkflowRepository.GetAllListAsync(
+                w => w.ProjectFileId == projectFileId &&
+                     w.StageNumber == currentStageNumber &&
+                     w.ActivateFlow == true
+            );
+
+            // Check if all steps in current stage are complete
+            bool allStepsComplete = currentStageSteps.All(w => w.Status.HasValue);
+
+            if (!allStepsComplete)
+                return;  // Wait for other steps in this stage
+
+            // Check if any step was rejected
+            bool anyRejected = currentStageSteps.Any(w => w.Status == 2);
+
+            if (anyRejected)
+            {
+                await HandleWorkflowRejectionAsync(projectFileId, currentStageNumber);
+                return;
+            }
+
+            // All approved - activate next stage
+            await ActivateNextStageAsync(projectFileId, currentStageNumber);
+        }
+
+        /// <summary>
+        /// Activate next stage in custom workflow
+        /// </summary>
+        private async Task ActivateNextStageAsync(int projectFileId, int currentStageNumber)
+        {
+            var projectFile = await _projectFileRepository.GetAsync(projectFileId);
+
+            // Get all workflow steps for next stage
+            var nextStageSteps = await _projectFileWorkflowRepository.GetAllListAsync(
+                w => w.ProjectFileId == projectFileId &&
+                     w.StageNumber == currentStageNumber + 1
+            );
+
+            if (nextStageSteps.Count == 0)
+            {
+                // No more stages - workflow complete
+                projectFile.ResolutionStatus = 2; // Approved
+                projectFile.ApprovalDate = DateTime.Now;
+                await _projectFileRepository.UpdateAsync(projectFile);
+
+                // Send completion notification
+                await SendWorkflowCompletionNotificationAsync(projectFileId);
+                return;
+            }
+
+            // Activate next stage steps
+            foreach (var step in nextStageSteps)
+            {
+                step.ActivateFlow = true;
+                await _projectFileWorkflowRepository.UpdateAsync(step);
+
+                // Send notification
+                await SendWorkflowNotificationAsync(step, projectFileId);
+            }
+        }
+
+        /// <summary>
+        /// Handle workflow rejection
+        /// </summary>
+        private async Task HandleWorkflowRejectionAsync(int projectFileId, int stageNumber)
+        {
+            var projectFile = await _projectFileRepository.GetAsync(projectFileId);
+
+            projectFile.ResolutionStatus = 3; // Rejected
+            projectFile.Resolution = $"Rejected at Stage {stageNumber}";
+
+            await _projectFileRepository.UpdateAsync(projectFile);
+
+            // Send rejection notification
+            await SendWorkflowRejectionNotificationAsync(projectFileId, stageNumber);
+        }
+
+        /// <summary>
+        /// Send workflow notification to user
+        /// </summary>
+        private async Task SendWorkflowNotificationAsync(ProjectFileWorkflow workflow, int projectFileId)
+        {
+            var projectFile = await _projectFileRepository.GetAsync(projectFileId);
+            var user = await UserManager.GetUserByIdAsync(workflow.UserId.Value);
+
+            // Send background job notification
+            await BackgroundJobManager.EnqueueAsync<DocumentNotificationJob, TaskNotificationJobArgs>(
+                new TaskNotificationJobArgs
+                {
+                    TenantId = AbpSession.TenantId,
+                    NotificationType = 2,
+                    UserId = workflow.UserId.Value,
+                    SenderId = AbpSession.UserId
+                });
+
+            // Send real-time notification
+            var receiver = new UserIdentifier(AbpSession.TenantId, workflow.UserId.Value);
+            var clients = _onlineClientManager.GetAllByUserId(receiver);
+
+            if (clients.Any())
+            {
+                await _chatCommunicator.UpdateApproverCount(
+                    clients,
+                    new ApprovalDetails
+                    {
+                        Message = projectFile.DocumentName + " needs your approval",
+                        UserId = workflow.UserId.Value
+                    });
+            }
+        }
+
+        /// <summary>
+        /// Send workflow completion notification
+        /// </summary>
+        private async Task SendWorkflowCompletionNotificationAsync(int projectFileId)
+        {
+            var projectFile = await _projectFileRepository.GetAsync(projectFileId);
+
+            // Notify creator
+            if (projectFile.CreatorUserId.HasValue)
+            {
+                var receiver = new UserIdentifier(AbpSession.TenantId, projectFile.CreatorUserId.Value);
+                var clients = _onlineClientManager.GetAllByUserId(receiver);
+
+                if (clients.Any())
+                {
+                    await _chatCommunicator.UpdateApproverCount(
+                        clients,
+                        new ApprovalDetails
+                        {
+                            Message = projectFile.DocumentName + " has been approved",
+                            UserId = projectFile.CreatorUserId.Value
+                        });
+                }
+            }
+        }
+
+        /// <summary>
+        /// Send workflow rejection notification
+        /// </summary>
+        private async Task SendWorkflowRejectionNotificationAsync(int projectFileId, int stageNumber)
+        {
+            var projectFile = await _projectFileRepository.GetAsync(projectFileId);
+
+            // Notify creator
+            if (projectFile.CreatorUserId.HasValue)
+            {
+                var receiver = new UserIdentifier(AbpSession.TenantId, projectFile.CreatorUserId.Value);
+                var clients = _onlineClientManager.GetAllByUserId(receiver);
+
+                if (clients.Any())
+                {
+                    await _chatCommunicator.UpdateApproverCount(
+                        clients,
+                        new ApprovalDetails
+                        {
+                            Message = projectFile.DocumentName + $" was rejected at Stage {stageNumber}",
+                            UserId = projectFile.CreatorUserId.Value
+                        });
+                }
+            }
+        }
+
+        #endregion
 
     }
 }

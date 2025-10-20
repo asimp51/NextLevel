@@ -1,5 +1,6 @@
 using Abp.Dependency;
 using Abp.RealTime;
+using GRC.Web.KPI;
 using Microsoft.AspNetCore.SignalR;
 using System.Threading.Tasks;
 
@@ -18,9 +19,9 @@ namespace GRC.KPIManagement.Services
 
     public class KPISignalRService : IKPISignalRService, ITransientDependency
     {
-        private readonly IHubContext<Hub> _hubContext;
+        private readonly IHubContext<KPIHub> _hubContext;
 
-        public KPISignalRService(IHubContext<Hub> hubContext)
+        public KPISignalRService(IHubContext<KPIHub> hubContext)
         {
             _hubContext = hubContext;
         }

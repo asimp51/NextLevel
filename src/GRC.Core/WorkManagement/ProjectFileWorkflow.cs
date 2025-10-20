@@ -47,5 +47,19 @@ namespace GRC.WorkManagement
 		public  long? FileSize { get; set; }
 		public  bool ActivateFlow { get; set; }
 
+        // NEW FIELDS for Custom Workflow Support (All nullable for backward compatibility)
+        public virtual int? StageNumber { get; set; }           // Stage in custom workflow (1, 2, 3, etc.)
+        public virtual string StageName { get; set; }           // "Department Approval", "Management Review"
+        public virtual int? StepOrder { get; set; }             // Order within stage for serial steps
+        public virtual bool IsParallelStep { get; set; }        // True if parallel with others in same stage
+        public virtual int? WorkflowStepType { get; set; }      // 1=Approval, 2=Acknowledgement, 3=Review, 4=ESign
+        public virtual DateTime? AcknowledgedDate { get; set; } // For acknowledgement workflows
+        public virtual DateTime? ReviewedDate { get; set; }     // For review workflows
+        public virtual DateTime? SignedDate { get; set; }       // For eSign workflows
+        public virtual string SignatureData { get; set; }       // Base64 signature image
+        public virtual bool IsAcknowledged { get; set; }        // Acknowledgement flag
+        public virtual bool IsReviewed { get; set; }            // Review completed flag
+        public virtual bool IsSigned { get; set; }              // Signature completed flag
+
 	}
 }

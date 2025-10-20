@@ -86,8 +86,10 @@ namespace GRC.WorkManagement.Dtos
 
 		public virtual int? RecordId { get; set; }
 		public virtual List<ProjectFileWorkflowDto> ProjectFileWorkflows { get; set; }
-		
-		
+
+		// NEW: Custom Workflow Support (nullable for backward compatibility)
+		public virtual int? WorkflowType { get; set; }  // 1=Approval, 2=Acknowledgement, 3=Review, 4=ESign
+		public virtual WorkflowDefinitionDto WorkflowDefinition { get; set; }  // For custom workflows (FlowType=3)
 
 	}
 
@@ -165,6 +167,9 @@ namespace GRC.WorkManagement.Dtos
         public virtual int? RecordId { get; set; }
         public virtual List<ProjectFileWorkflowDto> ProjectFileWorkflows { get; set; }
 
+        // NEW: Custom Workflow Support (nullable for backward compatibility)
+        public virtual int? WorkflowType { get; set; }  // 1=Approval, 2=Acknowledgement, 3=Review, 4=ESign
+        public virtual WorkflowDefinitionDto WorkflowDefinition { get; set; }  // For custom workflows (FlowType=3)
 
     }
 
@@ -243,6 +248,9 @@ namespace GRC.WorkManagement.Dtos
         public virtual int? RecordId { get; set; }
         public virtual List<ProjectFileWorkflowDto> ProjectFileWorkflows { get; set; }
 
+        // NEW: Custom Workflow Support (nullable for backward compatibility)
+        public virtual int? WorkflowType { get; set; }  // 1=Approval, 2=Acknowledgement, 3=Review, 4=ESign
+        public virtual WorkflowDefinitionDto WorkflowDefinition { get; set; }  // For custom workflows (FlowType=3)
 
     }
 
@@ -371,6 +379,9 @@ namespace GRC.WorkManagement.Dtos
         public virtual int? RecordId { get; set; }
         public virtual List<ProjectFileWorkflowDto> ProjectFileWorkflows { get; set; }
 
+        // NEW: Custom Workflow Support (nullable for backward compatibility)
+        public virtual int? WorkflowType { get; set; }  // 1=Approval, 2=Acknowledgement, 3=Review, 4=ESign
+        public virtual WorkflowDefinitionDto WorkflowDefinition { get; set; }  // For custom workflows (FlowType=3)
 
     }
 

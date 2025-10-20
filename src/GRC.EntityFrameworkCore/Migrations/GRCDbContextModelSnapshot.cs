@@ -19305,6 +19305,9 @@ namespace GRC.Migrations
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+                    b.Property<DateTime?>("AcknowledgedDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<bool>("ActivateFlow")
                         .HasColumnType("bit");
 
@@ -19344,7 +19347,19 @@ namespace GRC.Migrations
                     b.Property<long?>("FileSize")
                         .HasColumnType("bigint");
 
+                    b.Property<bool>("IsAcknowledged")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsParallelStep")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsReviewed")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsSigned")
                         .HasColumnType("bit");
 
                     b.Property<DateTime?>("LastModificationTime")
@@ -19362,7 +19377,25 @@ namespace GRC.Migrations
                     b.Property<int?>("Purpose")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("ReviewedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("SignatureData")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("SignedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("StageName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("StageNumber")
+                        .HasColumnType("int");
+
                     b.Property<int?>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("StepOrder")
                         .HasColumnType("int");
 
                     b.Property<int?>("TenantId")
@@ -19373,6 +19406,9 @@ namespace GRC.Migrations
 
                     b.Property<long?>("UserId")
                         .HasColumnType("bigint");
+
+                    b.Property<int?>("WorkflowStepType")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 

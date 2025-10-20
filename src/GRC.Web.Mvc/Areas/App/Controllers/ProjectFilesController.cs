@@ -265,6 +265,16 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_ProjectFileApprovalModal", model);
         }
 
+        public async Task<PartialViewResult> CustomWorkflowBuilderModal()
+        {
+            var viewModel = new CreateOrEditProjectFileModalViewModel()
+            {
+                ProjectFileUserList = await _projectFilesAppService.UserListWithDepartment()
+            };
+
+            return PartialView("_CustomWorkflowBuilderModal", viewModel);
+        }
+
 
 
     }

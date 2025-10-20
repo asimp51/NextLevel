@@ -17,6 +17,88 @@
             modalClass: 'TransferFileModal'
         });
 
+        var _customWorkflowBuilderModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/ProjectFiles/CustomWorkflowBuilderModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ProjectFiles/_CustomWorkflowBuilderModal.js',
+            modalClass: 'CustomWorkflowBuilderModal'
+        });
+
+        // Custom workflow definition - needs to be at module scope to be accessible in save function
+        var customWorkflowDefinition = null;
+
+        // Function to generate detailed workflow preview
+        function generateWorkflowPreview(definition) {
+            if (!definition || !definition.stages || definition.stages.length === 0) {
+                return '<p class="text-muted text-center">' + app.localize('NoWorkflowConfigured') + '</p>';
+            }
+
+            var workflowTypeNames = {
+                1: 'Approval',
+                2: 'Acknowledgement',
+                3: 'Review',
+                4: 'ESign',
+                5: 'DocuSign',
+                6: 'EID'
+            };
+
+            var previewHtml = '<div class="alert alert-success">';
+            previewHtml += '<div class="mb-2"><strong>' + app.localize('WorkflowType') + ':</strong> ' +
+                          app.localize(workflowTypeNames[definition.workflowType] || 'Approval') + '</div>';
+            previewHtml += '<div class="workflow-diagram">';
+
+            definition.stages.forEach(function (stage, index) {
+                var executionMode = stage.isParallelStage ?
+                    '<span class="badge badge-info ml-2">' + app.localize('Parallel') + '</span>' :
+                    '<span class="badge badge-success ml-2">' + app.localize('Serial') + '</span>';
+
+                previewHtml += '<div class="stage-preview mb-3 p-2 border rounded bg-light">';
+                previewHtml += '<div class="font-weight-bold mb-2">';
+                previewHtml += '<i class="fa fa-layer-group"></i> ' + stage.stageName + ' ' + executionMode;
+                previewHtml += '</div>';
+
+                if (stage.steps && stage.steps.length > 0) {
+                    if (stage.isParallelStage) {
+                        // Show parallel execution
+                        previewHtml += '<div class="d-flex flex-wrap">';
+                        stage.steps.forEach(function (step) {
+                            previewHtml += '<div class="badge badge-primary m-1 p-2">';
+                            previewHtml += '<i class="fa fa-user"></i> ' + step.userName;
+                            previewHtml += '</div>';
+                        });
+                        previewHtml += '</div>';
+                    } else {
+                        // Show serial execution with arrows
+                        previewHtml += '<div class="d-flex flex-wrap align-items-center">';
+                        stage.steps.forEach(function (step, stepIndex) {
+                            previewHtml += '<div class="badge badge-primary m-1 p-2">';
+                            previewHtml += '<i class="fa fa-user"></i> ' + step.userName;
+                            previewHtml += '</div>';
+                            if (stepIndex < stage.steps.length - 1) {
+                                previewHtml += '<i class="fa fa-arrow-right text-muted mx-2"></i>';
+                            }
+                        });
+                        previewHtml += '</div>';
+                    }
+                } else {
+                    previewHtml += '<p class="text-muted small mb-0">' + app.localize('NoUsersInThisStage') + '</p>';
+                }
+
+                previewHtml += '</div>';
+
+                // Add arrow between stages
+                if (index < definition.stages.length - 1) {
+                    previewHtml += '<div class="text-center my-2">';
+                    previewHtml += '<i class="fa fa-arrow-down text-primary" style="font-size: 20px;"></i>';
+                    previewHtml += '</div>';
+                }
+            });
+
+            previewHtml += '</div>'; // Close workflow-diagram
+            previewHtml += '</div>'; // Close alert
+
+            return previewHtml;
+        }
+
         abp.event.on('app.createOrEditProjectFileModal', function (data) {
             _createOrEditModal1.open({ id: data.Id });
 
@@ -72,6 +154,41 @@
 
 
             });
+
+            // Workflow Type Selection Handler
+            $('input[name="flowType"]').on('change', function() {
+                var flowType = parseInt($(this).val());
+
+                if (flowType === 3) {
+                    // Custom workflow selected
+                    $('#customWorkflowSection').show();
+                    $('#kt_repeater_1').hide();
+                } else {
+                    // Parallel or Serial selected
+                    $('#customWorkflowSection').hide();
+                    $('#kt_repeater_1').show();
+                }
+            });
+
+            // Initialize based on existing FlowType
+            var currentFlowType = parseInt($('input[name="flowType"]:checked').val()) || 1;
+            if (currentFlowType === 3) {
+                $('#customWorkflowSection').show();
+                $('#kt_repeater_1').hide();
+            }
+
+            // Custom Workflow Builder Button
+            $('#btnOpenWorkflowBuilder').on('click', function() {
+                _customWorkflowBuilderModal.open({}, function(result) {
+                    // Result contains the workflow definition
+                    customWorkflowDefinition = result;
+
+                    // Display detailed workflow preview
+                    var summary = generateWorkflowPreview(result);
+                    $('#workflowSummary').html(summary);
+                });
+            });
+
             debugger;
             //modal.find("#ProjectFiles_Tags").select2({
             //    tags: [],
@@ -636,13 +753,18 @@
             var Approvers = [];
             var elements = document.getElementsByClassName('aprrover');
 
-            // Initialize an array to hold the DropDownTree instances  
+            // Initialize an array to hold the DropDownTree instances
 
-            // Iterate through the elements and get each DropDownTree instance  
+            // Iterate through the elements and get each DropDownTree instance
             for (var i = 0; i < elements.length; i++) {
                 var instance = ej.base.getComponent(elements[i], 'dropdowntree');
-                var selectedItem = instance.value[0].split("-");
-                Approvers.push(selectedItem[1]);
+                // FIX: Collect ALL selected users, not just the first one
+                if (instance.value && instance.value.length > 0) {
+                    for (var j = 0; j < instance.value.length; j++) {
+                        var selectedItem = instance.value[j].split("-");
+                        Approvers.push(selectedItem[1]);
+                    }
+                }
             }
             //  var dropDownTreeInstance = ej.base.getComponent(document.getElementsByClassName('aprrover'), 'dropdowntree');
 
@@ -656,8 +778,20 @@
             //    Approvers.push(val.Approvees);
             //});
 
-            projectFile.Approvers = Approvers
-            if (Approvers.length > 0 || projectFile.isApproved == "true") {
+            projectFile.Approvers = Approvers;
+            projectFile.FlowType = parseInt($('input[name="flowType"]:checked').val());
+
+            // Add custom workflow definition if FlowType=3
+            if (projectFile.FlowType === 3) {
+                if (customWorkflowDefinition === null) {
+                    abp.message.warn(app.localize('PleaseDesignCustomWorkflow'));
+                    return;
+                }
+                projectFile.WorkflowDefinition = customWorkflowDefinition;
+                projectFile.WorkflowType = customWorkflowDefinition.workflowType;
+            }
+
+            if (projectFile.FlowType === 3 || Approvers.length > 0 || projectFile.isApproved == "true") {
                 abp.ui.setBusy("#" + modalId);
 
                 _projectFilesService.update(

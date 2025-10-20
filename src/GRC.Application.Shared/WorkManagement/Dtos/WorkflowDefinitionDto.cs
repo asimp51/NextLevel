@@ -1,0 +1,81 @@
+using System.Collections.Generic;
+
+namespace GRC.WorkManagement.Dtos
+{
+    /// <summary>
+    /// Complete workflow definition for Custom Workflow (FlowType = 3)
+    /// </summary>
+    public class WorkflowDefinitionDto
+    {
+        public int FlowType { get; set; }  // 1=Parallel, 2=Serial, 3=Custom
+        public int WorkflowType { get; set; }  // 1=Approval, 2=Acknowledgement, 3=Review, 4=ESign
+        public List<WorkflowStageDto> Stages { get; set; }
+
+        public WorkflowDefinitionDto()
+        {
+            Stages = new List<WorkflowStageDto>();
+        }
+    }
+
+    /// <summary>
+    /// Represents a stage in custom workflow
+    /// </summary>
+    public class WorkflowStageDto
+    {
+        public int StageNumber { get; set; }
+        public string StageName { get; set; }
+        public bool IsParallelStage { get; set; }  // All steps in this stage run in parallel
+        public List<WorkflowStepDto> Steps { get; set; }
+
+        public WorkflowStageDto()
+        {
+            Steps = new List<WorkflowStepDto>();
+        }
+    }
+
+    /// <summary>
+    /// Represents a single step (user) in a workflow stage
+    /// </summary>
+    public class WorkflowStepDto
+    {
+        public long UserId { get; set; }
+        public string UserName { get; set; }
+        public int StepOrder { get; set; }
+    }
+
+    /// <summary>
+    /// DTO for processing custom workflow step actions
+    /// </summary>
+    public class ProcessCustomWorkflowStepInput
+    {
+        public int WorkflowId { get; set; }
+        public int Status { get; set; }  // 1=Approved, 2=Rejected
+        public string Comments { get; set; }
+    }
+
+    /// <summary>
+    /// DTO for acknowledgement action
+    /// </summary>
+    public class AcknowledgeDocumentInput
+    {
+        public int WorkflowId { get; set; }
+    }
+
+    /// <summary>
+    /// DTO for review action
+    /// </summary>
+    public class ReviewDocumentInput
+    {
+        public int WorkflowId { get; set; }
+        public string Comments { get; set; }
+    }
+
+    /// <summary>
+    /// DTO for eSign action
+    /// </summary>
+    public class SignDocumentInput
+    {
+        public int WorkflowId { get; set; }
+        public string SignatureData { get; set; }  // Base64 encoded signature image
+    }
+}

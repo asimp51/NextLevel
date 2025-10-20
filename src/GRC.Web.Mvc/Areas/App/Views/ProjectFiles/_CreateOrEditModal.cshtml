@@ -109,6 +109,13 @@
 
                             </div>
                         </div>
+                        <div class="form-check-inline">
+                            <div class="custom-control custom-radio">
+                                    <input type="radio" id="customRadio5" value="3" name="flowType" class="custom-control-input" @Html.Raw(Model.ProjectFile.FlowType == 3 ? "checked=\"checked\"" : "") @Html.Raw((Model.ProjectFile.FlowType==1 ||Model.ProjectFile.FlowType==2 ||Model.ProjectFile.FlowType==3) ? "disabled=\"disabled\"" : "")>
+                                <label class="custom-control-label" for="customRadio5">@L("Custom")</label>
+
+                            </div>
+                        </div>
                     </div>
                     }
 
@@ -138,6 +145,20 @@
                     </div>
 
                 </div>
+
+                @* Custom Workflow Builder Section *@
+                <div class="col-md-12 mt-3" id="customWorkflowSection" style="display:none;">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">@L("CustomWorkflow")</h5>
+                            <button type="button" class="btn btn-primary" id="btnOpenWorkflowBuilder">
+                                <i class="fa fa-sitemap"></i> @L("DesignCustomWorkflow")
+                            </button>
+                            <div id="workflowSummary" class="mt-3"></div>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="col-md-12 mt-3" id="pWorkflow">
                         @if (Model.ProjectFile.ProjectFileWorkflows.Count > 0)
 
