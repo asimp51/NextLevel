@@ -42,7 +42,6 @@ using Abp.Runtime.Session;
 using GRC.EntityFrameworkCore.StoreProcedure;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using GRC.LookUps.Dtos;
-using DepartmentDto = GRC.InternalAudit.Dtos.DepartmentDto;
 
 namespace GRC.InternalAudit
 {
@@ -1170,7 +1169,7 @@ namespace GRC.InternalAudit
                 }).ToListAsync();
 
             var departments = await _organizationUnitRepository.GetAll()
-                .Select(x => new DepartmentDto
+                .Select(x => new Dtos.DepartmentDto
                 {
                     Id = x.Id,
                     DisplayName = x.DisplayName
