@@ -2422,7 +2422,7 @@ namespace GRC.ObjectiveManagement
                                            Duration = o.Duration
                                        }).ToListAsync();
         }
-        public async Task<List<ObjectiveObjectiveLevelLookupTableDto>> GetAllObjectiveLevelForTableDropdown1()
+        public async Task<List<ObjectiveObjectiveLevelLookupTableDto>> GetAllObjectiveLevelForDropdown()
         {
 
             return await _lookup_objectiveLevelRepository.GetAll().Where(e => e.Type == 2)
@@ -2433,7 +2433,7 @@ namespace GRC.ObjectiveManagement
                 }).ToListAsync();
 
         }
-        public async Task<List<GetOrganizationUnitDto>> GetAllDepartmentForTableDropdown1()
+        public async Task<List<GetOrganizationUnitDto>> GetAllObjectiveDepartmentForDropdown()
         {
             var query = (from o in _objectiveRepository.GetAll()
                          join org in _lookup_organizationUnitRepository.GetAll()

@@ -80,8 +80,8 @@ namespace GRC.ObjectiveManagement
 
         //Task GetObjectiveTree(int? id);
         Task<List<ObjectiveDto>> GetAllObjective();
-		Task<List<ObjectiveObjectiveLevelLookupTableDto>> GetAllObjectiveLevelForTableDropdown1();
-		Task<List<GetOrganizationUnitDto>> GetAllDepartmentForTableDropdown1();
+		Task<List<ObjectiveObjectiveLevelLookupTableDto>> GetAllObjectiveLevelForDropdown();
+		Task<List<GetOrganizationUnitDto>> GetAllObjectiveDepartmentForDropdown();
 
     }
 }
