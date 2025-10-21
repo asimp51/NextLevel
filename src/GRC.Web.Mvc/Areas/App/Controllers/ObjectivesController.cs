@@ -107,8 +107,8 @@ namespace GRC.Web.Areas.App.Controllers
             var model = new ObjectivesViewModel
             {
                 FilterText = "",
-                ObjectiveLevelList =  await _objectivesAppService.GetAllObjectiveLevelForTableDropdown1(),
-                OrganizationUnitList = await _objectivesAppService.GetAllDepartmentForTableDropdown1()
+                ObjectiveLevelList =  await _objectivesAppService.GetAllObjectiveLevelForDropdown(),
+                OrganizationUnitList = await _objectivesAppService.GetAllObjectiveDepartmentForDropdown()
             };
 
             return View(model);
