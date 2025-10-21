@@ -78,4 +78,13 @@ namespace GRC.WorkManagement.Dtos
         public int WorkflowId { get; set; }
         public string SignatureData { get; set; }  // Base64 encoded signature image
     }
+
+    /// <summary>
+    /// Wrapper DTO for CreateCustomWorkflow method to avoid multiple complex parameters
+    /// </summary>
+    public class CreateCustomWorkflowInput
+    {
+        public int ProjectFileId { get; set; }
+        public WorkflowDefinitionDto Definition { get; set; }
+    }
 }

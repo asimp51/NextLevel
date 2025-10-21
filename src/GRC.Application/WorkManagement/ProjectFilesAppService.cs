@@ -972,7 +972,11 @@ namespace GRC.WorkManagement
                         // Create custom workflow from definition
                         if (input.WorkflowDefinition != null)
                         {
-                            await CreateCustomWorkflow(input.Id.Value, input.WorkflowDefinition, input);
+                            await CreateCustomWorkflow(new CreateCustomWorkflowInput
+                            {
+                                ProjectFileId = input.Id.Value,
+                                Definition = input.WorkflowDefinition
+                            });
                         }
                     }
 
@@ -1280,12 +1284,15 @@ namespace GRC.WorkManagement
         /// Create Custom Workflow from WorkflowDefinition (FlowType = 3)
         /// Maintains backward compatibility with existing Serial (FlowType=2) and Parallel (FlowType=1) workflows
         /// </summary>
-        public async Task CreateCustomWorkflow(int projectFileId, WorkflowDefinitionDto definition, EditProjectFileDto approvalDto = null)
+        public async Task CreateCustomWorkflow(CreateCustomWorkflowInput input)
         {
-            if (definition == null || definition.Stages == null || !definition.Stages.Any())
+            if (input == null || input.Definition == null || input.Definition.Stages == null || !input.Definition.Stages.Any())
             {
                 throw new UserFriendlyException(L("PleaseDefineAtLeastOneWorkflowStage"));
             }
+
+            var projectFileId = input.ProjectFileId;
+            var definition = input.Definition;
 
             foreach (var stage in definition.Stages.OrderBy(s => s.StageNumber))
             {
@@ -1316,6 +1323,9 @@ namespace GRC.WorkManagement
                     // Send notification only to Stage 1 users
                     if (stage.StageNumber == 1)
                     {
+                        // Get the project file to create approval DTO for notification
+                        var projectFile = await _projectFileRepository.FirstOrDefaultAsync(projectFileId);
+                        var approvalDto = ObjectMapper.Map<EditProjectFileDto>(projectFile);
                         await SendWorkflowNotificationAsync(workflow, projectFileId, approvalDto);
                     }
                 }
