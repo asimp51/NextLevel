@@ -10,7 +10,7 @@ namespace GRC.Web.Areas.App.Models.Risks
 		public string FilterText { get; set; }
         public List<RiskAssessmentTypeDto> RiskAssessmentTypeList { get; set; }
 
-        public List<DepartmentDto> DepartmentList { get; set; }
+        public List<RiskDepartmentDto> DepartmentList { get; set; }
 
         public List<RiskAutoCodeDto> RiskAutoCode { get; set; }
     }

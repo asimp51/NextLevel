@@ -947,7 +947,7 @@
 
             // Connect to KPI Hub
             var connection = new signalR.HubConnectionBuilder()
-                .withUrl("/signalr-kpihub")
+                .withUrl("/signalr-hub")
                 .configureLogging(signalR.LogLevel.Information)
                 .build();
 

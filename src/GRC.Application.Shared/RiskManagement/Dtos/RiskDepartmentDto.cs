@@ -4,7 +4,7 @@ using System.Text;
 
 namespace GRC.RiskManagement.Dtos
 {
-    public class DepartmentDto
+    public class RiskDepartmentDto
     {
         public long Id { get; set; }
         public string DisplayName { get; set; }

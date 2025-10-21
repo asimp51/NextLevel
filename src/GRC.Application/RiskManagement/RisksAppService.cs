@@ -1061,12 +1061,12 @@ namespace GRC.RiskManagement
             };
             return  riskAssessmentType;
         }
-        public async Task<List<DepartmentDto>> GetAllDepartmentForTableDropdown()
+        public async Task<List<RiskDepartmentDto>> GetAllDepartmentForTableDropdown()
         {
             var query = (from risk in _riskRepository.GetAll()
                          join org in _lookup_organizationUnitRepository.GetAll()
                              on risk.OrganizationUnitId equals org.Id
-                         select new DepartmentDto
+                         select new RiskDepartmentDto
                          {
                              Id = org.Id,
                              DisplayName = org.DisplayName
