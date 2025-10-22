@@ -1,92 +1,94 @@
-﻿using System;
-using System.IO;
-using Abp.AspNetCore;
+﻿using Abp.AspNetCore;
+using Abp.AspNetCore.Configuration;
+using Abp.AspNetCore.Mvc.Antiforgery;
+using Abp.AspNetCore.Mvc.Extensions;
+using Abp.AspNetCore.Mvc.Results;
+using Abp.AspNetCore.Mvc.Results.Wrapping;
 using Abp.AspNetCore.SignalR.Hubs;
 using Abp.AspNetZeroCore.Web.Authentication.JwtBearer;
 using Abp.Castle.Logging.Log4Net;
+using Abp.Dependency;
 using Abp.Hangfire;
 using Abp.PlugIns;
+using Abp.Reflection.Extensions;
+using Abp.Timing;
+using Amazon.S3;
 using Castle.Facilities.Logging;
+using DevExpress.AspNetCore;
+using DevExpress.AspNetCore.Reporting;
+using DevExpress.DashboardAspNetCore;
+using DevExpress.DashboardCommon;
+using DevExpress.DashboardWeb;
+using DevExpress.Data.Filtering;
+using DevExpress.DataAccess.ConnectionParameters;
+using DevExpress.ExpressApp;
+using DevExpress.ExpressApp.Kpi;
+using DevExpress.XtraReports.Security;
+using DevExpress.XtraReports.Web.Extensions;
+using DevExpress.XtraReports.Web.ReportDesigner.Services;
+using DevExpress.XtraReports.Web.WebDocumentViewer;
+using DinkToPdf;
+using DinkToPdf.Contracts;
 using GraphQL.Server;
 using GraphQL.Server.Ui.Playground;
-using Hangfire;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 using GRC.Authorization;
+using GRC.Common;
 using GRC.Configuration;
 using GRC.Configure;
 using GRC.EntityFrameworkCore;
 using GRC.Identity;
 using GRC.Schemas;
+using GRC.Web.Areas.App;
+using GRC.Web.Areas.App.Configuration;
+using GRC.Web.Areas.App.DataSources;
+using GRC.Web.Areas.App.PredefinedReports;
+using GRC.Web.Areas.App.Services;
 using GRC.Web.Chat.SignalR;
 using GRC.Web.Common;
-using GRC.Web.Resources;
-using Swashbuckle.AspNetCore.Swagger;
+using GRC.Web.HealthCheck;
 using GRC.Web.IdentityServer;
+using GRC.Web.Resources;
 using GRC.Web.Swagger;
-using Stripe;
-using System.Reflection;
-using Abp.AspNetCore.Mvc.Antiforgery;
+using GRC.Web.Utility;
+using Hangfire;
 using HealthChecks.UI.Client;
 using IdentityServer4.Configuration;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.Diagnostics.HealthChecks;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc.Razor;
-using Microsoft.Extensions.Hosting;
-using Microsoft.OpenApi.Models;
-using GRC.Web.HealthCheck;
-using Owl.reCAPTCHA;
-using HealthChecksUISettings = HealthChecks.UI.Configuration.Settings;
-using Microsoft.AspNetCore.Server.Kestrel.Https;
-using Microsoft.EntityFrameworkCore;
-using Newtonsoft.Json.Serialization;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.DataProtection.AuthenticatedEncryption;
-using Abp.Timing;
-using WebEssentials.AspNetCore.Pwa;
-using Microsoft.AspNetCore.Routing;
-using Microsoft.AspNetCore.Mvc;
-using Abp.AspNetCore.Mvc.Results;
-using System.Linq;
-using Microsoft.AspNetCore.Mvc.Filters;
-using Abp.AspNetCore.Mvc.Extensions;
-using Abp.Reflection.Extensions;
-using System.Collections.Generic;
-using Abp.Dependency;
-using Abp.AspNetCore.Configuration;
-using Abp.AspNetCore.Mvc.Results.Wrapping;
-using DinkToPdf.Contracts;
-using DinkToPdf;
-using GRC.Web.Utility;
-using DevExpress.AspNetCore;
-using DevExpress.XtraReports.Web.Extensions;
-using DevExpress.AspNetCore.Reporting;
-using Amazon.S3;
-using DevExpress.XtraReports.Web.WebDocumentViewer;
-using GRC.Web.Areas.App.Services;
-using DevExpress.XtraReports.Web.ReportDesigner.Services;
-using GRC.Web.Areas.App.DataSources;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
-using GRC.Web.Areas.App;
-using DevExpress.DashboardAspNetCore;
-using DevExpress.DashboardWeb;
-using GRC.Web.Areas.App.Configuration;
-using Microsoft.Extensions.FileProviders;
-using Microsoft.Extensions.Hosting.Internal;
-using DevExpress.DashboardCommon;
-using DevExpress.DataAccess.ConnectionParameters;
-using GRC.Common;
-using DevExpress.Data.Filtering;
-using GRC.Web.Areas.App.PredefinedReports;
-using DevExpress.XtraReports.Security;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Localization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.AspNetCore.Mvc.Razor;
 using Microsoft.AspNetCore.ResponseCompression;
-using DevExpress.ExpressApp;
-using DevExpress.ExpressApp.Kpi;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.AspNetCore.Server.Kestrel.Https;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.FileProviders;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Hosting.Internal;
+using Microsoft.Extensions.Logging;
+using Microsoft.OpenApi.Models;
+using Newtonsoft.Json.Serialization;
+using Owl.reCAPTCHA;
+using Stripe;
+using Swashbuckle.AspNetCore.Swagger;
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using WebEssentials.AspNetCore.Pwa;
+using HealthChecksUISettings = HealthChecks.UI.Configuration.Settings;
 namespace GRC.Web.Startup
 {
     public class Startup
@@ -537,7 +539,20 @@ namespace GRC.Web.Startup
                 app.UseJwtTokenMiddleware("IdentityBearer");
                 app.UseIdentityServer();
             }
+            var supportedCultures = new[] { "en-US", "ar-SA" }; // both English & Arabic (Saudi)
 
+            var localizationOptions = new RequestLocalizationOptions()
+            {
+                DefaultRequestCulture = new RequestCulture("en-US"),
+                SupportedCultures = supportedCultures.Select(c => new CultureInfo(c)).ToList(),
+                SupportedUICultures = supportedCultures.Select(c => new CultureInfo(c)).ToList()
+            };
+
+            // Add query string and cookie providers for switching languages easily
+            localizationOptions.RequestCultureProviders.Insert(0, new QueryStringRequestCultureProvider());
+            localizationOptions.RequestCultureProviders.Insert(1, new CookieRequestCultureProvider());
+
+            app.UseRequestLocalization(localizationOptions);
             app.UseAuthorization();
 
             using (var scope = app.ApplicationServices.CreateScope())

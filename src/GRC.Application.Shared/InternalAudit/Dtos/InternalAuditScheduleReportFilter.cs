@@ -23,4 +23,10 @@ namespace GRC.InternalAudit.Dtos
         public long? Id { get; set; }
         public string DisplayName { get; set; }
     }
+    public class CheckArbicDto
+    {
+        public string araDisplayName { get; set; }
+        public string araName { get; set; }
+        public string araDisplay { get; set; }
+    }
 }
