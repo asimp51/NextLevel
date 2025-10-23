@@ -33,7 +33,7 @@ namespace GRC.Web.Areas.App.Controllers
         } 
        
 
-			public async Task<PartialViewResult> CreateOrEditModal(int? id)
+			public async Task<PartialViewResult> CreateOrEditModal(int? id, int? recordId, int? moduleId)
 			{
 				GetApplicationReminderForEditOutput getApplicationReminderForEditOutput;
 
@@ -45,13 +45,19 @@ namespace GRC.Web.Areas.App.Controllers
 						ApplicationReminder = new CreateOrEditApplicationReminderDto()
 					};
 				getApplicationReminderForEditOutput.ApplicationReminder.ReminderDate = DateTime.Now;
+
+				// Pre-fill RecordId and ModuleId if provided
+				if (recordId.HasValue)
+					getApplicationReminderForEditOutput.ApplicationReminder.RecordId = recordId.Value;
+				if (moduleId.HasValue)
+					getApplicationReminderForEditOutput.ApplicationReminder.ModuleId = moduleId.Value;
 				}
 
 				var viewModel = new CreateOrEditApplicationReminderModalViewModel()
 				{
 					ApplicationReminder = getApplicationReminderForEditOutput.ApplicationReminder,
 					TblTeamTeamName = getApplicationReminderForEditOutput.TblTeamTeamName,
-					ApplicationReminderTblTeamList = await _applicationRemindersAppService.GetAllTblTeamForTableDropdown(),                
+					ApplicationReminderTblTeamList = await _applicationRemindersAppService.GetAllTblTeamForTableDropdown(),
 				};
 
 				return PartialView("_CreateOrEditModal", viewModel);

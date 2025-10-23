@@ -114,34 +114,21 @@ namespace GRC.Web.Areas.App.Controllers
             );
 
             // Show only view defined widgets
-            int userDashboardPageCount = 0;
             foreach (var userDashboardPage in userDashboard.Pages)
             {
                 userDashboardPage.Widgets = userDashboardPage.Widgets
                     .Where(w => DashboardViewConfiguration.WidgetViewDefinitions.ContainsKey(w.WidgetId)).ToList();
-
             }
-            var Widgets= new List<WidgetOutput>();
-            //  dashboardDefinition.Widgets = dashboardDefinition.Widgets.Where(dw => userDashboard.Pages.Any(p => p.Widgets.Select(w => w.WidgetId).Contains(dw.Id))).ToList();
 
-            foreach (var dashboardDefinitions in dashboardDefinition.Widgets)
-            {
-                foreach (var userDashboardPage in userDashboard.Pages)
-                {
-                    foreach (var userWidget in userDashboardPage.Widgets)
-                    {
-                        if(userWidget.WidgetId ==dashboardDefinitions.Id)
-                        {
-                            var widget = new WidgetOutput(userWidget.Guid, userWidget.WidgetId, "", "");
-                            Widgets.Add(widget);
-                        }
-                    }
-                       
-                }
+            // Create widget outputs for each user widget instance using LINQ
+            // This allows the same widget type to be added multiple times with different GUIDs
+            var userWidgetOutputs = userDashboard.Pages
+                .SelectMany(page => page.Widgets)
+                .Where(userWidget => dashboardDefinition.Widgets.Any(def => def.Id == userWidget.WidgetId))
+                .Select(userWidget => new WidgetOutput(userWidget.Guid, userWidget.WidgetId, string.Empty, string.Empty))
+                .ToList();
 
-               
-            }
-            dashboardDefinition.Widgets.AddRange( Widgets );
+            dashboardDefinition.Widgets.AddRange(userWidgetOutputs);
             var filteredWidgetsByPermission = DashboardCustomizationAppService.GetAllWidgetDefinitions(new GetDashboardInput() { DashboardName = dashboardName }).ToList();
 
             return PartialView("_GetDashboard",

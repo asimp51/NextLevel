@@ -2309,11 +2309,14 @@ Replace the placeholders [KPI Name], [Frequency], and [Description] with actual 
 
         }
 
-        public async Task<PartialViewResult> GetDashboard()
+        public async Task<PartialViewResult> GetDashboard(string dashboardName = null)
         {
-            
-            return await GetPartialView(GRCDashboardCustomizationConsts.DashboardNames.DefaultKPIDashboard);
+            // Allow dynamic dashboard name via parameter, fallback to default
+            var targetDashboard = !string.IsNullOrWhiteSpace(dashboardName)
+                ? dashboardName
+                : GRCDashboardCustomizationConsts.DashboardNames.DefaultKPIDashboard;
 
+            return await GetPartialView(targetDashboard);
         }
 
         public PartialViewResult LinkedKPIRiskModel(int? RiskId)

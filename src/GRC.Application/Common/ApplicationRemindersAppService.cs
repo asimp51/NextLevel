@@ -200,6 +200,19 @@ namespace GRC.Common
 						DisplayName = tblTeam == null || tblTeam.TeamName == null ? "" : tblTeam.TeamName.ToString()
 					}).ToListAsync();
 			}
-							
+
+			/// <summary>
+			/// Get reminders for a specific record in a module
+			/// </summary>
+			public async Task<List<ApplicationReminderDto>> GetRemindersByRecordId(int recordId, int moduleId)
+			{
+				var reminders = await _applicationReminderRepository.GetAll()
+					.Where(r => r.RecordId == recordId && r.ModuleId == moduleId)
+					.OrderByDescending(r => r.ReminderDate)
+					.ToListAsync();
+
+				return ObjectMapper.Map<List<ApplicationReminderDto>>(reminders);
+			}
+
     }
 }

@@ -601,6 +601,17 @@ namespace GRC.WorkManagement
             //    output.ProjectName = _lookupProject?.Name?.ToString();
             //}
 
+            // Load workflow definition if FlowType = 3 (Custom Workflow)
+            if (projectFile.FlowType == 3)
+            {
+                output.WorkflowDefinition = await GetWorkflowDefinition(input.Id);
+                output.CanEditWorkflow = await CanEditWorkflow(input.Id);
+            }
+            else
+            {
+                output.CanEditWorkflow = true; // Other workflow types can be edited
+            }
+
             return output;
             
         }
@@ -1604,6 +1615,101 @@ namespace GRC.WorkManagement
                         });
                 }
             }
+        }
+
+        /// <summary>
+        /// Reconstruct WorkflowDefinition from database records for display in edit mode
+        /// </summary>
+        public async Task<WorkflowDefinitionDto> GetWorkflowDefinition(int projectFileId)
+        {
+            var workflows = await _projectFileWorkflowRepository.GetAllListAsync(w => w.ProjectFileId == projectFileId);
+
+            if (!workflows.Any())
+            {
+                return null;
+            }
+
+            // Check if this is a custom workflow (has StageNumber)
+            var firstWorkflow = workflows.First();
+            if (!firstWorkflow.StageNumber.HasValue)
+            {
+                return null; // Not a custom workflow
+            }
+
+            var definition = new WorkflowDefinitionDto
+            {
+                FlowType = 3, // Custom workflow
+                WorkflowType = firstWorkflow.WorkflowStepType ?? 1, // Default to Approval
+                Stages = new List<WorkflowStageDto>()
+            };
+
+            // Group workflows by stage
+            var stageGroups = workflows
+                .Where(w => w.StageNumber.HasValue)
+                .GroupBy(w => w.StageNumber.Value)
+                .OrderBy(g => g.Key);
+
+            foreach (var stageGroup in stageGroups)
+            {
+                var firstInStage = stageGroup.First();
+                var stage = new WorkflowStageDto
+                {
+                    StageNumber = stageGroup.Key,
+                    StageName = firstInStage.StageName ?? $"Stage {stageGroup.Key}",
+                    IsParallelStage = firstInStage.IsParallelStep,
+                    Steps = new List<WorkflowStepDto>()
+                };
+
+                foreach (var workflow in stageGroup.OrderBy(w => w.StepOrder))
+                {
+                    stage.Steps.Add(new WorkflowStepDto
+                    {
+                        UserId = workflow.UserId ?? 0,
+                        UserName = workflow.UserFk?.FullName ?? "Unknown",
+                        StepOrder = workflow.StepOrder ?? 0
+                    });
+                }
+
+                definition.Stages.Add(stage);
+            }
+
+            return definition;
+        }
+
+        /// <summary>
+        /// Check if workflow can be edited (only if no actions taken yet)
+        /// </summary>
+        public async Task<bool> CanEditWorkflow(int projectFileId)
+        {
+            var workflows = await _projectFileWorkflowRepository.GetAllListAsync(w => w.ProjectFileId == projectFileId);
+
+            if (!workflows.Any())
+            {
+                return true; // No workflow yet, can create/edit
+            }
+
+            // Check if any workflow step has been actioned (Status is not null)
+            return !workflows.Any(w => w.Status.HasValue);
+        }
+
+        #endregion
+
+        #region ViewProjectFileModal Methods
+
+        /// <summary>
+        /// Update editable fields from ViewProjectFileModal
+        /// Only updates Notes, Version, and DueDate
+        /// </summary>
+        public async Task UpdateViewModalData(UpdateViewModalDataInput input)
+        {
+            var projectFile = await _projectFileRepository.GetAsync(input.Id);
+
+            // Only update editable fields
+            projectFile.Notes = input.Notes;
+            projectFile.Version = input.Version;
+            projectFile.DueDate = input.DueDate;
+
+            await _projectFileRepository.UpdateAsync(projectFile);
         }
 
         #endregion

@@ -2571,10 +2571,331 @@ namespace GRC.KPIManagement
             }
         }
 
+        #region Highcharts V2 Methods - SimpleKPI.com Style
+
+    /// <summary>
+    /// Get KPI chart data in Highcharts format - V2 with drill-down support
+    /// Following SimpleKPI.com implementation pattern
+    /// </summary>
+    public async Task<KPIHighchartsDataDto> GetKPIChartDataV2(GetKPIChartDataV2Input input)
+    {
+        var kpi = await _kpiRepository.GetAsync(input.KPIId);
+
+        var result = new KPIHighchartsDataDto
+        {
+            KPIId = kpi.Id,
+            KPIName = kpi.Name,
+            Description = kpi.Description,
+            Metric = GetMetricDisplayValue(kpi.Metric, kpi.MetricName),
+            ChartType = input.ChartType,
+            TargetValue = kpi.TargetValue,
+            StartDate = input.StartDate,
+            EndDate = input.EndDate,
+            Frequency = input.Frequency,
+            CurrentLevel = input.DrilldownLevel,
+            ShowTarget = input.ShowTarget,
+            ShowAverage = input.ShowAverage,
+            ShowDataLabels = input.ShowDataLabels,
+            EnableDrilldown = true,
+            EnableExport = true
+        };
+
+        // Get KPI entries based on frequency and date range
+        var entries = await GetKPIEntriesForChartV2(input);
+
+        // Build series data
+        result.Series = BuildHighchartsSeries(entries, kpi, input);
+
+        // Calculate average if requested
+        if (input.ShowAverage && entries.Any())
+        {
+            result.AverageValue = entries.Average(e => e.DataValue ?? 0);
+        }
+
+        // Auto-calculate Y-axis range
+        if (entries.Any())
+        {
+            var maxValue = entries.Max(e => e.DataValue ?? 0);
+            result.YAxisMax = maxValue * 1.2m; // 20% padding
+        }
+
+        // Build drill-down data if enabled
+        if (result.EnableDrilldown && entries.Count > 1)
+        {
+            result.DrilldownSeries = BuildDrilldownSeriesData(input, entries);
+        }
+
+        return result;
     }
 
+    /// <summary>
+    /// Get KPI entries for chart based on frequency
+    /// </summary>
+    private async Task<List<KPIEntry>> GetKPIEntriesForChartV2(GetKPIChartDataV2Input input)
+    {
+        var query = _kpiEntryRepository.GetAll()
+            .Where(e => e.KPIId == input.KPIId);
+
+        // Apply date range filter
+        if (input.StartDate.HasValue)
+        {
+            query = query.Where(e => e.EntryDate >= input.StartDate.Value);
+        }
+        if (input.EndDate.HasValue)
+        {
+            query = query.Where(e => e.EntryDate <= input.EndDate.Value);
+        }
+
+        // Apply drill-down context filter
+        if (!string.IsNullOrEmpty(input.DrilldownLevel) && input.DrilldownContext.HasValue)
+        {
+            query = ApplyDrilldownFilterV2(query, input.DrilldownLevel, input.DrilldownContext.Value);
+        }
+
+        // Apply frequency filter
+        if (!string.IsNullOrEmpty(input.Frequency))
+        {
+            query = query.Where(e => e.Frequency == input.Frequency);
+        }
+
+        // Apply user filter
+        if (!string.IsNullOrEmpty(input.UserIds))
+        {
+            var userIds = input.UserIds.Split(',').Select(int.Parse).ToList();
+            query = query.Where(e => e.UserId.HasValue && userIds.Contains(e.UserId.Value));
+        }
+
+        return await query
+            .OrderBy(e => e.EntryDate)
+            .ToListAsync();
+    }
+
+    /// <summary>
+    /// Apply drill-down level filter
+    /// </summary>
+    private IQueryable<KPIEntry> ApplyDrilldownFilterV2(IQueryable<KPIEntry> query, string level, DateTime context)
+    {
+        switch (level)
+        {
+            case "Quarter":
+                var quarter = (context.Month - 1) / 3 + 1;
+                var quarterStart = new DateTime(context.Year, (quarter - 1) * 3 + 1, 1);
+                var quarterEnd = quarterStart.AddMonths(3);
+                return query.Where(e => e.EntryDate >= quarterStart && e.EntryDate < quarterEnd);
+
+            case "Month":
+                var monthStart = new DateTime(context.Year, context.Month, 1);
+                var monthEnd = monthStart.AddMonths(1);
+                return query.Where(e => e.EntryDate >= monthStart && e.EntryDate < monthEnd);
+
+            case "Week":
+                var weekStart = context.Date.AddDays(-(int)context.DayOfWeek);
+                var weekEnd = weekStart.AddDays(7);
+                return query.Where(e => e.EntryDate >= weekStart && e.EntryDate < weekEnd);
+
+            case "Day":
+                return query.Where(e => e.EntryDate.Date == context.Date);
+
+            default: // Year
+                return query.Where(e => e.EntryDate.Year == context.Year);
+        }
+    }
+
+    /// <summary>
+    /// Build Highcharts series (Actual, Target, Average)
+    /// </summary>
+    private List<HighchartsSeriesDto> BuildHighchartsSeries(List<KPIEntry> entries, KPI kpi, GetKPIChartDataV2Input input)
+    {
+        var series = new List<HighchartsSeriesDto>();
+
+        // Actual values series
+        var actualSeries = new HighchartsSeriesDto
+        {
+            Name = "Actual",
+            Type = input.ChartType,
+            Color = "#3B82F6", // Blue
+            Data = new List<object>(),
+            TooltipSuffix = GetMetricDisplayValue(kpi.Metric, kpi.MetricName),
+            ShowMarker = true,
+            LineWidth = 2,
+            ZIndex = 2
+        };
+
+        foreach (var entry in entries)
+        {
+            // Convert to UTC timestamp for Highcharts
+            var timestamp = new DateTimeOffset(entry.EntryDate).ToUnixTimeMilliseconds();
+
+            if (input.ShowCumulative && actualSeries.Data.Count > 0)
+            {
+                // Cumulative data
+                var lastValue = ((object[])actualSeries.Data.Last())[1];
+                var cumulativeValue = Convert.ToDecimal(lastValue) + (entry.DataValue ?? 0);
+                actualSeries.Data.Add(new object[] { timestamp, cumulativeValue });
+            }
+            else
+            {
+                // Regular data point
+                actualSeries.Data.Add(new object[] { timestamp, entry.DataValue ?? 0 });
+            }
+        }
+
+        series.Add(actualSeries);
+
+        // Target series (if requested and target exists)
+        if (input.ShowTarget && kpi.TargetValue.HasValue)
+        {
+            var targetSeries = new HighchartsSeriesDto
+            {
+                Name = "Target",
+                Type = "line",
+                Color = "#22C55E", // Green
+                DashStyle = "ShortDash",
+                Data = new List<object>(),
+                TooltipSuffix = GetMetricDisplayValue(kpi.Metric, kpi.MetricName),
+                ShowMarker = false,
+                LineWidth = 2,
+                ZIndex = 1
+            };
+
+            foreach (var entry in entries)
+            {
+                var timestamp = new DateTimeOffset(entry.EntryDate).ToUnixTimeMilliseconds();
+                targetSeries.Data.Add(new object[] { timestamp, kpi.TargetValue.Value });
+            }
+
+            series.Add(targetSeries);
+        }
+
+        // Compare with second KPI if requested
+        if (input.CompareKPIId.HasValue)
+        {
+            var compareEntries = _kpiEntryRepository.GetAll()
+                .Where(e => e.KPIId == input.CompareKPIId.Value
+                    && e.EntryDate >= input.StartDate.Value
+                    && e.EntryDate <= input.EndDate.Value)
+                .OrderBy(e => e.EntryDate)
+                .ToList();
+
+            var compareKPI = _kpiRepository.Get(input.CompareKPIId.Value);
+
+            var compareSeries = new HighchartsSeriesDto
+            {
+                Name = compareKPI.Name,
+                Type = "line",
+                Color = "#F59E0B", // Amber
+                DashStyle = "Dash",
+                Data = new List<object>(),
+                TooltipSuffix = GetMetricDisplayValue(compareKPI.Metric, compareKPI.MetricName),
+                ShowMarker = true,
+                LineWidth = 2,
+                ZIndex = 1,
+                YAxis = 1 // Secondary Y-axis
+            };
+
+            foreach (var entry in compareEntries)
+            {
+                var timestamp = new DateTimeOffset(entry.EntryDate).ToUnixTimeMilliseconds();
+                compareSeries.Data.Add(new object[] { timestamp, entry.DataValue ?? 0 });
+            }
+
+            series.Add(compareSeries);
+        }
+
+        return series;
+    }
+
+    /// <summary>
+    /// Build drill-down series data for interactive navigation
+    /// </summary>
+    private List<HighchartsDrilldownSeriesDto> BuildDrilldownSeriesData(GetKPIChartDataV2Input input, List<KPIEntry> entries)
+    {
+        var drilldownSeries = new List<HighchartsDrilldownSeriesDto>();
+
+        // Group entries by current level to create drill-down points
+        var grouped = GroupEntriesByDrilldownLevel(entries, input.DrilldownLevel);
+
+        foreach (var group in grouped)
+        {
+            var drilldown = new HighchartsDrilldownSeriesDto
+            {
+                Id = group.Key,
+                Name = group.Name,
+                Level = GetNextDrilldownLevel(input.DrilldownLevel),
+                Data = new List<object>()
+            };
+
+            foreach (var entry in group.Entries)
+            {
+                var timestamp = new DateTimeOffset(entry.EntryDate).ToUnixTimeMilliseconds();
+                drilldown.Data.Add(new object[] { timestamp, entry.DataValue ?? 0 });
+            }
+
+            drilldownSeries.Add(drilldown);
+        }
+
+        return drilldownSeries;
+    }
+
+    /// <summary>
+    /// Group entries by drill-down level
+    /// </summary>
+    private List<(string Key, string Name, List<KPIEntry> Entries)> GroupEntriesByDrilldownLevel(List<KPIEntry> entries, string level)
+    {
+        switch (level)
+        {
+            case "Year":
+                return entries.GroupBy(e => e.EntryDate.Year)
+                    .Select(g => (
+                        Key: g.Key.ToString(),
+                        Name: g.Key.ToString(),
+                        Entries: g.ToList()
+                    )).ToList();
+
+            case "Quarter":
+                return entries.GroupBy(e => new { e.EntryDate.Year, Quarter = (e.EntryDate.Month - 1) / 3 + 1 })
+                    .Select(g => (
+                        Key: $"{g.Key.Year}_Q{g.Key.Quarter}",
+                        Name: $"Q{g.Key.Quarter} {g.Key.Year}",
+                        Entries: g.ToList()
+                    )).ToList();
+
+            case "Month":
+                return entries.GroupBy(e => new { e.EntryDate.Year, e.EntryDate.Month })
+                    .Select(g => (
+                        Key: $"{g.Key.Year}_{g.Key.Month}",
+                        Name: new DateTime(g.Key.Year, g.Key.Month, 1).ToString("MMM yyyy"),
+                        Entries: g.ToList()
+                    )).ToList();
+
+            default:
+                return new List<(string, string, List<KPIEntry>)>();
+        }
+    }
+
+    /// <summary>
+    /// Get next drill-down level (SimpleKPI.com pattern)
+    /// </summary>
+    private string GetNextDrilldownLevel(string currentLevel)
+    {
+        return currentLevel switch
+        {
+            "Year" => "Quarter",
+            "Quarter" => "Month",
+            "Month" => "Week",
+            "Week" => "Day",
+            _ => "Day"
+        };
+    }
+
+    #endregion
+
+    }
 }
 
+/// <summary>
+/// DateTime extension methods for KPI calculations
+/// </summary>
 public static class DateTimeExtensions
 {
     public static long ToUnixTimeMilliseconds(this DateTime dateTime)
@@ -2582,23 +2903,20 @@ public static class DateTimeExtensions
         var dateTimeOffset = new DateTimeOffset(dateTime.ToUniversalTime());
         return dateTimeOffset.ToUnixTimeMilliseconds();
     }
+
     public static DateTime StartOfWeek(this DateTime dt, DayOfWeek startOfWeek = DayOfWeek.Sunday)
     {
         int diff = (7 + (dt.DayOfWeek - startOfWeek)) % 7;
         return dt.AddDays(-1 * diff).Date;
     }
+
     public static DateTime StartOfQuarter(this DateTime dt)
     {
         int quarter = (dt.Month - 1) / 3 + 1;
         int startMonth = (quarter - 1) * 3 + 1;
         return new DateTime(dt.Year, startMonth, 1);
     }
-
-     
 }
-
-
-
 
 // DTO classes for dependency graph
 public class KPIDependencyGraphDto

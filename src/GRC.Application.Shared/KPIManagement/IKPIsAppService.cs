@@ -31,6 +31,12 @@ namespace GRC.KPIManagement
 
         Task<FileDto> GetKPIsToExcel(GetAllKPIsForExcelInput input);
 
+        // Import methods
+        Task<ImportKPIsFromExcelOutput> ImportKPIsFromExcel(ImportKPIsFromExcelInput input);
+        Task<ImportKPIEntriesFromExcelOutput> ImportKPIEntriesFromExcel(ImportKPIEntriesFromExcelInput input);
+        Task<FileDto> GetKPIImportTemplate();
+        Task<FileDto> GetKPIEntriesImportTemplate();
+
 		Task<IEnumerable<SelectListItem>> GetAllOrganizationUnitForTableDropdown();
         Task<List<KPIOrganizationUnitLookupTableDto>> GetAllKPICategoryForTableDropdown();
         Task<List<KPIOrganizationUnitLookupTableDto>> GetAllKPITableDropdown();
@@ -44,5 +50,9 @@ namespace GRC.KPIManagement
     // Task<bool> ValidateFormula(string formula);                                                                                                                                                                  │ │
     // Task<string> ParseFormulaForDisplay(string formula);
 
+        /// <summary>
+        /// Get KPI chart data in Highcharts format - V2 (SimpleKPI.com style)
+        /// </summary>
+        Task<KPIHighchartsDataDto> GetKPIChartDataV2(GetKPIChartDataV2Input input);
     }
 }

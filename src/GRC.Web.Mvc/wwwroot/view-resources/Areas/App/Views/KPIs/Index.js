@@ -706,31 +706,16 @@
             }
 
             if (target == "#js_pill_border_icon-14") {
-                abp.ui.setBusy();
-
-                $.ajax({
-                    type: "POST",
-                    url: abp.appPath + 'App/Objectives/GetStatsVC',
-                    dataType: "html",
-                    //  data: { IsList: true },
-                    async: false,
-                    success: function (data) {
-                        //debugger
-                        abp.ui.clearBusy();
-
-                        $("#js_pill_border_icon-14").html("");
-                        $("#js_pill_border_icon-14").html(data);
-                        // activate Nestable for list 1
-
-
-
-                    },
-                    error: function (data) {
-
-                    },
-                });
-
-
+                // Initialize KPI Reports module
+                if (typeof KPIReports !== 'undefined' && typeof KPIReports.init === 'function') {
+                    // Initialize only once
+                    if (!$('#ReportKPISelector').data('initialized')) {
+                        KPIReports.init();
+                        $('#ReportKPISelector').data('initialized', true);
+                    }
+                } else {
+                    console.warn('KPIReports module not loaded yet');
+                }
             }
 
         });

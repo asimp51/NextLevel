@@ -25,6 +25,8 @@ namespace GRC.Common
 
 		
 		Task<List<ApplicationReminderTblTeamLookupTableDto>> GetAllTblTeamForTableDropdown();
-		
+
+		Task<List<ApplicationReminderDto>> GetRemindersByRecordId(int recordId, int moduleId);
+
     }
 }

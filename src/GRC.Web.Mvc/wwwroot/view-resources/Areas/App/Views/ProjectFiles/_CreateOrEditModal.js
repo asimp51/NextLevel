@@ -189,6 +189,36 @@
                 });
             });
 
+            // Load and display custom workflow in edit mode
+            var projectFileId = $('#ProjectFile_Id').val();
+            if (projectFileId) {
+                // Edit mode - check if workflow exists
+                _projectFilesService.getWorkflowDefinition(parseInt(projectFileId)).done(function(workflowDef) {
+                    if (workflowDef && workflowDef.flowType === 3) {
+                        // Populate the workflow definition variable
+                        customWorkflowDefinition = workflowDef;
+
+                        // Display the workflow preview
+                        var summary = generateWorkflowPreview(workflowDef);
+                        $('#workflowSummary').html(summary);
+
+                        // Check if can edit
+                        _projectFilesService.canEditWorkflow(parseInt(projectFileId)).done(function(canEdit) {
+                            if (!canEdit) {
+                                // Workflow has started - make read-only
+                                $('#btnOpenWorkflowBuilder').prop('disabled', true);
+                                $('#btnOpenWorkflowBuilder').after(
+                                    '<div class="alert alert-warning mt-2">' +
+                                    '<i class="fa fa-lock"></i> ' +
+                                    app.localize('WorkflowCannotBeEditedAfterStart') +
+                                    '</div>'
+                                );
+                            }
+                        });
+                    }
+                });
+            }
+
             debugger;
             //modal.find("#ProjectFiles_Tags").select2({
             //    tags: [],

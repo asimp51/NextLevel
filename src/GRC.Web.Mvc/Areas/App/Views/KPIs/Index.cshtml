@@ -9,6 +9,7 @@
 {
 
     <script abp-src="/view-resources/Areas/App/Views/KPIs/Index.js" asp-append-version="true"></script>
+    <script abp-src="/view-resources/Areas/App/Views/KPIs/KPIReports.js" asp-append-version="true"></script>
     <script src="~/Plugins/bootstrap-multiselect/dist/js/bootstrap-multiselect.js" asp-append-version="true"></script>
 
 
@@ -196,7 +197,7 @@
 
                         <div class="tab-pane fade" id="js_pill_border_icon-14" role="tabpanel">
                             <div id="GanttView">
-
+                                @await Html.PartialAsync("~/Areas/App/Views/KPIs/_KPIReports.cshtml")
                             </div>
                         </div>
 

@@ -3,7 +3,7 @@
 
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("CustomWorkflowBuilder")))
 
-<div class="modal-body">
+<div class="modal-body" id="AuditReportScroll">
     <div id="CustomWorkflowBuilderTab">
         <input type="hidden" id="ProjectFileId" />
 
@@ -94,5 +94,15 @@
 <script>
     // Serialize user data from server to JavaScript variable
     var workflowBuilderUserData = @Html.Raw(Json.Serialize(Model.ProjectFileUserList));
+
+              $('#AuditReportScroll').slimScroll(
+                  {
+                      position: 'right',
+                      height: '500px',
+                      railVisible: true,
+                      alwaysVisible: false,
+                      //    start:'bottom'
+                  });
+
 </script>
 <ejs-scripts></ejs-scripts>

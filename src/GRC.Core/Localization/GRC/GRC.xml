@@ -839,6 +839,8 @@
     <text name="DeleteApplicationReminder">Delete application reminder</text>
     <text name="ApplicationReminders">Application Reminders</text>
     <text name="ReminderDateRange">Reminder date range</text>
+    <text name="NoRemindersFound">No reminders found</text>
+    <text name="ReminderDeleteWarningMessage">Are you sure you want to delete this reminder?</text>
     <text name="ProjectFileFileName">Project file file name</text>
     <text name="PickProjectFile">Pick project file</text>
     <text name="ProjectFileWorkflow">Project file workflow</text>
@@ -1004,6 +1006,7 @@
     <text name="ExternalCommunication">External Communication</text>
 
     <text name="CancelWorkflow">Cancel Workflow</text>
+    <text name="WorkflowCannotBeEditedAfterStart">Workflow cannot be edited once started. Any user has already taken action on this workflow.</text>
 
     <text name="AssignedForImplementation">Assigned for implementation (after approval)</text>   
         <text name="SendForImplementation">Send for implementation</text>   
@@ -3191,6 +3194,9 @@
     <text name="AuditorCollaboration">Auditor Collaboration</text>
 	  <text name="Current">Current</text>
 	  <text name="Compliant">Compliant</text>
+	  <text name="LoadingWorkflow">Loading workflow...</text>
+	  <text name="NoWorkflowConfigured">No workflow configured</text>
+	  <text name="Stage">Stage</text>
 
 	  <text name="NotAnswered">Not Answered</text>
 

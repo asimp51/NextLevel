@@ -44,6 +44,14 @@ namespace GRC.WorkManagement
 
 		
 		Task<List<ProjectFileProjectLookupTableDto>> GetAllProjectForTableDropdown(int id);
-		
+
+		// Custom Workflow Methods
+		Task CreateCustomWorkflow(CreateCustomWorkflowInput input);
+		Task<WorkflowDefinitionDto> GetWorkflowDefinition(int projectFileId);
+		Task<bool> CanEditWorkflow(int projectFileId);
+
+		// ViewProjectFileModal Methods
+		Task UpdateViewModalData(UpdateViewModalDataInput input);
+
     }
 }

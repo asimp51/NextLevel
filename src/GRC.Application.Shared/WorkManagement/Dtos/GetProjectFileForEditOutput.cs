@@ -15,6 +15,15 @@ namespace GRC.WorkManagement.Dtos
 
         public string ProjectName { get; set;}
 
+        /// <summary>
+        /// Workflow definition for Custom Workflow (FlowType = 3) - reconstructed from database
+        /// </summary>
+        public WorkflowDefinitionDto WorkflowDefinition { get; set; }
+
+        /// <summary>
+        /// Indicates if the workflow can be edited (true if no actions taken yet)
+        /// </summary>
+        public bool CanEditWorkflow { get; set; }
 
     }
 }

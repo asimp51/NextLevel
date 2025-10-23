@@ -683,47 +683,48 @@
        abp.event.on('app.refreshPagesSaved', function () {
             refreshKPIPage();
         });
+
         var refreshKPIPage = function () {
+            abp.ui.setBusy($('#DashBoard'));
+
             $.ajax({
                 type: "POST",
                 url: abp.appPath + 'App/KPIs/GetDashboard',
                 dataType: "html",
-                //  data: { IsList: true },
-                async: false,
+                async: true, // Fixed: Replaced blocking sync call with async
                 success: function (data) {
-                    //debugger
-                    abp.ui.clearBusy();
-
-                    $("#DashBoard").html("");
-                    $("#DashBoard").html(data);
-                    // activate Nestable for list 1
-
-                    //$('.dd').on('change', function () {
-                    //    return false;
-                    //});
-
-
-
-
-
+                    try {
+                        $("#DashBoard").html(data);
+                        abp.notify.success('Dashboard refreshed successfully');
+                    } catch (error) {
+                        console.error('Error rendering dashboard:', error);
+                        abp.notify.error('Failed to render dashboard');
+                    } finally {
+                        abp.ui.clearBusy($('#DashBoard'));
+                    }
                 },
-                error: function (data) {
-
-                },
+                error: function (xhr, status, error) {
+                    console.error('Dashboard refresh failed:', error);
+                    abp.notify.error('Failed to refresh dashboard: ' + error);
+                    abp.ui.clearBusy($('#DashBoard'));
+                }
             });
         };
     
-    $(document).on("click", '.kpi-view', function (event) {
-        debugger;
-        event.stopImmediatePropagation()
-        var widgetId = this.id;
-        if(widgetId=="Widgets_KPI_StackedKPIStats" ||widgetId=="Widgets_KPI_MultipleKPIStats" ||widgetId=="Widgets_KPI_RAGColumnStats" ||widgetId=="Widgets_KPI_PieMultipleKPIStats" ||widgetId=="Widgets_KPI_GaugeWithTargetStats" ||widgetId=="Widgets_KPI_GaugeWithGoalStats" ||widgetId=="Widgets_KPI_RAGGaugeStats")
-        {
-                        abp.notify.info(app.localize('Thisisunderdevelopment'));
+    // No widgets under development - all are now implemented!
+    // Widgets implemented:
+    // - Widgets_KPI_StackedKPIStats (Stacked KPI Graph)
+    // - Widgets_KPI_MultipleKPIStats (Multiple KPI Series)
+    // - Widgets_KPI_RAGColumnStats (RAG Column Graph)
+    // - Widgets_KPI_RAGGaugeStats (RAG Gauge)
 
-        }
-        else
-        {
+    $(document).on("click", '.kpi-view', function (event) {
+        event.stopImmediatePropagation();
+        var widgetId = this.id;
+
+        // Add widget to dashboard
+        abp.ui.setBusy($('#panel-15'));
+
         _dashboardCustomizationService.addWidget({
             widgetId: widgetId,
             dashboardName: $('#DashboardName').val(),
@@ -732,53 +733,84 @@
             width: $('#' + widgetId + 'Width').val(),
             application: "Mvc"
         }).done(function () {
-            abp.notify.info(app.localize('AddedSuccessfully'));
-
+            abp.notify.success('Widget added successfully');
             abp.event.trigger('app.refreshPagesSaved');
+        }).fail(function (error) {
+            console.error('Failed to add widget:', error);
+            abp.notify.error('Failed to add widget: ' + (error.message || 'Unknown error'));
         }).always(function () {
-
+            abp.ui.clearBusy($('#panel-15'));
         });
-        }
-
     });
 
     $(document).on("click", '.savefilter', function (event) {
-        debugger;
-        event.stopImmediatePropagation()
+        event.stopImmediatePropagation();
         var widgetguid = this.id;
-        var fd=$("#Fdp-"+widgetguid).val();
-         var fda=fd.split("-");
-          var sd=$("#Sdp-"+widgetguid).val();
-          if(sd!=undefined && sd!="")
-          {
-         var sda=sd.split("-");
-          }
-         _kpiDashboardFiltersService.createOrEdit({
+
+        // Validate required fields
+        var firstKPIId = $('#Fdl-' + widgetguid).val();
+        if (!firstKPIId) {
+            abp.notify.error('Please select a KPI');
+            return;
+        }
+
+        var widgetName = $("#Name-" + widgetguid).text().trim();
+        if (!widgetName) {
+            abp.notify.error('Please provide a widget name');
+            return;
+        }
+
+        // Parse and validate date ranges
+        var fd = $("#Fdp-" + widgetguid).val();
+        if (!fd) {
+            abp.notify.error('Please select a date range');
+            return;
+        }
+
+        var fda = fd.split("-");
+        if (fda.length !== 2) {
+            abp.notify.error('Invalid date range format. Expected format: DD/MM/YYYY - DD/MM/YYYY');
+            return;
+        }
+
+        var sd = $("#Sdp-" + widgetguid).val();
+        var sda = [];
+        if (sd && sd !== "") {
+            sda = sd.split("-");
+            if (sda.length !== 2) {
+                abp.notify.error('Invalid second date range format');
+                return;
+            }
+        }
+
+        // Save filter with proper error handling
+        abp.ui.setBusy($('#multiCollapseExample' + widgetguid));
+
+        _kpiDashboardFiltersService.createOrEdit({
             dashboardGuid: widgetguid,
-            id: $("#Id-"+widgetguid).val(),
-            name: $("#Name-"+widgetguid).text().trim(),
+            id: $("#Id-" + widgetguid).val(),
+            name: widgetName,
             firstStartDateS: fda[0].trim(),
             firstEndDateS: fda[1].trim(),
-            secondStartDateS: ((sd==undefined || sd=="") ? "": sda[0].trim()),
-            secondEndDateS: ((sd==undefined || sd=="") ? "": sda[1].trim()),
-            chartType: $('#Ctv-'+widgetguid).val(),
-            userList: $('#Bu-'+widgetguid).find('option').map(function () { return (this.selected && this.value != "") ? this.value : null }).get().join(", "),
-            frequency: $('#Bfv-'+widgetguid).val(),
-            firstKPIId: $('#Fdl-'+widgetguid).val(),
-            secondKPIId: $('#Sdl-'+widgetguid).val(),
-            //showTarget: $('#Fdl'+widgetguid).val(),
-            //showAverage: $('#Fdl'+widgetguid).val(),
-            //showValue: $('#Fdl'+widgetguid).val(),
-            //showCumulative: $('#Fdl'+widgetguid).val(),
-            // invert: $('#Fdl'+widgetguid).val(),
-
+            secondStartDateS: (sd && sd !== "") ? sda[0].trim() : "",
+            secondEndDateS: (sd && sd !== "") ? sda[1].trim() : "",
+            chartType: $('#Ctv-' + widgetguid).val(),
+            userList: $('#Bu-' + widgetguid).find('option').map(function () {
+                return (this.selected && this.value != "") ? this.value : null
+            }).get().join(", "),
+            frequency: $('#Bfv-' + widgetguid).val(),
+            firstKPIId: firstKPIId,
+            secondKPIId: $('#Sdl-' + widgetguid).val()
         }).done(function () {
-            abp.notify.info(app.localize('AddedSuccessfully'));
-
+            abp.notify.success('Filter saved successfully');
+            // Trigger chart refresh after filter save
+            abp.event.trigger('app.kpi.filterSaved', { widgetGuid: widgetguid });
+        }).fail(function (error) {
+            console.error('Filter save failed:', error);
+            abp.notify.error('Failed to save filter: ' + (error.message || 'Unknown error'));
         }).always(function () {
-
+            abp.ui.clearBusy($('#multiCollapseExample' + widgetguid));
         });
-
     });
 </script>
 

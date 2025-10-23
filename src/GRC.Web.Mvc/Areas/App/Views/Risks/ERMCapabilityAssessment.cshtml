@@ -1183,14 +1183,14 @@
 
                         <div class="dashboard-card card-large">
                             <h3><i class="fas fa-chart-line"></i> Maturity Progress</h3>
-                            <div class="progress-chart">
+                            <div class="progress-chart" style="height: 300px;">
                                 <canvas id="maturity-trend-chart"></canvas>
                             </div>
                         </div>
 
                         <div class="dashboard-card card-large">
                             <h3><i class="fas fa-chart-pie"></i> Characteristic Scores</h3>
-                            <div class="progress-chart">
+                            <div class="progress-chart" style="height: 300px;">
                                 <canvas id="characteristic-chart"></canvas>
                             </div>
                         </div>
@@ -1579,7 +1579,7 @@
                         <div class="dashboard-card card-large">
                             <h3><i class="fas fa-industry"></i> Industry Benchmark</h3>
                             <p style="margin-bottom: 15px;">Compare your maturity against industry peers (Financial Services sector shown)</p>
-                            <div class="progress-chart">
+                            <div class="progress-chart" style="height: 350px;">
                                 <canvas id="benchmark-chart"></canvas>
                             </div>
                         </div>
@@ -1620,7 +1620,7 @@
                     <div class="comparison-chart">
                         <h3><i class="fas fa-project-diagram"></i> Characteristic Comparison</h3>
                         <p style="margin-bottom: 15px;">Detailed comparison of your characteristic scores against industry benchmarks</p>
-                        <div class="progress-chart">
+                        <div class="progress-chart" style="height: 350px;">
                             <canvas id="characteristic-comparison-chart"></canvas>
                         </div>
                     </div>
@@ -1894,10 +1894,16 @@
                 });
             });
 
+            // Store chart instances globally for updates
+            let maturityTrendChart = null;
+            let characteristicChart = null;
+            let benchmarkChart = null;
+            let comparisonChart = null;
+
             function initCharts() {
                 // Maturity Trend Chart
                 const trendCtx = document.getElementById('maturity-trend-chart').getContext('2d');
-                new Chart(trendCtx, {
+                maturityTrendChart = new Chart(trendCtx, {
                     type: 'line',
                     data: maturityTrendData,
                     options: {
@@ -1939,7 +1945,7 @@
 
                 // Characteristic Chart
                 const charCtx = document.getElementById('characteristic-chart').getContext('2d');
-                new Chart(charCtx, {
+                characteristicChart = new Chart(charCtx, {
                     type: 'bar',
                     data: characteristicData,
                     options: {
@@ -1993,7 +1999,7 @@
 
                 // Benchmark Chart
                 const benchmarkCtx = document.getElementById('benchmark-chart').getContext('2d');
-                window.benchmarkChart = new Chart(benchmarkCtx, {
+                benchmarkChart = new Chart(benchmarkCtx, {
                     type: 'bar',
                     data: benchmarkData,
                     options: {
@@ -2047,7 +2053,7 @@
 
                 // Characteristic Comparison Chart
                 const comparisonCtx = document.getElementById('characteristic-comparison-chart').getContext('2d');
-                window.comparisonChart = new Chart(comparisonCtx, {
+                comparisonChart = new Chart(comparisonCtx, {
                     type: 'bar',
                     data: characteristicComparisonData,
                     options: {
@@ -2089,6 +2095,54 @@
                         }
                     }
                 });
+            }
+
+            // Function to update maturity trend chart with new assessment data
+            function updateMaturityTrendChart(newAssessment) {
+                if (!maturityTrendChart) return;
+
+                // Add new label (date/period)
+                const assessmentDate = new Date(newAssessment.date);
+                const label = assessmentDate.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+
+                maturityTrendChart.data.labels.push(label);
+                maturityTrendChart.data.datasets[0].data.push(newAssessment.score);
+
+                // Keep only last 10 assessments to avoid cluttered chart
+                if (maturityTrendChart.data.labels.length > 10) {
+                    maturityTrendChart.data.labels.shift();
+                    maturityTrendChart.data.datasets[0].data.shift();
+                }
+
+                maturityTrendChart.update();
+            }
+
+            // Function to update characteristic scores chart
+            function updateCharacteristicChart(characteristics) {
+                if (!characteristicChart) return;
+
+                characteristicChart.data.datasets[0].data = [
+                    characteristics['risk-culture'],
+                    characteristics['process-maturity'],
+                    characteristics['technology-use'],
+                    characteristics['strategic-alignment']
+                ];
+
+                characteristicChart.update();
+            }
+
+            // Function to refresh all dashboard data
+            function refreshDashboard(latestAssessment) {
+                if (!latestAssessment) return;
+
+                // Update current score display
+                document.getElementById('current-score').textContent = `${latestAssessment.score}/20`;
+                document.getElementById('current-level').textContent = latestAssessment.level;
+                document.getElementById('progress-fill').style.width = `${(latestAssessment.score / 20) * 100}%`;
+
+                // Update charts
+                updateMaturityTrendChart(latestAssessment);
+                updateCharacteristicChart(latestAssessment.characteristics);
             }
 
             function loadDummyData() {
@@ -2189,12 +2243,16 @@
                 };
 
                 // Update benchmark chart
-                window.benchmarkChart.data.datasets[0].data = benchmarkScores[industry];
-                window.benchmarkChart.update();
+                if (benchmarkChart) {
+                    benchmarkChart.data.datasets[0].data = benchmarkScores[industry];
+                    benchmarkChart.update();
+                }
 
                 // Update comparison chart
-                window.comparisonChart.data.datasets[1].data = comparisonScores[industry];
-                window.comparisonChart.update();
+                if (comparisonChart) {
+                    comparisonChart.data.datasets[1].data = comparisonScores[industry];
+                    comparisonChart.update();
+                }
             }
 
             function updateCustomBenchmark() {
@@ -2204,15 +2262,16 @@
                 const strategicAlignment = parseFloat(document.getElementById('bench-strategic-alignment').value) || 0;
 
                 // Update comparison chart with custom benchmark
-                window.comparisonChart.data.datasets[1].data = [
-                    riskCulture,
-                    processMaturity,
-                    technologyUse,
-                    strategicAlignment
-                ];
-                window.comparisonChart.update();
-
-                alert('Custom benchmark data has been updated');
+                if (comparisonChart) {
+                    comparisonChart.data.datasets[1].data = [
+                        riskCulture,
+                        processMaturity,
+                        technologyUse,
+                        strategicAlignment
+                    ];
+                    comparisonChart.update();
+                    alert('Custom benchmark data has been updated');
+                }
             }
 
             // Tab navigation
