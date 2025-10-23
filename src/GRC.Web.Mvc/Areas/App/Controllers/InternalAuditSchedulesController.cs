@@ -1,65 +1,68 @@
-﻿using System;
-using System.Threading.Tasks;
+﻿using Abp.Application.Services.Dto;
 using Abp.AspNetCore.Mvc.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using GRC.Web.Areas.App.Models.InternalAuditSchedules;
-using GRC.Web.Controllers;
+using Abp.Authorization.Users;
+using Abp.Domain.Repositories;
+using Abp.Extensions;
+using Abp.Organizations;
+using DevExpress.DashboardWeb;
+using DocumentFormat.OpenXml.Office2010.Excel;
 using GRC.Authorization;
+using GRC.Authorization.Roles;
+using GRC.Authorization.Users;
+using GRC.BCM.Dtos;
 using GRC.InternalAudit;
 using GRC.InternalAudit.Dtos;
-using Abp.Application.Services.Dto;
-using Abp.Extensions;
-using GRC.Organizations;
 using GRC.LookUps;
-using Abp.Domain.Repositories;
-using Abp.Organizations;
-using System.Collections.Generic;
 using GRC.LookUps.Dtos;
+using GRC.MRM;
+using GRC.Organizations;
+using GRC.RiskManagement;
+using GRC.Web.Areas.App.DataSources;
+using GRC.Web.Areas.App.Models.InternalAuditPlans;
+using GRC.Web.Areas.App.Models.InternalAuditSchedules;
+using GRC.Web.Areas.App.PredefinedReports;
+using GRC.Web.Controllers;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json;
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Linq.Dynamic.Core;
-using GRC.Authorization.Users;
-using Abp.Authorization.Users;
-using GRC.Authorization.Roles;
-using Newtonsoft.Json;
-using Microsoft.AspNetCore.Mvc.ViewFeatures;
-using GRC.Web.Areas.App.Models.InternalAuditPlans;
+using System.Threading;
+using System.Threading.Tasks;
 using static GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats.AuditStatsViewComponent;
-using DevExpress.DashboardWeb;
-using Microsoft.AspNetCore.Http;
-using GRC.RiskManagement;
-using System.IO;
-using DocumentFormat.OpenXml.Office2010.Excel;
-using GRC.Web.Areas.App.DataSources;
-using GRC.BCM.Dtos;
-using GRC.MRM;
-using Microsoft.EntityFrameworkCore;
 
 namespace GRC.Web.Areas.App.Controllers
 {
-    [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_InternalAuditSchedules)]
-    public partial class InternalAuditSchedulesController : GRCControllerBase
-    {
-        //private readonly IInternalAuditSchedulesAppService _internalAuditSchedulesAppService;
-        //private readonly IOrganizationUnitAppService  _organizationUnitAppService;
-        //private readonly IInternalAuditScheduleDepartmentsesAppService _internalAuditScheduleDepartmentsesAppService;
-        //private readonly ILTAuditCriteriasAppService _ltAuditCriteriasAppService;
-        //private readonly ILTAuditTypesAppService _ltAuditTypesAppService;
-        //private readonly IInternalAuditScheduleAuditCriteriasesAppService _internalAuditScheduleAuditCriteriasesAppService;
+	[Area("App")]
+	[AbpMvcAuthorize(AppPermissions.Pages_InternalAuditSchedules)]
+	public partial class InternalAuditSchedulesController : GRCControllerBase
+	{
+		//private readonly IInternalAuditSchedulesAppService _internalAuditSchedulesAppService;
+		//private readonly IOrganizationUnitAppService  _organizationUnitAppService;
+		//private readonly IInternalAuditScheduleDepartmentsesAppService _internalAuditScheduleDepartmentsesAppService;
+		//private readonly ILTAuditCriteriasAppService _ltAuditCriteriasAppService;
+		//private readonly ILTAuditTypesAppService _ltAuditTypesAppService;
+		//private readonly IInternalAuditScheduleAuditCriteriasesAppService _internalAuditScheduleAuditCriteriasesAppService;
 
 
-        //public InternalAuditSchedulesController(IInternalAuditScheduleAuditCriteriasesAppService internalAuditScheduleAuditCriteriasesAppService, IInternalAuditSchedulesAppService internalAuditSchedulesAppService, IOrganizationUnitAppService organizationUnitAppService, IInternalAuditScheduleDepartmentsesAppService internalAuditScheduleDepartmentsesAppService, ILTAuditTypesAppService ltAuditTypesAppService, ILTAuditCriteriasAppService ltAuditCriteriasAppService)
-        //{
-        //	_internalAuditSchedulesAppService = internalAuditSchedulesAppService;
-        //	_organizationUnitAppService = organizationUnitAppService;
-        //	_internalAuditScheduleDepartmentsesAppService = internalAuditScheduleDepartmentsesAppService;
-        //	_ltAuditCriteriasAppService = ltAuditCriteriasAppService;
-        //	_ltAuditTypesAppService = ltAuditTypesAppService;
-        //	_internalAuditScheduleAuditCriteriasesAppService = internalAuditScheduleAuditCriteriasesAppService;
+		//public InternalAuditSchedulesController(IInternalAuditScheduleAuditCriteriasesAppService internalAuditScheduleAuditCriteriasesAppService, IInternalAuditSchedulesAppService internalAuditSchedulesAppService, IOrganizationUnitAppService organizationUnitAppService, IInternalAuditScheduleDepartmentsesAppService internalAuditScheduleDepartmentsesAppService, ILTAuditTypesAppService ltAuditTypesAppService, ILTAuditCriteriasAppService ltAuditCriteriasAppService)
+		//{
+		//	_internalAuditSchedulesAppService = internalAuditSchedulesAppService;
+		//	_organizationUnitAppService = organizationUnitAppService;
+		//	_internalAuditScheduleDepartmentsesAppService = internalAuditScheduleDepartmentsesAppService;
+		//	_ltAuditCriteriasAppService = ltAuditCriteriasAppService;
+		//	_ltAuditTypesAppService = ltAuditTypesAppService;
+		//	_internalAuditScheduleAuditCriteriasesAppService = internalAuditScheduleAuditCriteriasesAppService;
 
-        //}
-        private readonly IRisksAppService _risksAppService;
-        private readonly IInternalAuditSchedulesAppService _internalAuditSchedulesAppService;
+		//}
+		private readonly IRisksAppService _risksAppService;
+		private readonly IInternalAuditSchedulesAppService _internalAuditSchedulesAppService;
 		private readonly IRepository<OrganizationUnit, long> _organizationUnitRepository;
 		private readonly IRepository<InternalAuditScheduleDepartments> _internalAuditScheduleDepartmentsRepository;
 		private readonly IRepository<LTAuditCriteria> _ltAuditCriteriaRepository;
@@ -68,9 +71,9 @@ namespace GRC.Web.Areas.App.Controllers
 		private readonly IRepository<User, long> _userRepository;
 		private readonly IRepository<UserRole, long> _userRoleRepository;
 		private readonly IRepository<Role> _roleRepository;
-        private readonly IManagementReviewsAppService _managementReviewsAppService;
+		private readonly IManagementReviewsAppService _managementReviewsAppService;
 
-        public InternalAuditSchedulesController(IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IRepository<User, long> userRepository,IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriaRepository, IInternalAuditSchedulesAppService internalAuditSchedulesAppService, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentRepository, IRepository<LTAuditCriteria> ltAuditCriteriaRepository, IRepository<LTAuditType, int> lookup_ltAuditTypeRepository, IRisksAppService risksAppService, IManagementReviewsAppService managementReviewsAppService)
+		public InternalAuditSchedulesController(IRepository<Role> roleRepository, IRepository<UserRole, long> userRoleRepository, IRepository<User, long> userRepository, IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriaRepository, IInternalAuditSchedulesAppService internalAuditSchedulesAppService, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentRepository, IRepository<LTAuditCriteria> ltAuditCriteriaRepository, IRepository<LTAuditType, int> lookup_ltAuditTypeRepository, IRisksAppService risksAppService, IManagementReviewsAppService managementReviewsAppService)
 		{
 			_internalAuditSchedulesAppService = internalAuditSchedulesAppService;
 			_organizationUnitRepository = organizationUnitRepository;
@@ -81,19 +84,19 @@ namespace GRC.Web.Areas.App.Controllers
 			_userRepository = userRepository;
 			_userRoleRepository = userRoleRepository;
 			_roleRepository = roleRepository;
-            _risksAppService = risksAppService;
-            _managementReviewsAppService = managementReviewsAppService;
+			_risksAppService = risksAppService;
+			_managementReviewsAppService = managementReviewsAppService;
 
-        }
-        public async Task<ActionResult> Index(GetAllInternalAuditSchedulesInput input)
-        {
+		}
+		public async Task<ActionResult> Index(GetAllInternalAuditSchedulesInput input)
+		{
 
 
 			var filteredInternalAuditSchedules = await _internalAuditSchedulesAppService.GetAll(input);
 			ViewBag.Auditor = await _internalAuditSchedulesAppService.IsUserAuditorOrMR(AbpSession.UserId.Value);
 
-            return View(filteredInternalAuditSchedules);
-			
+			return View(filteredInternalAuditSchedules);
+
 		}
 
 		public ActionResult Setup()
@@ -107,22 +110,22 @@ namespace GRC.Web.Areas.App.Controllers
 			return View(model);
 		}
 
-        public async Task<ActionResult> Dashboard()
-        {
-            HttpContext.Session.SetString("PageName", "Audit");
-            string workingModeString = Request.Query["mode"];
-            var workingMode = !string.IsNullOrEmpty(workingModeString) && workingModeString == "designer" ? WorkingMode.Designer : WorkingMode.Viewer;
+		public async Task<ActionResult> Dashboard()
+		{
+			HttpContext.Session.SetString("PageName", "Audit");
+			string workingModeString = Request.Query["mode"];
+			var workingMode = !string.IsNullOrEmpty(workingModeString) && workingModeString == "designer" ? WorkingMode.Designer : WorkingMode.Viewer;
 
-            return View(workingMode);
-        }
+			return View(workingMode);
+		}
 
-        [AbpMvcAuthorize(AppPermissions.Pages_InternalAuditSchedules_Create, AppPermissions.Pages_InternalAuditSchedules_Edit)]
-			public async Task<ActionResult> CreateOrEdit(int? id)
-			{
-				return await CreateOrEditOptimized(id);
-        }
-        [AbpMvcAuthorize(AppPermissions.Pages_InternalAuditSchedules_Create, AppPermissions.Pages_InternalAuditSchedules_Edit)]
-		public async Task<PartialViewResult> CreateOrEditByAudit(int? id,int auditTypeId)
+		[AbpMvcAuthorize(AppPermissions.Pages_InternalAuditSchedules_Create, AppPermissions.Pages_InternalAuditSchedules_Edit)]
+		public async Task<ActionResult> CreateOrEdit(int? id)
+		{
+			return await CreateOrEditOptimized(id);
+		}
+		[AbpMvcAuthorize(AppPermissions.Pages_InternalAuditSchedules_Create, AppPermissions.Pages_InternalAuditSchedules_Edit)]
+		public async Task<PartialViewResult> CreateOrEditByAudit(int? id, int auditTypeId)
 		{
 			GetInternalAuditScheduleForEditOutput getInternalAuditScheduleForEditOutput;
 			List<OrganizationUnit> OrganizationUnits = _organizationUnitRepository.GetAllList();
@@ -153,17 +156,17 @@ namespace GRC.Web.Areas.App.Controllers
 				MemberedOrganizationUnits = MemberedOrganizationUnits,
 				MemberedAuditCriteria = MemberedAuditCriteria,
 				AuditType = getInternalAuditScheduleForEditOutput.InternalAuditSchedule.AuditTypeId == 0 ? auditTypeId : getInternalAuditScheduleForEditOutput.InternalAuditSchedule.AuditTypeId,
-                InternalAuditSchedulesOrganizationUnitWithDepartmentList = await _internalAuditSchedulesAppService.GetAllOrganizationUnitForTableDropdown(),
-                OrganizationUnits = getInternalAuditScheduleForEditOutput.InternalAuditSchedule.OrganizationUnits != null ? getInternalAuditScheduleForEditOutput.InternalAuditSchedule.OrganizationUnits.Split(',').Select(item => { long.TryParse(item, out long id); return id; }).ToArray() : null,
+				InternalAuditSchedulesOrganizationUnitWithDepartmentList = await _internalAuditSchedulesAppService.GetAllOrganizationUnitForTableDropdown(),
+				OrganizationUnits = getInternalAuditScheduleForEditOutput.InternalAuditSchedule.OrganizationUnits != null ? getInternalAuditScheduleForEditOutput.InternalAuditSchedule.OrganizationUnits.Split(',').Select(item => { long.TryParse(item, out long id); return id; }).ToArray() : null,
 
-            };
+			};
 
 			return PartialView("_CreateOrEditByAudit", viewModel);
 		}
 
 		public async Task<ViewComponentResult> GetCompliance(int auditPlanId)
 		{
-			var data= ViewComponent("ByAudit", new { auditPlanId = auditPlanId, IsList = true });
+			var data = ViewComponent("ByAudit", new { auditPlanId = auditPlanId, IsList = true });
 			return data;
 		}
 		[HttpPost]
@@ -172,7 +175,7 @@ namespace GRC.Web.Areas.App.Controllers
 			return ViewComponent("UserSignature");
 		}
 		[HttpPost]
-		public async Task<ActionResult> GetReport(int? auditPlanid,int Ischart,int Type,bool IsReport=false)
+		public async Task<ActionResult> GetReport(int? auditPlanid, int Ischart, int Type, bool IsReport = false)
 		{
 			ViewBag.Id = auditPlanid;
 			ViewBag.Ischart = Ischart;
@@ -183,7 +186,7 @@ namespace GRC.Web.Areas.App.Controllers
 		}
 
 
-		
+
 		[HttpPost]
 		public async Task<ViewComponentResult> UpdateCommentVC(int? MasterRecordId)
 		{
@@ -200,23 +203,23 @@ namespace GRC.Web.Areas.App.Controllers
 		}
 
 		public async Task<ActionResult> ViewInternalAuditSchedule(int id)
-        {
+		{
 			var getInternalAuditScheduleForViewDto = await _internalAuditSchedulesAppService.GetInternalAuditScheduleForView(id);
 
-            var model = new InternalAuditScheduleViewModel()
-            {
-                InternalAuditSchedule = getInternalAuditScheduleForViewDto.InternalAuditSchedule
-            };
+			var model = new InternalAuditScheduleViewModel()
+			{
+				InternalAuditSchedule = getInternalAuditScheduleForViewDto.InternalAuditSchedule
+			};
 
-            return View(model);
-        }
+			return View(model);
+		}
 
 		[HttpPost]
-		public async Task<ViewComponentResult> GetNewChart(int? PlanId,int? id,int Type)
+		public async Task<ViewComponentResult> GetNewChart(int? PlanId, int? id, int Type)
 		{
 
 
-			return ViewComponent("BySubClause", new { auditPlanId= PlanId, ClauseId= id,Type= Type });
+			return ViewComponent("BySubClause", new { auditPlanId = PlanId, ClauseId = id, Type = Type });
 		}
 
 		[HttpPost]
@@ -224,63 +227,63 @@ namespace GRC.Web.Areas.App.Controllers
 		{
 			ViewBag.DepartmentData = null;
 
-            IEnumerable<dynamic> DepartmentData = await _internalAuditSchedulesAppService.AuditByDepartmentChart();
-            if (DepartmentData.Count() != 0)
-            {
-                var series = new List<Serie>();
+			IEnumerable<dynamic> DepartmentData = await _internalAuditSchedulesAppService.AuditByDepartmentChart();
+			if (DepartmentData.Count() != 0)
+			{
+				var series = new List<Serie>();
 
-                foreach (var itm in DepartmentData)
-                {
-                    foreach (var ser in itm)
-                    {
-                        if (ser.Key != "Department")
-                        {
-                            var serie = new Serie();
-                            serie.Name = ser.Key;
-                            serie.Data = ApexDataYTD(DepartmentData, ser.Key);
-                            // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
+				foreach (var itm in DepartmentData)
+				{
+					foreach (var ser in itm)
+					{
+						if (ser.Key != "Department")
+						{
+							var serie = new Serie();
+							serie.Name = ser.Key;
+							serie.Data = ApexDataYTD(DepartmentData, ser.Key);
+							// var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
 
-                            series.Add(serie);
+							series.Add(serie);
 
-                        }
-                    }
-                    break;
-                }
-                ViewBag.DepartmentData = JsonConvert.SerializeObject(series);
-                ViewBag.DepartmentField = JsonConvert.SerializeObject(DepartmentData.Select(c => c.Department).ToArray());
+						}
+					}
+					break;
+				}
+				ViewBag.DepartmentData = JsonConvert.SerializeObject(series);
+				ViewBag.DepartmentField = JsonConvert.SerializeObject(DepartmentData.Select(c => c.Department).ToArray());
 
 
-            }
+			}
 
-            return PartialView("_AuditByDepartmentChart", ViewBag.DepartmentData);
+			return PartialView("_AuditByDepartmentChart", ViewBag.DepartmentData);
 		}
 
 
-        public async Task<ActionResult> Report(int id,int Type)
-        {
-            var output = await _internalAuditSchedulesAppService.GetAuditReport(id, Type);
-            //  var reportdata = await _risksAppService.GetTestTReport();
+		public async Task<ActionResult> Report(int id, int Type)
+		{
+			var output = await _internalAuditSchedulesAppService.GetAuditReport(id, Type);
+			//  var reportdata = await _risksAppService.GetTestTReport();
 
 
-            var report = new PredefinedReports.AuditReport();
-            //using (var ms = new MemoryStream(reportdata.Report.ReportLayout))
-            //{
-            //    report.LoadLayoutFromXml(ms);
-            //}
-            // Set the parameter value  
-            //    report.Parameters["ReportId"].Value = id;
-            report.DataSource = new List<AuditReportTypeDataViewModel> { output }; 
+			var report = new PredefinedReports.AuditReport();
+			//using (var ms = new MemoryStream(reportdata.Report.ReportLayout))
+			//{
+			//    report.LoadLayoutFromXml(ms);
+			//}
+			// Set the parameter value  
+			//    report.Parameters["ReportId"].Value = id;
+			report.DataSource = new List<AuditReportTypeDataViewModel> { output };
+			
+			// Pass the report to the view  
+			//ViewData["Report"] = report;
 
-            // Pass the report to the view  
-            //ViewData["Report"] = report;
-           
-            //HttpContext.Session.SetString("AuditReportId", id.ToString());
-            //HttpContext.Session.SetString("Type", Type.ToString());
+			//HttpContext.Session.SetString("AuditReportId", id.ToString());
+			//HttpContext.Session.SetString("Type", Type.ToString());
 
-            return View(report);
-        }
+			return View(report);
+		}
 
-        [HttpPost]
+		[HttpPost]
 		public async Task<ActionResult> AuditCount()
 		{
 			IEnumerable<dynamic> AuditCountByStatus = await _internalAuditSchedulesAppService.AuditCountByStatus();
@@ -312,35 +315,35 @@ namespace GRC.Web.Areas.App.Controllers
 		{
 			IEnumerable<dynamic> AuditData = await _internalAuditSchedulesAppService.AuditChartYTD();
 
-            if (AuditData.Count() != 0)
-            {
-                var series = new List<Serie>();
+			if (AuditData.Count() != 0)
+			{
+				var series = new List<Serie>();
 
-                foreach (var itm in AuditData)
-                {
-                    foreach (var ser in itm)
-                    {
-                        if (ser.Key != "a" && ser.Key != "Period")
-                        {
-                            var serie = new Serie();
-                            serie.Name = ser.Key;
-                            serie.Data = ApexDataYTD(AuditData, ser.Key);
-                            // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
+				foreach (var itm in AuditData)
+				{
+					foreach (var ser in itm)
+					{
+						if (ser.Key != "a" && ser.Key != "Period")
+						{
+							var serie = new Serie();
+							serie.Name = ser.Key;
+							serie.Data = ApexDataYTD(AuditData, ser.Key);
+							// var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
 
-                            series.Add(serie);
+							series.Add(serie);
 
-                        }
-                    }
-                    break;
-                }
-                ViewBag.AuditData = JsonConvert.SerializeObject(series);
-                ViewBag.CategoryData = JsonConvert.SerializeObject(AuditData.Select(c => c.Period).ToArray());
-                //  ViewBag.AuditField = ConvertYTD(AuditData);
+						}
+					}
+					break;
+				}
+				ViewBag.AuditData = JsonConvert.SerializeObject(series);
+				ViewBag.CategoryData = JsonConvert.SerializeObject(AuditData.Select(c => c.Period).ToArray());
+				//  ViewBag.AuditField = ConvertYTD(AuditData);
 
 
-            }
+			}
 
-            return PartialView("_AuditChartYTD");
+			return PartialView("_AuditChartYTD");
 		}
 
 		[HttpPost]
@@ -348,40 +351,40 @@ namespace GRC.Web.Areas.App.Controllers
 		{
 			IEnumerable<dynamic> ClassificationData = await _internalAuditSchedulesAppService.ByAuditFindingClassificationChart();
 
-            if (ClassificationData.Count() != 0)
-            {
-                
-                ViewBag.Classification = JsonConvert.SerializeObject(ClassificationData);
+			if (ClassificationData.Count() != 0)
+			{
 
-            }
+				ViewBag.Classification = JsonConvert.SerializeObject(ClassificationData);
 
-            return PartialView("_ByAuditFindingClassification");
+			}
+
+			return PartialView("_ByAuditFindingClassification");
 		}
 
-        public static object[] ApexDataYTD(dynamic chartdata, string Key)
-        {
+		public static object[] ApexDataYTD(dynamic chartdata, string Key)
+		{
 
-            object[] array = new object[chartdata.Count];
-            int k = 0;
-            foreach (var item in chartdata)
-            {
-                foreach (var itm in item)
-                {
-                    if (itm.Key == Key)
-                    {
-                        array[k] = itm.Value;
-                        k++;
-                    }
+			object[] array = new object[chartdata.Count];
+			int k = 0;
+			foreach (var item in chartdata)
+			{
+				foreach (var itm in item)
+				{
+					if (itm.Key == Key)
+					{
+						array[k] = itm.Value;
+						k++;
+					}
 
-                }
-            }
+				}
+			}
 
-            return array;
-        }
+			return array;
+		}
 
 
 
-        public static object[] ChartDataYTD(dynamic chartdata)
+		public static object[] ChartDataYTD(dynamic chartdata)
 		{
 
 			object[] array = new object[chartdata.Count + 1];
@@ -478,68 +481,121 @@ namespace GRC.Web.Areas.App.Controllers
 			return array;
 		}
 
-        public static object[] ConvertYTD(dynamic data)
-        {
-
-            IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(data[0]);
-            object[] array = new object[anonymousDictionary.Count - 1];
-            int k = -1;
-
-            foreach (var item in anonymousDictionary)
-            {
-                if (k != -1)
-                {
-                    array[k] = item.Key;
-                }
-                // array1[k] = item.Key == "1" ? "January" : item.Key == "2" ? "February" : item.Key == "3" ? "March" : item.Key == "4" ? "April" : item.Key == "5" ? "May" : item.Key == "6" ? "June" : item.Key == "7" ? "July" : item.Key == "8" ? "August" : item.Key == "9" ? "September" : item.Key == "10" ? "October" : item.Key == "11" ? "November" : item.Key == "12" ? "December" : item.Key;
-
-                k++;
-            }
-            return array;
-        }
-
-        public static object[] Convert(dynamic data)
-        {
-
-            IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(data[0]);
-            object[] array = new object[anonymousDictionary.Count];
-            int k = 0;
-
-            foreach (var item in anonymousDictionary)
-            {
-                array[k] = item.Key;
-
-                k++;
-            }
-            return array;
-        }
-        public async Task<PartialViewResult> SendEmail()
-        {
-            ViewBag.UserList = await _internalAuditSchedulesAppService.UserListWithDepartment();
-
-            return PartialView("_SendEmail");
-
-        }
-             
-        public async Task<ActionResult> GetAllAuditReport()
-        {
-            var filterData = await _internalAuditSchedulesAppService.GetAuditReportFilterData();
-
-            var model = new InternalAuditScheduleReportFilter()
-            {
-                AuditCriteria = filterData.AuditCriteria,
-                Department = filterData.Department
-            };
-
-            return View(model);
-        }
-		[HttpGet]
-		public async Task<JsonResult> GetAllAuditReportFF(DateTime? fdate, DateTime? todate, long? departmentIds,int? auditCriteriaIds)
+		public static object[] ConvertYTD(dynamic data)
 		{
-           
-            var getInternalAuditScheduleForViewDto = await _internalAuditSchedulesAppService.GetInternalAuditScheduleForViewDateWise(fdate, todate, departmentIds, auditCriteriaIds);
-			return Json(getInternalAuditScheduleForViewDto);
+
+			IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(data[0]);
+			object[] array = new object[anonymousDictionary.Count - 1];
+			int k = -1;
+
+			foreach (var item in anonymousDictionary)
+			{
+				if (k != -1)
+				{
+					array[k] = item.Key;
+				}
+				// array1[k] = item.Key == "1" ? "January" : item.Key == "2" ? "February" : item.Key == "3" ? "March" : item.Key == "4" ? "April" : item.Key == "5" ? "May" : item.Key == "6" ? "June" : item.Key == "7" ? "July" : item.Key == "8" ? "August" : item.Key == "9" ? "September" : item.Key == "10" ? "October" : item.Key == "11" ? "November" : item.Key == "12" ? "December" : item.Key;
+
+				k++;
+			}
+			return array;
 		}
 
+		public static object[] Convert(dynamic data)
+		{
+
+			IDictionary<string, object> anonymousDictionary = HtmlHelper.AnonymousObjectToHtmlAttributes(data[0]);
+			object[] array = new object[anonymousDictionary.Count];
+			int k = 0;
+
+			foreach (var item in anonymousDictionary)
+			{
+				array[k] = item.Key;
+
+				k++;
+			}
+			return array;
+		}
+		public async Task<PartialViewResult> SendEmail()
+		{
+			ViewBag.UserList = await _internalAuditSchedulesAppService.UserListWithDepartment();
+
+			return PartialView("_SendEmail");
+
+		}
+
+		public async Task<ActionResult> GetAllAuditReport()
+		{
+			var filterData = await _internalAuditSchedulesAppService.GetAuditReportFilterData();
+
+			var model = new InternalAuditScheduleReportFilter()
+			{
+				AuditCriteria = filterData.AuditCriteria,
+				Department = filterData.Department
+			};
+
+			return View(model);
+		}
+		[HttpGet]
+		public async Task<JsonResult> GetAllAuditReportFF(DateTime? fdate, DateTime? todate, long? departmentIds, int? auditCriteriaIds)
+		{
+
+			var getInternalAuditScheduleForViewDto = await _internalAuditSchedulesAppService.GetInternalAuditScheduleForViewDateWise(fdate, todate, departmentIds, auditCriteriaIds);
+			return Json(getInternalAuditScheduleForViewDto);
+		}
+		public async Task<ActionResult> ArabicReport(int? Culture)
+		{
+			
+			var report = new CheckTestReport();
+			if (Culture != null)
+			{
+                //Thread.CurrentThread.CurrentUICulture = new CultureInfo("en-US");
+                //Thread.CurrentThread.CurrentCulture = new CultureInfo("en-US");
+                var sd = new CheckArbicDto
+                {
+					araDisplay = "Abccccdsdfsdfsdf",
+					araDisplayName = "English Language",
+					araName = "Khusdfsdfsdfsdfsd"
+				};
+                report.DataSource = new List<CheckArbicDto> { sd };
+    //            report.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.No;
+    //            report.RightToLeftLayout = DevExpress.XtraReports.UI.RightToLeftLayout.No;
+				//report.ApplyLocalization(Thread.CurrentThread.CurrentUICulture);
+    //            report.ApplyLocalization(Thread.CurrentThread.CurrentCulture);
+                //   report.FindControl.OfType<DevExpress.XtraReports.UI.XRLabel>().ToList().ForEach(label =>
+                //{
+                //	label.Font = new System.Drawing.Font("Arial", 10); // Set your desired font here
+                //});
+                return View(report);
+            }
+			else
+			{
+				//var culture = new CultureInfo("ar-SA");
+				Thread.CurrentThread.CurrentUICulture = new CultureInfo("ar-SA");
+				Thread.CurrentThread.CurrentCulture = new CultureInfo("ar-SA");
+				//culture.DateTimeFormat.Calendar = new HijriCalendar();
+				//// ✅ Convert all digits to Arabic (٠١٢٣٤٥٦٧٨٩)
+				//culture.NumberFormat.DigitSubstitution = DigitShapes.NativeNational;
+				//culture.NumberFormat.NativeDigits = new[] { "٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩" };
+
+				//culture.DateTimeFormat.ShortDatePattern = "dd MMMM yyyy هـ";
+				//culture.DateTimeFormat.LongDatePattern = "dd MMMM yyyy هـ";
+				//DateTime now = DateTime.Now;
+				//string arabicDate = now.ToString("dd MMMM yyyy هـ", culture); // Example: ١٤ جمادى الأولى ١٤٤٧ هـ
+
+				var arabic = new CheckArbicDto
+                {
+					araDisplay = "أهّل استدعى ثم لكل, ثمّة الأحمر الفرنسي كل نفس",
+					araDisplayName = "عرض الاختبار",
+					araName = "الثانية والكوري والفرنسي, ذات العالمي الأوضاع كل" 
+                };
+                report.DataSource = new List<CheckArbicDto> { arabic };
+				report.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
+				report.RightToLeftLayout = DevExpress.XtraReports.UI.RightToLeftLayout.Yes;
+				report.ApplyLocalization(Thread.CurrentThread.CurrentUICulture);			
+				return View(report);
+            }
+			
+        }
 	}
 }
