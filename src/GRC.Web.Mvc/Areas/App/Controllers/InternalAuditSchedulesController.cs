@@ -549,8 +549,8 @@ namespace GRC.Web.Areas.App.Controllers
 			var report = new CheckTestReport();
 			if (Culture != null)
 			{
-                Thread.CurrentThread.CurrentUICulture = new CultureInfo("en-US");
-                Thread.CurrentThread.CurrentCulture = new CultureInfo("en-US");
+                //Thread.CurrentThread.CurrentUICulture = new CultureInfo("en-US");
+                //Thread.CurrentThread.CurrentCulture = new CultureInfo("en-US");
                 var sd = new CheckArbicDto
                 {
 					araDisplay = "Abccccdsdfsdfsdf",
@@ -558,27 +558,42 @@ namespace GRC.Web.Areas.App.Controllers
 					araName = "Khusdfsdfsdfsdfsd"
 				};
                 report.DataSource = new List<CheckArbicDto> { sd };
-                report.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.No;
-                report.RightToLeftLayout = DevExpress.XtraReports.UI.RightToLeftLayout.No;
-			
+    //            report.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.No;
+    //            report.RightToLeftLayout = DevExpress.XtraReports.UI.RightToLeftLayout.No;
+				//report.ApplyLocalization(Thread.CurrentThread.CurrentUICulture);
+    //            report.ApplyLocalization(Thread.CurrentThread.CurrentCulture);
+                //   report.FindControl.OfType<DevExpress.XtraReports.UI.XRLabel>().ToList().ForEach(label =>
+                //{
+                //	label.Font = new System.Drawing.Font("Arial", 10); // Set your desired font here
+                //});
                 return View(report);
             }
 			else
 			{
-                Thread.CurrentThread.CurrentUICulture = new CultureInfo("ar-SA");
-                Thread.CurrentThread.CurrentCulture = new CultureInfo("ar-SA");
-                var arabic = new CheckArbicDto
+				//var culture = new CultureInfo("ar-SA");
+				Thread.CurrentThread.CurrentUICulture = new CultureInfo("ar-SA");
+				Thread.CurrentThread.CurrentCulture = new CultureInfo("ar-SA");
+				//culture.DateTimeFormat.Calendar = new HijriCalendar();
+				//// ✅ Convert all digits to Arabic (٠١٢٣٤٥٦٧٨٩)
+				//culture.NumberFormat.DigitSubstitution = DigitShapes.NativeNational;
+				//culture.NumberFormat.NativeDigits = new[] { "٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩" };
+
+				//culture.DateTimeFormat.ShortDatePattern = "dd MMMM yyyy هـ";
+				//culture.DateTimeFormat.LongDatePattern = "dd MMMM yyyy هـ";
+				//DateTime now = DateTime.Now;
+				//string arabicDate = now.ToString("dd MMMM yyyy هـ", culture); // Example: ١٤ جمادى الأولى ١٤٤٧ هـ
+
+				var arabic = new CheckArbicDto
                 {
 					araDisplay = "أهّل استدعى ثم لكل, ثمّة الأحمر الفرنسي كل نفس",
 					araDisplayName = "عرض الاختبار",
-					araName = "الثانية والكوري والفرنسي, ذات العالمي الأوضاع كل"
+					araName = "الثانية والكوري والفرنسي, ذات العالمي الأوضاع كل" 
                 };
                 report.DataSource = new List<CheckArbicDto> { arabic };
-                report.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
-                report.RightToLeftLayout = DevExpress.XtraReports.UI.RightToLeftLayout.Yes;
-               
-               
-                return View(report);
+				report.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
+				report.RightToLeftLayout = DevExpress.XtraReports.UI.RightToLeftLayout.Yes;
+				report.ApplyLocalization(Thread.CurrentThread.CurrentUICulture);			
+				return View(report);
             }
 			
         }
