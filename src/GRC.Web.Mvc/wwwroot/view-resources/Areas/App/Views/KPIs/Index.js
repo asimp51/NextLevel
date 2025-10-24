@@ -1055,5 +1055,43 @@
             }
         });
 
+        // ========================================================================
+        // IMPORT FUNCTIONALITY
+        // ========================================================================
+
+        // Import KPIs Modal
+        var _importKPIsModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/KPIs/ImportKPIsModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/KPIs/_ImportKPIsModal.js',
+            modalClass: 'ImportKPIsModal'
+        });
+
+        // Import KPI Entries Modal
+        var _importKPIEntriesModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/KPIs/ImportKPIEntriesModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/KPIs/_ImportKPIEntriesModal.js',
+            modalClass: 'ImportKPIEntriesModal'
+        });
+
+        // Import KPIs Button Click
+        $('#ImportKPIsButton').click(function () {
+            _importKPIsModal.open();
+        });
+
+        // Import KPI Entries Button Click
+        $('#ImportKPIEntriesButton').click(function () {
+            _importKPIEntriesModal.open();
+        });
+
+        // Refresh table after import
+        _importKPIsModal.onResult(function () {
+            getKPIs();
+        });
+
+        _importKPIEntriesModal.onResult(function () {
+            getKPIs();
+        });
+
+
     });
 })();

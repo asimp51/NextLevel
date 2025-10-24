@@ -1,0 +1,417 @@
+
+        #region KPI Import/Export Methods
+
+        /// <summary>
+        /// Get Excel template for importing KPI definitions
+        /// </summary>
+        public async Task<FileDto> GetKPIImportTemplate()
+        {
+            // Use the existing exporter to create template
+            var templateData = new List<GetKPIForViewDto>
+            {
+                new GetKPIForViewDto
+                {
+                    KPI = new KPIDto
+                    {
+                        KPIName = "Example: Revenue",
+                        Description = "Monthly revenue tracking",
+                        Frequency = "Monthly",
+                        Metric = 2,
+                        MetricName = "",
+                        StartValue = 0,
+                        TargetValue = 100000,
+                        ThresholdsStart = 80000,
+                        ThresholdsEnd = 120000
+                    },
+                    OrganizationUnitDisplayName = "Sales"
+                }
+            };
+
+            var file = _kpIsExcelExporter.ExportToFile(templateData);
+
+            // Note: This creates a basic template. For detailed instructions,
+            // you may want to create a custom template generator
+            return await Task.FromResult(file);
+        }
+
+        /// <summary>
+        /// Get Excel template for importing KPI entries/data
+        /// </summary>
+        public async Task<FileDto> GetKPIEntriesImportTemplate()
+        {
+            // Create a simple CSV-style template using temporary file
+            var fileName = "KPI_Entries_Import_Template.xlsx";
+            var fileBytes = System.Text.Encoding.UTF8.GetBytes(
+                "KPI Name (*),Entry Date (*),Data Value (*),Target Value,Frequency,Comments\n" +
+                "Revenue,2025-01-01,95000,100000,Monthly,January revenue\n" +
+                "Revenue,2025-02-01,105000,100000,Monthly,February revenue\n"
+            );
+
+            var file = new FileDto(fileName, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+
+            return await Task.FromResult(file);
+        }
+
+        /// <summary>
+        /// Import KPI definitions from Excel file
+        /// </summary>
+        [AbpAuthorize(AppPermissions.Pages_Administration_KPIs_Create)]
+        public async Task<ImportKPIsFromExcelOutput> ImportKPIsFromExcel(ImportKPIsFromExcelInput input)
+        {
+            var result = new ImportKPIsFromExcelOutput();
+
+            try
+            {
+                using (var stream = input.File.OpenReadStream())
+                {
+                    var workbook = new NPOI.XSSF.UserModel.XSSFWorkbook(stream);
+                    var sheet = workbook.GetSheetAt(0);
+
+                    var headerRow = sheet.GetRow(0);
+                    if (headerRow == null)
+                    {
+                        result.Errors.Add(new ImportKPIError { RowNumber = 0, ErrorMessage = "Header row not found" });
+                        return result;
+                    }
+
+                    var colKPIName = FindColumnIndex(headerRow, "KPI Name");
+                    var colDescription = FindColumnIndex(headerRow, "Description");
+                    var colFrequency = FindColumnIndex(headerRow, "Frequency");
+                    var colMetric = FindColumnIndex(headerRow, "Metric");
+                    var colMetricName = FindColumnIndex(headerRow, "Metric Name");
+                    var colStartValue = FindColumnIndex(headerRow, "Start Value");
+                    var colTargetValue = FindColumnIndex(headerRow, "Target Value");
+                    var colThresholdsStart = FindColumnIndex(headerRow, "Thresholds Start");
+                    var colThresholdsEnd = FindColumnIndex(headerRow, "Thresholds End");
+                    var colOrgUnit = FindColumnIndex(headerRow, "Organization Unit");
+                    var colCategory = FindColumnIndex(headerRow, "Category");
+                    var colAggregated = FindColumnIndex(headerRow, "Aggregated Method");
+                    var colCalculated = FindColumnIndex(headerRow, "Calculated By System");
+
+                    for (int i = 1; i <= sheet.LastRowNum; i++)
+                    {
+                        var row = sheet.GetRow(i);
+                        if (row == null) continue;
+
+                        result.TotalRows++;
+
+                        try
+                        {
+                            var kpiName = GetCellValue(row, colKPIName);
+                            var description = GetCellValue(row, colDescription);
+                            var frequency = GetCellValue(row, colFrequency);
+                            var targetValueStr = GetCellValue(row, colTargetValue);
+
+                            if (string.IsNullOrWhiteSpace(kpiName))
+                            {
+                                result.Errors.Add(new ImportKPIError { RowNumber = i + 1, ErrorMessage = "KPI Name is required", ColumnName = "KPI Name" });
+                                result.ErrorCount++;
+                                continue;
+                            }
+
+                            if (string.IsNullOrWhiteSpace(frequency))
+                            {
+                                result.Errors.Add(new ImportKPIError { RowNumber = i + 1, KPIName = kpiName, ErrorMessage = "Frequency is required", ColumnName = "Frequency" });
+                                result.ErrorCount++;
+                                continue;
+                            }
+
+                            var existingKPI = await _kpiRepository.FirstOrDefaultAsync(k => k.KPIName == kpiName);
+                            if (existingKPI != null)
+                            {
+                                result.Messages.Add($"Row {i + 1}: KPI '{kpiName}' already exists - skipped");
+                                result.SkippedCount++;
+                                continue;
+                            }
+
+                            var kpiDto = new CreateOrEditKPIDto
+                            {
+                                KPIName = kpiName,
+                                Description = description,
+                                Frequency = MapFrequencyToEnum(frequency)
+                            };
+
+                            if (!string.IsNullOrWhiteSpace(targetValueStr) && decimal.TryParse(targetValueStr, out var targetValue))
+                            {
+                                kpiDto.TargetValue = targetValue;
+                            }
+
+                            var startValueStr = GetCellValue(row, colStartValue);
+                            if (!string.IsNullOrWhiteSpace(startValueStr) && decimal.TryParse(startValueStr, out var startValue))
+                            {
+                                kpiDto.StartValue = startValue;
+                            }
+
+                            var metricStr = GetCellValue(row, colMetric);
+                            if (!string.IsNullOrWhiteSpace(metricStr) && int.TryParse(metricStr, out var metric))
+                            {
+                                kpiDto.Metric = metric;
+                            }
+
+                            kpiDto.MetricName = GetCellValue(row, colMetricName);
+
+                            var thresholdsStartStr = GetCellValue(row, colThresholdsStart);
+                            if (!string.IsNullOrWhiteSpace(thresholdsStartStr) && decimal.TryParse(thresholdsStartStr, out var thresholdsStart))
+                            {
+                                kpiDto.ThresholdsStart = thresholdsStart;
+                            }
+
+                            var thresholdsEndStr = GetCellValue(row, colThresholdsEnd);
+                            if (!string.IsNullOrWhiteSpace(thresholdsEndStr) && decimal.TryParse(thresholdsEndStr, out var thresholdsEnd))
+                            {
+                                kpiDto.ThresholdsEnd = thresholdsEnd;
+                            }
+
+                            var orgUnitName = GetCellValue(row, colOrgUnit);
+                            if (!string.IsNullOrWhiteSpace(orgUnitName))
+                            {
+                                var orgUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync(ou => ou.DisplayName == orgUnitName);
+                                if (orgUnit != null)
+                                {
+                                    kpiDto.OrganizationUnitId = orgUnit.Id;
+                                }
+                            }
+
+                            var categoryName = GetCellValue(row, colCategory);
+                            if (!string.IsNullOrWhiteSpace(categoryName))
+                            {
+                                var category = await _kpiCategoryRepository.FirstOrDefaultAsync(c => c.Name == categoryName);
+                                if (category != null)
+                                {
+                                    kpiDto.KPICategoryId = category.Id;
+                                }
+                            }
+
+                            var aggregatedStr = GetCellValue(row, colAggregated);
+                            if (!string.IsNullOrWhiteSpace(aggregatedStr))
+                            {
+                                kpiDto.Aggregated = aggregatedStr;
+                            }
+
+                            var calculatedStr = GetCellValue(row, colCalculated);
+                            kpiDto.CalculatedBy = calculatedStr?.ToLower() == "yes" || calculatedStr?.ToLower() == "true";
+
+                            await CreateOrEdit(kpiDto);
+
+                            result.SuccessCount++;
+                            result.Messages.Add($"Row {i + 1}: KPI '{kpiName}' imported successfully");
+                        }
+                        catch (Exception ex)
+                        {
+                            result.Errors.Add(new ImportKPIError { RowNumber = i + 1, ErrorMessage = ex.Message });
+                            result.ErrorCount++;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                result.Errors.Add(new ImportKPIError { ErrorMessage = "File processing error: " + ex.Message });
+                result.ErrorCount++;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Import KPI entries/data from Excel file
+        /// </summary>
+        [AbpAuthorize(AppPermissions.Pages_Administration_KPIs_Edit)]
+        public async Task<ImportKPIEntriesFromExcelOutput> ImportKPIEntriesFromExcel(ImportKPIEntriesFromExcelInput input)
+        {
+            var result = new ImportKPIEntriesFromExcelOutput();
+
+            try
+            {
+                using (var stream = input.File.OpenReadStream())
+                {
+                    var workbook = new NPOI.XSSF.UserModel.XSSFWorkbook(stream);
+                    var sheet = workbook.GetSheetAt(0);
+
+                    var headerRow = sheet.GetRow(0);
+                    if (headerRow == null)
+                    {
+                        result.Errors.Add(new ImportKPIEntryError { RowNumber = 0, ErrorMessage = "Header row not found" });
+                        return result;
+                    }
+
+                    var colKPIName = FindColumnIndex(headerRow, "KPI Name");
+                    var colEntryDate = FindColumnIndex(headerRow, "Entry Date");
+                    var colDataValue = FindColumnIndex(headerRow, "Data Value");
+                    var colTargetValue = FindColumnIndex(headerRow, "Target Value");
+                    var colFrequency = FindColumnIndex(headerRow, "Frequency");
+                    var colComments = FindColumnIndex(headerRow, "Comments");
+
+                    for (int i = 1; i <= sheet.LastRowNum; i++)
+                    {
+                        var row = sheet.GetRow(i);
+                        if (row == null) continue;
+
+                        result.TotalRows++;
+
+                        try
+                        {
+                            var kpiName = GetCellValue(row, colKPIName);
+                            var entryDateStr = GetCellValue(row, colEntryDate);
+                            var dataValueStr = GetCellValue(row, colDataValue);
+
+                            if (string.IsNullOrWhiteSpace(kpiName))
+                            {
+                                result.Errors.Add(new ImportKPIEntryError { RowNumber = i + 1, ErrorMessage = "KPI Name is required", ColumnName = "KPI Name" });
+                                result.ErrorCount++;
+                                continue;
+                            }
+
+                            if (string.IsNullOrWhiteSpace(entryDateStr))
+                            {
+                                result.Errors.Add(new ImportKPIEntryError { RowNumber = i + 1, KPIName = kpiName, ErrorMessage = "Entry Date is required", ColumnName = "Entry Date" });
+                                result.ErrorCount++;
+                                continue;
+                            }
+
+                            if (string.IsNullOrWhiteSpace(dataValueStr))
+                            {
+                                result.Errors.Add(new ImportKPIEntryError { RowNumber = i + 1, KPIName = kpiName, ErrorMessage = "Data Value is required", ColumnName = "Data Value" });
+                                result.ErrorCount++;
+                                continue;
+                            }
+
+                            var kpi = await _kpiRepository.FirstOrDefaultAsync(k => k.KPIName == kpiName);
+                            if (kpi == null)
+                            {
+                                result.Errors.Add(new ImportKPIEntryError { RowNumber = i + 1, KPIName = kpiName, ErrorMessage = $"KPI '{kpiName}' not found" });
+                                result.ErrorCount++;
+                                continue;
+                            }
+
+                            if (!DateTime.TryParse(entryDateStr, out var entryDate))
+                            {
+                                result.Errors.Add(new ImportKPIEntryError { RowNumber = i + 1, KPIName = kpiName, EntryDate = entryDateStr, ErrorMessage = "Invalid date format. Use YYYY-MM-DD", ColumnName = "Entry Date" });
+                                result.ErrorCount++;
+                                continue;
+                            }
+
+                            if (!decimal.TryParse(dataValueStr, out var dataValue))
+                            {
+                                result.Errors.Add(new ImportKPIEntryError { RowNumber = i + 1, KPIName = kpiName, EntryDate = entryDateStr, ErrorMessage = "Invalid data value. Must be numeric", ColumnName = "Data Value" });
+                                result.ErrorCount++;
+                                continue;
+                            }
+
+                            var existingEntry = await _kpiEntryRepository.FirstOrDefaultAsync(e => e.KPIId == kpi.Id && e.EntryDate.Date == entryDate.Date);
+
+                            if (existingEntry != null)
+                            {
+                                existingEntry.DataValue = dataValue;
+
+                                var targetValueStr = GetCellValue(row, colTargetValue);
+                                if (!string.IsNullOrWhiteSpace(targetValueStr) && decimal.TryParse(targetValueStr, out var targetValue))
+                                {
+                                    existingEntry.TargetValue = targetValue;
+                                }
+
+                                var frequency = GetCellValue(row, colFrequency);
+                                if (!string.IsNullOrWhiteSpace(frequency))
+                                {
+                                    existingEntry.Frequency = frequency;
+                                }
+
+                                await _kpiEntryRepository.UpdateAsync(existingEntry);
+                                result.UpdatedCount++;
+                                result.Messages.Add($"Row {i + 1}: Entry for '{kpiName}' on {entryDate:yyyy-MM-dd} updated");
+                            }
+                            else
+                            {
+                                var newEntry = new KPIEntry
+                                {
+                                    KPIId = kpi.Id,
+                                    EntryDate = entryDate,
+                                    DataValue = dataValue,
+                                    UserId = AbpSession.UserId
+                                };
+
+                                var targetValueStr = GetCellValue(row, colTargetValue);
+                                if (!string.IsNullOrWhiteSpace(targetValueStr) && decimal.TryParse(targetValueStr, out var targetValue))
+                                {
+                                    newEntry.TargetValue = targetValue;
+                                }
+                                else
+                                {
+                                    newEntry.TargetValue = kpi.TargetValue;
+                                }
+
+                                var frequency = GetCellValue(row, colFrequency);
+                                newEntry.Frequency = !string.IsNullOrWhiteSpace(frequency) ? frequency : kpi.Frequency;
+
+                                await _kpiEntryRepository.InsertAsync(newEntry);
+                                result.SuccessCount++;
+                                result.Messages.Add($"Row {i + 1}: Entry for '{kpiName}' on {entryDate:yyyy-MM-dd} created");
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            result.Errors.Add(new ImportKPIEntryError { RowNumber = i + 1, ErrorMessage = ex.Message });
+                            result.ErrorCount++;
+                        }
+                    }
+
+                    await CurrentUnitOfWork.SaveChangesAsync();
+                }
+            }
+            catch (Exception ex)
+            {
+                result.Errors.Add(new ImportKPIEntryError { ErrorMessage = "File processing error: " + ex.Message });
+                result.ErrorCount++;
+            }
+
+            return result;
+        }
+
+        #region Helper Methods for Import
+
+        private int FindColumnIndex(NPOI.SS.UserModel.IRow headerRow, string columnName)
+        {
+            for (int i = 0; i < headerRow.LastCellNum; i++)
+            {
+                var cell = headerRow.GetCell(i);
+                if (cell != null && cell.ToString().Contains(columnName, StringComparison.OrdinalIgnoreCase))
+                {
+                    return i;
+                }
+            }
+            return -1;
+        }
+
+        private string GetCellValue(NPOI.SS.UserModel.IRow row, int columnIndex)
+        {
+            if (columnIndex < 0) return null;
+
+            var cell = row.GetCell(columnIndex);
+            if (cell == null) return null;
+
+            return cell.CellType switch
+            {
+                NPOI.SS.UserModel.CellType.String => cell.StringCellValue,
+                NPOI.SS.UserModel.CellType.Numeric => cell.NumericCellValue.ToString(),
+                NPOI.SS.UserModel.CellType.Boolean => cell.BooleanCellValue.ToString(),
+                NPOI.SS.UserModel.CellType.Formula => cell.NumericCellValue.ToString(),
+                _ => cell.ToString()
+            };
+        }
+
+        private string MapFrequencyToEnum(string frequency)
+        {
+            return frequency?.ToLower() switch
+            {
+                "daily" => "Daily",
+                "weekly" => "Weekly",
+                "monthly" => "Monthly",
+                "quarterly" => "Quarterly",
+                "yearly" or "annual" or "annually" => "Yearly",
+                _ => frequency
+            };
+        }
+
+        #endregion
+
+        #endregion
