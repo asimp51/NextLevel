@@ -291,6 +291,9 @@
             // Set hidden field value
             $('#HiddenFormulaField').val(formula);
 
+            // Pass formula back to parent modal via setResult
+            _modalManager.setResult(formula);
+
             // Close modal
             _modalManager.close();
         };

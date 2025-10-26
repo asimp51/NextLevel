@@ -4,6 +4,7 @@
     {
         public static class Common
         {
+            public const string KPIReportTemplates = "KPIManagement.KPIReportTemplates";
             public const string BCExercises = "Business Continuity Exercises";
             public const string DifficultyTypes = "BCN.DifficultyTypes";
             public const string ExerciseTypes = "BCM.ExerciseTypes";
@@ -22,8 +23,6 @@
             public const string SalesServices = "SalesVisitManager.SalesServices";
             public const string SalesCompanyTypes = "SalesVisitManager.SalesCompanyTypes";
             public const string SalesVisitManagerSetup = "SalesVisitManagerSetup";
-
-
 
             public const string SalesVisitServices = "SalesVisitManager.SalesVisitServices";
             public const string SalesWeeklyPlanItems = "SalesVisitManager.SalesWeeklyPlanItems";

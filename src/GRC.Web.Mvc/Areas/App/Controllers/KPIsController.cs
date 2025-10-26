@@ -2391,14 +2391,13 @@ Replace the placeholders [KPI Name], [Frequency], and [Description] with actual 
 
 
         // ============================================================================
-        // KPI IMPORT/EXPORT CONTROLLER METHODS
+        // KPI IMPORT CONTROLLER METHODS - FIXED VERSION
         // ============================================================================
         //
-        // PASTE THESE METHODS INTO: src/GRC.Web.Mvc/Areas/App/Controllers/KPIsController.cs
-        // LOCATION: Inside the KPIsController class
+        // ISSUE FIXED: FileDto.FileToken is a cache token, not file bytes
+        // SOLUTION: Use app.downloadTempFile() pattern OR redirect to File/DownloadTempFile
         //
-        // These controller methods handle file uploads and call the application service
-        // This follows proper MVC pattern: Controller → Service
+        // PASTE THESE INTO: src/GRC.Web.Mvc/Areas/App/Controllers/KPIsController.cs
         // ============================================================================
 
         #region Import/Export Controller Actions
@@ -2406,51 +2405,29 @@ Replace the placeholders [KPI Name], [Frequency], and [Description] with actual 
         /// <summary>
         /// Import KPI definitions from Excel file
         /// </summary>
-        /// <param name="file">Excel file containing KPI definitions</param>
-        /// <returns>Import results with success/error counts</returns>
         [HttpPost]
         public async Task<JsonResult> ImportKPIsFromExcel(IFormFile file)
         {
             try
             {
-                // Validate file
                 if (file == null || file.Length == 0)
                 {
-                    return Json(new
-                    {
-                        success = false,
-                        error = L("PleaseSelectValidFile")
-                    });
+                    return Json(new { success = false, error = L("PleaseSelectValidFile") });
                 }
 
-                // Validate file extension
                 var allowedExtensions = new[] { ".xlsx", ".xls" };
                 var fileExtension = Path.GetExtension(file.FileName).ToLowerInvariant();
                 if (!allowedExtensions.Contains(fileExtension))
                 {
-                    return Json(new
-                    {
-                        success = false,
-                        error = L("InvalidFileFormat")
-                    });
+                    return Json(new { success = false, error = L("InvalidFileFormat") });
                 }
 
-                // Validate file size (max 10MB)
                 if (file.Length > 10 * 1024 * 1024)
                 {
-                    return Json(new
-                    {
-                        success = false,
-                        error = L("FileSizeTooLarge")
-                    });
+                    return Json(new { success = false, error = L("FileSizeTooLarge") });
                 }
 
-                // Create input and call service
-                var input = new ImportKPIsFromExcelInput
-                {
-                    File = file
-                };
-
+                var input = new ImportKPIsFromExcelInput { File = file };
                 var result = await _kpIsAppService.ImportKPIsFromExcel(input);
 
                 return Json(new
@@ -2467,62 +2444,36 @@ Replace the placeholders [KPI Name], [Frequency], and [Description] with actual 
             catch (Exception ex)
             {
                 Logger.Error("Error importing KPIs from Excel", ex);
-                return Json(new
-                {
-                    success = false,
-                    error = L("ImportError") + ": " + ex.Message
-                });
+                return Json(new { success = false, error = L("ImportError") + ": " + ex.Message });
             }
         }
 
         /// <summary>
         /// Import KPI entries/data from Excel file
         /// </summary>
-        /// <param name="file">Excel file containing KPI entry data</param>
-        /// <returns>Import results with success/error counts</returns>
         [HttpPost]
         public async Task<JsonResult> ImportKPIEntriesFromExcel(IFormFile file)
         {
             try
             {
-                // Validate file
                 if (file == null || file.Length == 0)
                 {
-                    return Json(new
-                    {
-                        success = false,
-                        error = L("PleaseSelectValidFile")
-                    });
+                    return Json(new { success = false, error = L("PleaseSelectValidFile") });
                 }
 
-                // Validate file extension
                 var allowedExtensions = new[] { ".xlsx", ".xls" };
                 var fileExtension = Path.GetExtension(file.FileName).ToLowerInvariant();
                 if (!allowedExtensions.Contains(fileExtension))
                 {
-                    return Json(new
-                    {
-                        success = false,
-                        error = L("InvalidFileFormat")
-                    });
+                    return Json(new { success = false, error = L("InvalidFileFormat") });
                 }
 
-                // Validate file size (max 10MB)
                 if (file.Length > 10 * 1024 * 1024)
                 {
-                    return Json(new
-                    {
-                        success = false,
-                        error = L("FileSizeTooLarge")
-                    });
+                    return Json(new { success = false, error = L("FileSizeTooLarge") });
                 }
 
-                // Create input and call service
-                var input = new ImportKPIEntriesFromExcelInput
-                {
-                    File = file
-                };
-
+                var input = new ImportKPIEntriesFromExcelInput { File = file };
                 var result = await _kpIsAppService.ImportKPIEntriesFromExcel(input);
 
                 return Json(new
@@ -2540,44 +2491,44 @@ Replace the placeholders [KPI Name], [Frequency], and [Description] with actual 
             catch (Exception ex)
             {
                 Logger.Error("Error importing KPI entries from Excel", ex);
-                return Json(new
-                {
-                    success = false,
-                    error = L("ImportError") + ": " + ex.Message
-                });
+                return Json(new { success = false, error = L("ImportError") + ": " + ex.Message });
             }
         }
 
         /// <summary>
-        /// Show Import KPIs modal dialog
+        /// Show Import KPIs modal
         /// </summary>
-        /// <returns>Partial view for import modal</returns>
         public async Task<PartialViewResult> ImportKPIsModal()
         {
             return PartialView("_ImportKPIsModal");
         }
 
         /// <summary>
-        /// Show Import KPI Entries modal dialog
+        /// Show Import KPI Entries modal
         /// </summary>
-        /// <returns>Partial view for import entries modal</returns>
         public async Task<PartialViewResult> ImportKPIEntriesModal()
         {
             return PartialView("_ImportKPIEntriesModal");
         }
 
         /// <summary>
-        /// Download Excel template for importing KPI definitions
+        /// Show Formula Builder modal
         /// </summary>
-        /// <returns>Excel file download</returns>
-        public async Task<FileResult> DownloadKPIImportTemplate()
+        public async Task<PartialViewResult> FormulaBuilderModal()
+        {
+            return PartialView("_FormulaBuilderModal");
+        }
+
+        /// <summary>
+        /// Download KPI import template
+        /// FIXED: Now returns JsonResult with FileDto for app.downloadTempFile()
+        /// </summary>
+        public async Task<JsonResult> DownloadKPIImportTemplate()
         {
             try
             {
                 var file = await _kpIsAppService.GetKPIImportTemplate();
-
-                // Return file for download
-                return File(file.FileToken, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", file.FileName);
+                return Json(file);
             }
             catch (Exception ex)
             {
@@ -2587,17 +2538,15 @@ Replace the placeholders [KPI Name], [Frequency], and [Description] with actual 
         }
 
         /// <summary>
-        /// Download Excel template for importing KPI entries/data
+        /// Download KPI entries import template
+        /// FIXED: Now returns JsonResult with FileDto for app.downloadTempFile()
         /// </summary>
-        /// <returns>Excel file download</returns>
-        public async Task<FileResult> DownloadKPIEntriesImportTemplate()
+        public async Task<JsonResult> DownloadKPIEntriesImportTemplate()
         {
             try
             {
                 var file = await _kpIsAppService.GetKPIEntriesImportTemplate();
-
-                // Return file for download
-                return File(file.FileToken, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", file.FileName);
+                return Json(file);
             }
             catch (Exception ex)
             {
@@ -2609,26 +2558,36 @@ Replace the placeholders [KPI Name], [Frequency], and [Description] with actual 
         #endregion
 
         // ============================================================================
-        // USING STATEMENTS REQUIRED (add at top of file if not present):
+        // USING STATEMENTS REQUIRED:
         // ============================================================================
         //
         // using System.IO;
+        // using System.Linq;
         // using Microsoft.AspNetCore.Http;
         // using GRC.KPIManagement.Dtos;
         //
         // ============================================================================
 
         // ============================================================================
-        // UPDATED JAVASCRIPT AJAX CALLS:
+        // UPDATED VIEW CODE:
         // ============================================================================
         //
-        // Change from:
-        //     url: abp.appPath + 'api/services/app/KPIs/ImportKPIEntriesFromExcel'
+        // Change template download links in modal views from:
+        //     <a href="@Url.Action("DownloadKPIImportTemplate", "KPIs")">
         //
-        // To:
-        //     url: abp.appPath + 'App/KPIs/ImportKPIEntriesFromExcel'
+        // To JavaScript click handlers:
+        //     <a href="javascript:void(0)" id="DownloadKPITemplateLink">
+        //
+        // And add JavaScript:
+        //     $('#DownloadKPITemplateLink').click(function() {
+        //         var url = abp.appPath + 'App/KPIs/DownloadKPIImportTemplate';
+        //         $.get(url).done(function(result) {
+        //             app.downloadTempFile(result);
+        //         });
+        //     });
         //
         // ============================================================================
+
 
 
 

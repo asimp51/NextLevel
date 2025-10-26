@@ -7,7 +7,7 @@
 (function ($) {
     var _kpiService = abp.services.app.kPIs;
     var _kpiCategoryService = abp.services.app.kPICategories;
-    var _orgUnitService = abp.services.app.commonLookup;
+    var _orgUnitService = abp.services.app.organizationUnit;
 
     var currentReportConfig = null;
     var reportCharts = [];
@@ -36,17 +36,17 @@
         _kpiService.getAll({
             maxResultCount: 1000,
             skipCount: 0
-        }).done(function(result) {
+        }).done(function (result) {
             var $select = $('#ReportKPISelector');
             $select.empty();
 
-            result.items.forEach(function(kpi) {
+            result.items.forEach(function (kpi) {
                 $select.append(new Option(kpi.kpi.kpiName, kpi.kpi.id));
             });
 
             // Reinitialize multiselect
             $select.multiselect('rebuild');
-        }).fail(function(error) {
+        }).fail(function (error) {
             abp.notify.error('Failed to load KPIs: ' + (error.message || 'Unknown error'));
         });
     }
@@ -55,13 +55,15 @@
      * Load departments/organization units
      */
     function loadDepartments() {
-        _orgUnitService.getOrganizationUnits().done(function(result) {
+        _orgUnitService.getOrganizationUnits({}).done(function (result) {
             var $select = $('#ReportDepartment');
 
-            result.forEach(function(ou) {
-                $select.append(new Option(ou.displayName, ou.id));
-            });
-        }).fail(function(error) {
+            if (result && result.items) {
+                result.items.forEach(function (ou) {
+                    $select.append(new Option(ou.displayName, ou.id));
+                });
+            }
+        }).fail(function (error) {
             console.error('Failed to load departments:', error);
         });
     }
@@ -73,13 +75,13 @@
         _kpiCategoryService.getAll({
             maxResultCount: 100,
             skipCount: 0
-        }).done(function(result) {
+        }).done(function (result) {
             var $select = $('#ReportCategory');
 
-            result.items.forEach(function(cat) {
+            result.items.forEach(function (cat) {
                 $select.append(new Option(cat.kpiCategory.name, cat.kpiCategory.id));
             });
-        }).fail(function(error) {
+        }).fail(function (error) {
             console.error('Failed to load categories:', error);
         });
     }
@@ -116,13 +118,13 @@
             }
         });
 
-        $('#ReportDateRange').on('apply.daterangepicker', function(ev, picker) {
+        $('#ReportDateRange').on('apply.daterangepicker', function (ev, picker) {
             $(this).val(picker.startDate.format('YYYY-MM-DD') + ' - ' + picker.endDate.format('YYYY-MM-DD'));
             // Clear quick date range selection when custom range is picked
             $('#QuickDateRange').val('');
         });
 
-        $('#ReportDateRange').on('cancel.daterangepicker', function(ev, picker) {
+        $('#ReportDateRange').on('cancel.daterangepicker', function (ev, picker) {
             $(this).val('');
         });
     }
@@ -132,7 +134,7 @@
      */
     function attachEventHandlers() {
         // Quick date range selection
-        $('#QuickDateRange').on('change', function() {
+        $('#QuickDateRange').on('change', function () {
             var value = $(this).val();
             if (value) {
                 setQuickDateRange(value);
@@ -140,30 +142,30 @@
         });
 
         // Generate report button
-        $('#GenerateReportBtn').on('click', function() {
+        $('#GenerateReportBtn').on('click', function () {
             generateReport();
         });
 
         // Export buttons
-        $('#ExportReportPDFBtn').on('click', function() {
+        $('#ExportReportPDFBtn').on('click', function () {
             exportReportToPDF();
         });
 
-        $('#ExportReportExcelBtn').on('click', function() {
+        $('#ExportReportExcelBtn').on('click', function () {
             exportReportToExcel();
         });
 
-        $('#EmailReportBtn').on('click', function() {
+        $('#EmailReportBtn').on('click', function () {
             emailReport();
         });
 
         // Save template button
-        $('#SaveCurrentReportBtn').on('click', function() {
+        $('#SaveCurrentReportBtn').on('click', function () {
             saveReportTemplate();
         });
 
         // Report type change
-        $('input[name="reportType"]').on('change', function() {
+        $('input[name="reportType"]').on('change', function () {
             console.log('Report type changed to:', $(this).val());
         });
     }
@@ -175,7 +177,7 @@
         var startDate, endDate;
         var today = moment();
 
-        switch(range) {
+        switch (range) {
             case 'today':
                 startDate = today.clone();
                 endDate = today.clone();
@@ -265,7 +267,7 @@
         var dates = dateRange.split(' - ');
         var startDate = dates[0];
         var endDate = dates[1];
-
+        debugger
         return {
             kpiIds: kpiIds,
             startDate: startDate,
@@ -287,6 +289,7 @@
     function generateReport() {
         var config = getReportConfiguration();
         if (!config) return;
+        debugger
 
         currentReportConfig = config;
 
@@ -296,15 +299,15 @@
         $('#ReportLoadingState').show();
 
         // Clear previous charts
-        reportCharts.forEach(function(chart) {
+        reportCharts.forEach(function (chart) {
             if (chart) chart.destroy();
         });
         reportCharts = [];
-
+        debugger
         // Load data for each selected KPI
-        var promises = config.kpiIds.map(function(kpiId) {
+        var promises = config.kpiIds.map(function (kpiId) {
             return _kpiService.getKPIChartDataV2({
-                kpiId: parseInt(kpiId),
+                kPIId: parseInt(kpiId),
                 chartType: 'line',
                 startDate: config.startDate,
                 endDate: config.endDate,
@@ -316,8 +319,8 @@
             });
         });
 
-        $.when.apply($, promises).done(function() {
-            var results = arguments.length === 1 ? [arguments[0]] : Array.prototype.map.call(arguments, function(arg) { return arg[0]; });
+        $.when.apply($, promises).done(function () {
+            var results = arguments.length === 1 ? [arguments[0]] : Array.prototype.map.call(arguments, function (arg) { return arg[0]; });
 
             renderReport(results, config);
 
@@ -325,7 +328,7 @@
             $('#ReportContentContainer').show();
 
             abp.notify.success('Report generated successfully');
-        }).fail(function(error) {
+        }).fail(function (error) {
             $('#ReportLoadingState').hide();
             $('#ReportEmptyState').show();
             abp.notify.error('Failed to generate report: ' + (error.message || 'Unknown error'));
@@ -383,7 +386,7 @@
         var $container = $('#ReportSummaryCards');
         $container.empty();
 
-        kpiDataArray.forEach(function(kpiData) {
+        kpiDataArray.forEach(function (kpiData) {
             // Calculate latest value, target, achievement
             var latestValue = 0;
             var targetValue = kpiData.targetValue || 0;
@@ -399,28 +402,28 @@
 
             var cardHtml =
                 '<div class="col-md-4 mb-3">' +
-                    '<div class="card report-summary-card">' +
-                        '<div class="card-body">' +
-                            '<h5 class="card-title text-truncate" title="' + kpiData.kpiName + '">' + kpiData.kpiName + '</h5>' +
-                            '<div class="row">' +
-                                '<div class="col-6">' +
-                                    '<p class="text-muted mb-1">Current</p>' +
-                                    '<h3 class="mb-0">' + KPIChartService.formatValue(latestValue, kpiData.metric) + '</h3>' +
-                                '</div>' +
-                                '<div class="col-6">' +
-                                    '<p class="text-muted mb-1">Target</p>' +
-                                    '<h3 class="mb-0">' + KPIChartService.formatValue(targetValue, kpiData.metric) + '</h3>' +
-                                '</div>' +
-                            '</div>' +
-                            '<hr/>' +
-                            '<div class="d-flex justify-content-between align-items-center">' +
-                                '<span class="badge badge-' + statusClass + '">' +
-                                    '<i class="fas fa-' + statusIcon + ' mr-1"></i>' + achievement + '% Achieved' +
-                                '</span>' +
-                                '<small class="text-muted">' + kpiData.metric + '</small>' +
-                            '</div>' +
-                        '</div>' +
-                    '</div>' +
+                '<div class="card report-summary-card">' +
+                '<div class="card-body">' +
+                '<h5 class="card-title text-truncate" title="' + kpiData.kpiName + '">' + kpiData.kpiName + '</h5>' +
+                '<div class="row">' +
+                '<div class="col-6">' +
+                '<p class="text-muted mb-1">Current</p>' +
+                '<h3 class="mb-0">' + KPIChartService.formatValue(latestValue, kpiData.metric) + '</h3>' +
+                '</div>' +
+                '<div class="col-6">' +
+                '<p class="text-muted mb-1">Target</p>' +
+                '<h3 class="mb-0">' + KPIChartService.formatValue(targetValue, kpiData.metric) + '</h3>' +
+                '</div>' +
+                '</div>' +
+                '<hr/>' +
+                '<div class="d-flex justify-content-between align-items-center">' +
+                '<span class="badge1 badge-' + statusClass + '">' +
+                '<i class="fas fa-' + statusIcon + ' mr-1"></i>' + achievement + '% Achieved' +
+                '</span>' +
+                '<small class="text-muted">' + kpiData.metric + '</small>' +
+                '</div>' +
+                '</div>' +
+                '</div>' +
                 '</div>';
 
             $container.append(cardHtml);
@@ -439,12 +442,12 @@
             generateComparisonChart(kpiDataArray, $container);
         } else {
             // Individual charts for each KPI
-            kpiDataArray.forEach(function(kpiData, index) {
+            kpiDataArray.forEach(function (kpiData, index) {
                 var chartId = 'ReportChart_' + index;
                 var chartHtml =
                     '<div class="report-chart-container">' +
-                        '<h5 class="mb-3">' + kpiData.kpiName + '</h5>' +
-                        '<div id="' + chartId + '" style="height: 400px;"></div>' +
+                    '<h5 class="mb-3">' + kpiData.kpiName + '</h5>' +
+                    '<div id="' + chartId + '" style="height: 400px;"></div>' +
                     '</div>';
 
                 $container.append(chartHtml);
@@ -463,8 +466,8 @@
         var chartId = 'ReportComparisonChart';
         var chartHtml =
             '<div class="report-chart-container">' +
-                '<h5 class="mb-3">KPI Comparison</h5>' +
-                '<div id="' + chartId + '" style="height: 500px;"></div>' +
+            '<h5 class="mb-3">KPI Comparison</h5>' +
+            '<div id="' + chartId + '" style="height: 500px;"></div>' +
             '</div>';
 
         $container.append(chartHtml);
@@ -473,16 +476,16 @@
         var series = [];
         var categories = kpiDataArray[0].categories || [];
 
-        kpiDataArray.forEach(function(kpiData) {
+        kpiDataArray.forEach(function (kpiData) {
             series.push({
                 name: kpiData.kpiName,
-                data: kpiData.series && kpiData.series[0] ? kpiData.series[0].data.map(function(point) {
+                data: kpiData.series && kpiData.series[0] ? kpiData.series[0].data.map(function (point) {
                     return point[1];
                 }) : []
             });
         });
 
-        // Create Highcharts comparison chart
+        // Create Highcharts comparison chart using modern API
         var chart = Highcharts.chart(chartId, {
             chart: { type: 'line', height: 500 },
             title: { text: null },
@@ -521,25 +524,25 @@
         var $container = $('#ReportTablesContainer');
         $container.empty();
 
-        kpiDataArray.forEach(function(kpiData) {
+        kpiDataArray.forEach(function (kpiData) {
             var tableHtml =
                 '<div class="report-chart-container">' +
-                    '<h5 class="mb-3">' + kpiData.kpiName + ' - Data</h5>' +
-                    '<div class="table-responsive">' +
-                        '<table class="table table-bordered table-striped table-hover">' +
-                            '<thead class="thead-dark">' +
-                                '<tr>' +
-                                    '<th>Period</th>' +
-                                    '<th>Actual Value</th>' +
-                                    '<th>Target Value</th>' +
-                                    '<th>Achievement %</th>' +
-                                    '<th>Status</th>' +
-                                '</tr>' +
-                            '</thead>' +
-                            '<tbody id="Table_' + kpiData.kpiId + '">' +
-                            '</tbody>' +
-                        '</table>' +
-                    '</div>' +
+                '<h5 class="mb-3">' + kpiData.kpiName + ' - Data</h5>' +
+                '<div class="table-responsive">' +
+                '<table class="table table-bordered table-striped table-hover">' +
+                '<thead class="thead-dark">' +
+                '<tr>' +
+                '<th>Period</th>' +
+                '<th>Actual Value</th>' +
+                '<th>Target Value</th>' +
+                '<th>Achievement %</th>' +
+                '<th>Status</th>' +
+                '</tr>' +
+                '</thead>' +
+                '<tbody id="Table_' + kpiData.kpiId + '">' +
+                '</tbody>' +
+                '</table>' +
+                '</div>' +
                 '</div>';
 
             $container.append(tableHtml);
@@ -549,7 +552,7 @@
             var targetValue = kpiData.targetValue || 0;
 
             if (kpiData.series && kpiData.series[0]) {
-                kpiData.series[0].data.forEach(function(point, index) {
+                kpiData.series[0].data.forEach(function (point, index) {
                     var period = kpiData.categories[index];
                     var actual = point[1];
                     var achievement = targetValue > 0 ? ((actual / targetValue) * 100).toFixed(1) : 0;
@@ -558,11 +561,11 @@
 
                     var row =
                         '<tr>' +
-                            '<td>' + period + '</td>' +
-                            '<td>' + KPIChartService.formatValue(actual, kpiData.metric) + '</td>' +
-                            '<td>' + KPIChartService.formatValue(targetValue, kpiData.metric) + '</td>' +
-                            '<td>' + achievement + '%</td>' +
-                            '<td><span class="badge badge-' + statusClass + '">' + statusText + '</span></td>' +
+                        '<td>' + period + '</td>' +
+                        '<td>' + KPIChartService.formatValue(actual, kpiData.metric) + '</td>' +
+                        '<td>' + KPIChartService.formatValue(targetValue, kpiData.metric) + '</td>' +
+                        '<td>' + achievement + '%</td>' +
+                        '<td><span class="badge1 badge-' + statusClass + '">' + statusText + '</span></td>' +
                         '</tr>';
 
                     $tbody.append(row);
@@ -580,17 +583,32 @@
             return;
         }
 
-        abp.notify.info('PDF export functionality will be implemented with server-side generation');
+        abp.ui.setBusy('#ReportContentContainer');
 
-        // TODO: Implement server-side PDF generation
-        // This would call a backend endpoint that generates PDF using a library like DinkToPdf or IronPdf
-        /*
-        _kpiService.exportReportToPDF({
-            configuration: currentReportConfig
+        var config = currentReportConfig;
+
+        // Call backend PDF export endpoint
+        _kpiService.exportKPIReportToPDF({
+            kpiIds: config.kpiIds.map(function(id) { return parseInt(id); }),
+            startDate: moment(config.startDate).toDate(),
+            endDate: moment(config.endDate).toDate(),
+            reportType: config.reportType,
+            frequency: config.frequency || '',
+            departmentId: config.department ? parseInt(config.department) : null,
+            categoryId: config.category ? parseInt(config.category) : null,
+            includeCharts: config.includeCharts,
+            includeTables: config.includeTables,
+            includeTargets: config.includeTargets,
+            includeRAG: config.includeRAG,
+            reportTitle: 'KPI Report - ' + moment(config.startDate).format('MMM YYYY') + ' to ' + moment(config.endDate).format('MMM YYYY')
         }).done(function(result) {
             app.downloadTempFile(result);
+            abp.notify.success('PDF generated successfully');
+        }).fail(function(error) {
+            abp.notify.error('Failed to generate PDF: ' + (error.message || 'Unknown error'));
+        }).always(function() {
+            abp.ui.clearBusy('#ReportContentContainer');
         });
-        */
     }
 
     /**
@@ -610,10 +628,10 @@
             kpiIds: config.kpiIds,
             startDate: config.startDate,
             endDate: config.endDate
-        }).done(function(result) {
+        }).done(function (result) {
             app.downloadTempFile(result);
             abp.notify.success('Excel file generated successfully');
-        }).fail(function(error) {
+        }).fail(function (error) {
             abp.notify.error('Failed to export to Excel: ' + (error.message || 'Unknown error'));
         });
     }
@@ -628,7 +646,7 @@
         }
 
         abp.message.prompt('Enter email address to send report:', 'Email Report',
-            function(result) {
+            function (result) {
                 if (result) {
                     abp.notify.info('Email report functionality will be implemented');
 
@@ -654,7 +672,7 @@
         if (!config) return;
 
         abp.message.prompt('Enter a name for this report template:', 'Save Report Template',
-            function(result) {
+            function (result) {
                 if (result) {
                     // Save to localStorage for now
                     // TODO: Implement server-side template storage
@@ -687,33 +705,33 @@
 
         $container.empty();
 
-        templates.forEach(function(template, index) {
+        templates.forEach(function (template, index) {
             var templateHtml =
                 '<div class="card mb-2">' +
-                    '<div class="card-body">' +
-                        '<div class="d-flex justify-content-between">' +
-                            '<div>' +
-                                '<h6 class="mb-1">' + template.name + '</h6>' +
-                                '<small class="text-muted">Created: ' + moment(template.createdDate).format('MMM DD, YYYY') + '</small>' +
-                            '</div>' +
-                            '<div>' +
-                                '<button class="btn btn-sm btn-primary load-template" data-index="' + index + '"><i class="fal fa-play"></i> Load</button>' +
-                                '<button class="btn btn-sm btn-danger delete-template ml-1" data-index="' + index + '"><i class="fal fa-trash"></i></button>' +
-                            '</div>' +
-                        '</div>' +
-                    '</div>' +
+                '<div class="card-body">' +
+                '<div class="d-flex justify-content-between">' +
+                '<div>' +
+                '<h6 class="mb-1">' + template.name + '</h6>' +
+                '<small class="text-muted">Created: ' + moment(template.createdDate).format('MMM DD, YYYY') + '</small>' +
+                '</div>' +
+                '<div>' +
+                '<button class="btn btn-sm btn-primary load-template" data-index="' + index + '"><i class="fal fa-play"></i> Load</button>' +
+                '<button class="btn btn-sm btn-danger delete-template ml-1" data-index="' + index + '"><i class="fal fa-trash"></i></button>' +
+                '</div>' +
+                '</div>' +
+                '</div>' +
                 '</div>';
 
             $container.append(templateHtml);
         });
 
         // Attach handlers
-        $('.load-template').on('click', function() {
+        $('.load-template').on('click', function () {
             var index = $(this).data('index');
             loadTemplate(templates[index].config);
         });
 
-        $('.delete-template').on('click', function() {
+        $('.delete-template').on('click', function () {
             var index = $(this).data('index');
             templates.splice(index, 1);
             localStorage.setItem('kpiReportTemplates', JSON.stringify(templates));

@@ -11697,6 +11697,58 @@ namespace GRC.Migrations
                     b.ToTable("KPIFormulaDependencies");
                 });
 
+            modelBuilder.Entity("GRC.KPIManagement.KPIReportTemplate", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("ConfigJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsShared")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<long?>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("KPIReportTemplates");
+                });
+
             modelBuilder.Entity("GRC.LookUps.Country", b =>
                 {
                     b.Property<int>("Id")
@@ -20833,6 +20885,13 @@ namespace GRC.Migrations
                     b.HasOne("GRC.KPIManagement.KPI", "ParentKPIFk")
                         .WithMany()
                         .HasForeignKey("ParentKPIId");
+                });
+
+            modelBuilder.Entity("GRC.KPIManagement.KPIReportTemplate", b =>
+                {
+                    b.HasOne("GRC.Authorization.Users.User", "UserFk")
+                        .WithMany()
+                        .HasForeignKey("UserId");
                 });
 
             modelBuilder.Entity("GRC.LookUps.OrganizationalChart", b =>

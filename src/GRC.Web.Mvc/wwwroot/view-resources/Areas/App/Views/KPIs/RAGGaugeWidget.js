@@ -48,10 +48,10 @@
             showLoading();
 
             // Get KPI with latest entry
-            _kpiService.getKPIForChart(parseInt(filters.KPIId)).done(function(result) {
+            _kpiService.getKPIForChart(parseInt(filters.KPIId)).done(function (result) {
                 processGaugeData(result);
                 hideLoading();
-            }).fail(function(error) {
+            }).fail(function (error) {
                 showError('Failed to load KPI data: ' + (error.message || 'Unknown error'));
                 hideLoading();
             });
@@ -71,7 +71,7 @@
             // Get latest actual value
             var currentValue = 0;
             if (kpi.kpiEntries && kpi.kpiEntries.length > 0) {
-                var sortedEntries = kpi.kpiEntries.sort(function(a, b) {
+                var sortedEntries = kpi.kpiEntries.sort(function (a, b) {
                     return new Date(b.entryDate) - new Date(a.entryDate);
                 });
                 currentValue = sortedEntries[0].dataValue || 0;
@@ -169,7 +169,7 @@
                         labels: {
                             step: 2,
                             rotation: 'auto',
-                            formatter: function() {
+                            formatter: function () {
                                 return KPIChartService.formatValue(this.value, data.metric);
                             }
                         },
@@ -285,7 +285,7 @@
                 '</div>' +
                 '</div>' +
                 '<div class="mt-3">' +
-                '<span class="badge badge-' + statusClass + ' p-2" style="font-size:13px;">' +
+                '<span class="badge1 badge-' + statusClass + ' p-2" style="font-size:13px;">' +
                 '<i class="fas ' + statusIcon + ' mr-1"></i>' + statusText +
                 '</span>' +
                 '</div>' +

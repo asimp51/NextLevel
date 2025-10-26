@@ -1,9 +1,22 @@
+// ============================================================================
+// KPI IMPORT MODAL JAVASCRIPT - FIXED VERSION
+// ============================================================================
+// FILE: src/GRC.Web.Mvc/wwwroot/view-resources/Areas/App/Views/KPIs/_ImportKPIsModal.js
+// ISSUE FIXED: Download template uses app.downloadTempFile() pattern
+// ============================================================================
+
 (function ($) {
     app.modals.ImportKPIsModal = function () {
         var _modalManager;
 
         this.init = function (modalManager) {
             _modalManager = modalManager;
+
+            // FIXED: Download template link click handler
+            $('#DownloadKPITemplateLink').click(function (e) {
+                e.preventDefault();
+                downloadTemplate();
+            });
 
             // File input change event - update label with filename
             $('#ImportKPIFileInput').on('change', function () {
@@ -16,6 +29,21 @@
                 uploadFile();
             });
         };
+
+        // FIXED: Download template function using app.downloadTempFile()
+        function downloadTemplate() {
+            var url = abp.appPath + 'App/KPIs/DownloadKPIImportTemplate';
+
+            $.get(url)
+                .done(function (result) {
+                    // Use ABP's built-in temp file download
+                    debugger
+                    app.downloadTempFile(result.result);
+                })
+                .fail(function () {
+                    abp.message.error(app.localize('DownloadFailed'));
+                });
+        }
 
         function uploadFile() {
             var fileInput = document.getElementById('ImportKPIFileInput');
@@ -50,7 +78,7 @@
                 $('#ImportProgressBar').css('width', progress + '%').attr('aria-valuenow', progress).text(progress + '%');
             }, 200);
 
-            // Call controller method (NOT direct API call)
+            // Call controller method
             $.ajax({
                 url: abp.appPath + 'App/KPIs/ImportKPIsFromExcel',
                 type: 'POST',
@@ -140,6 +168,9 @@
             if (response.successCount > 0) {
                 abp.notify.success(app.localize('ImportSuccessMessage', response.successCount));
                 _modalManager.setResult(response);
+
+                // Trigger event to refresh KPI list
+                abp.event.trigger('app.importKPIsCompleted', response);
             }
         }
     };

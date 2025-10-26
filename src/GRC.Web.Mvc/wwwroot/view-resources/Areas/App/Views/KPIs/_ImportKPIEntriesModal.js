@@ -5,6 +5,12 @@
         this.init = function (modalManager) {
             _modalManager = modalManager;
 
+            // FIXED: Download template link click handler
+            $('#DownloadKPIEntriesTemplateLink').click(function (e) {
+                e.preventDefault();
+                downloadTemplate();
+            });
+
             // File input change event - update label with filename
             $('#ImportKPIEntriesFileInput').on('change', function () {
                 var fileName = $(this).val().split('\\').pop();
@@ -16,6 +22,20 @@
                 uploadFile();
             });
         };
+
+        // FIXED: Download template function using app.downloadTempFile()
+        function downloadTemplate() {
+            var url = abp.appPath + 'App/KPIs/DownloadKPIEntriesImportTemplate';
+
+            $.get(url)
+                .done(function (result) {
+                    // Use ABP's built-in temp file download
+                    app.downloadTempFile(result.result);
+                })
+                .fail(function () {
+                    abp.message.error(app.localize('DownloadFailed'));
+                });
+        }
 
         function uploadFile() {
             var fileInput = document.getElementById('ImportKPIEntriesFileInput');
@@ -144,6 +164,9 @@
             if (totalSuccess > 0) {
                 abp.notify.success(app.localize('ImportEntriesSuccessMessage', totalSuccess));
                 _modalManager.setResult(response);
+
+                // Trigger event to refresh KPI list
+                abp.event.trigger('app.importKPIEntriesCompleted', response);
             }
         }
     };

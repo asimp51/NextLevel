@@ -1394,12 +1394,15 @@
     <None Include="Areas\App\Views\KPIs\Index.cshtml" />
     <None Include="Areas\App\Views\KPIs\Setup.cshtml" />
     <None Include="Areas\App\Views\KPIs\_CreateOrEditModal.cshtml" />
+    <None Include="Areas\App\Views\KPIs\_FormulaBuilderModal.cshtml" />
+    <None Include="Areas\App\Views\KPIs\_GetDashboardV2.cshtml" />
     <None Include="Areas\App\Views\KPIs\_ImportKPIEntriesModal.cshtml" />
     <None Include="Areas\App\Views\KPIs\_ImportKPIsModal.cshtml" />
     <None Include="Areas\App\Views\KPIs\_GenerateKPIAIModal.cshtml" />
     <None Include="Areas\App\Views\KPIs\_GetDashboard.cshtml" />
     <None Include="Areas\App\Views\KPIs\_GetKpi.cshtml" />
     <None Include="Areas\App\Views\KPIs\_GetKPIData.cshtml" />
+    <None Include="Areas\App\Views\KPIs\_KPIReports.cshtml" />
     <None Include="Areas\App\Views\KPIs\_LinkedKPIRiskModel.cshtml" />
     <None Include="Areas\App\Views\KPIs\_ViewKPIModal.cshtml" />
     <None Include="Areas\App\Views\Languages\Index.cshtml" />

@@ -4,14 +4,14 @@
 <div id="KPIReportsContainer" class="animated fadeIn">
 
     @* Report Configuration Panel *@
-    <div class="panel panel-default mb-4">
+    <div class="panel panel-default mb-4" data-panel-color data-panel-sortable data-panel-collapsed data-panel-fullscreen data-panel-close data-panel-locked data-panel-refresh data-panel-reset>
         <div class="panel-hdr bg-primary-600 text-white">
             <h2 class="panel-title">
                 <i class="fal fa-chart-bar mr-2"></i>KPI Report Builder
             </h2>
-            <div class="panel-toolbar">
+          @*   <div class="panel-toolbar">
                 <button class="btn btn-panel" data-action="panel-collapse" data-toggle="tooltip" title="Collapse"><i class="fal fa-minus"></i></button>
-            </div>
+            </div> *@
         </div>
         <div class="panel-container show">
             <div class="panel-content">
@@ -19,7 +19,7 @@
                 <div class="row">
                     @* Report Type Selection *@
                     <div class="col-md-12 mb-3">
-                        <h5 class="text-primary"><i class="fal fa-file-chart-line mr-2"></i>Select Report Type</h5>
+                        <h5 class="text-primary"><i class="fal fa-file-chart-line mr-2 mb-2"></i>Select Report Type</h5>
                         <div class="btn-group btn-group-toggle" data-toggle="buttons">
                             <label class="btn btn-outline-primary active">
                                 <input type="radio" name="reportType" value="summary" checked> Summary Report
@@ -77,7 +77,7 @@
                     </div>
                 </div>
 
-                <div class="row">
+                <div class="row mt-2">
                     @* Quick Date Ranges *@
                     <div class="col-md-6">
                         <div class="form-group">
@@ -121,7 +121,7 @@
                     </div>
                 </div>
 
-                <div class="row">
+                <div class="row mt-2">
                     @* Department Filter *@
                     <div class="col-md-6">
                         <div class="form-group">
@@ -149,7 +149,7 @@
                     </div>
                 </div>
 
-                <div class="row">
+                <div class="row mt-2">
                     @* Visualization Options *@
                     <div class="col-md-12">
                         <label class="form-label font-weight-bold">
@@ -179,16 +179,16 @@
                 @* Action Buttons *@
                 <div class="row">
                     <div class="col-md-12 text-center">
-                        <button type="button" id="GenerateReportBtn" class="btn btn-primary btn-lg waves-effect waves-themed">
+                        <button type="button" id="GenerateReportBtn" class="btn btn-primary btn-sm waves-effect waves-themed">
                             <i class="fal fa-play-circle mr-2"></i>Generate Report
                         </button>
-                        <button type="button" id="ExportReportPDFBtn" class="btn btn-danger btn-lg ml-2 waves-effect waves-themed">
+                        <button type="button" id="ExportReportPDFBtn" class="btn btn-danger btn-sm ml-2 waves-effect waves-themed">
                             <i class="fal fa-file-pdf mr-2"></i>Export to PDF
                         </button>
-                        <button type="button" id="ExportReportExcelBtn" class="btn btn-success btn-lg ml-2 waves-effect waves-themed">
+                        <button type="button" id="ExportReportExcelBtn" class="btn btn-success btn-sm ml-2 waves-effect waves-themed">
                             <i class="fal fa-file-excel mr-2"></i>Export to Excel
                         </button>
-                        <button type="button" id="EmailReportBtn" class="btn btn-info btn-lg ml-2 waves-effect waves-themed">
+                        <button type="button" id="EmailReportBtn" class="btn btn-secondary btn-sm ml-2 waves-effect waves-themed">
                             <i class="fal fa-envelope mr-2"></i>Email Report
                         </button>
                     </div>
@@ -199,15 +199,15 @@
     </div>
 
     @* Report Preview/Results Panel *@
-    <div class="panel panel-default">
+    <div class="panel panel-default" data-panel-color data-panel-sortable data-panel-collapsed data-panel-fullscreen data-panel-close data-panel-locked data-panel-refresh data-panel-reset>
         <div class="panel-hdr bg-success-600 text-white">
             <h2 class="panel-title">
                 <i class="fal fa-file-chart-column mr-2"></i>Report Preview
             </h2>
-            <div class="panel-toolbar">
+           @*  <div class="panel-toolbar">
                 <button class="btn btn-panel" data-action="panel-fullscreen" data-toggle="tooltip" title="Fullscreen"><i class="fal fa-expand"></i></button>
                 <button class="btn btn-panel" data-action="panel-collapse" data-toggle="tooltip" title="Collapse"><i class="fal fa-minus"></i></button>
-            </div>
+            </div> *@
         </div>
         <div class="panel-container show">
             <div class="panel-content">
@@ -266,16 +266,16 @@
     </div>
 
     @* Saved Reports Panel *@
-    <div class="panel panel-default mt-4">
+    <div class="panel panel-default mt-4" data-panel-color data-panel-sortable data-panel-collapsed data-panel-fullscreen data-panel-close data-panel-locked data-panel-refresh data-panel-reset>
         <div class="panel-hdr bg-info-600 text-white">
             <h2 class="panel-title">
                 <i class="fal fa-bookmark mr-2"></i>Saved Report Templates
             </h2>
-            <div class="panel-toolbar">
+            @* <div class="panel-toolbar">
                 <button id="SaveCurrentReportBtn" class="btn btn-sm btn-light waves-effect waves-themed" data-toggle="tooltip" title="Save Current Configuration">
                     <i class="fal fa-save mr-1"></i>Save Template
                 </button>
-            </div>
+            </div> *@
         </div>
         <div class="panel-container collapse">
             <div class="panel-content">

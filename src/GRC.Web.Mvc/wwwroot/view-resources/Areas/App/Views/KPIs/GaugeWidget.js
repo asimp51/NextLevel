@@ -203,7 +203,7 @@
                 '</div>' +
                 '</div>' +
                 '<div class="mt-2">' +
-                '<span class="badge badge-' + statusClass + '">' + statusText + '</span>' +
+                '<span class="badge1 badge-' + statusClass + '">' + statusText + '</span>' +
                 '</div>' +
                 '</div>';
 

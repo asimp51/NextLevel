@@ -1084,11 +1084,12 @@
         });
 
         // Refresh table after import
-        _importKPIsModal.onResult(function () {
+        // Listen for import completion events
+        abp.event.on('app.importKPIsCompleted', function () {
             getKPIs();
         });
 
-        _importKPIEntriesModal.onResult(function () {
+        abp.event.on('app.importKPIEntriesCompleted', function () {
             getKPIs();
         });
 

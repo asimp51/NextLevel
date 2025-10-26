@@ -1,6 +1,16 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>
+  <texts>    <text name="KPIReportTemplate">K p i report template</text>
+    <text name="GRC.KPIManagement.KPIReportTemplate">KPIReportTemplate</text>
+    <text name="ConfigJson">Config json</text>
+    <text name="IsShared">Is shared</text>
+    <text name="NotIsShared">Not is shared</text>
+    <text name="KPIReportTemplatesHeaderInfo">K p i report templates header info</text>
+    <text name="CreateNewKPIReportTemplate">Create new k p i report template</text>
+    <text name="EditKPIReportTemplate">Edit k p i report template</text>
+    <text name="DeleteKPIReportTemplate">Delete k p i report template</text>
+    <text name="KPIReportTemplates">K p i report templates</text>
+
     <text name="Exercises">Exercises</text>
     <text name="GRC.BCM.BCExercise">BCExercise</text>
     <text name="ScheduledDate">Scheduled date</text>
@@ -3628,7 +3638,6 @@
     <text name="EnableLdapAuthentication">Enable LDAP Authentication.</text>
     <text name="OtherSettings">Other Settings</text>
     <text name="AuditLogs">Audit logs</text>
-    <text name="Success">Success</text>
     <text name="Time">Time</text>
     <text name="Service">Service</text>
     <text name="Action">Action</text>
@@ -4202,7 +4211,6 @@
     <text name="FileUpload">File Upload</text>
     <text name="PostedValue">Posted value</text>
     <text name="SelectDate">Select date</text>
-    <text name="SelectFile">Select file</text>
     <text name="UploadedFile">Uploaded file</text>
     <text name="PostedData">Posted data</text>
     <text name="Remove">Remove</text>
