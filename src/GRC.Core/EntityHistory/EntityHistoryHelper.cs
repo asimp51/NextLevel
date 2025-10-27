@@ -28,6 +28,7 @@ namespace GRC.EntityHistory
 
         public static readonly Type[] HostSideTrackedTypes =
         {
+            typeof(KPIReportTemplate),
             typeof(BCExercise),
             typeof(ExerciseType),
             typeof(BCPlan),
@@ -86,6 +87,7 @@ namespace GRC.EntityHistory
 
         public static readonly Type[] TenantSideTrackedTypes =
         {
+            typeof(KPIReportTemplate),
             typeof(BCExercise),
             typeof(ExerciseType),
             typeof(BCPlan),

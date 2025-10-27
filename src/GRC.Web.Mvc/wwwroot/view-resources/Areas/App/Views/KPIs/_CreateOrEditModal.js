@@ -11,6 +11,12 @@
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/KPIs/_KPIOrganizationUnitLookupTableModal.js',
             modalClass: 'OrganizationUnitLookupTableModal'
         });
+
+        var _formulaBuilderModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/KPIs/FormulaBuilderModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/KPIs/_FormulaBuilderModal.js',
+            modalClass: 'FormulaBuilderModal'
+        });
 		
 		
          function formatState(state) {
@@ -47,6 +53,11 @@
 
             // Initialize formula validation
             initializeFormulaValidation();
+
+            // Open Formula Builder Modal button
+            $('#openFormulaBuilderBtn').click(function () {
+                openFormulaBuilderModal();
+            });
 
              $(document).on('change', 'input:radio[name="visualization"]', function (e) {
                 debugger;
@@ -134,9 +145,65 @@
 			});
         };
 
+        // Open Formula Builder Modal
+        function openFormulaBuilderModal() {
+            // Get current formula from inline editor
+            var currentFormula = getFormulaText();
+
+            _formulaBuilderModal.open({ currentFormula: currentFormula }, function (resultFormula) {
+                if (resultFormula) {
+                    // Apply formula to inline editor
+                    applyFormulaToEditor(resultFormula);
+                    validateFormulaRealTime();
+                    abp.notify.success('Formula applied successfully');
+                }
+            });
+        }
+
+        // Apply formula text to the inline editor with KPI badges
+        function applyFormulaToEditor(formulaText) {
+            var $editor = $('#formulaEditor');
+            $editor.empty(); // Clear existing content
+
+            // Parse formula and create badges for KPI references
+            var parts = formulaText.split(/(\[[^\]]+\])/g); // Split by [KPI Name] pattern
+
+            parts.forEach(function(part) {
+                if (part.match(/^\[(.+)\]$/)) {
+                    // This is a KPI reference - create badge
+                    var kpiName = part.substring(1, part.length - 1);
+
+                    // Try to find KPI ID from dropdown
+                    var kpiId = null;
+                    $('#IsFormula option').each(function() {
+                        if ($(this).text() === kpiName) {
+                            kpiId = $(this).val();
+                            return false; // break
+                        }
+                    });
+
+                    var kpiBadgeHtml = `<span class="kpi-badge badge badge-primary mr-1"
+                                             data-kpi-id="${kpiId || ''}"
+                                             data-kpi-name="${kpiName}"
+                                             contenteditable="false"
+                                             style="user-select: none;">
+                                            ${kpiName}
+                                            <i class="fas fa-times ml-1 kpi-remove" style="cursor: pointer;" title="Remove KPI"></i>
+                                        </span>`;
+                    $editor.append(kpiBadgeHtml);
+                } else if (part.trim()) {
+                    // This is regular text (operators, numbers, spaces)
+                    $editor.append(document.createTextNode(part));
+                }
+            });
+
+            // Move cursor to end
+            moveCaretToEnd($editor[0]);
+        }
+
         // Formula Validation System
         var lastCaretPosition = null;
-        
+
         function initializeFormulaValidation() {
             var $formulaEditor = $('#formulaEditor');
             var $formulaPreview = createFormulaPreviewArea();

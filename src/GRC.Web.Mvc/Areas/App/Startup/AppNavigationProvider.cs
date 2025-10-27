@@ -17,6 +17,14 @@ namespace GRC.Web.Areas.App.Startup
 
             menu
                 .AddItem(new MenuItemDefinition(AppPageNames.Host.Dashboard, L("Dashboard"), url: "App/HostDashboard", icon: "fas fa-chart-line", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Host_Dashboard)))
+                .AddItem(new MenuItemDefinition(
+                        AppPageNames.Common.KPIReportTemplates,
+                        L("KPIReportTemplates"),
+                        url: "App/KPIReportTemplates",
+                        icon: "flaticon-more",
+                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_KPIReportTemplates)
+                    )
+                )
                          //.AddItem(new MenuItemDefinition(
                          //        AppPageNames.Common.BCExercises,
                          //        L("BCExercises"),
@@ -435,7 +443,7 @@ namespace GRC.Web.Areas.App.Startup
 
                           .AddItem(new MenuItemDefinition(AppPageNames.Common.BusinessImpactSetup, L("Setup"), url: "App/BusinessImpacts/Setup", icon: "fa fa-wrench")))
 
-                                    //    SALES VISIT MANAGER
+                                       //    SALES VISIT MANAGER
                                        .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesVisitManager, L("SalesVisitManager"), icon: "fas fa-handshake", featureDependency: new SimpleFeatureDependency(AppFeatures.SalesVisitManager))
                                            .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesVisits, L("Home"), url: "App/SalesVisits", icon: "fas fa-home"))
 

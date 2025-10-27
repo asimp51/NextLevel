@@ -50,6 +50,7 @@ namespace GRC.KPIManagement.Dtos
 		public virtual string Formula { get; set; }
 		public int[] WorkingDaysList { get; set; }
 		public string WorkingDays { get; set; }
-
-	}
+        public decimal ThresholdsStart { get; set; }
+        public decimal ThresholdsEnd { get; set; }
+    }
 }

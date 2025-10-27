@@ -6,6 +6,11 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_KPIReportTemplates = "Pages.KPIReportTemplates";
+        public const string Pages_KPIReportTemplates_Create = "Pages.KPIReportTemplates.Create";
+        public const string Pages_KPIReportTemplates_Edit = "Pages.KPIReportTemplates.Edit";
+        public const string Pages_KPIReportTemplates_Delete = "Pages.KPIReportTemplates.Delete";
+
         public const string Pages_BCExercises = "Pages.BCExercises";
         public const string Pages_BCExercises_Create = "Pages.BCExercises.Create";
         public const string Pages_BCExercises_Edit = "Pages.BCExercises.Edit";
@@ -87,7 +92,6 @@
         public const string Pages_SalesAreas_Delete = "Pages.SalesAreas.Delete";
 
         public const string Pages_SalesVisitManager = "Pages.SalesVisitManager";
-
 
         // SALES VISIT MANAGER PERMISSIONS
 

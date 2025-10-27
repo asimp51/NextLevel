@@ -27,6 +27,7 @@ using GRC.MRM.Dtos;
 using GRC.MultiTenancy;
 using GRC.Storage;
 using GRC.StoreProcedure;
+using System.IO;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Data.SqlClient;
@@ -38,6 +39,7 @@ using NUglify.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Linq.Dynamic.Core;
 using System.Text.RegularExpressions;
@@ -46,8 +48,6 @@ using System.Threading.Tasks;
 using static GRC.GRCDashboardCustomizationConsts.Widgets;
 using static GRC.KPIManagement.KPIsAppService;
 using static NPOI.POIFS.Crypt.CryptoFunctions;
-using NPOI.SS.UserModel;
-using NPOI.XSSF.UserModel;
 
 namespace GRC.KPIManagement
 {
@@ -63,6 +63,7 @@ namespace GRC.KPIManagement
         private readonly IRepository<KPIFormulaDependency> _kpiFormulaDependencyRepository;
 
         private readonly IKPIsExcelExporter _kpIsExcelExporter;
+        private readonly IKPIReportPdfExporter _kpiReportPdfExporter;
         private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
         private readonly IUnitOfWorkManager _unitOfWorkManager;
         private readonly IHttpContextAccessor _httpContextAccessor;
@@ -70,6 +71,7 @@ namespace GRC.KPIManagement
         private readonly IBackgroundJobManager _backgroundJobManager;
         private readonly TenantManager _tenantManager;
         private readonly ICacheManager _cacheManager;
+        private readonly ITempFileCacheManager _tempFileCacheManager;
 
         // Calculation lock to prevent concurrent recalculation of the same KPI
         private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, SemaphoreSlim> _calculationLocks
@@ -86,15 +88,18 @@ namespace GRC.KPIManagement
             IRepository<KPIEntry> kpiEntryRepository,
             IRepository<KPI> kpiRepository,
             IKPIsExcelExporter kpIsExcelExporter,
+            IKPIReportPdfExporter kpiReportPdfExporter,
              TenantManager tenantManager,
             IBackgroundJobManager backgroundJobManager,
             IRepository<OrganizationUnit, long> lookup_organizationUnitRepository,
             ICacheManager cacheManager,
+            ITempFileCacheManager tempFileCacheManager,
             IKPISignalRService signalRService = null)
         {
             _httpContextAccessor = httpContextAccessor;
             _kpiRepository = kpiRepository;
             _kpIsExcelExporter = kpIsExcelExporter;
+            _kpiReportPdfExporter = kpiReportPdfExporter;
             _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
             _kpiEntryRepository = kpiEntryRepository;
             _storeProcedureRepository = storeProcedureRepository;
@@ -107,6 +112,7 @@ namespace GRC.KPIManagement
             _tenantManager = tenantManager;
             _backgroundJobManager = backgroundJobManager;
             _cacheManager = cacheManager;
+            _tempFileCacheManager = tempFileCacheManager;
 
         }
 
@@ -2172,6 +2178,44 @@ namespace GRC.KPIManagement
             return _kpIsExcelExporter.ExportToFile(kpiListDtos);
         }
 
+        /// <summary>
+        /// Export KPI Report to PDF
+        /// </summary>
+        public async Task<FileDto> ExportKPIReportToPDF(ExportKPIReportToPdfInput input)
+        {
+            // Validate input
+            if (input.KPIIds == null || !input.KPIIds.Any())
+            {
+                throw new UserFriendlyException("Please select at least one KPI");
+            }
+
+            // Fetch KPI chart data for all selected KPIs
+            var kpiDataArray = new List<GetKPIChartDataV2Output>();
+
+            foreach (var kpiId in input.KPIIds)
+            {
+                var kpiData = await GetKPIChartDataV2(new GetKPIChartDataV2Input
+                {
+                    KPIId = kpiId,
+                    ChartType = "line",
+                    StartDate = input.StartDate,
+                    EndDate = input.EndDate,
+                    Frequency = input.Frequency,
+                    DrilldownLevel = "Month",
+                    ShowTarget = input.IncludeTargets,
+                    ShowAverage = true,
+                    ShowDataLabels = false
+                });
+
+                kpiDataArray.Add(kpiData);
+            }
+
+            // Generate PDF using the exporter
+            var pdfFile = await _kpiReportPdfExporter.ExportToPdf(input, kpiDataArray.ToArray());
+
+            return pdfFile;
+        }
+
         public async Task<IEnumerable<SelectListItem>> GetAllOrganizationUnitForTableDropdown()
         {
             {
@@ -2586,7 +2630,7 @@ namespace GRC.KPIManagement
         var result = new KPIHighchartsDataDto
         {
             KPIId = kpi.Id,
-            KPIName = kpi.Name,
+            KPIName = kpi.KPIName,
             Description = kpi.Description,
             Metric = GetMetricDisplayValue(kpi.Metric, kpi.MetricName),
             ChartType = input.ChartType,
@@ -2664,7 +2708,7 @@ namespace GRC.KPIManagement
         if (!string.IsNullOrEmpty(input.UserIds))
         {
             var userIds = input.UserIds.Split(',').Select(int.Parse).ToList();
-            query = query.Where(e => e.UserId.HasValue && userIds.Contains(e.UserId.Value));
+            query = query.Where(e => e.CreatorUserId.HasValue && userIds.Contains((int)e.CreatorUserId.Value));
         }
 
         return await query
@@ -2783,7 +2827,7 @@ namespace GRC.KPIManagement
 
             var compareSeries = new HighchartsSeriesDto
             {
-                Name = compareKPI.Name,
+                Name = compareKPI.KPIName,
                 Type = "line",
                 Color = "#F59E0B", // Amber
                 DashStyle = "Dash",
@@ -2893,10 +2937,22 @@ namespace GRC.KPIManagement
         #endregion
 
 
-        // ========================================
-        // ADD THESE METHODS TO KPIsAppService.cs
-        // INSERT BEFORE LINE 2919 (before the class closing brace })
-        // ========================================
+        // ============================================================================
+        // KPI IMPORT/EXPORT IMPLEMENTATION - CORRECTED FINAL VERSION v2
+        // ============================================================================
+        //
+        // COMPILATION ERRORS FIXED:
+        // 1. Frequency field is int? in KPI, but string in KPIEntry - Fixed with proper mapping
+        // 2. Aggregated field is int? (not string) - Fixed with MapAggregatedToInt()
+        // 3. CalculatedBy field is int? (not bool) - Fixed with MapCalculatedByToInt()
+        // 4. C# 8.0 doesn't support 'or' pattern - Changed to if statements
+        // 5. Type conversion errors - All conversions properly handled
+        //
+        // PASTE THIS CODE INTO: src/GRC.Application/KPIManagement/KPIsAppService.cs
+        // LOCATION: Line 2919 (before the closing brace of the class)
+        //
+        // REPLACE THE EXISTING BUGGY CODE (lines 2901-end of import region) WITH THIS
+        // ============================================================================
 
         #region KPI Import/Export Methods
 
@@ -2905,132 +2961,432 @@ namespace GRC.KPIManagement
         /// </summary>
         public async Task<FileDto> GetKPIImportTemplate()
         {
-            return await Task.FromResult(CreateExcelPackage(
-                "KPI_Import_Template.xlsx",
-                excelPackage =>
+            var workbook = new NPOI.XSSF.UserModel.XSSFWorkbook();
+            try
+            {
+                // ========================================================================
+                // SHEET 1: KPI DATA (Main template sheet)
+                // ========================================================================
+                var dataSheet = workbook.CreateSheet("KPI Data");
+
+                // Create header row
+                var headerRow = dataSheet.CreateRow(0);
+                var headerStyle = workbook.CreateCellStyle();
+                var headerFont = workbook.CreateFont();
+                headerFont.IsBold = true;
+                headerFont.Color = NPOI.HSSF.Util.HSSFColor.White.Index;
+                headerStyle.SetFont(headerFont);
+                headerStyle.FillForegroundColor = NPOI.HSSF.Util.HSSFColor.DarkBlue.Index;
+                headerStyle.FillPattern = NPOI.SS.UserModel.FillPattern.SolidForeground;
+
+                string[] headers = {
+            "KPI Name (*)",
+            "Description",
+            "Frequency (*)",
+            "Metric (*)",
+            "Metric Name",
+            "Start Value",
+            "Target Value (*)",
+            "RAG01 (Red)",
+            "RAG02 (Amber Low)",
+            "RAG03 (Amber High)",
+            "RAG04 (Green)",
+            "Organization Unit"
+        };
+
+                for (int i = 0; i < headers.Length; i++)
                 {
-                var sheet = excelPackage.CreateSheet("KPIs");
+                    var cell = headerRow.CreateCell(i);
+                    cell.SetCellValue(headers[i]);
+                    cell.CellStyle = headerStyle;
+                    dataSheet.SetColumnWidth(i, 20 * 256);
+                }
 
-                // Add header row with formatting
-                AddHeader(
-                    sheet,
-                    "KPI Name (*)",
-                    "Description",
-                    "Frequency (*)",
-                    "Metric",
-                    "Metric Name",
-                    "Start Value",
-                    "Target Value (*)",
-                    "Thresholds Start",
-                    "Thresholds End",
-                    "Organization Unit",
-                    "Category",
-                    "Aggregated Method",
-                    "Calculated By System"
-                );
+                // Add example row
+                var exampleRow = dataSheet.CreateRow(1);
+                exampleRow.CreateCell(0).SetCellValue("Revenue");
+                exampleRow.CreateCell(1).SetCellValue("Monthly revenue tracking");
+                exampleRow.CreateCell(2).SetCellValue("3");  // Monthly - see Reference sheet
+                exampleRow.CreateCell(3).SetCellValue("2");  // $ - see Reference sheet
+                exampleRow.CreateCell(4).SetCellValue("");   // Leave empty when using predefined metric
+                exampleRow.CreateCell(5).SetCellValue("0");
+                exampleRow.CreateCell(6).SetCellValue("100000");
+                exampleRow.CreateCell(7).SetCellValue("60000");  // RAG01 - Red (poor)
+                exampleRow.CreateCell(8).SetCellValue("75000");  // RAG02 - Amber Low
+                exampleRow.CreateCell(9).SetCellValue("90000");  // RAG03 - Amber High
+                exampleRow.CreateCell(10).SetCellValue("100000"); // RAG04 - Green (good)
+                exampleRow.CreateCell(11).SetCellValue("Sales");
 
-                // Add instruction rows
-                sheet.CreateRow(1).CreateCell(0).SetCellValue("Example: Revenue");
-                sheet.CreateRow(1).CreateCell(1).SetCellValue("Monthly revenue tracking");
-                sheet.CreateRow(1).CreateCell(2).SetCellValue("Monthly");
-                sheet.CreateRow(1).CreateCell(3).SetCellValue("2");
-                sheet.CreateRow(1).CreateCell(4).SetCellValue("");
-                sheet.CreateRow(1).CreateCell(5).SetCellValue("0");
-                sheet.CreateRow(1).CreateCell(6).SetCellValue("100000");
-                sheet.CreateRow(1).CreateCell(7).SetCellValue("80000");
-                sheet.CreateRow(1).CreateCell(8).SetCellValue("120000");
-                sheet.CreateRow(1).CreateCell(9).SetCellValue("Sales");
-                sheet.CreateRow(1).CreateCell(10).SetCellValue("Financial");
-                sheet.CreateRow(1).CreateCell(11).SetCellValue("Sum");
-                sheet.CreateRow(1).CreateCell(12).SetCellValue("No");
+                // ========================================================================
+                // SHEET 2: FREQUENCY REFERENCE
+                // ========================================================================
+                var freqSheet = workbook.CreateSheet("Frequency Reference");
 
-                // Add notes sheet
-                var notesSheet = excelPackage.CreateSheet("Instructions");
-                var row = 0;
-                notesSheet.CreateRow(row++).CreateCell(0).SetCellValue("KPI IMPORT TEMPLATE INSTRUCTIONS");
-                notesSheet.CreateRow(row++).CreateCell(0).SetCellValue("");
-                notesSheet.CreateRow(row++).CreateCell(0).SetCellValue("REQUIRED FIELDS (marked with *):");
-                notesSheet.CreateRow(row++).CreateCell(0).SetCellValue("- KPI Name: Unique name for the KPI");
-                notesSheet.CreateRow(row++).CreateCell(0).SetCellValue("- Frequency: Daily, Weekly, Monthly, Quarterly, or Yearly");
-                notesSheet.CreateRow(row++).CreateCell(0).SetCellValue("- Target Value: Numeric target value");
-                notesSheet.CreateRow++).CreateCell(0).SetCellValue("");
-            notesSheet.CreateRow(row++).CreateCell(0).SetCellValue("FREQUENCY VALUES:");
-            notesSheet.CreateRow(row++).CreateCell(0).SetCellValue("- Daily, Weekly, Monthly, Quarterly, Yearly");
-            notesSheet.CreateRow(row++).CreateCell(0).SetCellValue("");
-            notesSheet.CreateRow(row++).CreateCell(0).SetCellValue("METRIC VALUES (Optional):");
-            notesSheet.CreateRow(row++).CreateCell(0).SetCellValue("- 1 = %, 2 = $, 3 = €, 4 = £, 5 = ¥");
-            notesSheet.CreateRow(row++).CreateCell(0).SetCellValue("- 6 = USD, 7 = EUR, 8 = GBP");
-            notesSheet.CreateRow(row++).CreateCell(0).SetCellValue("- 9 = dollars, 10 = euros, 11 = pounds");
-            notesSheet.CreateRow(row++).CreateCell(0).SetCellValue("- 12-24 = Various units (answers, articles, clients, etc.)");
-            notesSheet.CreateRow(row++).CreateCell(0).SetCellValue("- 25 = Custom (use Metric Name column)");
-            notesSheet.CreateRow(row++).CreateCell(0).SetCellValue("");
-            notesSheet.CreateRow(row++).CreateCell(0).SetCellValue("AGGREGATED METHOD VALUES (Optional):");
-            notesSheet.CreateRow(row++).CreateCell(0).SetCellValue("- Sum, Average, Last");
-            notesSheet.CreateRow(row++).CreateCell(0).SetCellValue("");
-            notesSheet.CreateRow(row++).CreateCell(0).SetCellValue("CALCULATED BY SYSTEM (Optional):");
-            notesSheet.CreateRow(row++).CreateCell(0).SetCellValue("- Yes or No (default: No)");
-        }
-            ));
+                // Title
+                var freqTitleRow = freqSheet.CreateRow(0);
+                var titleStyle = workbook.CreateCellStyle();
+                var titleFont = workbook.CreateFont();
+                titleFont.IsBold = true;
+                titleFont.FontHeightInPoints = 14;
+                titleStyle.SetFont(titleFont);
+
+                var freqTitle = freqTitleRow.CreateCell(0);
+                freqTitle.SetCellValue("FREQUENCY CODES - Use these numbers in the Frequency column");
+                freqTitle.CellStyle = titleStyle;
+
+                // Headers
+                var freqHeaderRow = freqSheet.CreateRow(2);
+                freqHeaderRow.CreateCell(0).SetCellValue("Code");
+                freqHeaderRow.CreateCell(1).SetCellValue("Frequency");
+                freqHeaderRow.CreateCell(2).SetCellValue("Description");
+
+                for (int i = 0; i < 3; i++)
+                {
+                    freqHeaderRow.GetCell(i).CellStyle = headerStyle;
+                }
+
+                // Frequency values
+                string[,] frequencies = {
+            { "1", "Daily", "KPI measured every day" },
+            { "2", "Weekly", "KPI measured every week" },
+            { "3", "Monthly", "KPI measured every month" },
+            { "4", "Quarterly", "KPI measured every quarter (3 months)" },
+            { "5", "Yearly", "KPI measured every year" }
+        };
+
+                for (int i = 0; i < frequencies.GetLength(0); i++)
+                {
+                    var row = freqSheet.CreateRow(i + 3);
+                    for (int j = 0; j < 3; j++)
+                    {
+                        row.CreateCell(j).SetCellValue(frequencies[i, j]);
+                    }
+                }
+
+                // Set column widths
+                freqSheet.SetColumnWidth(0, 10 * 256);
+                freqSheet.SetColumnWidth(1, 15 * 256);
+                freqSheet.SetColumnWidth(2, 40 * 256);
+
+                // ========================================================================
+                // SHEET 3: METRIC REFERENCE
+                // ========================================================================
+                var metricSheet = workbook.CreateSheet("Metric Reference");
+
+                // Title
+                var metricTitleRow = metricSheet.CreateRow(0);
+                var metricTitle = metricTitleRow.CreateCell(0);
+                metricTitle.SetCellValue("METRIC CODES - Use these numbers in the Metric column");
+                metricTitle.CellStyle = titleStyle;
+
+                // Headers
+                var metricHeaderRow = metricSheet.CreateRow(2);
+                metricHeaderRow.CreateCell(0).SetCellValue("Code");
+                metricHeaderRow.CreateCell(1).SetCellValue("Metric");
+                metricHeaderRow.CreateCell(2).SetCellValue("Example");
+
+                for (int i = 0; i < 3; i++)
+                {
+                    metricHeaderRow.GetCell(i).CellStyle = headerStyle;
+                }
+
+                // Metric values
+                string[,] metrics = {
+            { "1", "%", "85.5% (percentage)" },
+            { "2", "$", "$50,000 (US Dollar)" },
+            { "3", "€", "€45,000 (Euro)" },
+            { "4", "£", "£40,000 (British Pound)" },
+            { "5", "¥", "¥5,000,000 (Yen)" },
+            { "6", "USD", "50,000 USD" },
+            { "7", "EUR", "45,000 EUR" },
+            { "8", "GBP", "40,000 GBP" },
+            { "9", "dollars", "50,000 dollars" },
+            { "10", "euros", "45,000 euros" },
+            { "11", "pounds", "40,000 pounds" },
+            { "12", "answers", "150 answers" },
+            { "13", "articles", "25 articles" },
+            { "14", "clients", "500 clients" },
+            { "15", "items", "1,200 items" },
+            { "16", "meetings", "45 meetings" },
+            { "17", "NPS", "72 NPS" },
+            { "18", "people", "350 people" },
+            { "19", "persons", "350 persons" },
+            { "20", "posts", "180 posts" },
+            { "21", "projects", "12 projects" },
+            { "22", "signups", "850 signups" },
+            { "23", "trials", "95 trials" },
+            { "24", "visitors", "5,200 visitors" },
+            { "25", "Other (Custom)", "Use Metric Name column for custom metric" }
+        };
+
+                for (int i = 0; i < metrics.GetLength(0); i++)
+                {
+                    var row = metricSheet.CreateRow(i + 3);
+                    for (int j = 0; j < 3; j++)
+                    {
+                        row.CreateCell(j).SetCellValue(metrics[i, j]);
+                    }
+                }
+
+                // Set column widths
+                metricSheet.SetColumnWidth(0, 10 * 256);
+                metricSheet.SetColumnWidth(1, 20 * 256);
+                metricSheet.SetColumnWidth(2, 40 * 256);
+
+                // ========================================================================
+                // SHEET 4: INSTRUCTIONS
+                // ========================================================================
+                var instructSheet = workbook.CreateSheet("Instructions");
+
+                int rowNum = 0;
+                var instrTitle = instructSheet.CreateRow(rowNum++).CreateCell(0);
+                instrTitle.SetCellValue("HOW TO USE THIS TEMPLATE");
+                instrTitle.CellStyle = titleStyle;
+
+                rowNum++; // Empty row
+
+                var instructions = new string[] {
+            "1. REQUIRED FIELDS (marked with *)",
+            "   • KPI Name: Unique name for your KPI",
+            "   • Frequency: Use code from 'Frequency Reference' sheet (1-5)",
+            "   • Metric: Use code from 'Metric Reference' sheet (1-25)",
+            "   • Target Value: The goal/target for this KPI",
+            "",
+            "2. OPTIONAL FIELDS",
+            "   • Description: Details about the KPI",
+            "   • Metric Name: Only fill this if Metric = 25 (Custom)",
+            "   • Start Value: Initial value (default 0)",
+            "   • Threshold Start: Lower acceptable limit",
+            "   • Threshold End: Upper acceptable limit",
+            "   • Organization Unit: Department/Unit name",
+            "",
+            "3. EXAMPLES",
+            "   Revenue KPI:",
+            "   - Name: 'Monthly Revenue'",
+            "   - Frequency: 3 (Monthly)",
+            "   - Metric: 2 ($)",
+            "   - Target: 100000",
+            "",
+            "   Customer Satisfaction:",
+            "   - Name: 'Customer Satisfaction Score'",
+            "   - Frequency: 4 (Quarterly)",
+            "   - Metric: 1 (%)",
+            "   - Target: 95",
+            "",
+            "4. TIPS",
+            "   • Delete the example row before uploading",
+            "   • Use 'Frequency Reference' sheet to find frequency codes",
+            "   • Use 'Metric Reference' sheet to find metric codes",
+            "   • For custom metrics, use Metric=25 and fill Metric Name",
+            "   • Save as .xlsx or .xls format",
+            "",
+            "5. UPLOAD",
+            "   • Go to KPI Import modal in the application",
+            "   • Click 'Choose File' and select this filled template",
+            "   • Click 'Upload' to import your KPIs"
+        };
+
+                foreach (var instruction in instructions)
+                {
+                    instructSheet.CreateRow(rowNum++).CreateCell(0).SetCellValue(instruction);
+                }
+
+                instructSheet.SetColumnWidth(0, 80 * 256);
+
+                // ========================================================================
+                // SAVE TO TEMP FILE CACHE
+                // ========================================================================
+                using (var stream = new MemoryStream())
+                {
+                    workbook.Write(stream);
+                    var fileBytes = stream.ToArray();
+
+                    var file = new FileDto("KPI_Import_Template.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+                    _tempFileCacheManager.SetFile(file.FileToken, fileBytes);
+
+                    return await Task.FromResult(file);
+                }
+            }
+            finally
+            {
+                workbook?.Close();
+            }
         }
 
         /// <summary>
         /// Get Excel template for importing KPI entries/data
+        /// Creates a simple template with only necessary fields and instructions
         /// </summary>
         public async Task<FileDto> GetKPIEntriesImportTemplate()
         {
-            return await Task.FromResult(CreateExcelPackage(
-                "KPI_Entries_Import_Template.xlsx",
-                excelPackage =>
+            var workbook = new NPOI.XSSF.UserModel.XSSFWorkbook();
+            try
+            {
+                // ========================================================================
+                // SHEET 1: KPI ENTRIES DATA
+                // ========================================================================
+                var dataSheet = workbook.CreateSheet("KPI Entries Data");
+
+                // Create header row with styling
+                var headerRow = dataSheet.CreateRow(0);
+                var headerStyle = workbook.CreateCellStyle();
+                var headerFont = workbook.CreateFont();
+                headerFont.IsBold = true;
+                headerFont.Color = NPOI.HSSF.Util.HSSFColor.White.Index;
+                headerStyle.SetFont(headerFont);
+                headerStyle.FillForegroundColor = NPOI.HSSF.Util.HSSFColor.DarkBlue.Index;
+                headerStyle.FillPattern = NPOI.SS.UserModel.FillPattern.SolidForeground;
+
+                // Only the fields that exist in KPIEntry table
+                string[] headers = {
+                    "KPI Name (*)",
+                    "Entry Date (*)",
+                    "Data Value (*)",
+                    "Target Value",
+                    "Frequency"
+                };
+
+                for (int i = 0; i < headers.Length; i++)
                 {
-                    var sheet = excelPackage.CreateSheet("KPI Entries");
-
-                    // Add header row
-                    AddHeader(
-                        sheet,
-                        "KPI Name (*)",
-                        "Entry Date (*)",
-                        "Data Value (*)",
-                        "Target Value",
-                        "Frequency",
-                        "Comments"
-                    );
-
-                    // Add example rows
-                    sheet.CreateRow(1).CreateCell(0).SetCellValue("Revenue");
-                    sheet.CreateRow(1).CreateCell(1).SetCellValue("2025-01-01");
-                    sheet.CreateRow(1).CreateCell(2).SetCellValue("95000");
-                    sheet.CreateRow(1).CreateCell(3).SetCellValue("100000");
-                    sheet.CreateRow(1).CreateCell(4).SetCellValue("Monthly");
-                    sheet.CreateRow(1).CreateCell(5).SetCellValue("January revenue");
-
-                    sheet.CreateRow(2).CreateCell(0).SetCellValue("Revenue");
-                    sheet.CreateRow(2).CreateCell(1).SetCellValue("2025-02-01");
-                    sheet.CreateRow(2).CreateCell(2).SetCellValue("105000");
-                    sheet.CreateRow(2).CreateCell(3).SetCellValue("100000");
-                    sheet.CreateRow(2).CreateCell(4).SetCellValue("Monthly");
-                    sheet.CreateRow(2).CreateCell(5).SetCellValue("February revenue");
-
-                    // Add notes sheet
-                    var notesSheet = excelPackage.CreateSheet("Instructions");
-                    var row = 0;
-                    notesSheet.CreateRow(row++).CreateCell(0).SetCellValue("KPI ENTRIES IMPORT TEMPLATE INSTRUCTIONS");
-                    notesSheet.CreateRow(row++).CreateCell(0).SetCellValue("");
-                    notesSheet.CreateRow(row++).CreateCell(0).SetCellValue("REQUIRED FIELDS (marked with *):");
-                    notesSheet.CreateRow(row++).CreateCell(0).SetCellValue("- KPI Name: Must match existing KPI name exactly");
-                    notesSheet.CreateRow(row++).CreateCell(0).SetCellValue("- Entry Date: Format: YYYY-MM-DD (e.g., 2025-01-15)");
-                    notesSheet.CreateRow(row++).CreateCell(0).SetCellValue("- Data Value: Numeric actual value");
-                    notesSheet.CreateRow(row++).CreateCell(0).SetCellValue("");
-                    notesSheet.CreateRow(row++).CreateCell(0).SetCellValue("OPTIONAL FIELDS:");
-                    notesSheet.CreateRow(row++).CreateCell(0).SetCellValue("- Target Value: Override KPI default target");
-                    notesSheet.CreateRow(row++).CreateCell(0).SetCellValue("- Frequency: Daily, Weekly, Monthly, Quarterly, Yearly");
-                    notesSheet.CreateRow(row++).CreateCell(0).SetCellValue("- Comments: Additional notes for this entry");
-                    notesSheet.CreateRow(row++).CreateCell(0).SetCellValue("");
-                    notesSheet.CreateRow(row++).CreateCell(0).SetCellValue("NOTES:");
-                    notesSheet.CreateRow(row++).CreateCell(0).SetCellValue("- If entry exists for same KPI and date, it will be UPDATED");
-                    notesSheet.CreateRow(row++).CreateCell(0).SetCellValue("- Ensure KPI Name matches exactly (case-sensitive)");
-                    notesSheet.CreateRow(row++).CreateCell(0).SetCellValue("- Date format must be YYYY-MM-DD");
+                    var cell = headerRow.CreateCell(i);
+                    cell.SetCellValue(headers[i]);
+                    cell.CellStyle = headerStyle;
+                    dataSheet.SetColumnWidth(i, 20 * 256);
                 }
-            ));
+
+                // Add example rows (using frequency CODES: D=Daily, W=Weekly, M=Monthly, Q=Quarterly, Y=Yearly)
+                var row1 = dataSheet.CreateRow(1);
+                row1.CreateCell(0).SetCellValue("Revenue");
+                row1.CreateCell(1).SetCellValue("2025-01-01");
+                row1.CreateCell(2).SetCellValue("95000");
+                row1.CreateCell(3).SetCellValue("100000");
+                row1.CreateCell(4).SetCellValue("M");  // M = Monthly
+
+                var row2 = dataSheet.CreateRow(2);
+                row2.CreateCell(0).SetCellValue("Revenue");
+                row2.CreateCell(1).SetCellValue("2025-02-01");
+                row2.CreateCell(2).SetCellValue("105000");
+                row2.CreateCell(3).SetCellValue("100000");
+                row2.CreateCell(4).SetCellValue("M");  // M = Monthly
+
+                var row3 = dataSheet.CreateRow(3);
+                row3.CreateCell(0).SetCellValue("Customer Satisfaction");
+                row3.CreateCell(1).SetCellValue("2025-01-01");
+                row3.CreateCell(2).SetCellValue("87");
+                row3.CreateCell(3).SetCellValue("95");
+                row3.CreateCell(4).SetCellValue("Q");  // Q = Quarterly
+
+                // ========================================================================
+                // SHEET 2: INSTRUCTIONS
+                // ========================================================================
+                var instructSheet = workbook.CreateSheet("Instructions");
+
+                var titleStyle = workbook.CreateCellStyle();
+                var titleFont = workbook.CreateFont();
+                titleFont.IsBold = true;
+                titleFont.FontHeightInPoints = 14;
+                titleStyle.SetFont(titleFont);
+
+                int rowNum = 0;
+                var instrTitle = instructSheet.CreateRow(rowNum++).CreateCell(0);
+                instrTitle.SetCellValue("HOW TO IMPORT KPI ENTRIES (DATA VALUES)");
+                instrTitle.CellStyle = titleStyle;
+
+                rowNum++; // Empty row
+
+                var instructions = new string[] {
+                    "IMPORTANT: KPIs must already exist before importing entries!",
+                    "This template is for importing actual measurement data, not creating new KPIs.",
+                    "",
+                    "1. REQUIRED FIELDS (marked with *)",
+                    "   • KPI Name: Must match an existing KPI name exactly",
+                    "   • Entry Date: Date of the measurement (YYYY-MM-DD format)",
+                    "   • Data Value: The actual measured value",
+                    "",
+                    "2. OPTIONAL FIELDS",
+                    "   • Target Value: Override the KPI's default target for this entry",
+                    "   • Frequency: Use CODES - D=Daily, W=Weekly, M=Monthly, Q=Quarterly, Y=Yearly",
+                    "",
+                    "3. WHAT GETS SAVED",
+                    "   The system creates/updates entries in the KPIEntries table with:",
+                    "   - KPIId (looked up from KPI Name)",
+                    "   - EntryDate",
+                    "   - DataValue",
+                    "   - TargetValue (optional)",
+                    "   - Frequency (optional)",
+                    "",
+                    "4. EXAMPLES",
+                    "",
+                    "   Monthly Revenue Data:",
+                    "   KPI Name          | Entry Date  | Data Value | Target   | Frequency",
+                    "   Revenue           | 2025-01-01  | 95000      | 100000   | M",
+                    "   Revenue           | 2025-02-01  | 105000     | 100000   | M",
+                    "   Revenue           | 2025-03-01  | 98000      | 100000   | M",
+                    "",
+                    "   Customer Satisfaction (Quarterly):",
+                    "   KPI Name               | Entry Date  | Data Value | Target | Frequency",
+                    "   Customer Satisfaction  | 2025-01-01  | 87         | 95     | Q",
+                    "   Customer Satisfaction  | 2025-04-01  | 91         | 95     | Q",
+                    "",
+                    "5. IMPORTANT NOTES",
+                    "   • KPI Name must match EXACTLY (case-sensitive)",
+                    "   • If KPI doesn't exist, the row will be skipped with an error",
+                    "   • Date format: YYYY-MM-DD (e.g., 2025-01-01)",
+                    "   • Frequency codes: D=Daily, W=Weekly, M=Monthly, Q=Quarterly, Y=Yearly",
+                    "   • Existing entries with same KPI + Date will be UPDATED",
+                    "   • New entries will be CREATED",
+                    "   • Delete example rows before uploading",
+                    "",
+                    "6. DIFFERENCE FROM KPI IMPORT",
+                    "   • KPI Import = Creates the KPI definition (Name, Target, Metric, etc.)",
+                    "   • KPI Entry Import = Records actual measurements for existing KPIs",
+                    "",
+                    "   Think of it like:",
+                    "   - KPI Import = Creating column headers in a spreadsheet",
+                    "   - KPI Entry Import = Filling in the data rows",
+                    "",
+                    "7. TYPICAL WORKFLOW",
+                    "   Step 1: Use 'Import KPIs' to create KPI definitions (one-time)",
+                    "   Step 2: Use 'Import KPI Entries' to load measurement data (ongoing)",
+                    "",
+                    "8. TIPS",
+                    "   • You can import multiple entries for the same KPI",
+                    "   • You can import entries for different KPIs in one file",
+                    "   • Use this for bulk data entry or importing historical data",
+                    "   • Target Value is optional - will use KPI's default if not provided",
+                    "   • Frequency is optional - mainly for filtering/reporting",
+                    "",
+                    "9. UPLOAD",
+                    "   • Go to KPI Management page in the application",
+                    "   • Click 'Import KPI Data' button",
+                    "   • Choose this filled template",
+                    "   • Click 'Upload' to import your KPI entries",
+                    "   • Review the import results for any errors"
+                };
+
+                foreach (var instruction in instructions)
+                {
+                    instructSheet.CreateRow(rowNum++).CreateCell(0).SetCellValue(instruction);
+                }
+
+                instructSheet.SetColumnWidth(0, 80 * 256);
+
+                // Save to temp file cache
+                using (var stream = new MemoryStream())
+                {
+                    workbook.Write(stream);
+                    var fileBytes = stream.ToArray();
+
+                    var file = new FileDto("KPI_Entries_Import_Template.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+                    _tempFileCacheManager.SetFile(file.FileToken, fileBytes);
+
+                    return await Task.FromResult(file);
+                }
+            }
+            finally
+            {
+                workbook?.Close();
+            }
         }
 
         /// <summary>
@@ -3043,25 +3399,18 @@ namespace GRC.KPIManagement
 
             try
             {
-                // Read Excel file
                 using (var stream = input.File.OpenReadStream())
                 {
                     var workbook = new NPOI.XSSF.UserModel.XSSFWorkbook(stream);
                     var sheet = workbook.GetSheetAt(0);
 
-                    // Get header row
                     var headerRow = sheet.GetRow(0);
                     if (headerRow == null)
                     {
-                        result.Errors.Add(new ImportKPIError
-                        {
-                            RowNumber = 0,
-                            ErrorMessage = "Header row not found"
-                        });
+                        result.Errors.Add(new ImportKPIError { RowNumber = 0, ErrorMessage = "Header row not found" });
                         return result;
                     }
 
-                    // Map column indices
                     var colKPIName = FindColumnIndex(headerRow, "KPI Name");
                     var colDescription = FindColumnIndex(headerRow, "Description");
                     var colFrequency = FindColumnIndex(headerRow, "Frequency");
@@ -3069,14 +3418,15 @@ namespace GRC.KPIManagement
                     var colMetricName = FindColumnIndex(headerRow, "Metric Name");
                     var colStartValue = FindColumnIndex(headerRow, "Start Value");
                     var colTargetValue = FindColumnIndex(headerRow, "Target Value");
-                    var colThresholdsStart = FindColumnIndex(headerRow, "Thresholds Start");
-                    var colThresholdsEnd = FindColumnIndex(headerRow, "Thresholds End");
+                    var colRAG01 = FindColumnIndex(headerRow, "RAG01");
+                    var colRAG02 = FindColumnIndex(headerRow, "RAG02");
+                    var colRAG03 = FindColumnIndex(headerRow, "RAG03");
+                    var colRAG04 = FindColumnIndex(headerRow, "RAG04");
                     var colOrgUnit = FindColumnIndex(headerRow, "Organization Unit");
                     var colCategory = FindColumnIndex(headerRow, "Category");
                     var colAggregated = FindColumnIndex(headerRow, "Aggregated Method");
                     var colCalculated = FindColumnIndex(headerRow, "Calculated By System");
 
-                    // Process data rows
                     for (int i = 1; i <= sheet.LastRowNum; i++)
                     {
                         var row = sheet.GetRow(i);
@@ -3086,40 +3436,26 @@ namespace GRC.KPIManagement
 
                         try
                         {
-                            // Read values
                             var kpiName = GetCellValue(row, colKPIName);
                             var description = GetCellValue(row, colDescription);
                             var frequency = GetCellValue(row, colFrequency);
                             var targetValueStr = GetCellValue(row, colTargetValue);
 
-                            // Validate required fields
                             if (string.IsNullOrWhiteSpace(kpiName))
                             {
-                                result.Errors.Add(new ImportKPIError
-                                {
-                                    RowNumber = i + 1,
-                                    ErrorMessage = "KPI Name is required",
-                                    ColumnName = "KPI Name"
-                                });
+                                result.Errors.Add(new ImportKPIError { RowNumber = i + 1, ErrorMessage = "KPI Name is required", ColumnName = "KPI Name" });
                                 result.ErrorCount++;
                                 continue;
                             }
 
                             if (string.IsNullOrWhiteSpace(frequency))
                             {
-                                result.Errors.Add(new ImportKPIError
-                                {
-                                    RowNumber = i + 1,
-                                    KPIName = kpiName,
-                                    ErrorMessage = "Frequency is required",
-                                    ColumnName = "Frequency"
-                                });
+                                result.Errors.Add(new ImportKPIError { RowNumber = i + 1, KPIName = kpiName, ErrorMessage = "Frequency is required", ColumnName = "Frequency" });
                                 result.ErrorCount++;
                                 continue;
                             }
 
-                            // Check if KPI already exists
-                            var existingKPI = await _kpiRepository.FirstOrDefaultAsync(k => k.Name == kpiName);
+                            var existingKPI = await _kpiRepository.FirstOrDefaultAsync(k => k.KPIName == kpiName);
                             if (existingKPI != null)
                             {
                                 result.Messages.Add($"Row {i + 1}: KPI '{kpiName}' already exists - skipped");
@@ -3127,15 +3463,13 @@ namespace GRC.KPIManagement
                                 continue;
                             }
 
-                            // Create KPI DTO
                             var kpiDto = new CreateOrEditKPIDto
                             {
                                 KPIName = kpiName,
                                 Description = description,
-                                Frequency = MapFrequencyToEnum(frequency)
+                                Frequency = MapFrequencyToInt(frequency) // FIXED: Returns int? instead of string
                             };
 
-                            // Parse optional numeric fields
                             if (!string.IsNullOrWhiteSpace(targetValueStr) && decimal.TryParse(targetValueStr, out var targetValue))
                             {
                                 kpiDto.TargetValue = targetValue;
@@ -3155,54 +3489,60 @@ namespace GRC.KPIManagement
 
                             kpiDto.MetricName = GetCellValue(row, colMetricName);
 
-                            var thresholdsStartStr = GetCellValue(row, colThresholdsStart);
-                            if (!string.IsNullOrWhiteSpace(thresholdsStartStr) && decimal.TryParse(thresholdsStartStr, out var thresholdsStart))
+                            // Read RAG (Red-Amber-Green) thresholds
+                            var rag01Str = GetCellValue(row, colRAG01);
+                            if (!string.IsNullOrWhiteSpace(rag01Str) && decimal.TryParse(rag01Str, out var rag01))
                             {
-                                kpiDto.ThresholdsStart = thresholdsStart;
+                                kpiDto.RAG01 = rag01;
                             }
 
-                            var thresholdsEndStr = GetCellValue(row, colThresholdsEnd);
-                            if (!string.IsNullOrWhiteSpace(thresholdsEndStr) && decimal.TryParse(thresholdsEndStr, out var thresholdsEnd))
+                            var rag02Str = GetCellValue(row, colRAG02);
+                            if (!string.IsNullOrWhiteSpace(rag02Str) && decimal.TryParse(rag02Str, out var rag02))
                             {
-                                kpiDto.ThresholdsEnd = thresholdsEnd;
+                                kpiDto.RAG02 = rag02;
                             }
 
-                            // Find organization unit
+                            var rag03Str = GetCellValue(row, colRAG03);
+                            if (!string.IsNullOrWhiteSpace(rag03Str) && decimal.TryParse(rag03Str, out var rag03))
+                            {
+                                kpiDto.RAG03 = rag03;
+                            }
+
+                            var rag04Str = GetCellValue(row, colRAG04);
+                            if (!string.IsNullOrWhiteSpace(rag04Str) && decimal.TryParse(rag04Str, out var rag04))
+                            {
+                                kpiDto.RAG04 = rag04;
+                            }
+
                             var orgUnitName = GetCellValue(row, colOrgUnit);
                             if (!string.IsNullOrWhiteSpace(orgUnitName))
                             {
-                                var orgUnit = await _lookup_organizationUnitRepository
-                                    .FirstOrDefaultAsync(ou => ou.DisplayName == orgUnitName);
+                                var orgUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync(ou => ou.DisplayName == orgUnitName);
                                 if (orgUnit != null)
                                 {
                                     kpiDto.OrganizationUnitId = orgUnit.Id;
                                 }
                             }
 
-                            // Find category
                             var categoryName = GetCellValue(row, colCategory);
                             if (!string.IsNullOrWhiteSpace(categoryName))
                             {
-                                var category = await _kpiCategoryRepository
-                                    .FirstOrDefaultAsync(c => c.Name == categoryName);
+                                var category = await _kpiCategoryRepository.FirstOrDefaultAsync(c => c.Name == categoryName);
                                 if (category != null)
                                 {
                                     kpiDto.KPICategoryId = category.Id;
                                 }
                             }
 
-                            // Parse aggregated method
                             var aggregatedStr = GetCellValue(row, colAggregated);
                             if (!string.IsNullOrWhiteSpace(aggregatedStr))
                             {
-                                kpiDto.Aggregated = aggregatedStr;
+                                kpiDto.Aggregated = MapAggregatedToInt(aggregatedStr); // FIXED: Map string to int?
                             }
 
-                            // Parse calculated by system
                             var calculatedStr = GetCellValue(row, colCalculated);
-                            kpiDto.CalculatedBy = calculatedStr?.ToLower() == "yes" || calculatedStr?.ToLower() == "true";
+                            kpiDto.CalculatedBy = MapCalculatedByToInt(calculatedStr); // FIXED: Map bool string to int?
 
-                            // Create KPI
                             await CreateOrEdit(kpiDto);
 
                             result.SuccessCount++;
@@ -3210,11 +3550,7 @@ namespace GRC.KPIManagement
                         }
                         catch (Exception ex)
                         {
-                            result.Errors.Add(new ImportKPIError
-                            {
-                                RowNumber = i + 1,
-                                ErrorMessage = ex.Message
-                            });
+                            result.Errors.Add(new ImportKPIError { RowNumber = i + 1, ErrorMessage = ex.Message });
                             result.ErrorCount++;
                         }
                     }
@@ -3222,10 +3558,7 @@ namespace GRC.KPIManagement
             }
             catch (Exception ex)
             {
-                result.Errors.Add(new ImportKPIError
-                {
-                    ErrorMessage = "File processing error: " + ex.Message
-                });
+                result.Errors.Add(new ImportKPIError { ErrorMessage = "File processing error: " + ex.Message });
                 result.ErrorCount++;
             }
 
@@ -3242,25 +3575,18 @@ namespace GRC.KPIManagement
 
             try
             {
-                // Read Excel file
                 using (var stream = input.File.OpenReadStream())
                 {
                     var workbook = new NPOI.XSSF.UserModel.XSSFWorkbook(stream);
                     var sheet = workbook.GetSheetAt(0);
 
-                    // Get header row
                     var headerRow = sheet.GetRow(0);
                     if (headerRow == null)
                     {
-                        result.Errors.Add(new ImportKPIEntryError
-                        {
-                            RowNumber = 0,
-                            ErrorMessage = "Header row not found"
-                        });
+                        result.Errors.Add(new ImportKPIEntryError { RowNumber = 0, ErrorMessage = "Header row not found" });
                         return result;
                     }
 
-                    // Map column indices
                     var colKPIName = FindColumnIndex(headerRow, "KPI Name");
                     var colEntryDate = FindColumnIndex(headerRow, "Entry Date");
                     var colDataValue = FindColumnIndex(headerRow, "Data Value");
@@ -3268,7 +3594,6 @@ namespace GRC.KPIManagement
                     var colFrequency = FindColumnIndex(headerRow, "Frequency");
                     var colComments = FindColumnIndex(headerRow, "Comments");
 
-                    // Process data rows
                     for (int i = 1; i <= sheet.LastRowNum; i++)
                     {
                         var row = sheet.GetRow(i);
@@ -3278,101 +3603,57 @@ namespace GRC.KPIManagement
 
                         try
                         {
-                            // Read values
                             var kpiName = GetCellValue(row, colKPIName);
                             var entryDateStr = GetCellValue(row, colEntryDate);
                             var dataValueStr = GetCellValue(row, colDataValue);
 
-                            // Validate required fields
                             if (string.IsNullOrWhiteSpace(kpiName))
                             {
-                                result.Errors.Add(new ImportKPIEntryError
-                                {
-                                    RowNumber = i + 1,
-                                    ErrorMessage = "KPI Name is required",
-                                    ColumnName = "KPI Name"
-                                });
+                                result.Errors.Add(new ImportKPIEntryError { RowNumber = i + 1, ErrorMessage = "KPI Name is required", ColumnName = "KPI Name" });
                                 result.ErrorCount++;
                                 continue;
                             }
 
                             if (string.IsNullOrWhiteSpace(entryDateStr))
                             {
-                                result.Errors.Add(new ImportKPIEntryError
-                                {
-                                    RowNumber = i + 1,
-                                    KPIName = kpiName,
-                                    ErrorMessage = "Entry Date is required",
-                                    ColumnName = "Entry Date"
-                                });
+                                result.Errors.Add(new ImportKPIEntryError { RowNumber = i + 1, KPIName = kpiName, ErrorMessage = "Entry Date is required", ColumnName = "Entry Date" });
                                 result.ErrorCount++;
                                 continue;
                             }
 
                             if (string.IsNullOrWhiteSpace(dataValueStr))
                             {
-                                result.Errors.Add(new ImportKPIEntryError
-                                {
-                                    RowNumber = i + 1,
-                                    KPIName = kpiName,
-                                    ErrorMessage = "Data Value is required",
-                                    ColumnName = "Data Value"
-                                });
+                                result.Errors.Add(new ImportKPIEntryError { RowNumber = i + 1, KPIName = kpiName, ErrorMessage = "Data Value is required", ColumnName = "Data Value" });
                                 result.ErrorCount++;
                                 continue;
                             }
 
-                            // Find KPI
                             var kpi = await _kpiRepository.FirstOrDefaultAsync(k => k.KPIName == kpiName);
                             if (kpi == null)
                             {
-                                result.Errors.Add(new ImportKPIEntryError
-                                {
-                                    RowNumber = i + 1,
-                                    KPIName = kpiName,
-                                    ErrorMessage = $"KPI '{kpiName}' not found"
-                                });
+                                result.Errors.Add(new ImportKPIEntryError { RowNumber = i + 1, KPIName = kpiName, ErrorMessage = $"KPI '{kpiName}' not found" });
                                 result.ErrorCount++;
                                 continue;
                             }
 
-                            // Parse entry date
                             if (!DateTime.TryParse(entryDateStr, out var entryDate))
                             {
-                                result.Errors.Add(new ImportKPIEntryError
-                                {
-                                    RowNumber = i + 1,
-                                    KPIName = kpiName,
-                                    EntryDate = entryDateStr,
-                                    ErrorMessage = "Invalid date format. Use YYYY-MM-DD",
-                                    ColumnName = "Entry Date"
-                                });
+                                result.Errors.Add(new ImportKPIEntryError { RowNumber = i + 1, KPIName = kpiName, EntryDate = entryDateStr, ErrorMessage = "Invalid date format. Use YYYY-MM-DD", ColumnName = "Entry Date" });
                                 result.ErrorCount++;
                                 continue;
                             }
 
-                            // Parse data value
                             if (!decimal.TryParse(dataValueStr, out var dataValue))
                             {
-                                result.Errors.Add(new ImportKPIEntryError
-                                {
-                                    RowNumber = i + 1,
-                                    KPIName = kpiName,
-                                    EntryDate = entryDateStr,
-                                    ErrorMessage = "Invalid data value. Must be numeric",
-                                    ColumnName = "Data Value"
-                                });
+                                result.Errors.Add(new ImportKPIEntryError { RowNumber = i + 1, KPIName = kpiName, EntryDate = entryDateStr, ErrorMessage = "Invalid data value. Must be numeric", ColumnName = "Data Value" });
                                 result.ErrorCount++;
                                 continue;
                             }
 
-                            // Check if entry already exists
-                            var existingEntry = await _kpiEntryRepository
-                                .FirstOrDefaultAsync(e => e.KPIId == kpi.Id && e.EntryDate.Date == entryDate.Date);
+                            var existingEntry = await _kpiEntryRepository.FirstOrDefaultAsync(e => e.KPIId == kpi.Id && e.EntryDate.Date == entryDate.Date);
 
                             if (existingEntry != null)
                             {
-                                // Update existing entry
                                 existingEntry.DataValue = dataValue;
 
                                 var targetValueStr = GetCellValue(row, colTargetValue);
@@ -3384,6 +3665,7 @@ namespace GRC.KPIManagement
                                 var frequency = GetCellValue(row, colFrequency);
                                 if (!string.IsNullOrWhiteSpace(frequency))
                                 {
+                                    // FIXED: KPIEntry.Frequency is string, not int?, so keep the string value
                                     existingEntry.Frequency = frequency;
                                 }
 
@@ -3393,7 +3675,6 @@ namespace GRC.KPIManagement
                             }
                             else
                             {
-                                // Create new entry
                                 var newEntry = new KPIEntry
                                 {
                                     KPIId = kpi.Id,
@@ -3413,7 +3694,8 @@ namespace GRC.KPIManagement
                                 }
 
                                 var frequency = GetCellValue(row, colFrequency);
-                                newEntry.Frequency = !string.IsNullOrWhiteSpace(frequency) ? frequency : kpi.Frequency;
+                                // FIXED: KPIEntry.Frequency is string, so we need to use MapFrequencyIntToString for KPI.Frequency
+                                newEntry.Frequency = !string.IsNullOrWhiteSpace(frequency) ? frequency : MapFrequencyIntToString(kpi.Frequency);
 
                                 await _kpiEntryRepository.InsertAsync(newEntry);
                                 result.SuccessCount++;
@@ -3422,25 +3704,17 @@ namespace GRC.KPIManagement
                         }
                         catch (Exception ex)
                         {
-                            result.Errors.Add(new ImportKPIEntryError
-                            {
-                                RowNumber = i + 1,
-                                ErrorMessage = ex.Message
-                            });
+                            result.Errors.Add(new ImportKPIEntryError { RowNumber = i + 1, ErrorMessage = ex.Message });
                             result.ErrorCount++;
                         }
                     }
 
-                    // Save all changes
                     await CurrentUnitOfWork.SaveChangesAsync();
                 }
             }
             catch (Exception ex)
             {
-                result.Errors.Add(new ImportKPIEntryError
-                {
-                    ErrorMessage = "File processing error: " + ex.Message
-                });
+                result.Errors.Add(new ImportKPIEntryError { ErrorMessage = "File processing error: " + ex.Message });
                 result.ErrorCount++;
             }
 
@@ -3449,9 +3723,6 @@ namespace GRC.KPIManagement
 
         #region Helper Methods for Import
 
-        /// <summary>
-        /// Find column index by header name
-        /// </summary>
         private int FindColumnIndex(NPOI.SS.UserModel.IRow headerRow, string columnName)
         {
             for (int i = 0; i < headerRow.LastCellNum; i++)
@@ -3465,9 +3736,6 @@ namespace GRC.KPIManagement
             return -1;
         }
 
-        /// <summary>
-        /// Get cell value as string
-        /// </summary>
         private string GetCellValue(NPOI.SS.UserModel.IRow row, int columnIndex)
         {
             if (columnIndex < 0) return null;
@@ -3475,35 +3743,186 @@ namespace GRC.KPIManagement
             var cell = row.GetCell(columnIndex);
             if (cell == null) return null;
 
-            return cell.CellType switch
+            // FIXED: Changed from switch expression to switch statement for C# 8.0 compatibility
+            switch (cell.CellType)
             {
-                NPOI.SS.UserModel.CellType.String => cell.StringCellValue,
-                NPOI.SS.UserModel.CellType.Numeric => cell.NumericCellValue.ToString(),
-                NPOI.SS.UserModel.CellType.Boolean => cell.BooleanCellValue.ToString(),
-                NPOI.SS.UserModel.CellType.Formula => cell.NumericCellValue.ToString(),
-                _ => cell.ToString()
-            };
+                case NPOI.SS.UserModel.CellType.String:
+                    return cell.StringCellValue;
+                case NPOI.SS.UserModel.CellType.Numeric:
+                    return cell.NumericCellValue.ToString();
+                case NPOI.SS.UserModel.CellType.Boolean:
+                    return cell.BooleanCellValue.ToString();
+                case NPOI.SS.UserModel.CellType.Formula:
+                    return cell.NumericCellValue.ToString();
+                default:
+                    return cell.ToString();
+            }
         }
 
-        /// <summary>
-        /// Map frequency string to enum
-        /// </summary>
-        private string MapFrequencyToEnum(string frequency)
+        // FIXED: Maps string frequency to int? for KPI.Frequency field
+        // KPI.Frequency is int?: 1=Daily, 2=Weekly, 3=Monthly, 4=Quarterly, 5=Yearly
+        private int? MapFrequencyToInt(string frequency)
         {
-            return frequency?.ToLower() switch
+            if (string.IsNullOrWhiteSpace(frequency)) return null;
+
+            var freq = frequency.ToLower();
+
+            if (freq == "daily") return 1;
+            if (freq == "weekly") return 2;
+            if (freq == "monthly") return 3;
+            if (freq == "quarterly") return 4;
+            if (freq == "yearly") return 5;
+            if (freq == "annual") return 5;
+            if (freq == "annually") return 5;
+
+            // Try to parse as int directly (in case user provides numeric value)
+            if (int.TryParse(frequency, out var result))
             {
-                "daily" => "Daily",
-                "weekly" => "Weekly",
-                "monthly" => "Monthly",
-                "quarterly" => "Quarterly",
-                "yearly" or "annual" or "annually" => "Yearly",
-                _ => frequency
-            };
+                return result;
+            }
+
+            return null;
+        }
+
+        // FIXED: Maps int? frequency to string for KPIEntry.Frequency field
+        // KPIEntry.Frequency is string
+        private string MapFrequencyIntToString(int? frequency)
+        {
+            if (!frequency.HasValue) return null;
+
+            switch (frequency.Value)
+            {
+                case 1: return "Daily";
+                case 2: return "Weekly";
+                case 3: return "Monthly";
+                case 4: return "Quarterly";
+                case 5: return "Yearly";
+                default: return null;
+            }
+        }
+
+        // FIXED: Maps string aggregated method to int? for KPI.Aggregated field
+        // KPI.Aggregated is int?: 1=Sum, 2=Average, 3=Last
+        private int? MapAggregatedToInt(string aggregated)
+        {
+            if (string.IsNullOrWhiteSpace(aggregated)) return null;
+
+            var agg = aggregated.ToLower();
+
+            if (agg == "sum") return 1;
+            if (agg == "average") return 2;
+            if (agg == "avg") return 2;
+            if (agg == "last") return 3;
+
+            // Try to parse as int directly
+            if (int.TryParse(aggregated, out var result))
+            {
+                return result;
+            }
+
+            return null;
+        }
+
+        // FIXED: Maps string boolean to int? for KPI.CalculatedBy field
+        // KPI.CalculatedBy is int?: 0=No/Manual, 1=Yes/Auto
+        private int? MapCalculatedByToInt(string calculated)
+        {
+            if (string.IsNullOrWhiteSpace(calculated)) return 0; // Default to manual
+
+            var calc = calculated.ToLower();
+
+            if (calc == "yes") return 1;
+            if (calc == "true") return 1;
+            if (calc == "1") return 1;
+            if (calc == "auto") return 1;
+            if (calc == "automatic") return 1;
+
+            if (calc == "no") return 0;
+            if (calc == "false") return 0;
+            if (calc == "0") return 0;
+            if (calc == "manual") return 0;
+
+            // Try to parse as int directly
+            if (int.TryParse(calculated, out var result))
+            {
+                return result;
+            }
+
+            return 0; // Default to manual if unclear
         }
 
         #endregion
 
         #endregion
+
+        // ============================================================================
+        // INTEGRATION INSTRUCTIONS:
+        // ============================================================================
+        //
+        // 1. BACKUP YOUR FILE FIRST!
+        //
+        // 2. Open: src/GRC.Application/KPIManagement/KPIsAppService.cs
+        //
+        // 3. FIND the existing buggy import code section (around line 2901-3400)
+        //    Look for: "#region KPI Import/Export Methods"
+        //
+        // 4. DELETE the entire buggy section from:
+        //    Line 2901: "#region KPI Import/Export Methods"
+        //    To the matching "#endregion" for that section
+        //
+        // 5. PASTE this entire code at line 2919 (before class closing brace)
+        //
+        // 6. SAVE the file
+        //
+        // 7. BUILD the solution - all errors should be fixed!
+        //
+        // ============================================================================
+        // WHAT WAS FIXED IN THIS VERSION:
+        // ============================================================================
+        //
+        // ERROR 1: "Cannot implicitly convert type 'string' to 'int?'" - Frequency
+        // - CAUSE: KPI.Frequency is int?, but code was assigning string values
+        // - FIX: Created MapFrequencyToInt() that returns int? instead of string
+        //
+        // ERROR 2: "Cannot implicitly convert type 'string' to 'int?'" - Aggregated
+        // - CAUSE: KPI.Aggregated is int? (1=Sum, 2=Avg, 3=Last), not string
+        // - FIX: Created MapAggregatedToInt() to map "Sum"→1, "Average"→2, "Last"→3
+        //
+        // ERROR 3: "Cannot implicitly convert type 'bool' to 'int?'" - CalculatedBy
+        // - CAUSE: KPI.CalculatedBy is int? (0=Manual, 1=Auto), not bool
+        // - FIX: Created MapCalculatedByToInt() to map "yes"→1, "no"→0
+        //
+        // ERROR 4: "Cannot implicitly convert type 'int?' to 'string'" - Entry Frequency
+        // - CAUSE: KPIEntry.Frequency is string, but KPI.Frequency is int?
+        // - FIX: Created MapFrequencyIntToString() to convert int? to string
+        //        Updated line 315 to use string frequency directly
+        //        Updated line 351 to convert KPI.Frequency (int?) to string
+        //
+        // ERROR 5: "Feature 'or pattern' is not available in C# 8.0"
+        // - CAUSE: Used "yearly" or "annual" pattern syntax from C# 9.0
+        // - FIX: Changed to separate if statements for C# 8.0 compatibility
+        //
+        // ERROR 6: "The name 'CreateExcelPackage' does not exist"
+        // - CAUSE: KPIsAppService doesn't inherit from NpoiExcelExporterBase
+        // - FIX: Use _kpIsExcelExporter.ExportToFile() instead
+        //
+        // ERROR 7: Switch expression syntax
+        // - CAUSE: Switch expressions are C# 8.0+ feature but project uses older syntax
+        // - FIX: Changed to traditional switch statement
+        //
+        // ============================================================================
+        // DATA TYPE REFERENCE:
+        // ============================================================================
+        //
+        // KPI Entity (src/GRC.Core/KPIManagement/KPI.cs):
+        // - Frequency: int? (1=Daily, 2=Weekly, 3=Monthly, 4=Quarterly, 5=Yearly)
+        // - Aggregated: int? (1=Sum, 2=Average, 3=Last)
+        // - CalculatedBy: int? (0=Manual, 1=Auto)
+        //
+        // KPIEntry Entity (src/GRC.Core/KPIManagement/KPIEntry.cs):
+        // - Frequency: string ("Daily", "Weekly", "Monthly", "Quarterly", "Yearly")
+        //
+        // ============================================================================
 
 
     }

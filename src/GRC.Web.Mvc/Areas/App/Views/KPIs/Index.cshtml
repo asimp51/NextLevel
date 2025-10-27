@@ -7,12 +7,18 @@
 }
 @section Scripts
 {
+    @* Modern Highcharts 12.4.0 Library *@
+    <script src="~/lib/Highcharts-12.4.0/code/highcharts.js" asp-append-version="true"></script>
+    <script src="~/lib/Highcharts-12.4.0/code/highcharts-more.js" asp-append-version="true"></script>
+    <script src="~/lib/Highcharts-12.4.0/code/modules/exporting.js" asp-append-version="true"></script>
+    <script src="~/lib/Highcharts-12.4.0/code/modules/export-data.js" asp-append-version="true"></script>
+    <script src="~/lib/Highcharts-12.4.0/code/modules/accessibility.js" asp-append-version="true"></script>
 
+    @* KPI Scripts *@
     <script abp-src="/view-resources/Areas/App/Views/KPIs/Index.js" asp-append-version="true"></script>
+    <script abp-src="/view-resources/Areas/App/Views/KPIs/KPIChartService.js" asp-append-version="true"></script>
     <script abp-src="/view-resources/Areas/App/Views/KPIs/KPIReports.js" asp-append-version="true"></script>
     <script src="~/Plugins/bootstrap-multiselect/dist/js/bootstrap-multiselect.js" asp-append-version="true"></script>
-
-
 }
 
 @section Styles
@@ -40,12 +46,31 @@
     <h1 class="subheader-title">
         <i class="subheader-icon fas fa-tachometer-alt-fast"></i>@L("KPIManagement")
     </h1>
+    <!-- ADD THESE IMPORT BUTTONS -->
+    @if (IsGranted(AppPermissions.Pages_Administration_KPIs_Create))
+    {
+        <button id="ImportKPIsButton" class="btn btn-outline btn-outline-primary mt-3 ml-2 btn-active-light-primary me-1">
+            <i class="fa fa-file-upload"></i> @L("ImportKPIs")
+        </button>
+    }
+    @if (IsGranted(AppPermissions.Pages_Administration_KPIs_Edit))
+    {
+        <button id="ImportKPIEntriesButton" class="btn btn-outline btn-outline-info btn-active-light-info mt-3 ml-2 me-1">
+            <i class="fa fa-database"></i> @L("ImportKPIData")
+        </button>
+    }
+
      @if (IsGranted(AppPermissions.Pages_Administration_KPIs_Create))
                             {
-                                <button id="CreateNewKPIButton" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fa fa-plus"></i> @L("CreateNewKPI")</button>
+        <button id="CreateNewKPIButton" class="btn btn-danger btn-sm mt-3 ml-2 waves-effect waves-themed"><i class="fa fa-plus"></i> @L("CreateNewKPI")</button>
                                 <button id="GenerateKPIButton" class="btn btn-success btn-sm mt-3 ml-2 waves-effect waves-themed"><i class="fa fa-magic"></i> Generate KPI</button>
 @*                                 <button id="RecalculateAllKPIsButton" class="btn btn-warning btn-sm mt-3 ml-2 waves-effect waves-themed"><i class="fa fa-refresh"></i> Recalculate All KPIs</button>                
- *@                            }
+ 
+        <button id="ExportToExcelButton" class="btn btn-outline btn-outline-success btn-active-light-success me-1">
+            <i class="fa fa-file-excel"></i> @L("ExportToExcel")
+        </button>*@
+
+}
    
 </div>
 
@@ -208,6 +233,20 @@
                     
 
     </div>
+
+    <!-- Import Modals -->
+    <div id="ImportKPIsModal" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content"></div>
+        </div>
+    </div>
+
+    <div id="ImportKPIEntriesModal" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content"></div>
+        </div>
+    </div>
+
 </div>
 
 @*<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">

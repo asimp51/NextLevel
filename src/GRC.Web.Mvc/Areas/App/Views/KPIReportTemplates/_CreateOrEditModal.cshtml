@@ -1,0 +1,50 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.KPIReportTemplates
+@model CreateOrEditKPIReportTemplateModalViewModel
+@using Abp.Extensions
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditKPIReportTemplate")) : L("CreateNewKPIReportTemplate")))
+
+<div class="modal-body">
+        <div id="KPIReportTemplateInformationsTab">
+            <form name="KPIReportTemplateInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.KPIReportTemplate.Id" />
+                }
+
+				            
+						<div class="form-group">
+							<label for="userId">@L("User")</label>
+							@Html.DropDownList("userId", new SelectList(Model.KPIReportTemplateUserList,"Id","DisplayName", (Model.IsEditMode ? Model.KPIReportTemplate.UserId.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
+						</div>
+
+                
+				
+								<div class="form-group">
+									<label for="KPIReportTemplate_Name">@L("Name")</label>
+									<input class="form-control" id="KPIReportTemplate_Name" value="@Model.KPIReportTemplate.Name" type="text" name="name"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="KPIReportTemplate_ConfigJson">@L("ConfigJson")</label>
+									<input class="form-control" id="KPIReportTemplate_ConfigJson" value="@Model.KPIReportTemplate.ConfigJson" type="text" name="configJson"     />
+								</div>
+					
+								<div class="m-checkbox-list">
+									<label for="KPIReportTemplate_IsShared" class="kt-checkbox">
+										<input id="KPIReportTemplate_IsShared" type="checkbox" name="isShared" value="true" @Html.Raw(Model.KPIReportTemplate.IsShared ?"checked=\"checked\"":"") />
+										@L("IsShared")
+										<span></span>
+									</label>
+								</div>
+					
+                
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

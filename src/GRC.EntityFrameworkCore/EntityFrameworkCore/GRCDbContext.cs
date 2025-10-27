@@ -67,6 +67,8 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<KPIReportTemplate> KPIReportTemplates { get; set; }
+
         public virtual DbSet<BCExercise> BCExercises { get; set; }
 
         public virtual DbSet<DifficultyType> DifficultyTypes { get; set; }
@@ -899,10 +901,14 @@ namespace GRC.EntityFrameworkCore
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<BCExercise>(b =>
+            modelBuilder.Entity<KPIReportTemplate>(k =>
             {
-                b.HasIndex(e => new { e.TenantId });
+                k.HasIndex(e => new { e.TenantId });
             });
+            modelBuilder.Entity<BCExercise>(b =>
+                       {
+                           b.HasIndex(e => new { e.TenantId });
+                       });
             modelBuilder.Entity<DifficultyType>(d =>
                        {
                            d.HasIndex(e => new { e.TenantId });

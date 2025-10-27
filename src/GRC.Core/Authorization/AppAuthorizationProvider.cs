@@ -32,12 +32,16 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            var kpiReportTemplates = pages.CreateChildPermission(AppPermissions.Pages_KPIReportTemplates, L("KPIReportTemplates"));
+            kpiReportTemplates.CreateChildPermission(AppPermissions.Pages_KPIReportTemplates_Create, L("CreateNewKPIReportTemplate"));
+            kpiReportTemplates.CreateChildPermission(AppPermissions.Pages_KPIReportTemplates_Edit, L("EditKPIReportTemplate"));
+            kpiReportTemplates.CreateChildPermission(AppPermissions.Pages_KPIReportTemplates_Delete, L("DeleteKPIReportTemplate"));
 
             var salesVisits = pages.CreateChildPermission(AppPermissions.Pages_SalesVisits, L("SalesVisits"), featureDependency: new SimpleFeatureDependency(AppFeatures.SalesVisitManager));
             salesVisits.CreateChildPermission(AppPermissions.Pages_SalesVisits_Create, L("CreateNewSalesVisit"));
             salesVisits.CreateChildPermission(AppPermissions.Pages_SalesVisits_Edit, L("EditSalesVisit"));
             salesVisits.CreateChildPermission(AppPermissions.Pages_SalesVisits_Delete, L("DeleteSalesVisit"));
-           
+
             var salesVisitServices = salesVisits.CreateChildPermission(AppPermissions.Pages_SalesVisitServices, L("SalesVisitServices"), featureDependency: new SimpleFeatureDependency(AppFeatures.SalesVisitManager));
             salesVisitServices.CreateChildPermission(AppPermissions.Pages_SalesVisitServices_Create, L("CreateNewSalesVisitService"));
             salesVisitServices.CreateChildPermission(AppPermissions.Pages_SalesVisitServices_Edit, L("EditSalesVisitService"));
@@ -47,8 +51,6 @@ namespace GRC.Authorization
             salesWeeklyPlanItems.CreateChildPermission(AppPermissions.Pages_SalesWeeklyPlanItems_Create, L("CreateNewSalesWeeklyPlanItem"));
             salesWeeklyPlanItems.CreateChildPermission(AppPermissions.Pages_SalesWeeklyPlanItems_Edit, L("EditSalesWeeklyPlanItem"));
             salesWeeklyPlanItems.CreateChildPermission(AppPermissions.Pages_SalesWeeklyPlanItems_Delete, L("DeleteSalesWeeklyPlanItem"));
-
-         
 
             var salesWeeklyPlans = salesVisits.CreateChildPermission(AppPermissions.Pages_SalesWeeklyPlans, L("SalesWeeklyPlans"), featureDependency: new SimpleFeatureDependency(AppFeatures.SalesVisitManager));
             salesWeeklyPlans.CreateChildPermission(AppPermissions.Pages_SalesWeeklyPlans_Create, L("CreateNewSalesWeeklyPlan"));
@@ -183,7 +185,6 @@ namespace GRC.Authorization
             bcRevoveryStrategies.CreateChildPermission(AppPermissions.Pages_BCRevoveryStrategies_Create, L("CreateNewBCRevoveryStrategy"));
             bcRevoveryStrategies.CreateChildPermission(AppPermissions.Pages_BCRevoveryStrategies_Edit, L("EditBCRevoveryStrategy"));
             bcRevoveryStrategies.CreateChildPermission(AppPermissions.Pages_BCRevoveryStrategies_Delete, L("DeleteBCRevoveryStrategy"));
-
 
             //var estimatesLossValues = pages.CreateChildPermission(AppPermissions.Pages_EstimatesLossValues, L("EstimatesLossValues"));
             //estimatesLossValues.CreateChildPermission(AppPermissions.Pages_EstimatesLossValues_Create, L("CreateNewEstimatesLossValue"));
@@ -733,8 +734,6 @@ namespace GRC.Authorization
             //tblTeamMembers.CreateChildPermission(AppPermissions.Pages_TblTeamMembers_Edit, L("EditTblTeamMember"));
             //tblTeamMembers.CreateChildPermission(AppPermissions.Pages_TblTeamMembers_Delete, L("DeleteTblTeamMember"));
 
-         
-
             //var quarters = pages.CreateChildPermission(AppPermissions.Pages_Quarters, L("Quarters"));
             //quarters.CreateChildPermission(AppPermissions.Pages_Quarters_Create, L("CreateNewQuarter"));
             //quarters.CreateChildPermission(AppPermissions.Pages_Quarters_Edit, L("EditQuarter"));
@@ -1268,8 +1267,6 @@ namespace GRC.Authorization
             //ltProcesses.CreateChildPermission(AppPermissions.Pages_LTProcesses_Create, L("CreateNewLTProcess"));
             //ltProcesses.CreateChildPermission(AppPermissions.Pages_LTProcesses_Edit, L("EditLTProcess"));
             //ltProcesses.CreateChildPermission(AppPermissions.Pages_LTProcesses_Delete, L("DeleteLTProcess"));
-
-
 
             //var documentChangeRights = pages.CreateChildPermission(AppPermissions.Pages_DocumentChangeRights, L("DocumentChangeRights"));
             //documentChangeRights.CreateChildPermission(AppPermissions.Pages_DocumentChangeRights_Create, L("CreateNewDocumentChangeRight"));

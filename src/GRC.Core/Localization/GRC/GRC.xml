@@ -1,6 +1,16 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>
+  <texts>    <text name="KPIReportTemplate">K p i report template</text>
+    <text name="GRC.KPIManagement.KPIReportTemplate">KPIReportTemplate</text>
+    <text name="ConfigJson">Config json</text>
+    <text name="IsShared">Is shared</text>
+    <text name="NotIsShared">Not is shared</text>
+    <text name="KPIReportTemplatesHeaderInfo">K p i report templates header info</text>
+    <text name="CreateNewKPIReportTemplate">Create new k p i report template</text>
+    <text name="EditKPIReportTemplate">Edit k p i report template</text>
+    <text name="DeleteKPIReportTemplate">Delete k p i report template</text>
+    <text name="KPIReportTemplates">K p i report templates</text>
+
     <text name="Exercises">Exercises</text>
     <text name="GRC.BCM.BCExercise">BCExercise</text>
     <text name="ScheduledDate">Scheduled date</text>
@@ -3182,8 +3192,36 @@
 	 <text name="ESign">E-Signature</text>                                                                                                                                                                      │ │
 	 <text name="DocuSign">DocuSign</text>                                                                                                                                                                      │ │
 	 <text name="EID">eID</text>                                                                                                                                                                                │ │
-	 <text name="Stages">Stages</text>                                                                                                                                                                          │ │
-	 <text name="WorkflowConfigured">Workflow Configured</text>                                                                                                                                                 │ │
+	 <text name="Stages">Stages</text>
+	  <text name="ImportKPIs">Import KPIs</text>
+	    <text name="ImportKPIData">Import KPI Data</text>
+	    <text name="DownloadKPITemplate">Download KPI Template</text>
+	    <text name="DownloadKPIEntriesTemplate">Download KPI Entries Template</text>
+	    <text name="ImportInstructions">Import Instructions</text>
+	    <text name="Step1">Step 1</text>
+	    <text name="Step2">Step 2</text>
+	    <text name="DownloadTemplate">Download Template</text>
+	    <text name="SelectFile">Select File</text>
+	    <text name="ChooseFile">Choose file</text>
+	    <text name="AcceptedFormats">Accepted formats</text>
+	    <text name="ImportResults">Import Results</text>
+	   <text name="TotalRows">Total Rows</text>
+	    <text name="Success">Success</text>
+	    <text name="Created">Created</text>
+	    <text name="Updated">Updated</text>
+	    <text name="Skipped">Skipped</text>
+	    <text name="Errors">Errors</text>
+	    <text name="ErrorDetails">Error Details</text>
+	    <text name="ImportMessages">Import Messages</text>
+	  <text name="PleaseSelectFile">Please select a file to upload</text>
+	    <text name="UploadingFile">Uploading file</text>
+	    <text name="ImportCompleted">Import completed</text>
+	    <text name="ImportFailed">Import failed</text>
+	    <text name="ImportError">An error occurred during import</text>
+	   <text name="ImportSuccessMessage">{0} KPI(s) imported successfully</text>
+	   <text name="ImportEntriesSuccessMessage">{0} KPI entry(ies) imported successfully</text>
+
+	  <text name="WorkflowConfigured">Workflow Configured</text>                                                                                                                                                 │ │
 	 <text name="PleaseDesignCustomWorkflow">Please design your custom workflow</text>                                                                                                                          │ │
 	 <text name="PleaseAddAtLeastOneStage">Please add at least one stage</text>                                                                                                                                 │ │
 	 <text name="AllStagesMustHaveAtLeastOneUser">All stages must have at least one user</text>                                                                                                                 │ │
@@ -3600,7 +3638,6 @@
     <text name="EnableLdapAuthentication">Enable LDAP Authentication.</text>
     <text name="OtherSettings">Other Settings</text>
     <text name="AuditLogs">Audit logs</text>
-    <text name="Success">Success</text>
     <text name="Time">Time</text>
     <text name="Service">Service</text>
     <text name="Action">Action</text>
@@ -4174,7 +4211,6 @@
     <text name="FileUpload">File Upload</text>
     <text name="PostedValue">Posted value</text>
     <text name="SelectDate">Select date</text>
-    <text name="SelectFile">Select file</text>
     <text name="UploadedFile">Uploaded file</text>
     <text name="PostedData">Posted data</text>
     <text name="Remove">Remove</text>
