@@ -49,17 +49,24 @@
             if (typeof $.fn.autocomplete !== 'undefined') {
                 _formulaEditor.autocomplete({
                     source: function (request, response) {
+                        console.log('Autocomplete triggered. Available KPIs:', _availableKPIs.length);
+
                         // Get text before cursor to find partial KPI name
                         var cursorPos = _formulaEditor[0].selectionStart;
                         var textBeforeCursor = _formulaEditor.val().substring(0, cursorPos);
                         var lastBracket = textBeforeCursor.lastIndexOf('[');
 
+                        console.log('Text before cursor:', textBeforeCursor);
+                        console.log('Last bracket position:', lastBracket);
+
                         if (lastBracket === -1) {
+                            console.log('No [ bracket found, returning empty');
                             response([]);
                             return;
                         }
 
                         var searchTerm = textBeforeCursor.substring(lastBracket + 1).toLowerCase();
+                        console.log('Search term:', searchTerm);
 
                         // Filter KPIs matching search term
                         var matches = _availableKPIs.filter(function (kpi) {
@@ -72,6 +79,8 @@
                             };
                         });
 
+                        console.log('Matches found:', matches.length);
+                        console.log('Returning matches:', matches);
                         response(matches.slice(0, 10)); // Limit to 10 suggestions
                     },
                     select: function (event, ui) {
@@ -79,17 +88,30 @@
                         insertKPIReference(ui.item.value);
                         return false;
                     },
+                    open: function() {
+                        console.log('Autocomplete dropdown opened!');
+                        // Ensure the dropdown is visible
+                        $('.ui-autocomplete').css({
+                            'z-index': 10000,
+                            'display': 'block',
+                            'position': 'absolute'
+                        });
+                    },
+                    close: function() {
+                        console.log('Autocomplete dropdown closed!');
+                    },
                     minLength: 0,
-                    delay: 100
+                    delay: 100,
+                    appendTo: '#ProjectFileInformationsModal' // Append to modal body container
+                });
+
+                // Trigger autocomplete on '[' key
+                _formulaEditor.on('keyup', function (e) {
+                    if (e.key === '[') {
+                        _formulaEditor.autocomplete('search', '');
+                    }
                 });
             }
-
-            // Trigger autocomplete on '[' key
-            _formulaEditor.on('keyup', function (e) {
-                if (e.key === '[') {
-                    _formulaEditor.autocomplete('search', '');
-                }
-            });
 
             // Load current formula if editing
             var currentFormula = $('#HiddenFormulaField').val();

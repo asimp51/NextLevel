@@ -64,5 +64,40 @@ namespace GRC.KPIManagement.Dtos
         /// Report title (optional, defaults to "KPI Report")
         /// </summary>
         public string ReportTitle { get; set; }
+
+        /// <summary>
+        /// Watermark text (e.g., "DRAFT", "CONFIDENTIAL")
+        /// </summary>
+        public string Watermark { get; set; }
+
+        /// <summary>
+        /// Watermark opacity (0-100, default 30)
+        /// </summary>
+        public int WatermarkAlpha { get; set; } = 30;
+
+        /// <summary>
+        /// Company logo URL for header
+        /// </summary>
+        public string CompanyLogoUrl { get; set; }
+
+        /// <summary>
+        /// Base URL for interactive drill-down links
+        /// </summary>
+        public string BaseUrl { get; set; }
+
+        /// <summary>
+        /// Chart images as base64 strings (key: KPIId, value: base64 image data)
+        /// </summary>
+        public Dictionary<int, string> ChartImages { get; set; }
+
+        /// <summary>
+        /// Report template type: standard, executive, detailed, comparison
+        /// </summary>
+        public string TemplateType { get; set; } = "standard";
+
+        /// <summary>
+        /// KPI data array (chart data for the report)
+        /// </summary>
+        public KPIHighchartsDataDto[] KPIData { get; set; }
     }
 }

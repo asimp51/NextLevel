@@ -1,0 +1,125 @@
+@using GRC.Web.Areas.App.Models.KPIs
+
+@{
+    ViewBag.Title = "Formula Builder";
+}
+
+
+<div class="modal-header">
+    <h5 class="modal-title">
+        <i class="fas fa-calculator"></i> KPI Formula Builder
+    </h5>
+    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+        <span aria-hidden="span">&times;</span>
+    </button>
+</div>
+
+<div class="modal-body" id="ProjectFileInformationsModal">
+    <div class="row">
+        <!-- Formula Editor -->
+        <div class="col-md-12">
+            <div class="form-group">
+                <label for="FormulaInput">Formula</label>
+                <textarea id="FormulaInput" class="form-control" rows="4"
+                          placeholder="Enter formula using [KPI Name] references and operators (+, -, *, /)&#10;Example: ([Total Sales] - [Total Costs]) / [Total Sales] * 100"></textarea>
+                <small class="form-text text-muted">
+                    Use <code>[KPI Name]</code> to reference other KPIs. Type '[' to see autocomplete suggestions.
+                </small>
+            </div>
+
+            <!-- Hidden field to store final formula -->
+            <input type="hidden" id="HiddenFormulaField" />
+
+            <!-- Validation Messages -->
+            <div id="formulaValidation" class="alert" style="display: none;"></div>
+        </div>
+    </div>
+
+    <div class="row mt-3">
+        <!-- Operator Buttons -->
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0">Quick Insert</h6>
+                </div>
+                <div class="card-body">
+                    <div class="btn-group" role="group">
+                        <button type="button" class="btn btn-sm btn-outline-primary formula-operator" data-operator="+">
+                            <i class="fa fa-plus"></i> Add
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-primary formula-operator" data-operator="-">
+                            <i class="fa fa-minus"></i> Subtract
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-primary formula-operator" data-operator="*">
+                            <i class="fa fa-times"></i> Multiply
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-primary formula-operator" data-operator="/">
+                            <i class="fa fa-divide"></i> Divide
+                        </button>
+                    </div>
+
+                    <div class="btn-group ml-2" role="group">
+                        <button type="button" class="btn btn-sm btn-outline-secondary formula-operator" data-operator="(">
+                            <i class="fa fa-brackets-curly"></i> (
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary formula-operator" data-operator=")">
+                            <i class="fa fa-brackets-curly"></i> )
+                        </button>
+                    </div>
+
+                    <div class="btn-group ml-2" role="group">
+                        <button type="button" id="insertNumberBtn" class="btn btn-sm btn-outline-info">
+                            <i class="fa fa-hashtag"></i> Number
+                        </button>
+                        <button type="button" id="showKPIListBtn" class="btn btn-sm btn-outline-success">
+                            <i class="fa fa-list"></i> KPI List
+                        </button>
+                        <button type="button" id="clearFormulaBtn" class="btn btn-sm btn-outline-danger">
+                            <i class="fa fa-trash"></i> Clear
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-3">
+        <!-- Formula Examples -->
+        <div class="col-md-12">
+            <div class="card bg-light">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fa fa-lightbulb"></i> Formula Examples</h6>
+                </div>
+                <div class="card-body">
+                    <ul class="mb-0">
+                        <li><strong>Profit Margin:</strong> <code>([Revenue] - [Costs]) / [Revenue] * 100</code></li>
+                        <li><strong>Growth Rate:</strong> <code>([Current Period] - [Previous Period]) / [Previous Period] * 100</code></li>
+                        <li><strong>Average:</strong> <code>([KPI1] + [KPI2] + [KPI3]) / 3</code></li>
+                        <li><strong>Weighted Score:</strong> <code>([Quality] * 0.4) + ([Speed] * 0.3) + ([Cost] * 0.3)</code></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-secondary" data-dismiss="modal">
+        <i class="fa fa-times"></i> Cancel
+    </button>
+    <button type="button" class="btn btn-primary save-button">
+        <i class="fa fa-check"></i> Apply Formula
+    </button>
+</div>
+
+<script src="~/view-resources/Areas/App/Views/KPIs/_FormulaBuilderModal.js" asp-append-version="true"></script>
+<script>
+    $('#ProjectFileInformationsModal').slimScroll(
+           {
+               position: 'right',
+               height: '550px',
+               railVisible: true,
+               alwaysVisible: true,
+               //    start:'bottom'
+           });
+</script>

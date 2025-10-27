@@ -9,9 +9,8 @@ namespace GRC.KPIManagement.Exporting
         /// <summary>
         /// Exports KPI report to PDF file
         /// </summary>
-        /// <param name="input">Report configuration</param>
-        /// <param name="kpiData">KPI chart data for all selected KPIs</param>
+        /// <param name="input">Report configuration including KPI data</param>
         /// <returns>PDF file DTO</returns>
-        Task<FileDto> ExportToPdf(ExportKPIReportToPdfInput input, GetKPIChartDataV2Output[] kpiData);
+        Task<FileDto> ExportToPdf(ExportKPIReportToPdfInput input);
     }
 }

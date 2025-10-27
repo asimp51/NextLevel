@@ -2190,7 +2190,7 @@ namespace GRC.KPIManagement
             }
 
             // Fetch KPI chart data for all selected KPIs
-            var kpiDataArray = new List<GetKPIChartDataV2Output>();
+            var kpiDataArray = new List<KPIHighchartsDataDto>();
 
             foreach (var kpiId in input.KPIIds)
             {
@@ -2210,8 +2210,11 @@ namespace GRC.KPIManagement
                 kpiDataArray.Add(kpiData);
             }
 
+            // Set KPI data in the input DTO
+            input.KPIData = kpiDataArray.ToArray();
+
             // Generate PDF using the exporter
-            var pdfFile = await _kpiReportPdfExporter.ExportToPdf(input, kpiDataArray.ToArray());
+            var pdfFile = await _kpiReportPdfExporter.ExportToPdf(input);
 
             return pdfFile;
         }

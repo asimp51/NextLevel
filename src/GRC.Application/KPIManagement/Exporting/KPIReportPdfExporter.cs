@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -8,7 +9,8 @@ using Abp.Timing.Timezone;
 using GRC.Dto;
 using GRC.KPIManagement.Dtos;
 using GRC.Storage;
-using SelectPdf;
+using PuppeteerSharp;
+using PuppeteerSharp.Media;
 
 namespace GRC.KPIManagement.Exporting
 {
@@ -28,58 +30,66 @@ namespace GRC.KPIManagement.Exporting
             _tempFileCacheManager = tempFileCacheManager;
         }
 
-        public async Task<FileDto> ExportToPdf(ExportKPIReportToPdfInput input, GetKPIChartDataV2Output[] kpiData)
+        public async Task<FileDto> ExportToPdf(ExportKPIReportToPdfInput input)
         {
-            var htmlContent = await GenerateHtmlContent(input, kpiData);
+            var htmlContent = await GenerateHtmlContent(input, input.KPIData);
 
-            // Configure PDF converter
-            var converter = new HtmlToPdf();
+            // Download Chromium browser if not already downloaded
+            var browserFetcher = new BrowserFetcher();
+            await browserFetcher.DownloadAsync();
 
-            // PDF options
-            converter.Options.PdfPageSize = PdfPageSize.A4;
-            converter.Options.PdfPageOrientation = PdfPageOrientation.Portrait;
-            converter.Options.WebPageWidth = 1024;
-            converter.Options.WebPageHeight = 0; // Auto
-            converter.Options.MarginTop = 20;
-            converter.Options.MarginBottom = 20;
-            converter.Options.MarginLeft = 15;
-            converter.Options.MarginRight = 15;
+            // Launch headless browser
+            await using var browser = await Puppeteer.LaunchAsync(new LaunchOptions
+            {
+                Headless = true,
+                Args = new[] { "--no-sandbox", "--disable-setuid-sandbox" }
+            });
 
-            // Header
-            converter.Options.DisplayHeader = true;
-            converter.Header.DisplayOnFirstPage = true;
-            converter.Header.DisplayOnOddPages = true;
-            converter.Header.DisplayOnEvenPages = true;
-            converter.Header.Height = 50;
+            await using var page = await browser.NewPageAsync();
 
-            var headerHtml = $@"
-                <div style='text-align:center; padding:10px; border-bottom:2px solid #4572A7;'>
+            // Set content
+            await page.SetContentAsync(htmlContent);
+
+            // Wait for content to be fully loaded
+            await page.WaitForNetworkIdleAsync();
+
+            // Configure PDF options with header and footer
+            var logoHtml = !string.IsNullOrEmpty(input.CompanyLogoUrl)
+                ? $"<img src='{input.CompanyLogoUrl}' style='height:35px; margin-bottom:5px;' /><br>"
+                : "";
+
+            var headerTemplate = $@"
+                <div style='text-align:center; padding:10px; border-bottom:2px solid #4572A7; width:100%; font-size:10px; margin:0 20px;'>
+                    {logoHtml}
                     <h3 style='margin:0; color:#4572A7;'>{input.ReportTitle ?? "KPI Report"}</h3>
                     <p style='margin:5px 0; font-size:10px; color:#666;'>
                         {input.StartDate:MMM dd, yyyy} - {input.EndDate:MMM dd, yyyy}
                     </p>
                 </div>";
-            converter.Header.Add(headerHtml);
 
-            // Footer
-            converter.Options.DisplayFooter = true;
-            converter.Footer.DisplayOnFirstPage = true;
-            converter.Footer.DisplayOnOddPages = true;
-            converter.Footer.DisplayOnEvenPages = true;
-            converter.Footer.Height = 40;
-
-            var footerHtml = @"
-                <div style='text-align:center; padding:10px; border-top:1px solid #ddd; font-size:10px; color:#666;'>
-                    Generated on {date} | Page {page} of {total}
+            var footerTemplate = @"
+                <div style='text-align:center; padding:10px; border-top:1px solid #ddd; font-size:10px; color:#666; width:100%;'>
+                    Generated on " + DateTime.Now.ToString("MMM dd, yyyy HH:mm") + @" | Page <span class='pageNumber'></span> of <span class='totalPages'></span>
                 </div>";
-            converter.Footer.Add(footerHtml);
 
-            // Convert HTML to PDF
-            var pdfDocument = converter.ConvertHtmlString(htmlContent);
+            // Generate PDF
+            var pdfOptions = new PdfOptions
+            {
+                Format = PaperFormat.A4,
+                PrintBackground = true,
+                MarginOptions = new MarginOptions
+                {
+                    Top = "80px",
+                    Bottom = "60px",
+                    Left = "15px",
+                    Right = "15px"
+                },
+                DisplayHeaderFooter = true,
+                HeaderTemplate = headerTemplate,
+                FooterTemplate = footerTemplate
+            };
 
-            // Save to byte array
-            byte[] pdfBytes = pdfDocument.Save();
-            pdfDocument.Close();
+            var pdfBytes = await page.PdfDataAsync(pdfOptions);
 
             // Cache the file
             var fileName = $"KPI_Report_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
@@ -87,57 +97,80 @@ namespace GRC.KPIManagement.Exporting
 
             _tempFileCacheManager.SetFile(file.FileToken, pdfBytes);
 
-            return await Task.FromResult(file);
+            return file;
         }
 
-        private async Task<string> GenerateHtmlContent(ExportKPIReportToPdfInput input, GetKPIChartDataV2Output[] kpiData)
+        private async Task<string> GenerateHtmlContent(ExportKPIReportToPdfInput input, KPIHighchartsDataDto[] kpiData)
         {
             var html = new StringBuilder();
 
-            html.Append(@"
+            // Add watermark CSS if watermark text is provided
+            var watermarkStyle = "";
+            if (!string.IsNullOrEmpty(input.Watermark))
+            {
+                var opacity = input.WatermarkAlpha / 100.0;
+                watermarkStyle = $@"
+        .watermark {{
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-45deg);
+            font-size: 72px;
+            font-weight: bold;
+            color: #999;
+            opacity: {opacity:F2};
+            z-index: -1;
+            white-space: nowrap;
+            pointer-events: none;
+        }}";
+            }
+
+            html.Append($@"
 <!DOCTYPE html>
 <html>
 <head>
     <meta charset='utf-8'>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; color: #333; line-height: 1.6; }
-        .container { padding: 20px; }
-        h1 { color: #4572A7; font-size: 24px; margin-bottom: 20px; border-bottom: 3px solid #4572A7; padding-bottom: 10px; }
-        h2 { color: #666; font-size: 18px; margin-top: 30px; margin-bottom: 15px; border-bottom: 2px solid #eee; padding-bottom: 8px; }
-        h3 { color: #555; font-size: 14px; margin-top: 20px; margin-bottom: 10px; }
+        * {{ margin: 0; padding: 0; box-sizing: border-box; }}
+        body {{ font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; color: #333; line-height: 1.6; position: relative; }}
+        .container {{ padding: 20px; position: relative; }}
+        h1 {{ color: #4572A7; font-size: 24px; margin-bottom: 20px; border-bottom: 3px solid #4572A7; padding-bottom: 10px; }}
+        h2 {{ color: #666; font-size: 18px; margin-top: 30px; margin-bottom: 15px; border-bottom: 2px solid #eee; padding-bottom: 8px; }}
+        h3 {{ color: #555; font-size: 14px; margin-top: 20px; margin-bottom: 10px; }}
 
-        .info-box { background: #f8f9fa; border-left: 4px solid #4572A7; padding: 15px; margin-bottom: 20px; }
-        .info-row { margin: 5px 0; }
-        .info-label { font-weight: 600; color: #555; display: inline-block; width: 150px; }
-        .info-value { color: #333; }
+        .info-box {{ background: #f8f9fa; border-left: 4px solid #4572A7; padding: 15px; margin-bottom: 20px; }}
+        .info-row {{ margin: 5px 0; }}
+        .info-label {{ font-weight: 600; color: #555; display: inline-block; width: 150px; }}
+        .info-value {{ color: #333; }}
 
-        .summary-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin: 20px 0; }
-        .card { background: white; border: 1px solid #e0e0e0; border-radius: 6px; padding: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
-        .card-title { font-size: 11px; color: #666; text-transform: uppercase; margin-bottom: 8px; }
-        .card-value { font-size: 20px; font-weight: 600; color: #4572A7; margin-bottom: 5px; }
-        .card-subtitle { font-size: 10px; color: #999; }
+        .summary-cards {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin: 20px 0; }}
+        .card {{ background: white; border: 1px solid #e0e0e0; border-radius: 6px; padding: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }}
+        .card-title {{ font-size: 11px; color: #666; text-transform: uppercase; margin-bottom: 8px; }}
+        .card-value {{ font-size: 20px; font-weight: 600; color: #4572A7; margin-bottom: 5px; }}
+        .card-subtitle {{ font-size: 10px; color: #999; }}
 
-        .badge { display: inline-block; padding: 3px 8px; border-radius: 3px; font-size: 10px; font-weight: 600; }
-        .badge-success { background: #22C55E; color: white; }
-        .badge-warning { background: #F59E0B; color: white; }
-        .badge-danger { background: #EF4444; color: white; }
-        .badge-info { background: #3B82F6; color: white; }
+        .badge {{ display: inline-block; padding: 3px 8px; border-radius: 3px; font-size: 10px; font-weight: 600; }}
+        .badge-success {{ background: #22C55E; color: white; }}
+        .badge-warning {{ background: #F59E0B; color: white; }}
+        .badge-danger {{ background: #EF4444; color: white; }}
+        .badge-info {{ background: #3B82F6; color: white; }}
 
-        table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 11px; }
-        th { background: #4572A7; color: white; padding: 10px; text-align: left; font-weight: 600; }
-        td { padding: 8px 10px; border-bottom: 1px solid #eee; }
-        tr:nth-child(even) td { background: #f8f9fa; }
+        table {{ width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 11px; }}
+        th {{ background: #4572A7; color: white; padding: 10px; text-align: left; font-weight: 600; }}
+        td {{ padding: 8px 10px; border-bottom: 1px solid #eee; }}
+        tr:nth-child(even) td {{ background: #f8f9fa; }}
 
-        .metric { font-size: 9px; color: #888; font-style: italic; }
-        .page-break { page-break-after: always; }
-        .text-center { text-align: center; }
-        .text-right { text-align: right; }
-        .mt-20 { margin-top: 20px; }
-        .mb-10 { margin-bottom: 10px; }
+        .metric {{ font-size: 9px; color: #888; font-style: italic; }}
+        .page-break {{ page-break-after: always; }}
+        .text-center {{ text-align: center; }}
+        .text-right {{ text-align: right; }}
+        .mt-20 {{ margin-top: 20px; }}
+        .mb-10 {{ margin-bottom: 10px; }}
+        {watermarkStyle}
     </style>
 </head>
 <body>
+    {(!string.IsNullOrEmpty(input.Watermark) ? $"<div class='watermark'>{input.Watermark}</div>" : "")}
     <div class='container'>
 ");
 
@@ -159,15 +192,23 @@ namespace GRC.KPIManagement.Exporting
 
                 foreach (var kpi in kpiData)
                 {
-                    var latestValue = kpi.Series?.FirstOrDefault()?.Data?.LastOrDefault()?[1] ?? 0;
+                    var latestDataPoint = kpi.Series?.FirstOrDefault()?.Data?.LastOrDefault();
+                    var latestValue = latestDataPoint != null && latestDataPoint is object[] arr && arr.Length > 1
+                        ? Convert.ToDecimal(arr[1])
+                        : 0;
                     var targetValue = kpi.TargetValue ?? 0;
                     var achievement = targetValue > 0 ? (latestValue / targetValue * 100) : 0;
                     var statusBadge = achievement >= 100 ? "badge-success" : (achievement >= 80 ? "badge-warning" : "badge-danger");
                     var statusText = achievement >= 100 ? "On Target" : (achievement >= 80 ? "Near Target" : "Below Target");
 
+                    // Create hyperlink for KPI name if base URL provided
+                    var kpiNameDisplay = !string.IsNullOrEmpty(input.BaseUrl)
+                        ? $"<a href='{input.BaseUrl}/App/KPIs/Dashboard?kpiId={kpi.KPIId}' style='color:#4572A7; text-decoration:none;'>{kpi.KPIName}</a>"
+                        : kpi.KPIName;
+
                     html.Append($@"
                         <div class='card'>
-                            <div class='card-title'>{kpi.KPIName}</div>
+                            <div class='card-title'>{kpiNameDisplay}</div>
                             <div class='card-value'>{FormatValue(latestValue, kpi.Metric)}</div>
                             <div class='card-subtitle'>
                                 Target: {FormatValue(targetValue, kpi.Metric)} |
@@ -184,7 +225,13 @@ namespace GRC.KPIManagement.Exporting
             foreach (var kpi in kpiData)
             {
                 html.Append($"<div class='page-break'></div>");
-                html.Append($"<h2>{kpi.KPIName}</h2>");
+
+                // Add hyperlink to KPI name in detail section
+                var kpiDetailTitle = !string.IsNullOrEmpty(input.BaseUrl)
+                    ? $"<a href='{input.BaseUrl}/App/KPIs/Dashboard?kpiId={kpi.KPIId}' style='color:#666; text-decoration:none;'>{kpi.KPIName}</a>"
+                    : kpi.KPIName;
+
+                html.Append($"<h2>{kpiDetailTitle}</h2>");
 
                 if (!string.IsNullOrEmpty(kpi.Description))
                 {
@@ -206,12 +253,15 @@ namespace GRC.KPIManagement.Exporting
                     html.Append("</tr></thead>");
                     html.Append("<tbody>");
 
-                    var categories = kpi.Categories ?? new string[0];
-                    var seriesData = kpi.Series.FirstOrDefault()?.Data ?? new object[0][];
+                    var categories = kpi.Categories ?? new List<string>();
+                    var seriesData = kpi.Series.FirstOrDefault()?.Data ?? new List<object>();
 
-                    for (int i = 0; i < Math.Min(categories.Length, seriesData.Length); i++)
+                    for (int i = 0; i < Math.Min(categories.Count, seriesData.Count); i++)
                     {
-                        var actual = Convert.ToDecimal(seriesData[i][1]);
+                        var dataPoint = seriesData[i];
+                        var actual = dataPoint is object[] arr && arr.Length > 1
+                            ? Convert.ToDecimal(arr[1])
+                            : 0;
                         var target = kpi.TargetValue ?? 0;
                         var achievement = target > 0 ? (actual / target * 100) : 0;
                         var statusClass = achievement >= 100 ? "badge-success" : (achievement >= 80 ? "badge-warning" : "badge-danger");
@@ -234,12 +284,34 @@ namespace GRC.KPIManagement.Exporting
                     html.Append("</table>");
                 }
 
-                // Chart Placeholder
+                // Chart Image or Placeholder
                 if (input.IncludeCharts)
                 {
                     html.Append("<h3>Trend Chart</h3>");
-                    html.Append($"<p style='color:#888; font-style:italic; text-align:center; padding:40px; background:#f5f5f5; border:1px dashed #ccc;'>[Chart visualization for {kpi.KPIName}]</p>");
-                    html.Append("<p style='font-size:10px; color:#888;'>Note: For interactive charts, please use the web-based KPI dashboard.</p>");
+
+                    // Check if chart image is available for this KPI
+                    if (input.ChartImages != null && input.ChartImages.ContainsKey(kpi.KPIId))
+                    {
+                        var chartImage = input.ChartImages[kpi.KPIId];
+                        if (!string.IsNullOrEmpty(chartImage))
+                        {
+                            // Embed base64 image
+                            html.Append($"<div style='text-align:center; margin:20px 0;'>");
+                            html.Append($"<img src='data:image/png;base64,{chartImage}' style='max-width:100%; height:auto; border:1px solid #e0e0e0;' />");
+                            html.Append("</div>");
+                        }
+                        else
+                        {
+                            // Fallback to placeholder
+                            html.Append($"<p style='color:#888; font-style:italic; text-align:center; padding:40px; background:#f5f5f5; border:1px dashed #ccc;'>[Chart visualization for {kpi.KPIName}]</p>");
+                        }
+                    }
+                    else
+                    {
+                        // No chart image provided - show placeholder
+                        html.Append($"<p style='color:#888; font-style:italic; text-align:center; padding:40px; background:#f5f5f5; border:1px dashed #ccc;'>[Chart visualization for {kpi.KPIName}]</p>");
+                        html.Append("<p style='font-size:10px; color:#888;'>Note: For interactive charts, please use the web-based KPI dashboard.</p>");
+                    }
                 }
             }
 
@@ -253,15 +325,24 @@ namespace GRC.KPIManagement.Exporting
 
         private string GetReportTypeName(string reportType)
         {
-            return reportType?.ToLower() switch
+            if (string.IsNullOrEmpty(reportType))
+                return "KPI Report";
+
+            switch (reportType.ToLower())
             {
-                "summary" => "KPI Summary Report",
-                "trend" => "KPI Trend Analysis Report",
-                "comparison" => "KPI Comparison Report",
-                "performance" => "KPI Performance Report",
-                "detailed" => "Detailed KPI Data Report",
-                _ => "KPI Report"
-            };
+                case "summary":
+                    return "KPI Summary Report";
+                case "trend":
+                    return "KPI Trend Analysis Report";
+                case "comparison":
+                    return "KPI Comparison Report";
+                case "performance":
+                    return "KPI Performance Report";
+                case "detailed":
+                    return "Detailed KPI Data Report";
+                default:
+                    return "KPI Report";
+            }
         }
 
         private string FormatValue(decimal value, string metric)
@@ -269,15 +350,29 @@ namespace GRC.KPIManagement.Exporting
             if (string.IsNullOrEmpty(metric))
                 return value.ToString("N2");
 
-            return metric.ToLower() switch
+            var metricLower = metric.ToLower();
+            switch (metricLower)
             {
-                "%" => $"{value:N2}%",
-                "$" or "usd" or "dollars" => $"${value:N2}",
-                "€" or "eur" or "euros" => $"€{value:N2}",
-                "£" or "gbp" or "pounds" => $"£{value:N2}",
-                "¥" or "yen" => $"¥{value:N0}",
-                _ => $"{value:N2} {metric}"
-            };
+                case "%":
+                    return $"{value:N2}%";
+                case "$":
+                case "usd":
+                case "dollars":
+                    return $"${value:N2}";
+                case "€":
+                case "eur":
+                case "euros":
+                    return $"€{value:N2}";
+                case "£":
+                case "gbp":
+                case "pounds":
+                    return $"£{value:N2}";
+                case "¥":
+                case "yen":
+                    return $"¥{value:N0}";
+                default:
+                    return $"{value:N2} {metric}";
+            }
         }
     }
 }

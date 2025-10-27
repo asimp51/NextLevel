@@ -587,6 +587,112 @@
 
         var config = currentReportConfig;
 
+        // Capture chart images if charts are included
+        if (config.includeCharts) {
+            abp.notify.info('Generating charts for PDF...');
+            captureChartImages(config.kpiIds).then(function(chartImages) {
+                generatePDFWithCharts(config, chartImages);
+            }).catch(function(error) {
+                console.error('Chart capture error:', error);
+                // Continue with PDF generation without charts
+                abp.notify.warn('Could not capture charts, continuing without chart images');
+                generatePDFWithCharts(config, {});
+            });
+        } else {
+            // No charts requested
+            generatePDFWithCharts(config, null);
+        }
+    }
+
+    /**
+     * Capture Highcharts as base64 images
+     */
+    function captureChartImages(kpiIds) {
+        return new Promise(function(resolve, reject) {
+            var chartImages = {};
+            var capturePromises = [];
+
+            kpiIds.forEach(function(kpiId) {
+                // Find the chart for this KPI (charts are stored globally)
+                var chartContainer = $('#kpi-chart-' + kpiId);
+
+                if (chartContainer.length > 0 && typeof Highcharts !== 'undefined') {
+                    // Get the Highcharts instance
+                    var chart = chartContainer.highcharts();
+
+                    if (chart) {
+                        var promise = new Promise(function(resolveChart, rejectChart) {
+                            try {
+                                // Export chart as base64 PNG
+                                var svg = chart.getSVG();
+
+                                // Use Highcharts export server to convert SVG to PNG
+                                chart.exportChartLocal({
+                                    type: 'image/png',
+                                    sourceWidth: 800,
+                                    sourceHeight: 400
+                                }, {}, function() {
+                                    // Fallback: use getSVGForExport and convert client-side
+                                    var exportingSVG = chart.getSVGForExport();
+
+                                    // Create canvas and convert to base64
+                                    convertSVGToBase64(exportingSVG, kpiId).then(function(base64) {
+                                        chartImages[kpiId] = base64;
+                                        resolveChart();
+                                    }).catch(rejectChart);
+                                });
+                            } catch (e) {
+                                console.warn('Could not capture chart for KPI ' + kpiId, e);
+                                resolveChart(); // Continue without this chart
+                            }
+                        });
+
+                        capturePromises.push(promise);
+                    }
+                }
+            });
+
+            if (capturePromises.length === 0) {
+                resolve({}); // No charts found
+            } else {
+                Promise.all(capturePromises).then(function() {
+                    resolve(chartImages);
+                }).catch(reject);
+            }
+        });
+    }
+
+    /**
+     * Convert SVG to Base64 PNG using canvas
+     */
+    function convertSVGToBase64(svg, kpiId) {
+        return new Promise(function(resolve, reject) {
+            try {
+                var canvas = document.createElement('canvas');
+                canvas.width = 800;
+                canvas.height = 400;
+                var ctx = canvas.getContext('2d');
+
+                var img = new Image();
+                img.onload = function() {
+                    ctx.drawImage(img, 0, 0);
+                    var base64 = canvas.toDataURL('image/png').split(',')[1]; // Remove data:image/png;base64, prefix
+                    resolve(base64);
+                };
+                img.onerror = function(e) {
+                    reject(e);
+                };
+                img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg)));
+            } catch (e) {
+                reject(e);
+            }
+        });
+    }
+
+    /**
+     * Generate PDF with captured chart images
+     */
+    function generatePDFWithCharts(config, chartImages) {
         // Call backend PDF export endpoint
         _kpiService.exportKPIReportToPDF({
             kpiIds: config.kpiIds.map(function(id) { return parseInt(id); }),
@@ -600,7 +706,12 @@
             includeTables: config.includeTables,
             includeTargets: config.includeTargets,
             includeRAG: config.includeRAG,
-            reportTitle: 'KPI Report - ' + moment(config.startDate).format('MMM YYYY') + ' to ' + moment(config.endDate).format('MMM YYYY')
+            reportTitle: 'KPI Report - ' + moment(config.startDate).format('MMM YYYY') + ' to ' + moment(config.endDate).format('MMM YYYY'),
+            watermark: config.watermark || '', // Optional watermark text
+            watermarkAlpha: config.watermarkAlpha || 30, // Watermark opacity
+            companyLogoUrl: config.companyLogoUrl || '', // Company logo URL
+            baseUrl: window.location.origin, // Base URL for drill-down links
+            chartImages: chartImages // Chart images as base64
         }).done(function(result) {
             app.downloadTempFile(result);
             abp.notify.success('PDF generated successfully');

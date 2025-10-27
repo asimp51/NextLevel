@@ -200,7 +200,7 @@
 </style>
 
 
-<div class="modal-body">
+<div class="modal-body" id="ProjectFileInformationsModal">
 	<div id="KPIInformationsTab">
 		<form name="KPIInformationsForm" role="form" novalidate class="form-validation">
 
@@ -527,7 +527,14 @@
 	</div>
 </div>
 <script type="text/javascript">
-
+	 $('#ProjectFileInformationsModal').slimScroll(
+		   {
+			   position: 'right',
+			   height: '550px',
+			   railVisible: true,
+			   alwaysVisible: true,
+			   //    start:'bottom'
+		   });
 	var data = @Html.Raw(Json.Serialize(Model.KPIlistUserList));
 
 	

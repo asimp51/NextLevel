@@ -988,3 +988,6 @@ When making KPI module changes, verify:
 
 ## Document management
 - RISK ERM Assessment
+- Severity    Code    Description    Project    File    Line    Error (active)    CS1038    #endregion directive expected    GRC.Application    C:\Users\Asim Khan\source\repos\asimp51\NextLevel\src\GRC.Application\KPIManagement\KPIsAppService.cs    4043    
+Suppression State
+- RiskVC

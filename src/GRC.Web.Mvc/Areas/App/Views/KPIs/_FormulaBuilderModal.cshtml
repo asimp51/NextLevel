@@ -4,6 +4,33 @@
     ViewBag.Title = "Formula Builder";
 }
 
+<style>
+    /* Ensure autocomplete dropdown appears above modal */
+    .ui-autocomplete {
+        z-index: 10000 !important;
+        max-height: 300px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        background: white !important;
+        border: 1px solid #ccc !important;
+        list-style: none !important;
+        padding: 0 !important;
+        margin: 2px 0 0 0 !important;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.2) !important;
+    }
+
+    .ui-autocomplete .ui-menu-item {
+        padding: 8px 12px !important;
+        cursor: pointer !important;
+        border-bottom: 1px solid #eee !important;
+    }
+
+    .ui-autocomplete .ui-menu-item:hover,
+    .ui-autocomplete .ui-menu-item.ui-state-focus {
+        background-color: #f0f0f0 !important;
+    }
+</style>
+
 <div class="modal-header">
     <h5 class="modal-title">
         <i class="fas fa-calculator"></i> KPI Formula Builder
@@ -13,7 +40,7 @@
     </button>
 </div>
 
-<div class="modal-body">
+<div class="modal-body" id="ProjectFileInformationsModal">
     <div class="row">
         <!-- Formula Editor -->
         <div class="col-md-12">
@@ -112,3 +139,13 @@
 </div>
 
 <script src="~/view-resources/Areas/App/Views/KPIs/_FormulaBuilderModal.js" asp-append-version="true"></script>
+<script>
+    $('#ProjectFileInformationsModal').slimScroll(
+           {
+               position: 'right',
+               height: '550px',
+               railVisible: true,
+               alwaysVisible: true,
+               //    start:'bottom'
+           });
+</script>
