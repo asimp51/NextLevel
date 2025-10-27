@@ -1086,7 +1086,7 @@
             // 
             // objectDataSource2
             // 
-            this.objectDataSource2.DataSource = typeof(GRC.Web.Areas.App.DataSources.AuditDataSource);
+            this.objectDataSource2.DataSourceType = null;
             this.objectDataSource2.Name = "objectDataSource2";
             // 
             // table3
