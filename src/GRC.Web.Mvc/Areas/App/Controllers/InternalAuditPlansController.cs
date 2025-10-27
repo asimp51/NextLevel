@@ -1,45 +1,47 @@
-﻿using System;
-using System.Threading.Tasks;
+﻿using Abp.Application.Services.Dto;
 using Abp.AspNetCore.Mvc.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using GRC.Web.Areas.App.Models.InternalAuditPlans;
-using GRC.Web.Controllers;
-using GRC.Authorization;
-using GRC.InternalAudit;
-using GRC.InternalAudit.Dtos;
-using Abp.Application.Services.Dto;
-using Abp.Extensions;
+using Abp.Authorization.Users;
 using Abp.Dapper.Repositories;
 using Abp.Domain.Repositories;
-using Abp.Organizations;
-using GRC.LookUps;
-using GRC.Authorization.Users;
-using System.Linq;
-using System.Linq.Dynamic.Core;
-using System.Collections.Generic;
-using GRC.LookUps.Dtos;
-using GRC.Web.Areas.App.Models.InternalAuditSchedules;
-using Abp.Authorization.Users;
-using GRC.QMS.App.InternalAudit;
-using GRC.QMS.App.InternalAudit.Dtos;
-using GRC.Web.Areas.App.Models.ChecklistDetails;
-using GRC.Web.Areas.App.Models.AuditQuestions;
-using GRC.QMS.InternalAudit.Question.Dtos;
-using GRC.QMS.InternalAudit.Question;
-using GRC.Authorization.Roles;
-using Newtonsoft.Json;
-using Microsoft.EntityFrameworkCore;
 using Abp.Domain.Uow;
-using GRC.Authorization.Users.Dto;
-using GRC.Web.Session;
+using Abp.Extensions;
+using Abp.Organizations;
 using Abp.UI;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using ChartJSCore.Models;
 using DocumentFormat.OpenXml.Bibliography;
-using OpenXmlPowerTools;
+using GRC.Authorization;
+using GRC.Authorization.Roles;
+using GRC.Authorization.Users;
+using GRC.Authorization.Users.Dto;
+using GRC.InternalAudit;
+using GRC.InternalAudit.Dtos;
+using GRC.LookUps;
+using GRC.LookUps.Dtos;
 using GRC.MRM;
+using GRC.QMS.App.InternalAudit;
+using GRC.QMS.App.InternalAudit.Dtos;
+using GRC.QMS.InternalAudit.Question;
+using GRC.QMS.InternalAudit.Question.Dtos;
+using GRC.Web.Areas.App.Models.AuditQuestions;
+using GRC.Web.Areas.App.Models.ChecklistDetails;
+using GRC.Web.Areas.App.Models.InternalAuditPlans;
+using GRC.Web.Areas.App.Models.InternalAuditSchedules;
+using GRC.Web.Controllers;
+using GRC.Web.Session;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.CodeAnalysis;
+using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json;
+using OpenXmlPowerTools;
 using Org.BouncyCastle.Pkcs;
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Linq.Dynamic.Core;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -1409,6 +1411,9 @@ namespace GRC.Web.Areas.App.Controllers
     
         public async Task<ActionResult> AuditPlanReport(int id)
         {
+            var requestCulture = HttpContext.Features.Get<Microsoft.AspNetCore.Localization.IRequestCultureFeature>();
+            var culture = requestCulture?.RequestCulture.Culture.Name;         // e.g. "ar"
+            var uiCulture = requestCulture?.RequestCulture.UICulture.Name;
             var data = await _internalAuditPlansAppService.GetPlanActivitiesForReport(id);
             var internalAuditSchedules = await _internalAuditPlansAppService.GetAuditPlanReportData(id, AbpSession.UserId, AbpSession.TenantId);
 
@@ -1417,7 +1422,22 @@ namespace GRC.Web.Areas.App.Controllers
 
             var report = new PredefinedReports.AuditPlanReport();
             report.DataSource = new List<GetInternalAuditScheduleForViewDto> { internalAuditSchedules };
-            return View(report);
+
+            if (culture == "en")
+            {
+
+                return View(report);
+            }
+            else
+            {
+                report.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
+                report.RightToLeftLayout = DevExpress.XtraReports.UI.RightToLeftLayout.Yes;
+                Thread.CurrentThread.CurrentUICulture = new CultureInfo("ar-SA");
+                Thread.CurrentThread.CurrentCulture = new CultureInfo("ar-SA");
+                report.ApplyLocalization(Thread.CurrentThread.CurrentUICulture);
+                return View(report);
+            }
+               
         }
 
         public async Task<string> GetAuditTeamsReport(int id)
