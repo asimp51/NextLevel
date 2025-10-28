@@ -118,8 +118,13 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="xrLabel40.ExpressionBindings" xml:space="preserve">
-    <value>'The contents of this document are confidential and intended solely for the use of '+[LoginInformations].[Tenant].[Name]+' and its authorized recipients. This document and any accompanying materials are privileged and may contain proprietary information. The information contained herein should not be shared with third parties without prior written consent from the document owner.
-' 
+    <value>Iif(?Culture == 'en','The contents of this document are confidential and intended solely for the use of '+[LoginInformations].[Tenant].[Name]+' and its authorized recipients. This document and any accompanying materials are privileged and may contain proprietary information. The information contained herein should not be shared with third parties without prior written consent from the document owner.
+'
+ ,'تُعتبر محتويات هذه الوثيقة سرية ومعدّة حصريًا لاستخدام '+[LoginInformations].[Tenant].[Name]+' والمستلمين المخوّلين له. هذه الوثيقة وأي مواد مرافقة لها محمية بموجب الامتياز وقد تحتوي على معلومات مملوكة. لا يجوز مشاركة المعلومات الواردة هنا مع أطراف ثالثة دون موافقة خطية مسبقة من مالك الوثيقة.
+
+')
+
+
 </value>
   </data>
   <data name="xrPictureBox3.ImageSource" xml:space="preserve">

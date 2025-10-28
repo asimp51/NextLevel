@@ -1419,25 +1419,29 @@ namespace GRC.Web.Areas.App.Controllers
 
             internalAuditSchedules.LoginInformations = await _sessionCache.GetCurrentLoginInformationsAsync();
             internalAuditSchedules.InternalAuditPlan.InternalAuditActivities = data;
-
             var report = new PredefinedReports.AuditPlanReport();
             report.DataSource = new List<GetInternalAuditScheduleForViewDto> { internalAuditSchedules };
+           
+            report.Parameters["Culture"].Value = Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName;
+            // Example result: "en" or "ar"
 
             if (culture == "en")
             {
 
                 return View(report);
             }
-            else
+            else if(culture == "ar")
             {
                 report.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
                 report.RightToLeftLayout = DevExpress.XtraReports.UI.RightToLeftLayout.Yes;
                 Thread.CurrentThread.CurrentUICulture = new CultureInfo("ar-SA");
                 Thread.CurrentThread.CurrentCulture = new CultureInfo("ar-SA");
                 report.ApplyLocalization(Thread.CurrentThread.CurrentUICulture);
+                
                 return View(report);
             }
-               
+            
+                return View(report);
         }
 
         public async Task<string> GetAuditTeamsReport(int id)

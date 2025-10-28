@@ -82,6 +82,7 @@
             this.groupHeaderBand1 = new DevExpress.XtraReports.UI.GroupHeaderBand();
             this.xrLabel7 = new DevExpress.XtraReports.UI.XRLabel();
             this.PageHeader = new DevExpress.XtraReports.UI.PageHeaderBand();
+            this.Culture = new DevExpress.XtraReports.Parameters.Parameter();
             ((System.ComponentModel.ISupportInitialize)(this.xrTable3)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrTable1)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.objectDataSource1)).BeginInit();
@@ -622,6 +623,11 @@
             this.xrLabel8});
             this.PageHeader.Name = "PageHeader";
             // 
+            // Culture
+            // 
+            this.Culture.Name = "Culture";
+            this.Culture.Visible = false;
+            // 
             // AuditPlanReport
             // 
             this.Bands.AddRange(new DevExpress.XtraReports.UI.Band[] {
@@ -640,6 +646,7 @@
             new DevExpress.XtraReports.Localization.LocalizationItem(this, "Default", "Font", new System.Drawing.Font("Calibri", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)))),
             new DevExpress.XtraReports.Localization.LocalizationItem(this, "Default", "Margins", new System.Drawing.Printing.Margins(100, 100, 51, 0)),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.BottomMargin, "Default", "HeightF", 0.2773709F),
+            new DevExpress.XtraReports.Localization.LocalizationItem(this.Culture, "Default", "Description", "Culture"),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.Detail, "Default", "HeightF", 42.36111F),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.groupHeaderBand1, "Default", "HeightF", 42.47911F),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.PageHeader, "Default", "HeightF", 125.0576F),
@@ -759,7 +766,7 @@
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrPageInfo3, "Default", "SizeF", new System.Drawing.SizeF(56.66522F, 35.41667F)),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrPictureBox1, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(163.4722F, 56.25F)),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrPictureBox1, "Default", "SizeF", new System.Drawing.SizeF(320.5555F, 76.38889F)),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrPictureBox3, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(0F, 248.6111F)),
+            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrPictureBox3, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(0F, 273.6111F)),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrPictureBox3, "Default", "SizeF", new System.Drawing.SizeF(649.9999F, 404.8611F)),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrPictureBox7, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(459.722F, 0F)),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrPictureBox7, "Default", "SizeF", new System.Drawing.SizeF(190.2778F, 53.21369F)),
@@ -790,6 +797,10 @@
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrTableCell9, "Default", "Weight", 0.61538461538461542D),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrTableRow1, "Default", "Weight", 1D),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrTableRow3, "Default", "Weight", 1D)});
+            this.ParameterPanelLayoutItems.AddRange(new DevExpress.XtraReports.Parameters.ParameterPanelLayoutItem[] {
+            new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.Culture, DevExpress.XtraReports.Parameters.Orientation.Horizontal)});
+            this.Parameters.AddRange(new DevExpress.XtraReports.Parameters.Parameter[] {
+            this.Culture});
             this.Version = "22.1";
             ((System.ComponentModel.ISupportInitialize)(this.xrTable3)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrTable1)).EndInit();
@@ -852,5 +863,6 @@
         private DevExpress.XtraReports.UI.PageHeaderBand PageHeader;
         private DevExpress.XtraReports.UI.XRLabel xrLabel9;
         private DevExpress.XtraReports.UI.XRPageBreak xrPageBreak2;
+        private DevExpress.XtraReports.Parameters.Parameter Culture;
     }
 }
