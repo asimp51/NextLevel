@@ -23,6 +23,7 @@ using GRC.Web.Areas.App.Models.InternalAuditSchedules;
 using GRC.Web.Areas.App.PredefinedReports;
 using GRC.Web.Controllers;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.EntityFrameworkCore;
@@ -261,26 +262,52 @@ namespace GRC.Web.Areas.App.Controllers
 
 		public async Task<ActionResult> Report(int id, int Type)
 		{
-			var output = await _internalAuditSchedulesAppService.GetAuditReport(id, Type);
-			//  var reportdata = await _risksAppService.GetTestTReport();
+            var requestCulture = HttpContext.Features
+                                .Get<Microsoft.AspNetCore.Localization.IRequestCultureFeature>();
+            var culture = requestCulture?.RequestCulture.Culture.Name;         // e.g. "ar"
+            var uiCulture = requestCulture?.RequestCulture.UICulture.Name;
+           
+            var report = new PredefinedReports.AuditReport();
+            if (uiCulture == "en-US")
+			{
+                var output = await _internalAuditSchedulesAppService.GetAuditReport(id, Type);
+                report.DataSource = new List<AuditReportTypeDataViewModel> { output };
+                return View(report);
+            }
+			else
+			{
+
+                var output = await _internalAuditSchedulesAppService.GetAuditReport(id, Type);
+                report.DataSource = new List<AuditReportTypeDataViewModel> { output };
+                report.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
+                report.RightToLeftLayout = DevExpress.XtraReports.UI.RightToLeftLayout.Yes;
+                Thread.CurrentThread.CurrentUICulture = new CultureInfo("ar-SA");
+                Thread.CurrentThread.CurrentCulture = new CultureInfo("ar-SA");
+                report.ApplyLocalization(Thread.CurrentThread.CurrentUICulture);
+                return View(report);
+            }
+            //       var output = await _internalAuditSchedulesAppService.GetAuditReport(id, Type);
+            //       khubaib
+            //  var reportdata = await _risksAppService.GetTestTReport();
 
 
-			var report = new PredefinedReports.AuditReport();
-			//using (var ms = new MemoryStream(reportdata.Report.ReportLayout))
-			//{
-			//    report.LoadLayoutFromXml(ms);
-			//}
-			// Set the parameter value  
-			//    report.Parameters["ReportId"].Value = id;
-			report.DataSource = new List<AuditReportTypeDataViewModel> { output };
-			
-			// Pass the report to the view  
-			//ViewData["Report"] = report;
+            //	var report = new PredefinedReports.AuditReport();
+            //       khubaib
+            //using (var ms = new MemoryStream(reportdata.Report.ReportLayout))
+            //{
+            //    report.LoadLayoutFromXml(ms);
+            //}
+            // Set the parameter value  
+            //    report.Parameters["ReportId"].Value = id;
+            //   report.DataSource = new List<AuditReportTypeDataViewModel> { output };
+            //       khubaib
+            // Pass the report to the view  
+            //ViewData["Report"] = report;
 
-			//HttpContext.Session.SetString("AuditReportId", id.ToString());
-			//HttpContext.Session.SetString("Type", Type.ToString());
+            //HttpContext.Session.SetString("AuditReportId", id.ToString());
+            //HttpContext.Session.SetString("Type", Type.ToString());
 
-			return View(report);
+          
 		}
 
 		[HttpPost]
