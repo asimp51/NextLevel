@@ -205,3 +205,66 @@
 #activityHistory .badge {
     font-size: 85%;
 }
+
+/* Activity Sidebar Card Styles */
+.activity-sidebar-list .card {
+    transition: transform 0.2s, box-shadow 0.2s;
+    border: 1px solid #e3e6f0;
+}
+
+.activity-sidebar-list .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1) !important;
+}
+
+.activity-sidebar-list .badge-pill {
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.activity-sidebar-list .badge-success {
+    background-color: #1cc88a;
+}
+
+.activity-sidebar-list .badge-danger {
+    background-color: #e74a3b;
+}
+
+.activity-sidebar-list .badge-info {
+    background-color: #36b9cc;
+}
+
+.activity-sidebar-list .badge-warning {
+    background-color: #f6c23e;
+}
+
+.activity-sidebar-list .badge-secondary {
+    background-color: #858796;
+}
+
+#activitySidebar {
+    max-height: 500px;
+    overflow-y: auto;
+}
+
+/* Custom scrollbar for activity sidebar */
+#activitySidebar::-webkit-scrollbar {
+    width: 6px;
+}
+
+#activitySidebar::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+#activitySidebar::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 10px;
+}
+
+#activitySidebar::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}

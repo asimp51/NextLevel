@@ -19,7 +19,6 @@ using GRC.Storage;
 
 namespace GRC.KPIManagement
 {
-    [AbpAuthorize(AppPermissions.Pages_KPIReportTemplates)]
     public class KPIReportTemplatesAppService : GRCAppServiceBase, IKPIReportTemplatesAppService
     {
         private readonly IRepository<KPIReportTemplate> _kpiReportTemplateRepository;
@@ -91,7 +90,6 @@ namespace GRC.KPIManagement
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_KPIReportTemplates_Edit)]
         public async Task<GetKPIReportTemplateForEditOutput> GetKPIReportTemplateForEdit(EntityDto input)
         {
             var kpiReportTemplate = await _kpiReportTemplateRepository.FirstOrDefaultAsync(input.Id);
@@ -119,7 +117,6 @@ namespace GRC.KPIManagement
             }
         }
 
-        [AbpAuthorize(AppPermissions.Pages_KPIReportTemplates_Create)]
         protected virtual async Task Create(CreateOrEditKPIReportTemplateDto input)
         {
             var kpiReportTemplate = ObjectMapper.Map<KPIReportTemplate>(input);
@@ -133,7 +130,6 @@ namespace GRC.KPIManagement
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_KPIReportTemplates_Edit)]
         protected virtual async Task Update(CreateOrEditKPIReportTemplateDto input)
         {
             var kpiReportTemplate = await _kpiReportTemplateRepository.FirstOrDefaultAsync((int)input.Id);
@@ -141,12 +137,10 @@ namespace GRC.KPIManagement
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_KPIReportTemplates_Delete)]
         public async Task Delete(EntityDto input)
         {
             await _kpiReportTemplateRepository.DeleteAsync(input.Id);
         }
-        [AbpAuthorize(AppPermissions.Pages_KPIReportTemplates)]
         public async Task<List<KPIReportTemplateUserLookupTableDto>> GetAllUserForTableDropdown()
         {
             return await _lookup_userRepository.GetAll()
