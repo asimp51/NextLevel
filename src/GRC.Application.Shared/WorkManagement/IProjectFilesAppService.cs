@@ -53,5 +53,8 @@ namespace GRC.WorkManagement
 		// ViewProjectFileModal Methods
 		Task UpdateViewModalData(UpdateViewModalDataInput input);
 
+		// Activity History
+		Task<List<ActivityHistoryDto>> GetProjectFileActivityHistory(int projectFileId);
+
     }
 }

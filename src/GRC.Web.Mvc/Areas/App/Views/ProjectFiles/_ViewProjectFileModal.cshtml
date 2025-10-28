@@ -26,7 +26,7 @@
 
 </div>
 
-<div class="modal-body">
+<div class="modal-body" id="ProjectFileInformationsModal">
     <form name="ProjectFileInformationsForm" role="form" novalidate class="form-validation">
        
 
@@ -117,80 +117,100 @@
                         </div>
                         <div class="card mb-g">
                             <div class="card-body pb-0 px-4">
-                                <h3>
-                                    @L("Otherversions")
-                                </h3>
-                                <table id="FileHistoryVersion" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
-                                    <thead>
-                                        <tr>
-                                            <th>@L("FileName")</th>
-                                            <th>@L("CreationTime")</th>
-                                            <th>@L("Status")</th>
+                                <!-- Tabs for Version History and Activity History -->
+                                <ul class="nav nav-tabs mb-3" role="tablist">
+                                    <li class="nav-item">
+                                        <a class="nav-link active" id="version-tab" data-toggle="tab" href="#versionHistory" role="tab">
+                                            <i class="fa fa-history mr-1"></i>@L("Otherversions")
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" id="activity-tab" data-toggle="tab" href="#activityHistory" role="tab">
+                                            <i class="fa fa-list-alt mr-1"></i>@L("ActivityHistory")
+                                        </a>
+                                    </li>
+                                </ul>
 
-                                            <th>@L("Restore")</th>
-                                            <th>@L("Actions")</th>
-
-                                        </tr>
-                                    </thead>
-                                    <tbody class="fw-bold text-gray-600">
-                                        @if (Model.ProjectFiles.Count > 0)
-                                        {
-                                            @foreach (var itm in Model.ProjectFiles)
-                                            {
+                                <div class="tab-content">
+                                    <!-- Version History Tab -->
+                                    <div class="tab-pane fade show active" id="versionHistory" role="tabpanel">
+                                        <table id="FileHistoryVersion" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
+                                            <thead>
                                                 <tr>
-                                                    <td>
-                                                  @await Component.InvokeAsync("DocumentStatus", new {
-    resolutionStatus = itm.ResolutionStatus,
-    currentFile = itm.CurrentFile,
-    dueDate = itm.DueDate,
-    size = "ball"
-})
-                                            @itm.DocumentName
-
-
-                                                    </td>
-
-                                                    <td>
-                                                        @itm.CreationTime.ToLocalTime().ToString("f")
-                                                    </td>
-                                                    <td>
-                                            @await Component.InvokeAsync("DocumentStatus", new {
-                                                                                        resolutionStatus = itm.ResolutionStatus,
-                                                                                        currentFile = itm.CurrentFile,
-                                                                                        dueDate = itm.DueDate,
-                                                                                        size = "badge"
-                                                                                        })
-
-                                                    </td>
-                                                    <!--end::Name=-->
-                                                    <!--begin::Size-->
-                                                    @*<td>-</td>*@
-                                                    <!--end::Size-->
-                                                    <!--begin::Members-->
-                                                    <td>
-                                                        <a href="#" id="@itm.Id" class="restore"><i class="fas fa-undo"></i></a>
-                                                    </td>
-
-                                                    <td>
-                                                        <a asp-action="DownloadFile" asp-route-id="@itm.Id" target="_blank" class="mr-2"><i class="fas fa-download"></i></a>
-                                                        @if (itm.ParentId != null)
+                                                    <th>@L("FileName")</th>
+                                                    <th>@L("CreationTime")</th>
+                                                    <th>@L("Status")</th>
+                                                    <th>@L("Restore")</th>
+                                                    <th>@L("Actions")</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody class="fw-bold text-gray-600">
+                                                @if (Model.ProjectFiles.Count > 0)
+                                                {
+                                                    @foreach (var itm in Model.ProjectFiles)
+                                                    {
+                                                        <tr>
+                                                            <td>
+                                                                @await Component.InvokeAsync("DocumentStatus", new {
+                                                                resolutionStatus = itm.ResolutionStatus,
+                                                                                                        currentFile = itm.CurrentFile,
+                                                                                                        dueDate = itm.DueDate,
+                                                                                                        size = "ball"
+                                                                                                        })
+                                                    @itm.DocumentName
+                                                </td>
+                                                <td>@itm.CreationTime.ToLocalTime().ToString("f")</td>
+                                                <td>
+                                                    @await Component.InvokeAsync("DocumentStatus", new {
+                                                                                                        resolutionStatus = itm.ResolutionStatus,
+                                                                                                        currentFile = itm.CurrentFile,
+                                                                                                        dueDate = itm.DueDate,
+                                                                                                        size = "badge"
+                                                                                                        })
+                                                </td>
+                                                <td>
+                                                    <a href="#" id="@itm.Id" class="restore"><i class="fas fa-undo"></i></a>
+                                                </td>
+                                                <td>
+                                                    <a asp-action="DownloadFile" asp-route-id="@itm.Id" target="_blank" class="mr-2"><i class="fas fa-download"></i></a>
+                                                    @if (itm.ParentId != null)
                                                         {
                                                             <a href="#" id="@itm.Id" class="delete"><i class="fas fa-trash-alt"></i></a>
                                                         }
                                                     </td>
-                                                    <!--end::Actions-->
                                                 </tr>
-
                                             }
+                                                                                        }
+                                                                                        else
+                                            {
+                                                <tr><td colspan="5" style="text-align:center">@L("NoRecordFound")</td></tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
 
-                                        }
-                                        else
-                                        {
-                                            <tr><td colspan="4" style="text-align:center">No record found</td></tr>
-                                        }
-                                    </tbody>
+                                <!-- Activity History Tab -->
+                                <div class="tab-pane fade" id="activityHistory" role="tabpanel">
+                                    <table class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100">
+                                        <thead>
+                                            <tr>
+                                                <th width="20%">@L("Date")</th>
+                                                <th width="20%">@L("User")</th>
+                                                <th width="30%">@L("Activity")</th>
+                                                <th width="30%">@L("Details")</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="activityHistoryBody">
+                                            <tr>
+                                                <td colspan="4" class="text-center">
+                                                    <i class="fa fa-spinner fa-spin mr-2"></i>@L("Loading")...
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
 
-                                </table>
                             </div>
                         </div>
                     @* Custom Workflow Display Section *@
@@ -220,6 +240,16 @@
                                         </div>
                                         <a href="#" id="@Model.ProjectFile.Id" class="text-muted reminder"><span class="fas fa-bell mr-1"></span>@L("AddNewReminder")</a>
                                     </div>
+                                <!-- Activity History Sidebar Section (NEW) -->
+                                <div class="col-12 mb-3">
+                                    <h3 class="text-primary">@L("RecentActivity")</h3>
+                                    <div id="activitySidebar" style="max-height: 400px; overflow-y: auto;">
+                                        <p class="text-center text-muted">
+                                            <i class="fa fa-spinner fa-spin mr-2"></i>@L("Loading")...
+                                        </p>
+                                    </div>
+                                </div>
+
                                     <div class="col-12  mb-3">
                                         <h3 class="text-primary">@L("SharedTo")</h3>
                                         <a href="#" id="@Model.ProjectFile.Id" class="text-muted edit"><span class="fas fa-share-alt mr-1"></span>@L("Edit")</a>
@@ -500,4 +530,15 @@
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
 
 }
+
+<script>
+    $('#ProjectFileInformationsModal').slimScroll(
+           {
+               position: 'right',
+               height: '550px',
+               railVisible: true,
+               alwaysVisible: true,
+               //    start:'bottom'
+           });
+</script>
 

@@ -11,11 +11,14 @@ using Abp.Net.Mail;
 using Abp.Notifications;
 using Abp.RealTime;
 using Abp.UI;
+using Abp.EntityHistory;
+using Abp.Events.Bus.Entities;
 using GRC.Authorization;
 using GRC.Authorization.Users;
 using GRC.Authorization.Users.Dto;
 using GRC.Authorization.Users.Importing;
 using GRC.Chat;
+using GRC.Common;
 using GRC.DocumentControl;
 using GRC.Dto;
 using GRC.FileStorage;
@@ -61,9 +64,13 @@ namespace GRC.WorkManagement
         private readonly IUnitOfWorkManager _unitOfWorkManager;
         private readonly IBlobMethods _blobMethods;
         protected readonly IBackgroundJobManager BackgroundJobManager;
+        private readonly IRepository<EntityChange, long> _entityChangeRepository;
+        private readonly IRepository<EntityChangeSet, long> _entityChangeSetRepository;
+        private readonly IRepository<EntityPropertyChange, long> _entityPropertyChangeRepository;
+        private readonly IRepository<ApplicationReminder> _applicationReminderRepository;
 
 
-        public ProjectFilesAppService(IBackgroundJobManager backgroundJobManager,IBlobMethods blobMethods,IUnitOfWorkManager unitOfWorkManager, IRepository<TypeOfChange, int> lookup_typeOfChangeRepository,IRepository<ManagementOfChange> managementOfChangeRepository,IOnlineClientManager<ChatChannel> onlineClientManager,IChatCommunicator chatCommunicator,IRepository<GRC.DocumentControl.DocumentManagement> documentManagementRepository,IRepository<User, long> lookup_userRepository,UserManager userManager,IAppNotifier appNotifier, IUserEmailer userEmailer, IEmailSender emailSender,IRepository<ProjectFileWorkflow> projectFileWorkflowRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<ProjectFile> projectFileRepository, IProjectFilesExcelExporter projectFilesExcelExporter, IRepository<Project, int> lookup_projectRepository)
+        public ProjectFilesAppService(IBackgroundJobManager backgroundJobManager,IBlobMethods blobMethods,IUnitOfWorkManager unitOfWorkManager, IRepository<TypeOfChange, int> lookup_typeOfChangeRepository,IRepository<ManagementOfChange> managementOfChangeRepository,IOnlineClientManager<ChatChannel> onlineClientManager,IChatCommunicator chatCommunicator,IRepository<GRC.DocumentControl.DocumentManagement> documentManagementRepository,IRepository<User, long> lookup_userRepository,UserManager userManager,IAppNotifier appNotifier, IUserEmailer userEmailer, IEmailSender emailSender,IRepository<ProjectFileWorkflow> projectFileWorkflowRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<ProjectFile> projectFileRepository, IProjectFilesExcelExporter projectFilesExcelExporter, IRepository<Project, int> lookup_projectRepository, IRepository<EntityChange, long> entityChangeRepository, IRepository<EntityChangeSet, long> entityChangeSetRepository, IRepository<EntityPropertyChange, long> entityPropertyChangeRepository, IRepository<ApplicationReminder> applicationReminderRepository)
         {
             BackgroundJobManager = backgroundJobManager;
             _projectFileRepository = projectFileRepository;
@@ -83,6 +90,10 @@ namespace GRC.WorkManagement
             _lookup_typeOfChangeRepository = lookup_typeOfChangeRepository;
             _unitOfWorkManager = unitOfWorkManager;
             _blobMethods = blobMethods;
+            _entityChangeRepository = entityChangeRepository;
+            _entityChangeSetRepository = entityChangeSetRepository;
+            _entityPropertyChangeRepository = entityPropertyChangeRepository;
+            _applicationReminderRepository = applicationReminderRepository;
         }
 
         public async Task<PagedResultDto<GetProjectFileForViewDto>> GetAll(GetAllProjectFilesInput input)
@@ -1710,6 +1721,257 @@ namespace GRC.WorkManagement
             projectFile.DueDate = input.DueDate;
 
             await _projectFileRepository.UpdateAsync(projectFile);
+        }
+
+        /// <summary>
+        /// Get complete activity history for a ProjectFile
+        /// Combines: Entity Changes, Workflow Actions, and Reminders
+        /// Uses ASP.NET Zero's built-in audit logging system
+        /// </summary>
+        public async Task<List<ActivityHistoryDto>> GetProjectFileActivityHistory(int projectFileId)
+        {
+            var activities = new List<ActivityHistoryDto>();
+
+            // 1. Entity Changes (Created, Updated, Deleted) from ABP Audit System
+            var entityChanges = await (
+                from ec in _entityChangeRepository.GetAll()
+                join ecs in _entityChangeSetRepository.GetAll() on ec.EntityChangeSetId equals ecs.Id
+                join u in _lookup_userRepository.GetAll() on ecs.UserId equals u.Id
+                where ec.EntityTypeFullName == "GRC.WorkManagement.ProjectFile"
+                      && ec.EntityId == projectFileId.ToString()
+                select new
+                {
+                    ActivityDate = ec.ChangeTime,
+                    UserId = ecs.UserId,
+                    UserName = u.Name + " " + u.Surname,
+                    ChangeType = ec.ChangeType,
+                    EntityChangeId = ec.Id
+                }
+            ).ToListAsync();
+
+            // Process entity changes
+            foreach (var change in entityChanges)
+            {
+                // Get property changes for this entity change
+                var propertyChanges = await _entityPropertyChangeRepository.GetAll()
+                    .Where(epc => epc.EntityChangeId == change.EntityChangeId)
+                    .ToListAsync();
+
+                var details = propertyChanges.Any()
+                    ? string.Join(", ", propertyChanges.Select(pc =>
+                        $"{pc.PropertyName}: {pc.OriginalValue} → {pc.NewValue}"))
+                    : null;
+
+                string activityType, icon, colorClass, description;
+
+                switch (change.ChangeType)
+                {
+                    case EntityChangeType.Created:
+                        activityType = "DocumentCreated";
+                        icon = "fa-file-upload";
+                        colorClass = "success";
+                        description = L("DocumentCreated");
+                        break;
+                    case EntityChangeType.Updated:
+                        activityType = "DocumentUpdated";
+                        icon = "fa-edit";
+                        colorClass = "info";
+                        description = L("DocumentUpdated");
+                        break;
+                    case EntityChangeType.Deleted:
+                        activityType = "DocumentDeleted";
+                        icon = "fa-trash";
+                        colorClass = "danger";
+                        description = L("DocumentDeleted");
+                        break;
+                    default:
+                        activityType = "DocumentChanged";
+                        icon = "fa-sync";
+                        colorClass = "secondary";
+                        description = "Document changed";
+                        break;
+                }
+
+                activities.Add(new ActivityHistoryDto
+                {
+                    Id = change.EntityChangeId,
+                    ActivityDate = change.ActivityDate,
+                    UserId = change.UserId,
+                    UserName = change.UserName,
+                    ActivityType = activityType,
+                    Icon = icon,
+                    ColorClass = colorClass,
+                    Description = description,
+                    Details = details
+                });
+            }
+
+            // 2. Workflow Actions - Include ALL workflow changes (assigned, approved, rejected, etc.)
+            var workflowActions = await (
+                from pfw in _projectFileWorkflowRepository.GetAll()
+                join u in _lookup_userRepository.GetAll() on pfw.UserId equals u.Id
+                where pfw.ProjectFileId == projectFileId
+                select new
+                {
+                    CreationTime = pfw.CreationTime,
+                    LastModificationTime = pfw.LastModificationTime,
+                    UserId = pfw.UserId,
+                    UserName = u.Name + " " + u.Surname,
+                    Status = pfw.Status,
+                    Comment = pfw.Comment,
+                    StageNumber = pfw.StageNumber,
+                    StageName = pfw.StageName,
+                    WorkflowStepType = pfw.WorkflowStepType,
+                    IsAcknowledged = pfw.IsAcknowledged,
+                    IsReviewed = pfw.IsReviewed,
+                    IsSigned = pfw.IsSigned,
+                    ActivateFlow = pfw.ActivateFlow,
+                    WorkflowId = pfw.Id
+                }
+            ).ToListAsync();
+
+            // Process workflow actions
+            foreach (var action in workflowActions)
+            {
+                // 1. Workflow Assignment (when user was added to workflow)
+                if (action.CreationTime != null)
+                {
+                    var workflowTypeText = action.WorkflowStepType switch
+                    {
+                        1 => "Approval",
+                        2 => "Acknowledgement",
+                        3 => "Review",
+                        4 => "eSign",
+                        5 => "DocuSign",
+                        6 => "eID",
+                        _ => "Workflow"
+                    };
+
+                    var assignmentDescription = action.StageName != null
+                        ? $"Assigned to {workflowTypeText} workflow - {action.StageName}"
+                        : $"Assigned to {workflowTypeText} workflow";
+
+                    activities.Add(new ActivityHistoryDto
+                    {
+                        Id = action.WorkflowId,
+                        ActivityDate = action.CreationTime,
+                        UserId = action.UserId,
+                        UserName = action.UserName,
+                        ActivityType = "WorkflowAssigned",
+                        Icon = "fa-user-plus",
+                        ColorClass = "secondary",
+                        Description = assignmentDescription,
+                        Details = action.ActivateFlow == true ? "Active" : "Pending activation",
+                        StageNumber = action.StageNumber,
+                        StageName = action.StageName,
+                        WorkflowStatus = action.Status
+                    });
+                }
+
+                // 2. Workflow Action (when user took action - approve/reject/acknowledge/review/sign)
+                if (action.Status.HasValue || action.IsAcknowledged == true || action.IsReviewed == true || action.IsSigned == true)
+                {
+                    string activityType, icon, colorClass, description;
+
+                    if (action.WorkflowStepType == 2 && action.IsAcknowledged == true) // Acknowledgement
+                    {
+                        activityType = "DocumentAcknowledged";
+                        icon = "fa-check-circle";
+                        colorClass = "info";
+                        description = L("DocumentAcknowledged");
+                    }
+                    else if (action.WorkflowStepType == 3 && action.IsReviewed == true) // Review
+                    {
+                        activityType = "DocumentReviewed";
+                        icon = "fa-eye";
+                        colorClass = "info";
+                        description = L("DocumentReviewed");
+                    }
+                    else if (action.WorkflowStepType == 4 && action.IsSigned == true) // eSign
+                    {
+                        activityType = "DocumentSigned";
+                        icon = "fa-signature";
+                        colorClass = "success";
+                        description = L("DocumentSigned");
+                    }
+                    else if (action.Status == 1) // Approved
+                    {
+                        activityType = "WorkflowApproved";
+                        icon = "fa-check";
+                        colorClass = "success";
+                        description = action.StageName != null
+                            ? string.Format(L("ApprovedStage"), action.StageName)
+                            : L("DocumentApproved");
+                    }
+                    else if (action.Status == 2) // Rejected
+                    {
+                        activityType = "WorkflowRejected";
+                        icon = "fa-times";
+                        colorClass = "danger";
+                        description = action.StageName != null
+                            ? string.Format(L("RejectedStage"), action.StageName)
+                            : L("DocumentRejected");
+                    }
+                    else
+                    {
+                        continue; // Skip if no recognizable action
+                    }
+
+                    activities.Add(new ActivityHistoryDto
+                    {
+                        Id = action.WorkflowId,
+                        ActivityDate = action.LastModificationTime ?? action.CreationTime,
+                        UserId = action.UserId,
+                        UserName = action.UserName,
+                        ActivityType = activityType,
+                        Icon = icon,
+                        ColorClass = colorClass,
+                        Description = description,
+                        Details = action.Comment,
+                        StageNumber = action.StageNumber,
+                        StageName = action.StageName,
+                        WorkflowStatus = action.Status
+                    });
+                }
+            }
+
+            // 3. Reminders (Added)
+            var reminders = await (
+                from ar in _applicationReminderRepository.GetAll()
+                join u in _lookup_userRepository.GetAll() on ar.CreatorUserId equals u.Id
+                where ar.RecordId == projectFileId
+                      && ar.ModuleId == 6  // Document module
+                      && !ar.IsDeleted
+                select new
+                {
+                    ActivityDate = ar.CreationTime,
+                    UserId = ar.CreatorUserId,
+                    UserName = u.Name + " " + u.Surname,
+                    Message = ar.Message,
+                    ReminderDate = ar.ReminderDate,
+                    ReminderId = ar.Id
+                }
+            ).ToListAsync();
+
+            // Process reminders
+            foreach (var reminder in reminders)
+            {
+                activities.Add(new ActivityHistoryDto
+                {
+                    Id = reminder.ReminderId,
+                    ActivityDate = reminder.ActivityDate,
+                    UserId = reminder.UserId,
+                    UserName = reminder.UserName,
+                    ActivityType = "ReminderAdded",
+                    Icon = "fa-bell",
+                    ColorClass = "warning",
+                    Description = L("ReminderAdded"),
+                    Details = $"{reminder.Message} (Due: {reminder.ReminderDate:MMM dd, yyyy})"
+                });
+            }
+
+            // Sort by date descending (newest first)
+            return activities.OrderByDescending(a => a.ActivityDate).ToList();
         }
 
         #endregion

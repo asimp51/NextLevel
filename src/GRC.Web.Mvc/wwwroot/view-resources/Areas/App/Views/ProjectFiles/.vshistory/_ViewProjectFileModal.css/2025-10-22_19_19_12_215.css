@@ -1,0 +1,134 @@
+/**
+ * ViewProjectFileModal Styles
+ */
+
+/* Modal styling */
+.modal-content2 .modal-body {
+    padding-bottom: 0;
+}
+
+.modal-content2 {
+    border-radius: 20px;
+    box-shadow: 0px 0px 20px 0px rgba(0, 0, 0, 0.24);
+}
+
+.modal-backdrop {
+    background-color: #fff !important;
+}
+
+.modal-backdrop.show {
+    opacity: .85 !important;
+}
+
+.modal-header1 {
+    background-color: #fff;
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+    text-align: center;
+    align-items: center;
+    padding: 0.2rem 1.25rem;
+}
+
+.modal-header1 .modal-title {
+    margin-top: 25px;
+    color: #000;
+    width: 100%;
+    text-align: center;
+    font-size: 25px;
+}
+
+.modal-body-wrp {
+    max-height: 446px;
+    overflow-y: auto;
+}
+
+/* Workflow diagram styles */
+#customWorkflowSection {
+    display: none;
+}
+
+.workflow-stage {
+    background-color: #f8f9fa;
+}
+
+.workflow-stage h5 {
+    margin-bottom: 15px;
+}
+
+/* Status balls */
+.status-ball {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 5px;
+}
+
+.status-ball.yellow {
+    background-color: #ffc107;
+}
+
+.status-ball.green {
+    background-color: #28a745;
+}
+
+.status-ball.red {
+    background-color: #dc3545;
+}
+
+.status-ball.dark {
+    background-color: #343a40;
+}
+
+/* Activity timeline styles */
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline:before {
+    content: '';
+    position: absolute;
+    left: 10px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #dee2e6;
+}
+
+.timeline-item {
+    position: relative;
+    padding: 15px 0;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.timeline-item:before {
+    content: '';
+    position: absolute;
+    left: -24px;
+    top: 20px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #007bff;
+    border: 2px solid #fff;
+}
+
+.timeline-item:last-child {
+    border-bottom: none;
+}
+
+.timeline-action {
+    font-weight: 600;
+    color: #495057;
+}
+
+.timeline-user {
+    color: #6c757d;
+    font-size: 0.9em;
+}
+
+.timeline-date {
+    color: #adb5bd;
+    font-size: 0.85em;
+}

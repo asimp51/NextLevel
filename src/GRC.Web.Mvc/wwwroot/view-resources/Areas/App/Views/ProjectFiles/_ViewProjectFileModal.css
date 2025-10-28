@@ -132,3 +132,76 @@
     color: #adb5bd;
     font-size: 0.85em;
 }
+
+
+/* Activity History Timeline Styles */
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline-item {
+    position: relative;
+    padding-bottom: 15px;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -30px;
+    top: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background-color: #f8f9fa;
+    border: 2px solid #dee2e6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    z-index: 1;
+}
+
+    .timeline-marker.text-success {
+        border-color: #28a745;
+        background-color: #d4edda;
+        color: #155724;
+    }
+
+    .timeline-marker.text-danger {
+        border-color: #dc3545;
+        background-color: #f8d7da;
+        color: #721c24;
+    }
+
+    .timeline-marker.text-info {
+        border-color: #17a2b8;
+        background-color: #d1ecf1;
+        color: #0c5460;
+    }
+
+    .timeline-marker.text-warning {
+        border-color: #ffc107;
+        background-color: #fff3cd;
+        color: #856404;
+    }
+
+.timeline-content {
+    padding-left: 10px;
+    border-left: 2px solid #dee2e6;
+    margin-left: -30px;
+    padding-left: 40px;
+    min-height: 40px;
+}
+
+.timeline-item:last-child .timeline-content {
+    border-left: none;
+}
+
+/* Activity History Tab Table Styles */
+#activityHistory table tbody tr:hover {
+    background-color: #f8f9fa;
+}
+
+#activityHistory .badge {
+    font-size: 85%;
+}
