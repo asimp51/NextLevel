@@ -3256,6 +3256,7 @@
 	  <text name="SerialWorkflow">Serial Workflow</text>
 	  <text name="ParallelWorkflowDescription">All approvers can act simultaneously</text>
 	  <text name="SerialWorkflowDescription">Approvers act one after another in order</text>
+	  <text name="ViewAllActivities">View All Activities</text>
 
 	  <text name="NotAnswered">Not Answered</text>
 

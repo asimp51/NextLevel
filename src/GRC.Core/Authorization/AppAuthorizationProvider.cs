@@ -32,10 +32,10 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
-            var kpiReportTemplates = pages.CreateChildPermission(AppPermissions.Pages_KPIReportTemplates, L("KPIReportTemplates"));
-            kpiReportTemplates.CreateChildPermission(AppPermissions.Pages_KPIReportTemplates_Create, L("CreateNewKPIReportTemplate"));
-            kpiReportTemplates.CreateChildPermission(AppPermissions.Pages_KPIReportTemplates_Edit, L("EditKPIReportTemplate"));
-            kpiReportTemplates.CreateChildPermission(AppPermissions.Pages_KPIReportTemplates_Delete, L("DeleteKPIReportTemplate"));
+            //var kpiReportTemplates = pages.CreateChildPermission(AppPermissions.Pages_KPIReportTemplates, L("KPIReportTemplates"));
+            //kpiReportTemplates.CreateChildPermission(AppPermissions.Pages_KPIReportTemplates_Create, L("CreateNewKPIReportTemplate"));
+            //kpiReportTemplates.CreateChildPermission(AppPermissions.Pages_KPIReportTemplates_Edit, L("EditKPIReportTemplate"));
+            //kpiReportTemplates.CreateChildPermission(AppPermissions.Pages_KPIReportTemplates_Delete, L("DeleteKPIReportTemplate"));
 
             var salesVisits = pages.CreateChildPermission(AppPermissions.Pages_SalesVisits, L("SalesVisits"), featureDependency: new SimpleFeatureDependency(AppFeatures.SalesVisitManager));
             salesVisits.CreateChildPermission(AppPermissions.Pages_SalesVisits_Create, L("CreateNewSalesVisit"));

@@ -388,7 +388,7 @@
         }
 
         /**
-         * Display activity history in the sidebar (timeline format)
+         * Display activity history in the sidebar (clean card format)
          */
         function displayActivitySidebar(activities) {
             if (!activities || activities.length === 0) {
@@ -399,28 +399,74 @@
             // Show only the last 5 activities in sidebar
             var recentActivities = activities.slice(0, 5);
 
-            var html = '<div class="timeline">';
+            var html = '<div class="activity-sidebar-list">';
+
             recentActivities.forEach(function(activity, index) {
-                var activityDate = moment(activity.activityDate).format('MMM DD, HH:mm');
+                var activityDate = moment(activity.activityDate).format('MMM DD, YYYY');
+                var activityTime = moment(activity.activityDate).format('HH:mm');
                 var iconClass = 'fa ' + activity.icon;
-                var colorClass = 'text-' + activity.colorClass;
+                var colorClass = activity.colorClass;
+                var bgColorClass = 'bg-' + colorClass;
 
-                html += '<div class="timeline-item mb-3">';
-                html += '<div class="timeline-marker ' + colorClass + '">';
+                // Determine activity badge color and icon background
+                var badgeClass = 'badge badge-' + colorClass;
+
+                html += '<div class="card mb-2 shadow-sm">';
+                html += '<div class="card-body p-2">';
+
+                // Header with icon and date
+                html += '<div class="d-flex align-items-start mb-1">';
+                html += '<div class="flex-shrink-0 mr-2">';
+                html += '<span class="' + badgeClass + ' badge-pill p-2">';
                 html += '<i class="' + iconClass + '"></i>';
+                html += '</span>';
                 html += '</div>';
-                html += '<div class="timeline-content">';
-                html += '<small class="text-muted d-block">' + activityDate + '</small>';
-                html += '<small><strong>' + activity.userName + '</strong></small><br/>';
-                html += '<small>' + activity.description + '</small>';
+                html += '<div class="flex-grow-1">';
+                html += '<div class="d-flex justify-content-between align-items-center">';
+                html += '<strong class="mb-0" style="font-size: 0.85rem;">' + activity.userName + '</strong>';
+                html += '<small class="text-muted ml-2">' + activityTime + '</small>';
+                html += '</div>';
+                html += '<small class="text-muted d-block mb-1">' + activityDate + '</small>';
+                html += '</div>';
+                html += '</div>';
 
-                if (activity.details && activity.details.length < 50) {
-                    html += '<br/><small class="text-muted">' + activity.details + '</small>';
+                // Activity description
+                html += '<div class="pl-4">';
+                html += '<div class="mb-1">';
+                html += '<small><strong>' + activity.description + '</strong></small>';
+                html += '</div>';
+
+                // Details if available (truncate long details)
+                if (activity.details) {
+                    var details = activity.details;
+                    if (details.length > 80) {
+                        details = details.substring(0, 80) + '...';
+                    }
+                    html += '<small class="text-muted d-block" style="font-size: 0.75rem;">';
+                    html += '<i class="fa fa-quote-left mr-1" style="font-size: 0.6rem;"></i>';
+                    html += details;
+                    html += '</small>';
+                }
+
+                // Stage badge if available
+                if (activity.stageName) {
+                    html += '<span class="badge1 badge-secondary mt-1" style="font-size: 0.7rem;">';
+                    html += '<i class="fa fa-layer-group mr-1"></i>' + activity.stageName;
+                    html += '</span>';
                 }
 
                 html += '</div>';
                 html += '</div>';
+                html += '</div>';
             });
+
+            html += '</div>';
+
+            // Add "View All" link
+            html += '<div class="text-center mt-2">';
+            html += '<a href="#" class="text-primary" onclick="$(\'#activity-tab\').click(); return false;">';
+            html += '<small><i class="fa fa-list mr-1"></i>' + app.localize('ViewAllActivities', 'View All Activities') + '</small>';
+            html += '</a>';
             html += '</div>';
 
             $('#activitySidebar').html(html);
