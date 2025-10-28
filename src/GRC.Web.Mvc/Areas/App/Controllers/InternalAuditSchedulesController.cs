@@ -5,6 +5,7 @@ using Abp.Domain.Repositories;
 using Abp.Extensions;
 using Abp.Organizations;
 using DevExpress.DashboardWeb;
+using DevExpress.XtraReports.UI;
 using DocumentFormat.OpenXml.Office2010.Excel;
 using GRC.Authorization;
 using GRC.Authorization.Roles;
@@ -266,9 +267,10 @@ namespace GRC.Web.Areas.App.Controllers
                                 .Get<Microsoft.AspNetCore.Localization.IRequestCultureFeature>();
             var culture = requestCulture?.RequestCulture.Culture.Name;         // e.g. "ar"
             var uiCulture = requestCulture?.RequestCulture.UICulture.Name;
-           
             var report = new PredefinedReports.AuditReport();
-            if (uiCulture == "en-US")
+            var toc = report.Bands.SelectMany(b => b.Controls.OfType<XRTableOfContents>()).FirstOrDefault();
+
+            if (uiCulture == "en")
 			{
                 var output = await _internalAuditSchedulesAppService.GetAuditReport(id, Type);
                 report.DataSource = new List<AuditReportTypeDataViewModel> { output };
@@ -284,6 +286,9 @@ namespace GRC.Web.Areas.App.Controllers
                 Thread.CurrentThread.CurrentUICulture = new CultureInfo("ar-SA");
                 Thread.CurrentThread.CurrentCulture = new CultureInfo("ar-SA");
                 report.ApplyLocalization(Thread.CurrentThread.CurrentUICulture);
+                toc.LevelTitle.Text = "فهرس المحتويات";
+                toc.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
+
                 return View(report);
             }
             //       var output = await _internalAuditSchedulesAppService.GetAuditReport(id, Type);
