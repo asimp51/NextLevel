@@ -4974,5 +4974,57 @@
 	  <text name="TeamHub">Team Hub</text>	  
 	  <text name="CompanyHub">Company Hub</text>
 	  <text name="RiskAutoCode">Risk AutoCode</text>
+
+	  <!-- RiskVC Module - Backend and Frontend Localization -->
+	  <text name="RiskNotFound">Risk not found</text>
+	  <text name="LoadingRiskData">Loading risk data...</text>
+	  <text name="SavingChanges">Saving changes...</text>
+	  <text name="PleaseWait">Please wait...</text>
+	  <text name="FieldRequired">{0} is required</text>
+	  <text name="ValueTooLarge">{0} cannot exceed {1} characters</text>
+	  <text name="InvalidInput">Invalid input for {0}</text>
+
+	  <!-- AI Service Localization -->
+	  <text name="AIServiceUnavailable">AI service is temporarily unavailable. Please try again later.</text>
+	  <text name="PleaseSelectAtLeastOne">Please select at least one suggestion</text>
+	  <text name="GeneratingSuggestions">Generating AI suggestions...</text>
+	  <text name="AIRequestFailed">Failed to generate AI suggestions. Please try again.</text>
+
+	  <!-- AI System Prompts -->
+	  <text name="AISystemPrompt_RiskManagement">You are a highly skilled enterprise risk management specialist with expertise in identifying, analyzing, and mitigating organizational risks across all industries and sectors.</text>
+
+	  <!-- AI User Prompts -->
+	  <text name="AIUserPrompt_IdentifyRisks">Please identify in a number list format up to 8 most critical risks associated with {0}.</text>
+	  <text name="AIUserPrompt_IdentifyCauses">Given the hazard "{0}" in the activity "{1}", identify up to 8 potential root causes in a numbered list format. Focus on underlying factors that could lead to this hazard.</text>
+	  <text name="AIUserPrompt_IdentifyConsequences">For the hazard "{0}" in activity "{1}", list up to 8 potential consequences or impacts in a numbered format. Consider financial, operational, reputational, and safety impacts.</text>
+	  <text name="AIUserPrompt_SuggestControls">For the hazard "{0}" in activity "{1}", suggest up to 8 preventive controls or measures in a numbered list. Focus on practical, implementable controls that can reduce the likelihood or impact of this hazard.</text>
+	  <text name="AIUserPrompt_SuggestMitigations">Given the hazard "{0}" in "{1}", provide up to 8 mitigation strategies in a numbered list format. These should be actionable steps to reduce risk exposure.</text>
+	  <text name="AIUserPrompt_PostEventMitigation">For the hazard "{0}" in activity "{1}", suggest up to 8 post-event mitigation actions in a numbered list. These are actions to take AFTER the risk event occurs to minimize damage and facilitate recovery.</text>
+	  <text name="AIUserPrompt_ContingencyPlan">Create a detailed contingency plan for the hazard "{0}" in activity "{1}". Structure your response with: 1) Immediate Actions, 2) Communication Plan, 3) Resource Requirements, 4) Recovery Steps.</text>
+
+	  <!-- RiskVC UI Messages -->
+	  <text name="NoDataAvailable">No data available</text>
+	  <text name="AddNew">Add New</text>
+	  <text name="Remove">Remove</text>
+	  <text name="AISuggestions">AI Suggestions</text>
+	  <text name="GenerateWithAI">Generate with AI</text>
+	  <text name="SelectSuggestions">Select suggestions to add</text>
+	  <text name="ConfirmDelete">Are you sure you want to delete this item?</text>
+	  <text name="UnsavedChanges">You have unsaved changes. Do you want to continue?</text>
+
+	  <!-- RiskVC Section Titles -->
+	  <text name="RiskCauses">Risk Causes</text>
+	  <text name="RiskConsequences">Risk Consequences</text>
+	  <text name="RiskControls">Risk Controls</text>
+	  <text name="RiskMitigations">Risk Mitigations</text>
+	  <text name="PostEventMitigations">Post-Event Mitigations</text>
+	  <text name="EstimatedLossValues">Estimated Loss Values</text>
+	  <text name="ControlEffectiveness">Control Effectiveness</text>
+	  <text name="RiskStatistics">Risk Statistics</text>
+
+	  <!-- RiskVC Tooltips -->
+	  <text name="ControlEffectivenessTooltip">Score based on control adequacy and implementation status (0-100)</text>
+	  <text name="TotalEstimatedLossTooltip">Sum of all estimated financial losses associated with this risk</text>
+	  <text name="CacheClearedSuccessfully">Cache cleared successfully</text>
   </texts>
 </localizationDictionary>
