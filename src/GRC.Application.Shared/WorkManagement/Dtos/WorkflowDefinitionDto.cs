@@ -41,6 +41,7 @@ namespace GRC.WorkManagement.Dtos
         public long UserId { get; set; }
         public string UserName { get; set; }
         public int StepOrder { get; set; }
+        public int? Status { get; set; }  // 1=Approved, 2=Rejected, null=Pending
     }
 
     /// <summary>

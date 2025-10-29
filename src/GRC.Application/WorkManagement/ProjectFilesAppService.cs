@@ -1630,54 +1630,115 @@ namespace GRC.WorkManagement
 
         /// <summary>
         /// Reconstruct WorkflowDefinition from database records for display in edit mode
+        /// Uses LINQ query to avoid loading unnecessary navigation properties
         /// </summary>
         public async Task<WorkflowDefinitionDto> GetWorkflowDefinition(int projectFileId)
         {
-            var workflows = await _projectFileWorkflowRepository.GetAllListAsync(w => w.ProjectFileId == projectFileId);
+            // Query with explicit joins to get only needed data (no navigation properties)
+            var workflows = await (
+                from pfw in _projectFileWorkflowRepository.GetAll()
+                join u in _lookup_userRepository.GetAll() on pfw.UserId equals u.Id
+                where pfw.ProjectFileId == projectFileId
+                select new
+                {
+                    pfw.Id,
+                    pfw.UserId,
+                    UserName = u.Name + " " + u.Surname,
+                    pfw.StageNumber,
+                    pfw.StageName,
+                    pfw.StepOrder,
+                    pfw.IsParallelStep,
+                    pfw.WorkflowStepType,
+                    pfw.Status,
+                    pfw.FlowType
+                }
+            ).ToListAsync();
 
             if (!workflows.Any())
             {
                 return null;
             }
 
-            // Check if this is a custom workflow (has StageNumber)
             var firstWorkflow = workflows.First();
-            if (!firstWorkflow.StageNumber.HasValue)
+
+            // Determine FlowType
+            int flowType;
+            if (firstWorkflow.StageNumber.HasValue)
             {
-                return null; // Not a custom workflow
+                flowType = 3; // Custom workflow (has stages)
+            }
+            else if (firstWorkflow.FlowType == 1)
+            {
+                flowType = 1; // Parallel
+            }
+            else if (firstWorkflow.FlowType == 2)
+            {
+                flowType = 2; // Serial
+            }
+            else
+            {
+                flowType = firstWorkflow.FlowType ?? 1; // Default to Parallel
             }
 
             var definition = new WorkflowDefinitionDto
             {
-                FlowType = 3, // Custom workflow
+                FlowType = flowType,
                 WorkflowType = firstWorkflow.WorkflowStepType ?? 1, // Default to Approval
                 Stages = new List<WorkflowStageDto>()
             };
 
-            // Group workflows by stage
-            var stageGroups = workflows
-                .Where(w => w.StageNumber.HasValue)
-                .GroupBy(w => w.StageNumber.Value)
-                .OrderBy(g => g.Key);
-
-            foreach (var stageGroup in stageGroups)
+            if (flowType == 3)
             {
-                var firstInStage = stageGroup.First();
+                // Custom workflow - group by stages
+                var stageGroups = workflows
+                    .Where(w => w.StageNumber.HasValue)
+                    .GroupBy(w => w.StageNumber.Value)
+                    .OrderBy(g => g.Key);
+
+                foreach (var stageGroup in stageGroups)
+                {
+                    var firstInStage = stageGroup.First();
+                    var stage = new WorkflowStageDto
+                    {
+                        StageNumber = stageGroup.Key,
+                        StageName = firstInStage.StageName ?? $"Stage {stageGroup.Key}",
+                        IsParallelStage = firstInStage.IsParallelStep,
+                        Steps = new List<WorkflowStepDto>()
+                    };
+
+                    foreach (var workflow in stageGroup.OrderBy(w => w.StepOrder))
+                    {
+                        stage.Steps.Add(new WorkflowStepDto
+                        {
+                            UserId = workflow.UserId ?? 0,
+                            UserName = workflow.UserName,
+                            StepOrder = workflow.StepOrder ?? 0,
+                            Status = workflow.Status
+                        });
+                    }
+
+                    definition.Stages.Add(stage);
+                }
+            }
+            else
+            {
+                // Parallel (FlowType 1) or Serial (FlowType 2) - single stage with all users
                 var stage = new WorkflowStageDto
                 {
-                    StageNumber = stageGroup.Key,
-                    StageName = firstInStage.StageName ?? $"Stage {stageGroup.Key}",
-                    IsParallelStage = firstInStage.IsParallelStep,
+                    StageNumber = 1,
+                    StageName = flowType == 1 ? "Parallel Approval" : "Serial Approval",
+                    IsParallelStage = flowType == 1, // Parallel if FlowType 1
                     Steps = new List<WorkflowStepDto>()
                 };
 
-                foreach (var workflow in stageGroup.OrderBy(w => w.StepOrder))
+                foreach (var workflow in workflows.OrderBy(w => w.StepOrder ?? w.Id))
                 {
                     stage.Steps.Add(new WorkflowStepDto
                     {
                         UserId = workflow.UserId ?? 0,
-                        UserName = workflow.UserFk?.FullName ?? "Unknown",
-                        StepOrder = workflow.StepOrder ?? 0
+                        UserName = workflow.UserName,
+                        StepOrder = workflow.StepOrder ?? 0,
+                        Status = workflow.Status
                     });
                 }
 
@@ -1692,15 +1753,13 @@ namespace GRC.WorkManagement
         /// </summary>
         public async Task<bool> CanEditWorkflow(int projectFileId)
         {
-            var workflows = await _projectFileWorkflowRepository.GetAllListAsync(w => w.ProjectFileId == projectFileId);
+            // Query only the Status field to check if any actions taken
+            var hasActions = await _projectFileWorkflowRepository.GetAll()
+                .Where(w => w.ProjectFileId == projectFileId && w.Status.HasValue)
+                .AnyAsync();
 
-            if (!workflows.Any())
-            {
-                return true; // No workflow yet, can create/edit
-            }
-
-            // Check if any workflow step has been actioned (Status is not null)
-            return !workflows.Any(w => w.Status.HasValue);
+            // Can edit if no actions have been taken yet
+            return !hasActions;
         }
 
         #endregion

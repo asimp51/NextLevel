@@ -9,9 +9,11 @@
         var _kpIsService = abp.services.app.kPIs;
         var _availableKPIs = [];
         var _formulaEditor;
+        var _modalManager;
 
         this.init = function (modalManager) {
             _modalManager = modalManager;
+            modalId = _modalManager.getModalId();
 
             // Load available KPIs for autocomplete
             loadAvailableKPIs();
@@ -102,7 +104,7 @@
                     },
                     minLength: 0,
                     delay: 100,
-                    appendTo: '#ProjectFileInformationsModal' // Append to modal body container
+                    appendTo: '#' + modalId // Append to modal body container
                 });
 
                 // Trigger autocomplete on '[' key
