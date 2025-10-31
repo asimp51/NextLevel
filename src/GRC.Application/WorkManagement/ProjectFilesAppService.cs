@@ -68,9 +68,12 @@ namespace GRC.WorkManagement
         private readonly IRepository<EntityChangeSet, long> _entityChangeSetRepository;
         private readonly IRepository<EntityPropertyChange, long> _entityPropertyChangeRepository;
         private readonly IRepository<ApplicationReminder> _applicationReminderRepository;
+        private readonly IRepository<GRC.DocumentControl.DocumentCategory> _documentCategoryRepository;
+        private readonly IRepository<GRC.DocumentControl.DocumentType> _documentTypeRepository;
+        private readonly IRepository<GRC.Organizations.OrganizationUnit, long> _organizationUnitRepository;
 
 
-        public ProjectFilesAppService(IBackgroundJobManager backgroundJobManager,IBlobMethods blobMethods,IUnitOfWorkManager unitOfWorkManager, IRepository<TypeOfChange, int> lookup_typeOfChangeRepository,IRepository<ManagementOfChange> managementOfChangeRepository,IOnlineClientManager<ChatChannel> onlineClientManager,IChatCommunicator chatCommunicator,IRepository<GRC.DocumentControl.DocumentManagement> documentManagementRepository,IRepository<User, long> lookup_userRepository,UserManager userManager,IAppNotifier appNotifier, IUserEmailer userEmailer, IEmailSender emailSender,IRepository<ProjectFileWorkflow> projectFileWorkflowRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<ProjectFile> projectFileRepository, IProjectFilesExcelExporter projectFilesExcelExporter, IRepository<Project, int> lookup_projectRepository, IRepository<EntityChange, long> entityChangeRepository, IRepository<EntityChangeSet, long> entityChangeSetRepository, IRepository<EntityPropertyChange, long> entityPropertyChangeRepository, IRepository<ApplicationReminder> applicationReminderRepository)
+        public ProjectFilesAppService(IBackgroundJobManager backgroundJobManager,IBlobMethods blobMethods,IUnitOfWorkManager unitOfWorkManager, IRepository<TypeOfChange, int> lookup_typeOfChangeRepository,IRepository<ManagementOfChange> managementOfChangeRepository,IOnlineClientManager<ChatChannel> onlineClientManager,IChatCommunicator chatCommunicator,IRepository<GRC.DocumentControl.DocumentManagement> documentManagementRepository,IRepository<User, long> lookup_userRepository,UserManager userManager,IAppNotifier appNotifier, IUserEmailer userEmailer, IEmailSender emailSender,IRepository<ProjectFileWorkflow> projectFileWorkflowRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<ProjectFile> projectFileRepository, IProjectFilesExcelExporter projectFilesExcelExporter, IRepository<Project, int> lookup_projectRepository, IRepository<EntityChange, long> entityChangeRepository, IRepository<EntityChangeSet, long> entityChangeSetRepository, IRepository<EntityPropertyChange, long> entityPropertyChangeRepository, IRepository<ApplicationReminder> applicationReminderRepository, IRepository<GRC.DocumentControl.DocumentCategory> documentCategoryRepository, IRepository<GRC.DocumentControl.DocumentType> documentTypeRepository, IRepository<GRC.Organizations.OrganizationUnit, long> organizationUnitRepository)
         {
             BackgroundJobManager = backgroundJobManager;
             _projectFileRepository = projectFileRepository;
@@ -94,6 +97,9 @@ namespace GRC.WorkManagement
             _entityChangeSetRepository = entityChangeSetRepository;
             _entityPropertyChangeRepository = entityPropertyChangeRepository;
             _applicationReminderRepository = applicationReminderRepository;
+            _documentCategoryRepository = documentCategoryRepository;
+            _documentTypeRepository = documentTypeRepository;
+            _organizationUnitRepository = organizationUnitRepository;
         }
 
         public async Task<PagedResultDto<GetProjectFileForViewDto>> GetAll(GetAllProjectFilesInput input)
@@ -1841,17 +1847,20 @@ namespace GRC.WorkManagement
 
                 var relevantChanges = propertyChanges
                     .Where(pc => relevantFields.Contains(pc.PropertyName))
-                    .Select(pc => new
-                    {
-                        PropertyName = pc.PropertyName,
-                        OriginalValue = FormatPropertyValue(pc.PropertyName, pc.OriginalValue),
-                        NewValue = FormatPropertyValue(pc.PropertyName, pc.NewValue)
-                    })
                     .ToList();
 
-                var details = relevantChanges.Any()
-                    ? string.Join(", ", relevantChanges.Select(pc =>
-                        $"{pc.PropertyName}: {pc.OriginalValue} → {pc.NewValue}"))
+                // Format property changes with async lookups
+                var formattedChanges = new List<string>();
+                foreach (var pc in relevantChanges)
+                {
+                    var propertyDisplayName = FormatPropertyName(pc.PropertyName);
+                    var originalValue = await FormatPropertyValueAsync(pc.PropertyName, pc.OriginalValue);
+                    var newValue = await FormatPropertyValueAsync(pc.PropertyName, pc.NewValue);
+                    formattedChanges.Add($"{propertyDisplayName}: {originalValue} → {newValue}");
+                }
+
+                var details = formattedChanges.Any()
+                    ? string.Join(", ", formattedChanges)
                     : null;
 
                 string activityType, icon, colorClass, description;
@@ -2067,13 +2076,28 @@ namespace GRC.WorkManagement
         }
 
         /// <summary>
-        /// Format property values for display in Activity History Details
-        /// Converts special fields like FlowType and ResolutionStatus from numbers to readable text
+        /// Format property name for display (e.g., "DocumentCategoryId" → "Document Category")
         /// </summary>
-        private string FormatPropertyValue(string propertyName, string value)
+        private string FormatPropertyName(string propertyName)
+        {
+            // Remove "Id" suffix for lookup fields
+            if (propertyName.EndsWith("Id"))
+            {
+                propertyName = propertyName.Substring(0, propertyName.Length - 2);
+            }
+
+            // Add spaces before capital letters (PascalCase → Pascal Case)
+            return System.Text.RegularExpressions.Regex.Replace(propertyName, "([A-Z])", " $1").Trim();
+        }
+
+        /// <summary>
+        /// Format property values for display in Activity History Details
+        /// Converts IDs to names, formats status codes, handles async lookups
+        /// </summary>
+        private async Task<string> FormatPropertyValueAsync(string propertyName, string value)
         {
             if (string.IsNullOrEmpty(value))
-                return value;
+                return "(Empty)";
 
             // Format FlowType: 1 → Parallel, 2 → Serial, 3 → Custom
             if (propertyName == "FlowType")
@@ -2101,9 +2125,60 @@ namespace GRC.WorkManagement
                 };
             }
 
-            // Add more special formatting cases here if needed
-            // For example: WorkflowType, DocumentCategoryId lookups, etc.
+            // Lookup user names for UserId fields
+            if (propertyName == "CreatorUserId" || propertyName == "LastModifierUserId")
+            {
+                if (long.TryParse(value, out var userId))
+                {
+                    var user = await _lookup_userRepository.FirstOrDefaultAsync(userId);
+                    return user != null ? $"{user.Name} {user.Surname}".Trim() : "(Unknown User)";
+                }
+                return "(Invalid ID)";
+            }
 
+            // Lookup DocumentCategory name
+            if (propertyName == "DocumentCategoryId")
+            {
+                if (int.TryParse(value, out var categoryId))
+                {
+                    var category = await _documentCategoryRepository.FirstOrDefaultAsync(categoryId);
+                    return category != null ? category.Name : "(Unknown Category)";
+                }
+                return "(Invalid ID)";
+            }
+
+            // Lookup DocumentType name
+            if (propertyName == "DocumentTypeId")
+            {
+                if (int.TryParse(value, out var typeId))
+                {
+                    var docType = await _documentTypeRepository.FirstOrDefaultAsync(typeId);
+                    return docType != null ? docType.Name : "(Unknown Type)";
+                }
+                return "(Invalid ID)";
+            }
+
+            // Lookup Department/OrganizationUnit name
+            if (propertyName == "DepartmentId")
+            {
+                if (long.TryParse(value, out var deptId))
+                {
+                    var dept = await _organizationUnitRepository.FirstOrDefaultAsync(deptId);
+                    return dept != null ? dept.DisplayName : "(Unknown Department)";
+                }
+                return "(Invalid ID)";
+            }
+
+            // For dates, format them nicely
+            if (propertyName.Contains("Date") || propertyName.Contains("Time"))
+            {
+                if (DateTime.TryParse(value, out var dateValue))
+                {
+                    return dateValue.ToString("MMM dd, yyyy HH:mm");
+                }
+            }
+
+            // Return original value for non-lookup fields
             return value;
         }
 
