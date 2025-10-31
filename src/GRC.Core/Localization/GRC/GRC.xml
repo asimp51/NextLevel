@@ -402,7 +402,6 @@
     <text name="CreateNewEstimatedLossValue">Create new ELV basis</text>
     <text name="EditEstimatedLossValue">Edit ELV basis</text>
     <text name="DeleteEstimatedLossValue">Delete estimated loss value</text>
-    <text name="EstimatedLossValues">ELV</text>
 	  <text name="Publish">Publish</text>
 
 	  <text name="RiskPostMitigation">Risk post mitigation</text>
@@ -418,14 +417,12 @@
     <text name="CreateNewRiskConsequence">Create new risk consequence</text>
     <text name="EditRiskConsequence">Edit risk consequence</text>
     <text name="DeleteRiskConsequence">Delete risk consequence</text>
-    <text name="RiskConsequences">Risk consequences</text>
     <text name="RiskCause">Risk cause</text>
     <text name="GRC.RiskManagement.RiskCause">RiskCause</text>
     <text name="RiskCausesHeaderInfo">Risk causes header info</text>
     <text name="CreateNewRiskCause">Create new risk cause</text>
     <text name="EditRiskCause">Edit risk cause</text>
     <text name="DeleteRiskCause">Delete risk cause</text>
-    <text name="RiskCauses">Risk causes</text>
     <text name="SelectARiskHazard">Select a risk hazard</text>
 	  <text name="AnyOtherDetails">Any other details</text>
 	  <text name="OtherDetails">Other details</text>
@@ -995,7 +992,6 @@
     <text name="CreateNewRiskControl">Create new risk control</text>
     <text name="EditRiskControl">Edit risk control</text>
     <text name="DeleteRiskControl">Delete risk control</text>
-    <text name="RiskControls">Risk controls</text>
     <text name="TotalControls">Total Controls</text>
     <text name="TotalTasks">Total Tasks</text>
     <text name="IncidentCalculatorId">Incident calculator id</text>
@@ -1833,7 +1829,6 @@
     <text name="AddMitigation">Add Mitigation</text>
 
     <text name="AddConsequences">Add Consequences</text>
-    <text name="PostEventMitigations">Post Event Mitigations</text>
 
     <text name="PossibleCauses">Possible Causes</text>
     <text name="PossibleCausesandConsequences">Possible Causes and Consequences</text>
@@ -2197,7 +2192,6 @@
     <text name="CreateNewRiskMitigation">Create new risk mitigation</text>
     <text name="EditRiskMitigation">Edit risk mitigation</text>
     <text name="DeleteRiskMitigation">Delete risk mitigation</text>
-    <text name="RiskMitigations">Risk mitigations</text>
     <text name="RiskHazardDescription">Risk hazard description</text>
     <text name="PickRiskHazard">Pick risk hazard</text>
     <text name="RiskHazard">Risk hazard</text>
@@ -4235,7 +4229,6 @@
     <text name="SelectDate">Select date</text>
     <text name="UploadedFile">Uploaded file</text>
     <text name="PostedData">Posted data</text>
-    <text name="Remove">Remove</text>
     <text name="OrganizationUnitNotFoundForThisUser">There is no Department For this user.</text>
   
     <text name="Image">Image</text>
@@ -4473,7 +4466,6 @@
     <text name="ThereIsNoStripeSessionIdOnPayment">Stripe session information for the payment transaction could not be found.</text>
     <text name="ReceivingPaymentResult">Receiving payment result.</text>
     <text name="ThankYou">Thank You</text>
-    <text name="PleaseWait">Please Wait</text>
     <text name="YourPaymentHasBeenCompleted">Your payment has been completed.</text>
     <text name="ExternalPaymentId">External Payment Id</text>
     <text name="CostOfProration">Price difference during the period</text>
