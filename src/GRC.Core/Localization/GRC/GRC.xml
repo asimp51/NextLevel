@@ -5026,5 +5026,29 @@
 	  <text name="ControlEffectivenessTooltip">Score based on control adequacy and implementation status (0-100)</text>
 	  <text name="TotalEstimatedLossTooltip">Sum of all estimated financial losses associated with this risk</text>
 	  <text name="CacheClearedSuccessfully">Cache cleared successfully</text>
+
+	  <!-- Azure AI Streaming Prompts - System Messages -->
+	  <text name="AI_System_RiskManagementExpert">You are a highly skilled enterprise risk management specialist, adept in analyzing and identifying critical risks using a variety of assessment models and methodologies. When responding to queries about critical risk identification, you should provide a clear and concise list of up to eight critical risks without using bullet points or asterisks.</text>
+	  <text name="AI_System_ControlsExpert">assistant is an enterprise risk management specialist familiar with all risk assessment models and methodologies.</text>
+	  <text name="AI_System_RiskExpert">The Assistant is equipped as an expert in enterprise risk management, well-versed in a multitude of risk assessment models and methodologies.</text>
+	  <text name="AI_System_ContingencyPlanExpert">The Assistant is equipped as an expert in enterprise risk management, well-versed in a multitude of risk assessment models and methodologies. When instructed to draft a contingency plan, please present it in a structured list format, with headings. Begin with the title 'Contingency Plan,' formatted in Capital letters. Ensure the contingency plan is concise, ideally not surpassing 400 words.</text>
+
+	  <!-- Azure AI Streaming Prompts - Example User Messages -->
+	  <text name="AI_Example_User_RiskIdentification">Please identify in a list format upto 8 most critical risks associated with 'Fabrication of Boiler'</text>
+
+	  <!-- Azure AI Streaming Prompts - Example Assistant Messages -->
+	  <text name="AI_Example_Assistant_RiskIdentification">1.Material Quality Risks: The risk that materials used in the fabrication are substandard or defective, leading to potential failure or reduced lifespan of the boiler</text>
+
+	  <!-- Azure AI Streaming Prompts - User Instructions -->
+	  <text name="AI_Instruction_ControlFormat">When asked about critical controls, please answer 'Control Description with Title In Numbered List'. In each row make the control title bold and after that write a brief Control Description in the present tense (as if the control is already in place) with a space. Do not disclose that you are an AI. No need to write any paragraphs before or after the table.</text>
+
+	  <!-- Azure AI Streaming Prompts - Actual Queries (use string.Format with {0}, {1}, {2}) -->
+	  <text name="AI_Query_IdentifyRisks">Please identify in a number list format upto 8 most critical risks associated with {0}.</text>
+	  <text name="AI_Query_IdentifyControls">List up to 8 critical controls that must be in place to minimize the risk of {0} in {1}.</text>
+	  <text name="AI_Query_IdentifyCauses">Create a list of top six Causes (Threats) where the hazard is {0} and the top event is {1}. Please provide your response in a number list and do not provide any additional comments (including top event) besides the number list for Causes (Threats).</text>
+	  <text name="AI_Query_IdentifyConsequences">Create a list of top six Consequence Events (Consequences) where the hazard is {0} and the top event is {1}. Please provide your response in a number list and do not provide any additional comments (including top event) besides the number list for Consequence Events (Consequences).</text>
+	  <text name="AI_Query_IdentifyWorstCaseScenario">Define the most severe and adverse outcome that could reasonably occur from the risk of {0} related to {1} activity in 2-3 lines, considering the highest impact and highest likelihood, to evaluate maximum potential damage and develop mitigation strategies</text>
+	  <text name="AI_Query_CreateContingencyPlan">Create a detailed contingency plan for handling a '{0}' hazard during the '{1}' process. Format the response using plain text with clear headings like 'Objective', 'Emergency Response', and 'Conclusion'. Avoid using special characters or emojis.</text>
+	  <text name="AI_Query_IdentifyPostEventMitigations">Create a list of top six Mitigation Measures (Barriers after the Top Event) where the hazard is {0} and the top event is {1}. When suggesting mitigation measures Do not include {2}. Please provide your response in a number list and do not provide any additional comments (including top event) besides the number list for Mitigation Measures (Barriers after the Top Event).</text>
   </texts>
 </localizationDictionary>

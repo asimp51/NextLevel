@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using GRC.MRM.Dtos;
 
 namespace GRC.RiskManagement.Dtos
 {
@@ -68,7 +69,7 @@ namespace GRC.RiskManagement.Dtos
         public List<RiskHazardRiskTypeLookupTableDto> RiskTypeList { get; set; }
 
         /// <summary>
-        /// List of participants/users for assignment dropdowns
+        /// List of participants/users for assignment dropdowns with all Employee fields
         /// </summary>
         public List<RiskHazardResponsibiltyUserLookupTableDto> Participants { get; set; }
 

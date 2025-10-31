@@ -8,6 +8,7 @@ using Abp.Localization;
 using Abp.Notifications;
 using Abp.Organizations;
 using Abp.Runtime.Caching;
+using Abp.UI;
 using AutoMapper;
 using GRC.Authorization;
 using GRC.Authorization.Users;
@@ -1038,7 +1039,6 @@ namespace GRC.RiskManagement
                 .Include(r => r.RiskPostMitigations)
                 .Include(r => r.RiskControls)
                 .Include(r => r.RiskMitigations)
-                .Include(r => r.EstimatedLossValues)
                 .Where(r => r.Id == riskId)
                 .AsNoTracking()  // Read-only: Faster, no change tracking
                 .FirstOrDefaultAsync();
@@ -1063,7 +1063,6 @@ namespace GRC.RiskManagement
                 .Include(r => r.RiskPostMitigations)
                 .Include(r => r.RiskControls)
                 .Include(r => r.RiskMitigations)
-                .Include(r => r.EstimatedLossValues)
                 .Where(r => r.Id == riskId)
                 // NO AsNoTracking() - entities are tracked for changes
                 .FirstOrDefaultAsync();
@@ -1079,51 +1078,74 @@ namespace GRC.RiskManagement
         /// </summary>
         public async Task<List<RiskHazardRiskImpactLookupTableDto>> GetCachedRiskImpacts()
         {
-            return await _cacheManager
-                .GetCache(RiskImpactsCacheKey)
-                .GetAsync(
-                    RiskImpactsCacheKey,
-                    async () => await GetAllRiskImpactForTableDropdown(),
-                    slidingExpireTime: LookupCacheDuration
-                );
-        }
+            var cache = _cacheManager.GetCache(RiskImpactsCacheKey);
+            var cachedValue = await cache.GetOrDefaultAsync(RiskImpactsCacheKey);
 
+            if (cachedValue != null)
+            {
+                return (List<RiskHazardRiskImpactLookupTableDto>)cachedValue;
+            }
+
+            var result = await GetAllRiskImpactForTableDropdown();
+            await cache.SetAsync(RiskImpactsCacheKey, result, slidingExpireTime: LookupCacheDuration);
+
+            return result;
+        }
         /// <summary>
         /// Get risk types filtered by activity (cached for 1 hour)
         /// </summary>
         public async Task<List<RiskHazardRiskTypeLookupTableDto>> GetCachedRiskTypes(int? activityId)
         {
             var cacheKey = $"{RiskTypesCacheKeyPrefix}{activityId ?? 0}";
+            var cache = _cacheManager.GetCache(RiskTypesCacheKeyPrefix);
 
-            return await _cacheManager
-                .GetCache(RiskTypesCacheKeyPrefix)
-                .GetAsync(
-                    cacheKey,
-                    async () => await GetAllRiskTypeForTableDropdown(activityId),
-                    slidingExpireTime: LookupCacheDuration
-                );
+            var cachedValue = await cache.GetOrDefaultAsync(cacheKey);
+            if (cachedValue != null)
+            {
+                return (List<RiskHazardRiskTypeLookupTableDto>)cachedValue;
+            }
+
+            var result = await GetAllRiskTypeForTableDropdown(activityId);
+            await cache.SetAsync(cacheKey, result, slidingExpireTime: LookupCacheDuration);
+
+            return result;
         }
 
         /// <summary>
         /// Get all participants/users for assignment dropdowns (cached for 1 hour)
+        /// Returns all fields from Employee model mapped to DTO
         /// </summary>
         public async Task<List<RiskHazardResponsibiltyUserLookupTableDto>> GetCachedParticipants()
         {
-            return await _cacheManager
-                .GetCache(ParticipantsCacheKey)
-                .GetAsync(
-                    ParticipantsCacheKey,
-                    async () =>
-                    {
-                        var users = await UserListWithDepartment();
-                        return users.Select(u => new RiskHazardResponsibiltyUserLookupTableDto
-                        {
-                            Id = u.Id,
-                            DisplayName = u.FullName ?? u.Name ?? ""
-                        }).ToList();
-                    },
-                    slidingExpireTime: LookupCacheDuration
-                );
+            var cache = _cacheManager.GetCache(ParticipantsCacheKey);
+
+            var cachedValue = await cache.GetOrDefaultAsync(ParticipantsCacheKey);
+            if (cachedValue != null)
+            {
+                return (List<RiskHazardResponsibiltyUserLookupTableDto>)cachedValue;
+            }
+
+            var users = await UserListWithDepartment();
+            var result = users.Select(u => new RiskHazardResponsibiltyUserLookupTableDto
+            {
+                Id = long.TryParse(u.UserId, out var userId) ? userId : 0,
+                DisplayName = u.Fullname ?? u.DisplayName ?? "",
+                UserId = u.UserId,
+                Fullname = u.Fullname,
+                DesignationTitle = u.DesignationTitle,
+                Icon = u.Icon,
+                ParentId = u.ParentId,
+                ActivateLogin = u.ActivateLogin,
+                ProfilePictureId = u.ProfilePictureId,
+                HasTeam = u.HasTeam,
+                Expanded = u.Expanded,
+                Selectable = u.selectable,
+                ChildNodes = null // Flattened, no child nodes in this context
+            }).ToList();
+
+            await cache.SetAsync(ParticipantsCacheKey, result, slidingExpireTime: LookupCacheDuration);
+
+            return result;
         }
 
         /// <summary>
@@ -1131,23 +1153,25 @@ namespace GRC.RiskManagement
         /// </summary>
         public async Task<List<EstimatedLossValueLookupDto>> GetCachedEstimatedLossValues()
         {
-            return await _cacheManager
-                .GetCache(EstimatedLossValuesCacheKey)
-                .GetAsync(
-                    EstimatedLossValuesCacheKey,
-                    async () =>
-                    {
-                        var elvList = await GetAllEstimatedLossValueForTableDropdown();
-                        return elvList.Select(e => new EstimatedLossValueLookupDto
-                        {
-                            Id = e.Id,
-                            DisplayName = e.DisplayName
-                        }).ToList();
-                    },
-                    slidingExpireTime: LookupCacheDuration
-                );
-        }
+            var cache = _cacheManager.GetCache(EstimatedLossValuesCacheKey);
 
+            var cachedValue = await cache.GetOrDefaultAsync(EstimatedLossValuesCacheKey);
+            if (cachedValue != null)
+            {
+                return (List<EstimatedLossValueLookupDto>)cachedValue;
+            }
+
+            var elvList = await GetAllEstimatedLossValueForTableDropdown();
+            var result = elvList.Select(e => new EstimatedLossValueLookupDto
+            {
+                Id = e.Id,
+                DisplayName = e.DisplayName
+            }).ToList();
+
+            await cache.SetAsync(EstimatedLossValuesCacheKey, result, slidingExpireTime: LookupCacheDuration);
+
+            return result;
+        }
         /// <summary>
         /// Map RiskHazard entity to GetCompleteRiskDataOutput DTO
         /// </summary>
@@ -1176,7 +1200,8 @@ namespace GRC.RiskManagement
             var elvLookups = await GetCachedEstimatedLossValues();
 
             // Calculate statistics
-            var totalLoss = risk.EstimatedLossValues?.Sum(e => e.Amount) ?? 0;
+            // Note: ELV data is stored in ELVData JSON field, not as navigation property
+            var totalLoss = 0m;
             var controlScore = CalculateControlEffectiveness(risk.RiskControls?.ToList());
 
             return new GetCompleteRiskDataOutput
@@ -1188,7 +1213,8 @@ namespace GRC.RiskManagement
                 PostMitigations = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(postMitigations),
                 Controls = ObjectMapper.Map<List<CreateOrEditRiskControlDto>>(risk.RiskControls?.ToList() ?? new List<RiskControl>()),
                 Mitigations = ObjectMapper.Map<List<CreateOrEditRiskMitigationDto>>(risk.RiskMitigations?.ToList() ?? new List<RiskMitigation>()),
-                ELVList = ObjectMapper.Map<List<EstimatedLossValueDto>>(risk.EstimatedLossValues?.ToList() ?? new List<EstimatedLossValue>()),
+                // Note: ELVList is populated from ELVData JSON field in frontend, not from navigation property
+                ELVList = new List<EstimatedLossValueDto>(),
 
                 RiskImpactList = riskImpacts,
                 RiskTypeList = riskTypes,
@@ -1215,38 +1241,48 @@ namespace GRC.RiskManagement
 
         /// <summary>
         /// Calculate control effectiveness score (0-100)
-        /// Based on control adequacy and implementation status
+        /// Based on ControlLimit values
         /// </summary>
         private decimal CalculateControlEffectiveness(List<RiskControl> controls)
         {
             if (controls == null || !controls.Any())
                 return 0;
 
-            // Simple scoring algorithm:
-            // - Each control with ControlAdequacy = "Adequate" gets 100 points
-            // - Each control with ControlAdequacy = "Partial" gets 50 points
-            // - Each control with ControlAdequacy = "Inadequate" gets 0 points
+            // Scoring algorithm based on ControlLimit:
+            // - ControlLimit = 1 (Strong): 100% effective → 100 points
+            // - ControlLimit = 2 (Satisfactory): 66% effective → 66 points
+            // - ControlLimit = 3 (Weak): 33% effective → 33 points
+            // - ControlLimit = null or other values → 0 points
             // Average score is returned
 
             decimal totalScore = 0;
+            int validControls = 0;
+
             foreach (var control in controls)
             {
-                if (string.IsNullOrEmpty(control.ControlAdequacy))
+                if (!control.ControlLimit.HasValue)
                     continue;
 
-                if (control.ControlAdequacy.ToLower().Contains("adequate") &&
-                    !control.ControlAdequacy.ToLower().Contains("in"))
+                validControls++;
+
+                switch (control.ControlLimit.Value)
                 {
-                    totalScore += 100;
+                    case 1: // Strong (100%)
+                        totalScore += 100;
+                        break;
+                    case 2: // Satisfactory (66%)
+                        totalScore += 66;
+                        break;
+                    case 3: // Weak (33%)
+                        totalScore += 33;
+                        break;
+                    default:
+                        // Unknown value gets 0 points
+                        break;
                 }
-                else if (control.ControlAdequacy.ToLower().Contains("partial"))
-                {
-                    totalScore += 50;
-                }
-                // Inadequate gets 0 points
             }
 
-            return controls.Count > 0 ? totalScore / controls.Count : 0;
+            return validControls > 0 ? totalScore / validControls : 0;
         }
 
         /// <summary>
