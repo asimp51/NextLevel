@@ -1638,6 +1638,7 @@ namespace GRC.WorkManagement
             var workflows = await (
                 from pfw in _projectFileWorkflowRepository.GetAll()
                 join u in _lookup_userRepository.GetAll() on pfw.UserId equals u.Id
+                join pf in _projectFileRepository.GetAll() on pfw.ProjectFileId equals pf.Id
                 where pfw.ProjectFileId == projectFileId
                 select new
                 {
@@ -1650,7 +1651,7 @@ namespace GRC.WorkManagement
                     pfw.IsParallelStep,
                     pfw.WorkflowStepType,
                     pfw.Status,
-                    pfw.FlowType
+                    FlowType = pf.FlowType  // FlowType is from ProjectFile, not ProjectFileWorkflow
                 }
             ).ToListAsync();
 

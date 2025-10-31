@@ -1751,6 +1751,7 @@
     <None Include="Areas\App\Views\RiskHazards\_RiskAppetiteImage.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_RiskChangeReason.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_RiskPartial.cshtml" />
+    <None Include="Areas\App\Views\RiskHazards\_SectionPartialViews.Example.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_SendEmail.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_ViewRiskHazardModal.cshtml" />
     <None Include="Areas\App\Views\RiskIdentifications\Index.cshtml" />
