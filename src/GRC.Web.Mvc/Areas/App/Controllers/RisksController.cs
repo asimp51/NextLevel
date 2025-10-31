@@ -1,39 +1,42 @@
-﻿using System;
-using System.Threading.Tasks;
+﻿using Abp.Application.Services.Dto;
 using Abp.AspNetCore.Mvc.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using GRC.Web.Areas.App.Models.Risks;
-using GRC.Web.Controllers;
+using Abp.Domain.Uow;
+using Abp.Extensions;
+using Abp.Runtime.Caching;
+using Azure;
+using Azure.AI.OpenAI;
+using DevExpress.DashboardWeb;
+using DevExpress.DataAccess.ObjectBinding;
+using DevExpress.ReportServer.ServiceModel.DataContracts;
+using DevExpress.XtraCharts;
+using DevExpress.XtraReports.UI;
+using DevExpress.XtraReports.Web.ReportDesigner.Native;
+using DocumentFormat.OpenXml.Office2010.Excel;
 using GRC.Authorization;
+using GRC.Configuration;
+using GRC.Inspection.Dtos;
 using GRC.RiskManagement;
 using GRC.RiskManagement.Dtos;
-using Abp.Application.Services.Dto;
-using Abp.Extensions;
-using Abp.Domain.Uow;
-using System.Collections.Generic;
 using GRC.Web.Areas.App.Models.RiskHazards;
-using GRC.Web.Session;
-using Azure.AI.OpenAI;
-using Azure;
-using Microsoft.Extensions.Configuration;
-using GRC.Configuration;
-using Microsoft.AspNetCore.Http;
-using DevExpress.DashboardWeb;
-using OpenAI.Chat;
-using System.ClientModel;
-using DevExpress.XtraReports.UI;
-using DevExpress.DataAccess.ObjectBinding;
-using System.ComponentModel;
-using DevExpress.XtraReports.Web.ReportDesigner.Native;
-using DevExpress.ReportServer.ServiceModel.DataContracts;
-using System.IO;
-using DevExpress.XtraCharts;
-using System.Linq;
+using GRC.Web.Areas.App.Models.Risks;
 using GRC.Web.Areas.App.PredefinedReports;
-using GRC.Inspection.Dtos;
-using Abp.Runtime.Caching;
-using DocumentFormat.OpenXml.Office2010.Excel;
+using GRC.Web.Controllers;
+using GRC.Web.Session;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
+using NPOI.XWPF.UserModel;
+using OpenAI.Chat;
 using Stripe;
+using System;
+using System.ClientModel;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -415,16 +418,68 @@ namespace GRC.Web.Areas.App.Controllers
 
         public async Task<ActionResult> Report(int? id)
         {
+
+            var requestCulture = HttpContext.Features.Get<Microsoft.AspNetCore.Localization.IRequestCultureFeature>();
+            var culture = requestCulture?.RequestCulture.Culture.Name;         // e.g. "ar"
+            var uiCulture = requestCulture?.RequestCulture.UICulture.Name;
             var risk = await _risksAppService.GetNewRiskReport(id);
-            //var reportdata = await _risksAppService.GetReport();
             var report = new RiskReport();
+            report.DataSource = risk;
+            if (uiCulture == "ar")
+            {
+                report.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
+                report.RightToLeftLayout = DevExpress.XtraReports.UI.RightToLeftLayout.Yes;
+                Thread.CurrentThread.CurrentUICulture = new CultureInfo("ar-SA");
+                Thread.CurrentThread.CurrentCulture = new CultureInfo("ar-SA");
+                report.ApplyLocalization(Thread.CurrentThread.CurrentUICulture);
+                report.Parameters["culture"].Value = Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName;
+
+                var toc = report.Bands.SelectMany(b => b.Controls.OfType<XRTableOfContents>()).FirstOrDefault();
+                toc.LevelTitle.Text = "فهرس المحتويات";
+                toc.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
+                // Page Info localization
+                var pageInfo = report.Bands.SelectMany(b => b.Controls.OfType<XRPageInfo>()).FirstOrDefault();
+                if (pageInfo != null)
+                {
+                    pageInfo.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
+                    // Use custom text format with Arabic words and digits
+                    pageInfo.TextFormatString = "صفحة {0} من {1}";
+                    // Convert numbers to Arabic digits (٠١٢٣٤٥٦٧٨٩)
+                    pageInfo.BeforePrint += (sender, e) =>
+                    {
+                        var info = sender as XRPageInfo;
+                        if (info != null)
+                        {
+                            string ConvertToArabicDigits(string input)
+                            {
+                                return input.Replace('0', '٠')
+                                            .Replace('1', '١')
+                                            .Replace('2', '٢')
+                                            .Replace('3', '٣')
+                                            .Replace('4', '٤')
+                                            .Replace('5', '٥')
+                                            .Replace('6', '٦')
+                                            .Replace('7', '٧')
+                                            .Replace('8', '٨')
+                                            .Replace('9', '٩');
+                            }
+                            info.Text = ConvertToArabicDigits(info.Text);
+                        }
+                    };
+                }
+                return View(report);
+            }
+            
+                
+            //var reportdata = await _risksAppService.GetReport();
+         
             //using (var ms = new MemoryStream(reportdata.Report.ReportLayout))
             //{
             //    report.LoadLayoutFromXml(ms);
             //}
             //// Set the parameter value  
             ////    report.Parameters["ReportId"].Value = id;
-            report.DataSource = risk;
+           
 
             //// Pass the report to the view  
             //ViewData["Report"] = report;

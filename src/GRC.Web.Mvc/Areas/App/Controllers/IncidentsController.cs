@@ -17,6 +17,7 @@ using DevExpress.DashboardWeb;
 using DevExpress.Map.Native;
 using DevExpress.Office;
 using DevExpress.Office.Utils;
+using DevExpress.XtraReports.UI;
 using DocumentFormat.OpenXml.Bibliography;
 using DocumentFormat.OpenXml.Drawing.Charts;
 using DocumentFormat.OpenXml.Office2010.Excel;
@@ -50,11 +51,13 @@ using NPOI.HPSF;
 using OpenAI.Chat;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 using UglyToad.PdfPig.Filters;
 using static Abp.Zero.Configuration.AbpZeroSettingNames;
@@ -1259,6 +1262,55 @@ namespace GRC.Web.Areas.App.Controllers
             report.Parameters["WitnessDes3"].Value = model.WitnessDesignationName3;
             report.Parameters["WitnessDep3"].Value = model.WitnessDepartment3;
             report.DataSource = new List<IncidentReportViewDto> { model };
+            var requestCulture = HttpContext.Features.Get<Microsoft.AspNetCore.Localization.IRequestCultureFeature>();
+            var culture = requestCulture?.RequestCulture.Culture.Name;         // e.g. "ar"
+            var uiCulture = requestCulture?.RequestCulture.UICulture.Name;
+            report.Parameters["Culture"].Value = Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName;
+
+            if (uiCulture == "ar")
+            {
+                report.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
+                report.RightToLeftLayout = DevExpress.XtraReports.UI.RightToLeftLayout.Yes;
+                Thread.CurrentThread.CurrentUICulture = new CultureInfo("ar-SA");
+                Thread.CurrentThread.CurrentCulture = new CultureInfo("ar-SA");
+                report.ApplyLocalization(Thread.CurrentThread.CurrentUICulture);
+                report.Parameters["culture"].Value = Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName;
+
+                var toc = report.Bands.SelectMany(b => b.Controls.OfType<XRTableOfContents>()).FirstOrDefault();
+                toc.LevelTitle.Text = "فهرس المحتويات";
+                toc.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
+                // Page Info localization
+                var pageInfo = report.Bands.SelectMany(b => b.Controls.OfType<XRPageInfo>()).FirstOrDefault();
+                if (pageInfo != null)
+                {
+                    pageInfo.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
+                    // Use custom text format with Arabic words and digits
+                    pageInfo.TextFormatString = "صفحة {0} من {1}";
+                    // Convert numbers to Arabic digits (٠١٢٣٤٥٦٧٨٩)
+                    pageInfo.BeforePrint += (sender, e) =>
+                    {
+                        var info = sender as XRPageInfo;
+                        if (info != null)
+                        {
+                            string ConvertToArabicDigits(string input)
+                            {
+                                return input.Replace('0', '٠')
+                                            .Replace('1', '١')
+                                            .Replace('2', '٢')
+                                            .Replace('3', '٣')
+                                            .Replace('4', '٤')
+                                            .Replace('5', '٥')
+                                            .Replace('6', '٦')
+                                            .Replace('7', '٧')
+                                            .Replace('8', '٨')
+                                            .Replace('9', '٩');
+                            }
+                            info.Text = ConvertToArabicDigits(info.Text);
+                        }
+                    };
+                }
+                return View(report);
+            }
             return View(report);
            
         }

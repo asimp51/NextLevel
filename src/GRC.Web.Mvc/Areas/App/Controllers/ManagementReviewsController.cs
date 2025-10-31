@@ -1,37 +1,39 @@
-﻿using System;
-using System.Threading.Tasks;
+﻿using Abp.Application.Services.Dto;
 using Abp.AspNetCore.Mvc.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using GRC.Web.Areas.App.Models.ManagementReviews;
-using GRC.Web.Controllers;
+using Abp.Authorization;
+using Abp.Domain.Repositories;
+using Abp.Extensions;
+using Abp.Organizations;
+using Abp.Runtime.Session;
+using DevExpress.DashboardWeb;
+using DevExpress.XtraReports.UI;
 using GRC.Authorization;
+using GRC.Authorization.Users;
+using GRC.Authorization.Users.Dto;
+using GRC.LookUps;
 using GRC.MRM;
 using GRC.MRM.Dtos;
-using Abp.Application.Services.Dto;
-using Abp.Extensions;
-using Abp.Domain.Repositories;
-using GRC.Authorization.Users;
+using GRC.Sessions.Dto;
+using GRC.Web.Areas.App.Models.ManagementReviews;
+using GRC.Web.Areas.App.PredefinedReports;
+using GRC.Web.Controllers;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json;
+using OpenXmlPowerTools;
+using System;
+using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Linq.Dynamic.Core;
-using System.Collections.Generic;
-using Abp.Authorization;
-using System.Globalization;
-using Abp.Organizations;
-using GRC.LookUps;
-using GRC.Sessions.Dto;
-using Microsoft.AspNetCore.Mvc.ViewFeatures;
-using Newtonsoft.Json;
-using static GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats.AuditStatsViewComponent;
-using OpenXmlPowerTools;
-using Microsoft.EntityFrameworkCore;
-using DevExpress.DashboardWeb;
-using Microsoft.AspNetCore.Http;
-using GRC.Web.Areas.App.PredefinedReports;
-using GRC.Authorization.Users.Dto;
-using static Abp.Zero.Configuration.AbpZeroSettingNames;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
 using System.Net.Mail;
-using Abp.Runtime.Session;
+using System.Threading;
+using System.Threading.Tasks;
+using static Abp.Zero.Configuration.AbpZeroSettingNames;
+using static GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats.AuditStatsViewComponent;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -677,9 +679,51 @@ namespace GRC.Web.Areas.App.Controllers
                                  TenantId = o.TenantId,
                                  UserId = AbpSession.UserId
                              }).ToList();
+            var requestCulture = HttpContext.Features.Get<Microsoft.AspNetCore.Localization.IRequestCultureFeature>();
+            var culture = requestCulture?.RequestCulture.Culture.Name;         // e.g. "ar"
+            var uiCulture = requestCulture?.RequestCulture.UICulture.Name;
             var report = new MeetingReport();
             report.DataSource = ViewModel;
-            return View(report);
+            if (uiCulture == "ar")
+            {
+                report.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
+                report.RightToLeftLayout = DevExpress.XtraReports.UI.RightToLeftLayout.Yes;
+                Thread.CurrentThread.CurrentUICulture = new CultureInfo("ar-SA");
+                Thread.CurrentThread.CurrentCulture = new CultureInfo("ar-SA");
+                report.ApplyLocalization(Thread.CurrentThread.CurrentUICulture);
+                report.Parameters["culture"].Value = Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName;
+                var pageInfo = report.Bands.SelectMany(b => b.Controls.OfType<XRPageInfo>()).FirstOrDefault();
+                if (pageInfo != null)
+                {
+                    pageInfo.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
+                    // Use custom text format with Arabic words and digits
+                    pageInfo.TextFormatString = "صفحة {0} من {1}";
+                    // Convert numbers to Arabic digits (٠١٢٣٤٥٦٧٨٩)
+                    pageInfo.BeforePrint += (sender, e) =>
+                    {
+                        var info = sender as XRPageInfo;
+                        if (info != null)
+                        {
+                            string ConvertToArabicDigits(string input)
+                            {
+                                return input.Replace('0', '٠')
+                                            .Replace('1', '١')
+                                            .Replace('2', '٢')
+                                            .Replace('3', '٣')
+                                            .Replace('4', '٤')
+                                            .Replace('5', '٥')
+                                            .Replace('6', '٦')
+                                            .Replace('7', '٧')
+                                            .Replace('8', '٨')
+                                            .Replace('9', '٩');
+                            }
+                            info.Text = ConvertToArabicDigits(info.Text);
+                        }
+                    };
+                }
+                return View(report);
+            }
+                return View(report);
         }
         public async Task<IActionResult> MeetingNotificationReport(int? id)
         {
