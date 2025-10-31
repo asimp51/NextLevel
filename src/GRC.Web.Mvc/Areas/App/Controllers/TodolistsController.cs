@@ -1179,7 +1179,7 @@ IWebHostEnvironment hostingEnvironment, IAbpSession session, IHttpContextAccesso
                 {
                     pageInfo.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
                     // Use custom text format with Arabic words and digits
-                    pageInfo.TextFormatString = "صفحة {0} من {1}";
+                    //pageInfo.TextFormatString = "صفحة {0} من {1}";
                     // Convert numbers to Arabic digits (٠١٢٣٤٥٦٧٨٩)
                     pageInfo.BeforePrint += (sender, e) =>
                     {
