@@ -1817,8 +1817,40 @@ namespace GRC.WorkManagement
                     .Where(epc => epc.EntityChangeId == change.EntityChangeId)
                     .ToListAsync();
 
-                var details = propertyChanges.Any()
-                    ? string.Join(", ", propertyChanges.Select(pc =>
+                // Whitelist: Only show business-relevant fields that users care about
+                var relevantFields = new[]
+                {
+                    // Document identification
+                    "DocumentName", "DocumentNo", "Title", "Description", "Notes",
+
+                    // Document metadata
+                    "Version", "DueDate", "EffectiveDate", "ExpiryDate",
+
+                    // Status and workflow
+                    "ResolutionStatus", "FlowType", "WorkflowType",
+
+                    // Document classification
+                    "DocumentCategoryId", "DocumentTypeId",
+
+                    // User tracking (keep these as user requested)
+                    "CreatorUserId", "CreationTime", "LastModifierUserId", "LastModificationTime",
+
+                    // Department/Location
+                    "DepartmentId", "LocationId"
+                };
+
+                var relevantChanges = propertyChanges
+                    .Where(pc => relevantFields.Contains(pc.PropertyName))
+                    .Select(pc => new
+                    {
+                        PropertyName = pc.PropertyName,
+                        OriginalValue = FormatPropertyValue(pc.PropertyName, pc.OriginalValue),
+                        NewValue = FormatPropertyValue(pc.PropertyName, pc.NewValue)
+                    })
+                    .ToList();
+
+                var details = relevantChanges.Any()
+                    ? string.Join(", ", relevantChanges.Select(pc =>
                         $"{pc.PropertyName}: {pc.OriginalValue} → {pc.NewValue}"))
                     : null;
 
@@ -2032,6 +2064,47 @@ namespace GRC.WorkManagement
 
             // Sort by date descending (newest first)
             return activities.OrderByDescending(a => a.ActivityDate).ToList();
+        }
+
+        /// <summary>
+        /// Format property values for display in Activity History Details
+        /// Converts special fields like FlowType and ResolutionStatus from numbers to readable text
+        /// </summary>
+        private string FormatPropertyValue(string propertyName, string value)
+        {
+            if (string.IsNullOrEmpty(value))
+                return value;
+
+            // Format FlowType: 1 → Parallel, 2 → Serial, 3 → Custom
+            if (propertyName == "FlowType")
+            {
+                return value switch
+                {
+                    "1" => "Parallel",
+                    "2" => "Serial",
+                    "3" => "Custom",
+                    _ => value
+                };
+            }
+
+            // Format ResolutionStatus: 1 → Pending, 2 → Approved, 3 → Rejected, 4 → Draft, 5 → Obsolete
+            if (propertyName == "ResolutionStatus")
+            {
+                return value switch
+                {
+                    "1" => "Pending",
+                    "2" => "Approved",
+                    "3" => "Rejected",
+                    "4" => "Draft",
+                    "5" => "Obsolete",
+                    _ => value
+                };
+            }
+
+            // Add more special formatting cases here if needed
+            // For example: WorkflowType, DocumentCategoryId lookups, etc.
+
+            return value;
         }
 
         #endregion
