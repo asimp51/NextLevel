@@ -4979,7 +4979,7 @@
 	  <text name="RiskNotFound">Risk not found</text>
 	  <text name="LoadingRiskData">Loading risk data...</text>
 	  <text name="SavingChanges">Saving changes...</text>
-	  <text name="PleaseWait">Please wait...</text>
+	  <!--<text name="PleaseWait">Please wait...</text>-->
 	  <text name="FieldRequired">{0} is required</text>
 	  <text name="ValueTooLarge">{0} cannot exceed {1} characters</text>
 	  <text name="InvalidInput">Invalid input for {0}</text>
@@ -5005,7 +5005,7 @@
 	  <!-- RiskVC UI Messages -->
 	  <text name="NoDataAvailable">No data available</text>
 	  <text name="AddNew">Add New</text>
-	  <text name="Remove">Remove</text>
+	  <!--<text name="Remove">Remove</text>-->
 	  <text name="AISuggestions">AI Suggestions</text>
 	  <text name="GenerateWithAI">Generate with AI</text>
 	  <text name="SelectSuggestions">Select suggestions to add</text>
@@ -5013,13 +5013,13 @@
 	  <text name="UnsavedChanges">You have unsaved changes. Do you want to continue?</text>
 
 	  <!-- RiskVC Section Titles -->
-	  <text name="RiskCauses">Risk Causes</text>
-	  <text name="RiskConsequences">Risk Consequences</text>
-	  <text name="RiskControls">Risk Controls</text>
-	  <text name="RiskMitigations">Risk Mitigations</text>
-	  <text name="PostEventMitigations">Post-Event Mitigations</text>
-	  <text name="EstimatedLossValues">Estimated Loss Values</text>
-	  <text name="ControlEffectiveness">Control Effectiveness</text>
+	  <!--<text name="RiskCauses">Risk Causes</text>-->
+	  <!--<text name="RiskConsequences">Risk Consequences</text>-->
+	  <!--<text name="RiskControls">Risk Controls</text>-->
+	  <!--<text name="RiskMitigations">Risk Mitigations</text>-->
+	  <!--<text name="PostEventMitigations">Post-Event Mitigations</text>-->
+	  <!--<text name="EstimatedLossValues">Estimated Loss Values</text>-->
+	  <!--<text name="ControlEffectiveness">Control Effectiveness</text>-->
 	  <text name="RiskStatistics">Risk Statistics</text>
 
 	  <!-- RiskVC Tooltips -->
