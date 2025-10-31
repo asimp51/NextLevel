@@ -424,6 +424,8 @@ namespace GRC.Web.Areas.App.Controllers
             var uiCulture = requestCulture?.RequestCulture.UICulture.Name;
             var risk = await _risksAppService.GetNewRiskReport(id);
             var report = new RiskReport();
+            report.Parameters["culture"].Value = Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName;
+
             report.DataSource = risk;
             if (uiCulture == "ar")
             {
