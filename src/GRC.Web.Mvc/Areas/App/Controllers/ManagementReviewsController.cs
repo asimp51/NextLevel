@@ -768,6 +768,51 @@ namespace GRC.Web.Areas.App.Controllers
                              }).ToList();
             var report = new MeetingNotificationReport();
             report.DataSource = viewModel;
+            var requestCulture = HttpContext.Features.Get<Microsoft.AspNetCore.Localization.IRequestCultureFeature>();
+            var culture = requestCulture?.RequestCulture.Culture.Name;         // e.g. "ar"
+            var uiCulture = requestCulture?.RequestCulture.UICulture.Name;
+            if (uiCulture == "ar")
+            {
+                report.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
+                report.RightToLeftLayout = DevExpress.XtraReports.UI.RightToLeftLayout.Yes;
+                Thread.CurrentThread.CurrentUICulture = new CultureInfo("ar-SA");
+                Thread.CurrentThread.CurrentCulture = new CultureInfo("ar-SA");
+                report.ApplyLocalization(Thread.CurrentThread.CurrentUICulture);
+
+                // Page Info localization
+                var pageInfo = report.Bands.SelectMany(b => b.Controls.OfType<XRPageInfo>()).FirstOrDefault();
+                if (pageInfo != null)
+                {
+                    pageInfo.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
+                    // Use custom text format with Arabic words and digits
+                    pageInfo.TextFormatString = "صفحة {0} من {1}";
+                    // Convert numbers to Arabic digits (٠١٢٣٤٥٦٧٨٩)
+                    pageInfo.BeforePrint += (sender, e) =>
+                    {
+                        var info = sender as XRPageInfo;
+                        if (info != null)
+                        {
+                            string ConvertToArabicDigits(string input)
+                            {
+                                return input.Replace('0', '٠')
+                                            .Replace('1', '١')
+                                            .Replace('2', '٢')
+                                            .Replace('3', '٣')
+                                            .Replace('4', '٤')
+                                            .Replace('5', '٥')
+                                            .Replace('6', '٦')
+                                            .Replace('7', '٧')
+                                            .Replace('8', '٨')
+                                            .Replace('9', '٩');
+                            }
+                            info.Text = ConvertToArabicDigits(info.Text);
+                        }
+                    };
+                }
+                return View(report);
+            }
+
+
             return View(report);
         }
          
