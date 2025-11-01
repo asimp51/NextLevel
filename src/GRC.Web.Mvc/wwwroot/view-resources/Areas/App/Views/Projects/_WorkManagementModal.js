@@ -204,7 +204,8 @@ var _risksService = abp.services.app.risks;
         });
         var _ProjectFileApprovalModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/ProjectFiles/ProjectFileApprovalModal',
-            modalClass: 'ViewProjectFileModal'
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ProjectFiles/_ProjectFileApprovalModal.js',
+            modalClass: 'ProjectFileApprovalModal'
         });
          var _dataVisualizationModal = new app.FullScreenModalManager({
             viewUrl: abp.appPath + 'App/Projects/CreateOrEditDataVisualizationModal',
@@ -389,7 +390,7 @@ var _risksService = abp.services.app.risks;
 
                 var _ProjectFileApprovalModal = new app.ModalManager({
                     viewUrl: abp.appPath + 'App/ProjectFiles/ProjectFileApprovalModal',
-                    scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ProjectFiles/_CreateOrEditModal.js',
+                    scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ProjectFiles/_ProjectFileApprovalModal.js',
                     modalClass: 'ProjectFileApprovalModal'
                 });
 

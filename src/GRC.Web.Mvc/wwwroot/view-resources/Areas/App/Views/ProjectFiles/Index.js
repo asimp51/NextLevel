@@ -32,7 +32,7 @@
 
         var _ProjectFileApprovalModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/ProjectFiles/ProjectFileApprovalModal',
-            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ProjectFiles/_CreateOrEditModal.js',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ProjectFiles/_ProjectFileApprovalModal.js',
             modalClass: 'ProjectFileApprovalModal'
         });
 
