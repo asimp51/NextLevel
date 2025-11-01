@@ -4,15 +4,16 @@ using Abp.Authorization;
 using Abp.BackgroundJobs;
 using Abp.Domain.Repositories;
 using Abp.Domain.Uow;
+using Abp.EntityHistory;
+using Abp.Events.Bus.Entities;
 using Abp.Extensions;
 using Abp.Linq.Extensions;
 using Abp.Localization;
 using Abp.Net.Mail;
 using Abp.Notifications;
+using Abp.Organizations;
 using Abp.RealTime;
 using Abp.UI;
-using Abp.EntityHistory;
-using Abp.Events.Bus.Entities;
 using GRC.Authorization;
 using GRC.Authorization.Users;
 using GRC.Authorization.Users.Dto;
@@ -70,10 +71,10 @@ namespace GRC.WorkManagement
         private readonly IRepository<ApplicationReminder> _applicationReminderRepository;
         private readonly IRepository<GRC.DocumentControl.DocumentCategory> _documentCategoryRepository;
         private readonly IRepository<GRC.DocumentControl.DocumentType> _documentTypeRepository;
-        private readonly IRepository<GRC.Organizations.OrganizationUnit, long> _organizationUnitRepository;
+        private readonly IRepository<OrganizationUnit, long> _organizationUnitRepository;
 
 
-        public ProjectFilesAppService(IBackgroundJobManager backgroundJobManager,IBlobMethods blobMethods,IUnitOfWorkManager unitOfWorkManager, IRepository<TypeOfChange, int> lookup_typeOfChangeRepository,IRepository<ManagementOfChange> managementOfChangeRepository,IOnlineClientManager<ChatChannel> onlineClientManager,IChatCommunicator chatCommunicator,IRepository<GRC.DocumentControl.DocumentManagement> documentManagementRepository,IRepository<User, long> lookup_userRepository,UserManager userManager,IAppNotifier appNotifier, IUserEmailer userEmailer, IEmailSender emailSender,IRepository<ProjectFileWorkflow> projectFileWorkflowRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<ProjectFile> projectFileRepository, IProjectFilesExcelExporter projectFilesExcelExporter, IRepository<Project, int> lookup_projectRepository, IRepository<EntityChange, long> entityChangeRepository, IRepository<EntityChangeSet, long> entityChangeSetRepository, IRepository<EntityPropertyChange, long> entityPropertyChangeRepository, IRepository<ApplicationReminder> applicationReminderRepository, IRepository<GRC.DocumentControl.DocumentCategory> documentCategoryRepository, IRepository<GRC.DocumentControl.DocumentType> documentTypeRepository, IRepository<GRC.Organizations.OrganizationUnit, long> organizationUnitRepository)
+        public ProjectFilesAppService(IBackgroundJobManager backgroundJobManager,IBlobMethods blobMethods,IUnitOfWorkManager unitOfWorkManager, IRepository<TypeOfChange, int> lookup_typeOfChangeRepository,IRepository<ManagementOfChange> managementOfChangeRepository,IOnlineClientManager<ChatChannel> onlineClientManager,IChatCommunicator chatCommunicator,IRepository<GRC.DocumentControl.DocumentManagement> documentManagementRepository,IRepository<User, long> lookup_userRepository,UserManager userManager,IAppNotifier appNotifier, IUserEmailer userEmailer, IEmailSender emailSender,IRepository<ProjectFileWorkflow> projectFileWorkflowRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<ProjectFile> projectFileRepository, IProjectFilesExcelExporter projectFilesExcelExporter, IRepository<Project, int> lookup_projectRepository, IRepository<EntityChange, long> entityChangeRepository, IRepository<EntityChangeSet, long> entityChangeSetRepository, IRepository<EntityPropertyChange, long> entityPropertyChangeRepository, IRepository<ApplicationReminder> applicationReminderRepository, IRepository<GRC.DocumentControl.DocumentCategory> documentCategoryRepository, IRepository<GRC.DocumentControl.DocumentType> documentTypeRepository, IRepository<OrganizationUnit, long> organizationUnitRepository)
         {
             BackgroundJobManager = backgroundJobManager;
             _projectFileRepository = projectFileRepository;
@@ -2142,7 +2143,7 @@ namespace GRC.WorkManagement
                 if (int.TryParse(value, out var categoryId))
                 {
                     var category = await _documentCategoryRepository.FirstOrDefaultAsync(categoryId);
-                    return category != null ? category.Name : "(Unknown Category)";
+                    return category != null ? category.DocumentCategoryName : "(Unknown Category)";
                 }
                 return "(Invalid ID)";
             }
@@ -2153,7 +2154,7 @@ namespace GRC.WorkManagement
                 if (int.TryParse(value, out var typeId))
                 {
                     var docType = await _documentTypeRepository.FirstOrDefaultAsync(typeId);
-                    return docType != null ? docType.Name : "(Unknown Type)";
+                    return docType != null ? docType.DocumentTypeName : "(Unknown Type)";
                 }
                 return "(Invalid ID)";
             }
