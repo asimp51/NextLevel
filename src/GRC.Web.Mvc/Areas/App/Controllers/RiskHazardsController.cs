@@ -1248,7 +1248,36 @@ namespace GRC.Web.Areas.App.Controllers
                 ConsequenceNames = consequenceNames
             });
         }
-       
+
+        #region Refactored Risk Data Partial Views (New Implementation)
+
+        /// <summary>
+        /// Loads complete risk data with all sections included
+        /// Single query approach - all data loaded at once
+        /// Returns partial view that displays all risk sections
+        /// </summary>
+        /// <param name="id">Risk Hazard ID</param>
+        public async Task<PartialViewResult> RiskDataPartial(int id)
+        {
+            // Load ALL risk data with includes in single query
+            var data = await _riskHazardsAppService.GetRiskHazardForView(id);
+
+            var viewModel = new CreateOrEditRiskHazardModalViewModel
+            {
+                RiskHazard = data.RiskHazard,
+                RiskImpactTitle = data.RiskImpactTitle,
+                RiskTypeTitle = data.RiskHazard.RiskTypeTitle,
+                Currency = data.Currency,
+                ELVList = data.ELVList,
+                RiskHazardRiskImpactList = await _riskHazardsAppService.GetAllRiskImpactForTableDropdown(),
+                RiskHazardRiskTypeList = await _riskHazardsAppService.GetAllRiskTypeForTableDropdown(data.RiskHazard.RiskActivityId),
+                Participant = await _riskHazardsAppService.UserListWithDepartment()
+            };
+
+            return PartialView("_RiskDataPartial", viewModel);
+        }
+
+        #endregion
 
 
     }

@@ -27,6 +27,7 @@
 
         var _viewProjectFileModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/ProjectFiles/ViewprojectFileModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ProjectFiles/_ViewProjectFileModal.js',
             modalClass: 'ViewProjectFileModal'
         });
 

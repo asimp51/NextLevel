@@ -214,11 +214,24 @@
                             </div>
                         </div>
                     @* Custom Workflow Display Section *@
-                    @if (Model.ProjectFile.FlowType == 3)
+                    @if (Model.ProjectFile.FlowType >= 1 && Model.ProjectFile.FlowType <= 3)
                     {
                         <div class="card mb-g">
                             <div class="card-body pb-0 px-4">
-                                <h3>@L("CustomWorkflow")</h3>
+                                <h3>
+                                    @if (Model.ProjectFile.FlowType == 1)
+                                    {
+                                        @L("ParallelWorkflow")
+                                    }
+                                    else if (Model.ProjectFile.FlowType == 2)
+                                    {
+                                        @L("SerialWorkflow")
+                                    }
+                                    else
+                                    {
+                                        @L("CustomWorkflow")
+                                    }
+                                </h3>
                                 <div id="customWorkflowSection" style="display: none;">
                                     <div id="customWorkflowDiagram"></div>
                                 </div>
@@ -451,11 +464,24 @@
                             </div>
                         </div>
                     @* Custom Workflow Display Section *@
-                    @if (Model.ProjectFile.FlowType == 3)
+                    @if (Model.ProjectFile.FlowType >= 1 && Model.ProjectFile.FlowType <= 3)
                     {
                         <div class="card mb-g">
                             <div class="card-body pb-0 px-4">
-                                <h3>@L("CustomWorkflow")</h3>
+                                <h3>
+                                    @if (Model.ProjectFile.FlowType == 1)
+                                    {
+                                        @L("ParallelWorkflow")
+                                    }
+                                    else if (Model.ProjectFile.FlowType == 2)
+                                    {
+                                        @L("SerialWorkflow")
+                                    }
+                                    else
+                                    {
+                                        @L("CustomWorkflow")
+                                    }
+                                </h3>
                                 <div id="customWorkflowSection" style="display: none;">
                                     <div id="customWorkflowDiagram"></div>
                                 </div>

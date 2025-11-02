@@ -15,6 +15,12 @@
             modalClass: 'CreateOrEditApplicationReminderModal'
         });
 
+        var _createOrEditModal1 = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/ProjectFiles/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ProjectFiles/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditProjectFileModal'
+        });
+
         /**
          * Initialize version history DataTable (handles duplicate table IDs)
          */
@@ -36,6 +42,8 @@
                 'pageLength': 5,
                 "lengthChange": false,
                 'ordering': false,
+                'searching': false,
+                'processing': false,
                 bFilter: false,
                 'columns': [
                     { data: 'filename' },
@@ -51,7 +59,8 @@
                                     <div class="fs-6">Start creating new folders or uploading a new file!</div>
                                 </div>`
                 },
-                conditionalPaging: true
+                conditionalPaging: true,
+                'retrieve': true
             };
 
             // Initialize each table only if not already initialized
@@ -510,6 +519,21 @@
                 e.preventDefault();
                 var fileId = $(this).attr('id');
                 addReminder(fileId, moduleId);
+            });
+
+            // Bind approval button click (Start Approval Workflow / View Approval Workflow)
+            modal.find('.approval').off('click').on('click', function(e) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                var fileId = $(this).attr('id');
+                _createOrEditModal1.open({ id: fileId });
+            });
+
+            // Event handler to open workflow modal after file save
+            abp.event.on('app.ReloadProjectFileApproverModel', function (data) {
+                debugger;
+                // Open the workflow modal to setup approvers
+                _createOrEditModal1.open({ id: data.Id });
             });
         };
 

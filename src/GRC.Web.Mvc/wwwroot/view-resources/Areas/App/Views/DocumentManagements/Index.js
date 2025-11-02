@@ -112,6 +112,7 @@
             _viewProjectFileModal.open({ id: this.id });
 
         });
+
         abp.event.on('app.ReloadProjectFileApproverModel', function (data) {
             debugger;
             $.ajax({
