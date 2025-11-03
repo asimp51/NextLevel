@@ -131,6 +131,7 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<GetObjectiveViewDto, Objective>().ReverseMap();
             configuration.CreateMap<CreateOrEditKPIReportTemplateDto, KPIReportTemplate>().ReverseMap();
             configuration.CreateMap<KPIReportTemplateDto, KPIReportTemplate>().ReverseMap();
             configuration.CreateMap<TenantDto1, Tenant>().ReverseMap();
