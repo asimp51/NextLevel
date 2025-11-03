@@ -3236,7 +3236,13 @@
 	 <text name="PleaseDesignCustomWorkflow">Please design your custom workflow</text>                                                                                                                          │ │
 	 <text name="PleaseAddAtLeastOneStage">Please add at least one stage</text>                                                                                                                                 │ │
 	 <text name="AllStagesMustHaveAtLeastOneUser">All stages must have at least one user</text>                                                                                                                 │ │
-	 <text name="AtLeastOneStageRequired">At least one stage is required</text>                                                                                                                                 │ │
+	 <text name="AtLeastOneStageRequired">At least one stage is required</text>
+	 <text name="AvailableDepartments">Available Departments</text>
+	 <text name="SelectedDepartments">Selected Departments</text>
+	 <text name="SearchDepartmentsPlaceholder">Search departments...</text>
+	 <text name="AvailableAuditCriteria">Available Audit Criteria</text>
+	 <text name="SelectedAuditCriteria">Selected Audit Criteria</text>
+	 <text name="SearchAuditCriteriaPlaceholder">Search criteria...</text>
 	 <text name="PleaseDefineAtLeastOneWorkflowStage">Please define at least one workflow stage</text>                                                                                                          │ │
 	  <text name="YouAreNotAuthorizedToPerformThisAction">You are not authorized to perform this action</text>                                                                                                   │ │
 	  <text name="ThisWorkflowStepIsNotActiveYet">This workflow step is not active yet</text>
@@ -4640,7 +4646,6 @@
     <text name="Department">Department</text>
     <text name="SelectedDepartment">Selected Department</text>
     <text name="AuditCriteria">Audit Criteria</text>
-    <text name="SelectedAuditCriteria">Selected Audit Criteria</text>
     <text name="TentativeAuditDate">Tentative Audit Date</text>
     <text name="SupplyChainName">Supply Chain Name</text>
 
@@ -5003,14 +5008,15 @@
 	  <text name="SelectSuggestions">Select suggestions to add</text>
 	  <text name="ConfirmDelete">Are you sure you want to delete this item?</text>
 	  <text name="UnsavedChanges">You have unsaved changes. Do you want to continue?</text>
+	  <text name="EnvironmentalScan">Environmental Scan</text>
 
 	  <!-- RiskVC Section Titles -->
 	  <!--<text name="RiskCauses">Risk Causes</text>-->
 	  <!--<text name="RiskConsequences">Risk Consequences</text>-->
 	  <!--<text name="RiskControls">Risk Controls</text>-->
 	  <!--<text name="RiskMitigations">Risk Mitigations</text>-->
-	  <!--<text name="PostEventMitigations">Post-Event Mitigations</text>-->
-	  <!--<text name="EstimatedLossValues">Estimated Loss Values</text>-->
+	  <text name="PostEventMitigations">Post-Event Mitigations</text>
+	  <text name="EstimatedLossValues">Estimated Loss Values</text>
 	  <!--<text name="ControlEffectiveness">Control Effectiveness</text>-->
 	  <text name="RiskStatistics">Risk Statistics</text>
 

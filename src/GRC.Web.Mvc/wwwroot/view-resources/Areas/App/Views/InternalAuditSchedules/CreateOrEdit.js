@@ -5,13 +5,13 @@
 
         var _departmentTransferComponent = null;
         var _criteriaTransferComponent = null;
-
+        var currentCulture = abp.localization.currentCulture.name;
         // Validate form
         _$internalAuditScheduleInformationForm.validate();
 
-        // Initialize date range picker
-        var dateRangePicker = $('.date-range-picker').daterangepicker({
-            locale: {
+
+        var dateRangeLocales = {
+            en: {
                 format: 'DD/MM/YYYY',
                 separator: ' - ',
                 applyLabel: 'Apply',
@@ -24,8 +24,54 @@
                 monthNames: moment.monthsShort(),
                 firstDay: moment.localeData().firstDayOfWeek()
             },
-            autoUpdateInput: false
-        });
+            ar: {
+                format: 'DD/MM/YYYY',
+                separator: ' - ',
+                applyLabel: '?????',
+                cancelLabel: '?????',
+                fromLabel: '??',
+                toLabel: '???',
+                customRangeLabel: '????',
+                weekLabel: '?????',
+                daysOfWeek: ['???', '?????', '??????', '??????', '????', '????', '???'],
+                monthNames: ['?????', '??????', '????', '?????', '????', '?????', '?????', '?????', '??????', '??????', '??????', '??????'],
+                firstDay: 6
+            },
+            // Add more cultures as needed
+
+
+        };
+        if (currentCulture === 'ar') {
+            moment.locale('ar');
+            $('.date-range-picker').daterangepicker({
+                locale: dateRangeLocales[currentCulture] || dateRangeLocales['en'], autoUpdateInput: false,
+                isRTL: true
+            });
+        } else {
+            $('.date-range-picker').daterangepicker({
+                locale: dateRangeLocales[currentCulture] || dateRangeLocales['en'],
+                autoUpdateInput: false
+            });
+        }
+
+
+        //// Initialize date range picker
+        //var dateRangePicker = $('.date-range-picker').daterangepicker({
+        //    locale: {
+        //        format: 'DD/MM/YYYY',
+        //        separator: ' - ',
+        //        applyLabel: 'Apply',
+        //        cancelLabel: 'Cancel',
+        //        fromLabel: 'From',
+        //        toLabel: 'To',
+        //        customRangeLabel: 'Custom',
+        //        weekLabel: 'W',
+        //        daysOfWeek: moment.weekdaysMin(),
+        //        monthNames: moment.monthsShort(),
+        //        firstDay: moment.localeData().firstDayOfWeek()
+        //    },
+        //    autoUpdateInput: false
+        //});
 
         // Set initial value if in edit mode
         var initialValue = $('#InternalAuditSchedule_TentativeDate').val();
@@ -150,9 +196,9 @@
                 valueName: "value",
                 groupItemName: "groupName",
                 groupArrayName: "groupData",
-                tabNameText: "Available Departments",
-                rightTabNameText: "Selected Departments",
-                searchPlaceholderText: "Search departments...",
+                tabNameText: app.localize('AvailableDepartments'),
+                rightTabNameText: app.localize('SelectedDepartments'),
+                searchPlaceholderText: app.localize('SearchDepartmentsPlaceholder'),
                 dataArray: simpleDataArray,
                 groupDataArray: groupDataArray,
                 callable: function (selectedItems) {
@@ -228,9 +274,9 @@
                 valueName: "value",
                 groupItemName: "groupName",
                 groupArrayName: "groupData",
-                tabNameText: "Available Audit Criteria",
-                rightTabNameText: "Selected Audit Criteria",
-                searchPlaceholderText: "Search criteria...",
+                tabNameText: app.localize('AvailableAuditCriteria'),
+                rightTabNameText: app.localize('SelectedAuditCriteria'),
+                searchPlaceholderText: app.localize('SearchAuditCriteriaPlaceholder'),
                 dataArray: simpleDataArray,
                 groupDataArray: groupDataArray,
                 callable: function (selectedItems) {

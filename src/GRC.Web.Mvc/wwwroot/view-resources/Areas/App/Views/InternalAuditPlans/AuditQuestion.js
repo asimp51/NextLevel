@@ -23,7 +23,7 @@
         $(document).ready(function () {
             currentSubClauseId = parseInt($("#ChecklistSubClauseId").val()) || 0;
             previousSubClauseId = parseInt($("#OldChecklistSubClauseId").val()) || 0;
-            console.log('Initialized from hidden fields:', { currentSubClauseId, previousSubClauseId });
+            console.log('✅ Clause-based audit initialized:', { currentSubClauseId, previousSubClauseId });
         });
 
         var config = {
@@ -65,26 +65,34 @@
         // INITIAL PAGE LOAD - Load first question of first sub-clause
         // ====================================================================
         $(document).ready(function () {
-            console.log('Document ready - loading first question');
+            console.log('Document ready - loading first question (Clause-Based)');
 
-            // Get the first sub-clause tab that's active or the first one
-            var firstSubClause = $('.InnerUl li.resp-tab-active').first();
-            if (firstSubClause.length === 0) {
-                firstSubClause = $('.InnerUl li').first();
-            }
+            // Small delay to ensure DOM is fully rendered
+            setTimeout(function() {
+                // Get the first sub-clause tab that's active or the first one
+                var firstSubClause = $('.InnerUl li.resp-tab-active').first();
+                if (firstSubClause.length === 0) {
+                    firstSubClause = $('.InnerUl li').first();
+                }
 
-            if (firstSubClause.length > 0) {
-                $("#InnerUl-" + firstSubClause.attr('id')).css({ 'height': '500px', 'overflow-y': 'scroll' })
+                if (firstSubClause.length > 0) {
+                    var subClauseId = parseInt(firstSubClause.attr('id')) || 0;
 
-                var subClauseId = parseInt(firstSubClause.attr('id')) || 0;
-                var planId = $("#InternalAuditPlanId").val();
-                // Try both field IDs (with and without the "1" suffix)
-                var planChecklistId = $("#InternalAuditPlanChecklistId").val() || $("#InternalAuditPlanChecklistId1").val();
+                    if (!subClauseId) {
+                        console.error('CRITICAL: First sub-clause tab has invalid ID:', firstSubClause.attr('id'));
+                        abp.message.error('Unable to load audit questions. Invalid sub-clause ID.');
+                        return;
+                    }
 
-                console.log('Loading first question for subClause:', { subClauseId, planId, planChecklistId });
+                    $("#InnerUl-" + subClauseId).css({ 'height': '500px', 'overflow-y': 'scroll' })
 
-                // In view mode, planId and planChecklistId may be undefined - that's OK
-                if (subClauseId) {
+                    var planId = $("#InternalAuditPlanId").val();
+                    // Try both field IDs (with and without the "1" suffix)
+                    var planChecklistId = $("#InternalAuditPlanChecklistId").val() || $("#InternalAuditPlanChecklistId1").val();
+                    var isViewMode = $("#isView").val() === "1";
+
+                    console.log('Loading first question for subClause:', { subClauseId, planId, planChecklistId, isViewMode });
+
                     // Update BOTH hidden fields AND JS variables (no old ID on initial load)
                     $("#OldChecklistSubClauseId").val(0);
                     $("#ChecklistSubClauseId").val(subClauseId);
@@ -93,16 +101,15 @@
 
                     $("#SubClauseText").val(firstSubClause.text());
 
-                    console.log('Initial load - Current SubClause:', currentSubClauseId);
+                    console.log('Initial load - Current SubClause:', currentSubClauseId, 'View Mode:', isViewMode);
 
                     // Load page 1 of this sub-clause
                     navigateToPage(1);
                 } else {
-                    console.warn('Missing subClauseId:', { subClauseId, planId, planChecklistId });
+                    console.error('CRITICAL: No sub-clause tabs found in DOM');
+                    abp.message.error('Unable to load audit questions. No sub-clauses found.');
                 }
-            } else {
-                console.warn('No sub-clause tabs found');
-            }
+            }, 300); // 300ms delay to ensure tabs are initialized
         });
 
         // ====================================================================
@@ -461,20 +468,31 @@
             var internalAuditPlanChecklistId = $("#InternalAuditPlanChecklistId").val() || $("#InternalAuditPlanChecklistId1").val();
             var isViewMode = $("#isView").val() === "1";
 
-            console.log('navigateToPage called:', { pageNumber, ckId, planId, internalAuditPlanChecklistId, isViewMode });
+            console.log('=== navigateToPage called ===');
+            console.log('Page Number:', pageNumber);
+            console.log('ChecklistSubClauseId (ckId):', ckId, '(from hidden field #ChecklistSubClauseId)');
+            console.log('InternalAuditPlanId:', planId, '(from hidden field #InternalAuditPlanId)');
+            console.log('InternalAuditPlanChecklistId:', internalAuditPlanChecklistId, '(from #InternalAuditPlanChecklistId or #InternalAuditPlanChecklistId1)');
+            console.log('isView field value:', $("#isView").val());
+            console.log('isViewMode (computed):', isViewMode);
 
             // Validate required fields (in view mode, planId and internalAuditPlanChecklistId are optional)
             if (!ckId) {
-                console.error('Missing required fields for navigation:', { ckId, planId, internalAuditPlanChecklistId });
-                abp.message.error('Missing required fields for navigation');
+                console.error('❌ VALIDATION FAILED: ChecklistSubClauseId (ckId) is missing or 0');
+                console.error('Hidden field #ChecklistSubClauseId value:', $("#ChecklistSubClauseId").val());
+                abp.message.error('Missing required fields for navigation: ChecklistSubClauseId is missing');
                 return;
             }
 
             if (!isViewMode && (!planId || !internalAuditPlanChecklistId)) {
-                console.error('Missing required fields for navigation (edit mode):', { ckId, planId, internalAuditPlanChecklistId });
-                abp.message.error('Missing required fields for navigation');
+                console.error('❌ VALIDATION FAILED: In EDIT mode but missing planId or internalAuditPlanChecklistId');
+                console.error('Edit mode requires planId and internalAuditPlanChecklistId');
+                console.error('Current values:', { planId: planId, internalAuditPlanChecklistId: internalAuditPlanChecklistId, isViewMode: isViewMode });
+                abp.message.error('Missing required fields for navigation: planId or checklistId missing (edit mode)');
                 return;
             }
+
+            console.log('✅ Validation passed - proceeding with navigation');
 
             // Set navigation lock
             isNavigating = true;
@@ -679,15 +697,17 @@
         $(document).on('click', '.OuterUl li', function (e) {
          //   var data = $("#InnerUl-" + $(this)[0].id + "> li ")[0].id;
         //    $("#InnerUl-" + $(this)[0].id).find('li.resp-tab-active').removeClass("resp-tab-active");
+
             // Only trigger if we're clicking the master tab itself, not sub-elements inside it
             if ($(e.target).closest('.InnerUl').length > 0) {
                 console.log('Click is inside InnerUl (sub-clause area), ignoring master clause handler');
                 return;
             }
 
-            console.log('Master clause clicked');
+            console.log('=== MASTER CLAUSE CLICKED (Clause-Based Handler) ===');
 
             var newMasterId = parseInt($(this).attr('id')) || 0;
+            console.log('Master Clause ID:', newMasterId);
 
             // Find the first sub-clause tab in the newly visible ChildVerticalTab
             setTimeout(function () {
@@ -700,21 +720,31 @@
 
                 if (firstSubClause.length > 0) {
                     var newSubClauseId = parseInt(firstSubClause.attr('id')) || 0;
+                    console.log('First sub-clause of master:', newSubClauseId);
+
+                    // Read current ID from hidden field for comparison
+                    var currentSubClauseIdFromField = parseInt($("#ChecklistSubClauseId").val()) || 0;
 
                     // Skip if it's the same sub-clause
-                    if (newSubClauseId == currentSubClauseId) {
+                    if (newSubClauseId == currentSubClauseIdFromField) {
                         console.log('Same sub-clause already loaded, skipping');
+                        console.log('Comparison: newSubClauseId', newSubClauseId, '== currentSubClauseIdFromField', currentSubClauseIdFromField);
                         return;
                     }
 
                     var planId = $("#InternalAuditPlanId").val();
                     var planChecklistId = $("#InternalAuditPlanChecklistId").val() || $("#InternalAuditPlanChecklistId1").val();
+                    var isViewMode = $("#isView").val() === "1";
 
-                    console.log('Loading first sub-clause of master clause:', { newSubClauseId, planId, planChecklistId });
-                    console.log('Switching from sub-clause', currentSubClauseId, 'to', newSubClauseId);
+                    console.log('Master clause navigation parameters:', {
+                        newSubClauseId: newSubClauseId,
+                        planId: planId,
+                        planChecklistId: planChecklistId,
+                        isViewMode: isViewMode
+                    });
 
                     // Clear old sub-clause content and pagination using OLD ID
-                    var oldId = parseInt($("#ChecklistSubClauseId").val()) || 0;
+                    var oldId = currentSubClauseIdFromField;
                     if (oldId && oldId != 0) {
                         console.log('Clearing old sub-clause content:', oldId);
                         $("#Qpartial" + oldId).empty();
@@ -722,15 +752,18 @@
                     }
 
                     // Update BOTH hidden fields AND JS variables (keep them synchronized)
-                    $("#OldChecklistSubClauseId").val(currentSubClauseId);
+                    $("#OldChecklistSubClauseId").val(currentSubClauseIdFromField);
                     $("#ChecklistSubClauseId").val(newSubClauseId);
-                    previousSubClauseId = currentSubClauseId;
+                    previousSubClauseId = currentSubClauseIdFromField;
                     currentSubClauseId = newSubClauseId;
 
-                    console.log('Updated IDs - Old:', previousSubClauseId, 'Current:', currentSubClauseId);
+                    console.log('Updated hidden fields - ChecklistSubClauseId set to:', newSubClauseId);
+                    console.log('Verify hidden field value:', $("#ChecklistSubClauseId").val());
+
                     $("#SubClauseText").val(firstSubClause.text());
 
                     // Load first question of this sub-clause
+                    console.log('Calling navigateToPage(1) from master clause handler');
                     navigateToPage(1);
                 }
             }, 200); // Small delay to let the tab switch complete
@@ -740,19 +773,34 @@
         $(document).on('click', '.InnerUl li', function (e) {
             e.stopImmediatePropagation(); // Prevent event bubbling
             debugger;
-            var newSubClauseId = parseInt($(this).attr('id')) || 0;
-            console.log('Sub-clause tab clicked:', newSubClauseId);
+
+            var tabId = $(this).attr('id');
+            console.log('=== SUB-CLAUSE TAB CLICKED (Clause-Based) ===');
+            console.log('Tab ID:', tabId);
+
+            var newSubClauseId = parseInt(tabId) || 0;
+            console.log('NEW SubClause ID from tab:', newSubClauseId);
 
             if (!newSubClauseId) {
-                console.warn('Sub-clause ID is empty!');
+                console.error('CRITICAL: Sub-clause ID is empty or invalid!', tabId);
+                abp.message.error('Invalid sub-clause tab. Unable to load question.');
                 return;
             }
 
-            // Skip if clicking the same sub-clause
-            if (newSubClauseId == currentSubClauseId) {
+            // IMPORTANT: Read current ID from hidden field (source of truth) for comparison
+            var currentSubClauseIdFromField = parseInt($("#ChecklistSubClauseId").val()) || 0;
+
+            console.log('CURRENT SubClause ID from hidden field:', currentSubClauseIdFromField);
+            console.log('CURRENT SubClause ID from JS variable:', currentSubClauseId);
+
+            // Skip if clicking the same sub-clause (compare against hidden field value)
+            if (newSubClauseId == currentSubClauseIdFromField) {
                 console.log('Same sub-clause clicked, skipping reload');
+                console.log('Comparison: newSubClauseId', newSubClauseId, '== currentSubClauseIdFromField', currentSubClauseIdFromField);
                 return;
             }
+
+            console.log('Different sub-clause detected - proceeding with navigation');
 
             var planId = $("#InternalAuditPlanId").val();
             var planChecklistId = $("#InternalAuditPlanChecklistId").val() || $("#InternalAuditPlanChecklistId1").val();
@@ -1010,14 +1058,6 @@
             });
         }
 
-        var _createOrEditComment = new app.RightModalManager({
-            viewUrl: abp.appPath + 'App/InternalAuditSchedules/UpdateCommentVC',
-            modalClass: 'EditKeyResult'
-        });
-        $(document).on('click', '.plancomments', function (e) { /*$("").click(function () {*/
-            e.stopImmediatePropagation();
-            var id = this.id;
-            _createOrEditComment.open({ MasterRecordId: id });
-        });
+       
     });
 })();

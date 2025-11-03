@@ -8,11 +8,8 @@
         var clType = $("#clType").val();
         var _modalManager;
         this.init = function (modalManager) {
-            var _viewChecklistModal = new app.XLModalManager({
-                viewUrl: abp.appPath + "App/InternalAuditPlans/ViewAuditPlanChecklistModel",
-              //  styletUrl: abp.appPath + "view-resources/Areas/App/Views/_Bundles/app-layout-libs.min.css",
-                modalClass: "SelectAuditPlanChecklist"
-            });
+            var _viewChecklistModal; // Will be created when View button is clicked
+
             _modalManager = modalManager;
             var modal = _modalManager.getModal();
             modal.find('.date-picker').datetimepicker({
@@ -144,10 +141,26 @@
                 checklistId = checkedRadio.length > 0 ? checkedRadio.val() : undefined;
                 clType = $("#clType").val()
                 debugger;
-               if(checklistId!=undefined)
+                if (checklistId != undefined && clType=="1")
                 {
-              //  if (clType == "1") {
-                _viewChecklistModal.open({ checklistId: checklistId, chklistType: clType, Title: $("#CheckT").val(), Description: $("#CheckD").val()});
+                    // Create modal with correct script based on current clType
+                   var  _viewClauseChecklistModal = new app.XLModalManager({
+                        viewUrl: abp.appPath + "App/InternalAuditPlans/ViewAuditPlanChecklistModel",
+                        scriptUrl: abp.appPath + "view-resources/Areas/App/Views/InternalAuditPlans/_AuditQuestionModel.js",
+                       modalClass: "ClauseAuditPlanChecklist"
+                    });
+
+                    _viewClauseChecklistModal.open({ checklistId: checklistId, chklistType: clType, Title: $("#CheckT").val(), Description: $("#CheckD").val()});
+                }
+                else if (checklistId != undefined && clType == "2") {
+                    // Create modal with correct script based on current clType
+                   var _viewProcessChecklistModal = new app.XLModalManager({
+                        viewUrl: abp.appPath + "App/InternalAuditPlans/ViewAuditPlanChecklistModel",
+                        scriptUrl:  abp.appPath + "view-resources/Areas/App/Views/InternalAuditPlans/_AuditQuestionByProcessModel.js",
+                       modalClass: "ProcessAuditPlanChecklist"
+                    });
+
+                    _viewProcessChecklistModal.open({ checklistId: checklistId, chklistType: clType, Title: $("#CheckT").val(), Description: $("#CheckD").val() });
                 }
                 else {
                     abp.message.warn('Please select a checklist first.');

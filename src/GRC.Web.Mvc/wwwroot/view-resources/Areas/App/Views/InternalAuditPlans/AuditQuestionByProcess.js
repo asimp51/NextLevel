@@ -27,7 +27,7 @@
             previousSubClauseId = parseInt($("#OldChecklistSubClauseId").val()) || 0;
             currentProcessId = parseInt($("#OrganizationProcessId").val()) || 0;
             previousProcessId = parseInt($("#OldOrganizationProcessId").val()) || 0;
-            console.log('Initialized from hidden fields:', { currentSubClauseId, previousSubClauseId, currentProcessId, previousProcessId });
+            console.log('✅ Process-based audit initialized:', { currentSubClauseId, previousSubClauseId, currentProcessId, previousProcessId });
         });
 
         var config = {
@@ -73,32 +73,50 @@
         // INITIAL PAGE LOAD - Load first question of first process/sub-clause
         // ====================================================================
         $(document).ready(function () {
-            console.log('Document ready - loading first question for Process');
+            console.log('Document ready - loading first question (Process-Based)');
 
-            // Get the first process (master clause) that's active or the first one
-            var firstProcess = $('.OuterUl li.resp-tab-active').first();
-            if (firstProcess.length === 0) {
-                firstProcess = $('.OuterUl li').first();
-            }
+            // Small delay to ensure DOM is fully rendered
+            setTimeout(function() {
+                // Get the first process (master clause) that's active or the first one
+                var firstProcess = $('.OuterUl li.resp-tab-active').first();
+                if (firstProcess.length === 0) {
+                    firstProcess = $('.OuterUl li').first();
+                }
 
-            if (firstProcess.length > 0) {
-                var processId = parseInt(firstProcess.attr('id')) || 0;
+                if (firstProcess.length > 0) {
+                    var processId = parseInt(firstProcess.attr('id')) || 0;
 
-                // Find first sub-clause under this process
-                var firstSubClause = $("#InnerUl-" + processId + " li").first();
+                    if (!processId) {
+                        console.error('CRITICAL: First process tab has invalid ID:', firstProcess.attr('id'));
+                        abp.message.error('Unable to load audit questions. Invalid process ID.');
+                        return;
+                    }
 
-                if (firstSubClause.length > 0) {
-                    $("#InnerUl-" + processId).css({ 'height': '500px', 'overflow-y': 'scroll' });
+                    // Find first sub-clause under this process
+                    var firstSubClause = $("#InnerUl-" + processId + " li").first();
 
-                    var ids = firstSubClause.attr('id').split("-");
-                    var subClauseId = parseInt(ids[2]) || 0;
-                    var planId = $("#InternalAuditPlanId").val();
-                    var planChecklistId = $("#InternalAuditPlanChecklistId1").val();
+                    if (firstSubClause.length > 0) {
+                        $("#InnerUl-" + processId).css({ 'height': '500px', 'overflow-y': 'scroll' });
 
-                    console.log('Loading first question for process/subClause:', { processId, subClauseId, planId, planChecklistId });
+                        // Parse sub-clause ID from tab ID (format: processId-something-subClauseId)
+                        var tabId = firstSubClause.attr('id');
+                        console.log('First sub-clause tab ID:', tabId);
 
-                    // In view mode, planId and planChecklistId may be undefined - that's OK
-                    if (processId && subClauseId) {
+                        var ids = tabId.split("-");
+                        var subClauseId = parseInt(ids[2]) || 0;
+
+                        if (!subClauseId) {
+                            console.error('CRITICAL: First sub-clause has invalid ID format:', tabId, 'Parsed:', ids);
+                            abp.message.error('Unable to load audit questions. Invalid sub-clause ID format.');
+                            return;
+                        }
+
+                        var planId = $("#InternalAuditPlanId").val();
+                        var planChecklistId = $("#InternalAuditPlanChecklistId1").val();
+                        var isViewMode = $("#isView").val() === "1";
+
+                        console.log('Loading first question for process/subClause:', { processId, subClauseId, planId, planChecklistId, isViewMode });
+
                         // Update BOTH hidden fields AND JS variables (no old ID on initial load)
                         $("#OldChecklistSubClauseId").val(0);
                         $("#ChecklistSubClauseId").val(subClauseId);
@@ -112,19 +130,19 @@
 
                         $("#SubClauseText").val(firstSubClause.text());
 
-                        console.log('Initial load - Current Process:', currentProcessId, 'SubClause:', currentSubClauseId);
+                        console.log('Initial load - Current Process:', currentProcessId, 'SubClause:', currentSubClauseId, 'View Mode:', isViewMode);
 
                         // Load page 1 of this process/sub-clause
                         navigateToPage(1);
                     } else {
-                        console.warn('Missing processId or subClauseId:', { processId, subClauseId, planId, planChecklistId });
+                        console.error('CRITICAL: No sub-clause tabs found under first process ID:', processId);
+                        abp.message.error('Unable to load audit questions. No sub-clauses found.');
                     }
                 } else {
-                    console.warn('No sub-clause tabs found under first process');
+                    console.error('CRITICAL: No process tabs found in DOM');
+                    abp.message.error('Unable to load audit questions. No processes found.');
                 }
-            } else {
-                console.warn('No process tabs found');
-            }
+            }, 300); // 300ms delay to ensure tabs are initialized
         });
 
         // ====================================================================
@@ -487,20 +505,35 @@
             var internalAuditPlanChecklistId = $("#InternalAuditPlanChecklistId1").val();
             var isViewMode = $("#isView").val() === "1";
 
-            console.log('navigateToPage (Process) called:', { pageNumber, processId, subClauseId, planId, internalAuditPlanChecklistId, isViewMode });
+            console.log('=== navigateToPage (Process) called ===');
+            console.log('Page Number:', pageNumber);
+            console.log('OrganizationProcessId:', processId, '(from hidden field #OrganizationProcessId)');
+            console.log('ChecklistSubClauseId:', subClauseId, '(from hidden field #ChecklistSubClauseId)');
+            console.log('InternalAuditPlanId:', planId, '(from hidden field #InternalAuditPlanId)');
+            console.log('InternalAuditPlanChecklistId:', internalAuditPlanChecklistId, '(from #InternalAuditPlanChecklistId1)');
+            console.log('isView field value:', $("#isView").val());
+            console.log('isViewMode (computed):', isViewMode);
 
             // Validate required fields (in view mode, planId and internalAuditPlanChecklistId are optional)
             if (!subClauseId || !processId) {
-                console.error('Missing required fields for navigation:', { subClauseId, processId, planId, internalAuditPlanChecklistId });
-                abp.message.error('Missing required fields for navigation');
+                console.error('❌ VALIDATION FAILED: subClauseId or processId is missing or 0');
+                console.error('Hidden field values:', {
+                    '#ChecklistSubClauseId': $("#ChecklistSubClauseId").val(),
+                    '#OrganizationProcessId': $("#OrganizationProcessId").val()
+                });
+                abp.message.error('Missing required fields for navigation: Process ID or SubClause ID missing');
                 return;
             }
 
             if (!isViewMode && (!planId || !internalAuditPlanChecklistId)) {
-                console.error('Missing required fields for navigation (edit mode):', { subClauseId, processId, planId, internalAuditPlanChecklistId });
-                abp.message.error('Missing required fields for navigation');
+                console.error('❌ VALIDATION FAILED: In EDIT mode but missing planId or internalAuditPlanChecklistId');
+                console.error('Edit mode requires planId and internalAuditPlanChecklistId');
+                console.error('Current values:', { planId: planId, internalAuditPlanChecklistId: internalAuditPlanChecklistId, isViewMode: isViewMode });
+                abp.message.error('Missing required fields for navigation: planId or checklistId missing (edit mode)');
                 return;
             }
+
+            console.log('✅ Validation passed - proceeding with navigation');
 
             // Set navigation lock
             isNavigating = true;
@@ -711,10 +744,11 @@
                 return;
             }
 
-            console.log('Master process clicked');
+            console.log('=== MASTER PROCESS CLICKED (Process-Based Handler) ===');
             debugger;
 
             var newProcessId = parseInt($(this).attr('id')) || 0;
+            console.log('Master Process ID:', newProcessId);
 
             // Find the first sub-clause tab in the newly visible ChildVerticalTab
             setTimeout(function () {
@@ -726,45 +760,73 @@
                 firstSubClause.addClass("resp-tab-active");
 
                 if (firstSubClause.length > 0) {
-                    var ids = firstSubClause.attr('id').split("-");
+                    var tabId = firstSubClause.attr('id');
+                    console.log('First sub-clause tab ID:', tabId);
+
+                    var ids = tabId.split("-");
                     var newSubClauseId = parseInt(ids[2]) || 0;
+                    console.log('Parsed first sub-clause ID:', newSubClauseId);
+
+                    // Read current IDs from hidden fields for comparison
+                    var currentProcessIdFromField = parseInt($("#OrganizationProcessId").val()) || 0;
+                    var currentSubClauseIdFromField = parseInt($("#ChecklistSubClauseId").val()) || 0;
+
+                    console.log('Current IDs from hidden fields:', {
+                        processId: currentProcessIdFromField,
+                        subClauseId: currentSubClauseIdFromField
+                    });
 
                     // Skip if it's the same process+sub-clause
-                    if (newProcessId == currentProcessId && newSubClauseId == currentSubClauseId) {
+                    if (newProcessId == currentProcessIdFromField && newSubClauseId == currentSubClauseIdFromField) {
                         console.log('Same process+sub-clause already loaded, skipping');
+                        console.log('Comparison: newProcessId', newProcessId, '== currentProcessIdFromField', currentProcessIdFromField,
+                                   '&& newSubClauseId', newSubClauseId, '== currentSubClauseIdFromField', currentSubClauseIdFromField);
                         return;
                     }
 
                     var planId = $("#InternalAuditPlanId").val();
                     var planChecklistId = $("#InternalAuditPlanChecklistId1").val();
+                    var isViewMode = $("#isView").val() === "1";
 
-                    console.log('Loading first sub-clause of master process:', { newProcessId, newSubClauseId, planId, planChecklistId });
-                    console.log('Switching from process', currentProcessId, 'subClause', currentSubClauseId, 'to process', newProcessId, 'subClause', newSubClauseId);
+                    console.log('Master process navigation parameters:', {
+                        newProcessId: newProcessId,
+                        newSubClauseId: newSubClauseId,
+                        planId: planId,
+                        planChecklistId: planChecklistId,
+                        isViewMode: isViewMode
+                    });
 
                     // Clear old content and pagination using OLD IDs
-                    var oldProcessId = parseInt($("#OrganizationProcessId").val()) || 0;
-                    var oldSubClauseId = parseInt($("#ChecklistSubClauseId").val()) || 0;
-                    if (oldProcessId && oldSubClauseId) {
-                        console.log('Clearing old process+sub-clause content:', oldProcessId, oldSubClauseId);
-                        $("#" + oldProcessId + "Qpartial" + oldSubClauseId).empty();
-                        $("#paginationButtons" + oldProcessId + "_" + oldSubClauseId).empty();
+                    if (currentProcessIdFromField && currentSubClauseIdFromField) {
+                        console.log('Clearing old process+sub-clause content:', currentProcessIdFromField, currentSubClauseIdFromField);
+                        $("#" + currentProcessIdFromField + "Qpartial" + currentSubClauseIdFromField).empty();
+                        $("#paginationButtons" + currentProcessIdFromField + "_" + currentSubClauseIdFromField).empty();
                     }
 
                     // Update BOTH hidden fields AND JS variables (keep them synchronized)
-                    $("#OldOrganizationProcessId").val(currentProcessId);
+                    $("#OldOrganizationProcessId").val(currentProcessIdFromField);
                     $("#OrganizationProcessId").val(newProcessId);
-                    $("#OldChecklistSubClauseId").val(currentSubClauseId);
+                    $("#OldChecklistSubClauseId").val(currentSubClauseIdFromField);
                     $("#ChecklistSubClauseId").val(newSubClauseId);
 
-                    previousProcessId = currentProcessId;
+                    previousProcessId = currentProcessIdFromField;
                     currentProcessId = newProcessId;
-                    previousSubClauseId = currentSubClauseId;
+                    previousSubClauseId = currentSubClauseIdFromField;
                     currentSubClauseId = newSubClauseId;
 
-                    console.log('Updated IDs - Old Process:', previousProcessId, 'Old SubClause:', previousSubClauseId, 'Current Process:', currentProcessId, 'Current SubClause:', currentSubClauseId);
+                    console.log('Updated hidden fields:', {
+                        OrganizationProcessId: newProcessId,
+                        ChecklistSubClauseId: newSubClauseId
+                    });
+                    console.log('Verify hidden field values:', {
+                        OrganizationProcessId: $("#OrganizationProcessId").val(),
+                        ChecklistSubClauseId: $("#ChecklistSubClauseId").val()
+                    });
+
                     $("#SubClauseText").val(firstSubClause.text());
 
                     // Load first question of this process+sub-clause
+                    console.log('Calling navigateToPage(1) from master process handler');
                     navigateToPage(1);
                 }
             }, 200); // Small delay to let the tab switch complete
@@ -775,27 +837,56 @@
             e.stopImmediatePropagation(); // Prevent event bubbling
             debugger;
 
-            var ids = $(this).attr('id').split("-");
+            var tabId = $(this).attr('id');
+            console.log('=== SUB-CLAUSE TAB CLICKED (Process-Based) ===');
+            console.log('Tab ID:', tabId);
+
+            // Parse the tab ID (format: processId-something-subClauseId)
+            var ids = tabId.split("-");
+            console.log('Tab ID split by "-":', ids);
+            console.log('ids[0] (process):', ids[0], '-> parseInt:', parseInt(ids[0]));
+            console.log('ids[1] (middle):', ids[1]);
+            console.log('ids[2] (subclause):', ids[2], '-> parseInt:', parseInt(ids[2]));
+
             var newProcessId = parseInt(ids[0]) || 0;
             var newSubClauseId = parseInt(ids[2]) || 0;
 
-            console.log('Sub-clause tab clicked:', { newProcessId, newSubClauseId });
+            console.log('NEW IDs from tab:', { newProcessId: newProcessId, newSubClauseId: newSubClauseId });
 
             if (!newProcessId || !newSubClauseId) {
-                console.warn('Process ID or Sub-clause ID is empty!');
+                console.error('CRITICAL: Invalid tab ID format. Cannot parse process/sub-clause IDs:', { tabId: tabId, ids: ids });
+                abp.message.error('Invalid sub-clause tab. Unable to load question.');
                 return;
             }
 
-            // Skip if clicking the same process+sub-clause
-            if (newProcessId == currentProcessId && newSubClauseId == currentSubClauseId) {
+            // IMPORTANT: Read current IDs from hidden fields (source of truth) for comparison
+            var currentProcessIdFromField = parseInt($("#OrganizationProcessId").val()) || 0;
+            var currentSubClauseIdFromField = parseInt($("#ChecklistSubClauseId").val()) || 0;
+
+            console.log('CURRENT IDs from hidden fields:', {
+                currentProcessIdFromField: currentProcessIdFromField,
+                currentSubClauseIdFromField: currentSubClauseIdFromField
+            });
+            console.log('CURRENT IDs from JS variables:', {
+                currentProcessId: currentProcessId,
+                currentSubClauseId: currentSubClauseId
+            });
+
+            // Skip if clicking the same process+sub-clause (compare against hidden field values)
+            if (newProcessId == currentProcessIdFromField && newSubClauseId == currentSubClauseIdFromField) {
                 console.log('Same process+sub-clause clicked, skipping reload');
+                console.log('Comparison: newProcessId', newProcessId, '== currentProcessIdFromField', currentProcessIdFromField, '&&',
+                           'newSubClauseId', newSubClauseId, '== currentSubClauseIdFromField', currentSubClauseIdFromField);
                 return;
             }
+
+            console.log('Different sub-clause detected - proceeding with navigation');
 
             var planId = $("#InternalAuditPlanId").val();
             var planChecklistId = $("#InternalAuditPlanChecklistId1").val();
+            var isViewMode = $("#isView").val() === "1";
 
-            console.log('Switching from process', currentProcessId, 'subClause', currentSubClauseId, 'to process', newProcessId, 'subClause', newSubClauseId);
+            console.log('Switching from process', currentProcessId, 'subClause', currentSubClauseId, 'to process', newProcessId, 'subClause', newSubClauseId, 'View Mode:', isViewMode);
 
             // Clear old content and pagination using OLD IDs
             var oldProcessId = parseInt($("#OrganizationProcessId").val()) || 0;
