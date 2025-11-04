@@ -41,6 +41,8 @@ using System.Net.Mail;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading.Tasks;
+using Abp.Localization;
+
 
 namespace GRC.InternalAudit
 {
@@ -157,7 +159,16 @@ namespace GRC.InternalAudit
                     int daysRemaining = Math.Abs(difference.Days);
                     string objectiveTitle;
                    
-                         objectiveTitle = $"The objective titled <b>\"{args.Objectives.Description}\"</b> that \"{senderUser.FullName}\" assigned to you is now overdue by \"{daysRemaining} day\". Note that this was a \"{(args.Objectives.AutoCode)}\" objective with a due date of \"{args.Objectives.ToDate.Value.ToString("dd/MM/yyyy")}\".It has not been completed within the allotted time — please review and complete it as soon as possible. Please report any issue or questions to the objective assignor. ";
+                        // objectiveTitle = $"The objective titled <b>\"{args.Objectives.Description}\"</b> that \"{senderUser.FullName}\" assigned to you is now overdue by \"{daysRemaining} day\". Note that this was a \"{(args.Objectives.AutoCode)}\" objective with a due date of \"{args.Objectives.ToDate.Value.ToString("dd/MM/yyyy")}\".It has not been completed within the allotted time — please review and complete it as soon as possible. Please report any issue or questions to the objective assignor. ";
+                    var objectiveMessage = new LocalizableString("Objectivetitled", GRCConsts.LocalizationSourceName);
+                    objectiveTitle = L(
+                                        objectiveMessage.Name, // Pass the string name, not LocalizableString
+                                        args.Objectives.Description,
+                                        senderUser.FullName,
+                                        daysRemaining,
+                                        args.Objectives.AutoCode,
+                                        args.Objectives.ToDate.Value.ToString("dd/MM/yyyy")
+                                       );
                    
                     var logoUrl = $"https://mynextlevel.online/TenantCustomization/GetLogo?tenantId={(int?)args.Objectives.TenantId}&UserId={args.UserId.Value}";
                     var mailMessage = new StringBuilder();
