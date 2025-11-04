@@ -5051,8 +5051,7 @@
 	  <text name="Objectivetitled">The objective titled<b>"{0}"</b> that "{1}" assigned to you is now overdue by "{2} day". Note that this was a "{3}" objective with a due date of "{4}".It has not been completed within the allotted time — please review and complete it as soon as possible. Please report any issue or questions to the objective assignor.</text>
 	  <text name="AuditDueDateNotification">The audit titled <b>\"{0}\"</b> that \"{1}\" assigned to you is now overdue by \"{2} day\". Note that this was a \"{3}\" audit with a due date of \"{4}\". Please report any issue or questions to the audit assignor.
 	  <text name="OBJECTIVE_NOTIFICATION">OBJECTIVE NOTIFICATION</text>
-	  <text name="ObjectiveDetails">To view the objective details, please login to the NEXT LEVEL application through the following link:
-	 </text>
+	  <text name="ObjectiveDetails">To view the objective details, please login to the NEXT LEVEL application through the following link:</text>
 	  </text>
   </texts>
 </localizationDictionary>
