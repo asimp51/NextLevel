@@ -4210,5 +4210,11 @@
 			  <!-- Missing Sales Localizations -->
 			  <text name="ChartDataLoading">جاري تحميل بيانات المخطط...</text>
 			  <text name="ActualVisits">الزيارات الفعلية</text>
+	          <text name="Objectivetitled">
+		         الهدف بعنوان <b>"{0}"</b> الذي كلفك به "{1}" متأخر الآن بمقدار "{2}" يوم. يرجى ملاحظة أن هذا كان هدف "{3}" بتاريخ استحقاق "{4}". لم يتم إكماله خلال المدة المحددة — يرجى مراجعته وإكماله في أقرب وقت ممكن. يرجى الإبلاغ عن أي مشكلة أو استفسار إلى مُكلِّف الهدف.
+	         </text>
+	        <text name="OBJECTIVE_NOTIFICATION">إشعار الهدف</text>
+	        <text name="ObjectiveDetails">لعرض تفاصيل الهدف، يُرجى تسجيل الدخول إلى تطبيق نكست ليفل من خلال الرابط التالي:</text>
+
   </texts>
 </localizationDictionary>

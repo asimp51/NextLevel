@@ -155,14 +155,32 @@ namespace GRC.InternalAudit
                     TimeSpan difference = dueDate - currentDate;
                     int daysRemaining = Math.Abs(difference.Days);
                     string auditTitle;
+                    var objectiveMessage = new LocalizableString("AuditDueDateNotification", GRCConsts.LocalizationSourceName);
+
                     if (args.Tommorow=="No")
                     {
-                         auditTitle = $"The audit titled <b>\"{args.AuditType}\"</b> that \"{senderUser.FullName}\" assigned to you is now overdue by \"{daysRemaining} day\". Note that this was a \"{(args.InternalAuditSchedule.Status == 1 ? "New" : args.InternalAuditSchedule.Status == 2 ? "In Planning" : args.InternalAuditSchedule.Status == 3 ? "Audit Plan Notified" : args.InternalAuditSchedule.Status == 4 ? "Cancelled" : args.InternalAuditSchedule.Status == 5 ? "In Progress" : args.InternalAuditSchedule.Status == 6 ? "Completed" :" ")}\" audit with a due date of \"{args.InternalAuditSchedule.Date.ToString("dd/MM/yyyy")}\". Please report any issue or questions to the audit assignor. ";
+                       //  auditTitle = $"The audit titled <b>\"{args.AuditType}\"</b> that \"{senderUser.FullName}\" assigned to you is now overdue by \"{daysRemaining} day\". Note that this was a \"{(args.InternalAuditSchedule.Status == 1 ? "New" : args.InternalAuditSchedule.Status == 2 ? "In Planning" : args.InternalAuditSchedule.Status == 3 ? "Audit Plan Notified" : args.InternalAuditSchedule.Status == 4 ? "Cancelled" : args.InternalAuditSchedule.Status == 5 ? "In Progress" : args.InternalAuditSchedule.Status == 6 ? "Completed" :" ")}\" audit with a due date of \"{args.InternalAuditSchedule.Date.ToString("dd/MM/yyyy")}\". Please report any issue or questions to the audit assignor. ";
+                         
+                         auditTitle = L(
+                                            objectiveMessage.Name, // Pass the string name, not LocalizableString
+                                            args.AuditType,
+                                            senderUser.FullName,
+                                            daysRemaining,
+                                            (args.InternalAuditSchedule.Status == 1 ? "New" : args.InternalAuditSchedule.Status == 2 ? "In Planning" : args.InternalAuditSchedule.Status == 3 ? "Audit Plan Notified" : args.InternalAuditSchedule.Status == 4 ? "Cancelled" : args.InternalAuditSchedule.Status == 5 ? "In Progress" : args.InternalAuditSchedule.Status == 6 ? "Completed" : " "),
+                                            args.InternalAuditSchedule.Date.ToString("dd/MM/yyyy")
+                                           );
                     }
                     else
                     {
-                        auditTitle = $"The audit titled <b>\"{args.AuditType}\"</b> that \"{senderUser.FullName}\" assigned to you is now overdue by \"{daysRemaining} day\". Note that this was a \"{(args.InternalAuditSchedule.Status == 1 ? "New" : args.InternalAuditSchedule.Status == 2 ? "In Planning" : args.InternalAuditSchedule.Status == 3 ? "Audit Plan Notified" : args.InternalAuditSchedule.Status == 4 ? "Cancelled" : args.InternalAuditSchedule.Status == 5 ? "In Progress" : args.InternalAuditSchedule.Status == 6 ? "Completed" : " ")}\" audit with a due date of \"{args.InternalAuditSchedule.Date.ToString("dd/MM/yyyy")}\". Please report any issue or questions to the audit assignor. ";
-
+                        //  auditTitle = $"The audit titled <b>\"{args.AuditType}\"</b> that \"{senderUser.FullName}\" assigned to you is now overdue by \"{daysRemaining} day\". Note that this was a \"{(args.InternalAuditSchedule.Status == 1 ? "New" : args.InternalAuditSchedule.Status == 2 ? "In Planning" : args.InternalAuditSchedule.Status == 3 ? "Audit Plan Notified" : args.InternalAuditSchedule.Status == 4 ? "Cancelled" : args.InternalAuditSchedule.Status == 5 ? "In Progress" : args.InternalAuditSchedule.Status == 6 ? "Completed" : " ")}\" audit with a due date of \"{args.InternalAuditSchedule.Date.ToString("dd/MM/yyyy")}\". Please report any issue or questions to the audit assignor. ";
+                        auditTitle = L(
+                                            objectiveMessage.Name, // Pass the string name, not LocalizableString
+                                            args.AuditType,
+                                            senderUser.FullName,
+                                            daysRemaining,
+                                            (args.InternalAuditSchedule.Status == 1 ? "New" : args.InternalAuditSchedule.Status == 2 ? "In Planning" : args.InternalAuditSchedule.Status == 3 ? "Audit Plan Notified" : args.InternalAuditSchedule.Status == 4 ? "Cancelled" : args.InternalAuditSchedule.Status == 5 ? "In Progress" : args.InternalAuditSchedule.Status == 6 ? "Completed" : " "),
+                                            args.InternalAuditSchedule.Date.ToString("dd/MM/yyyy")
+                                           );
                     }
                     var logoUrl = $"https://mynextlevel.online/TenantCustomization/GetLogo?tenantId={(int?)args.InternalAuditSchedule.TenantId}&UserId={args.UserId.Value}";
                     var mailMessage = new StringBuilder();
@@ -176,6 +194,7 @@ namespace GRC.InternalAudit
                     mailMessage.Replace("{Date}", args.InternalAuditSchedule.Date.ToString("dd/MM/yyyy"));
                     mailMessage.Replace("{Audit_Title}", auditTitle);
                     mailMessage.Replace("{EMAIL_LOGO_URL}", logoUrl);
+                  
 
                     mailMessage.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
 
