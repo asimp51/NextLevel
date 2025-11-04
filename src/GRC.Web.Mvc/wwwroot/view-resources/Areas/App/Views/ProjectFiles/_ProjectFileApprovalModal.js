@@ -48,8 +48,8 @@
                 : app.localize('AreYouSureYouWantToRejectThisDocument');
 
             abp.message.confirm(
+                '',
                 confirmMessage,
-                app.localize('AreYouSure'),
                 function (isConfirmed) {
                     if (isConfirmed) {
                         submitApproval(status, actionText);
