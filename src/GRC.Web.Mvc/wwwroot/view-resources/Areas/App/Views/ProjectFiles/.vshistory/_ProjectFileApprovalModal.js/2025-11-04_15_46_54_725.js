@@ -1,0 +1,167 @@
+/**
+ * ProjectFileApprovalModal JavaScript
+ * Handles document approval/rejection functionality
+ * Supports all workflow types: Parallel (1), Serial (2), and Custom Workflow (3)
+ */
+(function ($) {
+    app.modals.ProjectFileApprovalModal = function () {
+
+        var _projectFileWorkflowsService = abp.services.app.projectFileWorkflows;
+        var _modalManager;
+        var _$projectFileWorkflowInformationForm = null;
+
+        /**
+         * Initialize the approval modal
+         */
+        this.init = function (modalManager) {
+            _modalManager = modalManager;
+
+            var modal = _modalManager.getModal();
+            _$projectFileWorkflowInformationForm = modal.find('form[name=ProjectFileWorkflowInformationsForm]');
+
+            // Initialize form validation
+            _$projectFileWorkflowInformationForm.validate();
+
+            // Approve Button Handler
+            modal.find('#btnApprove').on('click', function () {
+                handleApproval(1); // Status = 1 (Approved)
+            });
+
+            // Reject Button Handler
+            modal.find('#btnReject').on('click', function () {
+                handleApproval(2); // Status = 2 (Rejected)
+            });
+        };
+
+        /**
+         * Handle approval or rejection
+         * @param {number} status - 1 for Approve, 2 for Reject
+         */
+        function handleApproval(status) {
+            if (!_$projectFileWorkflowInformationForm.valid()) {
+                return;
+            }
+
+            var actionText = status === 1 ? app.localize('Approve') : app.localize('Reject');
+            var confirmMessage = status === 1
+                ? app.localize('AreYouSureYouWantToApproveThisDocument')
+                : app.localize('AreYouSureYouWantToRejectThisDocument');
+
+            abp.message.confirm(
+                '',
+                confirmMessage,
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        submitApproval(status, actionText);
+                    }
+                }
+            );
+        }
+
+        /**
+         * Submit approval/rejection to backend
+         * @param {number} status - 1 for Approve, 2 for Reject
+         * @param {string} actionText - Text for notification
+         */
+        function submitApproval(status, actionText) {
+            abp.ui.setBusy();
+
+            // Get form data
+            var formData = _$projectFileWorkflowInformationForm.serializeFormToObject();
+
+            // Set status
+            formData.status = status;
+
+            // Handle file upload if present
+            var fileInput = document.getElementById('fileinput');
+            if (fileInput && fileInput.files.length > 0) {
+                var file = fileInput.files[0];
+                var reader = new FileReader();
+
+                reader.onload = function (e) {
+                    // Convert file to byte array
+                    var arrayBuffer = e.target.result;
+                    var bytes = new Uint8Array(arrayBuffer);
+                    formData.bytes = Array.from(bytes);
+                    formData.fileName = file.name;
+
+                    // Submit the approval
+                    saveApproval(formData, actionText);
+                };
+
+                reader.readAsArrayBuffer(file);
+            } else {
+                // No file - submit directly
+                saveApproval(formData, actionText);
+            }
+        }
+
+        /**
+         * Save the approval/rejection
+         * @param {object} formData - Form data with status
+         * @param {string} actionText - Action text for notification
+         */
+        function saveApproval(formData, actionText) {
+            _projectFileWorkflowsService.createOrEdit(formData)
+                .done(function () {
+                    abp.notify.success(app.localize('SavedSuccessfully'));
+
+                    // Refresh ViewComponents
+                    refreshViewComponents(formData.projectFileId);
+
+                    // Close modal and refresh parent table
+                    _modalManager.close();
+                    abp.event.trigger('app.createOrEditDocumentManagementModalSaved');
+
+                    // Trigger approval count update for real-time notifications
+                    abp.event.trigger('app.ReloadProjectFileApproverModel', { Id: formData.projectFileId });
+                })
+                .fail(function (error) {
+                    abp.message.error(error.message || app.localize('AnErrorOccurred'));
+                })
+                .always(function () {
+                    abp.ui.clearBusy();
+                });
+        }
+
+        /**
+         * Refresh ViewComponents after approval/rejection
+         * @param {number} projectFileId - Project file ID
+         */
+        function refreshViewComponents(projectFileId) {
+            // Refresh Decision Result ViewComponent
+            $.ajax({
+                method: 'POST',
+                url: abp.appPath + "App/ProjectFiles/DecisionResultVC",
+                data: { id: projectFileId },
+                success: function (response) {
+                    $("#DecisionResult").html(response);
+                    $("#DecisionResult").show();
+                }
+            });
+
+            // Refresh Resolution Result ViewComponent
+            $.ajax({
+                method: 'POST',
+                url: abp.appPath + "App/ProjectFiles/ResolutionResultVC",
+                data: { id: projectFileId },
+                success: function (response) {
+                    $("#ResolutionResult").html(response);
+                }
+            });
+
+            // Refresh Workflow ViewComponent
+            $.ajax({
+                method: 'POST',
+                url: abp.appPath + "App/ProjectFiles/WorkflowVC",
+                data: { id: projectFileId },
+                success: function (response) {
+                    $("#Workflow").html(response);
+                    // Hide form after approval/rejection
+                    $("#formDiv").hide();
+                }
+            });
+        }
+
+    };
+})(jQuery);
