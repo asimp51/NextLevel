@@ -8930,7 +8930,7 @@
 				<text name="AI_Query_IdentifyPostEventMitigations">أنشئ قائمة بأهم ستة إجراءات تخفيف (حواجز بعد الحدث الرئيسي) حيث يكون الخطر هو {0} والحدث الرئيسي هو {1}. عند اقتراح إجراءات التخفيف لا تتضمن {2}. يرجى تقديم ردك في قائمة مرقمة وعدم تقديم أي تعليقات إضافية (بما في ذلك الحدث الرئيسي) بخلاف القائمة المرقمة لإجراءات التخفيف (الحواجز بعد الحدث الرئيسي).</text>
 			
 	</texts>
-</localizationDictionary>
+
 			  <!-- Missing Sales Localizations -->
 			  <text name="ChartDataLoading">جاري تحميل بيانات المخطط...</text>
 			  <text name="ActualVisits">الزيارات الفعلية</text>
