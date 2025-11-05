@@ -2,6 +2,16 @@
 
 <localizationDictionary culture="ar">
   <texts>
+	  
+	<text name="Hi">مرحبًا</text>
+	<text name="Or">أو</text>
+	<text name="PastLink">إذا لم يعمل الزر أعلاه، يرجى لصق هذا الرابط في متصفح الويب الخاص بك:</text>
+	<text name="Riskdetail">لعرض تفاصيل المخاطر، يرجى تسجيل الدخول إلى تطبيق نيكست ليفل من خلال الرابط التالي:</text>
+    <text name="RiskNotification">إشعار المخاطر</text>
+	<text name="AuditDueDateNotification">عملية التدقيق بعنوان <b>"{0}"</b> التي كلفك بها "{1}" متأخرة الآن بمقدار "{2}" يوم. يرجى ملاحظة أن هذا كان تدقيقًا من نوع "{3}" وكان تاريخ استحقاقه "{4}". يرجى الإبلاغ عن أي مشكلة أو استفسار إلى الشخص الذي كلفك بالتدقيق.</text>
+	<text name="AuditLogin">لعرض تفاصيل التدقيق، يرجى تسجيل الدخول إلى تطبيق نيكست ليفل من خلال الرابط التالي:</text>
+    <text name="AuditNotification">إشعار التدقيق</text>
+    <text name="ObjectiveNotification">إشعار الهدف</text>
     <text name="HomePage">الرئيسية</text>
     <text name="AboutUs">من نحن</text>
     <text name="Administration">الإدارة</text>
@@ -4213,7 +4223,7 @@
 	          <text name="Objectivetitled">
 		         الهدف بعنوان <b>"{0}"</b> الذي كلفك به "{1}" متأخر الآن بمقدار "{2}" يوم. يرجى ملاحظة أن هذا كان هدف "{3}" بتاريخ استحقاق "{4}". لم يتم إكماله خلال المدة المحددة — يرجى مراجعته وإكماله في أقرب وقت ممكن. يرجى الإبلاغ عن أي مشكلة أو استفسار إلى مُكلِّف الهدف.
 	         </text>
-	        <text name="OBJECTIVE_NOTIFICATION">إشعار الهدف</text>
+	        
 	        <text name="ObjectiveDetails">لعرض تفاصيل الهدف، يُرجى تسجيل الدخول إلى تطبيق نكست ليفل من خلال الرابط التالي:</text>
 
   </texts>
