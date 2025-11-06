@@ -1,4 +1,4 @@
-﻿(function ($) {
+(function ($) {
     app.modals.CreateOrEditBCMatrixModal = function () {
 
         var _bcMatrixesService = abp.services.app.bCMatrixes;

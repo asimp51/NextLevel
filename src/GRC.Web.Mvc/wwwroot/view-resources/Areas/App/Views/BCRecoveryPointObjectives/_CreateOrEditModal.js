@@ -1,4 +1,4 @@
-﻿(function ($) {
+(function ($) {
     app.modals.CreateOrEditBCRecoveryPointObjectiveModal = function () {
 
         var _bcRecoveryPointObjectivesService = abp.services.app.bCRecoveryPointObjectives;

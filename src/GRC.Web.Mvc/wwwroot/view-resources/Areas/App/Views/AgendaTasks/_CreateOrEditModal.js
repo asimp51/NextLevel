@@ -1,4 +1,4 @@
-﻿(function ($) {
+(function ($) {
     app.modals.CreateOrEditAgendaTaskModal = function () {
 
         var _agendaTasksService = abp.services.app.agendaTasks;

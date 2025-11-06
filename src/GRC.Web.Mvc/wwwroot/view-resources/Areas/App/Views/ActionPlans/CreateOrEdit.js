@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
     $(function () {
         var _actionPlansService = abp.services.app.actionPlans;
 

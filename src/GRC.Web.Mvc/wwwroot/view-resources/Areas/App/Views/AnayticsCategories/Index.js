@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
     $(function () {
 
         var _organizationUnitService = abp.services.app.organizationUnit;

@@ -160,7 +160,7 @@ namespace GRC.Net.Emailing
             {
                 return _defaultTemplates.GetOrAdd(tenancyKey, key =>
                 {
-                    using (var stream = typeof(EmailTemplateProvider).GetAssembly().GetManifestResourceStream("GRC.Net.Emailing.EmailTemplates.DocumentNotificationReview.html"))
+                    using (var stream = typeof(EmailTemplateProvider).GetAssembly().GetManifestResourceStream("GRC.Net.Emailing.EmailTemplates.DMNotification.html"))
                     {
                         var bytes = stream.GetAllBytes();
                         var template = Encoding.UTF8.GetString(bytes, 3, bytes.Length - 3);

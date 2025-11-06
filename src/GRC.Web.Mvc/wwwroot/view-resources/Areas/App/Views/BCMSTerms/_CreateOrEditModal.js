@@ -1,4 +1,4 @@
-﻿(function ($) {
+(function ($) {
     app.modals.CreateOrEditBCMSTermModal = function () {
 
         var _bcmsTermsService = abp.services.app.bCMSTerms;

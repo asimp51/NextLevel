@@ -1,4 +1,4 @@
-﻿(function ($) {
+(function ($) {
     app.modals.CreateOrEditApplicationReminderModal = function () {
 
         var _applicationRemindersService = abp.services.app.applicationReminders;

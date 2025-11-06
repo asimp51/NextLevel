@@ -1,4 +1,4 @@
-﻿Dropzone.autoDiscover = false;
+Dropzone.autoDiscover = false;
 Dropzone.options.myDropzone = false;
 (function ($) {
     app.modals.CreateOrEditAuditFindingModal = function () {

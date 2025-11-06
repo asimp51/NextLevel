@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
     $(function () {
         var _assetTypesService = abp.services.app.assetTypes;
 

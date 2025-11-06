@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
     $(function () {
 
         var _$actionPlanResposibilitiesTable = $('#ActionPlanResposibilitiesTable');

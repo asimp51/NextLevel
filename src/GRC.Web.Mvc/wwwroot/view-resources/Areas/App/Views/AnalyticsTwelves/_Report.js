@@ -1,4 +1,4 @@
-﻿(function ($) {
+(function ($) {
     app.modals.ViewAnalyticsTwelveModal = function () {
         debugger;
         this.init = function (modalManager) {
