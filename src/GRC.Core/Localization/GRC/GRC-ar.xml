@@ -1393,7 +1393,6 @@
 		<text name="DeleteCurrency">حذف العملة</text>
 		<text name="Currencies">العملات</text>
 		<text name="SuggestedChange">تغيير مقترح</text>
-		<text name="InjuryNatures">طبيعة الإصابة</text>
 		<text name="EventSubCategories">فئة فرعية للحدث</text>
 		<text name="EnvironmentConditions">الظروف البيئية</text>
 		<text name="SuggestedChanges">التغييرات المقترحة للوقاية</text>
@@ -8878,7 +8877,6 @@
 				<text name="RiskMitigations">تخفيفات المخاطر</text>
 				<text name="PostEventMitigations">تخفيفات ما بعد الحدث</text>
 				<text name="EstimatedLossValues">قيم الخسائر المقدرة</text>
-				<text name="ControlEffectiveness">فعالية التحكم</text>
 				<text name="RiskStatistics">إحصائيات المخاطر</text>
 
 				<!-- RiskVC Tooltips -->

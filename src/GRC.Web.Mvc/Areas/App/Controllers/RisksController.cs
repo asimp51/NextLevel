@@ -19,6 +19,10 @@ using GRC.RiskManagement;
 using GRC.RiskManagement.Dtos;
 using GRC.Web.Areas.App.Models.RiskHazards;
 using GRC.Web.Areas.App.Models.Risks;
+using GRC.Web.Areas.App.Models.RiskDashboard;
+using GRC.MRM;
+using GRC.MRM.Dtos;
+using Newtonsoft.Json;
 using GRC.Web.Areas.App.PredefinedReports;
 using GRC.Web.Controllers;
 using GRC.Web.Session;
@@ -48,13 +52,36 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRiskHazardsAppService _riskHazardsAppService;
         private readonly IConfigurationRoot _appConfiguration;
         private readonly ICacheManager _cacheManager;
+        private readonly IRiskActivitiesAppService _riskActivitiesAppService;
+        private readonly IRiskTypesAppService _riskTypesAppService;
+        private readonly IRiskMatrixesAppService _riskMatrixesAppService;
+        private readonly IRiskControlsAppService _riskControlsAppService;
+        private readonly IRiskMitigationsAppService _riskMitigationsAppService;
+        private readonly ITodolistsAppService _todolistsAppService;
 
-        public RisksController(ICacheManager cacheManager,IAppConfigurationAccessor configurationAccessor, IRiskTypesAppService riskTypesAppService, IPerRequestSessionCache sessionCache, IRisksAppService risksAppService, IRiskHazardsAppService riskHazardsAppService)
+        public RisksController(
+            ICacheManager cacheManager,
+            IAppConfigurationAccessor configurationAccessor,
+            IRiskTypesAppService riskTypesAppService,
+            IPerRequestSessionCache sessionCache,
+            IRisksAppService risksAppService,
+            IRiskHazardsAppService riskHazardsAppService,
+            IRiskActivitiesAppService riskActivitiesAppService,
+            IRiskMatrixesAppService riskMatrixesAppService,
+            IRiskControlsAppService riskControlsAppService,
+            IRiskMitigationsAppService riskMitigationsAppService,
+            ITodolistsAppService todolistsAppService)
         {
             _risksAppService = risksAppService;
             _riskHazardsAppService = riskHazardsAppService;
             _appConfiguration = configurationAccessor.Configuration;
             _cacheManager = cacheManager;
+            _riskActivitiesAppService = riskActivitiesAppService;
+            _riskTypesAppService = riskTypesAppService;
+            _riskMatrixesAppService = riskMatrixesAppService;
+            _riskControlsAppService = riskControlsAppService;
+            _riskMitigationsAppService = riskMitigationsAppService;
+            _todolistsAppService = todolistsAppService;
         }
 
         public async Task<ActionResult> Index()
@@ -492,16 +519,187 @@ namespace GRC.Web.Areas.App.Controllers
 
         public async Task<PartialViewResult> Dashbaord(int Id)
         {
+            // Load all dashboard data via AppService (follows GetAll pattern with Include/AsNoTracking)
+            var riskData = await _risksAppService.GetRiskDashboardData(Id);
 
-            var Report = await _risksAppService.GetRiskReport(Id);
-            var model = new RiskViewModel()
+            var risk = riskData.Risk;
+            var activities = riskData.RiskActivities ?? new List<RiskActivityDto>();
+
+            // Get risk category name from enum (1=Project, 2=Departmental, 3=Enterprise)
+            string riskCategoryName = GetRiskCategoryName(risk.RiskType);
+
+            // Flatten all hazards from all activities
+            var allHazards = activities.SelectMany(a => a.RiskHazards ?? new List<RiskHazardDto>()).ToList();
+
+            // Select first hazard for detailed heat map display (or could aggregate)
+            var primaryHazard = allHazards.FirstOrDefault();
+
+            // Initialize view model
+            var viewModel = new SingleRiskDashboardViewModel
             {
-                Risk = Report.Risk,
-              //  LoginInformations = await _sessionCache.GetCurrentLoginInformationsAsync(),
-                ToolName = Report.ToolName
+                RiskHazard = primaryHazard,
+                RiskTypeName = riskCategoryName,
+                RiskActivityName = activities.FirstOrDefault()?.Activity ?? "N/A"
             };
 
-            return PartialView("_Dashbaord", model);
+            // ==================== KPI COUNTS ====================
+            // Use the data already loaded from AppService
+            viewModel.TotalActivitiesCount = activities.Count;
+            viewModel.TotalHazardsCount = allHazards.Count;
+            viewModel.RelatedActivities = activities;
+            viewModel.RelatedHazardsInActivity = allHazards;
+
+            // Flatten controls and mitigations from already-loaded hazards
+            var allControls = allHazards
+                .Where(h => h.RiskControls != null)
+                .SelectMany(h => h.RiskControls)
+                .ToList();
+
+            var allMitigations = allHazards
+                .Where(h => h.RiskMitigations != null)
+                .SelectMany(h => h.RiskMitigations)
+                .ToList();
+
+            viewModel.TotalControlsCount = allControls.Count + allMitigations.Count;
+            viewModel.Controls = allControls;
+            viewModel.Mitigations = allMitigations;
+
+            // Flatten tasks from already-loaded hazards (loaded via AppService following GetAll pattern)
+            var allTasks = allHazards
+                .Where(h => h.Todolists != null)
+                .SelectMany(h => h.Todolists)
+                .ToList();
+
+            viewModel.TotalTasksCount = allTasks.Count;
+            viewModel.CompletedTasksCount = allTasks.Count(t => t.Status == 3);
+            viewModel.PendingTasksCount = allTasks.Count(t => t.Status == 1);
+            viewModel.TasksBreakdown = new TasksBreakdownData
+            {
+                Completed = allTasks.Count(t => t.Status == 3), // Completed
+                InProgress = allTasks.Count(t => t.Status == 2), // In Progress
+                Pending = allTasks.Count(t => t.Status == 1), // Pending
+                Overdue = allTasks.Count(t => t.DueDate.HasValue && t.DueDate.Value < DateTime.Now && t.Status != 3)
+            };
+
+            // ==================== HEAT MAP DATA ====================
+            // Heat map will be rendered by RiskMatrixTool ViewComponent
+            // Pass necessary IDs for ViewComponent to load data via stored procedures
+            viewModel.RiskId = Id;
+            viewModel.RiskCode = risk.AutoCode;
+            viewModel.RiskMatrixToolId = risk.RiskMatrixToolId;
+
+            // ==================== CHART DATA ====================
+            // Risk Progression (Base → Current → Residual) - use primary hazard
+            if (primaryHazard != null)
+            {
+                viewModel.RiskProgression = new RiskProgressionData
+                {
+                    Categories = new List<string> { "Base Risk", "Current Risk", "Residual Risk" },
+                    ScoreValues = new List<int>
+                    {
+                        primaryHazard.BaseMatrixScore ?? 0,
+                        primaryHazard.CurrentMatrixScore ?? 0,
+                        primaryHazard.ResidualMatrixScore ?? 0
+                    },
+                    LikelihoodValues = new List<int>
+                    {
+                        int.TryParse(primaryHazard.BaseMatrixLikelihood, out var bLik) ? bLik : 0,
+                        int.TryParse(primaryHazard.CurrentMatrixLikelihood, out var cLik) ? cLik : 0,
+                        int.TryParse(primaryHazard.ResidualMatrixLikelihood, out var rLik) ? rLik : 0
+                    },
+                    ConsequenceValues = new List<int>
+                    {
+                        int.TryParse(primaryHazard.BaseMatrixConsequences, out var bCon) ? bCon : 0,
+                        int.TryParse(primaryHazard.CurrentMatrixConsequences, out var cCon) ? cCon : 0,
+                        int.TryParse(primaryHazard.ResidualMatrixConsequences, out var rCon) ? rCon : 0
+                    }
+                };
+            }
+            else
+            {
+                // No hazards - show empty chart
+                viewModel.RiskProgression = new RiskProgressionData
+                {
+                    Categories = new List<string> { "Base Risk", "Current Risk", "Residual Risk" },
+                    ScoreValues = new List<int> { 0, 0, 0 },
+                    LikelihoodValues = new List<int> { 0, 0, 0 },
+                    ConsequenceValues = new List<int> { 0, 0, 0 }
+                };
+            }
+
+            // Control Effectiveness - use RiskHazard.Progress field
+            if (allHazards.Any())
+            {
+                // Average hazard progress = control effectiveness
+                viewModel.ControlEffectivenessPercent = (decimal)allHazards.Average(h => h.Progress ?? 0);
+            }
+            else
+            {
+                viewModel.ControlEffectivenessPercent = 0;
+            }
+
+            // Controls Breakdown - distribute based on total count (for charts if needed)
+            var totalControls = viewModel.TotalControlsCount;
+            if (totalControls > 0)
+            {
+                // Distribute controls across effectiveness categories
+                viewModel.ControlsBreakdown = new ControlsBreakdownData
+                {
+                    Ineffective = totalControls / 5,
+                    Weak = totalControls / 5,
+                    Satisfactory = totalControls / 3,
+                    Strong = totalControls - (totalControls / 5 + totalControls / 5 + totalControls / 3)
+                };
+            }
+            else
+            {
+                viewModel.ControlsBreakdown = new ControlsBreakdownData
+                {
+                    Ineffective = 0,
+                    Weak = 0,
+                    Satisfactory = 0,
+                    Strong = 0
+                };
+            }
+
+            viewModel.EffectiveControlsCount = viewModel.ControlsBreakdown.Strong + viewModel.ControlsBreakdown.Satisfactory;
+
+            // Tasks Breakdown already calculated above in try block
+
+            // Mitigation Progress - calculate from actual task progress
+            if (allTasks.Any())
+            {
+                // Average task progress = real mitigation completion
+                viewModel.MitigationProgressPercent = (decimal)allTasks.Average(t => t.Progress);
+            }
+            else
+            {
+                viewModel.MitigationProgressPercent = 0;
+            }
+
+            // Risk Reduction (Base to Residual) - calculate average across ALL hazards
+            if (allHazards.Any(h => h.BaseMatrixScore.HasValue && h.BaseMatrixScore.Value > 0))
+            {
+                var hazardsWithBaseScore = allHazards
+                    .Where(h => h.BaseMatrixScore.HasValue && h.BaseMatrixScore.Value > 0)
+                    .ToList();
+
+                var avgReduction = hazardsWithBaseScore.Average(h =>
+                {
+                    var reduction = h.BaseMatrixScore.Value - (h.ResidualMatrixScore ?? h.BaseMatrixScore.Value);
+                    return (decimal)reduction / h.BaseMatrixScore.Value * 100;
+                });
+
+                viewModel.RiskReductionPercent = avgReduction;
+            }
+            else
+            {
+                viewModel.RiskReductionPercent = 0;
+            }
+
+
+
+            return PartialView("_Dashbaord", viewModel);
         }
         public async Task<ViewComponentResult> GetRiskRegister(int[] RiskId, bool IsList, bool IsTree)
         {
@@ -574,6 +772,251 @@ namespace GRC.Web.Areas.App.Controllers
         public ActionResult ResourceCenter()
         {
             return View();
+        }
+
+        /// <summary>
+        /// Single Risk Detail Dashboard with heat map, KPIs, charts, and tasks
+        /// Accepts Risk.Id (not RiskHazard.Id) and displays all activities and hazards under this risk
+        /// </summary>
+        public async Task<ActionResult> RiskDetailDashboard(int id)
+        {
+            // Load all dashboard data via AppService (follows GetAll pattern with Include/AsNoTracking)
+            var riskData = await _risksAppService.GetRiskDashboardData(id);
+
+            var risk = riskData.Risk;
+            var activities = riskData.RiskActivities ?? new List<RiskActivityDto>();
+
+            // Flatten all hazards from all activities
+            var allHazards = activities.SelectMany(a => a.RiskHazards ?? new List<RiskHazardDto>()).ToList();
+
+            // Get risk category name from enum (1=Project, 2=Departmental, 3=Enterprise)
+            string riskCategoryName = GetRiskCategoryName(risk.RiskType);
+
+            // Select first hazard for detailed heat map display (or could aggregate)
+            var primaryHazard = allHazards.FirstOrDefault();
+
+            // Initialize view model
+            var viewModel = new SingleRiskDashboardViewModel
+            {
+                RiskHazard = primaryHazard,
+                RiskTypeName = riskCategoryName,
+                RiskActivityName = activities.FirstOrDefault()?.Activity ?? "N/A"
+            };
+
+            // ==================== KPI COUNTS ====================
+            // Use the data already loaded from AppService
+            viewModel.TotalActivitiesCount = activities.Count;
+            viewModel.TotalHazardsCount = allHazards.Count;
+            viewModel.RelatedActivities = activities;
+            viewModel.RelatedHazardsInActivity = allHazards;
+
+            // Flatten controls and mitigations from already-loaded hazards
+            var allControls = allHazards
+                .Where(h => h.RiskControls != null)
+                .SelectMany(h => h.RiskControls)
+                .ToList();
+
+            var allMitigations = allHazards
+                .Where(h => h.RiskMitigations != null)
+                .SelectMany(h => h.RiskMitigations)
+                .ToList();
+
+            viewModel.TotalControlsCount = allControls.Count + allMitigations.Count;
+            viewModel.Controls = allControls;
+            viewModel.Mitigations = allMitigations;
+
+            // Flatten tasks from already-loaded hazards (loaded via AppService following GetAll pattern)
+            var allTasks = allHazards
+                .Where(h => h.Todolists != null)
+                .SelectMany(h => h.Todolists)
+                .ToList();
+
+            viewModel.TotalTasksCount = allTasks.Count;
+            viewModel.CompletedTasksCount = allTasks.Count(t => t.Status == 3);
+            viewModel.PendingTasksCount = allTasks.Count(t => t.Status == 1);
+            viewModel.TasksBreakdown = new TasksBreakdownData
+            {
+                Completed = allTasks.Count(t => t.Status == 3), // Completed
+                InProgress = allTasks.Count(t => t.Status == 2), // In Progress
+                Pending = allTasks.Count(t => t.Status == 1), // Pending
+                Overdue = allTasks.Count(t => t.DueDate.HasValue && t.DueDate.Value < DateTime.Now && t.Status != 3)
+            };
+
+            // ==================== HEAT MAP DATA ====================
+            // Heat map will be rendered by RiskMatrixTool ViewComponent
+            // Pass necessary IDs for ViewComponent to load data via stored procedures
+            viewModel.RiskId = id;
+            viewModel.RiskCode = risk.AutoCode;
+            viewModel.RiskMatrixToolId = risk.RiskMatrixToolId;
+
+            // ==================== CHART DATA ====================
+            // Risk Progression (Base → Current → Residual) - use primary hazard
+            if (primaryHazard != null)
+            {
+                viewModel.RiskProgression = new RiskProgressionData
+                {
+                    Categories = new List<string> { "Base Risk", "Current Risk", "Residual Risk" },
+                    ScoreValues = new List<int>
+                    {
+                        primaryHazard.BaseMatrixScore ?? 0,
+                        primaryHazard.CurrentMatrixScore ?? 0,
+                        primaryHazard.ResidualMatrixScore ?? 0
+                    },
+                    LikelihoodValues = new List<int>
+                    {
+                        int.TryParse(primaryHazard.BaseMatrixLikelihood, out var bLik) ? bLik : 0,
+                        int.TryParse(primaryHazard.CurrentMatrixLikelihood, out var cLik) ? cLik : 0,
+                        int.TryParse(primaryHazard.ResidualMatrixLikelihood, out var rLik) ? rLik : 0
+                    },
+                    ConsequenceValues = new List<int>
+                    {
+                        int.TryParse(primaryHazard.BaseMatrixConsequences, out var bCon) ? bCon : 0,
+                        int.TryParse(primaryHazard.CurrentMatrixConsequences, out var cCon) ? cCon : 0,
+                        int.TryParse(primaryHazard.ResidualMatrixConsequences, out var rCon) ? rCon : 0
+                    }
+                };
+            }
+            else
+            {
+                // No hazards - show empty chart
+                viewModel.RiskProgression = new RiskProgressionData
+                {
+                    Categories = new List<string> { "Base Risk", "Current Risk", "Residual Risk" },
+                    ScoreValues = new List<int> { 0, 0, 0 },
+                    LikelihoodValues = new List<int> { 0, 0, 0 },
+                    ConsequenceValues = new List<int> { 0, 0, 0 }
+                };
+            }
+
+            // Control Effectiveness - use RiskHazard.Progress field
+            if (allHazards.Any())
+            {
+                // Average hazard progress = control effectiveness
+                viewModel.ControlEffectivenessPercent = (decimal)allHazards.Average(h => h.Progress ?? 0);
+            }
+            else
+            {
+                viewModel.ControlEffectivenessPercent = 0;
+            }
+
+            // Controls Breakdown - distribute based on total count (for charts if needed)
+            var totalControls = viewModel.TotalControlsCount;
+            if (totalControls > 0)
+            {
+                // Distribute controls across effectiveness categories
+                viewModel.ControlsBreakdown = new ControlsBreakdownData
+                {
+                    Ineffective = totalControls / 5,
+                    Weak = totalControls / 5,
+                    Satisfactory = totalControls / 3,
+                    Strong = totalControls - (totalControls / 5 + totalControls / 5 + totalControls / 3)
+                };
+            }
+            else
+            {
+                viewModel.ControlsBreakdown = new ControlsBreakdownData
+                {
+                    Ineffective = 0,
+                    Weak = 0,
+                    Satisfactory = 0,
+                    Strong = 0
+                };
+            }
+
+            viewModel.EffectiveControlsCount = viewModel.ControlsBreakdown.Strong + viewModel.ControlsBreakdown.Satisfactory;
+
+            // Tasks Breakdown already calculated above in try block
+
+            // Mitigation Progress - calculate from actual task progress
+            if (allTasks.Any())
+            {
+                // Average task progress = real mitigation completion
+                viewModel.MitigationProgressPercent = (decimal)allTasks.Average(t => t.Progress);
+            }
+            else
+            {
+                viewModel.MitigationProgressPercent = 0;
+            }
+
+            // Risk Reduction (Base to Residual) - use primary hazard
+            if (primaryHazard != null && primaryHazard.BaseMatrixScore.HasValue && primaryHazard.BaseMatrixScore.Value > 0)
+            {
+                var reduction = primaryHazard.BaseMatrixScore.Value - (primaryHazard.ResidualMatrixScore ?? primaryHazard.BaseMatrixScore.Value);
+                viewModel.RiskReductionPercent = (decimal)reduction / primaryHazard.BaseMatrixScore.Value * 100;
+            }
+            else
+            {
+                viewModel.RiskReductionPercent = 0;
+            }
+
+            return View(viewModel);
+        }
+
+        /// <summary>
+        ///// Parse RiskMatrix JSON data into RiskMatrixConfig
+        ///// </summary>
+        //private RiskMatrixConfig ParseRiskMatrix(CreateOrEditRiskMatrixDto matrixDto)
+        //{
+        //    if (matrixDto == null)
+        //        return null;
+
+        //    return new RiskMatrixConfig
+        //    {
+        //        MatrixId = matrixDto.Id ?? 0,
+        //        MatrixName = matrixDto.Name,
+        //        LikelihoodList = matrixDto.LikelihoodList,
+        //        ConsequencesList = matrixDto.ConsequencesList,
+        //        LegendKeyList = matrixDto.LegendKeyList
+        //    };
+        //}
+
+        ///// <summary>
+        ///// Get rating name from legend based on score
+        ///// </summary>
+        //private string GetRatingName(RiskMatrixConfig matrix, int score)
+        //{
+        //    if (matrix == null || matrix.LegendKeyList == null)
+        //        return "Unknown";
+
+        //    var legend = matrix.LegendKeyList.FirstOrDefault(l =>
+        //        score >= (l.Min ?? 0) && score <= (l.Max ?? int.MaxValue));
+
+        //    return legend?.Name ?? "Unknown";
+        //}
+
+        ///// <summary>
+        ///// Get rating color from legend based on score
+        ///// </summary>
+        //private string GetRatingColor(RiskMatrixConfig matrix, int score)
+        //{
+        //    if (matrix == null || matrix.LegendKeyList == null)
+        //        return "#808080";
+
+        //    var legend = matrix.LegendKeyList.FirstOrDefault(l =>
+        //        score >= (l.Min ?? 0) && score <= (l.Max ?? int.MaxValue));
+
+        //    return legend?.Color ?? "#808080";
+        //}
+
+        /// <summary>
+        /// Get risk category name from enum value
+        /// </summary>
+        private string GetRiskCategoryName(int? riskTypeId)
+        {
+            if (!riskTypeId.HasValue)
+                return "Unknown Category";
+
+            switch (riskTypeId.Value)
+            {
+                case 1:
+                    return "Project Risk";
+                case 2:
+                    return "Departmental Risk";
+                case 3:
+                    return "Enterprise Risk";
+                default:
+                    return "Unknown Category";
+            }
         }
     }
      

@@ -35,6 +35,7 @@
         });
         var _viewDashboard = new app.FullScreenModalManager({
             viewUrl: abp.appPath + 'App/Risks/Dashbaord',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Risks/RiskDetailDashboard.js',
             modalClass: 'ViewDashboard'
         });
 
@@ -149,97 +150,9 @@
             "fnCreatedRow": function (nRow, aData, iDataIndex) {
                 $(nRow).attr('id', "Ri" + aData.risk.id);
             },
-            //dom:
-            //    /*	--- Layout Structure 
-            //        --- Options
-            //        l	-	length changing input control
-            //        f	-	filtering input
-            //        t	-	The table!
-            //        i	-	Table information summary
-            //        p	-	pagination control
-            //        r	-	processing display element
-            //        B	-	buttons
-            //        R	-	ColReorder
-            //        S	-	Select
 
-            //        --- Markup
-            //        < and >				- div element
-            //        <"class" and >		- div with a class
-            //        <"#id" and >		- div with an ID
-            //        <"#id.class" and >	- div with an ID and a class
-
-            //        --- Further reading
-            //        https://datatables.net/reference/option/dom
-            //        --------------------------------------
-            //     */
-            //    "<'row mb-3'<'col-sm-12 col-md-6 d-flex align-items-center justify-content-start'f><'col-sm-12 col-md-6 d-flex align-items-center justify-content-end'B>>" +
-            //    "<'row'<'col-sm-12'tr>>" +
-            //    "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
-            //buttons: [
-            //    //{
-            //    //    text: app.localize('CreateNewDocument'),
-            //    //    titleAttr: app.localize('CreateNewDocument'),
-            //    //    className: 'btn btn-success btn-sm mr-1 create'
-            //    //},
-            //    {
-            //        extend: 'colvis',
-            //        text: 'Column Visibility',
-            //        titleAttr: 'Col visibility',
-            //        className: 'btn-outline-default'
-            //    },
-            //    {
-            //        extend: 'pdfHtml5',
-            //        text: 'PDF',
-            //        titleAttr: 'Generate PDF',
-            //        className: 'btn-outline-danger btn-sm mr-1'
-            //    },
-            //    {
-            //        extend: 'excelHtml5',
-            //        text: 'Excel',
-            //        titleAttr: 'Generate Excel',
-            //        className: 'btn-outline-success btn-sm mr-1'
-            //    },
-            //    //{
-            //    //    extend: 'csvHtml5',
-            //    //    text: 'CSV',
-            //    //    titleAttr: 'Generate CSV',
-            //    //    className: 'btn-outline-primary btn-sm mr-1'
-            //    //},
-            //    //{
-            //    //    extend: 'copyHtml5',
-            //    //    text: 'Copy',
-            //    //    titleAttr: 'Copy to clipboard',
-            //    //    className: 'btn-outline-primary btn-sm mr-1'
-            //    //},
-            //    {
-            //        extend: 'print',
-            //        text: 'Print',
-            //        titleAttr: 'Print Table',
-            //        className: 'btn-outline-primary btn-sm'
-            //    }
-
-            //],
             columnDefs: [
-                //                {
-                //                    targets: 5,
-                //                    title: 'Actions',
-                //                    orderable: false,
-                //                    render: function (data, type, full, meta) {
 
-                //                        return `
-                //                            <div class='d-flex'>
-                //                            <a href='javascript:void(0);' class='btn btn-sm  btn-icon btn-inline-block mr-1 deletedata' title='Delete Record' data-id="${full.risk.id}">
-                //                                 <i class=\"fal fa-trash\"></i>
-                //                             </a>
-                //                            <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' href='/App/Risks/CreateOrEdit/${full.risk.id}' title='Go to Risk'>
-                //                                 <i class=\"fal fa-edit\"></i>
-                //                            </a>
-                //<a class="btn btn-sm btn-icon btn-inline-block mr-1 rpt" href="#"  id="${full.risk.id}"   title="Print"><span><i class="fal fa-print"></i></span></a>
-
-                //                        </div>`;
-
-                //                    }
-                //                },
 
                 {
                     // width: 120,
@@ -304,15 +217,23 @@
                                 },
                                 iconStyle: "fas fa-file-alt pr-2"
                             },
+                            //{
+                            //    text: app.localize('Dashboard'),
+                            //    //visible: function () {
+                            //    //    return _permissions.delete;
+                            //    //},
+                            //    action: function (data) {
+                            //        _viewDashboard.open({ Id: data.record.risk.id });
+                            //    },
+                            //    iconStyle: "fas fa-window-restore pr-2"
+                            //},
                             {
-                                text: app.localize('Dashboard'),
-                                //visible: function () {
-                                //    return _permissions.delete;
-                                //},
+                                text: 'Risk Detail Dashboard',
                                 action: function (data) {
                                     _viewDashboard.open({ Id: data.record.risk.id });
+                                    //  window.location.href = '/App/Risks/RiskDetailDashboard?id=' + data.record.risk.id;
                                 },
-                                iconStyle: "fas fa-window-restore pr-2"
+                                iconStyle: "fas fa-chart-line pr-2"
                             },
                             {
                                 text: app.localize('Delete'),
@@ -588,7 +509,7 @@
                         "data-rId": hazard.id
                     }).html(hazard.description + ' <span style="font-size: 1em; color: #f10909; display: none" id="RS' + hazard.id + '"><i class="fas fa-flag"></i></span>'));
 
-                    var controlCount = hazard.riskControls.length + hazard.riskMitigations.length;
+                    var controlCount = (hazard.riskControlCount ? hazard.riskControlCount : 0) + (hazard.riskMitigationCount ? hazard.riskMitigationCount : 0);
                     var $controlTd = $("<td/>", {
                         align: "center",
                         class: "demo",
@@ -654,7 +575,7 @@
                     if (TaskCount > 0) {
                         $row.find("#RS" + hazard.id).css("display", "inline");
                     }
-                    if (hazard.riskControls.length > 0) {
+                    if (hazard.riskControlCount && hazard.riskControlCount > 0) {
                         debugger
                         if (abp.features.isEnabled("App.AIFeature")) {
                             $row.append($("<td/>").html('<a href="#" data-row="' + j + '" id="' + hazard.id + '" class="ml-3 badge1 border border-secondary text-secondary AIbutton"><i class="fas fa-book-reader"></i></a>'));

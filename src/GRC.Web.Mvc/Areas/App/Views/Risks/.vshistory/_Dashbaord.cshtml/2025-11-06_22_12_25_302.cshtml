@@ -1,0 +1,365 @@
+﻿@using GRC.Web.Areas.App.Models.Risks
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
+
+@model SingleRiskDashboardViewModel
+<style>
+    .kpi-card {
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        transition: transform 0.2s;
+    }
+
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+    .kpi-value {
+        font-size: 2rem;
+        font-weight: bold;
+        margin: 10px 0;
+    }
+
+    .kpi-label {
+        font-size: 0.9rem;
+        color: #666;
+        text-transform: uppercase;
+    }
+
+    .heat-map-container {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .chart-container {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+    }
+
+    .gauge-container {
+        background: white;
+        padding: 15px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+        text-align: center;
+    }
+
+    .task-list-item {
+        padding: 15px;
+        border-bottom: 1px solid #eee;
+        transition: background 0.2s;
+    }
+
+        .task-list-item:hover {
+            background: #f8f9fa;
+        }
+
+    .task-status-badge {
+        padding: 4px 12px;
+        border-radius: 12px;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+    .modal-content2 .modal-body {
+        padding-bottom: 0;
+    }
+
+    .modal-content2 {
+        border-radius: 20px;
+        box-shadow: 0px 0px 20px 0px rgba(0, 0, 0, 0.24);
+    }
+
+    .modal-backdrop {
+        background-color: #fff !important;
+    }
+
+        .modal-backdrop.show {
+            opacity: .85 !important;
+        }
+
+    .modal-header1 {
+        background-color: #341F97;
+        text-align: center;
+        align-items: center;
+        padding: 0.2rem 1.25rem;
+/*             display:-webkit-box;
+ */   /*  display:-ms-flexbox;
+    display:flex; */
+    -webkit-box-align:start;
+    -ms-flex-align:start;
+    align-items:flex-start;
+    -webkit-box-pack:justify;
+    -ms-flex-pack:justify;
+    justify-content:space-between;
+    border-bottom:0 solid #dee2e6;
+    border-top-left-radius:3px;
+    border-top-right-radius:3px;
+    }
+
+        .modal-header1 .modal-title {
+            color: #fff;
+            width: 100%;
+            text-align: center;
+            font-size: 25px;
+            padding-top:19px        }
+ 
+            .modal-header1 .close {
+    padding: 0.25rem 1.25rem;
+    margin: -2.25rem -1.25rem -1.25rem auto;
+}
+
+  
+</style>
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("RiskDetailDashboard")))
+
+<div class="modal-body" id="AuditReportScroll">
+
+    <button type="button" class="btn btn-success ml-2" id="btnExportPDF">
+        <i class="fa fa-file-pdf"></i> @L("ExportToPDF")
+    </button>
+    <button type="button" class="btn btn-info ml-2" id="btnPrint">
+        <i class="fa fa-print"></i> @L("Print")
+    </button>
+    <div class="col-12">
+        <div class="card card-custom gutter-b">
+            <div class="card-body">
+
+                <!-- Row 1: KPI Cards -->
+                <div class="row mb-4">
+                    <!-- Activities Count -->
+                    <div class="col-lg-3 col-md-6">
+                        <div class="kpi-card bg-light-primary">
+                            <div class="kpi-label">Total Activities</div>
+                            <div class="kpi-value text-primary">@Model.TotalActivitiesCount</div>
+                            <small>in @Model.RiskTypeName</small>
+                        </div>
+                    </div>
+
+                    <!-- Hazards Count -->
+                    <div class="col-lg-3 col-md-6">
+                        <div class="kpi-card bg-light-info">
+                            <div class="kpi-label">Total Hazards</div>
+                            <div class="kpi-value text-info">@Model.TotalHazardsCount</div>
+                            <small>in @Model.RiskActivityName</small>
+                        </div>
+                    </div>
+
+                    <!-- Controls Count -->
+                    <div class="col-lg-3 col-md-6">
+                        <div class="kpi-card bg-light-warning">
+                            <div class="kpi-label">Total Controls</div>
+                            <div class="kpi-value text-warning">@Model.TotalControlsCount</div>
+                            <small>@Model.EffectiveControlsCount effective</small>
+                        </div>
+                    </div>
+
+                    <!-- Tasks Count -->
+                    <div class="col-lg-3 col-md-6">
+                        <div class="kpi-card bg-light-success">
+                            <div class="kpi-label">Total Tasks</div>
+                            <div class="kpi-value text-success">@Model.TotalTasksCount</div>
+                            <small>@Model.CompletedTasksCount completed</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row 2: Heat Map + Gauges -->
+                <div class="row mb-4">
+                    <!-- Heat Map -->
+                    <div class="col-lg-7">
+                        <div class="heat-map-container">
+                            <h4>Risk Matrix Heat Map</h4>
+                            @if (Model.RiskMatrixToolId.HasValue)
+                            {
+                                @await Component.InvokeAsync("RiskMatrixTool", new {
+                                id = Model.RiskMatrixToolId,
+                                                        RiskCode = Model.RiskCode,
+                                                        RiskId = Model.RiskId,
+                                                        IsHeatMap = true,
+                                                        IsReset = true,
+                                                        IsTool = true
+                                                        })
+                                                        }
+                                                        else
+                            {
+                                <p class="text-muted text-center py-4">No risk matrix configured for this risk</p>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Gauges -->
+                    <div class="col-lg-5">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="gauge-container">
+                                    <h6>Control Effectiveness</h6>
+                                    <div id="gaugeControl"></div>
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <div class="gauge-container">
+                                    <h6>Mitigation Progress</h6>
+                                    <div id="gaugeMitigation"></div>
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <div class="gauge-container">
+                                    <h6>Risk Reduction</h6>
+                                    <div id="gaugeRiskReduction"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row 3: Charts -->
+                <div class="row mb-4">
+                    <!-- Risk Progression Chart -->
+                    <div class="col-lg-8">
+                        <div class="chart-container">
+                            <h5>Risk Progression</h5>
+                            <div id="chartRiskProgression"></div>
+                        </div>
+                    </div>
+
+                    <!-- Tasks Breakdown Chart -->
+                    <div class="col-lg-4">
+                        <div class="chart-container">
+                            <h5>Tasks Status</h5>
+                            <div id="chartTasksBreakdown"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row 4: Task List and Controls -->
+                <div class="row">
+                    <!-- Tasks -->
+                    <div class="col-lg-6">
+                        <div class="chart-container">
+                            <h5>Related Tasks (@Model.TotalTasksCount)</h5>
+                            <div class="task-list">
+                                @if (Model.Tasks != null && Model.Tasks.Any())
+                                {
+                                    foreach (var task in Model.Tasks.OrderByDescending(t => t.Todolist.CreationTime).Take(10))
+                                    {
+                                        <div class="task-list-item">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <div class="flex-grow-1">
+                                                    <a href="/App/Todolists/CreateOrEdit?id=@task.Todolist.Id" class="text-dark" style="text-decoration: none;">
+                                                        <h6 class="mb-1">
+                                                            <i class="fa fa-tasks text-primary"></i> @task.Todolist.Title
+                                                        </h6>
+                                                    </a>
+                                                    <small class="text-muted">
+                                                        <i class="fa fa-calendar"></i> Due: @task.Todolist.DueDate?.ToString("dd MMM yyyy")
+                                                    </small>
+                                                </div>
+                                                <div>
+                                                    @if (task.Todolist.Status == 3)
+                                                    {
+                                                        <span class="task-status-badge bg-success text-white">Completed</span>
+                                                    }
+                                                    else if (task.Todolist.Status == 2)
+                                                    {
+                                                        <span class="task-status-badge bg-primary text-white">In Progress</span>
+                                                    }
+                                                    else if (task.Todolist.DueDate.HasValue && task.Todolist.DueDate.Value < DateTime.Now)
+                                                    {
+                                                        <span class="task-status-badge bg-danger text-white">Overdue</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="task-status-badge bg-warning text-white">Pending</span>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                }
+                                else
+                                {
+                                    <p class="text-muted text-center py-4">No tasks found for this risk</p>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Controls Summary -->
+                    <div class="col-lg-6">
+                        <div class="chart-container">
+                            <h5>Risk Controls Summary (@Model.TotalControlsCount)</h5>
+                            <div class="p-4">
+                                <div class="row text-center">
+                                    <div class="col-3">
+                                        <div class="mb-2">
+                                            <i class="fa fa-shield-alt fa-2x text-danger"></i>
+                                        </div>
+                                        <h6>@Model.ControlsBreakdown.Ineffective</h6>
+                                        <small class="text-muted">Ineffective</small>
+                                    </div>
+                                    <div class="col-3">
+                                        <div class="mb-2">
+                                            <i class="fa fa-shield-alt fa-2x text-warning"></i>
+                                        </div>
+                                        <h6>@Model.ControlsBreakdown.Weak</h6>
+                                        <small class="text-muted">Weak</small>
+                                    </div>
+                                    <div class="col-3">
+                                        <div class="mb-2">
+                                            <i class="fa fa-shield-alt fa-2x text-info"></i>
+                                        </div>
+                                        <h6>@Model.ControlsBreakdown.Satisfactory</h6>
+                                        <small class="text-muted">Satisfactory</small>
+                                    </div>
+                                    <div class="col-3">
+                                        <div class="mb-2">
+                                            <i class="fa fa-shield-alt fa-2x text-success"></i>
+                                        </div>
+                                        <h6>@Model.ControlsBreakdown.Strong</h6>
+                                        <small class="text-muted">Strong</small>
+                                    </div>
+                                </div>
+                                <div class="mt-4 text-center">
+                                    <p class="text-muted mb-2">Overall Effectiveness</p>
+                                    <h4 class="text-primary">@Math.Round(Model.ControlEffectivenessPercent, 1)%</h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+    <script>
+        $(document).ready(function () {
+
+        $('#AuditReportScroll').slimScroll(
+                {
+                  //  color: color.primary._700,
+                  //  size: '20px',
+                    height: '855px',
+                    alwaysVisible: true
+                });
+
+           
+        });
+    </script>
+
+
+
+
+

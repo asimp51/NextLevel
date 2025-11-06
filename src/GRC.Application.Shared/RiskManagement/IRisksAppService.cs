@@ -17,6 +17,7 @@ namespace GRC.RiskManagement
         Task<PagedResultDto<GetRiskForViewDto>> GetAll(GetAllRisksInput input);
         Task<GetReportForViewDto> GetReport();
         Task<GetRiskForViewDto> GetRiskForView(int id);
+        Task<GetRiskForViewDto> GetRiskDashboardData(int riskId);
 		Task<GetRiskForViewDto> GetRiskReport(int? id);
         Task<List<RiskDto>> GetNewRiskReport(int? Id);
 
