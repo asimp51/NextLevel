@@ -1395,10 +1395,7 @@
 		<text name="SuggestedChange">تغيير مقترح</text>
 		<text name="InjuryNatures">طبيعة الإصابة</text>
 		<text name="EventSubCategories">فئة فرعية للحدث</text>
-		<text name="IncidentClassifications">تصنيف الحادث</text>
-		<text name="InjuryClassifications">تصنيف الإصابة</text>
 		<text name="EnvironmentConditions">الظروف البيئية</text>
-		<text name="BodyParts">أجزاء الجسم المتأثرة</text>
 		<text name="SuggestedChanges">التغييرات المقترحة للوقاية</text>
 		<text name="GRC.Inspection.SuggestedChange">تغيير مقترح</text>
 		<text name="SuggestedChangesHeaderInfo">معلومات رأس التغييرات المقترحة</text>
@@ -1419,18 +1416,14 @@
 		<text name="DeleteEnvironmentCondition">حذف الظروف البيئية</text>
 		<text name="IncidentClassification">تصنيف الحادث</text>
 		<text name="GRC.Inspection.IncidentClassification">تصنيف الحادث</text>
-		<text name="IncidentClassificationsHeaderInfo">معلومات رأس تصنيفات الحوادث</text>
 		<text name="CreateNewIncidentClassification">إنشاء تصنيف حادث جديد</text>
 		<text name="EditIncidentClassification">تحرير تصنيف الحادث</text>
 		<text name="DeleteIncidentClassification">حذف تصنيف الحادث</text>
-		<text name="IncidentClassifications">تصنيفات الحوادث</text>
 		<text name="InjuryClassification">تصنيف الإصابة</text>
 		<text name="GRC.Inspection.InjuryClassification">تصنيف الإصابة</text>
-		<text name="InjuryClassificationsHeaderInfo">معلومات رأس تصنيفات الإصابات</text>
 		<text name="CreateNewInjuryClassification">إنشاء تصنيف إصابة جديد</text>
 		<text name="EditInjuryClassification">تحرير تصنيف الإصابة</text>
 		<text name="DeleteInjuryClassification">حذف تصنيف الإصابة</text>
-		<text name="InjuryClassifications">تصنيفات الإصابات</text>
 		<text name="BodyPart">جزء الجسم</text>
 		<text name="GRC.Inspection.BodyPart">جزء الجسم</text>
 		<text name="BodyName">اسم الجسم</text>
@@ -1438,14 +1431,13 @@
 		<text name="CreateNewBodyPart">إنشاء جزء جسم جديد</text>
 		<text name="EditBodyPart">تحرير جزء الجسم</text>
 		<text name="DeleteBodyPart">حذف جزء الجسم</text>
-		<text name="BodyParts">أجزاء الجسم</text>
+		
 		<text name="InjuryNature">طبيعة الإصابة</text>
 		<text name="GRC.Inspection.InjuryNature">طبيعة الإصابة</text>
 		<text name="InjuryNaturesHeaderInfo">معلومات رأس طبيعة الإصابات</text>
 		<text name="CreateNewInjuryNature">إنشاء طبيعة إصابة جديدة</text>
 		<text name="EditInjuryNature">تحرير طبيعة الإصابة</text>
 		<text name="DeleteInjuryNature">حذف طبيعة الإصابة</text>
-		<text name="InjuryNatures">طبيعة الإصابات</text>
 		<text name="EventSubCategory">فئة فرعية للحدث</text>
 		<text name="GRC.Inspection.EventSubCategory">فئة فرعية للحدث</text>
 		<text name="SubCategory">الفئة الفرعية</text>
@@ -1454,7 +1446,6 @@
 		<text name="CreateNewEventSubCategory">إنشاء فئة فرعية لحدث جديدة</text>
 		<text name="EditEventSubCategory">تحرير الفئة الفرعية للحدث</text>
 		<text name="DeleteEventSubCategory">حذف الفئة الفرعية للحدث</text>
-		<text name="EventSubCategories">الفئات الفرعية للأحداث</text>
 		<text name="IncidentCostHead">بند تكلفة الحادث</text>
 		<text name="GRC.Inspection.IncidentCostHead">بند تكلفة الحادث</text>
 		<text name="HeadName">اسم البند</text>
@@ -4594,15 +4585,7 @@
 				<text name="SubProject">مرحلة المشروع / المشروع الفرعي</text>
   <texts>
 	  
-	<text name="Hi">مرحبًا</text>
-	<text name="Or">أو</text>
-	<text name="PastLink">إذا لم يعمل الزر أعلاه، يرجى لصق هذا الرابط في متصفح الويب الخاص بك:</text>
-	<text name="Riskdetail">لعرض تفاصيل المخاطر، يرجى تسجيل الدخول إلى تطبيق نيكست ليفل من خلال الرابط التالي:</text>
-    <text name="RiskNotification">إشعار المخاطر</text>
-	<text name="AuditDueDateNotification">عملية التدقيق بعنوان <b>"{0}"</b> التي كلفك بها "{1}" متأخرة الآن بمقدار "{2}" يوم. يرجى ملاحظة أن هذا كان تدقيقًا من نوع "{3}" وكان تاريخ استحقاقه "{4}". يرجى الإبلاغ عن أي مشكلة أو استفسار إلى الشخص الذي كلفك بالتدقيق.</text>
-	<text name="AuditLogin">لعرض تفاصيل التدقيق، يرجى تسجيل الدخول إلى تطبيق نيكست ليفل من خلال الرابط التالي:</text>
-    <text name="AuditNotification">إشعار التدقيق</text>
-    <text name="ObjectiveNotification">إشعار الهدف</text>
+
     <text name="HomePage">الرئيسية</text>
     <text name="AboutUs">من نحن</text>
     <text name="Administration">الإدارة</text>
@@ -6797,8 +6780,6 @@
 			  <text name="DeleteCurrency">حذف العملة</text>
 			  <text name="Currencies">العملات</text>
 			  <text name="SuggestedChange">التغيير المقترح</text>
-			  <text name="InjuryNatures">طبيعة الإصابة</text>
-			  <text name="EventSubCategories">فئة فرعية للحدث</text>
 			  <text name="IncidentClassifications">تصنيف الحادثة</text>
 			  <text name="InjuryClassifications">تصنيف الإصابة</text>
 			  <text name="EnvironmentConditions">حالة البيئة</text>
@@ -8939,6 +8920,20 @@
 	         </text>
 	        
 	        <text name="ObjectiveDetails">لعرض تفاصيل الهدف، يُرجى تسجيل الدخول إلى تطبيق نكست ليفل من خلال الرابط التالي:</text>
-
-  </texts>
+		    <text name="OverDueTaskNotification">تم تجاوز الموعد النهائي للمهمة بعنوان <b>"{0}"</b> التي عيَّنها لك "{1}" منذ "{2}" يومًا. يرجى ملاحظة أن هذه كانت مهمة من نوع "{3}" بتاريخ استحقاق "{4}". يرجى الإبلاغ عن أي مشكلة أو استفسار إلى مكلّف المهمة.</text>
+		    <text name="TaskNotification">إشعار بالمهمة المتأخرة</text>
+		    <text name="TaskDetailNotification">لعرض تفاصيل المهمة، يُرجى تسجيل الدخول إلى تطبيق NEXT LEVEL من خلال الرابط التالي:</text>
+		    <text name="TaskDetailNotificationYes">ستتجاوز المهمة بعنوان <b>"{0}"</b> التي عيَّنها لك "{1}" الموعد النهائي غدًا. يرجى ملاحظة أن هذه كانت مهمة من نوع "{2}" بتاريخ استحقاق "{3}". يرجى الإبلاغ عن أي مشكلة أو استفسار إلى مكلّف المهمة.</text>
+		<text name="Hi">مرحبًا</text>
+		<text name="Or">أو</text>
+		<text name="PastLink">إذا لم يعمل الزر أعلاه، يرجى لصق هذا الرابط في متصفح الويب الخاص بك:</text>
+		<text name="Riskdetail">لعرض تفاصيل المخاطر، يرجى تسجيل الدخول إلى تطبيق نيكست ليفل من خلال الرابط التالي:</text>
+		<text name="RiskNotification">إشعار المخاطر</text>
+		<text name="AuditDueDateNotification">
+			عملية التدقيق بعنوان <b>"{0}"</b> التي كلفك بها "{1}" متأخرة الآن بمقدار "{2}" يوم. يرجى ملاحظة أن هذا كان تدقيقًا من نوع "{3}" وكان تاريخ استحقاقه "{4}". يرجى الإبلاغ عن أي مشكلة أو استفسار إلى الشخص الذي كلفك بالتدقيق.
+		</text>
+		<text name="AuditLogin">لعرض تفاصيل التدقيق، يرجى تسجيل الدخول إلى تطبيق نيكست ليفل من خلال الرابط التالي:</text>
+		<text name="AuditNotification">إشعار التدقيق</text>
+		<text name="ObjectiveNotification">إشعار الهدف</text>
+	</texts>
 </localizationDictionary>

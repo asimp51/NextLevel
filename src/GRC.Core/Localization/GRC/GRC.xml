@@ -2,7 +2,17 @@
 <localizationDictionary culture="en">
   <texts>
 	<text name="Hi">Hi</text>
-	<text name="Or">Or</text>	<text name="PastLink">If the button above does not work, paste this link into your web browser:</text>	<text name="Riskdetail">To view the risk details, please login to the NEXT LEVEL application through the following link:</text>	<text name="RiskNotification">RISK NOTIFICATION</text>	<text name="riskDueDateNotification">The risk titled <b>{0}</b> that "{1}" assigned to you is now overdue by "{2} day". Note that this was a "{(3)}" risk with a due date of "{4}". Please report any issue or questions to the risk assignor.</text>	<text name="AuditDueDateNotification">The audit titled <b>"{0}"</b> that "{1}" assigned to you is now overdue by "{2} day". Note that this was a "{3}" audit with a due date of "{4}". Please report any issue or questions to the audit assignor.</text>	<text name="AuditLogin">To view the audit details, please login to the NEXT LEVEL application through the following link:</text>	<text name="AuditNotification">AUDIT NOTIFICATION</text>	<text name="ObjectiveNotification">OBJECTIVE NOTIFICATION</text>	<text name="ObjectiveDetails">To view the objective details, please login to the NEXT LEVEL application through the following link:</text>    <text name="KPIReportTemplate">K p i report template</text>
+	<text name="Or">Or</text>
+	<text name="PastLink">If the button above does not work, paste this link into your web browser:</text>
+	<text name="Riskdetail">To view the risk details, please login to the NEXT LEVEL application through the following link:</text>
+	<text name="RiskNotification">RISK NOTIFICATION</text>
+	<text name="riskDueDateNotification">The risk titled <b>{0}</b> that "{1}" assigned to you is now overdue by "{2} day". Note that this was a "{(3)}" risk with a due date of "{4}". Please report any issue or questions to the risk assignor.</text>
+	<text name="AuditDueDateNotification">The audit titled <b>"{0}"</b> that "{1}" assigned to you is now overdue by "{2} day". Note that this was a "{3}" audit with a due date of "{4}". Please report any issue or questions to the audit assignor.</text>
+	<text name="AuditLogin">To view the audit details, please login to the NEXT LEVEL application through the following link:</text>
+	<text name="AuditNotification">AUDIT NOTIFICATION</text>
+	<text name="ObjectiveNotification">OBJECTIVE NOTIFICATION</text>
+	<text name="ObjectiveDetails">To view the objective details, please login to the NEXT LEVEL application through the following link:</text>
+    <text name="KPIReportTemplate">K p i report template</text>
     <text name="GRC.KPIManagement.KPIReportTemplate">KPIReportTemplate</text>
     <text name="ConfigJson">Config json</text>
     <text name="IsShared">Is shared</text>
@@ -391,7 +401,13 @@
 
 
 
-	  <!--<text name="EstimatesLossValue">Estimates loss value</text>    <text name="GRC.RiskManagement.EstimatesLossValue">EstimatesLossValue</text>    <text name="EstimatesLossValuesHeaderInfo">Estimates loss values header info</text>    <text name="CreateNewEstimatesLossValue">Create new estimates loss value</text>    <text name="EditEstimatesLossValue">Edit estimates loss value</text>    <text name="DeleteEstimatesLossValue">Delete estimates loss value</text>    <text name="EstimatesLossValues">Estimates loss values</text>-->
+	  <!--<text name="EstimatesLossValue">Estimates loss value</text>
+    <text name="GRC.RiskManagement.EstimatesLossValue">EstimatesLossValue</text>
+    <text name="EstimatesLossValuesHeaderInfo">Estimates loss values header info</text>
+    <text name="CreateNewEstimatesLossValue">Create new estimates loss value</text>
+    <text name="EditEstimatesLossValue">Edit estimates loss value</text>
+    <text name="DeleteEstimatesLossValue">Delete estimates loss value</text>
+    <text name="EstimatesLossValues">Estimates loss values</text>-->
     <text name="EstimatedLossValue">ELV Basis</text>
     <text name="GRC.RiskManagement.EstimatedLossValue">EstimatedLossValue</text>
     <text name="EstimatedLossValuesHeaderInfo">Estimated loss values header info</text>
@@ -3691,10 +3707,14 @@
     <text name="Apply">Apply</text>
     <text name="CustomRange">Custom range</text>
     <text name="DashboardNoteForMpaVersion">
-      <![CDATA[      See Demo for Multi-Page Application version with <strong>ASP.NET MVC</strong> and <strong>jQuery</strong>.      ]]>
+      <![CDATA[
+      See Demo for Multi-Page Application version with <strong>ASP.NET MVC</strong> and <strong>jQuery</strong>.
+      ]]>
     </text>
     <text name="DashboardNoteForSpaVersion">
-      <![CDATA[      Notice: There is also a <strong>Single-Page Application</strong> version built using ASP.NET MVC and <strong>AngularJs</strong>.      ]]>
+      <![CDATA[
+      Notice: There is also a <strong>Single-Page Application</strong> version built using ASP.NET MVC and <strong>AngularJs</strong>.
+      ]]>
     </text>
     <text name="SeeDemo">See demo</text>
     <text name="Edition">Edition</text>
@@ -3885,7 +3905,14 @@
     <text name="YouDontHaveAnyFriend">You don't have any friends. Write a username to above input box and click "Add Friend" button.</text>
     <text name="YouDontHaveAnyBlockedFriend">You don't have any blocked users. In order to block a friend, select a friend and select block from actions dropdown.</text>
     <text name="ChatUserSearch_Hint">
-      <![CDATA[      Write only username for same tenant users, <br>      <strong>[tenancyName]\[userName]</strong> for other tenant's users <br><br>      for example: <br>      .\admin -> for host admin <br>      Test\admin -> for test tenant's admin <br>      admin -> for your tenant's admin      ]]>
+      <![CDATA[
+      Write only username for same tenant users, <br>
+      <strong>[tenancyName]\[userName]</strong> for other tenant's users <br><br>
+      for example: <br>
+      .\admin -> for host admin <br>
+      Test\admin -> for test tenant's admin <br>
+      admin -> for your tenant's admin
+      ]]>
     </text>
     <text name="AddFriend">Add friend</text>
     <text name="TypeAMessageHere">Type a message here...</text>
@@ -4268,7 +4295,8 @@
     <text name="InvalidPhoneNumber">The field {0} is not a valid phone number</text>
     <text name="InvalidRegularExpression">The field {0} is not valid.</text>
     <text name="LengthNotInRange">The length of field {0} must be between {1} and {2}.</text>
-    <!--<text name="UiCustomization_Mobile">Mobile</text>    <text name="UiCustomization_Desktop">Desktop</text>-->
+    <!--<text name="UiCustomization_Mobile">Mobile</text>
+    <text name="UiCustomization_Desktop">Desktop</text>-->
     <text name="TwoFactorLoginIsNotSupported">Two factor login is not currently supported!</text>
     <text name="LinkToCurrentPage">Link to current page</text>
     <text name="ThisFieldIsRequired">This field is required.</text>
@@ -4509,11 +4537,44 @@
     <text name="YourSessionIsLocked">Your Session is Locked</text>
     <text name="WebhookSubscriptionId">Webhook Subscription Id</text>
     <text name="ParameterName">Parameter Name</text>
-    <!--<text name="InputType">Input Type</text>    <text name="AddNewDynamicParameter">Add A New Dynamic Parameter</text>    <text name="DynamicParameters">Dynamic Parameters</text>    <text name="DynamicParameter">Dynamic Parameter</text>    <text name="DynamicParameterDetail">Dynamic Parameter Detail</text>    <text name="DynamicParameterValues">Dynamic Parameter Values</text>-->
+    <!--<text name="InputType">Input Type</text>
+    <text name="AddNewDynamicParameter">Add A New Dynamic Parameter</text>
+    <text name="DynamicParameters">Dynamic Parameters</text>
+    <text name="DynamicParameter">Dynamic Parameter</text>
+    <text name="DynamicParameterDetail">Dynamic Parameter Detail</text>
+    <text name="DynamicParameterValues">Dynamic Parameter Values</text>-->
     <text name="Values">Values (The guiding principles that shape actions and culture)</text>
     <text name="Value">Value</text>
     <text name="SelectAPermission">Select A Permission</text>
-    <!--<text name="EntityDynamicParameters">Entity Dynamic Parameters</text>    <text name="EntityDynamicParameter">Entity Dynamic Parameter</text>    <text name="AddNewEntityDynamicParameter">Assign Dynamic Parameter To Entity</text>    <text name="EntityFullName">Entity Full Name</text>    <text name="SelectADynamicParameter">Select A DynamicParameter</text>    <text name="SelectAnEntity">Select An Entity</text>    <text name="EntityRowId">Entity Row Id</text>    <text name="DynamicEntityParameters">Dynamic Entity Parameters</text>    <text name="XCanNotBeNullOrEmpty">{0} Can not be null or empty</text>    <text name="DeleteDynamicParameterMessage">Dynamic parameter and its relationships will be deleted completely. (This cannot be undo!)</text>    <text name="DeleteDynamicParameterValueMessage">Dynamic parameter value and its relationships will be deleted completely. (This cannot be undo!)</text>    <text name="DeleteEntityDynamicParameterMessage">Entities dynamic parameter and its relationships will be deleted completely. (This cannot be undo!) Entity Name:{0}, Dynamic parameter name:{1}</text>    <text name="DeleteEntityDynamicParameterValueMessage">Value(s) of {0} will be cleaned</text>    <text name="EntityDynamicParameterValues">Entity Dynamic Parameter Values</text>    <text name="CreatingDynamicParameters">Creating Dynamic Parameters</text>    <text name="EditingDynamicParameters">Editing Dynamic Parameters</text>    <text name="DeletingDynamicParameters">Deleting Dynamic Parameters</text>    <text name="DynamicParameterValue">Dynamic Parameter Value</text>    <text name="CreatingDynamicParameterValue">Creating Dynamic Parameter Value</text>    <text name="EditingDynamicParameterValue">Editing Dynamic Parameter Value</text>    <text name="DeletingDynamicParameterValue">Deleting Dynamic Parameter Value</text>    <text name="CreatingEntityDynamicParameters">Creating Entity Dynamic Parameters</text>    <text name="EditingEntityDynamicParameters">Editing Entity Dynamic Parameters</text>    <text name="DeletingEntityDynamicParameters">Deleting Entity Dynamic Parameters</text>    <text name="EntityDynamicParameterValue">Entity Dynamic Parameter Value</text>    <text name="CreatingEntityDynamicParameterValue">Creating Entity Dynamic Parameter Value</text>    <text name="EditingEntityDynamicParameterValue">Editing Entity Dynamic Parameter Value</text>    <text name="DeletingEntityDynamicParameterValue">Deleting Entity Dynamic Parameter Value</text>    <text name="UnknownEntityType">Unknown Entity Type {0}</text>-->
+    <!--<text name="EntityDynamicParameters">Entity Dynamic Parameters</text>
+    <text name="EntityDynamicParameter">Entity Dynamic Parameter</text>
+    <text name="AddNewEntityDynamicParameter">Assign Dynamic Parameter To Entity</text>
+    <text name="EntityFullName">Entity Full Name</text>
+    <text name="SelectADynamicParameter">Select A DynamicParameter</text>
+    <text name="SelectAnEntity">Select An Entity</text>
+    <text name="EntityRowId">Entity Row Id</text>
+    <text name="DynamicEntityParameters">Dynamic Entity Parameters</text>
+    <text name="XCanNotBeNullOrEmpty">{0} Can not be null or empty</text>
+    <text name="DeleteDynamicParameterMessage">Dynamic parameter and its relationships will be deleted completely. (This cannot be undo!)</text>
+    <text name="DeleteDynamicParameterValueMessage">Dynamic parameter value and its relationships will be deleted completely. (This cannot be undo!)</text>
+    <text name="DeleteEntityDynamicParameterMessage">Entities dynamic parameter and its relationships will be deleted completely. (This cannot be undo!) Entity Name:{0}, Dynamic parameter name:{1}</text>
+    <text name="DeleteEntityDynamicParameterValueMessage">Value(s) of {0} will be cleaned</text>
+    <text name="EntityDynamicParameterValues">Entity Dynamic Parameter Values</text>
+    <text name="CreatingDynamicParameters">Creating Dynamic Parameters</text>
+    <text name="EditingDynamicParameters">Editing Dynamic Parameters</text>
+    <text name="DeletingDynamicParameters">Deleting Dynamic Parameters</text>
+    <text name="DynamicParameterValue">Dynamic Parameter Value</text>
+    <text name="CreatingDynamicParameterValue">Creating Dynamic Parameter Value</text>
+    <text name="EditingDynamicParameterValue">Editing Dynamic Parameter Value</text>
+    <text name="DeletingDynamicParameterValue">Deleting Dynamic Parameter Value</text>
+    <text name="CreatingEntityDynamicParameters">Creating Entity Dynamic Parameters</text>
+    <text name="EditingEntityDynamicParameters">Editing Entity Dynamic Parameters</text>
+    <text name="DeletingEntityDynamicParameters">Deleting Entity Dynamic Parameters</text>
+    <text name="EntityDynamicParameterValue">Entity Dynamic Parameter Value</text>
+    <text name="CreatingEntityDynamicParameterValue">Creating Entity Dynamic Parameter Value</text>
+    <text name="EditingEntityDynamicParameterValue">Editing Entity Dynamic Parameter Value</text>
+    <text name="DeletingEntityDynamicParameterValue">Deleting Entity Dynamic Parameter Value</text>
+    <text name="UnknownEntityType">Unknown Entity Type {0}</text>-->
     <text name="TrialWithoutEndDateErrorMessage">Trial accounts must have subscription end date</text>
     <text name="ManageUserDelegations">Manage authority delegations</text>
     <text name="UserDelegations">User Delegations</text>
@@ -4693,7 +4754,9 @@
     <text name="SelectAInternalAuditSchedule">Select an Audit</text>
 
     <text name="IncidentCategory">Incident Category</text>
-    <!--<text name="EmergencyContactList">Emergency Contact List</text>    <text name="EmergencyResponseTeam">Emergency Response Team</text>    <text name="WorkPermitStatus">Work Permit Status</text>-->
+    <!--<text name="EmergencyContactList">Emergency Contact List</text>
+    <text name="EmergencyResponseTeam">Emergency Response Team</text>
+    <text name="WorkPermitStatus">Work Permit Status</text>-->
 	<text name="InjuredPartyType">Injured Party Type</text>
 	<text name="AssignedBy">Assigned By</text>
 	<text name="OrganizationUnit">Departments</text>
@@ -5000,7 +5063,9 @@
 	  <text name="Objectivetitled">The objective titled<b>"{0}"</b> that "{1}" assigned to you is now overdue by "{2} day". Note that this was a "{3}" objective with a due date of "{4}".It has not been completed within the allotted time — please review and complete it as soon as possible. Please report any issue or questions to the objective assignor.</text>
 	  
 	  <text name="ObjectiveDetailseeee">To view the objective details, please login to the NEXT LEVEL application through the following link:</text>
-		  
-	  
+	  <text name="OverDueTaskNotification">The task titled <b>\"{0}\"</b> that "{1}" assigned to you is now overdue by "{2} day". Note that this was a "{3}" task with a due date of "{4}". Please report any issue or questions to the task assignor.</text>
+	  <text name="TaskNotification">OVERDUE TASK NOTIFICATION</text>
+	  <text name="TaskDetailNotification">To view the task details, please login to the NEXT LEVEL application through the following link:</text>
+	  <text name="TaskDetailNotificationYes">The task titled <b>"{0}"</b> that "{1}" assigned to you is now overdue by tomorrow. Note that this was a "{2}" task with a due date of \"{3}\". Please report any issue or questions to the task assignor.</text>
   </texts>
 </localizationDictionary>

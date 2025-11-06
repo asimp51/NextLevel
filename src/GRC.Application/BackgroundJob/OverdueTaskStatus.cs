@@ -40,8 +40,8 @@ namespace GRC.BackgroundJob
             BackgroundJobManager = backgroundJobManager;
             _lookup_userRepository = lookup_userRepository;
             ObjectMapper = objectMapper;
-            Timer.Period = 86400000; //5000 for 5 seconds (good for tests, but normally will be more)
-           // Timer.Period = 300000;
+           // Timer.Period = 86400000; //5000 for 5 seconds (good for tests, but normally will be more)
+            Timer.Period = 300000;
            
         }
 
@@ -53,10 +53,15 @@ namespace GRC.BackgroundJob
                 // Get tasks that are either:
                 // 1. Due tomorrow (for advance notification)
                 // 2. Overdue but not yet notified (Status != 4 and Status != 5)
-                var TaskStatus = _todolistRepository.GetAll()
-                    .Where(u => (u.DueDate < DateTime.Now && u.Status != 4 && u.Status != 5) ||
-                               (u.DueDate.HasValue && u.DueDate.Value.Date == DateTime.Now.AddDays(1).Date && u.Status != 4))
-                    .Include(u => u.TodoAssignees);
+                //var TaskStatus = _todolistRepository.GetAll()
+                //    .Where(u => (u.DueDate < DateTime.Now && u.Status != 4 && u.Status != 5) ||
+                //                (u.DueDate.HasValue && u.DueDate.Value.Date == DateTime.Now.AddDays(1).Date
+                //                && u.Status != 4))
+                //    .Include(u => u.TodoAssignees);
+                var TaskStatus =  _todolistRepository.GetAllIncluding(u => u.TodoAssignees)
+               .Where(u => (u.DueDate < DateTime.Now && u.Status != 4 && u.Status != 5) ||
+                      (u.DueDate.HasValue && u.DueDate.Value.Date == DateTime.Now.AddDays(1).Date && u.Status != 4))
+               .ToList();
 
                 foreach (var status in TaskStatus)
                 {
@@ -101,7 +106,7 @@ namespace GRC.BackgroundJob
                     Logger.Info($"Document {status.Id} marked as obsolete.");
                 }
 
-                await CurrentUnitOfWork.SaveChangesAsync();
+                 CurrentUnitOfWork.SaveChanges();
             }
         }
 

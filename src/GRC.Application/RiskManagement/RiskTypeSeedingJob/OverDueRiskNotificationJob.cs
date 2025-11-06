@@ -211,6 +211,7 @@ namespace GRC.InternalAudit
                         bodyHtml = bodyHtml
                             .Replace("<html", "<html dir='rtl' lang='ar'")
                             .Replace("<body", "<body style='direction:rtl; text-align:right; font-family:\"Segoe UI\", Tahoma, Geneva, Verdana, sans-serif;'");
+                        bodyHtml = bodyHtml.Replace("align=\"left\"", "align=\"right\" dir=\"rtl\"");
 
                         // Optional: adjust greeting
                         bodyHtml = bodyHtml.Replace("Hi {FullName},", "مرحباً {FullName},");
