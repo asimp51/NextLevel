@@ -40,8 +40,8 @@ namespace GRC.BackgroundJob
             BackgroundJobManager = backgroundJobManager;
             _lookup_userRepository = lookup_userRepository;
             ObjectMapper = objectMapper;
-           // Timer.Period = 86400000; //5000 for 5 seconds (good for tests, but normally will be more)
-            Timer.Period = 300000;
+            Timer.Period = 86400000; //5000 for 5 seconds (good for tests, but normally will be more)
+       //     Timer.Period = 300000;
            
         }
 
@@ -58,6 +58,7 @@ namespace GRC.BackgroundJob
                 //                (u.DueDate.HasValue && u.DueDate.Value.Date == DateTime.Now.AddDays(1).Date
                 //                && u.Status != 4))
                 //    .Include(u => u.TodoAssignees);
+
                 var TaskStatus =  _todolistRepository.GetAllIncluding(u => u.TodoAssignees)
                .Where(u => (u.DueDate < DateTime.Now && u.Status != 4 && u.Status != 5) ||
                       (u.DueDate.HasValue && u.DueDate.Value.Date == DateTime.Now.AddDays(1).Date && u.Status != 4))
