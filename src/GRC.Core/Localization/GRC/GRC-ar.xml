@@ -1393,12 +1393,8 @@
 		<text name="DeleteCurrency">حذف العملة</text>
 		<text name="Currencies">العملات</text>
 		<text name="SuggestedChange">تغيير مقترح</text>
-		<text name="InjuryNatures">طبيعة الإصابة</text>
 		<text name="EventSubCategories">فئة فرعية للحدث</text>
-		<text name="IncidentClassifications">تصنيف الحادث</text>
-		<text name="InjuryClassifications">تصنيف الإصابة</text>
 		<text name="EnvironmentConditions">الظروف البيئية</text>
-		<text name="BodyParts">أجزاء الجسم المتأثرة</text>
 		<text name="SuggestedChanges">التغييرات المقترحة للوقاية</text>
 		<text name="GRC.Inspection.SuggestedChange">تغيير مقترح</text>
 		<text name="SuggestedChangesHeaderInfo">معلومات رأس التغييرات المقترحة</text>
@@ -1454,7 +1450,6 @@
 		<text name="CreateNewEventSubCategory">إنشاء فئة فرعية لحدث جديدة</text>
 		<text name="EditEventSubCategory">تحرير الفئة الفرعية للحدث</text>
 		<text name="DeleteEventSubCategory">حذف الفئة الفرعية للحدث</text>
-		<text name="EventSubCategories">الفئات الفرعية للأحداث</text>
 		<text name="IncidentCostHead">بند تكلفة الحادث</text>
 		<text name="GRC.Inspection.IncidentCostHead">بند تكلفة الحادث</text>
 		<text name="HeadName">اسم البند</text>
@@ -4931,7 +4926,6 @@
 				<text name="RiskMitigations">تخفيفات المخاطر</text>
 				<text name="PostEventMitigations">تخفيفات ما بعد الحدث</text>
 				<text name="EstimatedLossValues">قيم الخسائر المقدرة</text>
-				<text name="ControlEffectiveness">فعالية التحكم</text>
 				<text name="RiskStatistics">إحصائيات المخاطر</text>
 
 				<!-- RiskVC Tooltips -->

@@ -38,6 +38,7 @@ using GRC.Common;
 using GRC.Common.Dtos;
 using GRC.Inspection;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
+using Abp.UI;
 
 namespace GRC.RiskManagement
 {
@@ -73,7 +74,7 @@ namespace GRC.RiskManagement
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly IRepository<Report> _reportRepository;
 
-        public RisksAppService(IRepository<Report> reportRepository,IHttpContextAccessor httpContextAccessor,IRepository<Todolist> todolistRepository,IRepository<LegendKey> legendKeyRepository,IRepository<Consequence> consequenceRepository,IRepository<Likelihood> likelihoodRepository,IRepository<RiskPostMitigation> riskPostMitigationRepository,IRepository<RiskHazardResponsibilty> riskHazardResponsibiltyRepository,IRepository<RiskControl> riskControlRepository,IRepository<RiskMitigation> riskMitigationRepository,IRepository<RiskType, int> lookup_riskTypeRepository,IRepository<RiskImpact, int> lookup_riskImpactRepository,IRepository<RiskHazard> riskHazardRepository,IUnitOfWorkManager unitOfWorkManager, IRepository<RiskMatrix> riskMatrixRepository,IRepository<User, long> lookup_userRepository,IRepository<IssueCategory, int> lookup_issueCategoryRepository,IRepository<IssueType, int> lookup_issueTypeRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<RiskActivity> riskActivityRepository,IRepository<Risk> riskRepository, IRisksExcelExporter risksExcelExporter , IRepository<OrganizationUnit, long> lookup_organizationUnitRepository) 
+        public RisksAppService(IRepository<Report> reportRepository,IHttpContextAccessor httpContextAccessor,IRepository<Todolist> todolistRepository,IRepository<LegendKey> legendKeyRepository,IRepository<Consequence> consequenceRepository,IRepository<Likelihood> likelihoodRepository,IRepository<RiskPostMitigation> riskPostMitigationRepository,IRepository<RiskHazardResponsibilty> riskHazardResponsibiltyRepository,IRepository<RiskControl> riskControlRepository,IRepository<RiskMitigation> riskMitigationRepository,IRepository<RiskType, int> lookup_riskTypeRepository,IRepository<RiskImpact, int> lookup_riskImpactRepository,IRepository<RiskHazard> riskHazardRepository,IUnitOfWorkManager unitOfWorkManager, IRepository<RiskMatrix> riskMatrixRepository,IRepository<User, long> lookup_userRepository,IRepository<IssueCategory, int> lookup_issueCategoryRepository,IRepository<IssueType, int> lookup_issueTypeRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<RiskActivity> riskActivityRepository,IRepository<Risk> riskRepository, IRisksExcelExporter risksExcelExporter , IRepository<OrganizationUnit, long> lookup_organizationUnitRepository)
 		  {
             _reportRepository = reportRepository;
             _httpContextAccessor = httpContextAccessor;
@@ -462,9 +463,125 @@ namespace GRC.RiskManagement
                 var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.Risk.OrganizationUnitId);
                 output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
             }
-			
+
             return output;
          }
+
+        /// <summary>
+        /// Get Risk with ALL related data for dashboard (Activities, Hazards, Controls, Mitigations, Tasks)
+        /// Uses efficient single query with Include/ThenInclude pattern following GetAll architecture
+        /// </summary>
+        public async Task<GetRiskForViewDto> GetRiskDashboardData(int riskId)
+        {
+            // Single efficient query following GetAll pattern with AsNoTracking
+            var riskData = await _riskRepository.GetAll()
+                .Include(r => r.RiskActivities)
+                    .ThenInclude(a => a.RiskHazards)
+                        .ThenInclude(h => h.RiskControls)
+                .Include(r => r.RiskActivities)
+                    .ThenInclude(a => a.RiskHazards)
+                        .ThenInclude(h => h.RiskMitigations)
+                .Include(r => r.OrganizationUnitFk)
+                .AsNoTracking()
+                .FirstOrDefaultAsync(r => r.Id == riskId);
+
+            if (riskData == null)
+            {
+                throw new UserFriendlyException("Risk not found");
+            }
+
+            // Get all hazard IDs for this risk
+            var hazardIds = riskData.RiskActivities
+                .SelectMany(a => a.RiskHazards)
+                .Select(h => h.Id)
+                .ToList();
+
+            // Load all tasks for all hazards in single query following GetAll pattern with AsNoTracking
+            var allTasks = await _todolistRepository.GetAll()
+                .Where(t => hazardIds.Contains(t.MasterRecordId.Value)
+                    && t.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Risk
+                    && t.Status != 4)
+                .AsNoTracking()
+                .ToListAsync();
+
+            // Map to DTOs
+            var output = new GetRiskForViewDto
+            {
+                Risk = ObjectMapper.Map<RiskDto>(riskData),
+                OrganizationUnitDisplayName = riskData.OrganizationUnitFk?.DisplayName,
+                RiskActivities = riskData.RiskActivities.Select(a => new RiskActivityDto
+                {
+                    Id = a.Id,
+                    Activity = a.Activity,
+                    RiskId = a.RiskId,
+                    RiskHazards = a.RiskHazards.Select(h => new RiskHazardDto
+                    {
+                        Id = h.Id,
+                        Description = h.Description,
+                        BaseMatrixScore = h.BaseMatrixScore,
+                        BaseRiskRatingColor = h.BaseRiskRatingColor,
+                        BaseRiskRatingName = h.BaseRiskRatingName,
+                        ContigencyPlan = h.ContigencyPlan,
+                        ExistingControls = h.ExistingControls,
+                        IsBaseRiskAcceptable = h.IsBaseRiskAcceptable,
+                        IsResidualRiskAcceptable = h.IsResidualRiskAcceptable,
+                        NextRiskDate = h.NextRiskDate,
+                        Progress = h.Progress,
+                        ResidualMatrixScore = h.ResidualMatrixScore,
+                        ResidualRiskRatingColor = h.ResidualRiskRatingColor,
+                        ResidualRiskRatingName = h.ResidualRiskRatingName,
+                        CurrentMatrixScore = h.CurrentMatrixScore,
+                        CurrentRiskRatingColor = h.CurrentRiskRatingColor,
+                        CurrentRiskRatingName = h.CurrentRiskRatingName,
+                        BaseMatrixLikelihood = h.BaseMatrixLikelihood,
+                        BaseMatrixConsequences = h.BaseMatrixConsequences,
+                        CurrentMatrixLikelihood = h.CurrentMatrixLikelihood,
+                        CurrentMatrixConsequences = h.CurrentMatrixConsequences,
+                        ResidualMatrixLikelihood = h.ResidualMatrixLikelihood,
+                        ResidualMatrixConsequences = h.ResidualMatrixConsequences,
+                        RiskControlCount = h.RiskControls?.Count ?? 0,
+                        RiskMitigationCount = h.RiskMitigations?.Count ?? 0,
+                        RiskControls = h.RiskControls?.Select(rc => new RiskControlDto
+                        {
+                            Id = rc.Id,
+                            Description = rc.Description,
+                            Color = rc.Color,
+                            ControlLimit = rc.ControlLimit,
+                            RiskHazardId = rc.RiskHazardId
+                        }).ToList(),
+                        RiskMitigations = h.RiskMitigations?.Select(rm => new RiskMitigationDto
+                        {
+                            Id = rm.Id,
+                            Description = rm.Description,
+                            ControlId = rm.ControlId,
+                            ControlLimit = rm.ControlLimit,
+                            RiskHazardId = rm.RiskHazardId
+                        }).ToList(),
+                        // Assign tasks for this hazard
+                        Todolists = allTasks
+                            .Where(t => t.MasterRecordId == h.Id)
+                            .Select(t => new TodolistDto
+                            {
+                                Id = t.Id,
+                                Title = t.Title,
+                                Description = t.Description,
+                                Status = t.Status,
+                                Priority = t.Priority,
+                                Progress = t.Progress ?? 0,
+                                ModuleId = t.ModuleId,
+                                MasterRecordId = t.MasterRecordId,
+                                CreationTime = t.CreationTime,
+                                CreatorUserId = t.CreatorUserId,
+                                AssignedTo = t.AssignedTo,
+                                DueDate = t.DueDate
+                            }).ToList(),
+                        TodolistCount = allTasks.Count(t => t.MasterRecordId == h.Id)
+                    }).ToList()
+                }).ToList()
+            };
+
+            return output;
+        }
 
 		public async Task<dynamic> GetRiskAssessment(int id)
 		{
