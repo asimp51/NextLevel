@@ -45,7 +45,7 @@ namespace GRC.BackgroundJob
             ObjectMapper = objectMapper;
             _internalAuditScheduleRepository = internalAuditScheduleRepository;
             Timer.Period = 86400000; //5000 for 5 seconds (good for tests, but normally will be more)
-           // Timer.Period = 360000;
+          //  Timer.Period = 360000;
            
         }
 

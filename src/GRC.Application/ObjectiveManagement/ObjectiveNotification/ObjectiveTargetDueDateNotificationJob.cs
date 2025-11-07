@@ -155,16 +155,11 @@ namespace GRC.InternalAudit
                    
                         DateTime dueDate = (DateTime)args.Objectives.ToDate;
                     // Get current date
-                    DateTime currentDate = DateTime.Now;
-                    
-                    // Calculate the difference
+                    DateTime currentDate = DateTime.Now;                    
                     TimeSpan difference = dueDate - currentDate;
-                    int daysRemaining = Math.Abs(difference.Days);
-                  //  string objectiveTitle;
-
+                    int daysRemaining = Math.Abs(difference.Days);                  
                   //  objectiveTitle = $"The objective titled <b>\"{args.Objectives.Description}\"</b> that \"{senderUser.FullName}\" assigned to you is now overdue by \"{daysRemaining} day\". Note that this was a \"{(args.Objectives.AutoCode)}\" objective with a due date of \"{args.Objectives.ToDate.Value.ToString("dd/MM/yyyy")}\".It has not been completed within the allotted time — please review and complete it as soon as possible. Please report any issue or questions to the objective assignor. ";
                    
-                  //  var message = _localizationManager.GetString("Objectivetitled");
                     var message = _localizationManager.GetSource(GRCConsts.LocalizationSourceName).GetString("Objectivetitled");
                     var objectiveTitle = string.Format(message,
                               args.Objectives.Description,
@@ -172,44 +167,30 @@ namespace GRC.InternalAudit
                               daysRemaining,
                               args.Objectives.AutoCode,
                               args.Objectives.ToDate.Value.ToString("dd/MM/yyyy")
-                            );
-
-
-                   
+                     );
 
                     var logoUrl = $"https://mynextlevel.online/TenantCustomization/GetLogo?tenantId={(int?)args.Objectives.TenantId}&UserId={args.UserId.Value}";
                     //       var emailTitle = L("OBJECTIVE_NOTIFICATION");
                     
-                    var objectivTitleemessage = _localizationManager.GetSource(GRCConsts.LocalizationSourceName).GetString("OBJECTIVE_NOTIFICATION");
-                    
-                    if (objectivTitleemessage.StartsWith("[") && objectivTitleemessage.EndsWith("]"))
-                    {
-                        objectivTitleemessage = objectivTitleemessage.Trim('[', ']');
-                    }
-                    var objTitle = string.Format(objectivTitleemessage);
+                    var objectivTitleemessage = _localizationManager.GetSource(GRCConsts.LocalizationSourceName).GetString("ObjectiveNotification");                   
                     var objectivemessage = _localizationManager.GetSource(GRCConsts.LocalizationSourceName).GetString("ObjectiveDetails");
-                    if (objectivemessage.StartsWith("[") && objectivemessage.EndsWith("]"))
-                    {
-                        objectivemessage = objectivemessage.Trim('[', ']');
-                    }
-                    var objDetail = string.Format(objectivemessage);
                     var mailMessage = new StringBuilder();
 
                     mailMessage = await _userEmailer.RepalceNotificationBody(args.NotificationType, (int?)args.Objectives.TenantId);
                   
-                    mailMessage.Replace("{EMAIL_TITLE}", objTitle);
+                    mailMessage.Replace("{EMAIL_TITLE}", objectivTitleemessage);
                     mailMessage.Replace("{FullName}", userInfo.FullName);
                     mailMessage.Replace("{Priority}", (args.Objectives.Status == 1 ? "New" : args.Objectives.Status == 2 ? "In Planning" : args.Objectives.Status == 3 ? "Audit Plan Notified" : args.Objectives.Status == 4 ? "Cancelled" : args.Objectives.Status == 5 ? "In Progress" : args.Objectives.Status == 6 ? "Completed" : " "));
                     mailMessage.Replace("{Sender}", senderUser.FullName);
                     mailMessage.Replace("{Date}", args.Objectives.ToDate.Value.ToString("dd/MM/yyyy"));
                     mailMessage.Replace("{Objective_Title}", objectiveTitle);
                     mailMessage.Replace("{EMAIL_LOGO_URL}", logoUrl);
-                    mailMessage.Replace("{Objective_Details}", objDetail);
+                    mailMessage.Replace("{Objective_Details}", objectivemessage);
                     mailMessage.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
 
                     MailMessage mail = new MailMessage
                     {
-                        Subject = objTitle,
+                        Subject = objectivTitleemessage,
                         Body = mailMessage.ToString(),
                         IsBodyHtml = true,
                         To = { userInfo.EmailAddress },
