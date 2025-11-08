@@ -1,4 +1,4 @@
-﻿(function ($) {
+(function ($) {
     app.modals.CreateOrEditBCCriticalityModal = function () {
 
         var _bcCriticalitiesService = abp.services.app.bCCriticalities;

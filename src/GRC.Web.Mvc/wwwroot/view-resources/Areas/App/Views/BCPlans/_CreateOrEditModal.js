@@ -1,4 +1,4 @@
-﻿(function ($) {
+(function ($) {
     app.modals.CreateOrEditBCPlanModal = function () {
 
         var _bcPlansService = abp.services.app.bCPlans;

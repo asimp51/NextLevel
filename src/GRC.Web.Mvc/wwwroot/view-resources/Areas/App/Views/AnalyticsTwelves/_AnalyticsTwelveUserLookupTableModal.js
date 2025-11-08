@@ -1,4 +1,4 @@
-﻿(function ($) {
+(function ($) {
     app.modals.UserLookupTableModal = function () {
 
         var _modalManager;

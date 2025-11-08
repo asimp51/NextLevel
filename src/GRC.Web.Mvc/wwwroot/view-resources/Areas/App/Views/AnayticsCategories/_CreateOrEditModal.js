@@ -1,4 +1,4 @@
-﻿(function ($) {
+(function ($) {
     app.modals.CreateAnayticsCategoryModal = function () {
 
         var _anayticsCategoriesService = abp.services.app.anayticsCategories;

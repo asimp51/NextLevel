@@ -1,4 +1,4 @@
-﻿(function ($) {
+(function ($) {
     app.modals.CreateOrEditAnalyticReportModal = function () {
 
         var _analyticReportsService = abp.services.app.analyticReports;

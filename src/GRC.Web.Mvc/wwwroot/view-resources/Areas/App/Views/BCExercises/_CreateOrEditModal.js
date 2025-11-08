@@ -1,4 +1,4 @@
-﻿(function ($) {
+(function ($) {
     app.modals.CreateOrEditBCExerciseModal = function () {
 
         var _bcExercisesService = abp.services.app.bCExercises;

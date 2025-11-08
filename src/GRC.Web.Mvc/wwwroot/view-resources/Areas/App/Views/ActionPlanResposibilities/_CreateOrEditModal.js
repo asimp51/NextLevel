@@ -1,4 +1,4 @@
-﻿(function ($) {
+(function ($) {
     app.modals.CreateOrEditActionPlanResposibilityModal = function () {
 
         var _actionPlanResposibilitiesService = abp.services.app.actionPlanResposibilities;

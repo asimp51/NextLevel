@@ -1,4 +1,4 @@
-﻿(function ($) {
+(function ($) {
     app.modals.AnayticsCategoryLookupTableModal = function () {
 
         var _modalManager;

@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
     $(function () {
         var _agendaTasksService = abp.services.app.agendaTasks;
 

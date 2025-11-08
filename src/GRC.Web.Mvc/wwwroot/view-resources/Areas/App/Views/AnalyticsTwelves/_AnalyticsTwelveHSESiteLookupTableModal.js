@@ -1,4 +1,4 @@
-﻿(function ($) {
+(function ($) {
     app.modals.HSESiteLookupTableModal = function () {
 
         var _modalManager;

@@ -8933,5 +8933,10 @@
 		<text name="AuditLogin">لعرض تفاصيل التدقيق، يرجى تسجيل الدخول إلى تطبيق نيكست ليفل من خلال الرابط التالي:</text>
 		<text name="AuditNotification">إشعار التدقيق</text>
 		<text name="ObjectiveNotification">إشعار الهدف</text>
+		<text name="documentManagementNotification">المستند <b>"{0}"</b> في انتظار مراجعتك وموافقتك الآن. نظرًا لأن إدارة هذا المستند متأخرة بشكل كبير بمقدار {1} يومًا من تاريخ إنشاء "{2}"، يُرجى اتخاذ الإجراء الفوري للمضي قدمًا في هذه العملية.</text>
+		<text name="DocumentManagementTitle">إشعار إدارة المستندات</text>
+		<text name="DocumentDetails">لعرض تفاصيل إدارة المستندات، يُرجى تسجيل الدخول إلى تطبيق NEXT LEVEL من خلال الرابط التالي:</text>
+
+
 	</texts>
 </localizationDictionary>

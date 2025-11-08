@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
     $(function () {
         var _applicationCommentsesService = abp.services.app.applicationCommentses;
 

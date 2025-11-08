@@ -5070,5 +5070,8 @@
 	  <text name="TaskNotification">OVERDUE TASK NOTIFICATION</text>
 	  <text name="TaskDetailNotification">To view the task details, please login to the NEXT LEVEL application through the following link:</text>
 	  <text name="TaskDetailNotificationYes">The task titled <b>"{0}"</b> that "{1}" assigned to you is now overdue by tomorrow. Note that this was a "{2}" task with a due date of \"{3}\". Please report any issue or questions to the task assignor.</text>
+	  <text name="documentManagementNotification">The document <b>\"{0}\"</b>  is now awaiting your review and approval. As this Document Management is significantly overdue by {1} days from the Creation date of \"{2}\", your immediate action is requested to move this process forward.</text>
+	  <text name="DocumentManagementTitle">DOCUMENT MANAGEMENT NOTIFICATION</text>
+	  <text name="DocumentDetails">To view the Document Management details, please login to the NEXT LEVEL application through the following link:</text>
   </texts>
 </localizationDictionary>

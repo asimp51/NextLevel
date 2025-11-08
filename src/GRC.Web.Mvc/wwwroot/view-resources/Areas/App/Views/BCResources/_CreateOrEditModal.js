@@ -1,4 +1,4 @@
-﻿(function ($) {
+(function ($) {
     app.modals.CreateOrEditBCResourceModal = function () {
 
         var _bcResourcesService = abp.services.app.bCResources;

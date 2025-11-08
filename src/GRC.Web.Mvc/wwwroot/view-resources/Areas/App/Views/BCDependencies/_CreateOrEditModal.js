@@ -1,4 +1,4 @@
-﻿(function ($) {
+(function ($) {
     app.modals.CreateOrEditBCDependencyModal = function () {
 
         var _bcDependenciesService = abp.services.app.bcDependencies;

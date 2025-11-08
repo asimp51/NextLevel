@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
     $(function () {
 
         var _$analyticsTwelvesTable = $('#AnalyticsTwelvesTable');
