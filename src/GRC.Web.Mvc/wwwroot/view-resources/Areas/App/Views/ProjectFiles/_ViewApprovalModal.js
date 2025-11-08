@@ -551,14 +551,10 @@
         });
 
 
-        $(document).on("click", ".approval", function (event) {
-            debugger
-            event.stopImmediatePropagation()
-            _createOrEditModal1.open({ id: this.id });
+        // NOTE: The .approval click handler was removed to prevent double popup issues.
+        // This handler was duplicating the functionality already present in _ViewProjectFileModal.js
+        // which correctly uses .off().on() pattern to prevent handler accumulation.
 
-            //   _ProjectFileApprovalModal.open({ id: this.id, type: $(this).data("type")});
-
-        });
         $(document).on("click", ".move,.copy", function (event) {
             event.stopImmediatePropagation()
             _transferFileModal.open({ id: $("#Pid").val(), Type: $(this).data("type") });

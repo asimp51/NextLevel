@@ -531,13 +531,9 @@ namespace GRC.Web.Areas.App.Controllers
             // Flatten all hazards from all activities
             var allHazards = activities.SelectMany(a => a.RiskHazards ?? new List<RiskHazardDto>()).ToList();
 
-            // Select first hazard for detailed heat map display (or could aggregate)
-            var primaryHazard = allHazards.FirstOrDefault();
-
             // Initialize view model
             var viewModel = new SingleRiskDashboardViewModel
             {
-                RiskHazard = primaryHazard,
                 RiskTypeName = riskCategoryName,
                 RiskActivityName = activities.FirstOrDefault()?.Activity ?? "N/A"
             };
@@ -589,29 +585,29 @@ namespace GRC.Web.Areas.App.Controllers
             viewModel.RiskMatrixToolId = risk.RiskMatrixToolId;
 
             // ==================== CHART DATA ====================
-            // Risk Progression (Base → Current → Residual) - use primary hazard
-            if (primaryHazard != null)
+            // Risk Progression (Base → Current → Residual) - use AVERAGE of ALL hazards
+            if (allHazards.Any())
             {
                 viewModel.RiskProgression = new RiskProgressionData
                 {
                     Categories = new List<string> { "Base Risk", "Current Risk", "Residual Risk" },
                     ScoreValues = new List<int>
                     {
-                        primaryHazard.BaseMatrixScore ?? 0,
-                        primaryHazard.CurrentMatrixScore ?? 0,
-                        primaryHazard.ResidualMatrixScore ?? 0
+                        (int)allHazards.Average(h => h.BaseMatrixScore ?? 0),
+                        (int)allHazards.Average(h => h.CurrentMatrixScore ?? 0),
+                        (int)allHazards.Average(h => h.ResidualMatrixScore ?? 0)
                     },
                     LikelihoodValues = new List<int>
                     {
-                        int.TryParse(primaryHazard.BaseMatrixLikelihood, out var bLik) ? bLik : 0,
-                        int.TryParse(primaryHazard.CurrentMatrixLikelihood, out var cLik) ? cLik : 0,
-                        int.TryParse(primaryHazard.ResidualMatrixLikelihood, out var rLik) ? rLik : 0
+                        (int)allHazards.Average(h => int.TryParse(h.BaseMatrixLikelihood, out var bLik) ? bLik : 0),
+                        (int)allHazards.Average(h => int.TryParse(h.CurrentMatrixLikelihood, out var cLik) ? cLik : 0),
+                        (int)allHazards.Average(h => int.TryParse(h.ResidualMatrixLikelihood, out var rLik) ? rLik : 0)
                     },
                     ConsequenceValues = new List<int>
                     {
-                        int.TryParse(primaryHazard.BaseMatrixConsequences, out var bCon) ? bCon : 0,
-                        int.TryParse(primaryHazard.CurrentMatrixConsequences, out var cCon) ? cCon : 0,
-                        int.TryParse(primaryHazard.ResidualMatrixConsequences, out var rCon) ? rCon : 0
+                        (int)allHazards.Average(h => int.TryParse(h.BaseMatrixConsequences, out var bCon) ? bCon : 0),
+                        (int)allHazards.Average(h => int.TryParse(h.CurrentMatrixConsequences, out var cCon) ? cCon : 0),
+                        (int)allHazards.Average(h => int.TryParse(h.ResidualMatrixConsequences, out var rCon) ? rCon : 0)
                     }
                 };
             }
@@ -792,13 +788,9 @@ namespace GRC.Web.Areas.App.Controllers
             // Get risk category name from enum (1=Project, 2=Departmental, 3=Enterprise)
             string riskCategoryName = GetRiskCategoryName(risk.RiskType);
 
-            // Select first hazard for detailed heat map display (or could aggregate)
-            var primaryHazard = allHazards.FirstOrDefault();
-
             // Initialize view model
             var viewModel = new SingleRiskDashboardViewModel
             {
-                RiskHazard = primaryHazard,
                 RiskTypeName = riskCategoryName,
                 RiskActivityName = activities.FirstOrDefault()?.Activity ?? "N/A"
             };
@@ -850,29 +842,29 @@ namespace GRC.Web.Areas.App.Controllers
             viewModel.RiskMatrixToolId = risk.RiskMatrixToolId;
 
             // ==================== CHART DATA ====================
-            // Risk Progression (Base → Current → Residual) - use primary hazard
-            if (primaryHazard != null)
+            // Risk Progression (Base → Current → Residual) - use AVERAGE of ALL hazards
+            if (allHazards.Any())
             {
                 viewModel.RiskProgression = new RiskProgressionData
                 {
                     Categories = new List<string> { "Base Risk", "Current Risk", "Residual Risk" },
                     ScoreValues = new List<int>
                     {
-                        primaryHazard.BaseMatrixScore ?? 0,
-                        primaryHazard.CurrentMatrixScore ?? 0,
-                        primaryHazard.ResidualMatrixScore ?? 0
+                        (int)allHazards.Average(h => h.BaseMatrixScore ?? 0),
+                        (int)allHazards.Average(h => h.CurrentMatrixScore ?? 0),
+                        (int)allHazards.Average(h => h.ResidualMatrixScore ?? 0)
                     },
                     LikelihoodValues = new List<int>
                     {
-                        int.TryParse(primaryHazard.BaseMatrixLikelihood, out var bLik) ? bLik : 0,
-                        int.TryParse(primaryHazard.CurrentMatrixLikelihood, out var cLik) ? cLik : 0,
-                        int.TryParse(primaryHazard.ResidualMatrixLikelihood, out var rLik) ? rLik : 0
+                        (int)allHazards.Average(h => int.TryParse(h.BaseMatrixLikelihood, out var bLik) ? bLik : 0),
+                        (int)allHazards.Average(h => int.TryParse(h.CurrentMatrixLikelihood, out var cLik) ? cLik : 0),
+                        (int)allHazards.Average(h => int.TryParse(h.ResidualMatrixLikelihood, out var rLik) ? rLik : 0)
                     },
                     ConsequenceValues = new List<int>
                     {
-                        int.TryParse(primaryHazard.BaseMatrixConsequences, out var bCon) ? bCon : 0,
-                        int.TryParse(primaryHazard.CurrentMatrixConsequences, out var cCon) ? cCon : 0,
-                        int.TryParse(primaryHazard.ResidualMatrixConsequences, out var rCon) ? rCon : 0
+                        (int)allHazards.Average(h => int.TryParse(h.BaseMatrixConsequences, out var bCon) ? bCon : 0),
+                        (int)allHazards.Average(h => int.TryParse(h.CurrentMatrixConsequences, out var cCon) ? cCon : 0),
+                        (int)allHazards.Average(h => int.TryParse(h.ResidualMatrixConsequences, out var rCon) ? rCon : 0)
                     }
                 };
             }
@@ -938,11 +930,20 @@ namespace GRC.Web.Areas.App.Controllers
                 viewModel.MitigationProgressPercent = 0;
             }
 
-            // Risk Reduction (Base to Residual) - use primary hazard
-            if (primaryHazard != null && primaryHazard.BaseMatrixScore.HasValue && primaryHazard.BaseMatrixScore.Value > 0)
+            // Risk Reduction (Base to Residual) - calculate average across ALL hazards
+            if (allHazards.Any(h => h.BaseMatrixScore.HasValue && h.BaseMatrixScore.Value > 0))
             {
-                var reduction = primaryHazard.BaseMatrixScore.Value - (primaryHazard.ResidualMatrixScore ?? primaryHazard.BaseMatrixScore.Value);
-                viewModel.RiskReductionPercent = (decimal)reduction / primaryHazard.BaseMatrixScore.Value * 100;
+                var hazardsWithBaseScore = allHazards
+                    .Where(h => h.BaseMatrixScore.HasValue && h.BaseMatrixScore.Value > 0)
+                    .ToList();
+
+                var avgReduction = hazardsWithBaseScore.Average(h =>
+                {
+                    var reduction = h.BaseMatrixScore.Value - (h.ResidualMatrixScore ?? h.BaseMatrixScore.Value);
+                    return (decimal)reduction / h.BaseMatrixScore.Value * 100;
+                });
+
+                viewModel.RiskReductionPercent = avgReduction;
             }
             else
             {

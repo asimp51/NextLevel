@@ -103,14 +103,14 @@
             _createOrEditModal1.open({ id: data.Id });
 
         });
-        $(document).on("click", ".approval", function (event) {
-            debugger;
-            event.stopImmediatePropagation()
-            _createOrEditModal1.open({ id: this.id });
+        //$(document).on("click", ".approval", function (event) {
+        //    debugger;
+        //    event.stopImmediatePropagation()
+        //    _createOrEditModal1.open({ id: this.id });
 
-            //   _ProjectFileApprovalModal.open({ id: this.id, type: $(this).data("type")});
+        //    //   _ProjectFileApprovalModal.open({ id: this.id, type: $(this).data("type")});
 
-        });
+        //});
         function formatState(state) {
             if (!state.id) {
                 return state.text;
@@ -133,6 +133,14 @@
                 locale: abp.localization.currentLanguage.name,
                 format: 'L'
             });
+
+            modal.find('.approval').on('click', function (e) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                var fileId = $(this).attr('id');
+                _createOrEditModal1.open({ id: fileId });
+            });
+
             modalId = _modalManager.getModalId();
             $('#' + modalId).on('shown.bs.modal', function () {
                 $(document).off('focusin.modal');
@@ -178,7 +186,7 @@
             }
 
             // Custom Workflow Builder Button
-            $('#btnOpenWorkflowBuilder').on('click', function() {
+            $('#btnOpenWorkflowBuilder').off('click').on('click', function() {
                 _customWorkflowBuilderModal.open({}, function(result) {
                     // Result contains the workflow definition
                     customWorkflowDefinition = result;

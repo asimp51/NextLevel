@@ -4742,6 +4742,9 @@
 
     <text name="Approve">Approve</text>
     <text name="Reject">Reject</text>
+    <text name="AreYouSureYouWantToApproveThisDocument">Are you sure you want to approve this document?</text>
+    <text name="AreYouSureYouWantToRejectThisDocument">Are you sure you want to reject this document?</text>
+    <text name="WorkflowFormNotFound">Workflow form not found. Please refresh and try again.</text>
     <text name="TrainingCircle">Training Circle</text>
     <text name="DocumentCategory">Document Category</text>
     <text name="HolidayList">Holiday List</text>

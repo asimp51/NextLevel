@@ -380,79 +380,89 @@
             });
         });
 
-        $(document).on("click", '#btnApprove', function () {
-            var _$projectFileWorkflowInformationForm = $('form[name=ProjectFileWorkflowInformationsForm]');
-            if (!_$projectFileWorkflowInformationForm.valid()) {
-                return;
-            }
-            let Form = new FormData($('form[name=ProjectFileWorkflowInformationsForm]')[0]);
-            //  Form.append('Id', $("id").val());
-            var file = $('#fileinput')[0].files;
+        // ==================================================================================
+        // COMMENTED OUT: Duplicate event handlers for #btnApprove and #btnReject
+        // These handlers were causing double-click issues and using old AddFile method
+        // The correct handlers are now in _ProjectFileApprovalModal.js which:
+        //   - Uses .off().on() pattern to prevent accumulation
+        //   - Routes to correct backend method based on FlowType (1,2,3)
+        //   - Handles Custom Workflows properly
+        // Date: November 7, 2025
+        // ==================================================================================
 
-            debugger
-            Form.append("MyFile", file[0]);
-            Form.append("status", 1);
+        //$(document).on("click", '#btnApprove', function () {
+        //    var _$projectFileWorkflowInformationForm = $('form[name=ProjectFileWorkflowInformationsForm]');
+        //    if (!_$projectFileWorkflowInformationForm.valid()) {
+        //        return;
+        //    }
+        //    let Form = new FormData($('form[name=ProjectFileWorkflowInformationsForm]')[0]);
+        //    //  Form.append('Id', $("id").val());
+        //    var file = $('#fileinput')[0].files;
 
-            $.ajax({
-                method: 'POST',
-                url: abp.appPath + "App/ProjectFileWorkflows/AddFile",
-                datatype: 'Json',
-                data: Form,
-                processData: false,
-                contentType: false,
-                success: function (response) {
-                    debugger;
-                    $(".modal-footer").hide();
-                    dataTable.ajax.reload();
-                    dataTable1.ajax.reload();
-                    dataTable2.ajax.reload();
+        //    debugger
+        //    Form.append("MyFile", file[0]);
+        //    Form.append("status", 1);
 
-                    chat.user.loadApproverMessages();
-                    $("#formDiv").hide()
+        //    $.ajax({
+        //        method: 'POST',
+        //        url: abp.appPath + "App/ProjectFileWorkflows/AddFile",
+        //        datatype: 'Json',
+        //        data: Form,
+        //        processData: false,
+        //        contentType: false,
+        //        success: function (response) {
+        //            debugger;
+        //            $(".modal-footer").hide();
+        //            dataTable.ajax.reload();
+        //            dataTable1.ajax.reload();
+        //            dataTable2.ajax.reload();
 
-                    abp.event.trigger('app.decisionResultVC');
-                    abp.event.trigger('app.resolutionResultVC');
-                    abp.event.trigger('app.workflowVC');
+        //            chat.user.loadApproverMessages();
+        //            $("#formDiv").hide()
 
-                }
-            });
+        //            abp.event.trigger('app.decisionResultVC');
+        //            abp.event.trigger('app.resolutionResultVC');
+        //            abp.event.trigger('app.workflowVC');
 
-        });
-        $(document).on("click", '#btnReject', function () {
-            var _$projectFileWorkflowInformationForm = $('form[name=ProjectFileWorkflowInformationsForm]');
-            if (!_$projectFileWorkflowInformationForm.valid()) {
-                return;
-            }
-            let Form = new FormData($('form[name=ProjectFileWorkflowInformationsForm]')[0]);
-            //  Form.append('Id', $("id").val());
-            var file = $('#fileinput')[0].files;
+        //        }
+        //    });
 
-            debugger
-            Form.append("MyFile", file[0]);
-            Form.append("status", 2);
+        //});
+        //$(document).on("click", '#btnReject', function () {
+        //    var _$projectFileWorkflowInformationForm = $('form[name=ProjectFileWorkflowInformationsForm]');
+        //    if (!_$projectFileWorkflowInformationForm.valid()) {
+        //        return;
+        //    }
+        //    let Form = new FormData($('form[name=ProjectFileWorkflowInformationsForm]')[0]);
+        //    //  Form.append('Id', $("id").val());
+        //    var file = $('#fileinput')[0].files;
 
-            $.ajax({
-                method: 'POST',
-                url: abp.appPath + "App/ProjectFileWorkflows/AddFile",
-                datatype: 'Json',
-                data: Form,
-                processData: false,
-                contentType: false,
-                success: function (response) {
-                    $(".modal-footer").hide();
-                    dataTable.ajax.reload();
-                    dataTable1.ajax.reload();
-                    dataTable2.ajax.reload();
+        //    debugger
+        //    Form.append("MyFile", file[0]);
+        //    Form.append("status", 2);
 
-                    chat.user.loadApproverMessages();
-                    $("#formDiv").hide()
-                    abp.event.trigger('app.decisionResultVC');
-                    abp.event.trigger('app.resolutionResultVC');
-                    abp.event.trigger('app.workflowVC');
+        //    $.ajax({
+        //        method: 'POST',
+        //        url: abp.appPath + "App/ProjectFileWorkflows/AddFile",
+        //        datatype: 'Json',
+        //        data: Form,
+        //        processData: false,
+        //        contentType: false,
+        //        success: function (response) {
+        //            $(".modal-footer").hide();
+        //            dataTable.ajax.reload();
+        //            dataTable1.ajax.reload();
+        //            dataTable2.ajax.reload();
 
-                }
-            });
-        });
+        //            chat.user.loadApproverMessages();
+        //            $("#formDiv").hide()
+        //            abp.event.trigger('app.decisionResultVC');
+        //            abp.event.trigger('app.resolutionResultVC');
+        //            abp.event.trigger('app.workflowVC');
+
+        //        }
+        //    });
+        //});
         $('#ExportToExcelButton').click(function () {
             _projectFilesService
                 .getProjectFilesToExcel({

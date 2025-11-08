@@ -7,6 +7,7 @@
     app.modals.ProjectFileApprovalModal = function () {
 
         var _projectFileWorkflowsService = abp.services.app.projectFileWorkflows;
+        var _projectFilesService = abp.services.app.projectFiles; // For Custom Workflows
         var _modalManager;
         var _$projectFileWorkflowInformationForm = null;
 
@@ -17,18 +18,17 @@
             _modalManager = modalManager;
 
             var modal = _modalManager.getModal();
-            _$projectFileWorkflowInformationForm = modal.find('form[name=ProjectFileWorkflowInformationsForm]');
 
-            // Initialize form validation
-            _$projectFileWorkflowInformationForm.validate();
+            // NOTE: Don't find form here - it's in ViewComponent which loads asynchronously
+            // Form will be found when button is clicked (after ViewComponent has loaded)
 
             // Approve Button Handler
-            modal.find('#btnApprove').on('click', function () {
+            modal.find('#btnApprove').off('click').on('click', function () {
                 handleApproval(1); // Status = 1 (Approved)
             });
 
             // Reject Button Handler
-            modal.find('#btnReject').on('click', function () {
+            modal.find('#btnReject').off('click').on('click', function () {
                 handleApproval(2); // Status = 2 (Rejected)
             });
         };
@@ -38,6 +38,17 @@
          * @param {number} status - 1 for Approve, 2 for Reject
          */
         function handleApproval(status) {
+            // Find form NOW (ViewComponent has loaded by the time user clicks button)
+            var modal = _modalManager.getModal();
+            _$projectFileWorkflowInformationForm = modal.find('form[name=ProjectFileWorkflowInformationsForm]');
+
+            // Check if form exists
+            if (_$projectFileWorkflowInformationForm.length === 0) {
+                abp.message.error(app.localize('WorkflowFormNotFound'));
+                return;
+            }
+
+            // Validate form
             if (!_$projectFileWorkflowInformationForm.valid()) {
                 return;
             }
@@ -98,22 +109,65 @@
 
         /**
          * Save the approval/rejection
+         * Routes to correct backend method based on FlowType
          * @param {object} formData - Form data with status
          * @param {string} actionText - Action text for notification
          */
         function saveApproval(formData, actionText) {
+            // Detect workflow type from form data
+            var flowType = parseInt(formData.flow) || 1;
+
+            if (flowType === 3) {
+                // Custom Workflow - use ProcessCustomWorkflowStep method
+                saveCustomWorkflowApproval(formData, actionText);
+            } else {
+                // Regular Workflow (Parallel or Serial) - use CreateOrEdit method
+                saveRegularWorkflowApproval(formData, actionText);
+            }
+        }
+
+        /**
+         * Save approval for Regular Workflows (FlowType 1 and 2)
+         * @param {object} formData - Form data with status
+         * @param {string} actionText - Action text for notification
+         */
+        function saveRegularWorkflowApproval(formData, actionText) {
             _projectFileWorkflowsService.createOrEdit(formData)
                 .done(function () {
                     abp.notify.success(app.localize('SavedSuccessfully'));
-
-                    // Refresh ViewComponents
                     refreshViewComponents(formData.projectFileId);
-
-                    // Close modal and refresh parent table
                     _modalManager.close();
                     abp.event.trigger('app.createOrEditDocumentManagementModalSaved');
+                    abp.event.trigger('app.ReloadProjectFileApproverModel', { Id: formData.projectFileId });
+                })
+                .fail(function (error) {
+                    abp.message.error(error.message || app.localize('AnErrorOccurred'));
+                })
+                .always(function () {
+                    abp.ui.clearBusy();
+                });
+        }
 
-                    // Trigger approval count update for real-time notifications
+        /**
+         * Save approval for Custom Workflows (FlowType 3)
+         * Uses different backend method with different DTO structure
+         * @param {object} formData - Form data with status
+         * @param {string} actionText - Action text for notification
+         */
+        function saveCustomWorkflowApproval(formData, actionText) {
+            // Build DTO for ProcessCustomWorkflowStep method
+            var input = {
+                workflowId: parseInt(formData.id),
+                status: formData.status,
+                comments: formData.comment || ''
+            };
+
+            _projectFilesService.processCustomWorkflowStep(input)
+                .done(function () {
+                    abp.notify.success(app.localize('SavedSuccessfully'));
+                    refreshViewComponents(formData.projectFileId);
+                    _modalManager.close();
+                    abp.event.trigger('app.createOrEditDocumentManagementModalSaved');
                     abp.event.trigger('app.ReloadProjectFileApproverModel', { Id: formData.projectFileId });
                 })
                 .fail(function (error) {
