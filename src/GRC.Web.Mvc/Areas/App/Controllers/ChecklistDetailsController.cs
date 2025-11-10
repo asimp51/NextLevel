@@ -452,8 +452,19 @@ namespace GRC.Web.Areas.App.Controllers
         //}
 
 
+        /// <summary>
+        /// Uploads and parses an Excel checklist file.
+        /// Expected Excel Structure:
+        /// - Columns 0-1: System/metadata fields
+        /// - Column 2: Main Clause Title
+        /// - Column 3: Sub Clause
+        /// - Column 4: Question
+        /// - Column 5: Additional field
+        /// - Columns 6+: Organization Process Names (auto-created if not exists)
+        /// </summary>
         [HttpPost]
         [UnitOfWork]
+        [RequestSizeLimit(10485760)] // 10MB file size limit
         public async Task<JsonResult> UploadExcelFile(IFormFile postedFile)
         {
 

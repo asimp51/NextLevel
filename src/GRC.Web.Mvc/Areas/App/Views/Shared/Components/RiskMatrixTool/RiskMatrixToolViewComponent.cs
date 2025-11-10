@@ -118,33 +118,19 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
                                                                               where c.RiskMatrixId == id
                                                                               select c).ToList();
                 }
+                // OPTIMIZED: Single database call instead of 3 separate calls
                 var parameters = new SqlParameter[] {
-                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0),
-                new  SqlParameter("@RiskId", RiskId)
+                    new SqlParameter("@TenantId", AbpSession.TenantId ?? 0),
+                    new SqlParameter("@RiskId", RiskId)
+                };
 
-            };
+                // Call combined stored procedure that returns 3 result sets
+                var (baseRiskData, residualRiskData, currentRiskData) = await _storeProcedureRepository.GetThreeResultSets("GetRiskHeatmaps", parameters);
 
-                IEnumerable<dynamic> data = await _storeProcedureRepository.GetStoreProcedureService("SpecificRiskMap", parameters);
-
-                var parameters1 = new SqlParameter[] {
-                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0),
-                new  SqlParameter("@RiskId", RiskId)
-
-            };
-                IEnumerable<dynamic> data1 = await _storeProcedureRepository.GetStoreProcedureService("SpecificRRiskMap", parameters1);
-
-                var parameters2 = new SqlParameter[] {
-                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0),
-                new  SqlParameter("@RiskId", RiskId)
-
-            };
-                IEnumerable<dynamic> data2 = await _storeProcedureRepository.GetStoreProcedureService("SpecificCRiskMap", parameters2);
-
-
-
-                ViewBag.data = data;
-                ViewBag.data1 = data1;
-                ViewBag.data2 = data2;
+                ViewBag.data = baseRiskData;       // Inherent/Base Risk data (Result Set 1)
+                ViewBag.data1 = residualRiskData;  // Residual Risk data (Result Set 2)
+                ViewBag.data2 = currentRiskData;   // Current Risk data (Result Set 3)
+                ViewBag.UseSeparateTabs = true;    // Flag to use new 3-tab display
 
 
             }

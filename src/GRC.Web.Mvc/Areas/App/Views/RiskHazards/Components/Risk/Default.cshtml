@@ -2323,24 +2323,206 @@ else
                                         </a>
                                     </div>
 
-                                    <div class="col-md-4">
-
+                                    <div class="col-md-6">
                                         <div class="form-group">
                                             <label class="form-label" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Select the strategy your organization will use to treat the identified risk" for="RiskHazard_IsBaseRiskAcceptable">@L("RiskTreatmentPlan")</label>
-                                            @*<input class="form-control m-input" id="RiskHazard_IsBaseRiskAcceptable" value="@Model.RiskHazard.RiskHazard.IsBaseRiskAcceptable?.ToString(CultureInfo.InvariantCulture)" type="number" name="isBaseRiskAcceptable" />*@
-                                            <div class="frame-wrap">
-                                                <div class="custom-control custom-radio custom-control-inline">
-                                                    <input type="radio" class="custom-control-input" id="BR1@(Model.RiskHazard.Id)" data-BId="@(Model.RiskHazard.Id)" value="1" name="isBaseRiskAcceptable" @Html.Raw(Model.RiskHazard.IsBaseRiskAcceptable == 1 ? "checked=\"checked\"" : "")>
-                                                    <label class="custom-control-label" for="BR1@(Model.RiskHazard.Id)">@L("Accept")</label>
-                                                </div>
-                                                <div class="custom-control custom-radio custom-control-inline">
-                                                    <input type="radio" class="custom-control-input" id="BR2@(Model.RiskHazard.Id)" data-BId="@(Model.RiskHazard.Id)" value="2" name="isBaseRiskAcceptable" @Html.Raw(Model.RiskHazard.IsBaseRiskAcceptable == 2 ? "checked=\"checked\"" : "")>
-                                                    <label data-toggle="tooltip" data-placement="auto" title="" data-original-title="Transfer : Move risk outside of your organization's set of responsibilities e.g. get cyber liability insurance &#13 Mitigate : Identify controls to put in place or tasks to be done that will reduce the risk score &#13 Avoid : Fix the risk andunderlying vulnerabilities in order to remove it completely from your environment" class="custom-control-label" for="BR2@(Model.RiskHazard.Id)">@L("TransferMitigateAvoid")</label>
-                                                </div>
 
+                                            <div class="card-stack" id="cardStack@(Model.RiskHazard.Id)">
+                                              @*   <div class="top-card">
+                                                    @L("RiskTreatmentPlan")
+                                                    <div class="selected-pill" id="selectedLabel@(Model.RiskHazard.Id)">
+                                                        <span>🛈</span> @L("PleaseSelect")
+                                                    </div>
+                                                </div> *@
+
+                                                <div class="option-cards">
+                                                    <!-- Mitigate Option -->
+                                                    <input type="radio"
+                                                           name="isBaseRiskAcceptable"
+                                                           id="opt1@(Model.RiskHazard.Id)"
+                                                           class="card-option"
+                                                           data-BId="@(Model.RiskHazard.Id)"
+                                                           value="1"
+                                                           @Html.Raw(Model.RiskHazard.IsBaseRiskAcceptable == 1 ? "checked=\"checked\"" : "")>
+                                                    <label for="opt1@(Model.RiskHazard.Id)" class="card-label" title="@L("MitigateDescription")">
+                                                        <div class="card-icon">🛡️</div>
+                                                        <div class="card-title">@L("Mitigate")</div>
+                                                            <div class="card-description">@L("MitigateDescription")</div>
+                                                    </label>
+
+                                                    <!-- Transfer Option -->
+                                                    <input type="radio"
+                                                           name="isBaseRiskAcceptable"
+                                                           id="opt2@(Model.RiskHazard.Id)"
+                                                           class="card-option"
+                                                           data-BId="@(Model.RiskHazard.Id)"
+                                                           value="2"
+                                                           @Html.Raw(Model.RiskHazard.IsBaseRiskAcceptable == 2 ? "checked=\"checked\"" : "")>
+                                                    <label for="opt2@(Model.RiskHazard.Id)" class="card-label" title="@L("TransferDescription")">
+                                                        <div class="card-icon">🔁</div>
+                                                        <div class="card-title">@L("Transfer")</div>
+                                                            <div class="card-description">@L("TransferDescription")</div>
+                                                    </label>
+
+                                                    <!-- Avoid Option -->
+                                                    <input type="radio"
+                                                           name="isBaseRiskAcceptable"
+                                                           id="opt3@(Model.RiskHazard.Id)"
+                                                           class="card-option"
+                                                           data-BId="@(Model.RiskHazard.Id)"
+                                                           value="3"
+                                                           @Html.Raw(Model.RiskHazard.IsBaseRiskAcceptable == 3 ? "checked=\"checked\"" : "")>
+                                                    <label for="opt3@(Model.RiskHazard.Id)" class="card-label" title="@L("AvoidDescription")">
+                                                        <div class="card-icon">🚫</div>
+                                                        <div class="card-title">@L("Avoid")</div>
+                                                            <div class="card-description">@L("AvoidDescription")</div>
+                                                    </label>
+
+                                                    <!-- Accept Option -->
+                                                    <input type="radio"
+                                                           name="isBaseRiskAcceptable"
+                                                           id="opt4@(Model.RiskHazard.Id)"
+                                                           class="card-option"
+                                                           data-BId="@(Model.RiskHazard.Id)"
+                                                           value="4"
+                                                           @Html.Raw(Model.RiskHazard.IsBaseRiskAcceptable == 4 ? "checked=\"checked\"" : "")>
+                                                    <label for="opt4@(Model.RiskHazard.Id)" class="card-label" title="@L("AcceptDescription")">
+                                                        <div class="card-icon">✅</div>
+                                                        <div class="card-title">@L("Accept")</div>
+                                                            <div class="card-description">@L("AcceptDescription")</div>
+                                                    </label>
+                                                </div>
                                             </div>
 
                                         </div>
+
+                                        <style>
+                                            .card-stack {
+                                                width: 100%;
+                                                max-width: 800px;
+                                            }
+
+                                            .top-card {
+                                                background-color: #6a1b9a;
+                                                color: white;
+                                                padding: 14px 16px;
+                                                font-weight: bold;
+                                                border-radius: 8px;
+                                                box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+                                                position: relative;
+                                            }
+
+                                            .selected-pill {
+                                                float: right;
+                                                display: flex;
+                                                align-items: center;
+                                                gap: 6px;
+                                                font-size: 15px;
+                                                font-weight: bold;
+                                                background-color: #ffffff33;
+                                                padding: 4px 10px;
+                                                border-radius: 20px;
+                                                color: #fff;
+                                            }
+
+                                            .option-cards {
+                                                display: flex;
+                                                justify-content: space-between;
+                                                flex-wrap: nowrap;
+                                                margin-top: 14px;
+                                                gap: 10px;
+                                            }
+
+                                            .card-option {
+                                                display: none;
+                                            }
+
+                                            .card-label {
+                                                background-color: #fff;
+                                                border: 1px solid #ddd;
+                                                padding: 10px;
+                                                border-radius: 6px;
+                                                box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+                                                font-weight: 500;
+                                                color: #333;
+                                                transition: background-color 0.3s, color 0.3s, transform 0.2s;
+                                                cursor: pointer;
+                                                display: flex;
+                                                flex-direction: column;
+                                                align-items: center;
+                                                width: 100%;
+                                                max-width: 160px;
+                                                text-align: center;
+                                            }
+
+                                            .card-label:hover {
+                                                background-color: #f0e6ff;
+                                                border-color: #6a1b9a;
+                                                color: #6a1b9a;
+                                            }
+
+                                            .card-option:checked + .card-label {
+                                                background-color: #6a1b9a;
+                                                border: 2px solid #4a148c;
+                                                color: #fff;
+                                                font-weight: bold;
+                                                transform: scale(1.02);
+                                            }
+
+                                            .card-icon {
+                                                font-size: 20px;
+                                                margin-bottom: 4px;
+                                                color: inherit;
+                                            }
+
+                                            .card-title {
+                                                font-size: 14px;
+                                                font-weight: bold;
+                                                margin-bottom: 2px;
+                                            }
+
+                                            .card-description {
+                                                font-size: 12px;
+                                                color: inherit;
+                                            }
+
+                                            /* RTL Support for Arabic */
+                                            [dir="rtl"] .selected-pill {
+                                                float: left;
+                                            }
+
+                                            [dir="rtl"] .card-label {
+                                                text-align: center;
+                                            }
+
+                                            [dir="rtl"] .option-cards {
+                                                flex-direction: row-reverse;
+                                            }
+                                        </style>
+
+                                        <script>
+                                            $(document).ready(function () {
+                                                // Handle selection change for Risk Treatment
+                                                $('input[name="isBaseRiskAcceptable"]').on('change', function () {
+                                                    var riskId = this.dataset.bid;
+                                                    var selectedLabel = $(this).next('.card-label');
+                                                    var icon = selectedLabel.find('.card-icon').text();
+                                                    var title = selectedLabel.find('.card-title').text();
+
+                                                    // Update the top card pill
+                                                    $('#selectedLabel' + riskId).html('<span>' + icon + '</span> ' + title);
+                                                });
+
+                                                // Initialize selected value on page load
+                                                $('input[name="isBaseRiskAcceptable"]:checked').each(function () {
+                                                    var riskId = this.dataset.bid;
+                                                    var selectedLabel = $(this).next('.card-label');
+                                                    var icon = selectedLabel.find('.card-icon').text();
+                                                    var title = selectedLabel.find('.card-title').text();
+                                                    $('#selectedLabel' + riskId).html('<span>' + icon + '</span> ' + title);
+                                                });
+                                            });
+                                        </script>
                                     </div>
                                     <!--<div class="col-md-3">
                                     <div class="form-group">
@@ -2733,7 +2915,7 @@ else
 
             <button type="button" id="@Model.RiskHazard.Id" class="btn btn-success float-right mt-4 edithazard"><i class="fa fa-save"></i> @L("Save")</button>
 
-        </div>
+     </div>
 
              <script>
                                  $("#riskName").val(document.getElementById("Htitle").textContent);
@@ -4278,13 +4460,14 @@ else
                 e.stopImmediatePropagation();
                 var riskId = this.dataset.bid;
 
-                debugger;
-                if (this.value == "2") {
+                // Value 4 = Accept, all others (1=Mitigate, 2=Transfer, 3=Avoid) enable mitigation tab
+                if (this.value != "4") {
                     $("#js3" + riskId).removeClass("disabled");
                     //        $("#js4" + riskId).removeClass("disabled");
 
                 }
                 else {
+                    // Value 4 = Accept: Disable mitigation tab and copy base risk to residual
                     $("#js3" + riskId).addClass("disabled");
                     //    $("#js4" + riskId).addClass("disabled");
                     var name = $("#RiskHazard_BaseRiskRatingName" + riskId).val();

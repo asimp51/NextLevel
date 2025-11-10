@@ -1833,6 +1833,8 @@
     <None Include="Areas\App\Views\Shared\Components\RiskActivity\Default.cshtml" />
     <None Include="Areas\App\Views\Shared\Components\RiskAnalytics\Default.cshtml" />
     <None Include="Areas\App\Views\Shared\Components\RiskListing\Default.cshtml" />
+    <None Include="Areas\App\Views\Shared\Components\RiskMatrixTool\_HeatmapTable.cshtml" />
+    <None Include="Areas\App\Views\Shared\Components\RiskMatrixTool\_ThreeTabHeatmap.cshtml" />
     <None Include="Areas\App\Views\Shared\Components\RiskRegister\Default.cshtml" />
     <None Include="Areas\App\Views\Risks\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\Risks\Index.cshtml" />

@@ -467,9 +467,10 @@ IWebHostEnvironment hostingEnvironment, IAbpSession session, IHttpContextAccesso
             //ChatMessage[] messages =
 
 
-            ResultCollection<StreamingChatCompletionUpdate> completionUpdates = chatClient.CompleteChatStreaming(
+            var aiPromptPriority = L("AIPriorityPrompt") + " " + string.Join(",", getTodolistForViewDto.Select(c => new { c.Description, c.PriorityName, c.DueDate }));
 
-              new UserChatMessage("I have a list of tasks with varying priorities and due dates. I need your help to prioritize them effectively. The criteria for prioritization are as follows: tasks should be sorted first by their level of priority (high to low) and then within each priority level by the nearest due dates. Please prioritize the following tasks based on these criteria: Task Description Priority Due Date" + string.Join(",", getTodolistForViewDto.Select(c => new { c.Description, c.PriorityName, c.DueDate })))
+            ResultCollection<StreamingChatCompletionUpdate> completionUpdates = chatClient.CompleteChatStreaming(
+              new UserChatMessage(aiPromptPriority)
           );
 
             foreach (StreamingChatCompletionUpdate completionUpdate in completionUpdates)
@@ -536,9 +537,10 @@ IWebHostEnvironment hostingEnvironment, IAbpSession session, IHttpContextAccesso
             //ChatMessage[] messages =
 
 
-            ResultCollection<StreamingChatCompletionUpdate> completionUpdates = chatClient.CompleteChatStreaming(
+            var aiPromptActionPlan = L("AIActionPlanPrompt") + " " + Task + ".";
 
-              new UserChatMessage("Create an action plan list of 8 (Titles only no description and format should be 1-Title,2-Title ans so on) for the following task " + Task + ".")
+            ResultCollection<StreamingChatCompletionUpdate> completionUpdates = chatClient.CompleteChatStreaming(
+              new UserChatMessage(aiPromptActionPlan)
           );
 
             foreach (StreamingChatCompletionUpdate completionUpdate in completionUpdates)
@@ -1342,7 +1344,7 @@ IWebHostEnvironment hostingEnvironment, IAbpSession session, IHttpContextAccesso
             };
         }
 
-        private static string BuildKanbanTitle(string statusName, int count)
+        private string BuildKanbanTitle(string statusName, int count)
         {
             var emoji = statusName switch
             {
@@ -1354,9 +1356,24 @@ IWebHostEnvironment hostingEnvironment, IAbpSession session, IHttpContextAccesso
                 _ => ""
             };
 
-            return $"{emoji} {statusName}<span class='badge1 bg-primary-500 ml-2'>{count}</span>" +
-                   "<button class='btn kanban-collapse-btn' data-kanban-collapse='true'>" +
-                   "<i class='uil uil-left-arrow-to-left'></i></button>";
+            // Localize status name
+            var localizedStatusName = statusName switch
+            {
+                "New" => L("New"),
+                "In Progress" => L("InProgress"),
+                "On Hold" => L("OnHold"),
+                "Overdue" => L("Overdue"),
+                "Completed" => L("Completed"),
+                _ => statusName
+            };
+
+            // Determine icon direction based on current language direction
+            var isRTL = System.Globalization.CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+            var collapseIcon = isRTL ? "uil-arrow-right" : "uil-arrow-left";
+
+            return $"{emoji} {localizedStatusName}<span class='badge1 bg-primary-500 ml-2'>{count}</span>" +
+                   $"<button class='btn kanban-collapse-btn' data-kanban-collapse='true'>" +
+                   $"<i class='uil {collapseIcon}'></i></button>";
         }
 
         private static string GetStatusClass(string statusName)

@@ -758,6 +758,13 @@
     <text name="RiskTreatmentPlan">Risk Treatment Plan</text>
     <text name="Accept">Accept</text>
     <text name="TransferMitigateAvoid">Transfer/Mitigate/Avoid</text>
+    <text name="Mitigate">Mitigate</text>
+    <text name="Transfer">Transfer</text>
+    <text name="Avoid">Avoid</text>
+    <text name="MitigateDescription">Identify controls to reduce the risk score.</text>
+    <text name="TransferDescription">Move risk outside of your organization.</text>
+    <text name="AvoidDescription">Stop the activity causing the risk.</text>
+    <text name="AcceptDescription">Decide to live with the risk.</text>
 
     <text name="GRC.DocumentManagement.FormBuilder">FormBuilder</text>
     <text name="JsonData">Json data</text>
@@ -2063,6 +2070,21 @@
     <text name="MyTasks">My Task(s)</text>
     <text name="UploadTemplate">Upload Template</text>
     <text name="AskFromAI">Ask from AI</text>
+    <text name="DueToday">Due Today</text>
+    <text name="DueTomorrow">Due Tomorrow</text>
+    <text name="DueThisWeek">Due This Week</text>
+    <text name="AssignedByMe">Assigned By Me</text>
+    <text name="ShowAll">Show All</text>
+    <text name="AIPriorityPrompt">I have a list of tasks with varying priorities and due dates. I need your help to prioritize them effectively. The criteria for prioritization are as follows: tasks should be sorted first by their level of priority (high to low) and then within each priority level by the nearest due dates. Please prioritize the following tasks based on these criteria: Task Description Priority Due Date</text>
+    <text name="AIActionPlanPrompt">Create an action plan list of 8 (Titles only no description and format should be 1-Title,2-Title and so on) for the following task</text>
+    <text name="AIRiskManagementSummaryPrompt">Write a brief Management Summary (maximum 5-6 lines) along with some recommendations about the following risk:</text>
+    <text name="RiskConcern">Risk Concern</text>
+    <text name="BaseRiskRating">Base Risk Rating</text>
+    <text name="ResidualRiskRating">Residual Risk Rating</text>
+    <text name="OpenTasks">Open Tasks</text>
+    <text name="ControlEffectivenessWeakTooltip">Weak (33%): The control is implemented but has significant deficiencies. It provides a minimal reduction in risk but is not reliable or consistent.</text>
+    <text name="ControlEffectivenessSatisfactoryTooltip">Satisfactory (66%): The control is in place and functioning as intended most of the time. It reduces risk to a considerable extent but may have minor shortcomings.</text>
+    <text name="ControlEffectivenessStrongTooltip">Strong (100%): The control is fully implemented, operates as designed, and consistently manages the risk effectively with no known deficiencies.</text>
 
     <text name="Activities">Activity / Process / Source / Situation / Event/ Incident / Hazard / Potential Threat</text>
     <text name="SetupYourProject">Setup Your Project</text>
@@ -3198,6 +3220,9 @@
     <text name="CurrentRisk">Current Risk</text>
     <text name="BaseRisk">Base Risk</text>
     <text name="InherentRisk">Inherent Risk</text>
+    <text name="RiskHeatmaps">Risk Heatmaps</text>
+    <text name="DownloadFeatureComingSoon">Download feature coming soon</text>
+    <text name="JsonMatrixViewNotAvailableForSeparateTabs">JSON matrix view is not available for separate tabs</text>
 	  <text name="WorkflowType">Workflow Type</text>                                                                                                                                                             │ │
 	 <text name="DesignCustomWorkflow">Design Custom Workflow</text>                                                                                                                                            │ │
 	 <text name="CustomWorkflowBuilder">Custom Workflow Builder</text>                                                                                                                                          │ │

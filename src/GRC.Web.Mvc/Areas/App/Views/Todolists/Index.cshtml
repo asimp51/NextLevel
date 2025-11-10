@@ -96,11 +96,11 @@
         max-width: 60px;
         transition: all 0.3s ease;
     }
-    
+
     .kanban-board.collapsed .kanban-item {
         display: none;
     }
-    
+
     .kanban-board.collapsed .kanban-column-header {
         writing-mode: vertical-lr;
         text-orientation: mixed;
@@ -113,7 +113,7 @@
         margin-top: 90px;
         position: relative;
     }
-    
+
     .kanban-board.collapsed .kanban-column-header h5 {
         writing-mode: inherit;
         text-orientation: inherit;
@@ -121,7 +121,7 @@
         transform: none;
         margin: 0;
     }
-    
+
     .kanban-board.collapsed .kanban-title-board {
         writing-mode: vertical-lr;
         text-orientation: upright;
@@ -138,7 +138,7 @@
         color: #495057;
         letter-spacing: 0.5px;
     }
-    
+
     .kanban-board.collapsed .kanban-title-board .emoji {
         order: 2;
         margin-top: 0.5rem;
@@ -146,7 +146,7 @@
         text-orientation: mixed;
         transform: none;
     }
-    
+
     .kanban-board.collapsed .kanban-collapse-btn {
         position: absolute;
         top: 0.75rem;
@@ -166,13 +166,13 @@
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
         cursor: pointer;
     }
-    
+
     .kanban-board.collapsed .kanban-collapse-btn i {
         font-size: 1rem;
         color: #495057;
         line-height: 1;
     }
-    
+
     .kanban-board.collapsed .badge1 {
         position: absolute;
         top: 60px;
@@ -189,6 +189,34 @@
         align-items: center;
         justify-content: center;
         border-radius: 10px;
+    }
+
+    /* RTL Support for Arabic */
+    [dir="rtl"] .kanban-board.collapsed .kanban-column-header {
+        writing-mode: vertical-rl;
+        transform: rotate(0deg);
+    }
+
+    [dir="rtl"] .kanban-board.collapsed .kanban-title-board {
+        writing-mode: vertical-rl;
+    }
+
+    /* RTL: Button on LEFT side instead of right */
+    [dir="rtl"] .kanban-collapse-btn {
+        left: 0.5rem;
+        right: auto;
+    }
+
+    [dir="rtl"] .kanban-board.collapsed .kanban-collapse-btn {
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
+    }
+
+    /* Ensure icon is visible in RTL */
+    [dir="rtl"] .kanban-collapse-btn i {
+        display: inline-block;
+        transform: scaleX(1);
     }
     
     
@@ -608,20 +636,20 @@
                                                <div class="weekDays-selector">
 
                 <input type="radio" id="MyTask" value="1" checked class="weekday" name="WorkingDays">
-													<label for="MyTask">My Tasks</label>
-                                                   
+													<label for="MyTask">@L("MyTasks")</label>
+
 													<input type="radio" id="Today" value="2" class="weekday"  name="WorkingDays">
-													<label for="Today">Due Today</label>
+													<label for="Today">@L("DueToday")</label>
 													<input type="radio" id="Tomorrow" value="3" class="weekday"  name="WorkingDays">
-													<label for="Tomorrow">Due Tomorrow</label>
+													<label for="Tomorrow">@L("DueTomorrow")</label>
 													<input type="radio" id="Week" value="4" class="weekday"  name="WorkingDays">
-													<label for="Week">Due This Week</label>
+													<label for="Week">@L("DueThisWeek")</label>
                 <input type="radio" id="AssignedTask" value="6" class="weekday" name="WorkingDays">
-                <label for="AssignedTask">Assigned By me</label>
+                <label for="AssignedTask">@L("AssignedByMe")</label>
                 @if (Model.IsUserManager)
                 {
                     <input type="radio" id="All" value="5"  class="weekday" name="WorkingDays">
-                    <label for="All">Show All</label>
+                    <label for="All">@L("ShowAll")</label>
                 }
 												
 										</div>

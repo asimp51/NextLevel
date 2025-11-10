@@ -560,8 +560,17 @@ else if (IsHeatMap)
     @using GRC.RiskManagement.Dtos;
 
     string RiskCode = ViewBag.RiskCode;
+    bool useSeparateTabs = ViewBag.UseSeparateTabs ?? false;
 
-    @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel((RiskCode)))
+    // NEW OPTIMIZED VIEW: Use 3-tab display with single DB call
+    if (useSeparateTabs)
+    {
+        @await Html.PartialAsync("_ThreeTabHeatmap", Model)
+    }
+    else
+    {
+        // OLD VIEW: Combined display with all 3 risks in one table
+        @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel((RiskCode)))
 
 
     <div class="modal-body">
@@ -755,7 +764,8 @@ else if (IsHeatMap)
     </div>
 
     @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
-}
+    } @* End of old combined view *@
+} @* End of IsHeatMap block *@
 
 else if (IsViewMatrix)
 {

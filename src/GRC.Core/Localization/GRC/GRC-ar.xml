@@ -731,6 +731,13 @@
 		<text name="RiskTreatmentPlan">خطة معالجة المخاطر</text>
 		<text name="Accept">قبول</text>
 		<text name="TransferMitigateAvoid">تحويل/تخفيف/تجنب</text>
+		<text name="Mitigate">تخفيف</text>
+		<text name="Transfer">نقل</text>
+		<text name="Avoid">تجنب</text>
+		<text name="MitigateDescription">تحديد الضوابط لتقليل درجة المخاطر.</text>
+		<text name="TransferDescription">نقل المخاطر خارج مؤسستك.</text>
+		<text name="AvoidDescription">إيقاف النشاط المسبب للمخاطر.</text>
+		<text name="AcceptDescription">قرر التعايش مع المخاطر.</text>
 
 		<text name="GRC.DocumentManagement.FormBuilder">منشئ النموذج</text>
 		<text name="JsonData">بيانات JSON</text>
@@ -2021,6 +2028,21 @@
 		<text name="MyTasks">مهامي</text>
 		<text name="UploadTemplate">رفع قالب</text>
 		<text name="AskFromAI">اسأل من الذكاء الاصطناعي</text>
+		<text name="DueToday">استحقاق اليوم</text>
+		<text name="DueTomorrow">استحقاق غدا</text>
+		<text name="DueThisWeek">استحقاق هذا الأسبوع</text>
+		<text name="AssignedByMe">المهام المعينة مني</text>
+		<text name="ShowAll">عرض الكل</text>
+		<text name="AIPriorityPrompt">لدي قائمة بالمهام ذات الأولويات وتواريخ الاستحقاق المتفاوتة. أحتاج مساعدتك في ترتيب أولوياتها بشكل فعال. معايير تحديد الأولويات كالتالي: يجب فرز المهام أولاً حسب مستوى الأولوية (من الأعلى إلى الأدنى) ثم ضمن كل مستوى أولوية حسب أقرب تواريخ الاستحقاق. يرجى ترتيب أولويات المهام التالية بناءً على هذه المعايير: وصف المهمة الأولوية تاريخ الاستحقاق</text>
+		<text name="AIActionPlanPrompt">أنشئ قائمة خطة عمل من 8 (العناوين فقط بدون وصف والتنسيق يجب أن يكون 1-العنوان، 2-العنوان وهكذا) للمهمة التالية</text>
+		<text name="AIRiskManagementSummaryPrompt">اكتب ملخصاً إدارياً موجزاً (بحد أقصى 5-6 أسطر) مع بعض التوصيات حول المخاطر التالية:</text>
+		<text name="RiskConcern">مخاوف المخاطر</text>
+		<text name="BaseRiskRating">تصنيف المخاطر الأساسية</text>
+		<text name="ResidualRiskRating">تصنيف المخاطر المتبقية</text>
+		<text name="OpenTasks">المهام المفتوحة</text>
+		<text name="ControlEffectivenessWeakTooltip">ضعيف (33%): تم تطبيق الرقابة ولكن بها أوجه قصور كبيرة. توفر تقليلاً ضئيلاً للمخاطر ولكنها غير موثوقة أو متسقة.</text>
+		<text name="ControlEffectivenessSatisfactoryTooltip">مرضي (66%): الرقابة موجودة وتعمل كما هو مقصود في معظم الأوقات. تقلل المخاطر إلى حد كبير ولكن قد يكون لها أوجه قصور بسيطة.</text>
+		<text name="ControlEffectivenessStrongTooltip">قوي (100%): الرقابة مطبقة بالكامل، وتعمل كما هو مصمم، وتدير المخاطر بشكل فعال ومتسق دون أي أوجه قصور معروفة.</text>
 
 		<text name="Activities">النشاط / العملية / المصدر / الحالة / الحدث / الحادث / الخطر / التهديد المحتمل</text>
 		<text name="SetupYourProject">إعداد مشروعك</text>
@@ -3133,6 +3155,9 @@
 				<text name="CurrentRisk">المخاطر الحالية</text>
 				<text name="BaseRisk">المخاطر الأساسية</text>
 				<text name="InherentRisk">المخاطر المتأصلة</text>
+				<text name="RiskHeatmaps">خرائط المخاطر الحرارية</text>
+				<text name="DownloadFeatureComingSoon">ميزة التنزيل قريبًا</text>
+				<text name="JsonMatrixViewNotAvailableForSeparateTabs">عرض مصفوفة JSON غير متاح لعلامات التبويب المنفصلة</text>
 				<text name="WorkflowType">نوع سير العمل</text>
 				<text name="DesignCustomWorkflow">تصميم سير عمل مخصص</text>
 				<text name="CustomWorkflowBuilder">منشئ سير العمل المخصص</text>

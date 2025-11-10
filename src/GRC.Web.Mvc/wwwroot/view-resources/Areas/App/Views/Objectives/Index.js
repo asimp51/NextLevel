@@ -31,7 +31,17 @@
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Objectives/_ViewObjectiveModal.js',
             modalClass: 'ViewObjectiveModal'
         });
+        var _EditModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/Todolists/EditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Todolists/_EditModal.js',
+            modalClass: 'EditTaskModal'
+        });
 
+        $(document).on("click", ".edittask", function (e) {
+            $("#keyresultId").val($(this).attr('data-id'))
+            _EditModal.open({ id: this.id });
+
+        });
         $('.addobjective').click(function (e) {
             e.preventDefault();
             _createOrEditModal.open();
@@ -56,6 +66,7 @@
         });
 
         var collapsedGroups = {};
+
         var dataTable1 = _$projectsTable.DataTable({
             paging: true,
             serverSide: true,
@@ -93,10 +104,42 @@
                 $('td', nRow).eq(0).css({ "padding-left": "140px" });
             },
             rowGroup: {
-                dataSrc: ["objectiveLevelLevelName", "objectiveLevelProjectName", "parentName"],
+                dataSrc: [
+                    function (row) {
+                        // Level 1: Group by Initiative only if it has value
+                        if (row.objectiveLevelLevelName &&
+                            row.objectiveLevelLevelName.trim() !== '' &&
+                            row.objectiveLevelLevelName !== 'undefined') {
+                            return row.objectiveLevelLevelName;
+                        }
+                        return ''; // Empty string for no grouping
+                    },
+                    function (row) {
+                        // Level 2: Group by Project only if it has value  
+                        if (row.objectiveLevelProjectName &&
+                            row.objectiveLevelProjectName.trim() !== '' &&
+                            row.objectiveLevelProjectName !== 'undefined') {
+                            return row.objectiveLevelProjectName;
+                        }
+                        return ''; // Empty string for no grouping
+                    },
+                    function (row) {
+                        // Level 3: Group by Parent only if it has value
+                        if (row.parentName &&
+                            row.parentName.trim() !== '' &&
+                            row.parentName !== 'undefined') {
+                            return row.parentName;
+                        }
+                        return ''; // Empty string for no grouping
+                    }
+                ],
                 startRender: function (rows, group, level) {
+                    // Skip rendering completely if group is empty string
+                    if (group === '') {
+                        return $(); // Return empty jQuery object to hide the group
+                    }
+
                     // Create the group header row
-                    debugger
                     let groupRow = $('<tr/>')
                         .addClass('dtrg-level-' + level) // Add class for indentation
                         .css('cursor', 'pointer') // Change cursor to pointer
@@ -121,17 +164,22 @@
                     var total = 0;
                     var count = 0;
 
+                    // Determine which field is being grouped based on actual data structure
+                    var groupField = '';
+                    var sampleRow = rows.rows().data()[0];
+
+                    if (sampleRow.objectiveLevelLevelName === group) {
+                        groupField = 'objectiveLevelLevelName';
+                    } else if (sampleRow.objectiveLevelProjectName === group) {
+                        groupField = 'objectiveLevelProjectName';
+                    } else if (sampleRow.parentName === group) {
+                        groupField = 'parentName';
+                    }
+
                     rows.rows().data().each(function (value) {
-                        if (level === 0 && value.objectiveLevelLevelName === group) {
-                            // For level 0 (Initiative), aggregate progress from level 1 (Project)
-                            total += parseInt(value.objective.progress || 0);
-                            count++;
-                        } else if (level === 1 && value.objectiveLevelProjectName === group) {
-                            // For level 1 (Project), aggregate progress from level 2 (Sub-Subcategory)
-                            total += parseInt(value.objective.progress || 0);
-                            count++;
-                        } else if (level === 2 && value.parentName === group) {
-                            // For level 2 (Sub-Subcategory), use the row's progress directly
+                        if ((groupField === 'objectiveLevelLevelName' && value.objectiveLevelLevelName === group) ||
+                            (groupField === 'objectiveLevelProjectName' && value.objectiveLevelProjectName === group) ||
+                            (groupField === 'parentName' && value.parentName === group)) {
                             total += parseInt(value.objective.progress || 0);
                             count++;
                         }
@@ -143,23 +191,42 @@
                     var rowCount = 0;
                     rows.rows().every(function () {
                         var rowData = this.data();
-                        if (level === 0 && rowData.objectiveLevelLevelName === group) {
-                            rowCount++;
-                        } else if (level === 1 && rowData.objectiveLevelProjectName === group) {
-                            rowCount++;
-                        } else if (level === 2 && rowData.parentName === group) {
+                        if ((groupField === 'objectiveLevelLevelName' && rowData.objectiveLevelLevelName === group) ||
+                            (groupField === 'objectiveLevelProjectName' && rowData.objectiveLevelProjectName === group) ||
+                            (groupField === 'parentName' && rowData.parentName === group)) {
                             rowCount++;
                         }
                     });
 
-                    // Add content based on the group level
-                    if (level == 0) {
-                        groupRow.append('<td colspan="9" style="background-color:#f2f1f9;font-size: 0.8rem;font-weight:400 !important;"><div class="row mb-2"><img style="width:32px;height:32px" class="ml-2 mr-2" src="../Images/initiative.png"><div class="col-md-8">' + (group == "" ? "Undefined" : "<span style='font-weight:500;color:#1DD1A1'>Initiative</span> - " + group) + ' </div><div class="col-md-1"> <span class="badge1 border border-dark text-dark">' + rowCount + '</span></div><div class="col-md-2"><small class="mb-1 d-block">Completion: ' + parseInt(averageProgress) + '%</small><div class="progress progress-md"><div class="progress-bar progress-bar-striped bg-success" role="progressbar" style="width:' + parseInt(averageProgress) + '%" aria-valuenow="' + parseInt(averageProgress) + '" aria-valuemin="0" aria-valuemax="100"></div></div></div></div></td>');
-                    } else if (level == 1) {
-                        groupRow.append('<td colspan="9" style="background-color:#f2f1f9;font-size: 0.8rem;font-weight:400 !important;"><div class="row mb-2"><img style="width:32px;height:32px" class="ml-2 mr-2" src="../Images/project.png"><div class="col-md-8">' + (group == "" ? "Undefined" : "<span style='font-weight:500;color:#1DD1A1'>Project</span> - " + group) + ' </div><div class="col-md-1"> <span class="badge1 border border-dark text-dark">' + rowCount + '</span></div><div class="col-md-2"><small class="mb-1 d-block">Completion: ' + parseInt(averageProgress) + '%</small><div class="progress progress-md"><div class="progress-bar progress-bar-striped bg-success" role="progressbar" style="width:' + parseInt(averageProgress) + '%" aria-valuenow="' + parseInt(averageProgress) + '" aria-valuemin="0" aria-valuemax="100"></div></div></div></div></td>');
+                    // Determine icon and label based on which field is being grouped
+                    var iconSrc, labelText;
+                    if (groupField === 'objectiveLevelLevelName') {
+                        iconSrc = '../Images/initiative.png';
+                        labelText = 'Initiative';
+                    } else if (groupField === 'objectiveLevelProjectName') {
+                        iconSrc = '../Images/project.png';
+                        labelText = 'Project';
+                    } else if (groupField === 'parentName') {
+                        iconSrc = '../Images/target.png';
+                        labelText = 'Target';
                     } else {
-                        groupRow.append('<td colspan="9" style="background-color:#f2f1f9;font-size: 0.8rem;font-weight:400 !important;"><div class="row mb-2"><img style="width:32px;height:32px" class="ml-2 mr-2" src="../Images/target.png"><div class="col-md-8">' + group + ' </div><div class="col-md-1"> <span class="badge1 border border-dark text-dark">' + rowCount + '</span></div><div class="col-md-2"><small class="mb-1 d-block">Completion: ' + parseInt(averageProgress) + '%</small><div class="progress progress-md"><div class="progress-bar progress-bar-striped bg-success" role="progressbar" style="width:' + parseInt(averageProgress) + '%" aria-valuenow="' + parseInt(averageProgress) + '" aria-valuemin="0" aria-valuemax="100"></div></div></div></div></td>');
+                        // Fallback based on level
+                        if (level == 0) {
+                            iconSrc = '../Images/initiative.png';
+                            labelText = 'Initiative';
+                        } else if (level == 1) {
+                            iconSrc = '../Images/project.png';
+                            labelText = 'Project';
+                        } else {
+                            iconSrc = '../Images/target.png';
+                            labelText = 'Target';
+                        }
                     }
+
+                    // Format group display text
+                    var displayText = labelText === 'Target' ? group : "<span style='font-weight:500;color:#1DD1A1'>" + labelText + "</span> - " + group;
+
+                    groupRow.append('<td colspan="9" style="background-color:#f2f1f9;font-size: 0.8rem;font-weight:400 !important;"><div class="row mb-2"><img style="width:32px;height:32px" class="ml-2 mr-2" src="' + iconSrc + '"><div class="col-md-8">' + displayText + ' </div><div class="col-md-1"> <span class="badge1 border border-dark text-dark">' + rowCount + '</span></div><div class="col-md-2"><small class="mb-1 d-block">Completion: ' + parseInt(averageProgress) + '%</small><div class="progress progress-md"><div class="progress-bar progress-bar-striped bg-success" role="progressbar" style="width:' + parseInt(averageProgress) + '%" aria-valuenow="' + parseInt(averageProgress) + '" aria-valuemin="0" aria-valuemax="100"></div></div></div></div></td>');
 
                     return groupRow;
                 }
@@ -297,7 +364,6 @@
         //});
 
         $('#ProjectsTable tbody').on('click', 'td.strategy-goal', function () {
-            debugger
             var tr = $(this).closest('tr');
             var row = dataTable1.row(tr);
             var Status = $("#Status1").val();
@@ -307,20 +373,27 @@
                 tr.removeClass('shown');
             }
             else {
-                if (dataTable1.row('.shown').length) {
-                    $('.details-control', dataTable1.row('.shown').node()).click();
-                }
-                debugger;
-                if (row.data().objective.status == 1) {
-                    //     _viewObjectiveModal.open({ id: row.data().objective.id })
-                    row.child(format1(row.data())).show();
-                    tr.addClass('shown');
-                }
+                // Add visual feedback by changing cursor and opacity
+                $(this).css('cursor', 'wait').css('opacity', '0.7');
+                var $clickedCell = $(this);
 
-                else {
-                    _workManagementModal.open({ id: row.data().spaceId });
+                setTimeout(function () {
+                    if (dataTable1.row('.shown').length) {
+                        $('.details-control', dataTable1.row('.shown').node()).click();
+                    }
+                    debugger;
+                    if (row.data().objective.status == 1) {
+                        //     _viewObjectiveModal.open({ id: row.data().objective.id })
+                        row.child(format1(row.data())).show();
+                        tr.addClass('shown');
+                    }
+                    else {
+                        _workManagementModal.open({ id: row.data().spaceId });
+                    }
 
-                }
+                    // Restore original appearance
+                    $clickedCell.css('cursor', 'pointer').css('opacity', '1');
+                }, 50);
             }
         });
         var _workManagementModal = new app.FullScreenModalManager({
@@ -486,8 +559,8 @@
                 {
                     targets: 3,
                     data: "organizationUnitDisplayName",
-                    name: "objectiveLevelId",
-                    "sortable": true,
+                    name: "OrganizationUnitDisplayName",
+                    "sortable": false,
 
 
 
@@ -588,19 +661,13 @@
         });
 
         abp.event.on('app.UpdateObjective', function (data) {
-            debugger
             UpdateObjectives(data);
-
-            dataTable1.ajax.reload();
-
-
         });
         $('#Search').click(function () {
             debugger;
             dataTable.ajax.reload();
         });
         function UpdateObjectives(data) {
-            debugger
             abp.ui.setBusy();
             _objectivesService.update({
                 id: $("#MasterRecordId").val(),
@@ -610,7 +677,7 @@
 
                 abp.notify.success(app.localize('SavedSuccessfully'));
                 $("#Ob" + $("#MasterRecordId").val()).find("td:first").trigger("click");
-                //   $("#Ob" + $("#MasterRecordId").val()).find("td:first").trigger("click");
+                $("#Ob" + $("#MasterRecordId").val()).find("td:first").trigger("click");
 
 
             }).always(function () {
@@ -619,14 +686,12 @@
         };
 
         $('#ObjectivesTable tbody').on('click', 'tr.group-start', function () {
-            debugger
             var name = $(this).data('name');
             collapsedGroups[name] = !collapsedGroups[name];
             dataTable.draw(false);
         });
 
         $('#ObjectivesTable tbody').on('click', 'td.strategy-objective', function () {
-            debugger
             var tr = $(this).closest('tr');
             var row = dataTable.row(tr);
 
@@ -635,12 +700,21 @@
                 tr.removeClass('shown');
             }
             else {
-                if (dataTable.row('.shown').length) {
-                    $('.details-control', dataTable.row('.shown').node()).click();
-                }
+                // Add visual feedback by changing cursor and opacity
+                $(this).css('cursor', 'wait').css('opacity', '0.7');
+                var $clickedCell = $(this);
 
-                row.child(format(row.data())).show();
-                tr.addClass('shown');
+                setTimeout(function () {
+                    if (dataTable.row('.shown').length) {
+                        $('.details-control', dataTable.row('.shown').node()).click();
+                    }
+
+                    row.child(format(row.data())).show();
+                    tr.addClass('shown');
+
+                    // Restore original appearance
+                    $clickedCell.css('cursor', 'pointer').css('opacity', '1');
+                }, 50);
                 //    $(".Prog").ionRangeSlider({
                 //        min: 0,
                 //        max: 100,
@@ -719,10 +793,10 @@
 
             abp.ui.setBusy();
 
-            var div = $('<div/>')
-                .addClass('loading')
-                .attr("id", "div" + id)
-                .text('Loading...');
+            var div = $('<div/>');
+            //    .addClass('loading')
+            //    .attr("id", "div" + id)
+            //    .text('Loading...');
             $.ajax({
                 type: "POST",
                 url: abp.appPath + 'App/Objectives/GetKR',
@@ -731,7 +805,7 @@
                 async: false,
                 success: function (data) {
                     debugger
-                    div.html(data).removeClass('loading');
+                    div.html(data);//.removeClass('loading');
                     abp.ui.clearBusy();
 
 
@@ -803,7 +877,7 @@
 
             if (target == "#js_pill_border_icon-13") {
                 abp.ui.setBusy();
-                debugger
+
                 $.ajax({
                     type: "POST",
                     url: abp.appPath + 'App/Objectives/GetTree',
@@ -1137,6 +1211,10 @@ $(document).ready(function () {
 
     //initialize filter
     initApp.listFilter($('#js-contacts'), $('#js-filter-contacts'));
+
+
+
+
 
 });
 

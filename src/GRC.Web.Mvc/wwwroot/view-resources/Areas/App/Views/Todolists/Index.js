@@ -2985,15 +2985,33 @@
                     console.log('Found kanban board:', kanbanBoard);
                     kanbanBoard.classList.toggle("collapsed");
 
-                    // Update icon
+                    // Check if RTL
+                    const isRTL = document.documentElement.getAttribute('dir') === 'rtl' ||
+                                  document.body.getAttribute('dir') === 'rtl';
+
+                    // Update icon based on direction
                     const icon = collapseButton.querySelector('i');
                     if (icon) {
                         if (kanbanBoard.classList.contains("collapsed")) {
-                            icon.classList.remove('uil-left-arrow-to-left');
-                            icon.classList.add('uil-arrow-from-right');
+                            if (isRTL) {
+                                // RTL: collapsed state - expand to left
+                                icon.classList.remove('uil-arrow-right');
+                                icon.classList.add('uil-arrow-left');
+                            } else {
+                                // LTR: collapsed state - expand to right
+                                icon.classList.remove('uil-arrow-left');
+                                icon.classList.add('uil-arrow-right');
+                            }
                         } else {
-                            icon.classList.remove('uil-arrow-from-right');
-                            icon.classList.add('uil-left-arrow-to-left');
+                            if (isRTL) {
+                                // RTL: expanded state - collapse to right
+                                icon.classList.remove('uil-arrow-left');
+                                icon.classList.add('uil-arrow-right');
+                            } else {
+                                // LTR: expanded state - collapse to left
+                                icon.classList.remove('uil-arrow-right');
+                                icon.classList.add('uil-arrow-left');
+                            }
                         }
                     }
                 }

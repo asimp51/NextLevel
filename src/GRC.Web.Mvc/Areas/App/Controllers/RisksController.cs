@@ -407,9 +407,17 @@ namespace GRC.Web.Areas.App.Controllers
             ChatClient chatClient = azureClient.GetChatClient("MyNextLevelAIDeployment");
             string FinishReason = "stop";
 
-            ResultCollection<StreamingChatCompletionUpdate> completionUpdates = chatClient.CompleteChatStreaming(
+            var trendValue = Trend == "fal fa-arrow-alt-up" ? "Upward" : Trend == "fal fa-arrow-alt-down" ? "Downward" : "Neutral";
+            var aiPrompt = L("AIRiskManagementSummaryPrompt") + " " +
+                          L("RiskConcern") + ": " + Hazard.Trim() + ", " +
+                          L("BaseRiskRating") + ": " + Inherent + ", " +
+                          L("ResidualRiskRating") + ": " + Residual + ", " +
+                          L("Trend") + ": " + trendValue + ", " +
+                          L("ControlEffectiveness") + ": " + Control.Trim() + ", " +
+                          L("OpenTasks") + ": " + Task.Trim() + ".";
 
-            new UserChatMessage("Write a brief 'Management Summary' (maximum 5-6 lines) along with some recommendations about the following risk: Risk Concern: " + Hazard.Trim() + ", Base Risk Rating: " + Inherent + ",Residual Risk Rating: " + Residual + " ,Trend: " + (Trend == "fal fa-arrow-alt-up" ? "Upward" : Trend == "fal fa-arrow-alt-down" ? "Downward" : "Neutral") + ",Control Effectiveness: " + Control.Trim() + ",Open Tasks: " + Task.Trim() + ".")
+            ResultCollection<StreamingChatCompletionUpdate> completionUpdates = chatClient.CompleteChatStreaming(
+            new UserChatMessage(aiPrompt)
         );
 
             foreach (StreamingChatCompletionUpdate completionUpdate in completionUpdates)
