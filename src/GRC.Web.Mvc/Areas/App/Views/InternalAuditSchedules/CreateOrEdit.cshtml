@@ -18,6 +18,12 @@
 {
     <link rel="stylesheet" href="/lib/Groupable-Searchable-Dual-Listbox-Transfer/icon_font/css/icon_font.css">
     <link rel="stylesheet" href="/lib/Groupable-Searchable-Dual-Listbox-Transfer/css/jquery.transfer.css">
+
+    @* RTL Support for Arabic and other RTL languages *@
+    @if (GRC.Localization.CultureHelper.IsRtl)
+    {
+        <link rel="stylesheet" href="/lib/Groupable-Searchable-Dual-Listbox-Transfer/css/jquery.transfer-rtl.css">
+    }
 }
 
 <div class="subheader">

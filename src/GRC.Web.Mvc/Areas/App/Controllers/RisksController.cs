@@ -577,6 +577,7 @@ namespace GRC.Web.Areas.App.Controllers
             viewModel.TotalTasksCount = allTasks.Count;
             viewModel.CompletedTasksCount = allTasks.Count(t => t.Status == 3);
             viewModel.PendingTasksCount = allTasks.Count(t => t.Status == 1);
+            viewModel.Tasks = allTasks;
             viewModel.TasksBreakdown = new TasksBreakdownData
             {
                 Completed = allTasks.Count(t => t.Status == 3), // Completed
@@ -834,6 +835,7 @@ namespace GRC.Web.Areas.App.Controllers
             viewModel.TotalTasksCount = allTasks.Count;
             viewModel.CompletedTasksCount = allTasks.Count(t => t.Status == 3);
             viewModel.PendingTasksCount = allTasks.Count(t => t.Status == 1);
+            viewModel.Tasks = allTasks;
             viewModel.TasksBreakdown = new TasksBreakdownData
             {
                 Completed = allTasks.Count(t => t.Status == 3), // Completed
