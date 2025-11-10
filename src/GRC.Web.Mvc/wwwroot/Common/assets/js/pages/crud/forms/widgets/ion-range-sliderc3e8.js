@@ -53,7 +53,7 @@ var KTIONRangeSlider = function () {
             min: -90,
             max: 90,
             from: 0,
-            postfix: "°"
+            postfix: "Â°"
         });
 
         // using text

@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _businessImpactsService = abp.services.app.businessImpacts;
 

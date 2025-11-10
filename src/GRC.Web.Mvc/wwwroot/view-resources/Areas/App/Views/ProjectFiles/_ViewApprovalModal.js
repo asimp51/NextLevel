@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.ViewApprovalModal = function () {
 
         var _projectFilesService = abp.services.app.projectFiles;

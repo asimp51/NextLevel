@@ -1,4 +1,4 @@
-﻿/**
+ï»¿/**
  * app.ResourceLoader can be used to load scripts when needed.
  * It ensures that every script is only loaded once.
  */

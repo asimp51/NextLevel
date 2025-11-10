@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     app.modals.CreateOrEditRoleModal = function () {
 
         var _modalManager;

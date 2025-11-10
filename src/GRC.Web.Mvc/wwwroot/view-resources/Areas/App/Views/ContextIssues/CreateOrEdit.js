@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _contextIssuesService = abp.services.app.contextIssues;
 

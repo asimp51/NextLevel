@@ -1,4 +1,4 @@
-﻿(function (factory) {
+ï»¿(function (factory) {
   typeof define === 'function' && define.amd ? define(factory) :
   factory();
 })((function () { 'use strict';
@@ -342,19 +342,19 @@ function createIsDraggingHandler(kanbanEl) {
                     name: "Status",
                     render: function (Status) {
                         if (Status == 1) {
-                            return '<span>🆕 New</span>';
+                            return '<span>ðŸ†• New</span>';
                         }
                         if (Status == 2) {
-                            return '<span>🏃‍ In Progress</span>';
+                            return '<span>ðŸƒâ€ In Progress</span>';
                         }
                         if (Status == 3) {
-                            return '<span>🚩 On Hold</span>';
+                            return '<span>ðŸš© On Hold</span>';
                         }
                         if (Status == 4) {
-                            return '<span>✅  Completed</span>';
+                            return '<span>âœ…  Completed</span>';
                         }
                         else {
-                            return '<span>⏰  Overdue</span>';
+                            return '<span>â°  Overdue</span>';
                         }
 
 
@@ -661,24 +661,24 @@ function createIsDraggingHandler(kanbanEl) {
             }
             var profileId;
             if (state.id == 1) {
-                profileId = '<span>🆕 ' + state.text + '</span>'
+                profileId = '<span>ðŸ†• ' + state.text + '</span>'
 
             }
             else if (state.id == 2) {
-                profileId = '<span>🏃‍ ' + state.text + '</span>'
+                profileId = '<span>ðŸƒâ€ ' + state.text + '</span>'
 
             }
             else if (state.id == 3) {
-                profileId = '<span>🚩 ' + state.text + '</span>'
+                profileId = '<span>ðŸš© ' + state.text + '</span>'
 
             }
             else if (state.id == 4) {
-                profileId = '<span>✅  ' + state.text + '</span>'
+                profileId = '<span>âœ…  ' + state.text + '</span>'
 
             }
             else {
 
-                profileId = '<span>⏰  ' + state.text + '</span>';
+                profileId = '<span>â°  ' + state.text + '</span>';
 
             }
 
@@ -1464,12 +1464,12 @@ function createIsDraggingHandler(kanbanEl) {
                 dataTable.ajax.reload();
                 const today = new Date();
 
-                // ✅ Get the first day of the current week (Sunday)
+                // âœ… Get the first day of the current week (Sunday)
                 const firstDay = new Date(
                     today.setDate(today.getDate() - today.getDay()),
                 );
 
-                // ✅ Get the last day of the current week (Saturday)
+                // âœ… Get the last day of the current week (Saturday)
                 const lastDay = new Date(
                     today.setDate(today.getDate() - today.getDay() + 6),
                 );
@@ -2211,12 +2211,12 @@ function createIsDraggingHandler(kanbanEl) {
             else if (filterId == 4) {
                 const today = new Date();
 
-                // ✅ Get the first day of the current week (Sunday)
+                // âœ… Get the first day of the current week (Sunday)
                 const firstDay = new Date(
                     today.setDate(today.getDate() - today.getDay()),
                 );
 
-                // ✅ Get the last day of the current week (Saturday)
+                // âœ… Get the last day of the current week (Saturday)
                 const lastDay = new Date(
                     today.setDate(today.getDate() - today.getDay() + 6),
                 );

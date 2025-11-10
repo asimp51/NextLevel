@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.CreateOrEditProjectSubTypeModal = function () {
 
         var _projectSubTypesService = abp.services.app.projectSubTypes;

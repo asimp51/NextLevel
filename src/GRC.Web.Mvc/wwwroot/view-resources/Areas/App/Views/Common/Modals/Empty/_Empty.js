@@ -1,4 +1,4 @@
-﻿(function($) {
+(function($) {
     app.modals.YOUR_MODAL_NAME_HERE = function () {
 
         var _modalManager;

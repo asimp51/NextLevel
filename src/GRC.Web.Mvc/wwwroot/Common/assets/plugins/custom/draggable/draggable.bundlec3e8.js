@@ -7798,7 +7798,7 @@ var store = global[SHARED] || (global[SHARED] = {});
 })('versions', []).push({
   version: core.version,
   mode: __webpack_require__(21) ? 'pure' : 'global',
-  copyright: '© 2018 Denis Pushkarev (zloirock.ru)'
+  copyright: 'Â© 2018 Denis Pushkarev (zloirock.ru)'
 });
 
 

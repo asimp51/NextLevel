@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _contextImpactsService = abp.services.app.contextImpacts;
 

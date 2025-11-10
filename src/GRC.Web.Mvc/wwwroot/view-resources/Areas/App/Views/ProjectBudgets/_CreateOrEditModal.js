@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.CreateOrEditProjectBudgetModal = function () {
 
         var _projectBudgetsService = abp.services.app.projectBudgets;

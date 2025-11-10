@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     app.modals.CreateOrEditDynamicParameterValueModal = function () {
         var _modalManager;
         var _dynamicParameterValueAppServices = abp.services.app.dynamicParameterValue;

@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _tblPreOperationalChecksService = abp.services.app.tblPreOperationalChecks;
 

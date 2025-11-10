@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.ViewFormBuilderModal = function () {
 
         var _formEntriesService = abp.services.app.formEntries;

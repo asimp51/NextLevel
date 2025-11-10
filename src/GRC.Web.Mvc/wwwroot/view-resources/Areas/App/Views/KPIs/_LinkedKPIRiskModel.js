@@ -1,4 +1,4 @@
-﻿
+ï»¿
 (function ($) {
     app.modals.OpenKRIModal = function () {
         var _$kpIsTable = $('#KPIsTable');
@@ -163,17 +163,17 @@
 								},
 								3:
 								{
-									'title': '€',
+									'title': 'â‚¬',
 									//	'class': 'label kt-badge kt-badge--danger kt-badge--inline'
 								},
 								4:
 								{
-									'title': '£',
+									'title': 'Â£',
 									//	'class': 'label kt-badge kt-badge--info kt-badge--inline'
 								},
 								5:
 								{
-									'title': '¥',
+									'title': 'Â¥',
 									//	'class': 'label kt-badge kt-badge--warning kt-badge--inline'
 								},
 								6:

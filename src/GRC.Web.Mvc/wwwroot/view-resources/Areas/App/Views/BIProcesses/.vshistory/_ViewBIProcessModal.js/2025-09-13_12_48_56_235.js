@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.ViewBIProcessModal = function () {
 
         var _biProcessesService = abp.services.app.bIProcesses;

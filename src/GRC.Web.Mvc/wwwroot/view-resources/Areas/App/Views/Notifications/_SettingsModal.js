@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     app.modals.NotificationSettingsModal = function () {
 
         var _notificationAppService = abp.services.app.notification;

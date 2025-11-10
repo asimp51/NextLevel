@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.LoginAttemptsModal = function () {
 
         var _modalManager;

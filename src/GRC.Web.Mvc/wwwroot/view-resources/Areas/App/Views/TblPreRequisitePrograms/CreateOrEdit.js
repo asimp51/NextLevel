@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _tblPreRequisiteProgramsService = abp.services.app.tblPreRequisitePrograms;
 

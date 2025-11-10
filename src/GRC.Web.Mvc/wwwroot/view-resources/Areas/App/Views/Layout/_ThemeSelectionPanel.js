@@ -1,4 +1,4 @@
-﻿$(function () {
+ï»¿$(function () {
     var _uiCustomizationSettingsService = abp.services.app.uiCustomizationSettings;
 
     var quickSidebarOffCanvas = new KTOffcanvas('kt_theme_selection_panel', {

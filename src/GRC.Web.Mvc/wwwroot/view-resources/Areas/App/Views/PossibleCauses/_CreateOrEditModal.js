@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.CreateOrEditPossibleCauseModal = function () {
 
         var _possibleCausesService = abp.services.app.possibleCauses;

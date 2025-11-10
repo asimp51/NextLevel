@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.CreateOrEditProjectTagModal = function () {
 
         var _projectTagsService = abp.services.app.projectTags;

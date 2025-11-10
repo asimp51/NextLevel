@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.CreateOrEditLocationModal = function () {
 
         var _locationsService = abp.services.app.locations;

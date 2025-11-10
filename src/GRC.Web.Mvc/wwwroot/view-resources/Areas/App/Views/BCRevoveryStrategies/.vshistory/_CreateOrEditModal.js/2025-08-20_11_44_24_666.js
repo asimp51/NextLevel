@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.CreateOrEditBCRevoveryStrategyModal = function () {
 
         var _bcRevoveryStrategiesService = abp.services.app.bCRevoveryStrategies;

@@ -1,4 +1,4 @@
-﻿(function ($) {
+(function ($) {
     app.modals.CreateOrEditCalenderEventModal = function () {
 
         var _calenderEventsService = abp.services.app.calenderEvents;

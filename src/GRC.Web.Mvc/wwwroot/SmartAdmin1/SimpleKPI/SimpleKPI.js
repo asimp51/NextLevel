@@ -1,4 +1,4 @@
-﻿/*! jQuery v3.5.1 | (c) JS Foundation and other contributors | jquery.org/license */
+ï»¿/*! jQuery v3.5.1 | (c) JS Foundation and other contributors | jquery.org/license */
 !function (e, t) {
     "use strict";
     "object" == typeof module && "object" == typeof module.exports ? module.exports = e.document ? t(e, !0) : function (e) {
@@ -6118,7 +6118,7 @@
         V.uniqueSort || (V.uniqueSort = V.unique),
         V.escapeSelector || (Q = /([\0-\x1f\x7f]|^-?\d)|^-$|[^\x80-\uFFFF\w-]/g,
             J = function (t, e) {
-                return e ? "\0" === t ? "�" : t.slice(0, -1) + "\\" + t.charCodeAt(t.length - 1).toString(16) + " " : "\\" + t
+                return e ? "\0" === t ? "ï¿½" : t.slice(0, -1) + "\\" + t.charCodeAt(t.length - 1).toString(16) + " " : "\\" + t
             }
             ,
             V.escapeSelector = function (t) {
@@ -37639,7 +37639,7 @@ Number.formatFunctions = {
                             })
                         } else {
                             var s = l.doc.createElement("i");
-                            s.title = "Raphaël Colour Picker",
+                            s.title = "RaphaÃ«l Colour Picker",
                                 s.style.display = "none",
                                 l.doc.body.appendChild(s),
                                 it = ht(function (t) {
@@ -37687,7 +37687,7 @@ Number.formatFunctions = {
                     function ht(t, e, r) {
                         return function i() {
                             var n = Array.prototype.slice.call(arguments, 0)
-                                , a = n.join("␀")
+                                , a = n.join("â€")
                                 , s = i.cache = i.cache || {}
                                 , l = i.count = i.count || [];
                             return s[o](a) ? (function (t, e) {
@@ -37877,7 +37877,7 @@ Number.formatFunctions = {
                                 "%" == l[1].slice(-1) && (i *= 2.55),
                                 n = P(l[2]),
                                 "%" == l[2].slice(-1) && (n *= 2.55),
-                                ("deg" == l[0].slice(-3) || "°" == l[0].slice(-1)) && (r /= 360),
+                                ("deg" == l[0].slice(-3) || "Â°" == l[0].slice(-1)) && (r /= 360),
                                 "hsba" == h[1].toLowerCase().slice(0, 4) && (a = P(l[3])),
                                 l[3] && "%" == l[3].slice(-1) && (a /= 100),
                                 e.hsb2rgb(r, i, n, a)) : h[6] ? (l = h[6][x](D),
@@ -37887,7 +37887,7 @@ Number.formatFunctions = {
                                     "%" == l[1].slice(-1) && (i *= 2.55),
                                     n = P(l[2]),
                                     "%" == l[2].slice(-1) && (n *= 2.55),
-                                    ("deg" == l[0].slice(-3) || "°" == l[0].slice(-1)) && (r /= 360),
+                                    ("deg" == l[0].slice(-3) || "Â°" == l[0].slice(-1)) && (r /= 360),
                                     "hsla" == h[1].toLowerCase().slice(0, 4) && (a = P(l[3])),
                                     l[3] && "%" == l[3].slice(-1) && (a /= 100),
                                     e.hsl2rgb(r, i, n, a)) : ((h = {
@@ -38205,7 +38205,7 @@ Number.formatFunctions = {
                         ,
                         e._removedFactory = function (e) {
                             return function () {
-                                t("raphael.log", null, "Raphaël: you are calling to method “" + e + "” of removed object", e)
+                                t("raphael.log", null, "RaphaÃ«l: you are calling to method â€œ" + e + "â€ of removed object", e)
                             }
                         }
                         ;
@@ -39222,7 +39222,7 @@ Number.formatFunctions = {
                         i.top = i.bottom = null,
                         i.raphael = e;
                     function Ht() {
-                        return this.x + g + this.y + g + this.width + " × " + this.height
+                        return this.x + g + this.y + g + this.width + " Ã— " + this.height
                     }
                     i.getElementByPoint = function (t, e) {
                         var r, i, n, a, s, o, h, u = this.canvas, c = l.doc.elementFromPoint(t, e);
@@ -39895,7 +39895,7 @@ Number.formatFunctions = {
                         t.on("raphael.remove", se),
                         t.on("raphael.clear", se),
                         Yt.toString = function () {
-                            return "Raphaël’s object"
+                            return "RaphaÃ«lâ€™s object"
                         }
                         ;
                     var oe, le, he = function (t) {
@@ -40025,7 +40025,7 @@ Number.formatFunctions = {
                         }
                         ,
                         ue.toString = function () {
-                            return "Raphaël‘s set"
+                            return "RaphaÃ«lâ€˜s set"
                         }
                         ,
                         ue.glow = function (t) {
@@ -40441,7 +40441,7 @@ Number.formatFunctions = {
                             }
                             , g = {};
                         t.toString = function () {
-                            return "Your browser supports SVG.\nYou are running Raphaël " + this.version
+                            return "Your browser supports SVG.\nYou are running RaphaÃ«l " + this.version
                         }
                             ;
                         var v = function (i, n) {
@@ -41399,7 +41399,7 @@ Number.formatFunctions = {
                                 for (var e = this.canvas; e.firstChild;)
                                     e.removeChild(e.firstChild);
                                 this.bottom = this.top = null,
-                                    (this.desc = v("desc")).appendChild(t._g.doc.createTextNode("Created with Raphaël " + t.version)),
+                                    (this.desc = v("desc")).appendChild(t._g.doc.createTextNode("Created with RaphaÃ«l " + t.version)),
                                     e.appendChild(this.desc),
                                     e.appendChild(this.defs = v("defs"))
                             }
@@ -41510,7 +41510,7 @@ Number.formatFunctions = {
                                 }
                             };
                         t.toString = function () {
-                            return "Your browser doesn’t support SVG. Falling down to VML.\nYou are running Raphaël " + this.version
+                            return "Your browser doesnâ€™t support SVG. Falling down to VML.\nYou are running RaphaÃ«l " + this.version
                         }
                             ;
                         var k, B = function (t, e, i) {

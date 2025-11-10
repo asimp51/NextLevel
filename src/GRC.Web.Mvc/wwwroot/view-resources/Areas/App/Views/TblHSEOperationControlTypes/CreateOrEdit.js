@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _tblHSEOperationControlTypesService = abp.services.app.tblHSEOperationControlTypes;
 

@@ -1,4 +1,4 @@
-﻿var SimpleKPI, $ske;
+ï»¿var SimpleKPI, $ske;
 (function (n) {
     var t;
     (function (t) {

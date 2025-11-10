@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.CreateOrEditFormFileModal = function () {
 
         var _formFilesService = abp.services.app.formFiles;

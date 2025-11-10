@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
     app.modals.InactivityControllerNotifyModal = function () {
         var that = this;
         var $countDownHolder;

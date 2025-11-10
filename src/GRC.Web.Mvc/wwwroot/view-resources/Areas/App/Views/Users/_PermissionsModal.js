@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     app.modals.UserPermissionsModal = function() {
 
         var _userService = abp.services.app.user;

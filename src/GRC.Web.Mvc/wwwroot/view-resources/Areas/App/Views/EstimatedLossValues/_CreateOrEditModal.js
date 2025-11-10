@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.CreateOrEditEstimatedLossValueModal = function () {
 
         var _estimatedLossValuesService = abp.services.app.estimatedLossValues;

@@ -1,4 +1,4 @@
-﻿var KeyValueListManager = (function ($) {
+var KeyValueListManager = (function ($) {
     return function () {
         let _args;
         let _keyValueItems = [];

@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.ViewBIProcessModal = function () {
 
         var _biProcessesService = abp.services.app.bIProcesses;
@@ -150,7 +150,7 @@
                         background-color: #9467bd;
                     }
                     .legend-line::after {
-                        content: "→";
+                        content: "â†’";
                         position: absolute;
                         right: -12px;
                         top: -8px;
@@ -184,8 +184,8 @@
 
                     <div class="info-panel">
                         <strong>How to read:</strong>
-                        <span style="color: #1f77b4">Blue arrows (→)</span> show UPSTREAM dependencies.
-                        <span style="color: #d62728">Red arrows (→)</span> show DOWNSTREAM dependencies.
+                        <span style="color: #1f77b4">Blue arrows (â†’)</span> show UPSTREAM dependencies.
+                        <span style="color: #d62728">Red arrows (â†’)</span> show DOWNSTREAM dependencies.
                         <span style="color: #9467bd">Purple dashed arrows</span> show external supplier relationships.
                     </div>
 

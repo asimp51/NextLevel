@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _tblFSConditionsService = abp.services.app.tblFSConditions;
 

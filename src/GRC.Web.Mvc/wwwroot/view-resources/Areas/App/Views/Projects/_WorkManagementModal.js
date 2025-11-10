@@ -1,4 +1,4 @@
-﻿var _projectsService = abp.services.app.projects;
+ï»¿var _projectsService = abp.services.app.projects;
 var _taskStatusesService = abp.services.app.taskStatuses;
 var _risksService = abp.services.app.risks;
         var _analyticsTwelvesService = abp.services.app.analyticsTwelves;

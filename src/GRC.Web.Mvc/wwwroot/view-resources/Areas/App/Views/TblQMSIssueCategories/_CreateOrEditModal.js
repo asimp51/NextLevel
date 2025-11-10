@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.CreateOrEditTblQMSIssueCategoryModal = function () {
 
         var _issueCategoriesService = abp.services.app.issueCategories;

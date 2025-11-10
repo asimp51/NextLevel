@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.OpenCorrectiveActionModal = function () {
 
         var _correctiveActionsService = abp.services.app.correctiveActions;

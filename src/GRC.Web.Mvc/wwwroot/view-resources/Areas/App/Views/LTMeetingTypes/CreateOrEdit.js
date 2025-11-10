@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _ltMeetingTypesService = abp.services.app.lTMeetingTypes;
 

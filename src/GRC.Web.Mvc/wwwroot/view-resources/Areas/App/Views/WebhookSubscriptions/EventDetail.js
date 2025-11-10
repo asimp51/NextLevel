@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _table = $('#WebhookEventDetailSendAttemptsTable');
         var _webhookSendAttemptService = abp.services.app.webhookSendAttempt;

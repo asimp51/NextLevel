@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.BusinessImpactsDependencyModal = function () {
 
         var _businessImpactsService = abp.services.app.businessImpacts;
@@ -1227,7 +1227,7 @@
 
         // Load services for selected vendors
         function LoadServicesForVendors(vendorIds) {
-            console.log('🔥 LoadServicesForVendors called with:', vendorIds);
+            console.log('ðŸ”¥ LoadServicesForVendors called with:', vendorIds);
 
             if (!vendorIds || vendorIds.length === 0) {
                 console.log('No vendors selected - disabling services dropdown');

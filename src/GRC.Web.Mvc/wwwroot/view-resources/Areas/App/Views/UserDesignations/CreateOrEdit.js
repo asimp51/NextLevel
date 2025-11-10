@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _userDesignationsService = abp.services.app.userDesignations;
 

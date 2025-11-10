@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     app.PasswordComplexityHelper = function () {
 
         function reviver(key, val) {

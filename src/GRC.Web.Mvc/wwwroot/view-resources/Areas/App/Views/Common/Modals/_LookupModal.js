@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
     app.modals.LookupModal = function () {
 
         var _modalManager;

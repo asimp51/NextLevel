@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.CreateOrEditDocumentViewRightModal = function () {
 
         var _documentViewRightsService = abp.services.app.documentViewRights;

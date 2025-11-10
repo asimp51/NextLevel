@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _tblQMSAuditCriteriasService = abp.services.app.tblQMSAuditCriterias;
 

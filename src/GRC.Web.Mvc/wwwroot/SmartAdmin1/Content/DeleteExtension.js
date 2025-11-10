@@ -1,4 +1,4 @@
-﻿function DeleteDashboardExtension(dashboardControl) {
+Ã¯Â»Â¿function DeleteDashboardExtension(dashboardControl) {
     this._dashboardControl = dashboardControl;
     this.name = "dxdde-delete-dashboard";
     this._menuItem = {

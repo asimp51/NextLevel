@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _tblQMSIssueTypesService = abp.services.app.tblQMSIssueTypes;
 

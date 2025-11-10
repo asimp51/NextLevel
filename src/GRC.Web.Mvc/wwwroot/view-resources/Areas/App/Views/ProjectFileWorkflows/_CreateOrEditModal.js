@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.CreateOrEditProjectFileWorkflowModal = function () {
 
         var _projectFileWorkflowsService = abp.services.app.projectFileWorkflows;

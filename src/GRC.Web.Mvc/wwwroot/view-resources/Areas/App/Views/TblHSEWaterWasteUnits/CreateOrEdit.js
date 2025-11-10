@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _tblHSEWaterWasteUnitsService = abp.services.app.tblHSEWaterWasteUnits;
 

@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _legendKeysService = abp.services.app.legendKeys;
 

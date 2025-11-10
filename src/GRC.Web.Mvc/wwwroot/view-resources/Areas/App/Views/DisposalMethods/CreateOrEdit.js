@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _disposalMethodsService = abp.services.app.disposalMethods;
 

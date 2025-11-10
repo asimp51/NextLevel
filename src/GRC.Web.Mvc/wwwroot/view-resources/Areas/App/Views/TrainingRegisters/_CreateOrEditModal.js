@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.CreateOrEditTrainingRegisterModal = function () {
 
         var _trainingRegistersService = abp.services.app.trainingRegisters;

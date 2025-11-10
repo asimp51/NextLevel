@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _tblHSEAirEmissionAdditionalControlsService = abp.services.app.tblHSEAirEmissionAdditionalControls;
 

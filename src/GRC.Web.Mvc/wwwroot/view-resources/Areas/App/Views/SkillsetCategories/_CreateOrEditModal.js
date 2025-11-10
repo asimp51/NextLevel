@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.CreateOrEditSkillsetCategoryModal = function () {
 
         var _skillsetCategoriesService = abp.services.app.skillsetCategories;

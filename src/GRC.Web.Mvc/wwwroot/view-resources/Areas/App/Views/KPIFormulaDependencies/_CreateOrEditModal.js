@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.CreateOrEditKPIFormulaDependencyModal = function () {
 
         var _kpiFormulaDependenciesService = abp.services.app.kpiFormulaDependencies;

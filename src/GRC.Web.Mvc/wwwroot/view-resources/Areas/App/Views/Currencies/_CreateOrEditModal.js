@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.CreateOrEditCurrencyModal = function () {
 
         var _currenciesService = abp.services.app.currencies;

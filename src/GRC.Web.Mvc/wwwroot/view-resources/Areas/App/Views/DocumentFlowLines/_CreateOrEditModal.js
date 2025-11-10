@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.CreateOrEditDocumentFlowLineModal = function () {
 
         var _documentFlowLinesService = abp.services.app.documentFlowLines;

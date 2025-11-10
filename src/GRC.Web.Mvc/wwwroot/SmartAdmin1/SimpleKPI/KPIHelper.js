@@ -1,4 +1,4 @@
-﻿var Helper, SimpleKPI, $s;
+ï»¿var Helper, SimpleKPI, $s;
 (function (n) {
     var t;
     (function (n) {
@@ -11,8 +11,8 @@
                     r.setAttribute("data-id", n);
                     r.appendChild(document.createTextNode("[" + i + "]"));
                     t.range && t.range.isValid() || (t.range = rangy.createRangyRange());
-                    u = document.createTextNode(" ");
-                    f = document.createTextNode(" ");
+                    u = document.createTextNode("Â ");
+                    f = document.createTextNode("Â ");
                     t.range.deleteContents();
                     t.range.insertNode(u);
                     t.range.setStartAfter(u);
@@ -63,7 +63,7 @@
                     }))
             }
             return n.prototype.setText = function (n) {
-                var i = document.createTextNode(" " + n + " "), t;
+                var i = document.createTextNode("Â " + n + "Â "), t;
                 this.range && this.range.isValid() || (this.range = rangy.createRangyRange(this.input));
                 this.range.deleteContents();
                 this.range.insertNode(i);

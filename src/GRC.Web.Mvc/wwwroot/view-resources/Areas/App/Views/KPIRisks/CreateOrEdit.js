@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _kpiRisksService = abp.services.app.kpiRisks;
 

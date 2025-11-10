@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _ltProcessesService = abp.services.app.lTProcesses;
 

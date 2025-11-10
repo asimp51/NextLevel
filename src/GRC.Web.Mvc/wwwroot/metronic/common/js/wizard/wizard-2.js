@@ -1,4 +1,4 @@
-﻿"use strict";
+Ã¯Â»Â¿"use strict";
 
 // Class definition
 var KTWizard2 = function () {

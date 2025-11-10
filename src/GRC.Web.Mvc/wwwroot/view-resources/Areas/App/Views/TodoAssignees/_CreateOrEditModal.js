@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.CreateOrEditTodoAssigneeModal = function () {
 
         var _todoAssigneesService = abp.services.app.todoAssignees;

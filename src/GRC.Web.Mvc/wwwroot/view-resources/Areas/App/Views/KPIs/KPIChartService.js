@@ -5,7 +5,7 @@
  *
  * Features:
  * - Line, Column, Area, Gauge, Pie charts
- * - Interactive drill-down (Year → Quarter → Month → Week → Day)
+ * - Interactive drill-down (Year â†’ Quarter â†’ Month â†’ Week â†’ Day)
  * - Target and average plot lines
  * - Plot bands for above/below target zones
  * - Comparison charts (2 KPIs side-by-side)
@@ -174,7 +174,7 @@ var KPIChartService = (function () {
         });
 
         // Currency symbols (prefix)
-        if (metric === '$' || metric === '€' || metric === '£' || metric === '¥') {
+        if (metric === '$' || metric === 'â‚¬' || metric === 'Â£' || metric === 'Â¥') {
             return metric + formatted;
         }
 

@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _meetingAttendeesService = abp.services.app.meetingAttendees;
 

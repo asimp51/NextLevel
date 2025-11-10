@@ -23,7 +23,7 @@
         $(document).ready(function () {
             currentSubClauseId = parseInt($("#ChecklistSubClauseId").val()) || 0;
             previousSubClauseId = parseInt($("#OldChecklistSubClauseId").val()) || 0;
-            console.log('✅ Clause-based audit initialized:', { currentSubClauseId, previousSubClauseId });
+            console.log('âœ… Clause-based audit initialized:', { currentSubClauseId, previousSubClauseId });
         });
 
         var config = {
@@ -193,8 +193,8 @@
               - Prevents conflicts when switching between tabs
 
            === renderPageButton(pageNum) - Line 208 ===
-           1. Checks: if pageNum === currentPage → Blue button (active)
-           2. Checks: if pageNum in answeredPages → Green button with checkmark
+           1. Checks: if pageNum === currentPage â†’ Blue button (active)
+           2. Checks: if pageNum in answeredPages â†’ Green button with checkmark
            3. Otherwise: Gray button (unanswered)
            4. Returns HTML for button
 
@@ -478,21 +478,21 @@
 
             // Validate required fields (in view mode, planId and internalAuditPlanChecklistId are optional)
             if (!ckId) {
-                console.error('❌ VALIDATION FAILED: ChecklistSubClauseId (ckId) is missing or 0');
+                console.error('âŒ VALIDATION FAILED: ChecklistSubClauseId (ckId) is missing or 0');
                 console.error('Hidden field #ChecklistSubClauseId value:', $("#ChecklistSubClauseId").val());
                 abp.message.error('Missing required fields for navigation: ChecklistSubClauseId is missing');
                 return;
             }
 
             if (!isViewMode && (!planId || !internalAuditPlanChecklistId)) {
-                console.error('❌ VALIDATION FAILED: In EDIT mode but missing planId or internalAuditPlanChecklistId');
+                console.error('âŒ VALIDATION FAILED: In EDIT mode but missing planId or internalAuditPlanChecklistId');
                 console.error('Edit mode requires planId and internalAuditPlanChecklistId');
                 console.error('Current values:', { planId: planId, internalAuditPlanChecklistId: internalAuditPlanChecklistId, isViewMode: isViewMode });
                 abp.message.error('Missing required fields for navigation: planId or checklistId missing (edit mode)');
                 return;
             }
 
-            console.log('✅ Validation passed - proceeding with navigation');
+            console.log('âœ… Validation passed - proceeding with navigation');
 
             // Set navigation lock
             isNavigating = true;

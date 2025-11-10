@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
     app.modals.EntityTypeHistoryModal = function () {
 
         var _modalManager;

@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.CreateOrEditStrategyModal = function () {
 
         var _objectivesService = abp.services.app.objectives;

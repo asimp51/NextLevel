@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     var _applicationPrefix = "Mvc";
     app.modals.AddWidgetModal = function () {
 

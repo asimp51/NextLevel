@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
 
         // Initialize page
@@ -1166,9 +1166,9 @@
 
                         if (!alreadyExists) {
                             uniqueDepartmentIds.push(dep.departmentId);
-                            console.log('  → Added unique department ID:', dep.departmentId, '(', dep.departmentName, ')');
+                            console.log('  â†’ Added unique department ID:', dep.departmentId, '(', dep.departmentName, ')');
                         } else {
-                            console.log('  → Department ID', dep.departmentId, 'already exists, skipping');
+                            console.log('  â†’ Department ID', dep.departmentId, 'already exists, skipping');
                         }
                     }
 
@@ -1187,9 +1187,9 @@
 
                         if (!procAlreadyExists) {
                             uniqueProcessIds.push(dep.processId);
-                            console.log('  → Added unique process ID:', dep.processId, '(', dep.processTitle, ')');
+                            console.log('  â†’ Added unique process ID:', dep.processId, '(', dep.processTitle, ')');
                         } else {
-                            console.log('  → Process ID', dep.processId, 'already exists, skipping');
+                            console.log('  â†’ Process ID', dep.processId, 'already exists, skipping');
                         }
                     }
                 }
@@ -1209,7 +1209,7 @@
                     .filter(function (id) { return id != null && id !== ''; })
                     .map(function (id) {
                         var num = parseInt(id, 10);
-                        console.log('Converting department ID:', id, '→', num);
+                        console.log('Converting department ID:', id, 'â†’', num);
                         return num;
                     })
                     .filter(function (num) { return !isNaN(num); });
@@ -1409,9 +1409,9 @@
 
                         if (!alreadyExists) {
                             uniqueDepartmentIds.push(dep.departmentId);
-                            console.log('  → Added unique downstream department ID:', dep.departmentId, '(', dep.departmentName, ')');
+                            console.log('  â†’ Added unique downstream department ID:', dep.departmentId, '(', dep.departmentName, ')');
                         } else {
-                            console.log('  → Downstream department ID', dep.departmentId, 'already exists, skipping');
+                            console.log('  â†’ Downstream department ID', dep.departmentId, 'already exists, skipping');
                         }
                     }
 
@@ -1430,9 +1430,9 @@
 
                         if (!procAlreadyExists) {
                             uniqueProcessIds.push(dep.processId);
-                            console.log('  → Added unique downstream process ID:', dep.processId, '(', dep.processTitle, ')');
+                            console.log('  â†’ Added unique downstream process ID:', dep.processId, '(', dep.processTitle, ')');
                         } else {
-                            console.log('  → Downstream process ID', dep.processId, 'already exists, skipping');
+                            console.log('  â†’ Downstream process ID', dep.processId, 'already exists, skipping');
                         }
                     }
                 }
@@ -1452,7 +1452,7 @@
                     .filter(function (id) { return id != null && id !== ''; })
                     .map(function (id) {
                         var num = parseInt(id, 10);
-                        console.log('Converting department ID:', id, '→', num);
+                        console.log('Converting department ID:', id, 'â†’', num);
                         return num;
                     })
                     .filter(function (num) { return !isNaN(num); });

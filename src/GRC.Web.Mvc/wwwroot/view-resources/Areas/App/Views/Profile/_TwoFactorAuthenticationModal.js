@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     app.modals.TwoFactorAuthenticationModal = function () {
 
         let _modalManager;

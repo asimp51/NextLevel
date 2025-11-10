@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _organizationalChartsService = abp.services.app.organizationalCharts;
 

@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
   app.modals.RemoveAuthenticatorModal = function () {
     let _profileService = abp.services.app.profile;
 

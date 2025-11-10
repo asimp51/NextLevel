@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     //Custom validation type for tenancy name
     $.validator.addMethod("tenancyNameRegex", function (value, element, regexpr) {
         return regexpr.test(value);

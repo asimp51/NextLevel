@@ -1,4 +1,4 @@
-﻿(function ($) {
+(function ($) {
     app.modals.CreateOrEditBIDepartmentModal = function () {
 
         var _biDepartmentsService = abp.services.app.biDepartments;

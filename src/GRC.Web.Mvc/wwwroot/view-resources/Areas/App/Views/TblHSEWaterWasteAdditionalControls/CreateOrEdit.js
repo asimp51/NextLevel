@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _tblHSEWaterWasteAdditionalControlsService = abp.services.app.tblHSEWaterWasteAdditionalControls;
 

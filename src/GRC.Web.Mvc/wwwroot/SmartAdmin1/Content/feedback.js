@@ -1,4 +1,4 @@
-﻿window.dxDemo = window.dxDemo || {};
+Ã¯Â»Â¿window.dxDemo = window.dxDemo || {};
 
 dxDemo.Feedback = (function() {
     var _getCookieValue = function(name) {
@@ -66,7 +66,7 @@ dxDemo.Feedback = (function() {
             var baseName = baseDemoName + ".",
                 version = ".v" + (DevExpress.VERSION || /Version='(.[0-9.]*)'/.exec(ASPx && ASPx.VersionInfo)[1]);
             if(baseName.length + version.length + moduleName.length > 100) {
-                moduleName = moduleName.substring(0, 100 - baseName.length - version.length - 1) + "…";
+                moduleName = moduleName.substring(0, 100 - baseName.length - version.length - 1) + "Ã¢â‚¬Â¦";
             }
             return baseName + moduleName + version;
         },

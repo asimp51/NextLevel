@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.CreateOrEditTblTeamMemberModal = function () {
 
         var _tblTeamMembersService = abp.services.app.tblTeamMembers;

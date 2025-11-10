@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
     abp.inputTypeProviders = new function () {
         var _providers = {};
 

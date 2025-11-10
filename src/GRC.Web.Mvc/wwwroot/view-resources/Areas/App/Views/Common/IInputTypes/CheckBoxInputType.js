@@ -1,4 +1,4 @@
-﻿var CheckBoxInputType = (function () {
+var CheckBoxInputType = (function () {
     return function () {
         var _options;
         function init(inputTypeInfo, options) {

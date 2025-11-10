@@ -7597,7 +7597,7 @@ function(e) {
             }
             var n;
             "".trim || (String.prototype.trim = function() {
-                return this.replace(/^[\s﻿]+|[\s﻿]+$/g, "")
+                return this.replace(/^[\sÃ¯Â»Â¿]+|[\sÃ¯Â»Â¿]+$/g, "")
             }), window.NodeList && !NodeList.prototype.forEach && (NodeList.prototype.forEach = Array.prototype.forEach), Array.prototype.findIndex || Object.defineProperty(Array.prototype, "findIndex", {
                 value: function(e) {
                     if (null == this) throw new TypeError('"this" is null or not defined');

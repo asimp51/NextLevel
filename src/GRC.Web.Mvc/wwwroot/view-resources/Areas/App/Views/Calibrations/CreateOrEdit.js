@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
     $(function () {
         var _calibrationsService = abp.services.app.calibrations;
 

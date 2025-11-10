@@ -1,4 +1,4 @@
-﻿$(function () {
+ï»¿$(function () {
 
     var _hostDashboardService = abp.services.app.hostDashboard;
     var _$container = $(".RecentTenantsContainer");

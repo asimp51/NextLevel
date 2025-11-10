@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _tblHSEEmergencyProbableOccurrencesService = abp.services.app.tblHSEEmergencyProbableOccurrences;
 

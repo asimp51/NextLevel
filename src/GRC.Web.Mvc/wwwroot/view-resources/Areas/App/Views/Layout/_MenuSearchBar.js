@@ -1,4 +1,4 @@
-﻿$(function () {
+ï»¿$(function () {
     var $container = $('.kt-menu__nav');
     var $selectMenu = $('.searchMenuSelect2');
 

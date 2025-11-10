@@ -1,4 +1,4 @@
-﻿"use strict";
+ï»¿"use strict";
 
 // plugin setup
 var KTToggle = function(elementId, options) {

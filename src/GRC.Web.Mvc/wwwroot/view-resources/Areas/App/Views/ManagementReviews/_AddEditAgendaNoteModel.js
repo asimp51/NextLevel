@@ -1,4 +1,4 @@
-﻿var CreateOrEditAgendaNoteModal = (function ($) {
+ï»¿var CreateOrEditAgendaNoteModal = (function ($) {
     debugger;
     app.modals.CreateOrEditAgendaNoteModal = function () {
 

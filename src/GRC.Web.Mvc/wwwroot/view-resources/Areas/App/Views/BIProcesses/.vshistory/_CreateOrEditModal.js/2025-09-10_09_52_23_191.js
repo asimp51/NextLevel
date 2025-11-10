@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.CreateOrEditBIProcessModal = function () {
 
         var _biProcessesService = abp.services.app.bIProcesses;
@@ -1120,7 +1120,7 @@
             
             // Handle vendor changes
             $('#Vendors').on('change', function () {
-                console.log('🔥 Vendor change detected:', $(this).val());
+                console.log('ðŸ”¥ Vendor change detected:', $(this).val());
                 LoadServicesForVendors($(this).val());
             });
             
@@ -1129,11 +1129,11 @@
             if ($('#Vendors').length > 0) {
                 // Attach a test event to verify the handler is working
                 $('#Vendors').off('test.vendor.change').on('test.vendor.change', function() {
-                    console.log('✅ Test event handler working - vendor dropdown is responsive');
+                    console.log('âœ… Test event handler working - vendor dropdown is responsive');
                 });
                 $('#Vendors').trigger('test.vendor.change');
             } else {
-                console.error('❌ #Vendors element not found in DOM');
+                console.error('âŒ #Vendors element not found in DOM');
             }
 
             // Handle service changes with debouncing
@@ -1203,7 +1203,7 @@
 
         // Load services for selected vendors
         function LoadServicesForVendors(vendorIds) {
-            console.log('🔥 LoadServicesForVendors called with:', vendorIds);
+            console.log('ðŸ”¥ LoadServicesForVendors called with:', vendorIds);
             
             if (!vendorIds || vendorIds.length === 0) {
                 console.log('No vendors selected - disabling services dropdown');

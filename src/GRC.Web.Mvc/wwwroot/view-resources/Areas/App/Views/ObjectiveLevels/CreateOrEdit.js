@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _objectiveLevelsService = abp.services.app.objectiveLevels;
 

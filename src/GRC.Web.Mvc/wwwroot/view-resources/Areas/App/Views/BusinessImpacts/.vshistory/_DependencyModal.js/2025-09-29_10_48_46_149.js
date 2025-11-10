@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.BusinessImpactsDependencyModal = function () {
 
         var _businessImpactsService = abp.services.app.businessImpacts;

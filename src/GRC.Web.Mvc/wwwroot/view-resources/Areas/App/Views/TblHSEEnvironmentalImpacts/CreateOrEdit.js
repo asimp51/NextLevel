@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _tblHSEEnvironmentalImpactsService = abp.services.app.tblHSEEnvironmentalImpacts;
 

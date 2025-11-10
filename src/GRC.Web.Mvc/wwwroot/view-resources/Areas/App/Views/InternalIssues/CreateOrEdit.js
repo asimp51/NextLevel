@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _internalIssuesService = abp.services.app.internalIssues;
 

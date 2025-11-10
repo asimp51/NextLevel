@@ -134,7 +134,7 @@ var KPITestData = (function () {
     };
 
     /**
-     * Sample Drill-down Data (Year → Quarter → Month)
+     * Sample Drill-down Data (Year â†’ Quarter â†’ Month)
      */
     var drilldownData = {
         year: {

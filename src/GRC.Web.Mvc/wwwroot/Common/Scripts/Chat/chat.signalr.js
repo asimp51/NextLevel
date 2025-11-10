@@ -1,4 +1,4 @@
-﻿var app = app || {};
+ï»¿var app = app || {};
 (function () {
 
     //Check if SignalR is defined

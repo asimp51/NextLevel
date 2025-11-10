@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     debugger;
     app.modals.CreateOrEditAuditActivityModal = function () {
 

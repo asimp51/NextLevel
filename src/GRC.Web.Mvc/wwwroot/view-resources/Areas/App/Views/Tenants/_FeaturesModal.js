@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     app.modals.TenantFeaturesModal = function() {
 
         var _tenantService = abp.services.app.tenant;

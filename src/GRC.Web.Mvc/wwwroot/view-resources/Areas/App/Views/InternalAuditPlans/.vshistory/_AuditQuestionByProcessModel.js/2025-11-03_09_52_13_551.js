@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     debugger;
     app.modals.ProcessAuditPlanChecklist = function () {
 
@@ -27,7 +27,7 @@
         previousSubClauseId = parseInt($("#OldChecklistSubClauseId").val()) || 0;
         currentProcessId = parseInt($("#OrganizationProcessId").val()) || 0;
         previousProcessId = parseInt($("#OldOrganizationProcessId").val()) || 0;
-        console.log('✅ Process-based audit initialized:', { currentSubClauseId, previousSubClauseId, currentProcessId, previousProcessId });
+        console.log('âœ… Process-based audit initialized:', { currentSubClauseId, previousSubClauseId, currentProcessId, previousProcessId });
 
 
         var config = {
@@ -298,7 +298,7 @@
 
                 // Validate required fields (in view mode, planId and internalAuditPlanChecklistId are optional)
                 if (!subClauseId || !processId) {
-                    console.error('❌ VALIDATION FAILED: subClauseId or processId is missing or 0');
+                    console.error('âŒ VALIDATION FAILED: subClauseId or processId is missing or 0');
                     console.error('Hidden field values:', {
                         '#ChecklistSubClauseId': $("#ChecklistSubClauseId").val(),
                         '#OrganizationProcessId': $("#OrganizationProcessId").val()
@@ -308,14 +308,14 @@
                 }
 
                 if (!isViewMode && (!planId || !internalAuditPlanChecklistId)) {
-                    console.error('❌ VALIDATION FAILED: In EDIT mode but missing planId or internalAuditPlanChecklistId');
+                    console.error('âŒ VALIDATION FAILED: In EDIT mode but missing planId or internalAuditPlanChecklistId');
                     console.error('Edit mode requires planId and internalAuditPlanChecklistId');
                     console.error('Current values:', { planId: planId, internalAuditPlanChecklistId: internalAuditPlanChecklistId, isViewMode: isViewMode });
                     abp.message.error('Missing required fields for navigation: planId or checklistId missing (edit mode)');
                     return;
                 }
 
-                console.log('✅ Validation passed - proceeding with navigation');
+                console.log('âœ… Validation passed - proceeding with navigation');
 
                 // Set navigation lock
                 isNavigating = true;

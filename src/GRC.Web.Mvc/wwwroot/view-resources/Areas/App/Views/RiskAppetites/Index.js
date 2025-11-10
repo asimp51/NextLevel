@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         debugger;
         GetRiskType($('#organizationUnitId').val())

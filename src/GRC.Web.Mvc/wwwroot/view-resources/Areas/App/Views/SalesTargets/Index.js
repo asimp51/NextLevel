@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
 
         var _$salesTargetsTable = $('#SalesTargetsTable');

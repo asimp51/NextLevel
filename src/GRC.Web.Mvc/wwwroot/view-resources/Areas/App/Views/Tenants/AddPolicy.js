@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _tenantService = abp.services.app.tenant;
         var _$tenantInformationForm = ('form[name=TenantInformationsForm]');

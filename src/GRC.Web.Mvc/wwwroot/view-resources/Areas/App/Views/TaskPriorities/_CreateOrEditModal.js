@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.CreateOrEditTaskPriorityModal = function () {
 
         var _taskPrioritiesService = abp.services.app.taskPriorities;

@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     $.validator.setDefaults({
         errorElement: 'div',
         errorClass: 'invalid-feedback',

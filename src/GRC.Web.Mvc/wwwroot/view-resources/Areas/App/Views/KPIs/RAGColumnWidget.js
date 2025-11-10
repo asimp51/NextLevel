@@ -138,7 +138,7 @@
                         }
                     },
                     subtitle: {
-                        text: 'Color-coded by target achievement: <span style="color:#22C55E">■</span> Green (≥100%) | <span style="color:#F59E0B">■</span> Amber (80-99%) | <span style="color:#EF4444">■</span> Red (<80%)',
+                        text: 'Color-coded by target achievement: <span style="color:#22C55E">â– </span> Green (â‰¥100%) | <span style="color:#F59E0B">â– </span> Amber (80-99%) | <span style="color:#EF4444">â– </span> Red (<80%)',
                         useHTML: true
                     },
                     xAxis: {
@@ -176,11 +176,11 @@
 
                             if (targetValue > 0) {
                                 if (achievement >= 100) {
-                                    status = '<span style="color:#22C55E">● Green - Target Achieved</span>';
+                                    status = '<span style="color:#22C55E">â— Green - Target Achieved</span>';
                                 } else if (achievement >= 80) {
-                                    status = '<span style="color:#F59E0B">● Amber - Near Target</span>';
+                                    status = '<span style="color:#F59E0B">â— Amber - Near Target</span>';
                                 } else {
-                                    status = '<span style="color:#EF4444">● Red - Below Target</span>';
+                                    status = '<span style="color:#EF4444">â— Red - Below Target</span>';
                                 }
                             }
 
