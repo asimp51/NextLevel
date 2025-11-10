@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
 
         var _$mocCategoriesTable = $('#MOCCategoriesTable');

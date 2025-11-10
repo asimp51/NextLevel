@@ -1,4 +1,4 @@
-﻿var OrganizationTree = (function ($) {
+var OrganizationTree = (function ($) {
     return function () {
         var $tree;
         var $defaultOptions = {

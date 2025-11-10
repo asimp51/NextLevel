@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
     $(function () {
 
         var _$todolistsTable = $('#TodolistsTable');
@@ -115,19 +115,19 @@
             }
             var profileId;
             if (state.id == 1) {
-                profileId = '<span>🆕 ' + state.text + '</span>'
+                profileId = '<span>ðŸ†• ' + state.text + '</span>'
 
             }
             else if (state.id == 2) {
-                profileId = '<span>🏃‍ ' + state.text + '</span>'
+                profileId = '<span>ðŸƒâ€ ' + state.text + '</span>'
 
             }
             else if (state.id == 3) {
-                profileId = '<span>🚩 ' + state.text + '</span>'
+                profileId = '<span>ðŸš© ' + state.text + '</span>'
 
             }
             else if (state.id == 4) {
-                profileId = '<span>✅  ' + state.text + '</span>'
+                profileId = '<span>âœ…  ' + state.text + '</span>'
 
             }
 

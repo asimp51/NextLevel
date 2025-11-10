@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _incidentCommentsService = abp.services.app.incidentComments;
 

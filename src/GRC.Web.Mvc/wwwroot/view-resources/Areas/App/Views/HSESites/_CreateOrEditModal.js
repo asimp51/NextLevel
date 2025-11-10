@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.CreateOrEditHSESiteModal = function () {
 
         var _hseSitesService = abp.services.app.hSESites;

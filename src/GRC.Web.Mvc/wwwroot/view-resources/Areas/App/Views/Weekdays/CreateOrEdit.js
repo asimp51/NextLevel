@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _weekdaysService = abp.services.app.weekdays;
 

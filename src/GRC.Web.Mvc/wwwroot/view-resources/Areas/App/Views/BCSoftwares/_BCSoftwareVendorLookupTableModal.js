@@ -1,4 +1,4 @@
-﻿(function ($) {
+(function ($) {
     app.modals.VendorLookupTableModal = function () {
 
         var _modalManager;

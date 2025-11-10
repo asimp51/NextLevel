@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
     $(function () {
         var _checklistQuestionsService = abp.services.app.checklistQuestions;
 

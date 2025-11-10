@@ -1,4 +1,4 @@
-﻿window.ParameterCustomItem = (function () {
+Ã¯Â»Â¿window.ParameterCustomItem = (function () {
     const Model = DevExpress.Dashboard.Model;
     const Designer = DevExpress.Dashboard.Designer;
 

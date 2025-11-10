@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _objectivesService = abp.services.app.objectives;
         var _$objectivesTable = $('#ObjectivesTable');

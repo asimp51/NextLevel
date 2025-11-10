@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.CreateOrEditIncidentUnsafeConditionModal = function () {
 
         var _incidentUnsafeConditionsService = abp.services.app.incidentUnsafeConditions;

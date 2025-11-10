@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.CreateOrEditEnvironmentConditionModal = function () {
 
         var _environmentConditionsService = abp.services.app.environmentConditions;

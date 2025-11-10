@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     app.modals.CreateNewUserDelegationModal = function () {
         var __userDelegationService = abp.services.app.userDelegation;
 

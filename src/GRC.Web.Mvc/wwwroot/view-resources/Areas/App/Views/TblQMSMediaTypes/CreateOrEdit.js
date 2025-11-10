@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _tblQMSMediaTypesService = abp.services.app.tblQMSMediaTypes;
 

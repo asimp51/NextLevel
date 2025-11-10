@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.CreateOrEditKPIReportTemplateModal = function () {
 
         var _kpiReportTemplatesService = abp.services.app.kpiReportTemplates;

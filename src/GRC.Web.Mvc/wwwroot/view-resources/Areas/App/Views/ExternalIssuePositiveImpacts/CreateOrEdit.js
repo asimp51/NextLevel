@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _externalIssuePositiveImpactsService = abp.services.app.externalIssuePositiveImpacts;
 

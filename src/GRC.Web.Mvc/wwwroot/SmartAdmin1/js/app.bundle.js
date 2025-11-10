@@ -286,11 +286,11 @@ var initApp = function (e) {
             railColor: $(this).data("scrollRailColor") || "#fafafa",
             allowPageScroll: !1,
             disableFadeOut: !1
-        }), myapp_config.debugState && console.log("%c✔ SlimScroll plugin active", "color: #148f32")) : (console.log("WARN! $.fn.slimScroll not loaded or user is on desktop"), myapp_config.root_.addClass("no-slimscroll")), void 0 !== initApp.listFilter && $.isFunction(initApp.listFilter) && $("[data-listfilter]").length && (n = $("[data-listfilter]").attr("id"), i = $("[data-listfilter]").attr("data-listfilter"), initApp.listFilter(i, "#" + n)), void 0 !== $.fn.tooltip && $('[data-toggle="tooltip"]').length ? $('[data-toggle="tooltip"]').tooltip() : console.log("OOPS! bs.tooltip is not loaded"), void 0 !== $.fn.popover && $('[data-toggle="popover"]').length && ($.fn.tooltip.Constructor.Default.whiteList, $('[data-toggle="popover"]').popover({
+        }), myapp_config.debugState && console.log("%cÃ¢Å“â€ SlimScroll plugin active", "color: #148f32")) : (console.log("WARN! $.fn.slimScroll not loaded or user is on desktop"), myapp_config.root_.addClass("no-slimscroll")), void 0 !== initApp.listFilter && $.isFunction(initApp.listFilter) && $("[data-listfilter]").length && (n = $("[data-listfilter]").attr("id"), i = $("[data-listfilter]").attr("data-listfilter"), initApp.listFilter(i, "#" + n)), void 0 !== $.fn.tooltip && $('[data-toggle="tooltip"]').length ? $('[data-toggle="tooltip"]').tooltip() : console.log("OOPS! bs.tooltip is not loaded"), void 0 !== $.fn.popover && $('[data-toggle="popover"]').length && ($.fn.tooltip.Constructor.Default.whiteList, $('[data-toggle="popover"]').popover({
             sanitize: !1
         })), void 0 !== $.fn.dropdown ? Popper.Defaults.modifiers.computeStyle.gpuAcceleration = !1 : console.log("OOPS! bs.popover is not loaded"), $(document).on("click", ".dropdown-menu:not(.js-auto-close):not(.note-dropdown-menu)", function (e) {
             e.stopPropagation()
-        }), window.Waves && myapp_config.rippleEffect ? (Waves.attach(".nav-menu:not(.js-waves-off) a, .btn:not(.js-waves-off):not(.btn-switch), .js-waves-on", ["waves-themed"]), Waves.init(), myapp_config.debugState && console.log("%c✔ Waves plugin active", "color: #148f32")) : myapp_config.debugState && console.log("%c✘ Waves plugin inactive! ", "color: #fd3995"), myapp_config.root_.on("click touchend", "[data-action]", function (e) {
+        }), window.Waves && myapp_config.rippleEffect ? (Waves.attach(".nav-menu:not(.js-waves-off) a, .btn:not(.js-waves-off):not(.btn-switch), .js-waves-on", ["waves-themed"]), Waves.init(), myapp_config.debugState && console.log("%cÃ¢Å“â€ Waves plugin active", "color: #148f32")) : myapp_config.debugState && console.log("%cÃ¢Å“Ëœ Waves plugin inactive! ", "color: #fd3995"), myapp_config.root_.on("click touchend", "[data-action]", function (e) {
             var o = $(this).data("action");
             switch (!0) {
                 case "toggle" === o:
@@ -392,7 +392,7 @@ var initApp = function (e) {
                     initApp.playSound(f, d)
             }
             $(this).tooltip("hide"), myapp_config.debugState && console.log("data-action clicked: " + o), e.stopPropagation(), e.preventDefault()
-        }), navigator.userAgent.match(/IEMobile\/10\.0/) && ((a = document.createElement("style")).appendChild(document.createTextNode("@-ms-viewport{width:auto!important}")), document.head.appendChild(a)), myapp_config.debugState && console.log("%c✔ Finished app.init() v" + myapp_config.VERSION + "\n---------------------------", "color: #148f32")
+        }), navigator.userAgent.match(/IEMobile\/10\.0/) && ((a = document.createElement("style")).appendChild(document.createTextNode("@-ms-viewport{width:auto!important}")), document.head.appendChild(a)), myapp_config.debugState && console.log("%cÃ¢Å“â€ Finished app.init() v" + myapp_config.VERSION + "\n---------------------------", "color: #148f32")
     }, e
 }({}),
     layouts = function (e) {

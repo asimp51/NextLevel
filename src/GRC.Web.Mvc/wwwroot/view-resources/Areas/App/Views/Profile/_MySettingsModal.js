@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     app.modals.MySettingsModal = function () {
 
         var _profileService = abp.services.app.profile;

@@ -1,4 +1,4 @@
-﻿/* Here, there are some custom plug-ins.
+ï»¿/* Here, there are some custom plug-ins.
  * Developed for ASP.NET Iteration Zero (http://aspnetzero.com). */
 (function ($) {
     if (!$) {

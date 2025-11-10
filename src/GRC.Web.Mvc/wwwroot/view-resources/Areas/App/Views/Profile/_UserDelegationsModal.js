@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.UserDelegationsModal = function () {
 
         var _modalManager;

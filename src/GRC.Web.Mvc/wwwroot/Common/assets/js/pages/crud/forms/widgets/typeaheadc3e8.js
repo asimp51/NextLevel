@@ -98,7 +98,7 @@ var KTTypeahead = function() {
                     'unable to find any Best Picture winners that match the current query',
                     '</div>'
                 ].join('\n'),
-                suggestion: Handlebars.compile('<div><strong>{{value}}</strong> – {{year}}</div>')
+                suggestion: Handlebars.compile('<div><strong>{{value}}</strong> â€“ {{year}}</div>')
             }
         });
     }

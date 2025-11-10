@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _incidentFilesService = abp.services.app.incidentFiles;
 

@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.OrganizationUnitLookupTableModal = function () {
 
         var _modalManager;

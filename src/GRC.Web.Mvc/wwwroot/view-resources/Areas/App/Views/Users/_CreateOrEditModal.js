@@ -1,4 +1,4 @@
-﻿
+ï»¿
 (function ($) {
     app.modals.CreateOrEditUserModal = function () {
 

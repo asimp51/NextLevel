@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _tblFSCompositionUnitsService = abp.services.app.tblFSCompositionUnits;
 

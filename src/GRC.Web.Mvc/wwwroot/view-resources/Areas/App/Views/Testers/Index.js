@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
 
         var _$testersTable = $('#TestersTable');
@@ -307,7 +307,7 @@
                     d.y = d.depth * attrs.linkLineSize;
                 });
 
-                // Update the nodes…
+                // Update the nodesâ€¦
                 var node = svg.selectAll("g.node")
                     .data(nodes, function (d) {
                         return d.id || (d.id = ++attrs.index);
@@ -500,7 +500,7 @@
                     .attr("width", attrs.nodeWidth)
                     .attr("height", attrs.nodeHeight)
 
-                // Update the links…
+                // Update the linksâ€¦
                 var link = svg.selectAll("path.link")
                     .data(links, function (d) {
                         return d.target.id;

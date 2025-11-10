@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _proposedActionCommunicatesService = abp.services.app.proposedActionCommunicates;
 

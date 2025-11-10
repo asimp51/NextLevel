@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _tblFSUnitsService = abp.services.app.tblFSUnits;
 

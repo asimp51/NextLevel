@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.CreateOrEditInjuryNatureModal = function () {
 
         var _injuryNaturesService = abp.services.app.injuryNatures;

@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _linkedObjectivesService = abp.services.app.linkedObjectives;
 

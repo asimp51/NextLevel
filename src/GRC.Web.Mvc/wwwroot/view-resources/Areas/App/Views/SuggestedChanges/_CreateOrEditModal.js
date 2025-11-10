@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.CreateOrEditSuggestedChangeModal = function () {
 
         var _suggestedChangesService = abp.services.app.suggestedChanges;

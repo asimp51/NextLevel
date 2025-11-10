@@ -596,7 +596,7 @@
                 it = new RegExp("\\\\[\\da-fA-F]{1,6}" + R + "?|\\\\([^\\r\\n\\f])", "g"),
                 ot = /([\0-\x1f\x7f]|^-?\d)|^-$|[^\0-\x1f\x7f-\uFFFF\w-]/g,
                 rt = function(t, e) {
-                    return e ? "\0" === t ? "�" : t.slice(0, -1) + "\\" + t.charCodeAt(t.length - 1).toString(16) + " " : "\\" + t
+                    return e ? "\0" === t ? "Ã¯Â¿Â½" : t.slice(0, -1) + "\\" + t.charCodeAt(t.length - 1).toString(16) + " " : "\\" + t
                 },
                 st = _t(function(t) {
                     return !0 === t.disabled && "fieldset" === t.nodeName.toLowerCase()

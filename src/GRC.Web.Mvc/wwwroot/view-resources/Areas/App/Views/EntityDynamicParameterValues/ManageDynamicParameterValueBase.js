@@ -1,4 +1,4 @@
-﻿var ManageDynamicParameterValueBase = (function ($) {
+ï»¿var ManageDynamicParameterValueBase = (function ($) {
     return function () {
         var _entityDynamicParameterValueAppService = abp.services.app.entityDynamicParameterValue;
         var dataAndInputTypes = [];

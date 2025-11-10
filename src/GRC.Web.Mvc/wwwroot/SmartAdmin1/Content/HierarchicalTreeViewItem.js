@@ -1,4 +1,4 @@
-﻿window.TreeViewCustomItem = (function () {
+Ã¯Â»Â¿window.TreeViewCustomItem = (function () {
     const Dashboard = DevExpress.Dashboard;
     const dxTreeView = DevExpress.ui.dxTreeView;
 

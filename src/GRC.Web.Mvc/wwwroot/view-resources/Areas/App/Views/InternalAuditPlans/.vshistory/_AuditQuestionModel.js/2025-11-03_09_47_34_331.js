@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     debugger;
     app.modals.ClauseAuditPlanChecklist = function () {
 
@@ -25,7 +25,7 @@
         // Initialize sub-clause IDs from hidden fields on page load
             currentSubClauseId = parseInt($("#ChecklistSubClauseId").val()) || 0;
             previousSubClauseId = parseInt($("#OldChecklistSubClauseId").val()) || 0;
-            console.log('✅ Clause-based audit initialized:', { currentSubClauseId, previousSubClauseId });
+            console.log('âœ… Clause-based audit initialized:', { currentSubClauseId, previousSubClauseId });
 
         var config = {
             switchBarSimple: 'Basic',
@@ -267,21 +267,21 @@
 
                     // Validate required fields (in view mode, planId and internalAuditPlanChecklistId are optional)
                     if (!ckId) {
-                        console.error('❌ VALIDATION FAILED: ChecklistSubClauseId (ckId) is missing or 0');
+                        console.error('âŒ VALIDATION FAILED: ChecklistSubClauseId (ckId) is missing or 0');
                         console.error('Hidden field #ChecklistSubClauseId value:', $("#ChecklistSubClauseId").val());
                         abp.message.error('Missing required fields for navigation: ChecklistSubClauseId is missing');
                         return;
                     }
 
                     if (!isViewMode && (!planId || !internalAuditPlanChecklistId)) {
-                        console.error('❌ VALIDATION FAILED: In EDIT mode but missing planId or internalAuditPlanChecklistId');
+                        console.error('âŒ VALIDATION FAILED: In EDIT mode but missing planId or internalAuditPlanChecklistId');
                         console.error('Edit mode requires planId and internalAuditPlanChecklistId');
                         console.error('Current values:', { planId: planId, internalAuditPlanChecklistId: internalAuditPlanChecklistId, isViewMode: isViewMode });
                         abp.message.error('Missing required fields for navigation: planId or checklistId missing (edit mode)');
                         return;
                     }
 
-                    console.log('✅ Validation passed - proceeding with navigation');
+                    console.log('âœ… Validation passed - proceeding with navigation');
 
                     // Set navigation lock
                     isNavigating = true;

@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.ViewDashboard = function () {
         var _modalManager;
         var chartInstances = {};
@@ -265,7 +265,7 @@
                                         dashboardData.riskProgression.LikelihoodValues[dataPointIndex] : 'N/A';
                                     var consequence = dashboardData.riskProgression.ConsequenceValues ?
                                         dashboardData.riskProgression.ConsequenceValues[dataPointIndex] : 'N/A';
-                                    return val + ' (L' + likelihood + ' × C' + consequence + ')';
+                                    return val + ' (L' + likelihood + ' Ã— C' + consequence + ')';
                                 }
                             }
                         }

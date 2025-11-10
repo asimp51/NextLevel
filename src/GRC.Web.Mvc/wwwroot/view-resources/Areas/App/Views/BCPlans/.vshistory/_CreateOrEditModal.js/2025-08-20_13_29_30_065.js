@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.CreateOrEditBCPlanModal = function () {
 
         var _bcPlansService = abp.services.app.bcPlans;
@@ -98,7 +98,7 @@
                 if (newActivityName) {
                     var columnCount = modal.find('#raciMatrix thead tr th').length;
                     var newRow = '<tr data-activity="' + newActivityName.toLowerCase().replace(/\s+/g, '-') + '">';
-                    newRow += '<td><span class="drag-handle">⋮⋮</span>' + newActivityName + '</td>';
+                    newRow += '<td><span class="drag-handle">â‹®â‹®</span>' + newActivityName + '</td>';
                     for (var i = 1; i < columnCount; i++) {
                         newRow += '<td class="raci-cell"></td>';
                     }
@@ -143,7 +143,7 @@
                 modal.find('#raciTableBody tr').each(function() {
                     var rowData = {
                         activity: $(this).data('activity'),
-                        name: $(this).find('td:first').text().replace('⋮⋮', '').trim(),
+                        name: $(this).find('td:first').text().replace('â‹®â‹®', '').trim(),
                         roles: []
                     };
                     $(this).find('.raci-cell').each(function(index) {
@@ -227,7 +227,7 @@
                 
                 // Body
                 modal.find('#raciTableBody tr').each(function() {
-                    var activityName = $(this).find('td:first').text().replace('⋮⋮', '').trim();
+                    var activityName = $(this).find('td:first').text().replace('â‹®â‹®', '').trim();
                     matrixHtml += '<tr><td><strong>' + activityName + '</strong></td>';
                     $(this).find('.raci-cell').each(function() {
                         var value = $(this).text();
@@ -300,7 +300,7 @@
                         // Rebuild table body
                         activities.forEach(function(activity) {
                             var rowHtml = '<tr data-activity="' + (activity.activity || activity.name.toLowerCase().replace(/\s+/g, '-')) + '">';
-                            rowHtml += '<td><span class="drag-handle">⋮⋮</span>' + activity.name + '</td>';
+                            rowHtml += '<td><span class="drag-handle">â‹®â‹®</span>' + activity.name + '</td>';
                             
                             activity.roles.forEach(function(roleData) {
                                 var responsibility = roleData.responsibility || '';
@@ -461,7 +461,7 @@
             modal.find('#raciTableBody tr').each(function() {
                 var rowData = {
                     activity: $(this).data('activity'),
-                    name: $(this).find('td:first').text().replace('⋮⋮', '').trim(),
+                    name: $(this).find('td:first').text().replace('â‹®â‹®', '').trim(),
                     roles: []
                 };
                 $(this).find('.raci-cell').each(function(index) {

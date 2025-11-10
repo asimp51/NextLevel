@@ -1,4 +1,4 @@
-﻿(function ($) {
+(function ($) {
     app.modals.CreateOrEditBIGeneralModal = function () {
 
         var _biGeneralsService = abp.services.app.biGenerals;

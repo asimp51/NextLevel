@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _typeOfChangesService = abp.services.app.typeOfChanges;
 

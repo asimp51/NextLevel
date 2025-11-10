@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _tblQMSDocumentTypesService = abp.services.app.tblQMSDocumentTypes;
 

@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _tblHSEWorkPermitTypesService = abp.services.app.tblHSEWorkPermitTypes;
 

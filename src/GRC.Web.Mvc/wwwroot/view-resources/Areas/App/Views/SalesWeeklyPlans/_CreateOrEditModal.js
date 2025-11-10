@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.CreateOrEditSalesWeeklyPlanModal = function () {
 
         var _salesWeeklyPlansService = abp.services.app.salesWeeklyPlans;

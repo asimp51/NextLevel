@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     $(function () {
         var _uiCustomizationSettingsService = abp.services.app.uiCustomizationSettings;
 

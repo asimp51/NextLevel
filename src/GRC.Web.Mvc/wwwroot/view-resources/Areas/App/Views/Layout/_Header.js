@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     $(function () {
 
         // Back to my account

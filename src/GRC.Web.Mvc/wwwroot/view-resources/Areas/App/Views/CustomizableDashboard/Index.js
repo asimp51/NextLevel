@@ -1,4 +1,4 @@
-﻿$(function () {
+ï»¿$(function () {
     var _applicationPrefix = "Mvc";
     var _dashboardCustomizationService = abp.services.app.dashboardCustomization;
 

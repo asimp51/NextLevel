@@ -1,4 +1,4 @@
-﻿var FeaturesTree = (function ($) {
+var FeaturesTree = (function ($) {
     return function () {
         var $tree;
 

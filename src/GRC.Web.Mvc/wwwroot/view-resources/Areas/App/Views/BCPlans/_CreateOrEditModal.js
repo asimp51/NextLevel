@@ -94,7 +94,7 @@
                                 <textarea class="form-control communication-textarea" name="content[]" placeholder="What needs to be communicated" rows="3"></textarea>
                             </td>
                             <td>
-                                <textarea class="form-control communication-textarea" name="parties[]" placeholder="• Party name" rows="3"></textarea>
+                                <textarea class="form-control communication-textarea" name="parties[]" placeholder="â€¢ Party name" rows="3"></textarea>
                             </td>
                             <td>
                                 <textarea class="form-control communication-textarea" name="frequency[]" placeholder="When to communicate" rows="3"></textarea>
@@ -332,7 +332,7 @@
 
                     const $newRow = $(`
                         <tr>
-                            <td><span class="drag-handle">↔</span>${taskName} <a href="#" class="remove-row">×</a></td>
+                            <td><span class="drag-handle">â†”</span>${taskName} <a href="#" class="remove-row">Ã—</a></td>
                             <td>
                                 <select class="category-dropdown">
                                     <option value="respond">Respond</option>
@@ -366,7 +366,7 @@
 
                     // Add column header
                     const $newHeader = $(`
-                        <th><span class="drag-handle">↕</span>${roleName} <a href="#" class="remove-column" data-column="${colCount}">×</a></th>
+                        <th><span class="drag-handle">â†•</span>${roleName} <a href="#" class="remove-column" data-column="${colCount}">Ã—</a></th>
                     `);
                     modal.find('#raci-table thead tr').append($newHeader);
 
@@ -414,7 +414,7 @@
                     axis: 'x',
                     handle: '.drag-handle',
                     helper: function () {
-                        return $('<div class="column-drag-helper">').text($(this).text().replace(' ×', '').replace('↕', ''));
+                        return $('<div class="column-drag-helper">').text($(this).text().replace(' Ã—', '').replace('â†•', ''));
                     },
                     cursor: 'move',
                     opacity: 0.7,
@@ -599,7 +599,7 @@
             //    if (newActivityName) {
             //        var columnCount = modal.find('#raciMatrix thead tr th').length;
             //        var newRow = '<tr data-activity="' + newActivityName.toLowerCase().replace(/\s+/g, '-') + '">';
-            //        newRow += '<td><span class="drag-handle">⋮⋮</span>' + newActivityName + '</td>';
+            //        newRow += '<td><span class="drag-handle">â‹®â‹®</span>' + newActivityName + '</td>';
             //        for (var i = 1; i < columnCount; i++) {
             //            newRow += '<td class="raci-cell"></td>';
             //        }
@@ -644,7 +644,7 @@
             //    modal.find('#raciTableBody tr').each(function() {
             //        var rowData = {
             //            activity: $(this).data('activity'),
-            //            name: $(this).find('td:first').text().replace('⋮⋮', '').trim(),
+            //            name: $(this).find('td:first').text().replace('â‹®â‹®', '').trim(),
             //            roles: []
             //        };
             //        $(this).find('.raci-cell').each(function(index) {
@@ -728,7 +728,7 @@
                 
                 // Body
                 modal.find('#raciTableBody tr').each(function() {
-                    var activityName = $(this).find('td:first').text().replace('⋮⋮', '').trim();
+                    var activityName = $(this).find('td:first').text().replace('â‹®â‹®', '').trim();
                     matrixHtml += '<tr><td><strong>' + activityName + '</strong></td>';
                     $(this).find('.raci-cell').each(function() {
                         var value = $(this).text();
@@ -855,7 +855,7 @@
                         // Rebuild header
                         var headerHtml = '<tr><th>Roles & Responsibilities</th><th>Category</th><th>Time Frame</th>';
                         headers.forEach(function(header, index) {
-                            headerHtml += '<th><span class="drag-handle">↕</span>' + header + ' <a href="#" class="remove-column" data-column="' + (index + 3) + '">×</a></th>';
+                            headerHtml += '<th><span class="drag-handle">â†•</span>' + header + ' <a href="#" class="remove-column" data-column="' + (index + 3) + '">Ã—</a></th>';
                         });
                         headerHtml += '</tr>';
                         modal.find('#raci-table thead').html(headerHtml);
@@ -863,7 +863,7 @@
                         // Rebuild table body
                         activities.forEach(function(activity, rowIndex) {
                             var rowHtml = '<tr>';
-                            rowHtml += '<td><span class="drag-handle">↔</span>' + activity.name + ' <a href="#" class="remove-row">×</a></td>';
+                            rowHtml += '<td><span class="drag-handle">â†”</span>' + activity.name + ' <a href="#" class="remove-row">Ã—</a></td>';
                             
                             // Category dropdown
                             rowHtml += '<td><select class="category-dropdown">';
@@ -1013,7 +1013,7 @@
                                         <textarea class="form-control communication-textarea" name="content[]" placeholder="What needs to be communicated" rows="3">${item.content || ''}</textarea>
                                     </td>
                                     <td>
-                                        <textarea class="form-control communication-textarea" name="parties[]" placeholder="• Party name" rows="3">${item.parties || ''}</textarea>
+                                        <textarea class="form-control communication-textarea" name="parties[]" placeholder="â€¢ Party name" rows="3">${item.parties || ''}</textarea>
                                     </td>
                                     <td>
                                         <textarea class="form-control communication-textarea" name="frequency[]" placeholder="When to communicate" rows="3">${item.frequency || ''}</textarea>
@@ -1667,7 +1667,7 @@
             // Collect headers (roles) - skip first 3 columns (Roles & Responsibilities, Category, Time Frame)
             modal.find('#raci-table thead tr th').each(function(index) {
                 if (index > 2) {
-                    var headerText = $(this).text().replace('↕', '').replace('×', '').trim();
+                    var headerText = $(this).text().replace('â†•', '').replace('Ã—', '').trim();
                     raciMatrixData.headers.push(headerText);
                 }
             });
@@ -1675,7 +1675,7 @@
             // Collect activities and responsibilities
             modal.find('#raci-table tbody tr').each(function() {
                 var $row = $(this);
-                var activityName = $row.find('td:first').text().replace('↔', '').replace('×', '').trim();
+                var activityName = $row.find('td:first').text().replace('â†”', '').replace('Ã—', '').trim();
                 var category = $row.find('.category-dropdown').val() || '';
                 var timeFrame = $row.find('.time-frame').val() || '';
                 
@@ -2381,7 +2381,7 @@
                                 <span class="services-label">Services:</span>
                             </div>
                             <div class="services-list">
-                                ${vendor.services.split(';').map(service => service.trim()).filter(service => service).map(service => `<div class="service-item">• ${service}</div>`).join('')}
+                                ${vendor.services.split(';').map(service => service.trim()).filter(service => service).map(service => `<div class="service-item">â€¢ ${service}</div>`).join('')}
                             </div>
                         </div>
                         ` : ''}

@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.CreateOrEditEventSubCategoryModal = function () {
 
         var _eventSubCategoriesService = abp.services.app.eventSubCategories;

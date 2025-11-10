@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.ViewDashboard = function () {
         var _modalManager;
         debugger
@@ -220,7 +220,7 @@
                             formatter: function (val, { seriesIndex, dataPointIndex, w }) {
                                 var likelihood = dashboardData.riskProgression.LikelihoodValues[dataPointIndex];
                                 var consequence = dashboardData.riskProgression.ConsequenceValues[dataPointIndex];
-                                return val + ' (L' + likelihood + ' × C' + consequence + ')';
+                                return val + ' (L' + likelihood + ' Ã— C' + consequence + ')';
                             }
                         }
                     }

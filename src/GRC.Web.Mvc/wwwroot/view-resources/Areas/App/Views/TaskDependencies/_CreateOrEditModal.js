@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.CreateOrEditTaskDependencyModal = function () {
 
         var _taskDependenciesService = abp.services.app.taskDependencies;

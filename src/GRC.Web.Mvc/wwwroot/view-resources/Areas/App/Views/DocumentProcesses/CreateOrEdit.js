@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _documentProcessesService = abp.services.app.documentProcesses;
 

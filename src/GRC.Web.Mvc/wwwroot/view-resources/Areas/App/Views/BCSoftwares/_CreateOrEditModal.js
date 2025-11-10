@@ -1,4 +1,4 @@
-﻿(function ($) {
+(function ($) {
     app.modals.CreateOrEditBCSoftwareModal = function () {
 
         var _bcSoftwaresService = abp.services.app.bCSoftwares;

@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.IncidentLookupTableModal = function () {
 
         var _modalManager;

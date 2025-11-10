@@ -1,4 +1,4 @@
-﻿
+
 (function ($) {
     app.modals.SelectAuditPlanChecklist = function () {
         var _checklistDetailsService = abp.services.app.checklistDetails;

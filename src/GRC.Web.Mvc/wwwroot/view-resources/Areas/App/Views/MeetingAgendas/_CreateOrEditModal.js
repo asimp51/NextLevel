@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.CreateOrEditLTMeetingAgendaModal = function () {
 
         var _meetingAgendasService = abp.services.app.meetingAgendas;

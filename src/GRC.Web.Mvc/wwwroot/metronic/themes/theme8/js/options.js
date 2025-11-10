@@ -1,4 +1,4 @@
-﻿var KTAppOptions = {
+ï»¿var KTAppOptions = {
     "colors": {
         "state": {
             "brand": "#716aca",

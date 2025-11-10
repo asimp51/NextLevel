@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.CreateOrEditTblQMSDocumentTypeModal = function () {
 
         var _tblQMSDocumentTypesService = abp.services.app.tblQMSDocumentTypes;

@@ -1,4 +1,4 @@
-﻿(function ($) {
+(function ($) {
     app.modals.CreateOrEditBodyPartModal = function () {
 
         var _bodyPartsService = abp.services.app.bodyParts;

@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
 
     //Set Moment Timezone
     if (abp.clock.provider.supportsMultipleTimezone && window.moment) {

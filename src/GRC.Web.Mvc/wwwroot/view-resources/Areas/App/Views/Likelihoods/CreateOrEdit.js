@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _likelihoodsService = abp.services.app.likelihoods;
 

@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _objectiveResponsibilitiesService = abp.services.app.objectiveResponsibilities;
 

@@ -1,4 +1,4 @@
-﻿function SaveAsDashboardExtension(dashboardControl) {
+Ã¯Â»Â¿function SaveAsDashboardExtension(dashboardControl) {
     this._dashboardControl = dashboardControl;
     this._menuItem = {
         id: "dashboard-save-as",

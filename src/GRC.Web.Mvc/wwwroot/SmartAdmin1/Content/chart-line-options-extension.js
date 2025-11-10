@@ -1,4 +1,4 @@
-﻿window.ChartLineOptionsExtension = (function () {
+Ã¯Â»Â¿window.ChartLineOptionsExtension = (function () {
     var Model = DevExpress.Dashboard.Model;
 
     // 1. Model

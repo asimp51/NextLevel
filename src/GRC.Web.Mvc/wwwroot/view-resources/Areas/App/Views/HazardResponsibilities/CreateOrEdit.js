@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _hazardResponsibilitiesService = abp.services.app.hazardResponsibilities;
 

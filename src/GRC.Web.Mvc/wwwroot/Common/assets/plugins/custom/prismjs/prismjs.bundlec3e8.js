@@ -1097,7 +1097,7 @@ Prism.languages.js = Prism.languages.javascript;
 
 			pre.textContent = '';
 
-			code.textContent = 'Loading…';
+			code.textContent = 'Loadingâ€¦';
 
 			pre.appendChild(code);
 
@@ -1116,10 +1116,10 @@ Prism.languages.js = Prism.languages.javascript;
 						pre.setAttribute('data-src-loaded', '');
 					}
 					else if (xhr.status >= 400) {
-						code.textContent = '✖ Error ' + xhr.status + ' while fetching file: ' + xhr.statusText;
+						code.textContent = 'âœ– Error ' + xhr.status + ' while fetching file: ' + xhr.statusText;
 					}
 					else {
-						code.textContent = '✖ Error: File does not exist or is empty';
+						code.textContent = 'âœ– Error: File does not exist or is empty';
 					}
 				}
 			};

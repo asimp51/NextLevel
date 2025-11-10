@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _tblHSEEmployeeCategoriesService = abp.services.app.tblHSEEmployeeCategories;
 

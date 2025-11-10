@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.AddImageModal = function () {
 
         var _modalManager;

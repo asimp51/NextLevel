@@ -1,4 +1,4 @@
-﻿"use strict";
+ï»¿"use strict";
 var KTHeader = function(elementId, options) {
     // Main object
     var the = this;

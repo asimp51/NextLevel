@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.LinkedAccountsModal = function () {
 
         var _modalManager;

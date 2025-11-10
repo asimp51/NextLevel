@@ -39,9 +39,9 @@ var KTInputmask = function () {
         }); 
         
         // currency format
-        $("#kt_inputmask_7").inputmask('€ 999.999.999,99', {
+        $("#kt_inputmask_7").inputmask('â‚¬ 999.999.999,99', {
             numericInput: true
-        }); //123456  =>  € ___.__1.234,56
+        }); //123456  =>  â‚¬ ___.__1.234,56
 
         //ip address
         $("#kt_inputmask_8").inputmask({

@@ -180,8 +180,8 @@
               - Prevents conflicts when switching between tabs
 
            === renderPageButton(pageNum) - Line 208 ===
-           1. Checks: if pageNum === currentPage → Blue button (active)
-           2. Checks: if pageNum in answeredPages → Green button with checkmark
+           1. Checks: if pageNum === currentPage â†’ Blue button (active)
+           2. Checks: if pageNum in answeredPages â†’ Green button with checkmark
            3. Otherwise: Gray button (unanswered)
            4. Returns HTML for button
 

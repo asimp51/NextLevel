@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _contextOfOrganizationsService = abp.services.app.contextOfOrganizations;
 

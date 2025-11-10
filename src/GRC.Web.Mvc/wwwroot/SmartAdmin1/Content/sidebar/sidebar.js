@@ -1,4 +1,4 @@
-﻿window.dxDemo = window.dxDemo || {};
+Ã¯Â»Â¿window.dxDemo = window.dxDemo || {};
 
 
 dxDemo.Sidebar = {

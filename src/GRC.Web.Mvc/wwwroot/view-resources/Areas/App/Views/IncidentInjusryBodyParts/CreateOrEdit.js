@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _incidentInjusryBodyPartsService = abp.services.app.incidentInjusryBodyParts;
 

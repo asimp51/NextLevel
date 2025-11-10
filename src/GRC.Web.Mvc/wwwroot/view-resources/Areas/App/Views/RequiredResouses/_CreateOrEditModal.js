@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.CreateOrEditRequiredResouseModal = function () {
 
         var _requiredResousesService = abp.services.app.requiredResouses;

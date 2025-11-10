@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.CreateOrEditDocumentTypeModal = function () {
 
         var _documentTypesService = abp.services.app.documentTypes;

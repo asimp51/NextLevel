@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.CreateOrEditTaskAssigneeModal = function () {
 
         var _taskAssigneesService = abp.services.app.taskAssignees;

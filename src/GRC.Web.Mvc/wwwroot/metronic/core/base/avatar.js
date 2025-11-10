@@ -1,4 +1,4 @@
-﻿// plugin setup
+ï»¿// plugin setup
 var KTAvatar = function(elementId, options) {
     // Main object
     var the = this;

@@ -212,7 +212,7 @@ var KTDatatableTranslationDemo = function() {
             translate: {
                 records: {
                     processing: 'Cargando...',
-                    noRecords: 'No se encontrarón archivos',
+                    noRecords: 'No se encontrarÃ³n archivos',
                 },
                 toolbar: {
                     pagination: {
@@ -221,10 +221,10 @@ var KTDatatableTranslationDemo = function() {
                                 first: 'Primero',
                                 prev: 'Anterior',
                                 next: 'Siguiente',
-                                last: 'Último',
-                                more: 'Más páginas',
-                                input: 'Número de página',
-                                select: 'Seleccionar tamaño de página',
+                                last: 'Ãšltimo',
+                                more: 'MÃ¡s pÃ¡ginas',
+                                input: 'NÃºmero de pÃ¡gina',
+                                select: 'Seleccionar tamaÃ±o de pÃ¡gina',
                             },
                             info: 'Viendo {{start}} - {{end}} de {{total}} registros',
                         },

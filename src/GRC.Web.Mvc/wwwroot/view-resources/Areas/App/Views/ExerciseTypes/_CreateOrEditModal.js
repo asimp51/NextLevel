@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.CreateOrEditExerciseTypeModal = function () {
 
         var _exerciseTypesService = abp.services.app.exerciseTypes;

@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.CreateOrEditMOCSubCategoryModal = function () {
 
         var _mocSubCategoriesService = abp.services.app.mOCSubCategories;

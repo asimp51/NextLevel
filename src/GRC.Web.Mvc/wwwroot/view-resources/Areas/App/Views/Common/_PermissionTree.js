@@ -1,4 +1,4 @@
-﻿var PermissionsTree = (function ($) {
+var PermissionsTree = (function ($) {
     return function () {
         var $tree;
 

@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _tblQMSIncomingMaterialCategoriesService = abp.services.app.tblQMSIncomingMaterialCategories;
 

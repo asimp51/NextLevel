@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.CreateOrEditHSECategoryModal = function () {
 
         var _hseCategoriesService = abp.services.app.hSECategories;

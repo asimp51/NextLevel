@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
     app.modals.PermissionTreeModal = function () {
         var _modalManager;
         var _permissionsTree = null;

@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _documentCategoriesService = abp.services.app.documentCategories;
 

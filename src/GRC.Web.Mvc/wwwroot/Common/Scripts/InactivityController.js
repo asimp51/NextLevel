@@ -1,4 +1,4 @@
-﻿var InactivityController = function() {
+ï»¿var InactivityController = function() {
 
     var _inactivityControllerNotifyModal = app.modals.InactivityControllerNotifyModal.create();
 

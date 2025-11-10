@@ -1,4 +1,4 @@
-﻿$(function () {
+ï»¿$(function () {
     var demoUiComponentsService = abp.services.app.demoUiComponents;
 
     // 

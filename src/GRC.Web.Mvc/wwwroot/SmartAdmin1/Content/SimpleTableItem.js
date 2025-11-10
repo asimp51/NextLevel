@@ -1,4 +1,4 @@
-﻿window.SimpleTableCustomItem = (function () {
+Ã¯Â»Â¿window.SimpleTableCustomItem = (function () {
     const CustomItem = DevExpress.Dashboard.Model.CustomItem;
     const FormItemTemplates = DevExpress.Dashboard.Designer.FormItemTemplates;
 

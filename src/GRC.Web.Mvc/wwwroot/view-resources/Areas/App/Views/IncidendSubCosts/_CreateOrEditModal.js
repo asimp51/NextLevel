@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.CreateOrEditIncidendSubCostModal = function () {
 
         var _incidendSubCostsService = abp.services.app.incidendSubCosts;

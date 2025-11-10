@@ -1,4 +1,4 @@
-﻿var MyTable;
+ï»¿var MyTable;
 var id = $("#Did").val();
 var type = $("#Type1").val();
 var Period = $("#Period1").val();

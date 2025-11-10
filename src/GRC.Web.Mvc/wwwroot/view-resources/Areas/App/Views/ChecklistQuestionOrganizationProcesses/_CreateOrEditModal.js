@@ -1,4 +1,4 @@
-﻿(function ($) {
+(function ($) {
     app.modals.CreateOrEditChecklistQuestionOrganizationProcessModal = function () {
 
         var _checklistQuestionOrganizationProcessesService = abp.services.app.checklistQuestionOrganizationProcesses;

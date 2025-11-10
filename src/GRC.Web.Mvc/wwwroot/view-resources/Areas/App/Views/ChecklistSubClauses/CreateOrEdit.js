@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
     $(function () {
         var _checklistSubClausesService = abp.services.app.checklistSubClauses;
 

@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _tblHSESolidWasteTypesService = abp.services.app.tblHSESolidWasteTypes;
 

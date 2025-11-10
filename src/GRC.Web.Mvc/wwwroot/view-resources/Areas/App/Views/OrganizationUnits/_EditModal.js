@@ -1,4 +1,4 @@
-﻿(function() {
+ï»¿(function() {
     app.modals.EditOrganizationUnitModal = function () {
 
         var _modalManager;

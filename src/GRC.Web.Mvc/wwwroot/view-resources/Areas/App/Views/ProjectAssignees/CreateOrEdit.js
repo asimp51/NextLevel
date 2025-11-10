@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _projectAssigneesService = abp.services.app.projectAssignees;
 

@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.CreateOrEditManagementReviewParticipantModal = function () {
 
         var _managementReviewParticipantsService = abp.services.app.managementReviewParticipants;

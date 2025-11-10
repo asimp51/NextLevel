@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.CreateOrEditContextIssuesModal = function () {
 
         var _contextIssuesService = abp.services.app.contextIssues;

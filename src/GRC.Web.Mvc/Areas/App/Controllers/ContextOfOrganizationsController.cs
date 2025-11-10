@@ -564,6 +564,7 @@ namespace GRC.Web.Areas.App.Controllers
                 var culture = requestCulture?.RequestCulture.Culture.Name;         // e.g. "ar"
                 var uiCulture = requestCulture?.RequestCulture.UICulture.Name;
                 report.DataSource = new List<GetContextOrganizationReportDto> { viewModel };
+
                 if (uiCulture == "ar")
                 {
                     report.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;

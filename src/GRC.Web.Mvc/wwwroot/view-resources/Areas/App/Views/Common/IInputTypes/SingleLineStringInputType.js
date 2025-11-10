@@ -1,4 +1,4 @@
-﻿var SingleLineStringInputType = (function () {
+var SingleLineStringInputType = (function () {
     return function () {
         var _inputTypeInfo;
         var _options;

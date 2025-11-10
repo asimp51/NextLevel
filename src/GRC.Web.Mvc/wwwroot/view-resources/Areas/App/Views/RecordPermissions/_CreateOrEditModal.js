@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.CreateOrEditRecordPermissionModal = function () {
 
         var _recordPermissionsService = abp.services.app.recordPermissions;

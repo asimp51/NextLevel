@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _table = $('#SubscriptionTable');
         var _webhookSubscriptionService = abp.services.app.webhookSubscription;

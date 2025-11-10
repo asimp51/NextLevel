@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.CreateOrEditDocumentCategoryModal = function () {
 
         var _documentCategoriesService = abp.services.app.documentCategories;

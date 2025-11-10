@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         $('#kt_tree').jstree({
             "core": {

@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _$notificationsTable = $('#NotificationsTable');
         var _notificationService = abp.services.app.notification;

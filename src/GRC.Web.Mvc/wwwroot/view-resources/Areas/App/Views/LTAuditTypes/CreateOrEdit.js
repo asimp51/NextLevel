@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _ltAuditTypesService = abp.services.app.lTAuditTypes;
 

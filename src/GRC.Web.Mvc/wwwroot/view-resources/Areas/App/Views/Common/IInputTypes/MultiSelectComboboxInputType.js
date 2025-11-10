@@ -1,4 +1,4 @@
-﻿var MultiSelectComboBoxInputType = (function () {
+var MultiSelectComboBoxInputType = (function () {
     return function () {
         var _options;
         function init(inputTypeInfo, options) {

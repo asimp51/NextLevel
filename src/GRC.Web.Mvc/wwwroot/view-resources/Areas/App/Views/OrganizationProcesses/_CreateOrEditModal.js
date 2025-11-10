@@ -1,4 +1,4 @@
-﻿(function ($) {
+ï»¿(function ($) {
     app.modals.CreateOrEditOrganizationProcessModal = function () {
 
         var _organizationProcessesService = abp.services.app.organizationProcesses;

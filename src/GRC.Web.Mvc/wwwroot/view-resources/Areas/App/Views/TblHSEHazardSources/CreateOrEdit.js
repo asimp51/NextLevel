@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _tblHSEHazardSourcesService = abp.services.app.tblHSEHazardSources;
 

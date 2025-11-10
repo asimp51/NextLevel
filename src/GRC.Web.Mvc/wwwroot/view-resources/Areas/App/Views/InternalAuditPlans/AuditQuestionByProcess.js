@@ -27,7 +27,7 @@
             previousSubClauseId = parseInt($("#OldChecklistSubClauseId").val()) || 0;
             currentProcessId = parseInt($("#OrganizationProcessId").val()) || 0;
             previousProcessId = parseInt($("#OldOrganizationProcessId").val()) || 0;
-            console.log('✅ Process-based audit initialized:', { currentSubClauseId, previousSubClauseId, currentProcessId, previousProcessId });
+            console.log('âœ… Process-based audit initialized:', { currentSubClauseId, previousSubClauseId, currentProcessId, previousProcessId });
         });
 
         var config = {
@@ -227,8 +227,8 @@
               - Prevents conflicts when switching between tabs
 
            === renderPageButton(pageNum) - Line 334 ===
-           1. Checks: if pageNum === currentPage → Blue button (active)
-           2. Checks: if pageNum in answeredPages → Green button with checkmark
+           1. Checks: if pageNum === currentPage â†’ Blue button (active)
+           2. Checks: if pageNum in answeredPages â†’ Green button with checkmark
            3. Otherwise: Gray button (unanswered)
            4. Returns HTML for button
 
@@ -516,7 +516,7 @@
 
             // Validate required fields (in view mode, planId and internalAuditPlanChecklistId are optional)
             if (!subClauseId || !processId) {
-                console.error('❌ VALIDATION FAILED: subClauseId or processId is missing or 0');
+                console.error('âŒ VALIDATION FAILED: subClauseId or processId is missing or 0');
                 console.error('Hidden field values:', {
                     '#ChecklistSubClauseId': $("#ChecklistSubClauseId").val(),
                     '#OrganizationProcessId': $("#OrganizationProcessId").val()
@@ -526,14 +526,14 @@
             }
 
             if (!isViewMode && (!planId || !internalAuditPlanChecklistId)) {
-                console.error('❌ VALIDATION FAILED: In EDIT mode but missing planId or internalAuditPlanChecklistId');
+                console.error('âŒ VALIDATION FAILED: In EDIT mode but missing planId or internalAuditPlanChecklistId');
                 console.error('Edit mode requires planId and internalAuditPlanChecklistId');
                 console.error('Current values:', { planId: planId, internalAuditPlanChecklistId: internalAuditPlanChecklistId, isViewMode: isViewMode });
                 abp.message.error('Missing required fields for navigation: planId or checklistId missing (edit mode)');
                 return;
             }
 
-            console.log('✅ Validation passed - proceeding with navigation');
+            console.log('âœ… Validation passed - proceeding with navigation');
 
             // Set navigation lock
             isNavigating = true;

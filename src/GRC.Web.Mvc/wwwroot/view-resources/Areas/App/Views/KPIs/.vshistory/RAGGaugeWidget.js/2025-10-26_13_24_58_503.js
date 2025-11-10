@@ -291,9 +291,9 @@
                 '</div>' +
                 '<div class="mt-2">' +
                 '<small class="text-muted">RAG Status: ' +
-                '<span style="color:#EF4444">■</span> Red (0-80%) | ' +
-                '<span style="color:#F59E0B">■</span> Amber (80-100%) | ' +
-                '<span style="color:#22C55E">■</span> Green (>100%)' +
+                '<span style="color:#EF4444">â– </span> Red (0-80%) | ' +
+                '<span style="color:#F59E0B">â– </span> Amber (80-100%) | ' +
+                '<span style="color:#22C55E">â– </span> Green (>100%)' +
                 '</small>' +
                 '</div>' +
                 '</div>';
@@ -308,7 +308,7 @@
             if (!metric) return '';
 
             var metricMap = {
-                1: '%', 2: '$', 3: '€', 4: '£', 5: '¥',
+                1: '%', 2: '$', 3: 'â‚¬', 4: 'Â£', 5: 'Â¥',
                 6: 'USD', 7: 'EUR', 8: 'GBP',
                 9: 'dollars', 10: 'euros', 11: 'pounds',
                 12: 'answers', 13: 'articles', 14: 'clients',

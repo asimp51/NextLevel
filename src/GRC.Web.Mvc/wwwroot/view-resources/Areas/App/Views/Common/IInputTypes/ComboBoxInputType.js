@@ -1,4 +1,4 @@
-﻿var ComboBoxInputType = (function () {
+var ComboBoxInputType = (function () {
     return function () {
         var _options;
         function init(inputTypeInfo, options) {

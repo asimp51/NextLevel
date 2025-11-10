@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _incidentCostHeadsService = abp.services.app.incidentCostHeads;
 

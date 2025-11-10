@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
         var _tblHSEAirEmissionUnitsService = abp.services.app.tblHSEAirEmissionUnits;
 

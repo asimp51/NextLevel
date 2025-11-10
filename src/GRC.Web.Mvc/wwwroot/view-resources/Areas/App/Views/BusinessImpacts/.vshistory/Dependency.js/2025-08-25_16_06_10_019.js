@@ -1,4 +1,4 @@
-﻿(function () {
+ï»¿(function () {
     $(function () {
 
         // Initialize page
@@ -661,7 +661,7 @@
                     .filter(function(id) { return id != null && id !== ''; })
                     .map(function(id) {
                         var num = parseInt(id, 10);
-                        console.log('Converting department ID:', id, '→', num);
+                        console.log('Converting department ID:', id, 'â†’', num);
                         return num;
                     })
                     .filter(function(num) { return !isNaN(num); });
@@ -818,7 +818,7 @@
                     .filter(function(id) { return id != null && id !== ''; })
                     .map(function(id) {
                         var num = parseInt(id, 10);
-                        console.log('Converting department ID:', id, '→', num);
+                        console.log('Converting department ID:', id, 'â†’', num);
                         return num;
                     })
                     .filter(function(num) { return !isNaN(num); });

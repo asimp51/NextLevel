@@ -1,4 +1,4 @@
-﻿////function ConvertToImage() {
+ï»¿////function ConvertToImage() {
 
 ////    //    html2canvas($('[id*=dvTable]')[0], {
 ////    //        onrendered: function (canvas) {
@@ -2536,19 +2536,19 @@ window.updateInputFiles = function (inputSelector, filesArray) {
                     name: "Status",
                     render: function (Status) {
                         if (Status == 1) {
-                            return '<span>🆕 New</span>';
+                            return '<span>ðŸ†• New</span>';
                         }
                         if (Status == 2) {
-                            return '<span>🏃‍ In Progress</span>';
+                            return '<span>ðŸƒâ€ In Progress</span>';
                         }
                         if (Status == 3) {
-                            return '<span>🚩 On Hold</span>';
+                            return '<span>ðŸš© On Hold</span>';
                         }
                         if (Status == 4) {
-                            return '<span>✅  Completed</span>';
+                            return '<span>âœ…  Completed</span>';
                         }
                         else {
-                            return '<span>⏰  Overdue</span>';
+                            return '<span>â°  Overdue</span>';
                         }
                     }
                 },
