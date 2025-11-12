@@ -565,7 +565,7 @@ else if (IsHeatMap)
     // NEW OPTIMIZED VIEW: Use 3-tab display with single DB call
     if (useSeparateTabs)
     {
-        @await Html.PartialAsync("_ThreeTabHeatmap", Model)
+        @await Html.PartialAsync("_ThreeTabHeatmap.cshtml", Model)
     }
     else
     {

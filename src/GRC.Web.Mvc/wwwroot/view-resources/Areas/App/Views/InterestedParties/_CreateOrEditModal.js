@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.CreateOrEditInterestedPartyModal = function () {
 
         var _interestedPartiesService = abp.services.app.interestedParties;

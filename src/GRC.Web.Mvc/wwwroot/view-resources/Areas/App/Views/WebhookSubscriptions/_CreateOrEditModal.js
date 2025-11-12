@@ -1,4 +1,4 @@
-ï»¿(function () {
+(function () {
     app.modals.CreateOrEditWebhookSubscriptionModal = function () {
         var _modalManager;
         var _webhookSubscriptionService = abp.services.app.webhookSubscription;

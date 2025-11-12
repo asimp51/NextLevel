@@ -1355,6 +1355,7 @@
     <None Include="Areas\App\Views\InternalAuditSchedules\ViewInternalAuditSchedule.cshtml" />
     <None Include="Areas\App\Views\InternalAuditSchedules\_AuditByDepartmentChart.cshtml" />
     <None Include="Areas\App\Views\InternalAuditSchedules\_AuditChartYTD.cshtml" />
+    <None Include="Areas\App\Views\InternalAuditSchedules\_CreateMultipleAuditsModal.cshtml" />
     <None Include="Areas\App\Views\InternalAuditSchedules\_SendEmail.cshtml" />
     <None Include="Areas\App\Views\InternalAuditSchedules\_AuditCount.cshtml" />
     <None Include="Areas\App\Views\InternalAuditSchedules\_ByAuditFindingClassification.cshtml" />

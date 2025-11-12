@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.CreateOrEditQuarterModal = function () {
 
         var _quartersService = abp.services.app.quarters;

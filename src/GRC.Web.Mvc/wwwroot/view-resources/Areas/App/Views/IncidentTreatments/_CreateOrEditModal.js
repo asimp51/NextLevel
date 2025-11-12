@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.CreateOrEditIncidentTreatmentModal = function () {
 
         var _incidentTreatmentsService = abp.services.app.incidentTreatments;

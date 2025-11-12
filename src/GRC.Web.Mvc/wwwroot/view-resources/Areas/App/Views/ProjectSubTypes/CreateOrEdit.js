@@ -1,4 +1,4 @@
-ï»¿(function () {
+(function () {
     $(function () {
         var _projectSubTypesService = abp.services.app.projectSubTypes;
 

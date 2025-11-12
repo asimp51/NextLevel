@@ -1,4 +1,4 @@
-ï»¿$(function () {
+$(function () {
     var _tenantDashboardService = abp.services.app.tenantDashboard;
     var _$Container = $('.SalesSummaryContainer');
 

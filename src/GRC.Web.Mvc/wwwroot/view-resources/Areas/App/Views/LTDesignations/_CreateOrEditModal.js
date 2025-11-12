@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.CreateOrEditLTDesignationModal = function () {
 
         var _ltDesignationsService = abp.services.app.lTDesignations;

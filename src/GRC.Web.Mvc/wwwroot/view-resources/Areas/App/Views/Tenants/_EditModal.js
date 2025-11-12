@@ -1,4 +1,4 @@
-ï»¿var EditTenantModal = (function ($) {
+var EditTenantModal = (function ($) {
     app.modals.EditTenantModal = function () {
 
         var _modalManager;

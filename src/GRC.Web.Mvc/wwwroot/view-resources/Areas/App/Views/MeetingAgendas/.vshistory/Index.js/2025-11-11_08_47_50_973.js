@@ -1,0 +1,350 @@
+(function () {
+    $(function () {
+
+        var _$meetingAgendasTable = $('#MeetingAgendasTable');
+        var _meetingAgendasService = abp.services.app.meetingAgendas;
+
+        $('.date-picker').datetimepicker({
+            locale: abp.localization.currentLanguage.name,
+            format: 'L'
+        });
+
+        var _permissions = {
+            create: abp.auth.hasPermission('Pages.MeetingAgendas.Create'),
+            edit: abp.auth.hasPermission('Pages.MeetingAgendas.Edit'),
+            'delete': abp.auth.hasPermission('Pages.MeetingAgendas.Delete')
+        };
+
+
+
+        var _viewMeetingAgendaModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/MeetingAgendas/ViewmeetingAgendaModal',
+            modalClass: 'ViewMeetingAgendaModal'
+        });
+
+
+        var _createOrEditModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/MeetingAgendas/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/MeetingAgendas/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditLTMeetingAgendaModal'
+        });
+
+
+
+        var getDateFilter = function (element) {
+            if (element.data("DateTimePicker").date() == null) {
+                return null;
+            }
+            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
+        }
+
+
+
+
+        var dataTable = _$meetingAgendasTable.DataTable({
+            paging: true,
+            serverSide: true,
+            processing: true,
+            listAction: {
+                ajaxFunction: _meetingAgendasService.getAll,
+                inputFilter: function () {
+                    return {
+                        filter: $('#MeetingAgendasTableFilter').val(),
+                        meetingAgendaFilter: $('#MeetingAgendaFilterId').val(),
+                        ltMeetingTypeMeetingTypeNameFilter: $('#LTMeetingTypeMeetingTypeNameFilterId').val()
+                    };
+                }
+            },
+            responsive: true,
+            pageLength: 25,
+            order: [[0, 'asc']],
+            drawCallback: function (settings) {
+                var api = this.api();
+                var rows = api.rows({ page: 'current' }).nodes();
+                var last = null;
+
+                api.column(1, { page: 'current' }).data().each(function (group, i) {
+                    if (last !== group) {
+
+                        $(rows).eq(i).before(
+                            '<tr class="group"><td colspan="5" style="BACKGROUND-COLOR:#9B784E;font-weight:700;color:#FFF;">' + group + '</td></tr>'
+                        );
+
+                        last = group;
+                    }
+                });
+            },
+            columnDefs: [
+                {
+                    targets: 0,
+                    data: "meetingAgenda.meetingAgenda",
+                    name: "meetingAgenda"
+                },
+                {
+                    targets: 1,
+                    visible: false,
+                    data: "ltMeetingTypeMeetingTypeName",
+                    name: "ltMeetingTypeFk.meetingTypeName"
+                },
+      //          {
+      //              // width: 120, 
+      //              targets: 2,
+      //              data: "meetingAgenda.id",
+      //              name: "id",
+      //              orderable: false,
+      //              render: function (data, type, full, meta) {
+      //                  return '\
+						//	<div class="dropdown action-button">\
+      //                           <ul class="dropdown-menu" x-placement="bottom-start" style ="position: absolute; will-change: transform; top: 0px; left: 0px; transform: translate3d(-5px, 28px, 0px);" >\
+      //                       <li display="'+ _permissions.edit + '"><a href="/App/MeetingAgendas/CreateOrEdit/' + full.meetingAgenda.id + '">' + app.localize('Edit') + '</a></li>\
+      //                         <li display="'+ _permissions.delete + '"><a onclick="deleteMeetingAgenda(' + full.meetingAgenda + ')">' + app.localize('Delete') + '</a></li>\
+      //                        </ul >\
+      //                    <button class="btn btn-primary btn-sm dropdown-toggle btn-brand" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">\
+      //                    <i class="fa fa-cog"></i> Actions <span class="caret"></span>\
+      //                       </button></div >\
+						//';
+      //              },
+
+      //          },
+
+                {
+                    width: 120,
+                    targets: 2,
+                    data: null,
+                    orderable: false,
+                    autoWidth: false,
+                    defaultContent: '',
+                    visible: true,
+                    rowAction: {
+                        cssClass: 'btn btn-brand dropdown-toggle',
+                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                        items: [
+                            {
+                                text: app.localize('View'),
+                                action: function (data) {
+                                    window.location = "/App/MeetingAgendas/ViewMeetingAgenda/" + data.record.meetingAgenda.id;
+                                }
+                            },
+                            {
+                                text: app.localize('Edit'),
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    _createOrEditModal.open({ id: data.record.meetingAgenda.id });
+
+                                }
+                            },
+                            {
+                                text: app.localize('Delete'),
+                                visible: function () {
+                                    return _permissions.delete;
+                                },
+                                action: function (data) {
+                                    deleteMeetingAgenda(data.record.meetingAgenda);
+                                }
+                            }]
+                    }
+                },
+
+            ]
+        });
+
+
+      //  var dataTable = _$meetingAgendasTable.DataTable({
+      //      paging: true,
+      //      serverSide: true,
+      //      processing: true,
+      //      listAction: {
+      //          ajaxFunction: _meetingAgendasService.getAll,
+      //          inputFilter: function () {
+      //              return {
+      //                  filter: $('#MeetingAgendasTableFilter').val(),
+      //                  meetingAgendaFilter: $('#MeetingAgendaFilterId').val(),
+      //                  ltMeetingTypeMeetingTypeNameFilter: $('#LTMeetingTypeMeetingTypeNameFilterId').val()
+      //              };
+      //          }
+      //      },
+      //      responsive: true,
+      //      pageLength: 25,
+      //      order: [[1, 'asc']],
+      //      drawCallback: function (settings) {
+      //          var api = this.api();
+      //          var rows = api.rows({ page: 'current' }).nodes();
+      //          var last = null;
+
+      //          api.column(1, { page: 'current' }).data().each(function (group, i) {
+      //              if (last !== group) {
+      //                  debugger
+      //                  $(rows).eq(i).before(
+      //                      '<tr class="group"><td colspan="5" style="BACKGROUND-COLOR:#c6c6c6;font-weight:700;color:#000;text-decoration: underline">' + group + '</td><td>hello</td></tr>'
+      //                  );
+
+      //                  last = group;
+      //              }
+      //          });
+      //      },
+      //      columnDefs: [
+      //          {
+      //              targets: 0,
+      //              data: "meetingAgenda.meetingAgenda",
+      //              name: "meetingAgenda"
+      //          },
+      //          {
+      //              targets: 1,
+      //              visible: false,
+      //              data: "ltMeetingTypeMeetingTypeName",
+      //              name: "ltMeetingTypeFk.meetingTypeName"
+      //          },
+      //          {
+      //              // width: 120, 
+      //              targets: 2,
+      //              data: "meetingAgenda.id",
+      //              name: "id",
+      //              orderable: false,
+      //              render: function (data, type, full, meta) {
+      //                  return '\
+						//	<div class="dropdown action-button">\
+      //                           <ul class="dropdown-menu" x-placement="bottom-start" style ="position: absolute; will-change: transform; top: 0px; left: 0px; transform: translate3d(-5px, 28px, 0px);" >\
+      //                       <li display="'+ _permissions.edit + '"><a href="/App/MeetingAgendas/CreateOrEdit/' + full.meetingAgenda.id + '">' + app.localize('Edit') + '</a></li>\
+      //                         <li display="'+ _permissions.delete + '"><a class="delAgenda" href="#" id=' + full.meetingAgenda.id + '>' + app.localize('Delete') + '</a></li>\
+      //                        </ul >\
+      //                    <button class="btn btn-primary btn-sm dropdown-toggle btn-brand" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">\
+      //                    <i class="fa fa-cog"></i> Actions <span class="caret"></span>\
+      //                       </button></div >\
+						//';
+      //              },
+
+      //          },
+
+      //          //{
+      //          //    width: 120,
+      //          //    targets: 2,
+      //          //    data: null,
+      //          //    orderable: false,
+      //          //    autoWidth: false,
+      //          //    defaultContent: '',
+      //          //    visible: true,
+      //          //    rowAction: {
+      //          //        cssClass: 'btn btn-brand dropdown-toggle',
+      //          //        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+      //          //        items: [
+      //          //            {
+      //          //                text: app.localize('View'),
+      //          //                action: function (data) {
+      //          //                    window.location = "/App/MeetingAgendas/ViewMeetingAgenda/" + data.record.meetingAgenda.id;
+      //          //                }
+      //          //            },
+      //          //            {
+      //          //                text: app.localize('Edit'),
+      //          //                visible: function () {
+      //          //                    return _permissions.edit;
+      //          //                },
+      //          //                action: function (data) {
+      //          //                    window.location = "/App/MeetingAgendas/CreateOrEdit/" + data.record.meetingAgenda.id;
+      //          //                }
+      //          //            },
+      //          //            {
+      //          //                text: app.localize('Delete'),
+      //          //                visible: function () {
+      //          //                    return _permissions.delete;
+      //          //                },
+      //          //                action: function (data) {
+      //          //                    deleteMeetingAgenda(data.record.meetingAgenda);
+      //          //                }
+      //          //            }]
+      //          //    }
+      //          //},
+
+      //      ]
+      //  });
+
+        $('#example tbody').on('click', 'tr.group', function () {
+            var currentOrder = table.order()[0];
+            if (currentOrder[0] === groupColumn && currentOrder[1] === 'asc') {
+                table.order([groupColumn, 'desc']).draw();
+            }
+            else {
+                table.order([groupColumn, 'asc']).draw();
+            }
+        });
+        function getMeetingAgendas() {
+            dataTable.ajax.reload();
+        }
+
+        $(document).on("click", ".delAgenda", function () {
+            debugger;
+            var id = $(this)[0].id;
+            abp.message.confirm(
+                '',
+                app.localize('AreYouSure'),
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        debugger
+                        _meetingAgendasService.delete({
+                            id: id
+                        }).done(function () {
+                            getMeetingAgendas(true);
+                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+                        });
+                    }
+                }
+            );
+        });
+
+        $('#ShowAdvancedFiltersSpan').click(function () {
+            $('#ShowAdvancedFiltersSpan').hide();
+            $('#HideAdvancedFiltersSpan').show();
+            $('#AdvacedAuditFiltersArea').slideDown();
+        });
+
+        $('#HideAdvancedFiltersSpan').click(function () {
+            $('#HideAdvancedFiltersSpan').hide();
+            $('#ShowAdvancedFiltersSpan').show();
+            $('#AdvacedAuditFiltersArea').slideUp();
+        });
+
+
+
+        $('#ExportToExcelButton').click(function () {
+            _meetingAgendasService
+                .getMeetingAgendasToExcel({
+                    filter: $('#MeetingAgendasTableFilter').val(),
+                    meetingAgendaFilter: $('#MeetingAgendaFilterId').val(),
+                    ltMeetingTypeMeetingTypeNameFilter: $('#LTMeetingTypeMeetingTypeNameFilterId').val()
+                })
+                .done(function (result) {
+                    app.downloadTempFile(result);
+                });
+        });
+        $('#CreateNewLTMeetingAgendaButton').click(function () {
+            _createOrEditModal.open();
+        });
+        abp.event.on('app.createOrEditMeetingAgendaModalSaved', function () {
+            getMeetingAgendas();
+        });
+
+        $('#GetMeetingAgendasButton').click(function (e) {
+            e.preventDefault();
+            getMeetingAgendas();
+        });
+
+        $(document).keypress(function (e) {
+            if (e.which === 13) {
+                getMeetingAgendas();
+            }
+        });
+        $('.js-thead-colors a').on('click', function () {
+            var theadColor = $(this).attr("data-bg");
+            console.log(theadColor);
+            $('#MeetingAgendasTable thead').removeClassPrefix('bg-').addClass(theadColor);
+        });
+
+        ('.js-tbody-colors a').on('click', function () {
+            var theadColor = $(this).attr("data-bg");
+            console.log(theadColor);
+            $('#MeetingAgendasTable').removeClassPrefix('bg-').addClass(theadColor);
+        });
+
+    });
+})();

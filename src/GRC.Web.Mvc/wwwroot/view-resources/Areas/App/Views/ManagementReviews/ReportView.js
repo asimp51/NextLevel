@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.CreateOrEditReportModal = function () {
         var _managementReviewsService = abp.services.app.managementReviews;
         var _$managementReviewInformationForm = $('form[name=ManagementReviewInformationsForm]');

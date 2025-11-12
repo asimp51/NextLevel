@@ -97,6 +97,24 @@
         // Initialize Audit Criteria Dual Listbox
         initializeAuditCriteriaTransfer();
 
+        // Handle Audit Type Change - Update hidden field and filter criteria
+        $('#InternalAuditSchedule_AuditType').on('change', function () {
+            var selectedAuditTypeId = parseInt($(this).val());
+
+            // Update hidden field
+            $('#InternalAuditSchedule_AuditTypeId').val(selectedAuditTypeId);
+
+            // Re-initialize criteria transfer with filtered data
+            if (_criteriaTransferComponent) {
+                // Destroy existing component
+                $('#criteria-transfer').empty();
+            }
+
+            // Re-initialize with current audit type filter
+            auditType = selectedAuditTypeId;
+            initializeAuditCriteriaTransfer();
+        });
+
         /**
          * Initialize Department Transfer Component with Company Grouping
          */

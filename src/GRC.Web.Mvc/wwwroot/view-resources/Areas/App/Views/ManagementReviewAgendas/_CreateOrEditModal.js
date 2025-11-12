@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.CreateOrEditManagementReviewAgendasModal = function () {
         debugger
         var _agendaMinutesService = abp.services.app.agendaMinutes;

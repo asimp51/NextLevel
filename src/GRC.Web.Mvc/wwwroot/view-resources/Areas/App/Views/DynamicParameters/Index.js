@@ -1,4 +1,4 @@
-ï»¿(function () {
+(function () {
     $(function () {
         var _table = $('#DynamicParametersTable');
         var _dynamicParametersAppService = abp.services.app.dynamicParameter;

@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.CreateOrEditTypeOfChangeModal = function () {
 
         var _typeOfChangesService = abp.services.app.typeOfChanges;

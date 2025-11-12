@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.CreateOrEditTaskStatusModal = function () {
 
         var _taskStatusesService = abp.services.app.taskStatuses;

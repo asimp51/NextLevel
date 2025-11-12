@@ -1,4 +1,4 @@
-Ã¯Â»Â¿window.dxDemo = window.dxDemo || {};
+window.dxDemo = window.dxDemo || {};
 
 dxDemo.Feedback = (function() {
     var _getCookieValue = function(name) {

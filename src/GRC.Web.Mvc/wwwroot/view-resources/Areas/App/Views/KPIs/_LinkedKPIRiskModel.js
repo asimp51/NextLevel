@@ -1,4 +1,4 @@
-ï»¿
+
 (function ($) {
     app.modals.OpenKRIModal = function () {
         var _$kpIsTable = $('#KPIsTable');

@@ -1,4 +1,4 @@
-ï»¿(function () {
+(function () {
     $(function () {
         var _managementReviewsService = abp.services.app.managementReviews;
         var _managementReviewAgendasService = abp.services.app.managementReviewAgendas;

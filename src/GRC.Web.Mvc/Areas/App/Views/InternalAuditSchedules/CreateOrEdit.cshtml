@@ -59,20 +59,13 @@
                                 </div>
                             </div>
 
-@*                             <div class="col-md-3 mb-3">
+                            <div class="col-md-3 mb-3">
                                 <div class="form-group">
                                     <label class="form-label" for="InternalAuditSchedule_AuditType">@L("AuditType")<span class="text-danger">*</span></label>
-                                    <select class="form-control" id="InternalAuditSchedule_AuditType" name="auditTypeDisplay" disabled>
-                                        <option value="1" @(Model.AuditType == 1 ? "selected" : "")>@L("InternalAudit")</option>
-                                        <option value="2" @(Model.AuditType == 2 ? "selected" : "")>@L("OperationalAudit")</option>
-                                        <option value="3" @(Model.AuditType == 3 ? "selected" : "")>@L("FinancialAudit")</option>
-                                        <option value="4" @(Model.AuditType == 4 ? "selected" : "")>@L("SupplyChainAudit")</option>
-                                        <option value="5" @(Model.AuditType == 5 ? "selected" : "")>@L("CustomerAudit")</option>
-                                        <option value="6" @(Model.AuditType == 6 ? "selected" : "")>@L("ExternalAudit")</option>
-                                    </select>
+                                    @Html.DropDownList("InternalAuditSchedule_AuditType", Model.AuditTypesSelectList, new { @class = "form-control", id = "InternalAuditSchedule_AuditType" })
                                 </div>
                             </div>
- *@
+
                             <div class="col-md-6 mb-3">
                                 <div class="form-group">
                                     <label class="form-label" for="InternalAuditSchedule_TentativeDate">@L("TentativeAuditDate")<span class="text-danger">*</span></label>

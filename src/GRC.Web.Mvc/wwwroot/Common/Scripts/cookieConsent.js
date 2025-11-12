@@ -1,4 +1,4 @@
-ï»¿window.addEventListener("load", function () {
+window.addEventListener("load", function () {
     if (abp.setting.getBoolean('App.UserManagement.IsCookieConsentEnabled')) {
         window.cookieconsent.initialise({
             "showLink": false,

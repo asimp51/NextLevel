@@ -1,4 +1,4 @@
-ï»¿(function () {
+(function () {
     $(function () {
         var _ltMonitoringFrequenciesService = abp.services.app.lTMonitoringFrequencies;
 

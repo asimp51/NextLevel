@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.ChangeLogoModal = function () {
 
         var _modalManager;

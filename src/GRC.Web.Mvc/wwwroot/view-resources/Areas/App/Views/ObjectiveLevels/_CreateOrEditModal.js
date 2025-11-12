@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.CreateOrEditObjectiveLevelModal = function () {
 
         var _objectiveLevelsService = abp.services.app.objectiveLevels;

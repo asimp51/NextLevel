@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.CreateOrEditFiveWhyModal = function () {
 
         var _fiveWhiesService = abp.services.app.fiveWhies;

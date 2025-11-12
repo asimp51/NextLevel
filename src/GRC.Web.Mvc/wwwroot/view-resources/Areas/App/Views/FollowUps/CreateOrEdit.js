@@ -1,4 +1,4 @@
-ï»¿(function () {
+(function () {
     $(function () {
         var _followUpsService = abp.services.app.followUps;
 

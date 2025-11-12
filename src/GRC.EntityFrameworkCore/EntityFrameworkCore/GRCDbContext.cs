@@ -2127,10 +2127,7 @@ namespace GRC.EntityFrameworkCore
                        {
                            l.HasIndex(e => new { e.TenantId });
                        });
-            modelBuilder.Entity<LTAuditType>(l =>
-                       {
-                           l.HasIndex(e => new { e.TenantId });
-                       });
+            
             modelBuilder.Entity<LTDesignation>(l =>
                        {
                            l.HasIndex(e => new { e.TenantId });

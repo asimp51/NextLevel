@@ -15,7 +15,8 @@ namespace GRC.InternalAudit
         public virtual int LTAuditCriteriaId { get; set; }
 		
 		public virtual int InternalAuditScheduleId { get; set; }
-		
 
+        //[ForeignKey("InternalAuditScheduleId")]
+        //public InternalAuditSchedule InternalAuditScheduleIdFk { get; set; }
     }
 }

@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.CreateOrEditTodoStatusModal = function () {
 
         var _todoStatusesService = abp.services.app.todoStatuses;

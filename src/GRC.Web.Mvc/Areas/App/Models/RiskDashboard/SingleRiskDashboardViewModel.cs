@@ -79,7 +79,7 @@ namespace GRC.Web.Areas.App.Models.RiskDashboard
         /// <summary>
         /// Tasks linked to this risk hazard
         /// </summary>
-        public List<GetTodolistForViewDto> Tasks { get; set; }
+        public List<TodolistDto> Tasks { get; set; }
 
         // ==================== Chart Data ====================
         /// <summary>

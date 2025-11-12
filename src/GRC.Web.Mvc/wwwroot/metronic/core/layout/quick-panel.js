@@ -1,4 +1,4 @@
-ï»¿"use strict";
+"use strict";
 
 var KTQuickPanel = function() {
     var panel;

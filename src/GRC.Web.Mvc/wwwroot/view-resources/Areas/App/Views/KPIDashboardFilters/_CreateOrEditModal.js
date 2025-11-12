@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.CreateOrEditKPIDashboardFilterModal = function () {
 
         var _kpiDashboardFiltersService = abp.services.app.kpiDashboardFilters;

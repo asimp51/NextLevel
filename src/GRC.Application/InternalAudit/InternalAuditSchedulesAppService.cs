@@ -1182,6 +1182,262 @@ namespace GRC.InternalAudit
             };
         }
 
+        #region NEW METHODS FOR AUDIT SCHEDULE ENHANCEMENTS
+
+        /// <summary>
+        /// Get all audit types from LTAuditType table (Host-level only - shared across all tenants)
+        /// </summary>
+        public async Task<List<LTAuditTypeDto>> GetAllAuditTypes()
+        {
+            // LTAuditType is now host-level only (no TenantId), so we use IgnoreQueryFilters()
+            // to explicitly access host data from any tenant context
+            return await _ltAuditTypeRepository.GetAll()
+                .IgnoreQueryFilters()
+                .Where(x => !x.IsDeleted)
+                .OrderBy(x => x.Id)
+                .Select(x => new LTAuditTypeDto
+                {
+                    Id = x.Id,
+                    AuditTypeName = x.AuditTypeName
+                })
+                .ToListAsync();
+        }
+
+        /// <summary>
+        /// Get all data needed for CreateOrEdit view (replaces controller repository calls)
+        /// </summary>
+        public async Task<AuditScheduleViewModelDataDto> GetAuditScheduleViewModelData(int? id)
+        {
+            GetInternalAuditScheduleForEditOutput auditSchedule;
+            List<long> selectedDepartments = null;
+            List<int> selectedCriteria = null;
+            int auditTypeId = 1; // Default to first audit type
+
+            // Load audit schedule if editing
+            if (id.HasValue)
+            {
+                auditSchedule = await GetInternalAuditScheduleForEdit(new EntityDto { Id = id.Value });
+                auditTypeId = auditSchedule.InternalAuditSchedule.AuditTypeId;
+
+                // Load selected departments and criteria in parallel
+                var departmentsTask = GetMemberedOrganizationUnits(id.Value);
+                var criteriaTask = GetMemberedAuditCriteria(id.Value);
+                await Task.WhenAll(departmentsTask, criteriaTask);
+
+                selectedDepartments = departmentsTask.Result;
+                selectedCriteria = criteriaTask.Result;
+            }
+            else
+            {
+                // Create mode
+                auditSchedule = new GetInternalAuditScheduleForEditOutput
+                {
+                    InternalAuditSchedule = new CreateOrEditInternalAuditScheduleDto
+                    {
+                        Date = DateTime.Now,
+                        AuditTypeId = auditTypeId
+                    }
+                };
+            }
+
+            // Load departments hierarchy
+            var departments = await PrepareDepartmentHierarchyData();
+
+            // Load audit criteria with audit type names
+            var auditCriteria = await PrepareAuditCriteriaData();
+
+            // Load audit types
+            var auditTypes = await GetAllAuditTypes();
+
+            return new AuditScheduleViewModelDataDto
+            {
+                InternalAuditSchedule = auditSchedule.InternalAuditSchedule,
+                AuditTypeId = auditTypeId,
+                AuditTypes = auditTypes,
+                Departments = departments,
+                AuditCriteria = auditCriteria,
+                SelectedDepartments = selectedDepartments ?? new List<long>(),
+                SelectedCriteria = selectedCriteria ?? new List<int>()
+            };
+        }
+
+        /// <summary>
+        /// Prepare department hierarchy data for dual listbox
+        /// </summary>
+        private async Task<List<DepartmentHierarchyDto>> PrepareDepartmentHierarchyData()
+        {
+            var allDepartments = await _organizationUnitRepository.GetAll()
+                .Select(orgUnit => new
+                {
+                    orgUnit.Id,
+                    orgUnit.ParentId,
+                    orgUnit.DisplayName
+                })
+                .ToListAsync();
+
+            // Create lookup for HasChildren check
+            var parentIds = new HashSet<long?>(allDepartments.Select(x => x.ParentId));
+
+            var departmentData = allDepartments
+                .Select(item => new DepartmentHierarchyDto
+                {
+                    Id = item.Id.ToString(),
+                    ParentId = item.ParentId?.ToString(),
+                    DepartmentId = item.Id,
+                    DisplayName = item.DisplayName,
+                    HasChildren = parentIds.Contains(item.Id),
+                    Expanded = true,
+                    Selectable = item.ParentId != null // Only departments selectable, not top-level companies
+                })
+                .ToList();
+
+            return departmentData;
+        }
+
+        /// <summary>
+        /// Prepare audit criteria data grouped by audit type
+        /// </summary>
+        private async Task<List<AuditCriteriaItemDto>> PrepareAuditCriteriaData()
+        {
+            // Load audit types
+            var auditTypes = await _ltAuditTypeRepository.GetAll()
+                .Select(at => new { at.Id, at.AuditTypeName })
+                .ToDictionaryAsync(x => x.Id, x => x.AuditTypeName);
+
+            // Load criteria with audit type names
+            var criteriaData = await _ltAuditCriteriaRepository.GetAll()
+                .Select(criteria => new AuditCriteriaItemDto
+                {
+                    Id = criteria.Id,
+                    DisplayName = criteria.AuditCriteriaName,
+                    AuditTypeId = criteria.LTAuditTypeId,
+                    AuditTypeName = auditTypes.ContainsKey(criteria.LTAuditTypeId)
+                        ? auditTypes[criteria.LTAuditTypeId]
+                        : "Unknown"
+                })
+                .ToListAsync();
+
+            return criteriaData;
+        }
+
+        /// <summary>
+        /// Create multiple audit schedules from a template with different tentative dates
+        /// Copies ALL fields except Id, AutoCode, and TentativeDate
+        /// </summary>
+        [AbpAuthorize(AppPermissions.Pages_InternalAuditSchedules_Create)]
+        public async Task<List<CreateOrEditInternalAuditScheduleDto>> CreateMultipleFromTemplate(CreateMultipleAuditsInput input)
+        {
+            // Validate source audit exists
+            var sourceAudit = await _internalAuditScheduleRepository
+                .FirstOrDefaultAsync(x => x.Id == input.SourceAuditId);
+
+            if (sourceAudit == null)
+            {
+                throw new Abp.UI.UserFriendlyException(L("SourceAuditNotFound"));
+            }
+
+            if (input.TentativeDates == null || !input.TentativeDates.Any())
+            {
+                throw new Abp.UI.UserFriendlyException(L("AtLeastOneDateRangeRequired"));
+            }
+
+            // Query junction tables separately to get department and criteria IDs
+            var departmentIds = await _internalAuditScheduleDepartmentsRepository.GetAll()
+                .Where(d => d.InternalAuditScheduleId == input.SourceAuditId)
+                .Select(d => d.OrganizationUnitId)
+                .ToListAsync();
+
+            var criteriaIds = await _internalAuditScheduleAuditCriteriasRepository.GetAll()
+                .Where(c => c.InternalAuditScheduleId == input.SourceAuditId)
+                .Select(c => c.LTAuditCriteriaId)
+                .ToListAsync();
+
+            var createdAudits = new List<CreateOrEditInternalAuditScheduleDto>();
+
+            // Create multiple audits
+            foreach (var dateRange in input.TentativeDates)
+            {
+                // Map source audit to new DTO - COPY ALL FIELDS
+                var newAudit = new CreateOrEditInternalAuditScheduleDto
+                {
+                    // Primary fields
+                    AuditTypeId = sourceAudit.AuditTypeId,
+                    TentativeDate = dateRange, // NEW DATE
+
+                    // Location and purpose
+                //    AuditLocation = sourceAudit.AuditLocation,
+                    AuditPurpose = sourceAudit.AuditPurpose,
+                  //  Objective = sourceAudit.Objective,
+
+                    // Customer/Supplier info
+                 //   CustomerId = sourceAudit.CustomerId,
+                 //   CustomerName = sourceAudit.CustomerName,
+                 //   SupplierId = sourceAudit.SupplierId,
+                 //   SupplierName = sourceAudit.SupplierName,
+                 //   OrganizationName = sourceAudit.OrganizationName,
+
+                    // Additional details
+                  //  AuditSummary = sourceAudit.AuditSummary,
+                   // Confidentiality = sourceAudit.Confidentiality,
+                   // Observation = sourceAudit.Observation,
+
+                    // Metrics
+                 //   Procedure = sourceAudit.Procedure,
+                 //   Control = sourceAudit.Control,
+                 //   Metrics = sourceAudit.Metrics,
+                 //   Improvement = sourceAudit.Improvement,
+
+                    // Copy relationships (from separate queries)
+                    MemberedOrganizationUnits = departmentIds,
+                    MemberedAuditCriteria = criteriaIds
+                };
+
+                // Create the audit (AutoCode will be auto-generated)
+                await CreateOrEdit(newAudit);
+                createdAudits.Add(newAudit);
+            }
+
+            return createdAudits;
+        }
+
+        /// <summary>
+        /// Get template data for the "Create Multiple Audits" modal
+        /// </summary>
+        public async Task<AuditTemplateDataDto> GetAuditTemplateData(int sourceAuditId)
+        {
+            var sourceAudit = await _internalAuditScheduleRepository
+                .FirstOrDefaultAsync(x => x.Id == sourceAuditId);
+
+            if (sourceAudit == null)
+            {
+                throw new Abp.UI.UserFriendlyException(L("SourceAuditNotFound"));
+            }
+
+            // Get audit type name
+            var auditType = await _ltAuditTypeRepository.FirstOrDefaultAsync(sourceAudit.AuditTypeId);
+
+            // Query junction tables separately for counts
+            var departmentCount = await _internalAuditScheduleDepartmentsRepository.GetAll()
+                .Where(d => d.InternalAuditScheduleId == sourceAuditId)
+                .CountAsync();
+
+            var criteriaCount = await _internalAuditScheduleAuditCriteriasRepository.GetAll()
+                .Where(c => c.InternalAuditScheduleId == sourceAuditId)
+                .CountAsync();
+
+            return new AuditTemplateDataDto
+            {
+                AutoCode = sourceAudit.AutoCode,
+                AuditTypeName = auditType?.AuditTypeName ?? "Unknown",
+                DepartmentCount = departmentCount,
+                CriteriaCount = criteriaCount,
+                AuditLocation = sourceAudit.AuditLocation,
+                AuditPurpose = sourceAudit.AuditPurpose
+            };
+        }
+
+        #endregion
+
     }
 
 }

@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.CreateOrEditIncidentEstimatorModal = function () {
 
         var _incidentEstimatorsService = abp.services.app.incidentEstimators;

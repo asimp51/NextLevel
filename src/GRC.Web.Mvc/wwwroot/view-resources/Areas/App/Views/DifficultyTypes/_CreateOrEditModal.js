@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.CreateOrEditDifficultyTypeModal = function () {
 
         var _difficultyTypesService = abp.services.app.difficultyTypes;

@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.CreateOrEditRiskTypeModal = function () {
 
         var _riskTypesService = abp.services.app.riskTypes;

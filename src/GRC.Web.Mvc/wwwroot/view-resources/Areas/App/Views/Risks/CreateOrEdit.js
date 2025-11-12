@@ -1,4 +1,4 @@
-ï»¿(function () {
+(function () {
     $(function () {
         var _risksService = abp.services.app.risks;
         var _consequencesService = abp.services.app.consequences;

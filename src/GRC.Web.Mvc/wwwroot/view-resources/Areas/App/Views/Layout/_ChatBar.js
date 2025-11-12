@@ -1,4 +1,4 @@
-ï»¿var chatService = abp.services.app.chat;
+var chatService = abp.services.app.chat;
 var friendshipService = abp.services.app.friendship;
 var _applicationCommentsesService = abp.services.app.applicationCommentses;
 var _projectFileWorkflowsService = abp.services.app.projectFileWorkflows;

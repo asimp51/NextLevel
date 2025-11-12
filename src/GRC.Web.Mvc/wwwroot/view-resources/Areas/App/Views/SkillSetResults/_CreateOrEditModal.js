@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.CreateOrEditSkillSetResultModal = function () {
 
         var _skillSetResultsService = abp.services.app.skillSetResults;

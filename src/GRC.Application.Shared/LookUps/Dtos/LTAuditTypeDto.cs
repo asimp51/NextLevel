@@ -6,7 +6,7 @@ namespace GRC.LookUps.Dtos
 {
     public class LTAuditTypeDto : EntityDto
     {
-		public string AuditTypeName { get; set; }
+        public string AuditTypeName { get; set; }
 
 
 

@@ -1,4 +1,4 @@
-ï»¿(function () {
+(function () {
     app.widgetBase = (function () {
         return function () {
             let delay = 300;

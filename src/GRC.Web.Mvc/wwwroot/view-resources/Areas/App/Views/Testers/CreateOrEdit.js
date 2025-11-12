@@ -1,4 +1,4 @@
-ï»¿(function () {
+(function () {
     $(function () {
         var _testersService = abp.services.app.testers;
 

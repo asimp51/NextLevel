@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.CreateOrEditRiskPostMitigationModal = function () {
 
         var _riskPostMitigationsService = abp.services.app.riskPostMitigations;

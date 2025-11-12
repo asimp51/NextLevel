@@ -1,4 +1,4 @@
-ï»¿(function () {
+(function () {
     $(function () {
         var _mediaTypesService = abp.services.app.mediaTypes;
 

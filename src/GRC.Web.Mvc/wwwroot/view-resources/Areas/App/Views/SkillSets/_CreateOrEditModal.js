@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     var imageGlobal;
     app.modals.CreateOrEditSkillSetModal = function () {
 

@@ -53,5 +53,11 @@ namespace GRC.InternalAudit
         Task<List<int>> GetMemberedAuditCriteria(int scheduleId);
         Task<List<long>> GetMemberedOrganizationUnits(int scheduleId);
         Task<AuditReportFilterDataDto> GetAuditReportFilterData();
+
+        // NEW METHODS FOR AUDIT SCHEDULE ENHANCEMENTS
+        Task<List<LTAuditTypeDto>> GetAllAuditTypes();
+        Task<AuditScheduleViewModelDataDto> GetAuditScheduleViewModelData(int? id);
+        Task<List<CreateOrEditInternalAuditScheduleDto>> CreateMultipleFromTemplate(CreateMultipleAuditsInput input);
+        Task<AuditTemplateDataDto> GetAuditTemplateData(int sourceAuditId);
     }
 }

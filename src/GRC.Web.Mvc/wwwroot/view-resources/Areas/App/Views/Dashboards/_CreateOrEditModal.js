@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.CreateOrEditDashboardModal = function () {
 
         var _dashboardsService = abp.services.app.dashboards;

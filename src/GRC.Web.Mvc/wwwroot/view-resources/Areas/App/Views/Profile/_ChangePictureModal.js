@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.ChangeProfilePictureModal = function () {
 
         var _modalManager;

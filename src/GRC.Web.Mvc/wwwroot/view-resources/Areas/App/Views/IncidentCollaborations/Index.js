@@ -1,4 +1,4 @@
-ï»¿(function () {
+(function () {
     $(function () {
 
         var _$incidentCollaborationsTable = $('#IncidentCollaborationsTable');

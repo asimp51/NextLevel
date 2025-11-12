@@ -1,4 +1,4 @@
-ï»¿(function () {
+(function () {
     $(function () {
         var _documentChangeRightsService = abp.services.app.documentChangeRights;
 

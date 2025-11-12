@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.ProjectLookupTableModal = function () {
 
         var _modalManager;

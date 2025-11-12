@@ -1,4 +1,4 @@
-ï»¿(function () {
+(function () {
     $(function () {
 
         var _cachingService = abp.services.app.caching;

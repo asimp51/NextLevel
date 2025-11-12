@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.CreateOrEditTodoPriorityModal = function () {
 
         var _todoPrioritiesService = abp.services.app.todoPriorities;

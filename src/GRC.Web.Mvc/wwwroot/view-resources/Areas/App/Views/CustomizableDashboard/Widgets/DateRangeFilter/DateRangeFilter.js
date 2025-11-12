@@ -1,4 +1,4 @@
-ï»¿$(function () {
+$(function () {
     var _$container = $(".date-range-filter-container");
     var _$dateRangePickerInput = _$container.find("#date-range-filter");
     var _$dateRangePickerOpenButton = _$container.find("#btnDateRangeFilterOpen");

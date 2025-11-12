@@ -1,4 +1,4 @@
-ï»¿// plugin setup
+// plugin setup
 var KTWizard = function(elementId, options) {
     // Main object
     var the = this;

@@ -7,9 +7,9 @@ using Abp.Domain.Entities;
 namespace GRC.LookUps
 {
 	[Table("LTAuditTypes")]
-    public class LTAuditType : FullAuditedEntity , IMayHaveTenant
+    public class LTAuditType : FullAuditedEntity // Host-level only (shared by all tenants)
     {
-			public int? TenantId { get; set; }
+			// TenantId removed - this is now host-level data only
 
         public int? LocationId { get; set; }
         [StringLength(LTAuditTypeConsts.MaxAuditTypeNameLength, MinimumLength = LTAuditTypeConsts.MinAuditTypeNameLength)]

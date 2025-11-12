@@ -1,4 +1,4 @@
-ï»¿(function () {
+(function () {
     $(function () {
         var _formBuildersService = abp.services.app.formBuilders;
 

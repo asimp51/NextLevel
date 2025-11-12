@@ -1,4 +1,4 @@
-ï»¿(function () {
+(function () {
     app.modals.LinkAccountModal = function () {
 
         var _userLinkService = abp.services.app.userLink;

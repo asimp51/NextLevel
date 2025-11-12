@@ -1,4 +1,4 @@
-ï»¿(function () {
+(function () {
     app.modals.ManageEntityDynamicParameterValuesModal = function () {
         var _modalManager;
         var _manageDynamicParameterValueBase = new ManageDynamicParameterValueBase();

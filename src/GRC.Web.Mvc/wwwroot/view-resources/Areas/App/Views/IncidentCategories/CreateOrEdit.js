@@ -1,4 +1,4 @@
-ï»¿(function () {
+(function () {
     $(function () {
         var _incidentCategoriesService = abp.services.app.incidentCategories;
 

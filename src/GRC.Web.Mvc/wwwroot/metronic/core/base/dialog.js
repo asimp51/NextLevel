@@ -1,4 +1,4 @@
-ï»¿"use strict";
+"use strict";
 
 // plugin setup
 var KTDialog = function(options) {

@@ -1,4 +1,4 @@
-ï»¿(function () {
+(function () {
   app.modals.ViewRecoveryCodesModal = function () {
     var _profileService = abp.services.app.profile;
 

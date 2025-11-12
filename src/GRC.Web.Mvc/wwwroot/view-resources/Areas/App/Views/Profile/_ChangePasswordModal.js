@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.ChangePasswordModal = function () {
 
         var _profileService = abp.services.app.profile;

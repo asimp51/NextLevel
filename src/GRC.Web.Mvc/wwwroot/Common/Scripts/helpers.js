@@ -1,4 +1,4 @@
-ï»¿var app = app || {};
+var app = app || {};
 (function () {
 
     var appLocalizationSource = abp.localization.getSource('GRC');

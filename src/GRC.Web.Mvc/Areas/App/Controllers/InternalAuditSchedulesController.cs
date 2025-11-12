@@ -124,8 +124,40 @@ namespace GRC.Web.Areas.App.Controllers
 		[AbpMvcAuthorize(AppPermissions.Pages_InternalAuditSchedules_Create, AppPermissions.Pages_InternalAuditSchedules_Edit)]
 		public async Task<ActionResult> CreateOrEdit(int? id)
 		{
-			return await CreateOrEditOptimized(id);
+			// Single AppService call to get ALL data needed for the view - NO repository calls
+			var viewModelData = await _internalAuditSchedulesAppService.GetAuditScheduleViewModelData(id);
+
+			// Map AppService DTOs to ViewModel structure for compatibility with existing view
+			var viewModel = new CreateOrEditInternalAuditScheduleViewModel()
+			{
+				InternalAuditSchedule = viewModelData.InternalAuditSchedule,
+				AuditType = viewModelData.AuditTypeId,
+				AuditTypes = viewModelData.AuditTypes, // NEW - For dynamic dropdown
+				AuditTypesSelectList = new Microsoft.AspNetCore.Mvc.Rendering.SelectList(viewModelData.AuditTypes, "Id", "AuditTypeName", viewModelData.AuditTypeId),
+				DepartmentData = viewModelData.Departments.Select(d => new DepartmentHierarchyItem
+				{
+					Id = d.Id,
+					ParentId = d.ParentId,
+					DepartmentId = d.DepartmentId,
+					DisplayName = d.DisplayName,
+					HasChildren = d.HasChildren,
+					Expanded = d.Expanded,
+					Selectable = d.Selectable
+				}).ToList(),
+				CriteriaData = viewModelData.AuditCriteria.Select(c => new AuditCriteriaItem
+				{
+					Id = c.Id,
+					DisplayName = c.DisplayName,
+					AuditTypeId = c.AuditTypeId,
+					AuditTypeName = c.AuditTypeName
+				}).ToList(),
+				MemberedOrganizationUnits = viewModelData.SelectedDepartments ?? new List<long>(),
+				MemberedAuditCriteria = viewModelData.SelectedCriteria ?? new List<int>()
+			};
+
+			return View("CreateOrEdit", viewModel);
 		}
+
 		[AbpMvcAuthorize(AppPermissions.Pages_InternalAuditSchedules_Create, AppPermissions.Pages_InternalAuditSchedules_Edit)]
 		public async Task<PartialViewResult> CreateOrEditByAudit(int? id, int auditTypeId)
 		{
@@ -214,6 +246,13 @@ namespace GRC.Web.Areas.App.Controllers
 			};
 
 			return View(model);
+		}
+
+		[AbpMvcAuthorize(AppPermissions.Pages_InternalAuditSchedules_Create)]
+		public PartialViewResult CreateMultipleAuditsModal()
+		{
+			var viewModel = new CreateOrEditInternalAuditScheduleViewModel();
+			return PartialView("_CreateMultipleAuditsModal", viewModel);
 		}
 
 		[HttpPost]

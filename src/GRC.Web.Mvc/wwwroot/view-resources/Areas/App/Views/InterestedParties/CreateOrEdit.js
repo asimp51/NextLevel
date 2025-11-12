@@ -1,4 +1,4 @@
-ï»¿(function () {
+(function () {
     $(function () {
         var _interestedPartiesService = abp.services.app.interestedParties;
 

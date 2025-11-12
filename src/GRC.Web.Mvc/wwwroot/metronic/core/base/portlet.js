@@ -1,4 +1,4 @@
-ï»¿"use strict";
+"use strict";
 // plugin setup
 var KTPortlet = function(elementId, options) {
     // Main object

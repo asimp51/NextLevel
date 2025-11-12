@@ -1,4 +1,4 @@
-ï»¿(function () {
+(function () {
     $(function () {
         var _table = $('#EntityDynamicParametersTable');
         var _entityDynamicParametersAppService = abp.services.app.entityDynamicParameter;

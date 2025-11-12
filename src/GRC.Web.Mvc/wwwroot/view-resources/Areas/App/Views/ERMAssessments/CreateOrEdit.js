@@ -1,4 +1,4 @@
-ï»¿(function () {
+(function () {
     $(function () {
         var _ermAssessmentsService = abp.services.app.ermAssessments;
 

@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.CreateOrEditNCSourceModal = function () {
 
         var _ncSourcesService = abp.services.app.nCSources;

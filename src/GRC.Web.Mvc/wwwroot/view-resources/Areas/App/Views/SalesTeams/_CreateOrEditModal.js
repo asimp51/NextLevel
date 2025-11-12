@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.CreateOrEditSalesTeamModal = function () {
 
         var _salesTeamsService = abp.services.app.salesTeams;

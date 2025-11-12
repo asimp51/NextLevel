@@ -1,4 +1,4 @@
-ï»¿(function () {
+(function () {
     $(function () {
         var _documentActivitiesService = abp.services.app.documentActivities;
 

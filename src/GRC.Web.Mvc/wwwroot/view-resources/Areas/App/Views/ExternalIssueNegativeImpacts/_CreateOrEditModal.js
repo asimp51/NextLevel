@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.CreateOrEditExternalIssueNegativeImpactModal = function () {
 
         var _externalIssueNegativeImpactsService = abp.services.app.externalIssueNegativeImpacts;

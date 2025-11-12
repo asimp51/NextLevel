@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.CreateOrEditFormEntryModal = function () {
 
         var _formEntriesService = abp.services.app.formEntries;

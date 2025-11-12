@@ -1,4 +1,4 @@
-ï»¿(function () {
+(function () {
     $(function () {
         var _rcaProposedsService = abp.services.app.rcaProposeds;
 

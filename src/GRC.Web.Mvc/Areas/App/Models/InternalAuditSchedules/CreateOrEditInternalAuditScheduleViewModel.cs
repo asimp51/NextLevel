@@ -19,6 +19,12 @@ namespace GRC.Web.Areas.App.Models.InternalAuditSchedules
 
         public int AuditType { get; set; }
 
+        // NEW - Dynamic AuditTypes from database for dropdown
+        public List<LTAuditTypeDto> AuditTypes { get; set; }
+
+        // SelectList for dropdown helper
+        public SelectList AuditTypesSelectList { get; set; }
+
         public List<long> MemberedOrganizationUnits { get; set; }
 
 

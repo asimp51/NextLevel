@@ -1,4 +1,4 @@
-ï»¿(function () {
+(function () {
     app.modals.CreateEntityDynamicParameterModal = function () {
         var _modalManager;
         var _entityDynamicParametersAppService = abp.services.app.entityDynamicParameter;

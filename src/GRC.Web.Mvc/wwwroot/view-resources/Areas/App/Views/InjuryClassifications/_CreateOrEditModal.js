@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.CreateOrEditInjuryClassificationModal = function () {
 
         var _injuryClassificationsService = abp.services.app.injuryClassifications;

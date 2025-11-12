@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.CreateOrEditRecordGroupTypeModal = function () {
 
         var _recordGroupTypesService = abp.services.app.recordGroupTypes;

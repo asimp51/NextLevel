@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.CreateOrEditTaskModal = function () {
         var _todolistsService = abp.services.app.todolists;
         var _permissions = {

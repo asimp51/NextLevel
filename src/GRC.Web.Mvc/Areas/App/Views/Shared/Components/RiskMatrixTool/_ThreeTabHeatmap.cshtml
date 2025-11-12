@@ -57,7 +57,7 @@
         <!-- Inherent Risk Tab -->
         <div class="tab-pane fade show active" id="inherent" role="tabpanel">
             <div id="controlTree1" class="mt-3">
-                @await Html.PartialAsync("_HeatmapTable", new {
+                @await Html.PartialAsync("_HeatmapTable.cshtml", new {
                     Model = Model,
                     RiskData = baseRiskData,
                     FieldName = "BaseMatrixScore",
@@ -70,7 +70,7 @@
         <!-- Residual Risk Tab -->
         <div class="tab-pane fade" id="residual" role="tabpanel">
             <div id="controlTree2" class="mt-3">
-                @await Html.PartialAsync("_HeatmapTable", new {
+                @await Html.PartialAsync("_HeatmapTable.cshtml", new {
                     Model = Model,
                     RiskData = residualRiskData,
                     FieldName = "ResidualMatrixScore",
@@ -83,7 +83,7 @@
         <!-- Current Risk Tab -->
         <div class="tab-pane fade" id="current" role="tabpanel">
             <div id="controlTree3" class="mt-3">
-                @await Html.PartialAsync("_HeatmapTable", new {
+                @await Html.PartialAsync("_HeatmapTable.cshtml", new {
                     Model = Model,
                     RiskData = currentRiskData,
                     FieldName = "CurrentMatrixScore",

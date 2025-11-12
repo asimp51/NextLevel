@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.EditTaskModal = function () {
         var _todolistsService = abp.services.app.todolists;
 

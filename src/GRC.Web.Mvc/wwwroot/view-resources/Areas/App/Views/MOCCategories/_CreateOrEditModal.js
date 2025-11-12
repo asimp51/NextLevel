@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.CreateOrEditMOCCategoryModal = function () {
 
         var _mocCategoriesService = abp.services.app.mOCCategories;

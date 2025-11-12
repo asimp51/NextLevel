@@ -1,4 +1,4 @@
-ï»¿(function () {
+(function () {
     $(function () {
         var _requiredResousesService = abp.services.app.requiredResouses;
 

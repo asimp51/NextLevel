@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.ViewDashboard = function () {
         var _modalManager;
         var chartInstances = {};

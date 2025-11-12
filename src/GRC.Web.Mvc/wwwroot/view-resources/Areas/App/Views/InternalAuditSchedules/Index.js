@@ -1,4 +1,4 @@
-ï»¿(function () {
+(function () {
     $(function () {
 
         var _$internalAuditSchedulesTable = $('#InternalAuditSchedulesTable');
@@ -26,6 +26,10 @@
             modalClass: 'ViewInternalAuditScheduleModal'
         });
 
+        var _createMultipleAuditsModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/InternalAuditSchedules/CreateMultipleAuditsModal',
+            modalClass: 'CreateMultipleAuditsModal'
+        });
 
         var _createChecklistModal = new app.ModalManager({
             viewUrl: abp.appPath + "App/ChecklistDetails/GetAuditPlanChecklistModel",
@@ -184,6 +188,17 @@
                                     window.location = "/App/InternalAuditSchedules/CreateOrEdit?id=" + full.record.internalAuditSchedule.id;
                                 },
                                 iconStyle: "fal fa-edit pr-2"
+                            },
+                            {
+                                text: app.localize("CreateMultiple"),
+                                visible: function (data) {
+                                    // Show if user has create permission
+                                    return _permissions.create || abp.auth.hasPermission('Pages.Administration');
+                                },
+                                action: function (full) {
+                                    _createMultipleAuditsModal.open({ sourceAuditId: full.record.internalAuditSchedule.id });
+                                },
+                                iconStyle: "fal fa-copy pr-2"
                             },
                             {
                                 text: app.localize("GotoAuditPlan"),

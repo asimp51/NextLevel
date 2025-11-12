@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.CreateOrEditCountryModal = function () {
 
         var _countriesService = abp.services.app.countries;

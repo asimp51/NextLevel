@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.SliderModal = function () {
 
         

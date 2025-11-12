@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     $(function () {
         var _hostSettingsService = abp.services.app.hostSettings;
         var _initialTimeZone = $('#GeneralSettingsForm [name=Timezone]').val();

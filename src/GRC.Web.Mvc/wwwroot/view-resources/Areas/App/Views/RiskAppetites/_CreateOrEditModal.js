@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.CreateOrEditRiskAppetiteModal = function () {
 
         var _riskAppetitesService = abp.services.app.riskAppetites;

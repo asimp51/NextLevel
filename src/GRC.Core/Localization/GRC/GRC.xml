@@ -3412,6 +3412,19 @@
     <text name="EditLTAuditType">Edit audit type</text>
     <text name="DeleteLTAuditType">Delete audit type</text>
     <text name="LTAuditTypes">Audit types</text>
+
+    <!-- Create Multiple Audits Feature -->
+    <text name="CreateMultiple">Create Multiple</text>
+    <text name="CreateMultipleAudits">Create Multiple Audits</text>
+    <text name="SourceAuditInformation">Source Audit Information</text>
+    <text name="TentativeAuditDates">Tentative Audit Dates</text>
+    <text name="AddMultipleDateRangesHelp">Add one or more date ranges for the audits you want to create. Each date range will create a new audit with the same configuration as the source audit.</text>
+    <text name="AddDateRange">Add Date Range</text>
+    <text name="SelectDateRange">Select date range</text>
+    <text name="AuditsWillBeCreated">audit(s) will be created</text>
+    <text name="PleaseAddAtLeastOneDateRange">Please add at least one date range</text>
+    <text name="MultipleAuditsCreatedSuccess">{0} audit(s) created successfully</text>
+
     <text name="LTDesignation">Designation</text>
     <text name="GRC.LookUps.LTDesignation">Designation</text>
     <text name="DesignationTitle">Designation</text>

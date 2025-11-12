@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.CreateOrEditLTAuditCriteriaModal = function () {
 
         var _ltAuditCriteriasService = abp.services.app.lTAuditCriterias;

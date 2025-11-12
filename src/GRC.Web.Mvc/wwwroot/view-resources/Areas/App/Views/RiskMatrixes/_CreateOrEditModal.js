@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.CreateOrEditRiskMatrixModal = function () {
 
         var _riskMatrixesService = abp.services.app.riskMatrixes;

@@ -1,4 +1,4 @@
-Ã¯Â»Â¿window.PolarChartCustomItem = (function () {
+window.PolarChartCustomItem = (function () {
     const Model = DevExpress.Dashboard.Model;
     const CustomItemViewer = DevExpress.Dashboard.CustomItemViewer;
     const dxPolarChart = DevExpress.viz.dxPolarChart;

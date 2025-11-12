@@ -1,4 +1,4 @@
-ï»¿"use strict";
+"use strict";
 var KTOffcanvas = function(elementId, options) {
     // Main object
     var the = this;

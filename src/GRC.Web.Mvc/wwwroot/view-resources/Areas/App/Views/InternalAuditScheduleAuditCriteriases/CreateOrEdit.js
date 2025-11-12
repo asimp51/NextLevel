@@ -1,4 +1,4 @@
-ï»¿(function () {
+(function () {
     $(function () {
         var _internalAuditScheduleAuditCriteriasesService = abp.services.app.internalAuditScheduleAuditCriteriases;
 

@@ -95,10 +95,7 @@ namespace GRC.LookUps
             var ltAuditType = ObjectMapper.Map<LTAuditType>(input);
 
 			
-			if (AbpSession.TenantId != null)
-			{
-				ltAuditType.TenantId = (int?) AbpSession.TenantId;
-			}
+		
 		
 
             await _ltAuditTypeRepository.InsertAsync(ltAuditType);

@@ -1,4 +1,4 @@
-ï»¿////function ConvertToImage() {
+////function ConvertToImage() {
 
 ////    //    html2canvas($('[id*=dvTable]')[0], {
 ////    //        onrendered: function (canvas) {

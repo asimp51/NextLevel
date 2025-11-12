@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.CreateOrEditInternalIssuePositiveImpactModal = function () {
 
         var _internalIssuePositiveImpactsService = abp.services.app.internalIssuePositiveImpacts;

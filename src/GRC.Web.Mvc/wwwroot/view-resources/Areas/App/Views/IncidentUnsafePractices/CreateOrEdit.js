@@ -1,4 +1,4 @@
-ï»¿(function () {
+(function () {
     $(function () {
         var _incidentUnsafePracticesService = abp.services.app.incidentUnsafePractices;
 

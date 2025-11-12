@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.CreateOrEditSectorModal = function () {
 
         var _sectorsService = abp.services.app.sectors;

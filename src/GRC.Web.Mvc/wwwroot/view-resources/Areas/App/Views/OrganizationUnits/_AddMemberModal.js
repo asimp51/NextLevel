@@ -1,4 +1,4 @@
-ï»¿(function () {
+(function () {
     app.modals.AddMemberModal = function () {
 
         var _modalManager;

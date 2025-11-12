@@ -1,4 +1,4 @@
-ï»¿(function () {
+(function () {
     $(function () {
         var _correctiveActionFilesService = abp.services.app.correctiveActionFiles;
 

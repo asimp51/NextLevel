@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.CreateOrEditObjectiveHintModal = function () {
 
         var _objectiveHintsService = abp.services.app.objectiveHints;

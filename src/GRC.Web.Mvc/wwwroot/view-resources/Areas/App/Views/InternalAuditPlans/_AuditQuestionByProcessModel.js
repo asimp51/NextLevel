@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     debugger;
     app.modals.ProcessAuditPlanChecklist = function () {
 

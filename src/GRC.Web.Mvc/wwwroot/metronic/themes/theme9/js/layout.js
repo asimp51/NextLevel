@@ -1,4 +1,4 @@
-ï»¿"use strict";
+"use strict";
 
 var KTLayout = function () {
     var body;

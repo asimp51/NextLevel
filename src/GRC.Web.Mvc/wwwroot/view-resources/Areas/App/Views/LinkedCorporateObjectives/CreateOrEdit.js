@@ -1,4 +1,4 @@
-ï»¿(function () {
+(function () {
     $(function () {
         var _linkedCorporateObjectivesService = abp.services.app.linkedCorporateObjectives;
 

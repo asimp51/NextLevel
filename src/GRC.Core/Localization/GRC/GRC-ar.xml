@@ -3345,6 +3345,19 @@
 				<text name="EditLTAuditType">تعديل نوع التدقيق</text>
 				<text name="DeleteLTAuditType">حذف نوع التدقيق</text>
 				<text name="LTAuditTypes">أنواع التدقيق</text>
+
+				<!-- Create Multiple Audits Feature - ميزة إنشاء عمليات تدقيق متعددة -->
+				<text name="CreateMultiple">إنشاء متعدد</text>
+				<text name="CreateMultipleAudits">إنشاء عمليات تدقيق متعددة</text>
+				<text name="SourceAuditInformation">معلومات التدقيق المصدر</text>
+				<text name="TentativeAuditDates">تواريخ التدقيق المبدئية</text>
+				<text name="AddMultipleDateRangesHelp">أضف نطاقاً واحداً أو أكثر من التواريخ لعمليات التدقيق التي تريد إنشاءها. سيتم إنشاء عملية تدقيق جديدة لكل نطاق تاريخ بنفس إعدادات التدقيق المصدر.</text>
+				<text name="AddDateRange">إضافة نطاق تاريخ</text>
+				<text name="SelectDateRange">اختر نطاق التاريخ</text>
+				<text name="AuditsWillBeCreated">عملية(عمليات) تدقيق سيتم إنشاؤها</text>
+				<text name="PleaseAddAtLeastOneDateRange">يرجى إضافة نطاق تاريخ واحد على الأقل</text>
+				<text name="MultipleAuditsCreatedSuccess">تم إنشاء {0} عملية(عمليات) تدقيق بنجاح</text>
+
 				<text name="LTDesignation">التعيين</text>
 				<text name="GRC.LookUps.LTDesignation">التعيين</text>
 				<text name="DesignationTitle">التعيين</text>

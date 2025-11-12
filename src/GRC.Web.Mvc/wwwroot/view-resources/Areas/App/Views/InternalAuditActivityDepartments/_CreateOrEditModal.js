@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.CreateOrEditInternalAuditActivityDepartmentModal = function () {
 
         var _internalAuditActivityDepartmentsService = abp.services.app.internalAuditActivityDepartments;

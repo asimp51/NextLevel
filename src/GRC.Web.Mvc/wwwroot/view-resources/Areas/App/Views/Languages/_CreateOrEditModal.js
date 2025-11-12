@@ -1,4 +1,4 @@
-ï»¿(function($) {
+(function($) {
     app.modals.CreateOrEditLanguageModal = function () {
 
         var _modalManager;

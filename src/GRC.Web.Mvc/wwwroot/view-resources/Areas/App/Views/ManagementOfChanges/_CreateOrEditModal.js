@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     Dropzone.autoDiscover = false;
     Dropzone.options.myDropzone = false;
     app.modals.CreateOrEditManagementOfChangeModal = function () {

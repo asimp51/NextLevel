@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.CreateOrEditKPIModal = function () {
 
         var _kpIsService = abp.services.app.kPIs;

@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.CreateOrEditManagementSystemTypeModal = function () {
 
         var _managementSystemTypesService = abp.services.app.managementSystemTypes;

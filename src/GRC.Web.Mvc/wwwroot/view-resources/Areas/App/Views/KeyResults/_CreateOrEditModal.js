@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.CreateOrEditKeyResultModal = function () {
 
         var _keyResultsService = abp.services.app.keyResults;

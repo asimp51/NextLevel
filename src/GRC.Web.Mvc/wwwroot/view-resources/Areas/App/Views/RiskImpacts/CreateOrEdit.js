@@ -1,4 +1,4 @@
-ï»¿(function () {
+(function () {
     $(function () {
         var _riskImpactsService = abp.services.app.riskImpacts;
 

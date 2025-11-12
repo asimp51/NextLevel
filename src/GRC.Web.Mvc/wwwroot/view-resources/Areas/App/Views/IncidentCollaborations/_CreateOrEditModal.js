@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.CreateOrEditIncidentCollaborationModal = function () {
 
         var _incidentCollaborationsService = abp.services.app.incidentCollaborations;

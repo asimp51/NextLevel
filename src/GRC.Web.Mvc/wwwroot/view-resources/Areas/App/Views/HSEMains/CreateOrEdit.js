@@ -1,4 +1,4 @@
-ï»¿(function () {
+(function () {
     $(function () {
         var _hseMainsService = abp.services.app.hSEMains;
 

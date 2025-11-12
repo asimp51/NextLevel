@@ -1,4 +1,4 @@
-ï»¿(function () {
+(function () {
     $(function () {
         var _todolistsService = abp.services.app.todolists;
 

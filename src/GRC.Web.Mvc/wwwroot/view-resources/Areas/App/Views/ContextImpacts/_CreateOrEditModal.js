@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.CreateOrEditContextImpactModal = function () {
 
         var _contextImpactsService = abp.services.app.contextImpacts;

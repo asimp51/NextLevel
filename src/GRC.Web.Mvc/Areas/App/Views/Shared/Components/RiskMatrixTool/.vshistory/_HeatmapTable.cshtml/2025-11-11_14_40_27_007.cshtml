@@ -1,0 +1,272 @@
+@using GRC.Web.Areas.App.Models.Risks
+@using Microsoft.CSharp.RuntimeBinder
+@model dynamic
+
+@{
+    RiskMatrixViewModel matrixModel = null;
+    IEnumerable<dynamic> riskData = null;
+    string fieldName = null;
+    string tabId = null;
+    bool isJson = false;
+
+    try
+    {
+        // Access dynamic properties safely
+        var modelData = (dynamic)Model;
+        matrixModel = modelData.Model;
+        riskData = modelData.RiskData;
+        fieldName = modelData.FieldName;
+        tabId = modelData.TabId;
+        isJson = modelData.isJson;
+    }
+    catch (RuntimeBinderException ex)
+    {
+        // Log error and use defaults
+        System.Diagnostics.Debug.WriteLine($"Error accessing model properties: {ex.Message}");
+    }
+}
+
+@if (!isJson)
+{
+    <table id="MG_@tabId" class="table m-0 table-bordered table-sm">
+        <thead>
+            <tr>
+                <td rowspan="2" style="vertical-align: middle; font-size: large;" align="center">@L("Likelihood")</td>
+                <td colspan="5" style="text-align: center; font-size: large;">@L("Consequences")</td>
+            </tr>
+            <tr class="CNL">
+                @{
+                    int j = 0;
+                }
+                @foreach (var it in matrixModel.ConsequencesList)
+                {
+                    <input type="hidden" id="CTId@(tabId)_@(j)" value="@it.Id" />
+                    <input type="hidden" id="CTName@(tabId)_@(j)" value="@it.Name" />
+                    <input type="hidden" id="CTDesc@(tabId)_@(j)" value="@it.Description" />
+                    <td class="rmcclass" id="@(tabId)_C@(j)" style="font-size: medium;">
+                        <a id="C@(tabId)_@(j)" class="btn btn-md btn-block waves-effect waves-themed" href="#">@it.Name</a>
+                    </td>
+                    j++;
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @{
+                int i = 0;
+                int l = 0;
+            }
+            @foreach (var it in matrixModel.LikelihoodList)
+            {
+                // Risk matrix score arrangement (5x5 = 25 cells)
+                int[] R = { 9, 16, 20, 23, 25, 7, 13, 18, 21, 24, 4, 11, 15, 19, 22, 2, 6, 12, 14, 17, 1, 3, 5, 8, 10 };
+
+                <tr class="LHL">
+                    <input type="hidden" id="LHTId@(tabId)_@(l)" value="@it.Id" />
+                    <input type="hidden" id="LHTName@(tabId)_@(l)" value="@it.Name" />
+                    <input type="hidden" id="LHTDesc@(tabId)_@(l)" value="@it.Description" />
+
+                    <td class="rmlclass" id="@(tabId)_L@(l)">
+                        <a id="L@(tabId)_@(l)" class="btn btn-md btn-block waves-effect waves-themed" href="#">@it.Name</a>
+                    </td>
+                    @foreach (var itm in matrixModel.LegendKeyList)
+                    {
+                        int k = itm.Min.Value;
+                        for (; k <= itm.Max; k++)
+                        {
+                            if (k == R[i])
+                            {
+                                // Get count for this matrix score from the appropriate field
+                                int? cnt = null;
+                                try
+                                {
+                                    var scoreProperty = fieldName; // e.g., "BaseMatrixScore", "ResidualMatrixScore", "CurrentMatrixScore"
+                                    cnt = riskData.ToList()
+                                        .Where(c => {
+                                            try {
+                                                var dynamicObj = (IDictionary<string, object>)c;
+                                                return dynamicObj.ContainsKey("MatrixScore") &&
+                                                       Convert.ToInt32(dynamicObj["MatrixScore"]) == R[i];
+                                            } catch {
+                                                return false;
+                                            }
+                                        })
+                                        .Select(c => {
+                                            try {
+                                                var dynamicObj = (IDictionary<string, object>)c;
+                                                return dynamicObj.ContainsKey("Count") ?
+                                                       Convert.ToInt32(dynamicObj["Count"]) : 0;
+                                            } catch {
+                                                return 0;
+                                            }
+                                        })
+                                        .FirstOrDefault();
+                                }
+                                catch
+                                {
+                                    cnt = 0;
+                                }
+
+                                <td class="lknclass" id="M@(tabId)_@(R[i])" style="background-color:@itm.Color">
+                                    <button id="LK@(tabId)_@(itm.Id)" data-Id="@itm.Id" data-name="@itm.Name"
+                                            data-color="@itm.Color" data-value="@R[i]"
+                                            class="btn btn-md btn-block waves-effect waves-themed" href="#">
+                                        @if (cnt != null && cnt > 0)
+                                        {
+                                            <span class="badge badge-dark" style="font-size:inherit; font-weight: bold;">@cnt</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted" style="font-size:0.85rem;">0</span>
+                                        }
+                                    </button>
+                                </td>
+                                if (i < 24)
+                                {
+                                    i++;
+                                }
+                            }
+                        }
+                    }
+                </tr>
+                l++;
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    @* JSON Matrix View - Dynamic generation from JSON data *@
+    <div id="matrixContainer_@tabId" style="text-align: center;"></div>
+
+    var jsonData = Newtonsoft.Json.JsonConvert.SerializeObject(matrixModel);
+    var riskDataJson = Newtonsoft.Json.JsonConvert.SerializeObject(riskData);
+
+    <script>
+        (function() {
+            var matrix = @Html.Raw(jsonData);
+            var riskData = @Html.Raw(riskDataJson);
+            var tabId = '@tabId';
+            var fieldName = '@fieldName';
+
+            function generateCellContent(score, color, id, name, riskData, fieldName) {
+                // Determine which field to look for based on the tab
+                var scoreField = fieldName; // e.g., "BaseMatrixScore", "ResidualMatrixScore", "CurrentMatrixScore"
+                var colorField = fieldName.replace('MatrixScore', 'RiskRatingColor');
+
+                // Find the count for this score
+                var cnt = 0;
+                if (riskData && Array.isArray(riskData)) {
+                    var match = riskData.find(function(c) {
+                        return c.MatrixScore === parseInt(score);
+                    });
+                    cnt = match && match.Count ? match.Count : 0;
+                }
+
+                return `
+                    <td class='lknclass' id='M_${tabId}_${score}' style='background-color:${color}'>
+                        <button id='LK_${tabId}_${id}' data-id='${id}' data-name='${name}'
+                                data-color='${color}' data-value='${score}'
+                                class='btn btn-md btn-block waves-effect waves-themed'>
+                            ${cnt > 0
+                                ? `<span class='badge badge-dark' style='font-size:inherit; font-weight: bold;'>${cnt}</span>`
+                                : `<span class='text-muted' style='font-size:0.85rem;'>0</span>`
+                            }
+                        </button>
+                    </td>`;
+            }
+
+            function populateMatrix(matrix, riskData, tabId, fieldName) {
+                if (!matrix || !matrix.LikelihoodList || !matrix.ConsequencesList || !matrix.LegendKeyList) {
+                    $('#matrixContainer_' + tabId).html('<div class="alert alert-warning">@L("MatrixDataNotAvailable")</div>');
+                    return;
+                }
+
+                var size = matrix.LikelihoodList.length;
+                var table = '<table id="riskMatrix_' + tabId + '" class="table m-0 table-bordered table-sm">';
+                table += '<thead><tr><th rowspan="2" style="vertical-align: middle; font-size: large;">@L("Likelihood")</th>';
+                table += '<th colspan="' + matrix.ConsequencesList.length + '" style="text-align: center; font-size: large;">@L("Consequences")</th></tr>';
+                table += '<tr class="CNL">';
+
+                // Consequences header
+                for (var i = 0; i < matrix.ConsequencesList.length; i++) {
+                    var cons = matrix.ConsequencesList[i];
+                    table += `<th class="rmcclass" id="${tabId}_C${i}" style="font-size: medium;">`;
+                    table += `<a id="C_${tabId}_${i}" class="btn btn-md btn-block waves-effect waves-themed">${cons.Name}</a>`;
+                    table += `<input type="hidden" id="CTId_${tabId}_${i}" value="${cons.Id}" />`;
+                    table += `<input type="hidden" id="CTName_${tabId}_${i}" value="${cons.Name}" />`;
+                    table += `<input type="hidden" id="CTDesc_${tabId}_${i}" value="${cons.Description || ''}" />`;
+                    table += '</th>';
+                }
+                table += '</tr></thead><tbody>';
+
+                // Risk matrix score arrangement (5x5 = 25 cells)
+                var R = [9, 16, 20, 23, 25, 7, 13, 18, 21, 24, 4, 11, 15, 19, 22, 2, 6, 12, 14, 17, 1, 3, 5, 8, 10];
+                var cellIndex = 0;
+
+                // Rows (Likelihood)
+                for (var l = 0; l < matrix.LikelihoodList.length; l++) {
+                    var likelihood = matrix.LikelihoodList[l];
+                    table += `<tr class="LHL">`;
+                    table += `<td class="rmlclass" id="${tabId}_L${l}">`;
+                    table += `<a id="L_${tabId}_${l}" class="btn btn-md btn-block waves-effect waves-themed">${likelihood.Name}</a>`;
+                    table += `<input type="hidden" id="LHTId_${tabId}_${l}" value="${likelihood.Id}" />`;
+                    table += `<input type="hidden" id="LHTName_${tabId}_${l}" value="${likelihood.Name}" />`;
+                    table += `<input type="hidden" id="LHTDesc_${tabId}_${l}" value="${likelihood.Description || ''}" />`;
+                    table += '</td>';
+
+                    // Cells (Legend Keys)
+                    for (var c = 0; c < matrix.ConsequencesList.length; c++) {
+                        if (cellIndex < R.length) {
+                            var score = R[cellIndex];
+
+                            // Find the legend key for this score
+                            var legendKey = matrix.LegendKeyList.find(function(lk) {
+                                return lk.Min <= score && lk.Max >= score;
+                            });
+
+                            if (legendKey) {
+                                table += generateCellContent(score, legendKey.Color, legendKey.Id, legendKey.Name, riskData, fieldName);
+                            }
+                            cellIndex++;
+                        }
+                    }
+                    table += '</tr>';
+                }
+
+                table += '</tbody></table>';
+                $('#matrixContainer_' + tabId).html(table);
+            }
+
+            // Populate the matrix when document is ready
+            $(document).ready(function() {
+                populateMatrix(matrix, riskData, tabId, fieldName);
+            });
+        })();
+    </script>
+}
+
+<style>
+    /* Heatmap Table Styling */
+    #MG_@tabId {
+        font-size: 0.9rem;
+    }
+
+    #MG_@tabId .lknclass {
+        cursor: pointer;
+        transition: transform 0.2s ease;
+    }
+
+    #MG_@tabId .lknclass:hover {
+        transform: scale(1.05);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    #MG_@tabId .badge {
+        min-width: 30px;
+    }
+
+    /* RTL Support */
+    [dir="rtl"] #MG_@tabId {
+        direction: rtl;
+    }
+</style>

@@ -1,4 +1,4 @@
-ï»¿(function ($) {
+(function ($) {
     app.modals.CreateOrEditIncidentOtherCostModal = function () {
 
         var _incidentOtherCostsService = abp.services.app.incidentOtherCosts;
