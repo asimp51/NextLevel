@@ -23,7 +23,7 @@
         <div class="card">
             <div class="card-header">
                 <a href="javascript:void(0);" class="card-title" data-toggle="collapse" data-target="#js_demo_accordion-3a" aria-expanded="false">
-                    <img class="width-2 fs-xl mr-2" width="35px" src="/Images/enterprise.png" />  General Info
+                    <img class="width-2 fs-xl mr-2" width="35px" src="/Images/enterprise.png" /> @L("GeneralInfo")
                     <span class="ml-auto">
                         <span class="collapsed-reveal">
                             <i class="fal fa-minus fs-xl"></i>
@@ -40,7 +40,7 @@
                         @*                         <div class="col-md-1 mt-3"><img width="75px" src="data:image/png;base64,@Model.ContextOfOrganization.Image"></div>
  *@                        <div class="col-md-12 mb-2">
                             <div class="form-group">
-                                <label class="form-label" for="objectiveLevelId">Organization's Name</label>
+                                <label class="form-label" for="objectiveLevelId">@L("OrganizationName")</label>
 
                                 <input class="form-control" id="OUName" readonly="" type="text">
 
@@ -127,7 +127,7 @@
                     <div class="form-row mt-3">
                         @*                         <div class="col-md-1 mt-3"><img width="35px" src="/Images/multiple.png"></div>
  *@                        <div class="col-md-12 mb-1">
-                            <label class="form-label" for="objectiveLevelId">Additional Locations (if any)</label>
+                            <label class="form-label" for="objectiveLevelId">@L("AdditionalLocations")</label>
 
                             <div id="kt_repeater_12">
 
@@ -253,7 +253,7 @@
             <div class="card-header">
                 <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3b" aria-expanded="false">
                     <img class="width-2 fs-xl mr-2" width="35px" src="/Images/organization-structure.png" />
-                    Organizational Chart
+                    @L("OrganizationalChart")
                     <span class="ml-auto">
                         <span class="collapsed-reveal">
                             <i class="fal fa-minus fs-xl"></i>
@@ -270,32 +270,32 @@
                         <div class="col-md-12">
                             <div id="orgChartControls" class="mb-3" style="display: none;">
                                 <button id="addRootNode" class="btn btn-primary btn-sm mr-2">
-                                    <i class="fa fa-plus"></i> Add Root Position
+                                    <i class="fa fa-plus"></i> @L("AddRootPosition")
                                 </button>
                                 <button id="saveOrgChart" class="btn btn-success btn-sm mr-2">
-                                    <i class="fa fa-save"></i> Save Chart
+                                    <i class="fa fa-save"></i> @L("SaveChart")
                                 </button>
                                 <button id="expandAll" class="btn btn-secondary btn-sm mr-2">
-                                    <i class="fa fa-expand"></i> Expand All
+                                    <i class="fa fa-expand"></i> @L("ExpandAll")
                                 </button>
                                 <button id="collapseAll" class="btn btn-secondary btn-sm mr-2">
-                                    <i class="fa fa-compress"></i> Collapse All
+                                    <i class="fa fa-compress"></i> @L("CollapseAll")
                                 </button>
                                 <button id="resetChart" class="btn btn-warning btn-sm">
-                                    <i class="fa fa-refresh"></i> Reset
+                                    <i class="fa fa-refresh"></i> @L("Reset")
                                 </button>
                             </div>
                             <div id="orgChartContainer" style="min-height: 400px; border: 1px solid #ddd; border-radius: 4px; padding: 20px;">
                                 <div id="orgChartLoading" class="text-center" style="display: none;">
                                     <i class="fa fa-spinner fa-spin fa-2x"></i>
-                                    <p class="mt-2">Loading organizational chart...</p>
+                                    <p class="mt-2">@L("Loadingorganizationalchart")</p>
                                 </div>
                                 <div id="orgChartEmpty" class="text-center" style="padding: 60px 20px;">
                                     <i class="fa fa-sitemap fa-4x text-muted mb-3"></i>
-                                    <h5 class="text-muted">No Organizational Chart Found</h5>
-                                    <p class="text-muted">Create an organizational structure for this company.</p>
+                                    <h5 class="text-muted">@L("NoOrganizationalChartFound")</h5>
+                                    <p class="text-muted">@L("Createanorganizationalstructureforthiscompany")</p>
                                     <button id="createOrgChart" class="btn btn-primary">
-                                        <i class="fa fa-plus"></i> Create Organizational Chart
+                                        <i class="fa fa-plus"></i> @L("CreateNewOrganizationalChart")
                                     </button>
                                 </div>
                                 <div id="orgTreeChart"></div>
@@ -309,7 +309,7 @@
             <div class="card-header">
                 <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3c" aria-expanded="false">
                     <img class="width-2 fs-xl mr-2" width="35px" src="/Images/vmv.png" />
-                    Vision, Mission, Values
+                    @L("VisionMissionValues")
                     <span class="ml-auto">
                         <span class="collapsed-reveal">
                             <i class="fal fa-minus fs-xl"></i>
@@ -326,7 +326,7 @@
                         @*                         <div class="col-md-1 mt-3"><img width="35px" src="/Images/vision.png"></div>
  *@                        <div class="col-md-12 mb-2">
                             <div class="form-group">
-                                <label class="form-label" for="objectiveLevelId">Vision</label>
+                                <label class="form-label" for="objectiveLevelId">@L("OrganizationVision")</label>
 
                                 <textarea rows="3" class="form-control" id="Vision" name="Vision">@Model.ContextOfOrganization.Vision</textarea>
                             </div>
@@ -338,7 +338,7 @@
                         @*                         <div class="col-md-1 mt-3"><img width="35px" src="/Images/company.png"></div>
  *@                        <div class="col-md-12 mb-2">
                             <div class="form-group">
-                                <label class="form-label" for="objectiveLevelId">Mission</label>
+                                <label class="form-label" for="objectiveLevelId">@L("OrganizationMission")</label>
 
                                 <textarea rows="3" class="form-control" id="Mission" name="Mission">@Model.ContextOfOrganization.Mission</textarea>
                             </div>
@@ -350,7 +350,7 @@
                         @*                         <div class="col-md-1 mt-3"><img width="35px" src="/Images/values.png"></div>
  *@                        <div class="col-md-12 mb-2">
                             <div class="form-group">
-                                <label class="form-label" for="objectiveLevelId">Values</label>
+                                <label class="form-label" for="objectiveLevelId">@L("OrganizationValues")</label>
 
                                 <textarea rows="3" class="form-control" id="Values" placeholder="Enter Semicolon seperated values" name="Values">@Model.ContextOfOrganization.Values</textarea>
                             </div>
@@ -365,7 +365,7 @@
             <div class="card-header">
                 <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3d" aria-expanded="false">
                     <img class="width-2 fs-xl mr-2" width="35px" src="/Images/stakeholder-management.png" />
-                    Interested Parties/ Stakeholders
+                    @L("InterestedPartiesStakeholders")
                     <span class="ml-auto">
                         <span class="collapsed-reveal">
                             <i class="fal fa-minus fs-xl"></i>
@@ -383,7 +383,7 @@
                         <div class="AIbutton10 btn btn-sm  btn-pills waves-effect waves-themed">
                             <span><img height="50px" src="~/Images/robot2.gif" /></span> <b><u>@L("AskZaki")</u></b>
                         </div>
-                        <a href="#" class="btn-sm btn-primary " id="addRowButton" style="margin-bottom: 10px;"><i class="la la-plus"></i>Add New Row</a>
+                        <a href="#" class="btn-sm btn-primary " id="addRowButton" style="margin-bottom: 10px;"><i class="la la-plus"></i>@L("AddNewRow")</a>
 
                         <div class="d-none" id="tableContainerHidden" style="margin-top:15px"></div>
                         <div id="tableContainer">
@@ -391,11 +391,11 @@
                                 <thead>
                                     <tr>
                                         <th>S/No</th>
-                                        <th><img height="40"  src="https://mynextlevel.online/Images/engagement.png" alt=\ "Interested Parties\" />Interested Parties</th>
-                                        <th><img height="40"  src="https://mynextlevel.online/Images/needs.png" alt=\ "Needs and Expectations\" />Needs and Expectations</th>
-                                        <th><img height="40" src="https://mynextlevel.online/Images/risk.png" alt=\ "Risks\" />Risks (when needs and expectations are NOT met)</th>
-                                        <th><img height="40" src="https://mynextlevel.online/Images/opportunity.png" alt=\ "Opportunities\" />Opportunities (when needs and expectations are met)</th>
-                                        <th>Action</th>
+                                        <th><img height="40"  src="https://mynextlevel.online/Images/engagement.png" alt=\ "Interested Parties\" />@L("InterestedParties")</th>
+                                        <th><img height="40" src="https://mynextlevel.online/Images/needs.png" alt=\ "Needs and Expectations\" />@L("Need")</th>
+                                        <th><img height="40" src="https://mynextlevel.online/Images/risk.png" alt=\ "Risks\" />@L("RiskNeed")</th>
+                                        <th><img height="40" src="https://mynextlevel.online/Images/opportunity.png" alt=\ "Opportunities\" />@L("OpportunitiesNeed")</th>
+                                        <th>@L("Action")</th>
                                     </tr>
                                 </thead>
                                 <tbody></tbody>
@@ -404,7 +404,7 @@
                     }
                     else
                     {
-                        <a href="#" class="btn-sm btn-primary " id="addRowButton" style="margin-bottom: 10px;"><i class="la la-plus"></i>Add New Row</a>
+                        <a href="#" class="btn-sm btn-primary " id="addRowButton" style="margin-bottom: 10px;"><i class="la la-plus"></i>@L("AddNewRow")</a>
                         <div id="tableContainer" style="margin-top:15px">
                             @Html.Raw(Model.ContextOfOrganization.Stakeholders)
                         </div>
@@ -415,7 +415,7 @@
         <div class="card">
             <div class="card-header">
                 <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3e" aria-expanded="false">
-                        <img class="width-2 fs-xl mr-2" width="35px" src="/Images/learning.png" />  Management System(s)
+                    <img class="width-2 fs-xl mr-2" width="35px" src="/Images/learning.png" />  @L("ManagementSystems")
                     <span class="ml-auto">
                         <span class="collapsed-reveal">
                             <i class="fal fa-minus fs-xl"></i>
@@ -461,7 +461,7 @@
                                                 <div class="row">
                                                     <div class="col-md-12 mb-1">
                                                         <div class="form-group">
-                                                            <label class="form-label" for="objectiveLevelId">Determined Scope</label>
+                                                            <label class="form-label" for="objectiveLevelId">@L("DeterminedScope")</label>
 
                                                             <textarea rows="3" class="form-control" id="Scope" name="Scope">@itm.Scope</textarea>
 
@@ -474,7 +474,7 @@
                                                 <div class="row">
                                                     <div class="col-md-12 mb-1">
                                                         <div class="form-group">
-                                                            <label class="form-label" for="objectiveLevelId">Applicability</label>
+                                                            <label class="form-label" for="objectiveLevelId">@L("Applicability")</label>
 
                                                             <textarea rows="3" class="form-control" id="Applicability" name="Applicability">@itm.Applicability</textarea>
 
@@ -486,7 +486,7 @@
                                                 <div class="row">
                                                     <div class="col-md-12 mb-1">
                                                         <div class="form-group">
-                                                            <label class="form-label" for="objectiveLevelId">Intended Results</label>
+                                                            <label class="form-label" for="objectiveLevelId">@L("IntendedResults")</label>
 
                                                             <textarea rows="3" class="form-control" id="IntendedResult" name="IntendedResult">@itm.IntendedResult</textarea>
 
@@ -520,7 +520,7 @@
                                             <div class="row">
                                                 <div class="col-md-12 mb-1">
                                                     <div class="form-group">
-                                                        <label class="form-label" for="objectiveLevelId">Standard</label>
+                                                        <label class="form-label" for="objectiveLevelId">@L("Standard")</label>
 
                                                         <input class="form-control" id="Name" name="Name" placeholder="Name" type="text" value="" />
 
@@ -533,7 +533,7 @@
                                             <div class="row">
                                                 <div class="col-md-12 mb-1">
                                                     <div class="form-group">
-                                                        <label class="form-label" for="objectiveLevelId">Determined Scope</label>
+                                                        <label class="form-label" for="objectiveLevelId">@L("DeterminedScope")</label>
 
                                                         <textarea rows="6" class="form-control" id="Scope" name="Scope"></textarea>
 
@@ -546,7 +546,7 @@
                                             <div class="row">
                                                 <div class="col-md-12 mb-1">
                                                     <div class="form-group">
-                                                        <label class="form-label" for="objectiveLevelId">Applicability</label>
+                                                        <label class="form-label" for="objectiveLevelId">@L("Applicability")</label>
 
                                                         <textarea rows="3" class="form-control" id="Applicability" name="Applicability"></textarea>
 
@@ -558,7 +558,7 @@
                                             <div class="row">
                                                 <div class="col-md-12 mb-1">
                                                     <div class="form-group">
-                                                        <label class="form-label" for="objectiveLevelId">Intended Results</label>
+                                                        <label class="form-label" for="objectiveLevelId">@L("IntendedResults")</label>
 
                                                         <textarea rows="3" class="form-control" id="IntendedResult" name="IntendedResult"></textarea>
 
@@ -609,7 +609,7 @@
             <div class="card-header">
                 <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3g" aria-expanded="false">
                     <img class="width-2 fs-xl mr-2" width="35px" src="/Images/swot-analysis.png" />
-                    SWOT Analysis
+                    @L("SWOTAnalysis")
                     <span class="ml-auto">
                         <span class="collapsed-reveal">
                             <i class="fal fa-minus fs-xl"></i>
@@ -627,8 +627,8 @@
                         { *@
                     <div class="container">
                         <header class="header1">
-                            <h1> SWOT Analysis</h1>
-                            <p class="subtitle">Strategic planning with AI-powered insights</p>
+                                <h1>@L("SWOTAnalysis")</h1>
+                                <p class="subtitle">@L("StrategicplanningwithAIpoweredinsights")</p>
                         </header>
 
                         <div class="">
@@ -641,7 +641,7 @@
                                         <div class="context-icon">
                                             <i class="fas fa-building"></i>
                                         </div>
-                                        <h2 class="context-title">Organizational Context</h2>
+                                            <h2 class="context-title">@L("ContextOfOrganization")</h2>
                                     </div>
 
                                     <div class="form-grid">
@@ -654,11 +654,11 @@
                                             <input type="text" id="org-industry" class="form-control" placeholder="Enter industry">
                                         </div> *@
                                         <div class="form-group">
-                                                    <label for="swanalysis-date">Analysis Date</label>
+                                                <label for="swanalysis-date">@L("AnalysisDate")</label>
                                             <input type="date" id="swanalysis-date" class="form-control">
                                         </div>
                                         <div class="form-group">
-                                            <label for="analysis-team">Team Members</label>
+                                                <label for="analysis-team">@L("TeamMembers")</label>
 @*                                             <input type="text" id="" class="form-control" placeholder="Enter team members (comma separated)">
  *@                                                 
  <div id="swotanalysisteam"></div>
@@ -666,7 +666,7 @@
                                     </div>
 
                                     <div class="form-group mt-2">
-                                        <label for="org-description1">Organization Description</label>
+                                            <label for="org-description1">@L("OrganizationDescription")</label>
                                         <textarea id="org-description1" class="form-control" placeholder="Briefly describe your organization and its objectives"></textarea>
                                     </div>
                                 </div>
@@ -676,17 +676,17 @@
                                     <div class="ai-header">
                                         <div class="ai-avatar">S</div>
                                         <div>
-                                            <div class="ai-title">SWOT AI Assistant</div>
-                                            <div class="ai-subtitle">I'll help you analyze internal and external factors affecting your business</div>
+                                                <div class="ai-title">@L("SWOTAIAssistant")</div>
+                                                <div class="ai-subtitle">@L("Illhelpyouanalyzeinternalandexternalfactorsaffectingyourbusiness")</div>
                                         </div>
                                     </div>
 
                                     <div class="chat-container" id="chatContainer1">
                                         <div class="message message-bot">
                                             <div class="message-content bot-message">
-                                                Hello! I'm your SWOT analysis assistant. Let me ask you a few questions to help analyze your organization's strategic position.
+                                                    @L("SWOTanalysisassistant")
                                             </div>
-                                            <div class="message-time">Just now</div>
+                                                <div class="message-time">@L("Justnow")</div>
                                         </div>
                                     </div>
 
@@ -709,17 +709,17 @@
                                 <!-- Controls Section -->
                                 <div class="controls">
                                     <a id="generateAI" class="btn ai-btn">
-                                        <i class="fas fa-robot"></i> Generate with AI
+                                            <i class="fas fa-robot"></i> @L("GenerateWithAI")
                                     </a>
                                     <div style="display: flex; gap: 10px;">
                                         <a id="saveBtn1" class="btn save-btn">
-                                            <i class="fas fa-save"></i> Save
+                                                <i class="fas fa-save"></i> @L("Save")
                                         </a>
                                        @*  <a id="newAnalysisBtn1" class="btn" style="background: var(--opportunities); color: white;">
                                             <i class="fas fa-plus"></i> New
                                         </a> *@
                                         <a id="resetBtn" class="btn reset-btn">
-                                            <i class="fas fa-trash"></i> Reset
+                                                <i class="fas fa-trash"></i> @L("Reset")
                                         </a>
                                     </div>
                                 </div>
@@ -732,9 +732,9 @@
                                             <div class="swot-icon">
                                                 <i class="fas fa-thumbs-up"></i>
                                             </div>
-                                            <h3 class="swot-title">Strengths</h3>
+                                                <h3 class="swot-title">@L("Strengths")</h3>
                                         </div>
-                                        <p class="swot-description">Internal positive attributes and resources</p>
+                                            <p class="swot-description">@("Positiveattributesandresources")</p>
 
                                         <div class="item-list" id="strengthsList">
                                             <!-- Items will be added here -->
@@ -754,9 +754,9 @@
                                             <div class="swot-icon">
                                                 <i class="fas fa-thumbs-down"></i>
                                             </div>
-                                            <h3 class="swot-title">Weaknesses</h3>
+                                                <h3 class="swot-title">@L("Weaknesses")</h3>
                                         </div>
-                                        <p class="swot-description">Internal negative attributes and limitations</p>
+                                            <p class="swot-description">@L("Negativeattributesandlimitations")</p>
 
                                         <div class="item-list" id="weaknessesList">
                                             <!-- Items will be added here -->
@@ -776,9 +776,9 @@
                                             <div class="swot-icon">
                                                 <i class="fas fa-bullseye"></i>
                                             </div>
-                                            <h3 class="swot-title">Opportunities</h3>
+                                                <h3 class="swot-title">@L("Opportunities")</h3>
                                         </div>
-                                        <p class="swot-description">External positive factors you can capitalize on</p>
+                                            <p class="swot-description">@L("Externalpositivefactorsyoucancapitalizeon")</p>
 
                                         <div class="item-list" id="opportunitiesList">
                                             <!-- Items will be added here -->
@@ -798,9 +798,9 @@
                                             <div class="swot-icon">
                                                 <i class="fas fa-shield-alt"></i>
                                             </div>
-                                            <h3 class="swot-title">Threats</h3>
+                                                <h3 class="swot-title">@L("Threats")</h3>
                                         </div>
-                                        <p class="swot-description">External negative factors that could cause trouble</p>
+                                            <p class="swot-description">@L("Externalnegativefactors")</p>
 
                                         <div class="item-list" id="threatsList">
                                             <!-- Items will be added here -->
@@ -821,7 +821,7 @@
                                         <div class="infographics-icon">
                                             <i class="fas fa-chart-pie"></i>
                                         </div>
-                                        <h3 class="infographics-title">SWOT Distribution</h3>
+                                            <h3 class="infographics-title">@L("SWOTDistribution")</h3>
                                     </div>
 
                                     <div class="chart-container">
@@ -830,21 +830,21 @@
 
                                     <div class="factor-impact" id="factorImpact">
                                         <div class="impact-item">
-                                            <div class="impact-label">Strengths</div>
+                                                <div class="impact-label">@L("Strengths")</div>
                                             <div class="impact-bar">
                                                 <div class="impact-fill strengths-fill" style="width: 0%; background: linear-gradient(90deg, var(--strengths), #43a047);"></div>
                                             </div>
                                             <div class="impact-value">0</div>
                                         </div>
                                         <div class="impact-item">
-                                            <div class="impact-label">Weaknesses</div>
+                                                <div class="impact-label">@L("Weaknesses")</div>
                                             <div class="impact-bar">
                                                 <div class="impact-fill weaknesses-fill" style="width: 0%; background: linear-gradient(90deg, var(--weaknesses), #e53935);"></div>
                                             </div>
                                             <div class="impact-value">0</div>
                                         </div>
                                         <div class="impact-item">
-                                            <div class="impact-label">Opportunities</div>
+                                                <div class="impact-label">@L("Opportunities")</div>
                                             <div class="impact-bar">
                                                 <div class="impact-fill opportunities-fill" style="width: 0%; background: linear-gradient(90deg, var(--opportunities), #1976d2);"></div>
                                             </div>
@@ -862,37 +862,37 @@
                                         <!-- Dashboard Section -->
                                         <div class="dashboard">
                                             <div class="dashboard-header">
-                                                <h2 class="dashboard-title">Analysis Dashboard</h2>
+                                            <h2 class="dashboard-title">@L("AnalysisDashboard")</h2>
                                                 <div class="dashboard-actions">
                                                     <a class="btn visualize-btn" id="visualizeBtn1">
-                                                        <i class="fas fa-chart-pie"></i> Visualize
+                                                    <i class="fas fa-chart-pie"></i> @L("Visualize")
                                                     </a>
                                                     <a class="btn export-btn" id="exportBtn">
-                                                        <i class="fas fa-file-export"></i> Export
-                                                    </a>
+                                                    <i class="fas fa-file-export"></i> @L("Export")
+                                                </a>
                                                 </div>
                                             </div>
 
                                             <div class="analytics-grid">
                                                 <div class="metric-card">
                                                     <div class="metric-value" id="totalFactors1">0</div>
-                                                    <div class="metric-label">Total Factors</div>
+                                                <div class="metric-label">@L("TotalFactors")</div>
                                                 </div>
                                                 <div class="metric-card">
                                                     <div class="metric-value" id="activeAnalysis1">-</div>
-                                                    <div class="metric-label">Active Analysis</div>
+                                                <div class="metric-label">@L("ActiveAnalysis")</div>
                                                 </div>
                                                 <div class="metric-card">
                                                     <div class="metric-value" id="savedCount1">0</div>
-                                                    <div class="metric-label">Saved Analyses</div>
+                                                <div class="metric-label">@L("SavedAnalyses")</div>
                                                 </div>
                                                 <div class="metric-card">
                                                     <div class="metric-value" id="lastUpdated1">-</div>
-                                                    <div class="metric-label">Last Updated</div>
+                                                <div class="metric-label">@L("LastUpdated")</div>
                                                 </div>
                                             </div>
 
-                                            <h3 style="margin: 20px 0 10px; color: var(--primary);">Previous Analyses</h3>
+                                        <h3 style="margin: 20px 0 10px; color: var(--primary);">@L("PreviousAnalyses")</h3>
                                             <div class="history-list" id="historyList1">
                                                 <!-- History items will be added here -->
                                             </div>
@@ -905,7 +905,7 @@
                     <div class="modal" id="historyModal">
                         <div class="modal-content">
                             <div class="modal-header">
-                                <h2 class="modal-title">Analysis History</h2>
+                                    <h2 class="modal-title">@L("AnalysisHistory")</h2>
                                 <a class="close-btn" id="closeHistoryModal">&times;</a>
                             </div>
                             <div class="modal-body">
@@ -915,7 +915,7 @@
                             </div>
                             <div class="modal-footer">
                                 <a class="btn reset-btn" id="deleteAllBtn">
-                                    <i class="fas fa-trash"></i> Delete All
+                                        <i class="fas fa-trash"></i> @L("DeleteAll")
                                 </a>
                             </div>
                         </div>
@@ -925,32 +925,32 @@
                     <div class="modal" id="visualizationModal">
                         <div class="modal-content">
                             <div class="modal-header">
-                                <h2 class="modal-title">SWOT Analysis Visualization</h2>
+                                    <h2 class="modal-title">@L("SWOTAnalysisVisualization")</h2>
                                 <a class="close-btn" id="closeVisualizationModal">&times;</a>
                             </div>
                             <div class="modal-body">
                                 <div id="visualizationContent">
                                     <div style="text-align: center; margin-bottom: 20px;">
-                                        <h3 id="vizTitle" style="color: var(--primary);">SWOT Analysis</h3>
-                                        <p id="vizSubtitle" style="color: var(--gray);">Comprehensive strategic planning analysis</p>
+                                            <h3 id="vizTitle" style="color: var(--primary);">@L("SWOTAnalysis")</h3>
+                                            <p id="vizSubtitle" style="color: var(--gray);">@L("Comprehensivestrategicplanninganalysis")</p>
                                     </div>
 
                                     <div style="display: flex; justify-content: space-between; margin-bottom: 30px; flex-wrap: wrap;">
                                         <div style="flex: 1; min-width: 200px; margin-bottom: 15px;">
-                                            <div style="font-weight: 600; color: var(--primary);">Organization</div>
-                                            <div id="vizOrgName">Not specified</div>
+                                            <div style="font-weight: 600; color: var(--primary);">@L("Organization")</div>
+                                                <div id="vizOrgName">@L("Notspecified")</div>
                                         </div>
                                         <div style="flex: 1; min-width: 200px; margin-bottom: 15px;">
-                                            <div style="font-weight: 600; color: var(--primary);">Industry</div>
-                                            <div id="vizIndustry">Not specified</div>
+                                            <div style="font-weight: 600; color: var(--primary);">@L("Industry")</div>
+                                                <div id="vizIndustry">@L("Notspecified")</div>
                                         </div>
                                         <div style="flex: 1; min-width: 200px; margin-bottom: 15px;">
-                                            <div style="font-weight: 600; color: var(--primary);">Analysis Date</div>
-                                            <div id="vizDate">Not specified</div>
+                                                <div style="font-weight: 600; color: var(--primary);">@L("AnalysisDate")</div>
+                                                <div id="vizDate">@L("Notspecified")</div>
                                         </div>
                                         <div style="flex: 1; min-width: 200px; margin-bottom: 15px;">
-                                            <div style="font-weight: 600; color: var(--primary);">Team Members</div>
-                                            <div id="vizTeam">Not specified</div>
+                                                <div style="font-weight: 600; color: var(--primary);">@L("TeamMember")</div>
+                                                <div id="vizTeam">@L("Notspecified")</div>
                                         </div>
                                     </div>
 
@@ -959,14 +959,14 @@
                                     </div>
 
                                     <div style="margin: 30px 0;">
-                                        <h4 style="color: var(--primary); margin-bottom: 15px;">Factor Impact Assessment</h4>
+                                            <h4 style="color: var(--primary); margin-bottom: 15px;">@L("FactorImpactAssessment")</h4>
                                         <div id="vizImpactAssessment">
                                             <!-- Impact assessment will be inserted here -->
                                         </div>
                                     </div>
 
                                     <div style="margin: 30px 0;">
-                                        <h4 style="color: var(--primary); margin-bottom: 15px;">Key Factors</h4>
+                                        <h4 style="color: var(--primary); margin-bottom: 15px;">@L("KeyFactors")</h4>
                                         <div id="vizKeyFactors" style="display: flex; flex-wrap: wrap; gap: 10px;">
                                             <!-- Key factors will be inserted here -->
                                         </div>
@@ -975,7 +975,7 @@
                             </div>
                             <div class="modal-footer">
                                 <a class="btn export-btn" id="downloadVizBtn">
-                                    <i class="fas fa-download"></i> Download as Image
+                                        <i class="fas fa-download"></i> @L("DownloadImage")
                                 </a>
                             </div>
                         </div>
@@ -2175,7 +2175,7 @@
             <div class="card-header">
                 <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-3f" aria-expanded="false">
                     <img class="width-2 fs-xl mr-2" width="35px" src="/Images/pestle.png" />
-                    PESTEL Analysis
+                    @L("PESTELAnalysis")
                     <span class="ml-auto">
                         <span class="collapsed-reveal">
                             <i class="fal fa-minus fs-xl"></i>
@@ -2193,8 +2193,8 @@
                         { *@
                             <div class="container">
                                 <header class="header1">
-                                    <h1>PESTEL Analysis</h1>
-                                    <p class="subtitle">Strategic environmental scanning with AI-powered insights</p>
+                                <h1>@L("PESTELAnalysis")</h1>
+                                <p class="subtitle">@L("StrategicenvironmentalscanningwithAIpoweredinsights")</p>
                                 </header>
 
                                 <div class="">
@@ -2205,17 +2205,17 @@
                                                 <div class="context-icon">
                                                     <i class="fas fa-building"></i>
                                                 </div>
-                                                <h2 class="context-title">Organizational Context</h2>
+                                            <h2 class="context-title">@L("ContextOfOrganization")</h2>
                                             </div>
 
                                             <div class="form-grid">
 
                                                 <div class="form-group">
-                                                    <label for="analysis-date">Analysis Date</label>
+                                                <label for="analysis-date">@L("AnalysisDate")</label>
                                                     <input type="date" id="analysis-date" class="form-control">
                                                 </div>
                                                 <div class="form-group">
-                                                    <label for="analysis-team">Team Members</label>
+                                                <label for="analysis-team">@L("TeamMember")</label>
                                                     @*   <input type="text" id="analysis-team" class="form-control" placeholder="Enter team members (comma separated)">
                                         *@
                                                     <div id="analysis-team"></div>
@@ -2242,17 +2242,17 @@
                                             <div class="ai-header">
                                                 <div class="ai-avatar">P</div>
                                                 <div>
-                                                    <div class="ai-title">PESTEL AI Assistant</div>
-                                                    <div class="ai-subtitle">I'll help you analyze external factors affecting your business</div>
+                                                <div class="ai-title">@L("PESTELAIAssistant")</div>
+                                                <div class="ai-subtitle">@L("Affectingyourbusiness")</div>
                                                 </div>
                                             </div>
 
                                             <div class="chat-container" id="chatContainer">
                                                 <div class="message message-bot">
                                                     <div class="message-content bot-message">
-                                                        Hello! I'm your PESTEL analysis assistant. Let me ask you a few questions to help analyze external factors affecting your business.
-                                                    </div>
-                                                    <div class="message-time">Just now</div>
+                                                    @L("PESTELanalysisassistant")
+                                                </div>
+                                                <div class="message-time">@L("Justnow")</div>
                                                 </div>
                                             </div>
 
@@ -2275,17 +2275,17 @@
                                         <!-- Controls Section -->
                                         <div class="controls">
                                             <a id="generateAI" class="btn ai-btn">
-                                                <i class="fas fa-robot"></i> Generate with AI
+                                            <i class="fas fa-robot"></i> @L("GenerateWithAI")
                                             </a>
                                             <div style="display: flex; gap: 10px;">
                                                 <a id="saveBtn" class="btn save-btn">
-                                                    <i class="fas fa-save"></i> Save
+                                                    <i class="fas fa-save"></i> @L("Save")
                                                 </a>
                                                 @* <a id="newAnalysisBtn" class="btn" style="background: var(--environmental); color: white;">
                                                     <i class="fas fa-plus"></i> New
                                                 </a> *@
                                                 <a id="resetBtn" class="btn reset-btn">
-                                                    <i class="fas fa-trash"></i> Reset
+                                                <i class="fas fa-trash"></i> @L("Reset")
                                                 </a>
                                             </div>
                                         </div>
@@ -2298,9 +2298,9 @@
                                                     <div class="pestel-icon">
                                                         <i class="fas fa-landmark"></i>
                                                     </div>
-                                                    <h3 class="pestel-title">Political</h3>
+                                                <h3 class="pestel-title">@L("Political")</h3>
                                                 </div>
-                                                <p class="pestel-description">Government policies, regulations, and political stability</p>
+                                            <p class="pestel-description">@L("Governmentpolicies")</p>
 
                                                 <div class="item-list" id="politicalList">
                                                     <!-- Items will be added here -->
@@ -2320,9 +2320,9 @@
                                                     <div class="pestel-icon">
                                                         <i class="fas fa-chart-line"></i>
                                                     </div>
-                                                    <h3 class="pestel-title">Economic</h3>
+                                                <h3 class="pestel-title">@L("Economic")</h3>
                                                 </div>
-                                                <p class="pestel-description">Economic growth, interest rates, exchange rates</p>
+                                            <p class="pestel-description">@L("Economicgrowthinterest")</p>
 
                                                 <div class="item-list" id="economicList">
                                                     <!-- Items will be added here -->
@@ -2342,9 +2342,9 @@
                                                     <div class="pestel-icon">
                                                         <i class="fas fa-users"></i>
                                                     </div>
-                                                    <h3 class="pestel-title">Social</h3>
+                                                <h3 class="pestel-title">@L("Social")</h3>
                                                 </div>
-                                                <p class="pestel-description">Cultural trends, demographics, consumer behavior</p>
+                                            <p class="pestel-description">@L("Culturaltrendsdemographicsconsumerbehavior")</p>
 
                                                 <div class="item-list" id="socialList">
                                                     <!-- Items will be added here -->
@@ -2364,9 +2364,9 @@
                                                     <div class="pestel-icon">
                                                         <i class="fas fa-microchip"></i>
                                                     </div>
-                                                    <h3 class="pestel-title">Technological</h3>
+                                                <h3 class="pestel-title">@L("Technological")</h3>
                                                 </div>
-                                                <p class="pestel-description">Innovations, automation, R&D activity</p>
+                                              <p class="pestel-description">@L("Innovationsautomationactivity")</p>
 
                                                 <div class="item-list" id="technologicalList">
                                                     <!-- Items will be added here -->
@@ -2386,9 +2386,9 @@
                                                     <div class="pestel-icon">
                                                         <i class="fas fa-leaf"></i>
                                                     </div>
-                                                    <h3 class="pestel-title">Environmental</h3>
+                                                <h3 class="pestel-title">@L("Environmental")</h3>
                                                 </div>
-                                                <p class="pestel-description">Climate change, sustainability, environmental regulations</p>
+                                            <p class="pestel-description">@L("Climatechangesustainabilityenvironmentalregulations")</p>
 
                                                 <div class="item-list" id="environmentalList">
                                                     <!-- Items will be added here -->
@@ -2408,9 +2408,9 @@
                                                     <div class="pestel-icon">
                                                         <i class="fas fa-gavel"></i>
                                                     </div>
-                                                    <h3 class="pestel-title">Legal</h3>
+                                                <h3 class="pestel-title">@L("Legal")</h3>
                                                 </div>
-                                                <p class="pestel-description">Legislation, consumer laws, employment laws</p>
+                                            <p class="pestel-description">@L("Legislationconsumerlawsemploymentlaws")</p>
 
                                                 <div class="item-list" id="legalList">
                                                     <!-- Items will be added here -->
@@ -2431,7 +2431,7 @@
                                                 <div class="infographics-icon">
                                                     <i class="fas fa-chart-pie"></i>
                                                 </div>
-                                                <h3 class="infographics-title">PESTEL Distribution</h3>
+                                            <h3 class="infographics-title">@L("PESTELDistribution")</h3>
                                             </div>
 
                                             <div class="chart-container">
@@ -2440,42 +2440,42 @@
 
                                             <div class="factor-impact" id="factorImpact">
                                                 <div class="impact-item">
-                                                    <div class="impact-label">Political</div>
+                                                <div class="impact-label">@L("Political")</div>
                                                     <div class="impact-bar">
                                                         <div class="impact-fill political-fill" style="width: 0%; background: linear-gradient(90deg, var(--political), #5e35b1);"></div>
                                                     </div>
                                                     <div class="impact-value">0</div>
                                                 </div>
                                                 <div class="impact-item">
-                                                    <div class="impact-label">Economic</div>
+                                                <div class="impact-label">@L("Economic")</div>
                                                     <div class="impact-bar">
                                                         <div class="impact-fill economic-fill" style="width: 0%; background: linear-gradient(90deg, var(--economic), #00897b);"></div>
                                                     </div>
                                                     <div class="impact-value">0</div>
                                                 </div>
                                                 <div class="impact-item">
-                                                    <div class="impact-label">Social</div>
+                                                <div class="impact-label">@L("Social")</div>
                                                     <div class="impact-bar">
                                                         <div class="impact-fill social-fill" style="width: 0%; background: linear-gradient(90deg, var(--social), #1976d2);"></div>
                                                     </div>
                                                     <div class="impact-value">0</div>
                                                 </div>
                                                 <div class="impact-item">
-                                                    <div class="impact-label">Technological</div>
+                                                <div class="impact-label">@L("Technological")</div>
                                                     <div class="impact-bar">
                                                         <div class="impact-fill technological-fill" style="width: 0%; background: linear-gradient(90deg, var(--technological), #fb8c00);"></div>
                                                     </div>
                                                     <div class="impact-value">0</div>
                                                 </div>
                                                 <div class="impact-item">
-                                                    <div class="impact-label">Environmental</div>
+                                                <div class="impact-label">@L("Environmental")</div>
                                                     <div class="impact-bar">
                                                         <div class="impact-fill environmental-fill" style="width: 0%; background: linear-gradient(90deg, var(--environmental), #43a047);"></div>
                                                     </div>
                                                     <div class="impact-value">0</div>
                                                 </div>
                                                 <div class="impact-item">
-                                                    <div class="impact-label">Legal</div>
+                                                <div class="impact-label">@L("Legal")</div>
                                                     <div class="impact-bar">
                                                         <div class="impact-fill legal-fill" style="width: 0%; background: linear-gradient(90deg, var(--legal), #e53935);"></div>
                                                     </div>
@@ -2487,7 +2487,7 @@
                                         <!-- Dashboard Section -->
                                         <div class="dashboard">
                                             <div class="dashboard-header">
-                                                <h2 class="dashboard-title">Analysis Dashboard</h2>
+                                            <h2 class="dashboard-title">@L("AnalysisDashboard")</h2>
                                                 <div class="dashboard-actions">
                                                     <a class="btn visualize-btn" id="visualizeBtn">
                                                         <i class="fas fa-chart-pie"></i> Visualize
@@ -2501,23 +2501,23 @@
                                             <div class="analytics-grid">
                                                 <div class="metric-card">
                                                     <div class="metric-value" id="totalFactors">0</div>
-                                                    <div class="metric-label">Total Factors</div>
+                                                <div class="metric-label">@L("TotalFactors")</div>
                                                 </div>
                                                 <div class="metric-card">
                                                     <div class="metric-value" id="activeAnalysis">-</div>
-                                                    <div class="metric-label">Active Analysis</div>
+                                                <div class="metric-label">@L("ActiveAnalysis")</div>
                                                 </div>
                                                 <div class="metric-card">
                                                     <div class="metric-value" id="savedCount">0</div>
-                                                    <div class="metric-label">Saved Analyses</div>
+                                                <div class="metric-label">@L("SavedAnalyses")</div>
                                                 </div>
                                                 <div class="metric-card">
                                                     <div class="metric-value" id="lastUpdated">-</div>
-                                                    <div class="metric-label">Last Updated</div>
+                                                <div class="metric-label">@L("LastUpdated")</div>
                                                 </div>
                                             </div>
 
-                                            <h3 style="margin: 20px 0 10px; color: var(--primary);">Previous Analyses</h3>
+                                        <h3 style="margin: 20px 0 10px; color: var(--primary);">@L("PreviousAnalyses")</h3>
                                             <div class="history-list" id="historyList">
                                                 <!-- History items will be added here -->
                                             </div>
@@ -2530,7 +2530,7 @@
                             <div class="modal" id="historyModal">
                                 <div class="modal-content">
                                     <div class="modal-header">
-                                        <h2 class="modal-title">Analysis History</h2>
+                                    <h2 class="modal-title">@L("AnalysisHistory")</h2>
                                         <a class="close-btn" id="closeHistoryModal">&times;</a>
                                     </div>
                                     <div class="modal-body">
@@ -2540,7 +2540,7 @@
                                     </div>
                                     <div class="modal-footer">
                                         <a class="btn reset-btn" id="deleteAllBtn">
-                                            <i class="fas fa-trash"></i> Delete All
+                                        <i class="fas fa-trash"></i> @L("DeleteAll")
                                         </a>
                                     </div>
                                 </div>
@@ -2550,32 +2550,32 @@
                             <div class="modal" id="visualizationModal">
                                 <div class="modal-content">
                                     <div class="modal-header">
-                                        <h2 class="modal-title">PESTEL Analysis Visualization</h2>
+                                    <h2 class="modal-title">@L("PESTELAnalysisVisualization")</h2>
                                         <a class="close-btn" id="closeVisualizationModal">&times;</a>
                                     </div>
                                     <div class="modal-body">
                                         <div id="visualizationContent">
                                             <div style="text-align: center; margin-bottom: 20px;">
-                                                <h3 id="vizTitle" style="color: var(--primary);">PESTEL Analysis</h3>
-                                                <p id="vizSubtitle" style="color: var(--gray);">Comprehensive strategic environmental scanning</p>
+                                            <h3 id="vizTitle" style="color: var(--primary);">@L("PESTELAnalysis")</h3>
+                                            <p id="vizSubtitle" style="color: var(--gray);">@L("Comprehensivestrategicenvironmentalscanning")</p>
                                             </div>
 
                                             <div style="display: flex; justify-content: space-between; margin-bottom: 30px; flex-wrap: wrap;">
                                                 <div style="flex: 1; min-width: 200px; margin-bottom: 15px;">
-                                                    <div style="font-weight: 600; color: var(--primary);">Organization</div>
-                                                    <div id="vizOrgName">Not specified</div>
+                                                <div style="font-weight: 600; color: var(--primary);">@L("Organization")</div>
+                                                <div id="vizOrgName">@L("Notspecified")</div>
                                                 </div>
                                                 <div style="flex: 1; min-width: 200px; margin-bottom: 15px;">
-                                                    <div style="font-weight: 600; color: var(--primary);">Industry</div>
-                                                    <div id="vizIndustry">Not specified</div>
+                                                <div style="font-weight: 600; color: var(--primary);">@L("Industry")</div>
+                                                <div id="vizIndustry">@L("Notspecified")</div>
                                                 </div>
                                                 <div style="flex: 1; min-width: 200px; margin-bottom: 15px;">
-                                                    <div style="font-weight: 600; color: var(--primary);">Analysis Date</div>
-                                                    <div id="vizDate">Not specified</div>
+                                                <div style="font-weight: 600; color: var(--primary);">@L("AnalysisDate")</div>
+                                                <div id="vizDate">@L("Notspecified")</div>
                                                 </div>
                                                 <div style="flex: 1; min-width: 200px; margin-bottom: 15px;">
-                                                    <div style="font-weight: 600; color: var(--primary);">Team Members</div>
-                                                    <div id="vizTeam">Not specified</div>
+                                                <div style="font-weight: 600; color: var(--primary);">@L("TeamMembers")</div>
+                                                <div id="vizTeam">@L("Notspecified")</div>
                                                 </div>
                                             </div>
 
@@ -2584,14 +2584,14 @@
                                             </div>
 
                                             <div style="margin: 30px 0;">
-                                                <h4 style="color: var(--primary); margin-bottom: 15px;">Factor Impact Assessment</h4>
+                                            <h4 style="color: var(--primary); margin-bottom: 15px;">@L("FactorImpactAssessment")</h4>
                                                 <div id="vizImpactAssessment">
                                                     <!-- Impact assessment will be inserted here -->
                                                 </div>
                                             </div>
 
                                             <div style="margin: 30px 0;">
-                                                <h4 style="color: var(--primary); margin-bottom: 15px;">Key Factors</h4>
+                                            <h4 style="color: var(--primary); margin-bottom: 15px;">@L("KeyFactors")</h4>
                                                 <div id="vizKeyFactors" style="display: flex; flex-wrap: wrap; gap: 10px;">
                                                     <!-- Key factors will be inserted here -->
                                                 </div>
@@ -2600,8 +2600,8 @@
                                     </div>
                                     <div class="modal-footer">
                                         <a class="btn export-btn" id="downloadVizBtn">
-                                            <i class="fas fa-download"></i> Download as Image
-                                        </a>
+                                        <i class="fas fa-download"></i>@L("DownloadImage")
+                                    </a>
                                     </div>
                                 </div>
                             </div>
