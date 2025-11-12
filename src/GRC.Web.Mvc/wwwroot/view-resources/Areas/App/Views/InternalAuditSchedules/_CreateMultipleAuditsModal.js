@@ -1,15 +1,22 @@
 (function ($) {
     app.modals.CreateMultipleAuditsModal = function () {
+        // Services
         var _internalAuditSchedulesService = abp.services.app.internalAuditSchedules;
-        var _modalManager;
-        var _$form = null;
-        var currentCulture = abp.localization.currentCulture.name;
-        var dateRangeCounter = 0;
 
-        // Arabic and English date range picker locales
-        var dateRangeLocales = {
+        // Modal management
+        var _modalManager;
+        var _modalForm;
+
+        // State
+        var _currentCulture = abp.localization.currentCulture.name;
+        var _dateRangeCounter = 0;
+        var _sourceAuditId = 0;
+
+        // Constants
+        var DATE_FORMAT = 'DD/MM/YYYY';
+        var LOCALES = {
             en: {
-                format: 'DD/MM/YYYY',
+                format: DATE_FORMAT,
                 separator: ' - ',
                 applyLabel: 'Apply',
                 cancelLabel: 'Cancel',
@@ -22,7 +29,7 @@
                 firstDay: moment.localeData().firstDayOfWeek()
             },
             ar: {
-                format: 'DD/MM/YYYY',
+                format: DATE_FORMAT,
                 separator: ' - ',
                 applyLabel: 'تطبيق',
                 cancelLabel: 'إلغاء',
@@ -36,164 +43,235 @@
             }
         };
 
-        this.init = function (modalManager) {
-            _modalManager = modalManager;
-            _$form = _modalManager.getModal().find('form');
+        // DOM Selectors
+        var SELECTORS = {
+            FORM: 'form',
+            DATE_RANGES_CONTAINER: '#date-ranges-container',
+            ADD_DATE_RANGE_BUTTON: '#AddDateRangeButton',
+            SOURCE_AUDIT_ID: '#SourceAuditId',
+            TOTAL_AUDITS_COUNT: '#TotalAuditsCount',
+            DATE_RANGE_ITEM: '.date-range-item',
+            DATE_RANGE_PICKER: '.date-range-picker-multiple',
+            REMOVE_BUTTON: '.btn-remove'
+        };
 
-            // Set Arabic locale if needed
-            if (currentCulture === 'ar') {
-                moment.locale('ar');
+        // Source audit display elements
+        var SOURCE_FIELDS = {
+            AUTO_CODE: '#SourceAutoCode',
+            AUDIT_TYPE: '#SourceAuditType',
+            DEPARTMENT_COUNT: '#SourceDepartmentCount',
+            CRITERIA_COUNT: '#SourceCriteriaCount',
+            AUDIT_LOCATION: '#SourceAuditLocation',
+            AUDIT_PURPOSE: '#SourceAuditPurpose'
+        };
+
+        // Public methods - ASP.NET Zero Modal Lifecycle
+        this.init = function (modalManager, sourceAuditId) {
+            debugger
+            _modalManager = modalManager;
+            _modalForm = _modalManager.getModal().find(SELECTORS.FORM);
+            _sourceAuditId = sourceAuditId;
+
+            _initializeCulture();
+            _initializeFormValidation();
+            _initializeEventHandlers();
+            _resetForm();
+            _loadSourceAuditData();
+        };
+
+        this.save = function () {
+            if (!_modalForm.valid()) {
+                return;
             }
 
-            // Initialize form validation
-            _$form.validate({
+            var input = _prepareSaveData();
+            if (!input) {
+                return;
+            }
+
+            _saveMultipleAudits(input);
+        };
+
+        // Private methods
+        function _initializeCulture() {
+            if (_currentCulture === 'ar') {
+                moment.locale('ar');
+            }
+        }
+
+        function _initializeFormValidation() {
+            _modalForm.validate({
                 rules: {
-                    // Custom validation will be added dynamically for each date range
+                    // Custom validation rules will be added dynamically
                 },
                 messages: {
-                    // Custom messages
+                    // Custom validation messages
                 }
             });
+        }
 
-            // Add first date range on modal show
-            addDateRange();
-        };
+        function _initializeEventHandlers() {
+            // Add date range button
+            $(SELECTORS.ADD_DATE_RANGE_BUTTON).off('click').on('click', _addDateRange);
 
-        this.shown = function (sourceAuditId) {
-            // Reset form
-            dateRangeCounter = 0;
-            $('#date-ranges-container').empty();
-            $('#SourceAuditId').val(sourceAuditId);
+            // Remove date range button (delegated event)
+            $(document).off('click', SELECTORS.REMOVE_BUTTON).on('click', SELECTORS.REMOVE_BUTTON, _removeDateRange);
+        }
 
-            // Load source audit data
-            _internalAuditSchedulesService.getAuditTemplateData(sourceAuditId).done(function (result) {
-                $('#SourceAutoCode').text(result.autoCode);
-                $('#SourceAuditType').text(result.auditTypeName);
-                $('#SourceDepartmentCount').text(result.departmentCount);
-                $('#SourceCriteriaCount').text(result.criteriaCount);
-                $('#SourceAuditLocation').text(result.auditLocation || '-');
-                $('#SourceAuditPurpose').text(result.auditPurpose || '-');
+        function _resetForm() {
+            _dateRangeCounter = 0;
+            $(SELECTORS.DATE_RANGES_CONTAINER).empty();
+            $(SELECTORS.SOURCE_AUDIT_ID).val(_sourceAuditId);
+            _addDateRange(); // Add initial date range
+        }
 
-                // Add first date range
-                addDateRange();
-            });
-        };
+        function _loadSourceAuditData() {
+            debugger
+            _internalAuditSchedulesService.getAuditTemplateData({
+                id: _sourceAuditId.sourceAuditId
+                            }).done(function (result) {
+                    _populateSourceAuditFields(result);
+                })
+                .fail(function (error) {
+                    abp.notify.error(app.localize('FailedToLoadAuditData'));
+                });
+        }
 
-        // Add new date range input
-        $('#AddDateRangeButton').off('click').on('click', function () {
-            addDateRange();
-        });
+        function _populateSourceAuditFields(auditData) {
+            $(SOURCE_FIELDS.AUTO_CODE).text(auditData.autoCode);
+            $(SOURCE_FIELDS.AUDIT_TYPE).text(auditData.auditTypeName);
+            $(SOURCE_FIELDS.DEPARTMENT_COUNT).text(auditData.departmentCount);
+            $(SOURCE_FIELDS.CRITERIA_COUNT).text(auditData.criteriaCount);
+            $(SOURCE_FIELDS.AUDIT_LOCATION).text(auditData.auditLocation || '-');
+            $(SOURCE_FIELDS.AUDIT_PURPOSE).text(auditData.auditPurpose || '-');
+        }
 
-        function addDateRange() {
-            dateRangeCounter++;
-            var dateRangeId = 'dateRange_' + dateRangeCounter;
+        function _addDateRange() {
+            _dateRangeCounter++;
+            var dateRangeId = 'dateRange_' + _dateRangeCounter;
 
-            var dateRangeHtml = `
-                <div class="date-range-item" data-index="${dateRangeCounter}">
-                    <input type="text" id="${dateRangeId}" name="dateRange[]" class="form-control date-range-picker-multiple" placeholder="${app.localize('SelectDateRange')}" required />
-                    <button type="button" class="btn btn-sm btn-danger btn-remove" data-index="${dateRangeCounter}">
+            var dateRangeHtml = _createDateRangeHtml(_dateRangeCounter, dateRangeId);
+            $(SELECTORS.DATE_RANGES_CONTAINER).append(dateRangeHtml);
+
+            _initializeDateRangePicker(dateRangeId);
+            _updateRemoveButtonVisibility();
+            _updateSummary();
+        }
+
+        function _createDateRangeHtml(index, dateRangeId) {
+            return `
+                <div class="date-range-item" data-index="${index}">
+                    <input type="text" 
+                           id="${dateRangeId}" 
+                           name="dateRange[]" 
+                           class="form-control date-range-picker-multiple" 
+                           placeholder="${app.localize('SelectDateRange')}" 
+                           required />
+                    <button type="button" 
+                            class="btn btn-sm btn-danger btn-remove" 
+                            data-index="${index}">
                         <i class="fal fa-trash"></i>
                     </button>
                 </div>
             `;
+        }
 
-            $('#date-ranges-container').append(dateRangeHtml);
-
-            // Initialize date range picker for the new input
-            var $newDatePicker = $('#' + dateRangeId);
-            var datePickerOptions = {
-                locale: dateRangeLocales[currentCulture] || dateRangeLocales['en'],
+        function _initializeDateRangePicker(dateRangeId) {
+            var $datePicker = $('#' + dateRangeId);
+            var options = {
+                locale: LOCALES[_currentCulture] || LOCALES.en,
                 autoUpdateInput: false
             };
 
-            if (currentCulture === 'ar') {
-                datePickerOptions.isRTL = true;
+            if (_currentCulture === 'ar') {
+                options.isRTL = true;
             }
 
-            $newDatePicker.daterangepicker(datePickerOptions);
+            $datePicker.daterangepicker(options);
 
-            // Handle date selection
-            $newDatePicker.on('apply.daterangepicker', function (ev, picker) {
-                var dateRange = picker.startDate.format('DD/MM/YYYY') + ' - ' + picker.endDate.format('DD/MM/YYYY');
-                $(this).val(dateRange);
-                updateSummary();
-            });
-
-            $newDatePicker.on('cancel.daterangepicker', function (ev, picker) {
-                $(this).val('');
-                updateSummary();
-            });
-
-            // Handle remove button (only show if more than one date range)
-            if (dateRangeCounter === 1) {
-                $('.btn-remove[data-index="' + dateRangeCounter + '"]').hide();
-            } else {
-                $('.btn-remove').show();
-            }
-
-            updateSummary();
+            // Event handlers for date range picker
+            $datePicker.on('apply.daterangepicker', _onDateRangeApplied);
+            $datePicker.on('cancel.daterangepicker', _onDateRangeCancelled);
         }
 
-        // Remove date range
-        $(document).off('click', '.btn-remove').on('click', '.btn-remove', function () {
+        function _onDateRangeApplied(ev, picker) {
+            var dateRange = picker.startDate.format(DATE_FORMAT) + ' - ' + picker.endDate.format(DATE_FORMAT);
+            $(this).val(dateRange);
+            _updateSummary();
+        }
+
+        function _onDateRangeCancelled(ev, picker) {
+            $(this).val('');
+            _updateSummary();
+        }
+
+        function _removeDateRange() {
             var index = $(this).data('index');
-            $('.date-range-item[data-index="' + index + '"]').remove();
-            dateRangeCounter--;
+            $(SELECTORS.DATE_RANGE_ITEM + '[data-index="' + index + '"]').remove();
 
-            // Hide remove button if only one date range left
-            if ($('.date-range-item').length === 1) {
-                $('.btn-remove').hide();
-            }
+            _updateRemoveButtonVisibility();
+            _updateSummary();
+        }
 
-            updateSummary();
-        });
+        function _updateRemoveButtonVisibility() {
+            var hasMultipleRanges = $(SELECTORS.DATE_RANGE_ITEM).length > 1;
+            $(SELECTORS.REMOVE_BUTTON).toggle(hasMultipleRanges);
+        }
 
-        function updateSummary() {
-            var filledDateRanges = $('.date-range-picker-multiple').filter(function () {
+        function _updateSummary() {
+            var filledDateRanges = $(SELECTORS.DATE_RANGE_PICKER).filter(function () {
                 return $(this).val().trim() !== '';
             }).length;
 
-            $('#TotalAuditsCount').text(filledDateRanges);
+            $(SELECTORS.TOTAL_AUDITS_COUNT).text(filledDateRanges);
         }
 
-        this.save = function () {
-            if (!_$form.valid()) {
-                return;
-            }
-
-            var sourceAuditId = parseInt($('#SourceAuditId').val());
-
-            // Collect all filled date ranges
-            var tentativeDates = [];
-            $('.date-range-picker-multiple').each(function () {
-                var dateValue = $(this).val().trim();
-                if (dateValue) {
-                    tentativeDates.push(dateValue);
-                }
-            });
+        function _prepareSaveData() {
+            var tentativeDates = _collectTentativeDates();
 
             if (tentativeDates.length === 0) {
                 abp.message.error(app.localize('PleaseAddAtLeastOneDateRange'));
-                return;
+                return null;
             }
 
-            var input = {
-                sourceAuditId: sourceAuditId,
+            return {
+                sourceAuditId: _sourceAuditId,
                 tentativeDates: tentativeDates
             };
+        }
 
+        function _collectTentativeDates() {
+            var dates = [];
+            $(SELECTORS.DATE_RANGE_PICKER).each(function () {
+                var dateValue = $(this).val().trim();
+                if (dateValue) {
+                    dates.push(dateValue);
+                }
+            });
+            return dates;
+        }
+
+        function _saveMultipleAudits(input) {
             abp.ui.setBusy();
 
             _internalAuditSchedulesService.createMultipleFromTemplate(input)
                 .done(function (result) {
-                    abp.notify.success(app.localize('SavedSuccessfully'));
-                    abp.notify.info(app.localize('MultipleAuditsCreatedSuccess', tentativeDates.length));
-                    _modalManager.close();
-                    abp.event.trigger('app.createOrEditInternalAuditScheduleModalSaved');
+                    _onSaveSuccess(input.tentativeDates.length);
+                })
+                .fail(function (error) {
+                    abp.notify.error(error.message || app.localize('SaveFailed'));
                 })
                 .always(function () {
                     abp.ui.clearBusy();
                 });
-        };
+        }
+
+        function _onSaveSuccess(auditsCount) {
+            abp.notify.success(app.localize('SavedSuccessfully'));
+            abp.notify.info(app.localize('MultipleAuditsCreatedSuccess', auditsCount));
+
+            _modalManager.close();
+            abp.event.trigger('app.createOrEditInternalAuditScheduleModalSaved');
+        }
     };
 })(jQuery);

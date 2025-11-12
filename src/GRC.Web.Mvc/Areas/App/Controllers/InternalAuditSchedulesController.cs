@@ -249,9 +249,15 @@ namespace GRC.Web.Areas.App.Controllers
 		}
 
 		[AbpMvcAuthorize(AppPermissions.Pages_InternalAuditSchedules_Create)]
-		public PartialViewResult CreateMultipleAuditsModal()
+		public async Task<PartialViewResult> CreateMultipleAuditsModal(int sourceAuditId)
 		{
+			// Load source audit data to display in modal
+		//	var sourceAudit = await _internalAuditSchedulesAppService.GetAuditTemplateData(sourceAuditId);
+
 			var viewModel = new CreateOrEditInternalAuditScheduleViewModel();
+			// You can add source audit data to viewModel if needed for display
+			// For now, JavaScript will load it via the GetAuditTemplateData API
+
 			return PartialView("_CreateMultipleAuditsModal", viewModel);
 		}
 

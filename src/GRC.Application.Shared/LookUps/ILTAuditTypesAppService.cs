@@ -10,17 +10,19 @@ namespace GRC.LookUps
 {
     public interface ILTAuditTypesAppService : IApplicationService 
     {
-        Task<PagedResultDto<GetLTAuditTypeForViewDto>> GetAll(GetAllLTAuditTypesInput input);
+        Task<PagedResultDto<LTAuditTypeListDto>> GetAll(GetAllLTAuditTypesInput input);
 
         Task<GetLTAuditTypeForViewDto> GetLTAuditTypeForView(int id);
 
-		Task<GetLTAuditTypeForEditOutput> GetLTAuditTypeForEdit(EntityDto input);
+	//	Task<GetLTAuditTypeForEditOutput> GetLTAuditTypeForEdit(EntityDto input);
+        Task<LTAuditTypeDto> GetForEdit(EntityDto<int> input);
+        Task CreateOrUpdate(LTAuditTypeDto input);
 
-		Task CreateOrEdit(CreateOrEditLTAuditTypeDto input);
+      //  Task CreateOrEdit(CreateOrEditLTAuditTypeDto input);
 
 		Task Delete(EntityDto input);
 
-		Task<FileDto> GetLTAuditTypesToExcel(GetAllLTAuditTypesForExcelInput input);
+	//	Task<FileDto> GetLTAuditTypesToExcel(GetAllLTAuditTypesForExcelInput input);
 
 		
     }

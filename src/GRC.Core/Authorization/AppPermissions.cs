@@ -6,6 +6,11 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_Administration_AutidTypeTranslates = "Pages.Administration.AutidTypeTranslates";
+        public const string Pages_Administration_AutidTypeTranslates_Create = "Pages.Administration.AutidTypeTranslates.Create";
+        public const string Pages_Administration_AutidTypeTranslates_Edit = "Pages.Administration.AutidTypeTranslates.Edit";
+        public const string Pages_Administration_AutidTypeTranslates_Delete = "Pages.Administration.AutidTypeTranslates.Delete";
+
         //public const string Pages_KPIReportTemplates = "Pages.KPIReportTemplates";
         //public const string Pages_KPIReportTemplates_Create = "Pages.KPIReportTemplates.Create";
         //public const string Pages_KPIReportTemplates_Edit = "Pages.KPIReportTemplates.Edit";

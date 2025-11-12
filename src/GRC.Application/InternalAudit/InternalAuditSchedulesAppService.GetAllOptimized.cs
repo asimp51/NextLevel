@@ -104,7 +104,7 @@ namespace GRC.InternalAudit
             {
                 InternalAuditSchedule = new InternalAuditScheduleDto
                 {
-                    AuditType = AuditTypeName(o.AuditTypeId),
+                   // AuditType = AuditTypeName(o.AuditTypeId),
                     AuditLocation = o.AuditLocation,
                     AuditPurpose = o.AuditPurpose,
                     CustomerId = o.CustomerId,

@@ -1357,6 +1357,11 @@ namespace GRC.Authorization
 
             var administration = pages.CreateChildPermission(AppPermissions.Pages_Administration, L("Administration"));
 
+            var autidTypeTranslates = administration.CreateChildPermission(AppPermissions.Pages_Administration_AutidTypeTranslates, L("AutidTypeTranslates"), multiTenancySides: MultiTenancySides.Host);
+            autidTypeTranslates.CreateChildPermission(AppPermissions.Pages_Administration_AutidTypeTranslates_Create, L("CreateNewAutidTypeTranslate"), multiTenancySides: MultiTenancySides.Host);
+            autidTypeTranslates.CreateChildPermission(AppPermissions.Pages_Administration_AutidTypeTranslates_Edit, L("EditAutidTypeTranslate"), multiTenancySides: MultiTenancySides.Host);
+            autidTypeTranslates.CreateChildPermission(AppPermissions.Pages_Administration_AutidTypeTranslates_Delete, L("DeleteAutidTypeTranslate"), multiTenancySides: MultiTenancySides.Host);
+
             //var reports = administration.CreateChildPermission(AppPermissions.Pages_Administration_Reports, L("Reports"));
             //reports.CreateChildPermission(AppPermissions.Pages_Administration_Reports_Create, L("CreateNewReport"));
             //reports.CreateChildPermission(AppPermissions.Pages_Administration_Reports_Edit, L("EditReport"));

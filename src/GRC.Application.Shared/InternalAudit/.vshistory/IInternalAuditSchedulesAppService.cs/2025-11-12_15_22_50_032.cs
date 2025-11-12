@@ -1,0 +1,63 @@
+﻿using System;
+using System.Threading.Tasks;
+using Abp.Application.Services;
+using Abp.Application.Services.Dto;
+using GRC.InternalAudit.Dtos;
+using GRC.Dto;
+using GRC.RiskManagement.Dtos;
+using System.Collections.Generic;
+using GRC.Common.Dtos;
+using GRC.Inspection.Dtos;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using GRC.MRM.Dtos;
+using GRC.LookUps.Dtos;
+
+
+namespace GRC.InternalAudit
+{
+    public interface IInternalAuditSchedulesAppService : IApplicationService 
+    {
+        Task<PagedResultDto<GetInternalAuditScheduleForViewDto>> GetAll(GetAllInternalAuditSchedulesInput input);
+        Task<GetReportForViewDto> GetReport();
+        Task<List<IncidentFileDto>> GetFilesInSubfolder(string directoryName);
+
+        Task<GetInternalAuditScheduleForViewDto> GetInternalAuditScheduleForView(int id);
+
+		Task<GetInternalAuditScheduleForEditOutput> GetInternalAuditScheduleForEdit(EntityDto input);
+        Task<AuditReportTypeDataViewModel> GetAuditReport(int Id,int Type);
+
+        Task<object> CreateOrEdit(CreateOrEditInternalAuditScheduleDto input);
+        Task<dynamic> GetByAudit(int? planId);
+        Task<dynamic> GetByClause(int? planId);
+        Task<dynamic> GetByOrganizationProcess(int? planId);
+
+        Task<dynamic> AuditByDepartmentChart();
+        Task<dynamic> AuditChartYTD();
+        Task<dynamic> AuditCount();
+        Task<dynamic> AuditCountByStatus();
+
+        Task<dynamic> ByAuditFindingClassification();
+        Task<dynamic> ByAuditFindingClassificationChart();
+
+        Task Delete(EntityDto input);
+
+		Task<FileDto> GetInternalAuditSchedulesToExcel(GetAllInternalAuditSchedulesForExcelInput input);
+
+        Task<GetReportForViewDto> GetTestReport();
+        Task<IEnumerable<SelectListItem>> GetAllOrganizationUnitForTableDropdown();
+        Task<IEnumerable<Employee>> UserListWithDepartment();
+        Task<AuditReportTypeDataViewModel> GetInternalAuditScheduleForViewDateWise(DateTime? fdate, DateTime? todate, long? departmentIds, int? auditCriteriaIds);
+
+        Task<bool> IsUserAuditorOrMR(long userId);
+        Task<List<LTAuditCriteriaLTAuditTypeLookupTableDto>> GetAuditCriteriasByType(int auditTypeId);
+        Task<List<int>> GetMemberedAuditCriteria(int scheduleId);
+        Task<List<long>> GetMemberedOrganizationUnits(int scheduleId);
+        Task<AuditReportFilterDataDto> GetAuditReportFilterData();
+
+        // NEW METHODS FOR AUDIT SCHEDULE ENHANCEMENTS
+        Task<List<LTAuditTypeDto>> GetAllAuditTypes();
+        Task<AuditScheduleViewModelDataDto> GetAuditScheduleViewModelData(int? id);
+        Task<List<CreateOrEditInternalAuditScheduleDto>> CreateMultipleFromTemplate(CreateMultipleAuditsInput input);
+        Task<AuditTemplateDataDto> GetAuditTemplateData(EntityDto input);
+    }
+}

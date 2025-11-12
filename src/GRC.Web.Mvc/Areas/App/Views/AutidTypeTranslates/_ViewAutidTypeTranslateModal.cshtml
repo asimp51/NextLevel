@@ -1,0 +1,36 @@
+﻿
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.AutidTypeTranslates
+@model AutidTypeTranslateViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("Details")))
+
+<div class="modal-body">
+    <div id="AutidTypeTranslateInformationsTab">
+        
+        <div class="row">
+            <div class="col-6 mb-3">
+                <h6>@L("AuditTypeName") :</h6>
+                @Model.AutidTypeTranslate.AuditTypeName
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("LanguageCode") :</h6>
+                @Model.AutidTypeTranslate.LanguageCode
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("Description") :</h6>
+                @Model.AutidTypeTranslate.Description
+            </div>
+
+            <div class="col-6 mb-3">
+                <h6>(@L("LTAuditType")) @L("AuditTypeName") :</h6>
+                @Model.LTAuditTypeAuditTypeName
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+

@@ -134,21 +134,21 @@ namespace GRC.InternalAudit
          {
 			return await CreateOrEditOptimized(input);
        	}
-		public static string AuditTypeName(int id)
-        {
-			var AuditTypeList = new List<LTAuditType>
-	{
-		new LTAuditType { Id = 1, AuditTypeName = "Internal Audit" },
-		new LTAuditType { Id = 2, AuditTypeName = "Operational Audit" },
-		new LTAuditType { Id = 3, AuditTypeName = "Financial Audit" },
-		new LTAuditType { Id = 4, AuditTypeName = "Supply Chain Audit" },
-		new LTAuditType { Id = 5, AuditTypeName = "Customer Audit" },
-		new LTAuditType { Id = 6, AuditTypeName = "External Audit" },
+	//	public static string AuditTypeName(int id)
+ //       {
+	//		var AuditTypeList = new List<LTAuditType>
+	//{
+	//	new LTAuditType { Id = 1, AuditTypeName = "Internal Audit" },
+	//	new LTAuditType { Id = 2, AuditTypeName = "Operational Audit" },
+	//	new LTAuditType { Id = 3, AuditTypeName = "Financial Audit" },
+	//	new LTAuditType { Id = 4, AuditTypeName = "Supply Chain Audit" },
+	//	new LTAuditType { Id = 5, AuditTypeName = "Customer Audit" },
+	//	new LTAuditType { Id = 6, AuditTypeName = "External Audit" },
 
-	};
-			string AuditTypeName = AuditTypeList.Where(c => c.Id == id).Select(c => c.AuditTypeName).FirstOrDefault();
-				return AuditTypeName;
-		}
+	//};
+	//		string AuditTypeName = AuditTypeList.Where(c => c.Id == id).Select(c => c.AuditTypeName).FirstOrDefault();
+	//			return AuditTypeName;
+	//	}
 
 		[AbpAuthorize(AppPermissions.Pages_InternalAuditSchedules_Create)]
 		 protected virtual async Task<int> Create(CreateOrEditInternalAuditScheduleDto input)
@@ -1198,7 +1198,7 @@ namespace GRC.InternalAudit
                 .Select(x => new LTAuditTypeDto
                 {
                     Id = x.Id,
-                    AuditTypeName = x.AuditTypeName
+               //     AuditTypeName = x.AuditTypeName
                 })
                 .ToListAsync();
         }
@@ -1301,8 +1301,8 @@ namespace GRC.InternalAudit
         {
             // Load audit types
             var auditTypes = await _ltAuditTypeRepository.GetAll()
-                .Select(at => new { at.Id, at.AuditTypeName })
-                .ToDictionaryAsync(x => x.Id, x => x.AuditTypeName);
+                .Select(at => new { at.Id, at.DefaultAuditTypeName })
+                .ToDictionaryAsync(x => x.Id, x => x.DefaultAuditTypeName);
 
             // Load criteria with audit type names
             var criteriaData = await _ltAuditCriteriaRepository.GetAll()
@@ -1403,10 +1403,10 @@ namespace GRC.InternalAudit
         /// <summary>
         /// Get template data for the "Create Multiple Audits" modal
         /// </summary>
-        public async Task<AuditTemplateDataDto> GetAuditTemplateData(int sourceAuditId)
+        public async Task<AuditTemplateDataDto> GetAuditTemplateData(EntityDto input)
         {
             var sourceAudit = await _internalAuditScheduleRepository
-                .FirstOrDefaultAsync(x => x.Id == sourceAuditId);
+                .FirstOrDefaultAsync(x => x.Id == input.Id);
 
             if (sourceAudit == null)
             {
@@ -1418,17 +1418,17 @@ namespace GRC.InternalAudit
 
             // Query junction tables separately for counts
             var departmentCount = await _internalAuditScheduleDepartmentsRepository.GetAll()
-                .Where(d => d.InternalAuditScheduleId == sourceAuditId)
+                .Where(d => d.InternalAuditScheduleId == input.Id)
                 .CountAsync();
 
             var criteriaCount = await _internalAuditScheduleAuditCriteriasRepository.GetAll()
-                .Where(c => c.InternalAuditScheduleId == sourceAuditId)
+                .Where(c => c.InternalAuditScheduleId == input.Id)
                 .CountAsync();
 
             return new AuditTemplateDataDto
             {
                 AutoCode = sourceAudit.AutoCode,
-                AuditTypeName = auditType?.AuditTypeName ?? "Unknown",
+                AuditTypeName = auditType?.DefaultAuditTypeName ?? "Unknown",
                 DepartmentCount = departmentCount,
                 CriteriaCount = criteriaCount,
                 AuditLocation = sourceAudit.AuditLocation,

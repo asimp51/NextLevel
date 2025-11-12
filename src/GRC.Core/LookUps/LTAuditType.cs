@@ -1,20 +1,21 @@
-﻿using System;
+﻿using Abp.Domain.Entities;
+using Abp.Domain.Entities.Auditing;
+using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using Abp.Domain.Entities.Auditing;
-using Abp.Domain.Entities;
 
 namespace GRC.LookUps
 {
 	[Table("LTAuditTypes")]
-    public class LTAuditType : FullAuditedEntity // Host-level only (shared by all tenants)
+    public class LTAuditType : FullAuditedEntity, IMultiLingualEntity<AutidTypeTranslate>// Host-level only (shared by all tenants)
     {
-			// TenantId removed - this is now host-level data only
+        // TenantId removed - this is now host-level data only
+        public virtual string DefaultAuditTypeName { get; set; }
 
-        public int? LocationId { get; set; }
-        [StringLength(LTAuditTypeConsts.MaxAuditTypeNameLength, MinimumLength = LTAuditTypeConsts.MinAuditTypeNameLength)]
-		public virtual string AuditTypeName { get; set; }
-		
+        public ICollection<AutidTypeTranslate> Translations { get; set; }
+
+
 
     }
 }

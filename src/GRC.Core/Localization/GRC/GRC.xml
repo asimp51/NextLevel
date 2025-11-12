@@ -1,6 +1,15 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
   <texts>
+    <text name="AutidTypeTranslate">Autid type translate</text>
+    <text name="GRC.LookUps.AutidTypeTranslate">AutidTypeTranslate</text>
+    <text name="LanguageCode">Language code</text>
+    <text name="AutidTypeTranslatesHeaderInfo">Autid type translates header info</text>
+    <text name="CreateNewAutidTypeTranslate">Create new autid type translate</text>
+    <text name="EditAutidTypeTranslate">Edit autid type translate</text>
+    <text name="DeleteAutidTypeTranslate">Delete autid type translate</text>
+    <text name="AutidTypeTranslates">Autid type translates</text>
+    <text name="SelectALTAuditType">Select a l t audit type</text>
 	<text name="Hi">Hi</text>
 	<text name="Or">Or</text>
 	<text name="PastLink">If the button above does not work, paste this link into your web browser:</text>
@@ -3327,7 +3336,7 @@
     <text name="PickLTMeetingType">Pick l t meeting type</text>
     <text name="InterAudit">Inter audit</text>
     <text name="GRC.InterAudit.InternalAuditSchedule">Audit Schedule</text>
-    <text name="AuditTypeId">Audit Type</text>
+    <text name="AuditType">Audit Type</text>
     <text name="AuditLocation">Audit location</text>
     <text name="AuditPurpose">Audit purpose</text>
     <text name="CustomerId">Customer id</text>

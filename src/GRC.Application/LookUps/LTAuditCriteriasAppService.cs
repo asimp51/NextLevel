@@ -77,7 +77,7 @@ namespace GRC.LookUps
 		    if (output.LTAuditCriteria.LTAuditTypeId != null)
             {
                 var _lookupLTAuditType = await _lookup_ltAuditTypeRepository.FirstOrDefaultAsync((int)output.LTAuditCriteria.LTAuditTypeId);
-                output.LTAuditTypeAuditTypeName = _lookupLTAuditType?.AuditTypeName?.ToString();
+                output.LTAuditTypeAuditTypeName = _lookupLTAuditType?.DefaultAuditTypeName?.ToString();
             }
 			
             return output;
@@ -93,7 +93,7 @@ namespace GRC.LookUps
 		    if (output.LTAuditCriteria.LTAuditTypeId != null)
             {
                 var _lookupLTAuditType = await _lookup_ltAuditTypeRepository.FirstOrDefaultAsync((int)output.LTAuditCriteria.LTAuditTypeId);
-                output.LTAuditTypeAuditTypeName = _lookupLTAuditType?.AuditTypeName?.ToString();
+                output.LTAuditTypeAuditTypeName = _lookupLTAuditType?.DefaultAuditTypeName?.ToString();
             }
 			
             return output;
@@ -171,7 +171,7 @@ namespace GRC.LookUps
 					.Select(ltAuditType => new LTAuditCriteriaLTAuditTypeLookupTableDto
 					{
 						Id = ltAuditType.Id,
-						DisplayName = ltAuditType == null || ltAuditType.AuditTypeName == null ? "" : ltAuditType.AuditTypeName.ToString()
+						DisplayName = ltAuditType == null || ltAuditType.DefaultAuditTypeName == null ? "" : ltAuditType.DefaultAuditTypeName.ToString()
 					}).ToListAsync();
 			}
 							

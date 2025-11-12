@@ -28,6 +28,7 @@
 
         var _createMultipleAuditsModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/InternalAuditSchedules/CreateMultipleAuditsModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/InternalAuditSchedules/_CreateMultipleAuditsModal.js',
             modalClass: 'CreateMultipleAuditsModal'
         });
 

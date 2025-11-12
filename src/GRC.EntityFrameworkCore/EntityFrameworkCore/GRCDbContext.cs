@@ -67,6 +67,8 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<AutidTypeTranslate> AutidTypeTranslates { get; set; }
+
         public virtual DbSet<KPIReportTemplate> KPIReportTemplates { get; set; }
 
         public virtual DbSet<BCExercise> BCExercises { get; set; }
@@ -2127,7 +2129,7 @@ namespace GRC.EntityFrameworkCore
                        {
                            l.HasIndex(e => new { e.TenantId });
                        });
-            
+
             modelBuilder.Entity<LTDesignation>(l =>
                        {
                            l.HasIndex(e => new { e.TenantId });

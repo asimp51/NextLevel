@@ -23,41 +23,33 @@ namespace GRC.LookUps
     {
 		 private readonly IRepository<LTAuditType> _ltAuditTypeRepository;
 		 private readonly ILTAuditTypesExcelExporter _ltAuditTypesExcelExporter;
-		 
 
-		  public LTAuditTypesAppService(IRepository<LTAuditType> ltAuditTypeRepository, ILTAuditTypesExcelExporter ltAuditTypesExcelExporter ) 
+        private readonly IRepository<AutidTypeTranslate, int> _translationRepository;
+
+        public LTAuditTypesAppService(IRepository<AutidTypeTranslate, int> translationRepository,IRepository<LTAuditType> ltAuditTypeRepository, ILTAuditTypesExcelExporter ltAuditTypesExcelExporter ) 
 		  {
 			_ltAuditTypeRepository = ltAuditTypeRepository;
 			_ltAuditTypesExcelExporter = ltAuditTypesExcelExporter;
-			
-		  }
+            _translationRepository = translationRepository;
 
-		 public async Task<PagedResultDto<GetLTAuditTypeForViewDto>> GetAll(GetAllLTAuditTypesInput input)
+        }
+
+        public async Task<PagedResultDto<LTAuditTypeListDto>> GetAll(GetAllLTAuditTypesInput input)
          {
-			
-			var filteredLTAuditTypes = _ltAuditTypeRepository.GetAll()
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.AuditTypeName.Contains(input.Filter))
-						.WhereIf(!string.IsNullOrWhiteSpace(input.AuditTypeNameFilter),  e => e.AuditTypeName == input.AuditTypeNameFilter);
+            var query = _ltAuditTypeRepository.GetAll()
+               .Include(x => x.Translations);
 
-			var pagedAndFilteredLTAuditTypes = filteredLTAuditTypes
-                .OrderBy(input.Sorting ?? "id asc")
-                .PageBy(input);
+            var totalCount = await query.CountAsync();
+            var items = await query
+                .OrderBy(input.Sorting)
+                .PageBy(input)
+                .ToListAsync();
 
-			var ltAuditTypes = from o in pagedAndFilteredLTAuditTypes
-                         select new GetLTAuditTypeForViewDto() {
-							LTAuditType = new LTAuditTypeDto
-							{
-                                AuditTypeName = o.AuditTypeName,
-                                Id = o.Id
-							}
-						};
-
-            var totalCount = await filteredLTAuditTypes.CountAsync();
-
-            return new PagedResultDto<GetLTAuditTypeForViewDto>(
+            return new PagedResultDto<LTAuditTypeListDto>(
                 totalCount,
-                await ltAuditTypes.ToListAsync()
+                ObjectMapper.Map<List<LTAuditTypeListDto>>(items)
             );
+          			
          }
 		 
 		 public async Task<GetLTAuditTypeForViewDto> GetLTAuditTypeForView(int id)
@@ -70,71 +62,69 @@ namespace GRC.LookUps
          }
 		 
 		 [AbpAuthorize(AppPermissions.Pages_Administration_LTAuditTypes_Edit)]
-		 public async Task<GetLTAuditTypeForEditOutput> GetLTAuditTypeForEdit(EntityDto input)
-         {
-            var ltAuditType = await _ltAuditTypeRepository.FirstOrDefaultAsync(input.Id);
-           
-		    var output = new GetLTAuditTypeForEditOutput {LTAuditType = ObjectMapper.Map<CreateOrEditLTAuditTypeDto>(ltAuditType)};
-			
-            return output;
-         }
+        public async Task<LTAuditTypeDto> GetForEdit(EntityDto<int> input)
+        {
+            var auditType = await _ltAuditTypeRepository.GetAll()
+                .Include(x => x.Translations)
+                .FirstOrDefaultAsync(x => x.Id == input.Id);
 
-		 public async Task CreateOrEdit(CreateOrEditLTAuditTypeDto input)
-         {
-            if(input.Id == null){
-				await Create(input);
-			}
-			else{
-				await Update(input);
-			}
-         }
+            return ObjectMapper.Map<LTAuditTypeDto>(auditType);
+        }
 
-		 [AbpAuthorize(AppPermissions.Pages_Administration_LTAuditTypes_Create)]
-		 protected virtual async Task Create(CreateOrEditLTAuditTypeDto input)
-         {
-            var ltAuditType = ObjectMapper.Map<LTAuditType>(input);
+        public async Task CreateOrUpdate(LTAuditTypeDto input)
+        {
+            if (input.Id==null)
+            {
+                await Create(input);
+            }
+            else
+            {
+                await Update(input);
 
-			
-		
-		
+            }
+        }
 
-            await _ltAuditTypeRepository.InsertAsync(ltAuditType);
-         }
+        protected virtual async Task Create(LTAuditTypeDto input)
+        {
+            var auditType = ObjectMapper.Map<LTAuditType>(input);
+            await _ltAuditTypeRepository.InsertAsync(auditType);
+            await CurrentUnitOfWork.SaveChangesAsync(); // Save to get the ID
+        }
 
-		 [AbpAuthorize(AppPermissions.Pages_Administration_LTAuditTypes_Edit)]
-		 protected virtual async Task Update(CreateOrEditLTAuditTypeDto input)
-         {
-            var ltAuditType = await _ltAuditTypeRepository.FirstOrDefaultAsync((int)input.Id);
-             ObjectMapper.Map(input, ltAuditType);
-         }
+        protected virtual async Task Update(LTAuditTypeDto input)
+        {
+            var auditType = await _ltAuditTypeRepository.GetAll()
+                .Include(x => x.Translations)
+                .FirstOrDefaultAsync(x => x.Id == input.Id.Value);
 
-		 [AbpAuthorize(AppPermissions.Pages_Administration_LTAuditTypes_Delete)]
-         public async Task Delete(EntityDto input)
-         {
+          
+
+            // Remove existing translations
+            foreach (var existingTranslation in auditType.Translations.ToList())
+            {
+                await _translationRepository.DeleteAsync(existingTranslation.Id);
+            }
+
+            // Add new translations
+            foreach (var translationDto in input.Translations)
+            {
+                var newTranslation = new AutidTypeTranslate
+                {
+                    AuditTypeName = translationDto.AuditTypeName,
+                    Description = translationDto.Description,
+                    Language = translationDto.Language,
+                    CoreId = auditType.Id
+                };
+                await _translationRepository.InsertAsync(newTranslation);
+            }
+
+            await _ltAuditTypeRepository.UpdateAsync(auditType);
+        }
+
+        public async Task Delete(EntityDto input)
+        {
             await _ltAuditTypeRepository.DeleteAsync(input.Id);
-         } 
-
-		public async Task<FileDto> GetLTAuditTypesToExcel(GetAllLTAuditTypesForExcelInput input)
-         {
-			
-			var filteredLTAuditTypes = _ltAuditTypeRepository.GetAll()
-						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.AuditTypeName.Contains(input.Filter))
-						.WhereIf(!string.IsNullOrWhiteSpace(input.AuditTypeNameFilter),  e => e.AuditTypeName == input.AuditTypeNameFilter);
-
-			var query = (from o in filteredLTAuditTypes
-                         select new GetLTAuditTypeForViewDto() { 
-							LTAuditType = new LTAuditTypeDto
-							{
-                                AuditTypeName = o.AuditTypeName,
-                                Id = o.Id
-							}
-						 });
-
-
-            var ltAuditTypeListDtos = await query.ToListAsync();
-
-            return _ltAuditTypesExcelExporter.ExportToFile(ltAuditTypeListDtos);
-         }
+        }
 
 
     }

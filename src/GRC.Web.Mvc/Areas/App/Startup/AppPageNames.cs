@@ -658,6 +658,7 @@
 
         public static class Host
         {
+            public const string AutidTypeTranslates = "Administration.LookUps.AutidTypeTranslates";
             public const string Sectors = "Administration.Common.Sectors";
             public const string Tenants = "Tenants";
             public const string Editions = "Editions";

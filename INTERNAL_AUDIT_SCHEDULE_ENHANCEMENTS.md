@@ -117,7 +117,14 @@ This document summarizes the comprehensive enhancements made to the Internal Aud
    - Added `CreateMultipleAuditsModal()` action
 
 2. `GRC.Web.Mvc/wwwroot/view-resources/Areas/App/Views/InternalAuditSchedules/Index.js`
-   - Added modal manager initialization (Lines 29-32)
+   - Added modal manager initialization with scriptUrl (Lines 29-33)
+   ```javascript
+   var _createMultipleAuditsModal = new app.ModalManager({
+       viewUrl: abp.appPath + 'App/InternalAuditSchedules/CreateMultipleAuditsModal',
+       scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/InternalAuditSchedules/_CreateMultipleAuditsModal.js',
+       modalClass: 'CreateMultipleAuditsModal'
+   });
+   ```
    - Added "Create Multiple" row action button (Lines 188-198)
    - Permission check: Pages.InternalAuditSchedules.Create
 

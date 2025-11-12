@@ -1,0 +1,179 @@
+﻿using GRC.LookUps;
+					using System.Collections.Generic;
+
+
+using System;
+using System.Linq;
+using System.Linq.Dynamic.Core;
+using Abp.Linq.Extensions;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Abp.Domain.Repositories;
+using GRC.LookUps.Exporting;
+using GRC.LookUps.Dtos;
+using GRC.Dto;
+using Abp.Application.Services.Dto;
+using GRC.Authorization;
+using Abp.Extensions;
+using Abp.Authorization;
+using Microsoft.EntityFrameworkCore;
+
+namespace GRC.LookUps
+{
+	[AbpAuthorize(AppPermissions.Pages_Administration_LTAuditCriterias)]
+    public class LTAuditCriteriasAppService : GRCAppServiceBase, ILTAuditCriteriasAppService
+    {
+		 private readonly IRepository<LTAuditCriteria> _ltAuditCriteriaRepository;
+		 private readonly ILTAuditCriteriasExcelExporter _ltAuditCriteriasExcelExporter;
+		 private readonly IRepository<LTAuditType,int> _lookup_ltAuditTypeRepository;
+		 
+
+		  public LTAuditCriteriasAppService(IRepository<LTAuditCriteria> ltAuditCriteriaRepository, ILTAuditCriteriasExcelExporter ltAuditCriteriasExcelExporter , IRepository<LTAuditType, int> lookup_ltAuditTypeRepository) 
+		  {
+			_ltAuditCriteriaRepository = ltAuditCriteriaRepository;
+			_ltAuditCriteriasExcelExporter = ltAuditCriteriasExcelExporter;
+			_lookup_ltAuditTypeRepository = lookup_ltAuditTypeRepository;
+		
+		  }
+
+		 public async Task<PagedResultDto<GetLTAuditCriteriaForViewDto>> GetAll(GetAllLTAuditCriteriasInput input)
+         {
+
+			var filteredLTAuditCriterias = _ltAuditCriteriaRepository.GetAll()
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.AuditCriteriaName.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.AuditCriteriaNameFilter), e => e.AuditCriteriaName == input.AuditCriteriaNameFilter)
+						.WhereIf(input.MinLTAuditTypeIdFilter != null, e => e.LTAuditTypeId >= input.MinLTAuditTypeIdFilter)
+						.WhereIf(input.MaxLTAuditTypeIdFilter != null, e => e.LTAuditTypeId <= input.MaxLTAuditTypeIdFilter);
+
+			var pagedAndFilteredLTAuditCriterias = filteredLTAuditCriterias
+                .OrderBy(input.Sorting ?? "id asc")
+                .PageBy(input);
+
+			var ltAuditCriterias = from o in pagedAndFilteredLTAuditCriterias
+                                                 
+                         select new GetLTAuditCriteriaForViewDto() {
+							LTAuditCriteria = new LTAuditCriteriaDto
+							{
+                                AuditCriteriaName = o.AuditCriteriaName,
+                                LTAuditTypeId = o.LTAuditTypeId,
+                                Id = o.Id
+							},
+						};
+
+            var totalCount = await filteredLTAuditCriterias.CountAsync();
+
+            return new PagedResultDto<GetLTAuditCriteriaForViewDto>(
+                totalCount,
+                await ltAuditCriterias.ToListAsync()
+            );
+         }
+		 
+		 public async Task<GetLTAuditCriteriaForViewDto> GetLTAuditCriteriaForView(int id)
+         {
+            var ltAuditCriteria = await _ltAuditCriteriaRepository.GetAsync(id);
+
+            var output = new GetLTAuditCriteriaForViewDto { LTAuditCriteria = ObjectMapper.Map<LTAuditCriteriaDto>(ltAuditCriteria) };
+
+		    if (output.LTAuditCriteria.LTAuditTypeId != null)
+            {
+                var _lookupLTAuditType = await _lookup_ltAuditTypeRepository.FirstOrDefaultAsync((int)output.LTAuditCriteria.LTAuditTypeId);
+                output.LTAuditTypeAuditTypeName = _lookupLTAuditType?.DefaultAuditTypeName?.ToString();
+            }
+			
+            return output;
+         }
+		 
+		 [AbpAuthorize(AppPermissions.Pages_Administration_LTAuditCriterias_Edit)]
+		 public async Task<GetLTAuditCriteriaForEditOutput> GetLTAuditCriteriaForEdit(EntityDto input)
+         {
+            var ltAuditCriteria = await _ltAuditCriteriaRepository.FirstOrDefaultAsync(input.Id);
+           
+		    var output = new GetLTAuditCriteriaForEditOutput {LTAuditCriteria = ObjectMapper.Map<CreateOrEditLTAuditCriteriaDto>(ltAuditCriteria)};
+
+		    if (output.LTAuditCriteria.LTAuditTypeId != null)
+            {
+                var _lookupLTAuditType = await _lookup_ltAuditTypeRepository.FirstOrDefaultAsync((int)output.LTAuditCriteria.LTAuditTypeId);
+                output.LTAuditTypeAuditTypeName = _lookupLTAuditType?.DefaultAuditTypeName?.ToString();
+            }
+			
+            return output;
+         }
+
+		 public async Task CreateOrEdit(CreateOrEditLTAuditCriteriaDto input)
+         {
+            if(input.Id == null){
+				await Create(input);
+			}
+			else{
+				await Update(input);
+			}
+         }
+
+		 [AbpAuthorize(AppPermissions.Pages_Administration_LTAuditCriterias_Create)]
+		 protected virtual async Task Create(CreateOrEditLTAuditCriteriaDto input)
+         {
+            var ltAuditCriteria = ObjectMapper.Map<LTAuditCriteria>(input);
+
+			
+			if (AbpSession.TenantId != null)
+			{
+				ltAuditCriteria.TenantId = (int?) AbpSession.TenantId;
+			}
+		
+
+            await _ltAuditCriteriaRepository.InsertAsync(ltAuditCriteria);
+         }
+
+		 [AbpAuthorize(AppPermissions.Pages_Administration_LTAuditCriterias_Edit)]
+		 protected virtual async Task Update(CreateOrEditLTAuditCriteriaDto input)
+         {
+            var ltAuditCriteria = await _ltAuditCriteriaRepository.FirstOrDefaultAsync((int)input.Id);
+             ObjectMapper.Map(input, ltAuditCriteria);
+         }
+
+		 [AbpAuthorize(AppPermissions.Pages_Administration_LTAuditCriterias_Delete)]
+         public async Task Delete(EntityDto input)
+         {
+            await _ltAuditCriteriaRepository.DeleteAsync(input.Id);
+         } 
+
+		public async Task<FileDto> GetLTAuditCriteriasToExcel(GetAllLTAuditCriteriasForExcelInput input)
+         {
+
+			var filteredLTAuditCriterias = _ltAuditCriteriaRepository.GetAll()
+						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.AuditCriteriaName.Contains(input.Filter))
+						.WhereIf(!string.IsNullOrWhiteSpace(input.AuditCriteriaNameFilter), e => e.AuditCriteriaName == input.AuditCriteriaNameFilter)
+						.WhereIf(input.MinLTAuditTypeIdFilter != null, e => e.LTAuditTypeId >= input.MinLTAuditTypeIdFilter)
+						.WhereIf(input.MaxLTAuditTypeIdFilter != null, e => e.LTAuditTypeId <= input.MaxLTAuditTypeIdFilter);
+
+			var query = (from o in filteredLTAuditCriterias
+                                                 
+                         select new GetLTAuditCriteriaForViewDto() { 
+							LTAuditCriteria = new LTAuditCriteriaDto
+							{
+                                AuditCriteriaName = o.AuditCriteriaName,
+                                LTAuditTypeId = o.LTAuditTypeId,
+                                Id = o.Id
+							},
+						 });
+
+
+            var ltAuditCriteriaListDtos = await query.ToListAsync();
+
+            return _ltAuditCriteriasExcelExporter.ExportToFile(ltAuditCriteriaListDtos);
+         }
+
+
+			[AbpAuthorize(AppPermissions.Pages_Administration_LTAuditCriterias)]
+			public async Task<List<LTAuditCriteriaLTAuditTypeLookupTableDto>> GetAllLTAuditTypeForTableDropdown()
+			{
+				return await _lookup_ltAuditTypeRepository.GetAll()
+					.Select(ltAuditType => new LTAuditCriteriaLTAuditTypeLookupTableDto
+					{
+						Id = ltAuditType.Id,
+						DisplayName = ltAuditType == null || ltAuditType.DefaultAuditTypeName == null ? "" : ltAuditType.DefaultAuditTypeName.ToString()
+					}).ToListAsync();
+			}
+							
+    }
+}

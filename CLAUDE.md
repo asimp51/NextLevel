@@ -44,6 +44,97 @@ This is a **GRC (Governance, Risk & Compliance)** enterprise application built w
 - **GRC.Application.Client** - Client proxy generation
 - **GRC.FileStorage** - File/blob storage abstraction
 
+## Important Development Patterns
+
+### Modal Manager Pattern
+When creating modals with ModalManager, **always** include the `scriptUrl` parameter to properly attach the JavaScript file:
+
+```javascript
+// ✅ CORRECT - With scriptUrl
+var _createModal = new app.ModalManager({
+    viewUrl: abp.appPath + 'App/Controller/ModalAction',
+    scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Controller/_ModalView.js',
+    modalClass: 'ModalClassName'
+});
+
+// ❌ INCORRECT - Missing scriptUrl
+var _createModal = new app.ModalManager({
+    viewUrl: abp.appPath + 'App/Controller/ModalAction',
+    modalClass: 'ModalClassName'
+});
+```
+
+### File Update Pattern
+- When updating `.js` files, **always** update the corresponding `.min.js` file
+- When updating `GRC.xml` localization, **always** update `GRC-ar.xml` with Arabic translations
+- Exception: Modal-specific JavaScript files (e.g., `_CreateModal.js`) do NOT need `.min.js` versions
+
+### Dropdown Pattern
+Use `@Html.DropDownList` helper instead of manual `<select>` tags to avoid Razor tag helper errors:
+
+```csharp
+// ViewModel: Add SelectList property
+public SelectList ItemsSelectList { get; set; }
+
+// Controller: Populate SelectList
+ItemsSelectList = new SelectList(items, "Id", "Name", selectedValue)
+
+// View: Use Html helper
+@Html.DropDownList("FieldName", Model.ItemsSelectList, new { @class = "form-control" })
+```
+
+### Modal View Structure Pattern
+**IMPORTANT**:
+1. Modal views should NOT include the outer `<div class="modal fade">` wrapper (ModalManager creates this)
+2. **Form tag MUST be INSIDE modal-body** (not wrapping it)
+
+```cshtml
+// ✅ CORRECT - Standard ABP Modal Pattern
+@using GRC.Web.Areas.App.Models.Common.Modals
+@model YourViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("ModalTitle")))
+
+<div class="modal-body">
+    <form id="FormId" role="form" novalidate class="form-horizontal">
+        <input type="hidden" id="Id" name="id" />
+
+        <!-- Modal content here -->
+
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">@L("Cancel")</button>
+            <button type="submit" class="btn btn-primary">@L("Save")</button>
+        </div>
+    </form>
+</div>
+
+// ❌ INCORRECT - Form wrapping modal-body
+<form>
+    <div class="modal-body">...</div>
+    <div class="modal-footer">...</div>
+</form>
+
+// ❌ INCORRECT - Don't wrap with modal div
+<div class="modal fade" id="MyModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">...</div>
+            ...
+        </div>
+    </div>
+</div>
+```
+
+**Key Points**:
+- Use `_ModalHeader.cshtml` partial for consistent header styling
+- Include `@model` directive at the top
+- Modal-body wraps the form (not the other way around)
+- Form contains all content and modal-footer
+- No outer modal wrapper divs
+- Controller action should accept parameters passed via `modal.open({})`
+
+---
+
 ## Common Development Commands
 
 ### Frontend Build Commands

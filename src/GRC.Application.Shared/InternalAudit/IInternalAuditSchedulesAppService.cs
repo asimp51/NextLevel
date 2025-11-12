@@ -58,6 +58,6 @@ namespace GRC.InternalAudit
         Task<List<LTAuditTypeDto>> GetAllAuditTypes();
         Task<AuditScheduleViewModelDataDto> GetAuditScheduleViewModelData(int? id);
         Task<List<CreateOrEditInternalAuditScheduleDto>> CreateMultipleFromTemplate(CreateMultipleAuditsInput input);
-        Task<AuditTemplateDataDto> GetAuditTemplateData(int sourceAuditId);
+        Task<AuditTemplateDataDto> GetAuditTemplateData(EntityDto input);
     }
 }

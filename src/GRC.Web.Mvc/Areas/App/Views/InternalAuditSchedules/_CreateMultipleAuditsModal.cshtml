@@ -1,78 +1,68 @@
 @using GRC.Authorization
 @using GRC.Web.Areas.App.Startup
+@using GRC.Web.Areas.App.Models.Common.Modals
+@model GRC.Web.Areas.App.Models.InternalAuditSchedules.CreateOrEditInternalAuditScheduleViewModel
 
-<div class="modal fade" id="CreateMultipleAuditsModal" tabindex="-1" role="dialog" aria-labelledby="CreateMultipleAuditsModalLabel" data-backdrop="static" aria-hidden="true">
-    <div class="modal-dialog modal-lg" role="document">
-        <div class="modal-content">
-            <form id="CreateMultipleAuditsForm" role="form" novalidate class="form-horizontal">
-                <input type="hidden" id="SourceAuditId" name="sourceAuditId" />
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("CreateMultipleAudits")))
 
-                <div class="modal-header">
-                    <h5 class="modal-title" id="CreateMultipleAuditsModalLabel">
-                        <i class="fal fa-copy mr-2"></i>@L("CreateMultipleAudits")
-                    </h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
+<div class="modal-body">
+    <form id="CreateMultipleAuditsForm" role="form" novalidate class="form-horizontal">
+        <input type="hidden" id="SourceAuditId" name="sourceAuditId" />
+
+        <!-- Source Audit Information -->
+        <div class="alert alert-info" role="alert">
+            <h6 class="alert-heading">@L("SourceAuditInformation")</h6>
+            <div class="row">
+                <div class="col-md-6">
+                    <p class="mb-1"><strong>@L("AuditCode"):</strong> <span id="SourceAutoCode"></span></p>
+                    <p class="mb-1"><strong>@L("AuditType"):</strong> <span id="SourceAuditType"></span></p>
                 </div>
-
-                <div class="modal-body">
-                    <!-- Source Audit Information -->
-                    <div class="alert alert-info" role="alert">
-                        <h6 class="alert-heading">@L("SourceAuditInformation")</h6>
-                        <div class="row">
-                            <div class="col-md-6">
-                                <p class="mb-1"><strong>@L("AuditCode"):</strong> <span id="SourceAutoCode"></span></p>
-                                <p class="mb-1"><strong>@L("AuditType"):</strong> <span id="SourceAuditType"></span></p>
-                            </div>
-                            <div class="col-md-6">
-                                <p class="mb-1"><strong>@L("Departments"):</strong> <span id="SourceDepartmentCount"></span></p>
-                                <p class="mb-1"><strong>@L("AuditCriteria"):</strong> <span id="SourceCriteriaCount"></span></p>
-                            </div>
-                        </div>
-                        @if (!string.IsNullOrEmpty(Model?.InternalAuditSchedule?.AuditLocation))
-                        {
-                            <p class="mb-1"><strong>@L("AuditLocation"):</strong> <span id="SourceAuditLocation"></span></p>
-                        }
-                        @if (!string.IsNullOrEmpty(Model?.InternalAuditSchedule?.AuditPurpose))
-                        {
-                            <p class="mb-0"><strong>@L("AuditPurpose"):</strong> <span id="SourceAuditPurpose"></span></p>
-                        }
-                    </div>
-
-                    <!-- Date Ranges Section -->
-                    <div class="form-group">
-                        <label class="form-label">@L("TentativeAuditDates")<span class="text-danger">*</span></label>
-                        <p class="text-muted small">@L("AddMultipleDateRangesHelp")</p>
-
-                        <div id="date-ranges-container">
-                            <!-- Date ranges will be added here dynamically -->
-                        </div>
-
-                        <button type="button" id="AddDateRangeButton" class="btn btn-sm btn-success mt-2">
-                            <i class="fal fa-plus mr-1"></i>@L("AddDateRange")
-                        </button>
-                    </div>
-
-                    <!-- Summary -->
-                    <div class="alert alert-secondary mt-3" role="alert">
-                        <p class="mb-0">
-                            <strong>@L("Summary"):</strong>
-                            <span id="TotalAuditsCount">0</span> @L("AuditsWillBeCreated")
-                        </p>
-                    </div>
+                <div class="col-md-6">
+                    <p class="mb-1"><strong>@L("Departments"):</strong> <span id="SourceDepartmentCount"></span></p>
+                    <p class="mb-1"><strong>@L("AuditCriteria"):</strong> <span id="SourceCriteriaCount"></span></p>
                 </div>
-
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">@L("Cancel")</button>
-                    <button type="submit" class="btn btn-primary" id="SaveMultipleAuditsButton">
-                        <i class="fal fa-save mr-1"></i>@L("Create")
-                    </button>
-                </div>
-            </form>
+            </div>
+            @if (!string.IsNullOrEmpty(Model?.InternalAuditSchedule?.AuditLocation))
+            {
+                <p class="mb-1"><strong>@L("AuditLocation"):</strong> <span id="SourceAuditLocation"></span></p>
+            }
+            @if (!string.IsNullOrEmpty(Model?.InternalAuditSchedule?.AuditPurpose))
+            {
+                <p class="mb-0"><strong>@L("AuditPurpose"):</strong> <span id="SourceAuditPurpose"></span></p>
+            }
         </div>
-    </div>
+
+        <!-- Date Ranges Section -->
+        <div class="form-group">
+            <label class="form-label">@L("TentativeAuditDates")<span class="text-danger">*</span></label>
+            <p class="text-muted small">@L("AddMultipleDateRangesHelp")</p>
+
+            <div id="date-ranges-container">
+                <!-- Date ranges will be added here dynamically -->
+            </div>
+
+            <button type="button" id="AddDateRangeButton" class="btn btn-sm btn-success mt-2">
+                <i class="fal fa-plus mr-1"></i>@L("AddDateRange")
+            </button>
+        </div>
+
+        <!-- Summary -->
+        <div class="alert alert-secondary mt-3" role="alert">
+            <p class="mb-0">
+                <strong>@L("Summary"):</strong>
+                <span id="TotalAuditsCount">0</span> @L("AuditsWillBeCreated")
+            </p>
+        </div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">@L("Cancel")</button>
+            <button type="submit" class="btn btn-primary" id="SaveMultipleAuditsButton">
+                <i class="fal fa-save mr-1"></i>@L("Create")
+            </button>
+        </div>
+    </form>
 </div>
+
 
 <style>
     .date-range-item {

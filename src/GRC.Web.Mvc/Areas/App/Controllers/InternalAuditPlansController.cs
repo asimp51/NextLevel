@@ -1373,21 +1373,21 @@ namespace GRC.Web.Areas.App.Controllers
 
         }
 
-        public static string AuditTypeName(int id)
-        {
-            var AuditTypeList = new List<LTAuditType>
-             {
-        new LTAuditType { Id = 1, AuditTypeName = "Internal Audit" },
-        new LTAuditType { Id = 2, AuditTypeName = "Operational Audit" },
-        new LTAuditType { Id = 3, AuditTypeName = "Financial Audit" },
-        new LTAuditType { Id = 4, AuditTypeName = "Supply Chain Audit" },
-        new LTAuditType { Id = 5, AuditTypeName = "Customer Audit" },
-        new LTAuditType { Id = 6, AuditTypeName = "External Audit" },
+    //    public static string AuditTypeName(int id)
+    //    {
+    //        var AuditTypeList = new List<LTAuditType>
+    //         {
+    //    new LTAuditType { Id = 1, AuditTypeName = "Internal Audit" },
+    //    new LTAuditType { Id = 2, AuditTypeName = "Operational Audit" },
+    //    new LTAuditType { Id = 3, AuditTypeName = "Financial Audit" },
+    //    new LTAuditType { Id = 4, AuditTypeName = "Supply Chain Audit" },
+    //    new LTAuditType { Id = 5, AuditTypeName = "Customer Audit" },
+    //    new LTAuditType { Id = 6, AuditTypeName = "External Audit" },
 
-    };
-            string AuditTypeName = AuditTypeList.Where(c => c.Id == id).Select(c => c.AuditTypeName).FirstOrDefault();
-            return AuditTypeName;
-        }
+    //};
+    //        string AuditTypeName = AuditTypeList.Where(c => c.Id == id).Select(c => c.AuditTypeName).FirstOrDefault();
+    //        return AuditTypeName;
+    //    }
 
         public async Task<List<UserListDto>> GetAuditors(int id)
         {

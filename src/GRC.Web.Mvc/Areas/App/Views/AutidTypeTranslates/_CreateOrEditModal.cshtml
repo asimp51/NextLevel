@@ -1,0 +1,47 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.AutidTypeTranslates
+@model CreateOrEditAutidTypeTranslateModalViewModel
+@using Abp.Extensions
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditAutidTypeTranslate")) : L("CreateNewAutidTypeTranslate")))
+
+<div class="modal-body">
+        <div id="AutidTypeTranslateInformationsTab">
+            <form name="AutidTypeTranslateInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.AutidTypeTranslate.Id" />
+                }
+
+				            
+						<div class="form-group">
+							<label for="auditTypeId">@L("LTAuditType")</label>
+							@Html.DropDownList("auditTypeId", new SelectList(Model.AutidTypeTranslateLTAuditTypeList,"Id","DisplayName", (Model.IsEditMode ? Model.AutidTypeTranslate.AuditTypeId.ToString() : "")),@L("SelectALTAuditType"), new { @class = "form-control"   })
+						</div>
+
+                
+				
+								<div class="form-group">
+									<label for="AutidTypeTranslate_AuditTypeName">@L("AuditTypeName")</label>
+									<input class="form-control" id="AutidTypeTranslate_AuditTypeName" value="@Model.AutidTypeTranslate.AuditTypeName" type="text" name="auditTypeName"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="AutidTypeTranslate_LanguageCode">@L("LanguageCode")</label>
+									<input class="form-control" id="AutidTypeTranslate_LanguageCode" value="@Model.AutidTypeTranslate.LanguageCode" type="text" name="languageCode"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="AutidTypeTranslate_Description">@L("Description")</label>
+									<input class="form-control" id="AutidTypeTranslate_Description" value="@Model.AutidTypeTranslate.Description" type="text" name="description"     />
+								</div>
+					
+                
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
