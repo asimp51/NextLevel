@@ -35,7 +35,7 @@
                         <div class="subtask-title">@itm.Description</div>
                         @if (itm.TodoAssignees.Count == 1 && itm.TodoAssignees.Any(c => c.UserId == itm.CreatorUserId))
                         {
-                            <div class="subtask-assignee"><span class="badge self"></span> Self (To-do)</div>
+                            <div class="subtask-assignee"><span class="badge self"></span>@L("Self")</div>
                         }
                         else
                         {
@@ -60,22 +60,21 @@
         </ul>
 
         <div class="total-weight">
-            <span>Total Weight:</span>
+            <span>@L("TotalWeight")</span>
             <span class="total-weight-value success">100%</span>
         </div>
     </div>
 
     <div class="progress-container">
         <div class="progress-header">
-            <span>Overall Progress</span>
+            <span>@L("OverallProgress")</span>
             <span>0%</span>
         </div>
         <div class="progress-bar1">
             <div class="progress-fill" style="width: 0%;"></div>
         </div>
         <div class="progress-explanation">
-            Progress updates automatically based on completed subtasks in the main task view.
-            This percentage reflects the weighted completion of all subtasks.
+            @L("ProgressupdatesautomaticallybasedoncompletedsubtasksinthemaintaskviewThispercentagereflectstheweightedcompletionofallsubtasks")
         </div>
     </div>
 

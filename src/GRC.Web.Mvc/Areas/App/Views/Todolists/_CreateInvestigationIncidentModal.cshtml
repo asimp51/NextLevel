@@ -234,7 +234,7 @@
             {
                 <div class="ribbon-target" style="top: -2px;right: 99px;">
                     <span class="ribbon-inner bg-warning"></span>
-                    Due Today
+                    @L("DueToday")
                 </div>
             }
             else if ((Model.Todolist.DueDate.Value.Date - DateTime.Today).Days > 0)
@@ -258,7 +258,7 @@
             <div class="ribbon-target" style="top: -2px;right: 99px;">
 
                 <span class="ribbon-inner bg-success"></span>
-                Completed
+                @L("Completed")
             </div>
         }
     </div>
@@ -282,7 +282,7 @@
     {
         <div class="embossed-progress-panel ml-3" style="margin: 18px 0; padding: 0px 20px; background: #f5f7fa; border-radius: 8px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.1), 0 1px 0 rgba(255,255,255,0.8); border: 1px solid rgba(0,0,0,0.05);">
             <div style=" justify-content: space-between; align-items: center;">
-                <span style="color: #909197;">PROGRESS</span>
+                <span style="color: #909197;"> @L("Progresstask")</span>
                 <span class="progress-percentage ml-2" style="font-size: 16px; font-weight: 700; color: #341F97; background: white; padding: 2px 10px; border-radius: 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.1);">
                     @(Model.IsEditMode ? Model.Todolist.Progress : 0)%
                 </span>
@@ -384,16 +384,16 @@
 };width: 30px;height: auto;position: absolute;top: 4px;right: 233px;"> *@
 <div class="modal-body" id="AuditReportScroll">
     <ul class="nav nav-tabs" role="tablist">
-        <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#Home" role="tab" aria-selected="true">Home</a></li>
+        <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#Home" role="tab" aria-selected="true">@L("Home")</a></li>
         @if (Model.IsEditMode && (@Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document))
         {
-            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#ActionPlan" role="tab" aria-selected="false">Action Plan <span class="badge1 border ml-2" id="taskscounts">0</span></a></li>
-            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#TaskList" role="tab" aria-selected="false">Task List</a></li>
-            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#Comments" role="tab" aria-selected="false">Comments</a></li>
-            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#DocumentVault" role="tab" aria-selected="false">Document Vault</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#ActionPlan" role="tab" aria-selected="false">@L("ActionPlan")<span class="badge1 border ml-2" id="taskscounts">0</span></a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#TaskList" role="tab" aria-selected="false">@L("TaskList")</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#Comments" role="tab" aria-selected="false">@L("Comments")</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#DocumentVault" role="tab" aria-selected="false">@L("DocumentVault")</a></li>
 
-            <li class="nav-item" id="weightli" @(Model.Todolist.Children.Count() == 0 ? "style=display:none" : "")><a class="nav-link" data-toggle="tab" href="#Weight" role="tab" aria-selected="false">Subtask Weight Management</a></li>
-            <li class="nav-item" id="treeview" @(Model.Todolist.Children.Count() == 0 ? "style=display:none" : "")><a class="nav-link" data-toggle="tab" href="#Tree" role="tab" aria-selected="false">Dependency Diagram</a></li>
+            <li class="nav-item" id="weightli" @(Model.Todolist.Children.Count() == 0 ? "style=display:none" : "")><a class="nav-link" data-toggle="tab" href="#Weight" role="tab" aria-selected="false">@L("SubtaskWeightManagement")</a></li>
+            <li class="nav-item" id="treeview" @(Model.Todolist.Children.Count() == 0 ? "style=display:none" : "")><a class="nav-link" data-toggle="tab" href="#Tree" role="tab" aria-selected="false">@L("DependencyDiagram")</a></li>
             <li class="nav-item" id="timer" @(Model.Todolist.Children.Count() == 0 ? "style=display:none" : "")><a class="nav-link" data-toggle="tab" href="#Timer" role="tab" aria-selected="false"><img width="20px" src="~/Images/stopwatch.png" /></a></li>
 
         }
@@ -443,7 +443,7 @@
                                                     @*                                                     <label for="Todolist_Title">@(Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.KeyResult ? @L("TaskTitle") : @L("ActionPlanTitle"))*</label>
  *@                                                    <input class="form-control task-title-input" id="Todolist_Title" placeholder="Enter task title here..." value="@Model.Todolist.Title" type="text" name="title" required maxlength="80" />
                                                     <div class="valid-feedback">
-                                                        Looks good!
+                                                        @L("Looksgood")
                                                     </div>
                                                 </div>
                                             </div>
@@ -492,7 +492,7 @@
 
                                                         @*, @required = "required",@disabled = @Model.IsEditMode ? "disabled" : ""*@
                                                         <div class="invalid-feedback">
-                                                            Please provide a Department.
+                                                            @L("PleaseprovideaDepartment")
                                                         </div>
                                                     </div>
                                                     <div class="col-md-4 mb-3">
@@ -553,7 +553,7 @@
                                                     @*                                                     <label for="Todolist_Title">@(Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.KeyResult ? @L("TaskTitle") : @L("ActionPlanTitle"))*</label>
  *@                                                    <input class="form-control task-title-input" id="Todolist_Title" placeholder="Enter task title here..." value="@Model.Todolist.Title" type="text" name="title" required maxlength="80" />
                                                     <div class="valid-feedback">
-                                                        Looks good!
+                                                        @L("Looksgood")
                                                     </div>
                                                 </div>
                                             </div>
@@ -595,7 +595,7 @@
                                             <div class="row mb-3">
                                                 <div class="col-md-12">
                                                     <div class="panel-tag">
-                                                        In order to submit the acknowledgement, your feedback is mandatory and will help us improve this document for all users.
+                                                        @L("Inordertosubmittheacknowledgementyourfeedbackismandatoryandwillhelpusimprovethisdocumentforallusers")
                                                     </div>
                                                 </div>
                                             </div>
@@ -667,7 +667,7 @@
                                                     @*                                                     <label for="Todolist_Title">@(Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.KeyResult ? @L("TaskTitle") : @L("ActionPlanTitle"))*</label>
  *@                                                    <input class="form-control task-title-input" id="Todolist_Title" placeholder="Enter task title here..." value="@Model.Todolist.Title" type="text" name="title" required maxlength="80" />
                                                     <div class="valid-feedback">
-                                                        Looks good!
+                                                        @L("Looksgood")
                                                     </div>
                                                 </div>
                                             </div>
@@ -716,7 +716,7 @@
 
                                                         @*, @required = "required",@disabled = @Model.IsEditMode ? "disabled" : ""*@
                                                         <div class="invalid-feedback">
-                                                            Please provide a Department.
+                                                            @L("PleaseprovideaDepartment")
                                                         </div>
                                                     </div>
                                                     <div class="col-md-4 mb-3">
@@ -842,7 +842,7 @@
                                                 <div class="subtask-title">@itm.Description</div>
                                                 @if (itm.TodoAssignees.Count == 1 && itm.TodoAssignees.Any(c => c.UserId == itm.CreatorUserId))
                                                 {
-                                                    <div class="subtask-assignee"><span class="badge self"></span> Self (To-do)</div>
+                                                    <div class="subtask-assignee"><span class="badge self"></span> @L("Self")</div>
                                                 }
                                                 else
                                                 {
@@ -867,22 +867,21 @@
                             </ul>
 
                             <div class="total-weight">
-                                <span>Total Weight:</span>
+                                <span>@L("TotalWeight")</span>
                                 <span class="total-weight-value success">100%</span>
                             </div>
                         </div>
 
                         <div class="progress-container">
                             <div class="progress-header">
-                                <span>Overall Progress</span>
+                                <span>@L("OverallProgress")</span>
                                 <span>0%</span>
                             </div>
                             <div class="progress-bar1">
                                 <div class="progress-fill" style="width: 0%;"></div>
                             </div>
                             <div class="progress-explanation">
-                                Progress updates automatically based on completed subtasks in the main task view.
-                                This percentage reflects the weighted completion of all subtasks.
+                                @L("ProgressupdatesautomaticallybasedoncompletedsubtasksinthemaintaskviewThispercentagereflectstheweightedcompletionofallsubtasks")
                             </div>
                         </div>
 

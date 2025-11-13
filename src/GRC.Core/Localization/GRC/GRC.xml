@@ -5200,7 +5200,31 @@
 	  <text name="Visualize">Visualize</text>
 	  <text name="PESTELAnalysisVisualization">PESTEL Analysis Visualization</text>
 	  <text name="Comprehensivestrategicenvironmentalscanning">Comprehensive strategic environmental scanning</text>
-	  
+	  <text name="LunchBreak">Lunch Break</text>
+	  <text name="OpeningMeeting">Opening Meeting</text>
+	  <text name="CoffeeBreak">Coffee Break</text>
+	  <text name="ClosingMeeting">Closing Meeting</text>
+	  <text name="AuditorMeeting">Auditor Meeting</text>
+	  <text name="AuditorPrivateTime">Auditor Private Time</text>
+	  <text name="FacilityVisit">Facility Visit</text>
+	  <text name="PleaseprovideaDepartment">Please provide a Department.</text>
+	  <text name="Looksgood">Looks good!</text>
+	  <text name="Progresstask">PROGRESS</text>
+	  <text name="SubtaskWeightManagement">Subtask Weight Management</text>
+	  <text name="DependencyDiagram">Dependency Diagram</text>
+	  <text name="Inordertosubmittheacknowledgementyourfeedbackismandatoryandwillhelpusimprovethisdocumentforallusers">In order to submit the acknowledgement, your feedback is mandatory and will help us improve this document for all users.</text>
+	  <text name="Self" >Self (To-do)</text>
+	  <text name="TotalWeight">Total Weight</text>
+	  <text name="OverallProgress">Overall Progress</text>
+	  <text name="ProgressupdatesautomaticallybasedoncompletedsubtasksinthemaintaskviewThispercentagereflectstheweightedcompletionofallsubtasks"> Progress updates automatically based on completed subtasks in the main task view. This percentage reflects the weighted completion of all subtasks.</text>
+	  <text name="TaskManagements">Task Management</text>
+	  <text name="Howclearandwellorganizedisthisdocument">How clear and well-organized is this document?</text>
+	  <text name="Howeasyisthisdocumenttoimplementinyourwork">How easy is this document to implement in your work?</text>
+	  <text name="Howrelevantisthisdocumenttoyoudailytasksorrole">How relevant is this document to you daily tasks or role?</text>
+	  <text name="ResumeTimer">Resume Timer</text>
+	  <text name="StopTimer">Stop Timer</text>
+	  <text name="ResetTimer">Reset Timer</text>
+	  <text name="Pleasedontforgettoupdatetheprogress">Please dont forget to update the progress</text>
 	  
   </texts>
 </localizationDictionary>
