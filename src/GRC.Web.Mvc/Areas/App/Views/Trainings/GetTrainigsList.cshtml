@@ -82,9 +82,9 @@
                         </div>
                         <div class="col-12">
                             <div class="p-3 text-center">
-                                <a href="javascript:void(0);" class="btn-link font-weight-bold">Follow</a> <span class="text-primary d-inline-block mx-3">●</span>
-                                <a href="javascript:void(0);" class="btn-link font-weight-bold">Message</a> <span class="text-primary d-inline-block mx-3">●</span>
-                                <a href="javascript:void(0);" class="btn-link font-weight-bold">Connect</a>
+                                <a href="javascript:void(0);" class="btn-link font-weight-bold">@L("Follow")</a> <span class="text-primary d-inline-block mx-3">●</span>
+                                <a href="javascript:void(0);" class="btn-link font-weight-bold">@L("Message")</a> <span class="text-primary d-inline-block mx-3">●</span>
+                                <a href="javascript:void(0);" class="btn-link font-weight-bold">@L("Connect")</a>
                             </div>
                         </div>
                     </div>
@@ -251,13 +251,13 @@
                                             <tr>
                                                 <th></th>
 
-                                                <th>Name</th>
-                                                <th>category</th>
-                                                <th>Required</th>
-                                                <th>Actual</th>
-                                                <th>Validation</th>
+                                                <th>@L("")Name</th>
+                                                    <th>@L("Trainingcategory")</th>
+                                                    <th>@L("Required")</th>
+                                                    <th>@L("Actual")</th>
+                                                    <th>@L("Validation")</th>
 
-                                                <th>Action</th>
+                                                    <th>@L("Action")</th>
 
                                             </tr>
                                             <thead>
@@ -275,13 +275,13 @@
                                             <tr>
                                                     <th></th>
 
-                                                <th>Name</th>
-                                                <th>skillset</th>
+                                                    <th>@L("Name")</th>
+                                                    <th>@L("skillsets")</th>
 
-                                                <th>Expiry</th>
-                                                <th>Notes</th>
-                                                <th>Booking</th>
-                                                <th>Action</th>
+                                                    <th>@L("Expiry")</th>
+                                                    <th>@L("Notes")</th>
+                                                    <th>@L("Booking")</th>
+                                                    <th>@L("Action")</th>
 
                                             </tr>
                                             <thead>
@@ -300,9 +300,9 @@
                                         <table id="TrainingRequiredsTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
                                             <thead>
                                                 <tr>
-                                                    <th>Name</th>
+                                                    <th>@L("Name")</th>
                                                    
-                                                    <th>Action</th>
+                                                    <th>@L("Action")</th>
 
                                                 </tr>
                                             <thead>
@@ -380,7 +380,7 @@
                                                 }
                                                 else
                                                 {
-                                                                    <tr><td colspan="4" style="text-align:center">No record found</td></tr>
+                                                    <tr><td colspan="4" style="text-align:center">@L("Norecordfound")</td></tr>
                                                 }
                                                         </tbody>
 
@@ -461,10 +461,10 @@
                                                             </td>
 
                                                             <td>
-                                                                <a asp-controller="Trainings" asp-action="ViewFile" asp-route-id="@itm.Id" target="_blank" title="@itm.FilePath" class="btn btn-outline-dark waves-effect waves-themed mr-2">View</a>
+                                                                <a asp-controller="Trainings" asp-action="ViewFile" asp-route-id="@itm.Id" target="_blank" title="@itm.FilePath" class="btn btn-outline-dark waves-effect waves-themed mr-2">@L("View")</a>
                                                                 @if(itm.IsValidJson)
                                                                 {
-                                                                    <button id="@itm.FilePath" title="@itm.FileName" data-id="@itm.Id" class="btn btn-primary quiz mr-2">Quiz</button>
+                                                                    <button id="@itm.FilePath" title="@itm.FileName" data-id="@itm.Id" class="btn btn-primary quiz mr-2">@L("Quiz")</button>
                                                                 }
 
                                                             </td>
@@ -476,7 +476,7 @@
                                                 }
                                                 else
                                                 {
-                                                    <tr><td colspan="4" style="text-align:center">No record found</td></tr>
+                                                    <tr><td colspan="4" style="text-align:center">@L("Norecordfound")</td></tr>
                                                 }
                                             </tbody>
 

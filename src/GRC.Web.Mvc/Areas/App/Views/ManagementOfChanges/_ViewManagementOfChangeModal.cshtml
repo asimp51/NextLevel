@@ -62,7 +62,7 @@
                 <div class="ribbon-target">
 
                     <span class="ribbon-inner bg-warning"></span>
-                    Pending
+                    @L("Pending")
                 </div>
             }
             else if (Model.ManagementOfChange.IsApproved == 2)
@@ -70,7 +70,7 @@
                 <div class="ribbon-target">
 
                     <span class="ribbon-inner bg-success"></span>
-                    Approved
+                    @L("Approved")
                 </div>
             }
             else if (Model.ManagementOfChange.IsApproved == 3)
@@ -78,7 +78,7 @@
                 <div class="ribbon-target">
 
                     <span class="ribbon-inner bg-danger"></span>
-                    Rejected
+                    @L("Rejected")
                 </div>
             }
             else if (Model.ManagementOfChange.IsApproved == 4)
@@ -86,7 +86,7 @@
                 <div class="ribbon-target">
 
                     <span class="ribbon-inner bg-info"></span>
-                    Implemented
+                    @L("Implemented")
                 </div>
             }
             else
@@ -94,7 +94,7 @@
                 <div class="ribbon-target">
 
                     <span class="ribbon-inner bg-secondary"></span>
-                    Cancelled
+                    @L("Cancelled")
                 </div>
 
             }
@@ -256,20 +256,20 @@
                                             <li>
                                                 <a href="#" class="tblData" id="@Model.ManagementOfChange.Id">
                                                     <em class="icon mi ni-eye"></em>
-                                                    <span>Details</span>
+                                                    <span>@L("Details")</span>
                                                 </a>
                                             </li>
 
                                             <li>
                                                 <a href="#" id="@Model.ManagementOfChange.Id" class="file-dl-toast download">
                                                     <em class="icon mi ni-download"></em>
-                                                    <span>Download</span>
+                                                    <span>@L("Download")</span>
                                                 </a>
                                             </li>
                                             <li>
                                                 <a href="#" id="@Model.ManagementOfChange.Id" class="delete">
                                                     <em class="icon mi ni-trash"></em>
-                                                    <span>Delete</span>
+                                                    <span>@L("Delete")</span>
                                                 </a>
                                             </li>
                                         </ul>
@@ -288,7 +288,7 @@
                         <div class="dropzone needsclick" id="myDropzone">
                             <div class="dz-message needsclick">
                                 <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
-                                <span class="text-uppercase">Drop files here or click to upload.</span>
+                                <span class="text-uppercase">@L("Dropfileshereorclicktoupload")</span>
                                 <br>
                             </div>
                         </div>
@@ -621,7 +621,7 @@
                                                         </div>
                                                     }
                                                     <div class="resolution-response mt-2">
-                                                        <div class="ml-2"><button type="button" id="@itm.Id" class="btn btn-sm btn-secondary Review-button">Ask for Review</button></div>
+                                                        <div class="ml-2"><button type="button" id="@itm.Id" class="btn btn-sm btn-secondary Review-button">@L("AskforReview")</button></div>
                                                     </div>
                                                 </div>
                                             }

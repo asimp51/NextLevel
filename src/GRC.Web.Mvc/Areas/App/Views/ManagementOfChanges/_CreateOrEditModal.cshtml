@@ -506,7 +506,7 @@
         <div class="ribbon-target">
            
                 <span class="ribbon-inner bg-warning"></span>
-                Pending
+                    @L("Pending")
             </div>
         }
         else if (Model.ManagementOfChange.IsApproved == 2)
@@ -514,7 +514,7 @@
         <div class="ribbon-target">
            
                 <span class="ribbon-inner bg-success"></span>
-                Approved
+                    @L("Approved")  
             </div>
         }
         else if (Model.ManagementOfChange.IsApproved == 3)
@@ -522,7 +522,7 @@
         <div class="ribbon-target">
            
                 <span class="ribbon-inner bg-danger"></span>
-                Rejected
+                    @L("Rejected") 
             </div>
         }
         else if (Model.ManagementOfChange.IsApproved == 4)
@@ -530,7 +530,7 @@
             <div class="ribbon-target">
 
                 <span class="ribbon-inner bg-info"></span>
-                Implemented
+                    @L("Implemented")  
             </div>
         }
         else
@@ -538,8 +538,8 @@
             <div class="ribbon-target">
 
                 <span class="ribbon-inner bg-secondary"></span>
-                Cancelled
-            </div>
+                    @L("Cancelled")
+                </div>
             
         }
         }
@@ -571,19 +571,19 @@
 				            
 					  <ul class="nav nav-tabs" id="mocTabs" role="tablist">
             <li class="nav-item" role="presentation">
-                <a class="nav-link active" id="details-tab" data-toggle="tab" href="#details" role="tab">MOC Details</a>
+                    <a class="nav-link active" id="details-tab" data-toggle="tab" href="#details" role="tab">@L("MOCDetails")</a>
             </li>
             <li class="nav-item" role="presentation">
-                <a class="nav-link" id="approval-tab" data-toggle="tab" href="#approval" role="tab">MOC Review & Approval</a>
+                    <a class="nav-link" id="approval-tab" data-toggle="tab" href="#approval" role="tab">@L("MOCReviewApproval")</a>
             </li>
             <li class="nav-item" role="presentation" @(!Model.IsEditMode ? "style=display:none;" : "")>
-                <a class="nav-link" id="implementation-tab" data-toggle="tab" href="#implementation" role="tab">MOC Implementation</a>
+                    <a class="nav-link" id="implementation-tab" data-toggle="tab" href="#implementation" role="tab">@L("MOCImplementation")  </a>
             </li>
             <li class="nav-item" role="presentation" @(!Model.IsEditMode ? "style=display:none;" : "")>
-                <a class="nav-link" id="tasks-tab" data-toggle="tab" href="#tasks" role="tab">MOC Tasks</a>
+                    <a class="nav-link" id="tasks-tab" data-toggle="tab" href="#tasks" role="tab">@L("MOCTasks")</a>
             </li>
             <li class="nav-item" role="presentation" @(!Model.IsEditMode ? "style=display:none;" : "")>
-                <a class="nav-link" id="documents-tab" data-toggle="tab" href="#documents" role="tab">Documents Vault <span class="badge1 badge-secondary ml-2" id="documents-count">0</span></a>
+                    <a class="nav-link" id="documents-tab" data-toggle="tab" href="#documents" role="tab">@L("DocumentsVault") <span class="badge1 badge-secondary ml-2" id="documents-count">0</span></a>
             </li>
         </ul>
          <div class="tab-content" id="mocTabContent">
@@ -620,51 +620,51 @@
                             }, "Value", "Text", Model.ManagementOfChange?.ChangeDuration), "Select Duration", new { @class = "form-control", @required = "required" })
                         </div>
                         <div class="col-md-6" id="temporary-date-container" style="display: none;">
-                            <label for="temporary-end-date" class="form-label required">Temporary Change End Date</label>
+                                <label for="temporary-end-date" class="form-label required">@L("TemporaryChangeEndDate")</label>
                             <input type="date" class="form-control" id="temporary-end-date">
                         </div>
                     </div>
                     
                     <div class="row mb-3">
                         <div class="col-md-4">
-                            <label for="organizationUnitId" class="form-label required">Department(s)</label>
+                                <label for="organizationUnitId" class="form-label required">@L("Depart")</label>
                             @Html.ListBox("organizationUnitId", new SelectList(Model.ManagementOfChangeOrganizationUnitList, "Id", "DisplayName"), new { @class = "form-control select2-employee", @multiple = "multiple", @id = "mocDepartments", @required = "required" })
                         </div>
                         <div class="col-md-4">
-                            <label for="processId" class="form-label">Process(es)</label>
+                                <label for="processId" class="form-label">@L("Process(es)")</label>
                             <select class="form-control select2-employee" multiple="multiple" id="mocProcesses" name="processId" disabled="disabled">
                                 <option value="">@L("SelectDepartmentsFirst")</option>
                             </select>
                         </div>
                         <div class="col-md-4">
-                            <label for="document" class="form-label">Document(s)</label>
+                                <label for="document" class="form-label">@L("Document(s)")</label>
                                 @Html.DropDownList("documentManagementId", new SelectList(Model.ManagementOfChangeDocumentManagementList, "Id", "DisplayName", (Model.ManagementOfChange.DocumentManagementId != null ? Model.ManagementOfChange.DocumentManagementId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control select2-multiple" })
 
                         </div>
                     </div>
                     
                     <div class="mb-3">
-                        <label for="ManagementOfChange_Description" class="form-label required">Detailed Description of Proposed Change</label>
+                            <label for="ManagementOfChange_Description" class="form-label required">@L("DetailedDescriptionofProposedChange")</label>
                         <textarea class="form-control" id="ManagementOfChange_Description" name="description" rows="4" required>@Model.ManagementOfChange.Description</textarea>
                     </div>
                     
                     <div class="mb-3">
-                        <label for="ManagementOfChange_Reason" class="form-label required">Reason for Change</label>
+                            <label for="ManagementOfChange_Reason" class="form-label required">@L("ReasonforChange")</label>
                         <textarea class="form-control" id="ManagementOfChange_Reason" name="reason" rows="3" required>@Model.ManagementOfChange.Reason</textarea>
                     </div>
                     
                     <div class="mb-3">
-                        <label for="ManagementOfChange_Benefit" class="form-label required">Expected Benefits of Change</label>
+                            <label for="ManagementOfChange_Benefit" class="form-label required">@L("ExpectedBenefitsofChange")</label>
                         <textarea class="form-control" id="ManagementOfChange_Benefit" name="benefit" rows="3" required>@Model.ManagementOfChange.Benefit</textarea>
                     </div>
                 </div>
                 
                 <div class="form-section mt-3">
-                    <h3>Impact Assessment</h3>
+                        <h3>@L("ImpactAssessment")</h3>
                     
                     <div class="row mb-3">
                         <div class="col-md-6">
-                            <label for="mocCategoryId" class="form-label"> Category</label>
+                            <label for="mocCategoryId" class="form-label"> @L("Category")</label>
                             @Html.DropDownList("mocCategoryId", new SelectList(Model.ManagementOfChangeMOCCategoryList, "Id", "DisplayName", ""), "Select MOC Category", new { @class = "form-control", @id = "mocCategoryId" })
                         </div>
                         <div class="col-md-6">
@@ -672,8 +672,8 @@
                             @Html.DropDownList("mocSubCategoryId", new SelectList(Model.ManagementOfChangeMOCSubCategoryList, "Id", "DisplayName", ""), "Select MOC Category first", new { @class = "form-control", @multiple = "multiple", @id = "mocSubCategoryId", @disabled = "disabled" })
                         </div>
                     </div>
-                    
-                    <a href="javascript:void(0);" id="add-impact" class="btn btn-outline-primary mb-4">Add Impact Items</a>
+
+                        <a href="javascript:void(0);" id="add-impact" class="btn btn-outline-primary mb-4">@L("AddImpactItems")</a>
                     
                     <div id="impact-items-container">
                         <!-- Impact items will be added here -->
@@ -687,7 +687,7 @@
                                 <div class="impact-item" data-category="@item.CategoryId" data-subcategory="@item.SubCategoryId">
                                     <div class="impact-item-header">
                                         <div class="impact-item-title">@subcategoryText</div>
-                                        <button class="btn btn-sm btn-outline-danger remove-impact">Remove</button>
+                                            <button class="btn btn-sm btn-outline-danger remove-impact">@L("Remove")</button>
                                     </div>
                                     <div class="row">
                                         <div class="col-md-6">
@@ -701,16 +701,16 @@
                                     </div>
                                     <div class="row mt-2">
                                         <div class="col-md-6">
-                                            <label class="form-label">Impact Level</label>
+                                                <label class="form-label">@L("ImpactLevel")</label>
                                             <select class="form-control impact-level" name="impactItems[].impactLevel">
-                                                <option value="none" selected="@(item.ImpactLevel == "none")">No Impact</option>
-                                                <option value="low" selected="@(item.ImpactLevel == "low")">Low Impact</option>
-                                                <option value="medium" selected="@(item.ImpactLevel == "medium")">Medium Impact</option>
-                                                <option value="high" selected="@(item.ImpactLevel == "high")">High Impact</option>
+                                                    <option value="none" selected="@(item.ImpactLevel == "none")">@L("NoImpact")</option>
+                                                    <option value="low" selected="@(item.ImpactLevel == "low")">@L("LowImpact")</option>
+                                                    <option value="medium" selected="@(item.ImpactLevel == "medium")">@L("MediumImpact")</option>
+                                                    <option value="high" selected="@(item.ImpactLevel == "high")">@L("HighImpact")</option>
                                             </select>
                                         </div>
                                         <div class="col-md-6">
-                                            <label class="form-label">Comments</label>
+                                                <label class="form-label">@L("Comments")</label>
                                             <input type="text" class="form-control impact-comment" name="impactItems[].comments" value="@(item.Comments ?? "")" placeholder="Enter comments">
                                         </div>
                                     </div>
@@ -724,7 +724,7 @@
                     </div>
                     
                     <div class="mb-3">
-                        <label for="ManagementOfChange_AffectedStakeholders" class="form-label">Affected Stakeholders</label>
+                            <label for="ManagementOfChange_AffectedStakeholders" class="form-label">@L("AffectedStakeholders")</label>
                         <textarea class="form-control" id="ManagementOfChange_AffectedStakeholders" name="affectedStakeholders" rows="3" placeholder="List all stakeholders who will be affected by this change">@Model.ManagementOfChange.AffectedStakeholders</textarea>
                     </div>
                     
@@ -733,53 +733,53 @@
                             <label class="form-label required">Is a formal study required?</label>
                             <div class="form-check">
                                 <input class="form-check-input" type="radio" name="formal-study" id="study-yes" value="yes">
-                                <label class="form-check-label" for="study-yes">Yes</label>
+                                    <label class="form-check-label" for="study-yes">@L("Yes")</label>
                             </div>
                             <div class="form-check">
                                 <input class="form-check-input" type="radio" name="formal-study" id="study-no" value="no" checked>
-                                <label class="form-check-label" for="study-no">No</label>
+                                <label class="form-check-label" for="study-no">@L("No")</label>
                             </div>
                         </div>
                         <div class="col-md-6" id="study-details" style="display: none;">
-                            <label for="study-description" class="form-label">Study Details</label>
+                                <label for="study-description" class="form-label">@L("StudyDetails")</label>
                             <textarea class="form-control" id="study-description" rows="3" placeholder="Describe the required study including type (HAZOP, SIL Evaluation, FMEA, EIA Study, etc.)"></textarea>
                         </div>
                     </div>
                     
                     <div class="mb-3">
-                        <label for="ManagementOfChange_ImpactAssessment" class="form-label required">Risk Assessment Summary</label>
+                            <label for="ManagementOfChange_ImpactAssessment" class="form-label required">@L("RiskAssessmentSummary")</label>
                         <textarea class="form-control" id="ManagementOfChange_ImpactAssessment" name="impactAssessment" rows="4" required>@Model.ManagementOfChange.ImpactAssessment</textarea>
                     </div>
                 </div>
                 
                 <div class="form-section mt-3">
-                    <h3>Implementation Plan</h3>
+                        <h3>@L("ImplementationPlan")</h3>
                     
                     <div class="mb-3">
-                        <label for="implementation-plan" class="form-label required">Implementation Plan</label>
+                            <label for="implementation-plan" class="form-label required">@L("ImplementationPlan")</label>
                         <textarea class="form-control" id="implementation-plan" rows="5" required></textarea>
                     </div>
                     
                     <div class="mb-3">
-                        <label for="resources-required" class="form-label required">Resources Required</label>
+                            <label for="resources-required" class="form-label required">@L("ResourcesRequired")</label>
                         <textarea class="form-control" id="resources-required" rows="3" required></textarea>
                     </div>
                     
                     <div class="mb-3">
-                        <label for="communication-plan" class="form-label required">Communication Plan</label>
+                            <label for="communication-plan" class="form-label required">@L("CommunicationPlan")</label>
                         <textarea class="form-control" id="communication-plan" rows="3" required></textarea>
                     </div>
                     
                     <div class="row mb-3">
                         <div class="col-md-6">
-                            <label class="form-label required">Is formal training required?</label>
+                                <label class="form-label required">@L("Isformaltrainingrequired")</label>
                             <div class="form-check">
                                 <input class="form-check-input" type="radio" name="training-required" id="training-yes" value="yes">
-                                <label class="form-check-label" for="training-yes">Yes</label>
+                                    <label class="form-check-label" for="training-yes">@L("Yes")</label>
                             </div>
                             <div class="form-check">
                                 <input class="form-check-input" type="radio" name="training-required" id="training-no" value="no" checked>
-                                <label class="form-check-label" for="training-no">No</label>
+                                    <label class="form-check-label" for="training-no">@L("No")</label>
                             </div>
                         </div>
                     </div>
@@ -793,38 +793,38 @@
                                 <div class="training-item mb-3" data-index="@i">
                                     <div class="row">
                                         <div class="col-md-6">
-                                            <label class="form-label">Training Description</label>
+                                                <label class="form-label">@L("TrainingDescription")</label>
                                             <input type="text" class="form-control training-description" name="trainingItems[@i].description" value="@(item.Description ?? "")" placeholder="Describe the training">
                                         </div>
                                         <div class="col-md-3">
-                                            <label class="form-label">Estimated Duration</label>
+                                                <label class="form-label">@L("EstimatedDuration")</label>
                                             <input type="text" class="form-control training-duration" name="trainingItems[@i].duration" value="@(item.Duration ?? "")" placeholder="e.g. 2 hours">
                                               
                                         </div>
                                         <div class="col-md-3">
-                                            <label class="form-label">Training Type</label>
+                                                <label class="form-label">@L("TrainingType")</label>
                                             <select class="form-control training-type" name="trainingItems[@i].type">
-                                                <option value="Inhouse" selected="@(item.Type == "Inhouse")">Inhouse</option>
-                                                <option value="External" selected="@(item.Type == "External")">External</option>
-                                                <option value="OJT" selected="@(item.Type == "OJT")">OJT</option>
-                                                <option value="Online" selected="@(item.Type == "Online")">Online</option>
-                                                <option value="Classroom" selected="@(item.Type == "Classroom")">Classroom</option>
-                                                <option value="Workshop" selected="@(item.Type == "Workshop")">Workshop</option>
+                                                <option value="Inhouse" selected="@(item.Type == "Inhouse")">@L("Inhouse")</option>
+                                                    <option value="External" selected="@(item.Type == "External")">@L("External")</option>
+                                                    <option value="OJT" selected="@(item.Type == "OJT")">@L("OJT")</option>
+                                                    <option value="Online" selected="@(item.Type == "Online")">@L("Online")</option>
+                                                    <option value="Classroom" selected="@(item.Type == "Classroom")">@L("Classroom")</option>
+                                                    <option value="Workshop" selected="@(item.Type == "Workshop")">@L("Workshop")</option>
                                             </select>
                                         </div>
                                     </div>
                                     <div class="row mt-2">
                                         <div class="col-md-3">
-                                            <label class="form-label">Approx. Number of Trainees</label>
+                                                <label class="form-label">@L("ApproxNumberofTrainees")</label>
                                               
                                             <input type="number" class="form-control training-trainees" name="trainingItems[@i].numberOfTrainees" value="@item.NumberOfTrainees" placeholder="e.g. 12" min="1">
                                         </div>
                                         <div class="col-md-9">
-                                            <label class="form-label">Additional Notes</label>
+                                                <label class="form-label">@L("AdditionalNotesMD")</label>
                                             <input type="text" class="form-control training-notes" name="trainingItems[@i].notes" value="@(item.Notes ?? "")" placeholder="Any additional notes">
                                         </div>
                                     </div>
-                                    <a href="javascript:void(0);" class="btn btn-sm btn-outline-danger mt-2 remove-training">Remove Training</a>
+                                        <a href="javascript:void(0);" class="btn btn-sm btn-outline-danger mt-2 remove-training">@L("RemoveTraining")</a>
                                 </div>
                             }
                             <script>
@@ -834,19 +834,19 @@
                                 });
                             </script>
                         }
-                        <a href="javascript:void(0);" id="add-training" class="btn btn-outline-primary mb-4">Add Another Training</a>
+                            <a href="javascript:void(0);" id="add-training" class="btn btn-outline-primary mb-4">@L("AddAnotherTraining")</a>
                     </div>
                     
                     <div class="mb-3">
-                        <label for="documentation-updates" class="form-label required">Documentation Updates Required</label>
+                            <label for="documentation-updates" class="form-label required">@L("DocumentationUpdatesRequired")</label>
                         <textarea class="form-control" id="documentation-updates" rows="3" required></textarea>
                     </div>
                     
                     <div class="mb-3">
-                        <label class="form-label">Estimated Cost of Change</label>
+                            <label class="form-label">@L("EstimatedCostofChange")</label>
                         <div class="row mb-2">
                             <div class="col-md-3">
-                                <label class="form-label">Currency</label>
+                                    <label class="form-label">@L("Currency")</label>
                                 <select class="form-control" id="cost-currency">
                                     <option>USD</option>
                                     <option>EUR</option>
@@ -868,19 +868,19 @@
                                     <div class="cost-item mb-3" data-index="@i">
                                         <div class="row">
                                             <div class="col-md-5">
-                                                <label class="form-label">Item Description</label>
+                                                 <label class="form-label">@L("ItemDescription")</label>
                                                 <input type="text" class="form-control cost-description" name="costItems[@i].description" value="@(item.Description ?? "")" placeholder="Describe the cost item">
                                             </div>
                                             <div class="col-md-3">
-                                                <label class="form-label">Approx. Cost</label>
+                                                    <label class="form-label">@L("ApproxCost")</label>
                                                 <input type="number" class="form-control cost-amount" name="costItems[@i].amount" value="@item.Amount" placeholder="Amount" min="0" step="0.01">
                                             </div>
                                             <div class="col-md-4">
-                                                <label class="form-label">Comments</label>
+                                                <label class="form-label">@L("Comments")</label>
                                                 <input type="text" class="form-control cost-comments" name="costItems[@i].comments" value="@(item.Comments ?? "")" placeholder="Any comments">
                                             </div>
                                         </div>
-                                        <a href="javascript:void(0);" class="btn btn-sm btn-outline-danger mt-2 remove-cost">Remove Item</a>
+                                            <a href="javascript:void(0);" class="btn btn-sm btn-outline-danger mt-2 remove-cost">@L("RemoveItem")</a>
                                     </div>
                                 }
                             }
@@ -889,23 +889,23 @@
                                 <div class="cost-item mb-3" data-index="0">
                                     <div class="row">
                                         <div class="col-md-5">
-                                            <label class="form-label">Item Description</label>
+                                                <label class="form-label">@L("ItemDescription")</label>
                                             <input type="text" class="form-control cost-description" name="costItems[0].description" placeholder="Describe the cost item">
                                         </div>
                                         <div class="col-md-3">
-                                            <label class="form-label">Approx. Cost</label>
+                                                <label class="form-label">@L("ApproxCost")</label>
                                             <input type="number" class="form-control cost-amount" name="costItems[0].amount" placeholder="Amount" min="0" step="0.01">
                                         </div>
                                         <div class="col-md-4">
-                                            <label class="form-label">Comments</label>
+                                                <label class="form-label">@L("Comments")</label>
                                             <input type="text" class="form-control cost-comments" name="costItems[0].comments" placeholder="Any comments">
                                         </div>
                                     </div>
-                                    <a href="javascript:void(0);" class="btn btn-sm btn-outline-danger mt-2 remove-cost">Remove Item</a>
+                                        <a href="javascript:void(0);" class="btn btn-sm btn-outline-danger mt-2 remove-cost">@L("RemoveItem")</a>
                                 </div>
                             }
                         </div>
-                        <a href="javascript:void(0);" id="add-cost" class="btn btn-outline-primary mb-4">Add Cost Item</a>
+                            <a href="javascript:void(0);" id="add-cost" class="btn btn-outline-primary mb-4">@L("AddCostItem")</a>
                         
                         <div class="row">
                             <div class="col-md-6">
@@ -923,12 +923,12 @@
                 </div>
 
                 <div class="form-section mt-3">
-                    <h3>Attachments</h3>
+                        <h3>@L("Attachments")</h3>
                             <div class="form-group">
                                 <label class="form-label">@L("Attachments")</label>
                                 <div class="upload-area" id="mocUploadArea">
                                     <i class="fas fa-paperclip"></i>
-                                    <p>Drag & drop files here or click to browse</p>
+                                <p>@L("Dragdropfileshereorclicktobrowse")</p>
                                     <input type="file" name="MOCFiles" id="MOCFiles" multiple style="display:none"
                                         accept="application/msword, application/vnd.ms-excel, application/vnd.ms-powerpoint, application/pdf, image/*" />
                                 </div>
@@ -1006,18 +1006,18 @@
                 </div>
                 
                 <div class="initiator-info">
-                    <h5>MOC Initiator Information</h5>
+                        <h5>@L("MOCInitiatorInformation")</h5>
                     <div class="row">
                         <div class="col-md-4">
-                            <label class="form-label">Name</label>
+                                <label class="form-label">@L("Name")</label>
                             <input type="text" class="form-control" id="initiator-name">
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label">Department</label>
+                                <label class="form-label">@L("DepartmentId")</label>
                             <input type="text" class="form-control" id="initiator-dept">
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label">Date & Time</label>
+                                <label class="form-label">@L("DateTime")</label>
                             <input type="text" class="form-control" id="initiation-date" readonly>
                         </div>
                     </div>
@@ -1027,7 +1027,7 @@
             <!-- Section 2: MOC Review & Approval -->
             <div class="tab-pane fade" id="approval" role="tabpanel">
                     <div class="form-section mt-3">
-                    <h3>Review & Approval Workflow</h3>
+                        <h3>L("REVIEWAPPROVALWORKFLOW")</h3>
 
                         <div class="row mt-4">
                             <div class="col-md-8 mt-2">
@@ -1166,7 +1166,7 @@
                                                                     </div>
                                                                 }
                                                                 <div class="resolution-response mt-2">
-                                                                    <div class="ml-2"><button type="button" id="@itm.Id" class="btn btn-sm btn-secondary Review-button">Ask for Review</button></div>
+                                                                    <div class="ml-2"><button type="button" id="@itm.Id" class="btn btn-sm btn-secondary Review-button">@L("AskforReview")</button></div>
                                                                 </div>
                                                             </div>
                                                         }
@@ -1235,7 +1235,7 @@
                         </div>
                     
                     <div class="mb-3">
-                        <label for="approval-notes" class="form-label">Notes for Reviewers/Approvers</label>
+                            <label for="approval-notes" class="form-label">@L("NotesforReviewersApprovers")</label>
                         <textarea class="form-control" id="approval-notes" rows="3"></textarea>
                     </div>
                     
@@ -1245,12 +1245,12 @@
                             <table class="table table-bordered">
                                 <thead class="table-light">
                                     <tr>
-                                        <th>Role</th>
-                                        <th>Name</th>
-                                        <th>Department</th>
-                                        <th>Status</th>
-                                        <th>Date</th>
-                                        <th>Comments</th>
+                                            <th>@L("Role")</th>
+                                            <th>@L("Name")</th>
+                                            <th>@L("Department")</th>
+                                            <th>@L("Status")</th>
+                                            <th>@L("Date")</th>
+                                            <th>@L("Comments")</th>
                                     </tr>
                                 </thead>
                                 <tbody id="approval-table-body">
@@ -1266,43 +1266,43 @@
             <!-- Section 3: MOC Implementation -->
             <div class="tab-pane fade" id="implementation" role="tabpanel">
                     <div class="form-section mt-3">
-                    <h3>Implementation Details</h3>
+                    <h3>@L("ImplementationDetails")</h3>
                     
                     <div class="row mb-3">
                         <div class="col-md-6">
-                            <label for="actual-start-date" class="form-label">Actual Implementation Start Date</label>
+                                <label for="actual-start-date" class="form-label">@L("ActualImplementationStartDate")</label>
                             <input type="date" class="form-control" id="actual-start-date">
                         </div>
                         <div class="col-md-6">
-                            <label for="implementation-status-select" class="form-label">Current Implementation Status</label>
+                                <label for="implementation-status-select" class="form-label">@L("CurrentImplementationStatus")</label>
                             <select class="form-control" id="implementation-status-select">
-                                <option value="not-started">Not Started</option>
-                                <option value="in-progress">In Progress</option>
-                                <option value="completed">Completed</option>
-                                <option value="on-hold">On Hold</option>
-                                <option value="cancelled">Cancelled</option>
+                                    <option value="not-started">@L("NotStarted")</option>
+                                    <option value="in-progress">@L("InProgress")</option>
+                                    <option value="completed">@L("Completed")</option>
+                                    <option value="on-hold">@L("OnHold")</option>
+                                    <option value="cancelled">@L("Cancelled")</option>
                             </select>
                         </div>
                     </div>
                     
                     <div class="mb-3">
-                        <label for="implementation-notes" class="form-label">Implementation Notes</label>
+                            <label for="implementation-notes" class="form-label">@L("ImplementationNotes")</label>
                         <textarea class="form-control" id="implementation-notes" rows="3"></textarea>
                     </div>
                     
                     <div class="mb-3">
-                        <label for="post-evaluation-methods" class="form-label">Post Evaluation/Verification Methods</label>
+                            <label for="post-evaluation-methods" class="form-label">@L("PostEvaluationVerificationMethods")</label>
                         <textarea class="form-control" id="post-evaluation-methods" rows="3"></textarea>
                     </div>
                     
                     <div class="mb-3">
-                        <label for="post-evaluation-results" class="form-label">Post Evaluation/Verification Results</label>
+                            <label for="post-evaluation-results" class="form-label">@L("PostEvaluationVerificationResults")</label>
                         <textarea class="form-control" id="post-evaluation-results" rows="3"></textarea>
                     </div>
                     
                     <div class="row mb-3">
                         <div class="col-md-6">
-                            <label for="verified-by" class="form-label">Verified By</label>
+                             <label for="verified-by" class="form-label">@L("VerifiedBy")</label>
                              <div id="dropdownTree"></div>
                                                         <ejs-dropdowntree showCheckBox="true"  id="assigned" name="assigned[]" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
                                                         itemTemplate="${conditionalTemplate(data)}"
@@ -1312,7 +1312,7 @@
                                                         </ejs-dropdowntree>
                         </div>
                         <div class="col-md-6">
-                            <label for="actual-closing-date" class="form-label">Actual Closing Date</label>
+                                <label for="actual-closing-date" class="form-label">@L("ActualClosingDate")</label>
                             <input type="date" class="form-control" id="actual-closing-date">
                         </div>
                     </div>
@@ -1322,7 +1322,7 @@
             <!-- Section 4: MOC Tasks -->
             <div class="tab-pane fade" id="tasks" role="tabpanel">
                 <div class="form-section mt-3">
-                    <h3>MOC Task Management</h3>
+                        <h3>@L("MOCTaskManagement")</h3>
                     @if (Model.IsEditMode)
                     {
                         <a href="#" id="@Model.ManagementOfChange.Id" class="btn btn-light btn-sm addMOCTask mb-3" data-module-id="13" data-master-id="@Model.ManagementOfChange.Id">
@@ -1350,8 +1350,8 @@
                                 <div id="noTasksMessage" class="text-center py-4" style="display: none;">
                                     <div class="empty-state">
                                         <i class="fas fa-tasks fa-3x text-muted mb-3"></i>
-                                        <h5 class="text-muted">No tasks assigned yet</h5>
-                                        <p class="text-muted">Click "Assign Task" to create the first task for this MOC.</p>
+                                    <h5 class="text-muted">@L("Notasksassignedyet")</h5>
+                                    <p class="text-muted">@L("ClickAssignTasktocreatethefirsttaskforthisMOC")</p>
                                     </div>
                                 </div>
                             </div>
@@ -1364,7 +1364,7 @@
                     <h3>Document Vault</h3>
                         <a id="file-upload" href="#" class="btn btn-xs btn-primary mb-3">
                             <em class="icon mi ni-upload-cloud"></em>
-                            <span>Upload</span>
+                            <span>@L("Upload")</span>
                         </a>
                        @*  @if (Model.IsEditMode)
                         {
