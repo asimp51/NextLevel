@@ -9,10 +9,10 @@
 
 <div class="modal-body">
     <ul class="nav nav-tabs" role="tablist">
-        <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#tab_default-1" role="tab">SkillSet</a></li>
+        <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#tab_default-1" role="tab">@L("SkillSetstr")</a></li>
         @if(Model.IsEditMode)
                     {
-            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_default-3" role="tab">SkillSet Level</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_default-3" role="tab"> @L("SkillsetLevel")</a></li>
         }
     </ul>
     <div class="tab-content p-3">
@@ -86,7 +86,7 @@
                             <div class="frame-wrap">
                                 <div class="custom-control custom-radio custom-control-inline">
                                     <input type="radio" class="custom-control-input" required id="defaultInline1Radio" value="1" name="trainTo" @Html.Raw((Model.SkillSet.TrainTo == 1) ? "checked=\"checked\"" : "")>
-                                    <label class="custom-control-label" for="defaultInline1Radio">Company wide</label>
+                                    <label class="custom-control-label" for="defaultInline1Radio">@L("Companywide")</label>
                                 </div>
                                 @* <div class="custom-control custom-radio custom-control-inline">
                             <input type="radio" class="custom-control-input" required id="defaultInline2Radio" value="2" name="trainTo" @Html.Raw((Model.SkillSet.TrainTo == 2) ? "checked=\"checked\"" : "")>
@@ -94,11 +94,11 @@
                         </div> *@
                                 <div class="custom-control custom-radio custom-control-inline">
                                     <input type="radio" class="custom-control-input" required id="defaultInline4Radio" value="3" name="trainTo" @Html.Raw((Model.SkillSet.TrainTo == 3) ? "checked=\"checked\"" : "")>
-                                    <label class="custom-control-label" for="defaultInline4Radio">By Designation</label>
+                                    <label class="custom-control-label" for="defaultInline4Radio">@L("ByDesignation")</label>
                                 </div>
                                 <div class="custom-control custom-radio custom-control-inline">
                                     <input type="radio" class="custom-control-input" required id="defaultInline5Radio" value="4" name="trainTo" @Html.Raw((Model.SkillSet.TrainTo == 4) ? "checked=\"checked\"" : "")>
-                                    <label class="custom-control-label" for="defaultInline5Radio">By Department</label>
+                                    <label class="custom-control-label" for="defaultInline5Radio">@L("ByDepartment")</label>
                                 </div>
                             </div>
                         </div>
@@ -177,8 +177,8 @@
                             <tr>
                                 <th><input name="select_all" type="checkbox"></th>
 
-                                <th>User</th>
-                                <th>Target</th>
+                                    <th>@L("User")</th>
+                                    <th>@L("Target")</th>
 
                             </tr>
                         <thead>

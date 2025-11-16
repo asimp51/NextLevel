@@ -12,10 +12,10 @@
   
 
             <ul class="nav nav-tabs" role="tablist">
-                <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#instructions" role="tab">Instructions</a></li>
-                <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#quiz" role="tab">Quiz</a></li>
-                <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#results" role="tab">Results</a></li>
-                <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#history" role="tab">Attempt History</a></li>
+            <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#instructions" role="tab">@L("Instructions")</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#quiz" role="tab">@L("Quiz")Quiz</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#results" role="tab">@L("Results")</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#history" role="tab">@L("AttemptHistory")</a></li>
 
             </ul>
                
@@ -24,14 +24,14 @@
                 <!-- Instructions Tab -->
                 <div class="tab-pane fade show active" id="instructions" role="tabpanel">
                     <div id="aiInstructions">
-                        <p>This quiz is generated based on the document content. To pass, you must score at least 80%.</p>
-                        <p>Read each question carefully and select the best answer. You will see your results immediately after submission.</p>
-                        <p>You can retake the quiz to improve your score even after passing.</p>
+                        <p>@L("ThisquizisgeneratedbasedonthedocumentcontentTopassyoumustscoreatleast80")</p>
+                        <p>@L("ReadeachquestioncarefullyandselectthebestanswerYouwillseeyourresultsimmediatelyaftersubmission")</p>
+                        <p>@L("Youcanretakethequiztoimproveyourscoreevenafterpassing")</p>
                     </div>
                     <div id="noQuizAvailable" class="alert alert-warning" style="display: none;">
-                        No Quiz available for this document
+                    @L("NoQuizavailableforthisdocument")
                     </div>
-                    <button class="btn btn-primary mt-3" id="startQuizBtn">Start Quiz</button>
+                <button class="btn btn-primary mt-3" id="startQuizBtn">  @L("StartQuiz")</button>
                 </div>
 
                 <!-- Quiz Tab -->
@@ -40,28 +40,28 @@
                         <div id="questionsContainer">
                             <!-- Questions will be dynamically inserted here -->
                         </div>
-                        <button type="submit" class="btn btn-success mt-3" id="submitQuizBtn">Submit Quiz</button>
+                    <button type="submit" class="btn btn-success mt-3" id="submitQuizBtn">@L("SubmitQuiz")</button>
                     </form>
                 </div>
 
                 <!-- Results Tab -->
                 <div class="tab-pane fade" id="results" role="tabpanel">
-                    <h4>Your Results</h4>
+                <h4>@L("YourResults")</h4>
                     <div class="result-graph">
                         <canvas id="resultsChart"></canvas>
                     </div>
                     <div id="resultsDetails"></div>
-                    <button class="btn btn-primary retake-btn mt-3" id="retakeQuizBtn">Retake Quiz</button>
-                    <button class="btn btn-outline-secondary mt-3" id="viewHistoryBtn">View Attempt History</button>
+                <button class="btn btn-primary retake-btn mt-3" id="retakeQuizBtn">@L("RetakeQuiz")</button>
+                <button class="btn btn-outline-secondary mt-3" id="viewHistoryBtn">@L("ViewAttemptHistory")View Attempt History</button>
                 </div>
 
                 <!-- History Tab -->
                 <div class="tab-pane fade" id="history" role="tabpanel">
-                    <h4>Your Quiz Attempt History</h4>
+                <h4>@L("YourQuizAttemptHistory")</h4>
                     <div class="attempt-log" id="attemptLog">
                         <!-- Attempt history will be displayed here -->
                     </div>
-                    <button class="btn btn-primary mt-3" id="startNewQuizBtn">Start New Quiz</button>
+                <button class="btn btn-primary mt-3" id="startNewQuizBtn">@L("StartNewQuiz")</button>
                 </div>
             </div>
     </div>

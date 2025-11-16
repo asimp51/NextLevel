@@ -79,7 +79,7 @@
                 <div class="ribbon-target">
 
                     <span class="ribbon-inner bg-warning"></span>
-                    Due Today
+                     @L("DueToday")
                 </div>
             }
             else if (Model.Todolist.DueDate.Value.Subtract(DateTime.UtcNow).TotalHours > 24)
@@ -106,7 +106,7 @@
             <div class="ribbon-target">
 
                 <span class="ribbon-inner bg-success"></span>
-                Completed
+                @L("Completed")
             </div>
         }
     </div>
@@ -230,7 +230,7 @@
                                         <label for="Todolist_Title">@(Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.KeyResult ? @L("TaskTitle") : @L("ActionPlanTitle"))*</label>
                                         <input class="form-control" id="Todolist_Title" value="@Model.Todolist.Title" type="text" name="title" required maxlength="40" />
                                         <div class="valid-feedback">
-                                            Looks good!
+                                            @L("Looksgood")
                                         </div>
                                     </div>
                                 </div>
@@ -247,7 +247,7 @@
                                                         <i class="fal fa-plus fs-xl"></i>
                                                     </span>
                                                 </span>
-                                                Task Description
+                                                @L("TaskDescription")
                                             </a>
                                         </div>
                                         <div id="js_demo_accordion-1a" class="collapse show" data-parent="#js_demo_accordion-1">
@@ -309,7 +309,7 @@
 
                                                             @*, @required = "required",@disabled = @Model.IsEditMode ? "disabled" : ""*@
                                                             <div class="invalid-feedback">
-                                                                Please provide a Department.
+                                                                @L("PleaseprovideaDepartment")
                                                             </div>
                                                         </div>
                                                         <div class="col-md-4 mb-3">
@@ -370,7 +370,7 @@
                                                                 <i class="fal fa-plus fs-xl"></i>
                                                             </span>
                                                         </span>
-                                                        Task Management
+                                                        @L("TaskManagements")
                                                     </a>
                                                 </div>
                                                 <div id="js_demo_accordion-2a" class="collapse" data-parent="#js_demo_accordion-1">
@@ -483,9 +483,9 @@
                                                                                         </div>
                                                                                     </div>
                                                                                     <div class="buttons-wrapper">
-                                                                                        <button class="btn" id="resume-timer">Resume Timer</button>
-                                                                                        <button class="btn" id="stop-timer">Stop Timer</button>
-                                                                                        <button class="btn" id="reset-timer">Reset Timer</button>
+                                                                                        <button class="btn" id="resume-timer">@L("ResumeTimer")</button>
+                                                                                        <button class="btn" id="stop-timer">@L("StopTimer")</button>
+                                                                                        <button class="btn" id="reset-timer">@L("ResetTimer")</button>
                                                                                     </div>
                                                                                 </div>
                                                                             </div>
@@ -522,7 +522,7 @@
     <div class="modal-footer">
         @if (Model.IsEditMode && !Model.Todolist.IsCompleted && (Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document && Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.Incident))
         {
-            <p><i class="fas fa-bell mr-2"></i> Please dont forget to update the progress   </p>
+            <p><i class="fas fa-bell mr-2"></i> @L("Pleasedontforgettoupdatetheprogress")   </p>
         }
         <button type="button" class="btn btn-sm btn-secondary close-button" data-dismiss="modal">@L("Cancel")</button>
         <button type="button" class="btn btn-sm btn-success save-button"><i class="fa fa-save"></i> <span>@L("Save")</span></button>
