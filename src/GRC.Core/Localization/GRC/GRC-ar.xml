@@ -3212,6 +3212,10 @@
 				<text name="AvailableDepartments">الأقسام المتاحة</text>
 				<text name="SelectedDepartments">الأقسام المحددة</text>
 				<text name="SearchDepartmentsPlaceholder">البحث في الأقسام...</text>
+				<text name="AuditScope">نطاق التدقيق</text>
+				<text name="AvailableAuditScopes">نطاقات التدقيق المتاحة</text>
+				<text name="SelectedAuditScopes">نطاقات التدقيق المحددة</text>
+				<text name="SearchAuditScopesPlaceholder">البحث في نطاقات التدقيق...</text>
 				<text name="AvailableAuditCriteria">معايير التدقيق المتاحة</text>
 				<text name="SelectedAuditCriteria">معايير التدقيق المحددة</text>
 				<text name="SearchAuditCriteriaPlaceholder">البحث في المعايير...</text>
@@ -3345,6 +3349,7 @@
 				<text name="EditLTAuditType">تعديل نوع التدقيق</text>
 				<text name="DeleteLTAuditType">حذف نوع التدقيق</text>
 				<text name="LTAuditTypes">أنواع التدقيق</text>
+				<text name="PleaseProvideAuditTypeNameForDefaultLanguage">يرجى تقديم اسم نوع التدقيق للغة الافتراضية</text>
 
 				<!-- Create Multiple Audits Feature - ميزة إنشاء عمليات تدقيق متعددة -->
 				<text name="CreateMultiple">إنشاء متعدد</text>
@@ -3676,6 +3681,11 @@
 				<text name="PasswordChangeDontRememberMessage">إذا لم تتمكن من تذكر كلمة المرور الخاصة بك، {0}.</text>
 				<text name="ClickHere">انقر هنا</text>
 				<text name="Apply">تطبيق</text>
+				<text name="W">أ</text>
+				<text name="AuditPeriod">فترة التدقيق</text>
+				<text name="NoCompaniesSelected">لم يتم اختيار شركات</text>
+				<text name="CreateAuditPlan">إنشاء خطة التدقيق</text>
+				<text name="SurprisedAudit">تدقيق مفاجئ (لا حاجة للخطة)</text>
 				<text name="CustomRange">نطاق مخصص</text>
 				<text name="DashboardNoteForMpaVersion">
 					<![CDATA[
@@ -8707,6 +8717,8 @@
 				<text name="UniqueCompanies">شركات فريدة</text>
 				<text name="HighInterestCompanies">شركات ذات اهتمام عالي</text>
 				<text name="Companies">الشركات</text>
+	  <text name="UploadAuditPlan">تحميل خطة التدقيق</text>
+	  <text name="AllowedFileTypes">أنواع الملفات المسموح بها</text>
 				<text name="EmployeeCount">عدد الموظفين</text>
 				<text name="AllLevels">جميع المستويات</text>
 				<text name="LastVisitDate">تاريخ آخر زيارة</text>

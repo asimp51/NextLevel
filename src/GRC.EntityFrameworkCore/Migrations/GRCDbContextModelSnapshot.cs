@@ -10621,6 +10621,9 @@ namespace GRC.Migrations
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("ProcessIds")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Question")
                         .HasColumnType("nvarchar(500)")
                         .HasMaxLength(500);
@@ -11789,6 +11792,9 @@ namespace GRC.Migrations
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
 
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CoreId");
@@ -11944,6 +11950,9 @@ namespace GRC.Migrations
 
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
@@ -15514,6 +15523,9 @@ namespace GRC.Migrations
                     b.Property<bool>("IsProcess")
                         .HasColumnType("bit");
 
+                    b.Property<string>("JsonData")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime?>("LastModificationTime")
                         .HasColumnType("datetime2");
 
@@ -15563,6 +15575,9 @@ namespace GRC.Migrations
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
+
+                    b.Property<string>("JsonData")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime?>("LastModificationTime")
                         .HasColumnType("datetime2");
@@ -15638,6 +15653,9 @@ namespace GRC.Migrations
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
+
+                    b.Property<string>("JsonData")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime?>("LastModificationTime")
                         .HasColumnType("datetime2");

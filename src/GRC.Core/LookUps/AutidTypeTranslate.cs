@@ -8,7 +8,7 @@ using Abp.Domain.Entities;
 namespace GRC.LookUps
 {
     [Table("AutidTypeTranslates")]
-    public class AutidTypeTranslate : FullAuditedEntity, IEntityTranslation<LTAuditType>
+    public class AutidTypeTranslate : FullAuditedEntity, IMayHaveTenant,IEntityTranslation<LTAuditType>
     {
 
         public virtual string AuditTypeName { get; set; }
@@ -21,6 +21,6 @@ namespace GRC.LookUps
 
         [ForeignKey("Core")]
         public virtual int CoreId { get; set; }
-
+        public int? TenantId { get; set; }
     }
 }

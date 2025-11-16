@@ -22,7 +22,9 @@ namespace GRC.QMS.App.InternalAudit.Dtos
         public virtual bool IsClause { get; set; }
         public List<ChecklistMasterDto> ChecklistMasters { get; set; }
 
-
+        // Action button flags
+        public bool HasChecklistMasters { get; set; }
+        public bool IsAttachedToAuditPlan { get; set; }
 
     }
 }

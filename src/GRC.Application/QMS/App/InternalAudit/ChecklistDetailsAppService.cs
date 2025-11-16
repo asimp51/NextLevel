@@ -29,6 +29,8 @@ using Microsoft.WindowsAzure.Storage.Blob;
 using System.IO;
 using GRC.FileStorage;
 using GRC.WorkManagement;
+using Abp.Organizations;
+using GRC.BCM;
 
 namespace GRC.QMS.App.InternalAudit
 {
@@ -45,8 +47,10 @@ namespace GRC.QMS.App.InternalAudit
 		private readonly IUnitOfWorkManager _unitOfWorkManager;
 		private readonly IRepository<InternalAuditPlanChecklist> _internalAuditPlanChecklistRepository;
         private readonly IBlobMethods _blobMethods;
+		private readonly IRepository<OrganizationUnit, long> _organizationUnitRepository;
+		private readonly IRepository<BIProcess> _biProcessRepository;
 
-        public ChecklistDetailsAppService(IBlobMethods blobMethods,IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository,IUnitOfWorkManager unitOfWorkManager,IRepository<OrganizationProcess> organizationProcessRepository,IRepository<ChecklistQuestionOrganizationProcess> checklistQuestionOrganizationProcessRepository, IRepository<ChecklistQuestion> checklistQuestionRepository, IRepository<ChecklistSubClause> checklistSubClauseRepository, IRepository<ChecklistMaster> checklistMasterRepository, IRepository<ChecklistDetail> checklistDetailRepository, IChecklistDetailsExcelExporter checklistDetailsExcelExporter ) 
+        public ChecklistDetailsAppService(IBlobMethods blobMethods,IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository,IUnitOfWorkManager unitOfWorkManager,IRepository<OrganizationProcess> organizationProcessRepository,IRepository<ChecklistQuestionOrganizationProcess> checklistQuestionOrganizationProcessRepository, IRepository<ChecklistQuestion> checklistQuestionRepository, IRepository<ChecklistSubClause> checklistSubClauseRepository, IRepository<ChecklistMaster> checklistMasterRepository, IRepository<ChecklistDetail> checklistDetailRepository, IChecklistDetailsExcelExporter checklistDetailsExcelExporter, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<BIProcess> biProcessRepository)
 		  {
             _blobMethods = blobMethods;
             _checklistDetailRepository = checklistDetailRepository;
@@ -58,6 +62,8 @@ namespace GRC.QMS.App.InternalAudit
 			_organizationProcessRepository = organizationProcessRepository;
 			_unitOfWorkManager = unitOfWorkManager;
 			_internalAuditPlanChecklistRepository = internalAuditPlanChecklistRepository;
+			_organizationUnitRepository = organizationUnitRepository;
+			_biProcessRepository = biProcessRepository;
 		}
 
 		 public async Task<PagedResultDto<GetChecklistDetailForViewDto>> GetAll(GetAllChecklistDetailsInput input)
@@ -93,8 +99,11 @@ namespace GRC.QMS.App.InternalAudit
                                 ChecklistName = o.ChecklistName,
                                 Description = o.Description,
                                 Id = o.Id,
-								CreationTime=o.CreationTime
-
+								CreationTime=o.CreationTime,
+								// Check if this ChecklistDetail has any ChecklistMasters
+								HasChecklistMasters = _checklistMasterRepository.GetAll().Any(cm => cm.ChecklistDetailId == o.Id),
+								// Check if this ChecklistDetail is attached to any AuditPlan
+								IsAttachedToAuditPlan = _internalAuditPlanChecklistRepository.GetAll().Any(iapc => iapc.ChecklistId == o.Id)
 							}
 						};
 
@@ -178,34 +187,49 @@ namespace GRC.QMS.App.InternalAudit
         [UnitOfWork]
         public async Task CreateOrEdit(CreateOrEditChecklistDetailDto input)
         {
-            int cldId = 0;
-            int clmId = 0;
-            int cIsd = 0;
-            int cIq = 0;
-            //if (input.Id == null)
-            //{
-                var checklistdetails = new ChecklistDetailDto
+            ChecklistDetail checklistDetail;
+
+            if (input.Id.HasValue)
+            {
+                // Update existing
+                checklistDetail = await _checklistDetailRepository.GetAsync(input.Id.Value);
+                checklistDetail.ChecklistName = input.ChecklistName;
+                checklistDetail.Description = input.Description;
+                checklistDetail.IsClause = input.IsClause;
+                checklistDetail.IsProcess = input.IsProcess;
+                checklistDetail.JsonData = input.JsonData;
+
+                await _checklistDetailRepository.UpdateAsync(checklistDetail);
+            }
+            else
+            {
+                // Create new
+                checklistDetail = new ChecklistDetail
                 {
-					ChecklistName = input.ChecklistName,
-					Description = input.Description,
-					IsClause = input.IsClause,
-					IsProcess = input.IsProcess,
-					FilePath = input.FilePath
+                    TenantId = AbpSession.TenantId,
+                    ChecklistName = input.ChecklistName,
+                    Description = input.Description,
+                    IsClause = input.IsClause,
+                    IsProcess = input.IsProcess,
+                    JsonData = input.JsonData
+                };
 
-				};
+                await _checklistDetailRepository.InsertAsync(checklistDetail);
+            }
 
+            // OLD CODE BELOW - Keep for backward compatibility with existing checklists
+            // This handles Excel upload functionality (input.ChecklistMasters will be populated)
+            if (input.ChecklistMasters != null && input.ChecklistMasters.Count > 0)
+            {
+                int cldId = checklistDetail.Id;
+                int clmId = 0;
+                int cIsd = 0;
+                int cIq = 0;
 
-			try
-			{
-				using (var unitOfWork = _unitOfWorkManager.Begin())
-				{
-
-					var checklisdetail = ObjectMapper.Map<ChecklistDetail>(checklistdetails);
-					if (AbpSession.TenantId != null)
-					{
-						checklisdetail.TenantId = (int?)AbpSession.TenantId;
-					}
-                    cldId = await _checklistDetailRepository.InsertOrUpdateAndGetIdAsync(checklisdetail);
+                try
+                {
+                    using (var unitOfWork = _unitOfWorkManager.Begin())
+                    {
 
                 //    var ChecklistMaster = new List<ChecklistMaster>();
 
@@ -294,16 +318,16 @@ namespace GRC.QMS.App.InternalAudit
                         await CurrentUnitOfWork.SaveChangesAsync();
                     }
 
-                    unitOfWork.Complete();
+                        unitOfWork.Complete();
 
+                    }
+                }
+                catch (Exception ex)
+                {
+                    throw ex;
                 }
             }
-			catch(Exception ex)
-			{
-				throw ex;
-			}
-			
-		}
+        }
 		[AbpAuthorize(AppPermissions.Pages_ChecklistDetails_Create)]
 		 protected virtual async Task Create(CreateOrEditChecklistDetailDto input)
          {
@@ -339,16 +363,118 @@ namespace GRC.QMS.App.InternalAudit
 
 		}
 
+		[AbpAuthorize(AppPermissions.Pages_ChecklistDetails_Create)]
+		public async Task<int> CloneChecklistDetail(EntityDto input)
+		{
+			using (var unitOfWork = _unitOfWorkManager.Begin())
+			{
+				// Get the original ChecklistDetail
+				var originalDetail = await _checklistDetailRepository.GetAsync(input.Id);
+
+				// Create new ChecklistDetail with ParentId = original Id
+				var clonedDetail = new ChecklistDetail
+				{
+					TenantId = originalDetail.TenantId,
+					ParentId = originalDetail.Id,
+					ChecklistName = originalDetail.ChecklistName + " (Copy)",
+					Description = originalDetail.Description,
+					IsProcess = originalDetail.IsProcess,
+					IsClause = originalDetail.IsClause,
+					FilePath = originalDetail.FilePath
+				};
+
+				var clonedDetailId = await _checklistDetailRepository.InsertAndGetIdAsync(clonedDetail);
+				await CurrentUnitOfWork.SaveChangesAsync();
+
+				// Clone all ChecklistMasters
+				var checklistMasters = await _checklistMasterRepository.GetAll()
+					.Where(cm => cm.ChecklistDetailId == originalDetail.Id)
+					.ToListAsync();
+
+				foreach (var master in checklistMasters)
+				{
+					var clonedMaster = new ChecklistMaster
+					{
+						TenantId = master.TenantId,
+						ChecklistDetailId = clonedDetailId,
+						MainClauseTitle = master.MainClauseTitle
+					};
+
+					var clonedMasterId = await _checklistMasterRepository.InsertAndGetIdAsync(clonedMaster);
+					await CurrentUnitOfWork.SaveChangesAsync();
+
+					// Clone all ChecklistSubClauses for this master
+					var subClauses = await _checklistSubClauseRepository.GetAll()
+						.Where(sc => sc.ChecklistMasterId == master.Id)
+						.ToListAsync();
+
+					foreach (var subClause in subClauses)
+					{
+						var clonedSubClause = new ChecklistSubClause
+						{
+							TenantId = subClause.TenantId,
+							ChecklistMasterId = clonedMasterId,
+							SubClause = subClause.SubClause
+						};
+
+						var clonedSubClauseId = await _checklistSubClauseRepository.InsertAndGetIdAsync(clonedSubClause);
+						await CurrentUnitOfWork.SaveChangesAsync();
+
+						// Clone all ChecklistQuestions for this subclause
+						var questions = await _checklistQuestionRepository.GetAll()
+							.Where(q => q.ChecklistSubClauseId == subClause.Id)
+							.ToListAsync();
+
+						foreach (var question in questions)
+						{
+							var clonedQuestion = new ChecklistQuestion
+							{
+								TenantId = question.TenantId,
+								ChecklistSubClauseId = clonedSubClauseId,
+								Question = question.Question,
+								IsClauseQuestion = question.IsClauseQuestion
+							};
+
+							var clonedQuestionId = await _checklistQuestionRepository.InsertAndGetIdAsync(clonedQuestion);
+							await CurrentUnitOfWork.SaveChangesAsync();
+
+							// Clone all ChecklistQuestionOrganizationProcesses for this question
+							var orgProcesses = await _checklistQuestionOrganizationProcessRepository.GetAll()
+								.Where(qop => qop.ChecklistQuestionId == question.Id)
+								.ToListAsync();
+
+							foreach (var orgProcess in orgProcesses)
+							{
+								var clonedOrgProcess = new ChecklistQuestionOrganizationProcess
+								{
+									TenantId = orgProcess.TenantId,
+									ChecklistQuestionId = clonedQuestionId,
+									OrganizationProcessId = orgProcess.OrganizationProcessId
+								};
+
+								await _checklistQuestionOrganizationProcessRepository.InsertAsync(clonedOrgProcess);
+							}
+						}
+					}
+				}
+
+				await CurrentUnitOfWork.SaveChangesAsync();
+				await unitOfWork.CompleteAsync();
+
+				return clonedDetailId;
+			}
+		}
+
 		public async Task<FileDto> GetChecklistDetailsToExcel(GetAllChecklistDetailsForExcelInput input)
          {
-			
+
 			var filteredChecklistDetails = _checklistDetailRepository.GetAll()
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.ChecklistName.Contains(input.Filter) || e.Description.Contains(input.Filter))
 						.WhereIf(!string.IsNullOrWhiteSpace(input.ChecklistNameFilter),  e => e.ChecklistName == input.ChecklistNameFilter)
 						.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter),  e => e.Description == input.DescriptionFilter);
 
 			var query = (from o in filteredChecklistDetails
-                         select new GetChecklistDetailForViewDto() { 
+                         select new GetChecklistDetailForViewDto() {
 							ChecklistDetail = new ChecklistDetailDto
 							{
                                 ChecklistName = o.ChecklistName,
@@ -362,6 +488,46 @@ namespace GRC.QMS.App.InternalAudit
 
             return _checklistDetailsExcelExporter.ExportToFile(checklistDetailListDtos);
          }
+
+		/// <summary>
+		/// Get all departments (OrganizationUnits) with their parent company information
+		/// </summary>
+		public async Task<List<DepartmentLookupDto>> GetAllDepartmentsForLookup()
+		{
+			var departments = await (from dept in _organizationUnitRepository.GetAll()
+									 where dept.ParentId != null // Only departments, not companies
+									 join company in _organizationUnitRepository.GetAll()
+										 on dept.ParentId equals company.Id into companyJoin
+									 from company in companyJoin.DefaultIfEmpty()
+									 select new DepartmentLookupDto
+									 {
+										 Id = dept.Id,
+										 DepartmentName = dept.DisplayName,
+										 CompanyName = company != null ? company.DisplayName : "",
+										 DisplayText = dept.DisplayName + (company != null ? " (" + company.DisplayName + ")" : "")
+									 })
+									 .ToListAsync();
+
+			return departments;
+		}
+
+		/// <summary>
+		/// Get all processes for a specific department
+		/// </summary>
+		public async Task<List<ProcessLookupDto>> GetProcessesByDepartment(long departmentId)
+		{
+			var processes = await _biProcessRepository.GetAll()
+									 .Where(p => p.OrganizationUnitId == departmentId)
+									 .Select(p => new ProcessLookupDto
+									 {
+										 Id = p.Id,
+										 ProcessName = p.Title,
+										 DepartmentId = p.OrganizationUnitId ?? 0
+									 })
+									 .ToListAsync();
+
+			return processes;
+		}
 
 
     }

@@ -17,8 +17,9 @@ namespace GRC.Web.Areas.App.Models.InternalAuditPlans
         public CreateOrEditInternalAuditScheduleDto InternalAuditSchedule { get; set; }
         public List<InternalAuditActivityDto> InterAuditPlanActivity { get; set; }
 
-        public string MemberedOrganizationUnits { get; set; }
+        public string MemberedCompanies { get; set; }
 
+        public string MemberedOrganizationUnits { get; set; }
 
         public string MemberedAuditCriteria { get; set; }
         public IEnumerable<SelectListItem> Auditor { get; set; }

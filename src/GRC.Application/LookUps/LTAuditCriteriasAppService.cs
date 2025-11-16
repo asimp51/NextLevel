@@ -26,18 +26,21 @@ namespace GRC.LookUps
 		 private readonly IRepository<LTAuditCriteria> _ltAuditCriteriaRepository;
 		 private readonly ILTAuditCriteriasExcelExporter _ltAuditCriteriasExcelExporter;
 		 private readonly IRepository<LTAuditType,int> _lookup_ltAuditTypeRepository;
-		 
+		 private readonly IRepository<AutidTypeTranslate> _auditTypeTranslateRepository;
 
-		  public LTAuditCriteriasAppService(IRepository<LTAuditCriteria> ltAuditCriteriaRepository, ILTAuditCriteriasExcelExporter ltAuditCriteriasExcelExporter , IRepository<LTAuditType, int> lookup_ltAuditTypeRepository) 
+
+		  public LTAuditCriteriasAppService(IRepository<LTAuditCriteria> ltAuditCriteriaRepository, ILTAuditCriteriasExcelExporter ltAuditCriteriasExcelExporter , IRepository<LTAuditType, int> lookup_ltAuditTypeRepository, IRepository<AutidTypeTranslate> auditTypeTranslateRepository)
 		  {
 			_ltAuditCriteriaRepository = ltAuditCriteriaRepository;
 			_ltAuditCriteriasExcelExporter = ltAuditCriteriasExcelExporter;
 			_lookup_ltAuditTypeRepository = lookup_ltAuditTypeRepository;
-		
+			_auditTypeTranslateRepository = auditTypeTranslateRepository;
+
 		  }
 
 		 public async Task<PagedResultDto<GetLTAuditCriteriaForViewDto>> GetAll(GetAllLTAuditCriteriasInput input)
          {
+			var currentLanguage = System.Globalization.CultureInfo.CurrentUICulture.Name;
 
 			var filteredLTAuditCriterias = _ltAuditCriteriaRepository.GetAll()
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.AuditCriteriaName.Contains(input.Filter))
@@ -50,7 +53,10 @@ namespace GRC.LookUps
                 .PageBy(input);
 
 			var ltAuditCriterias = from o in pagedAndFilteredLTAuditCriterias
-                                                 
+								   join auditType in _lookup_ltAuditTypeRepository.GetAll() on o.LTAuditTypeId equals auditType.Id into auditTypeJoin
+								   from auditType in auditTypeJoin.DefaultIfEmpty()
+								   join translation in _auditTypeTranslateRepository.GetAll() on auditType.Id equals translation.CoreId into translationJoin
+								   from translation in translationJoin.Where(t => t.Language == currentLanguage).DefaultIfEmpty()
                          select new GetLTAuditCriteriaForViewDto() {
 							LTAuditCriteria = new LTAuditCriteriaDto
 							{
@@ -58,6 +64,7 @@ namespace GRC.LookUps
                                 LTAuditTypeId = o.LTAuditTypeId,
                                 Id = o.Id
 							},
+							LTAuditTypeAuditTypeName = translation != null ? translation.AuditTypeName : (auditType != null ? auditType.DefaultAuditTypeName : "")
 						};
 
             var totalCount = await filteredLTAuditCriterias.CountAsync();
@@ -70,6 +77,7 @@ namespace GRC.LookUps
 		 
 		 public async Task<GetLTAuditCriteriaForViewDto> GetLTAuditCriteriaForView(int id)
          {
+			var currentLanguage = System.Globalization.CultureInfo.CurrentUICulture.Name;
             var ltAuditCriteria = await _ltAuditCriteriaRepository.GetAsync(id);
 
             var output = new GetLTAuditCriteriaForViewDto { LTAuditCriteria = ObjectMapper.Map<LTAuditCriteriaDto>(ltAuditCriteria) };
@@ -77,23 +85,30 @@ namespace GRC.LookUps
 		    if (output.LTAuditCriteria.LTAuditTypeId != null)
             {
                 var _lookupLTAuditType = await _lookup_ltAuditTypeRepository.FirstOrDefaultAsync((int)output.LTAuditCriteria.LTAuditTypeId);
-                output.LTAuditTypeAuditTypeName = _lookupLTAuditType?.DefaultAuditTypeName?.ToString();
+
+                // Try to get translated name first, fallback to default name
+                var translation = await _auditTypeTranslateRepository.FirstOrDefaultAsync(t => t.CoreId == _lookupLTAuditType.Id && t.Language == currentLanguage);
+                output.LTAuditTypeAuditTypeName = translation != null ? translation.AuditTypeName : _lookupLTAuditType?.DefaultAuditTypeName;
             }
-			
+
             return output;
          }
 		 
 		 [AbpAuthorize(AppPermissions.Pages_Administration_LTAuditCriterias_Edit)]
 		 public async Task<GetLTAuditCriteriaForEditOutput> GetLTAuditCriteriaForEdit(EntityDto input)
          {
+			var currentLanguage = System.Globalization.CultureInfo.CurrentUICulture.Name;
             var ltAuditCriteria = await _ltAuditCriteriaRepository.FirstOrDefaultAsync(input.Id);
-           
+
 		    var output = new GetLTAuditCriteriaForEditOutput {LTAuditCriteria = ObjectMapper.Map<CreateOrEditLTAuditCriteriaDto>(ltAuditCriteria)};
 
 		    if (output.LTAuditCriteria.LTAuditTypeId != null)
             {
                 var _lookupLTAuditType = await _lookup_ltAuditTypeRepository.FirstOrDefaultAsync((int)output.LTAuditCriteria.LTAuditTypeId);
-                output.LTAuditTypeAuditTypeName = _lookupLTAuditType?.DefaultAuditTypeName?.ToString();
+
+                // Try to get translated name first, fallback to default name
+                var translation = await _auditTypeTranslateRepository.FirstOrDefaultAsync(t => t.CoreId == _lookupLTAuditType.Id && t.Language == currentLanguage);
+                output.LTAuditTypeAuditTypeName = translation != null ? translation.AuditTypeName : _lookupLTAuditType?.DefaultAuditTypeName;
             }
 			
             return output;
@@ -139,6 +154,7 @@ namespace GRC.LookUps
 
 		public async Task<FileDto> GetLTAuditCriteriasToExcel(GetAllLTAuditCriteriasForExcelInput input)
          {
+			var currentLanguage = System.Globalization.CultureInfo.CurrentUICulture.Name;
 
 			var filteredLTAuditCriterias = _ltAuditCriteriaRepository.GetAll()
 						.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.AuditCriteriaName.Contains(input.Filter))
@@ -147,14 +163,18 @@ namespace GRC.LookUps
 						.WhereIf(input.MaxLTAuditTypeIdFilter != null, e => e.LTAuditTypeId <= input.MaxLTAuditTypeIdFilter);
 
 			var query = (from o in filteredLTAuditCriterias
-                                                 
-                         select new GetLTAuditCriteriaForViewDto() { 
+						 join auditType in _lookup_ltAuditTypeRepository.GetAll() on o.LTAuditTypeId equals auditType.Id into auditTypeJoin
+						 from auditType in auditTypeJoin.DefaultIfEmpty()
+						 join translation in _auditTypeTranslateRepository.GetAll() on auditType.Id equals translation.CoreId into translationJoin
+						 from translation in translationJoin.Where(t => t.Language == currentLanguage).DefaultIfEmpty()
+                         select new GetLTAuditCriteriaForViewDto() {
 							LTAuditCriteria = new LTAuditCriteriaDto
 							{
                                 AuditCriteriaName = o.AuditCriteriaName,
                                 LTAuditTypeId = o.LTAuditTypeId,
                                 Id = o.Id
 							},
+							LTAuditTypeAuditTypeName = translation != null ? translation.AuditTypeName : (auditType != null ? auditType.DefaultAuditTypeName : "")
 						 });
 
 

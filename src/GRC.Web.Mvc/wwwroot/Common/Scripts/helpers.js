@@ -44,6 +44,127 @@ var app = app || {};
         return options;
     };
 
+    /**
+     * Creates enhanced daterangepicker options with time picker and full localization support
+     * @param {Object} extraOptions - Additional options to customize the picker
+     * @param {boolean} extraOptions.timePicker - Enable time picker (default: false)
+     * @param {boolean} extraOptions.timePicker24Hour - Use 24-hour format (default: false)
+     * @param {number} extraOptions.timePickerIncrement - Time increment in minutes (default: 15)
+     * @param {boolean} extraOptions.singleDatePicker - Single date mode (default: false)
+     * @param {boolean} extraOptions.autoApply - Auto apply without confirm (default: false)
+     * @param {boolean} extraOptions.showDropdowns - Show year/month dropdowns (default: true)
+     * @param {boolean} extraOptions.showWeekNumbers - Show week numbers (default: false)
+     * @param {boolean} extraOptions.allowFutureDate - Allow future dates (default: true)
+     * @param {string} extraOptions.dateFormat - Date format override (default: based on timePicker)
+     * @returns {Object} Configured daterangepicker options
+     */
+    app.createDateRangePickerOptionsWithTime = function (extraOptions) {
+        extraOptions = extraOptions || {};
+
+        // Get current culture for RTL support
+        var currentCulture = abp.localization.currentCulture.name;
+        var isRTL = currentCulture === 'ar';
+
+        // Set moment.js locale BEFORE getting locale data
+        moment.locale(currentCulture);
+
+        // Fix for Arabic: Use Western numerals for year dropdown
+        if (isRTL) {
+            moment.updateLocale('ar', {
+                preparse: function (string) {
+                    return string;
+                },
+                postformat: function (string) {
+                    return string;
+                }
+            });
+        }
+
+        // Determine format based on time picker
+        var defaultFormat = extraOptions.timePicker ?
+            (extraOptions.timePicker24Hour ? 'DD/MM/YYYY HH:mm' : 'DD/MM/YYYY hh:mm A') :
+            'DD/MM/YYYY';
+
+        var options = {
+            locale: {
+                format: extraOptions.dateFormat || defaultFormat,
+                separator: ' - ',
+                applyLabel: app.localize('Apply'),
+                cancelLabel: app.localize('Cancel'),
+                fromLabel: app.localize('From'),
+                toLabel: app.localize('To'),
+                customRangeLabel: app.localize('Custom'),
+                weekLabel: app.localize('W'),
+                daysOfWeek: isRTL ? moment.weekdays() : moment.weekdaysShort(),
+                monthNames: moment.months(),
+                firstDay: moment.localeData().firstDayOfWeek()
+            },
+            timePicker: extraOptions.timePicker || false,
+            timePicker24Hour: extraOptions.timePicker24Hour || false,
+            timePickerIncrement: extraOptions.timePickerIncrement || 15,
+            singleDatePicker: extraOptions.singleDatePicker || false,
+            autoApply: extraOptions.autoApply || false,
+            autoUpdateInput: false,
+            showDropdowns: extraOptions.showDropdowns !== false, // default true
+            showWeekNumbers: extraOptions.showWeekNumbers || false,
+            alwaysShowCalendars: true,
+            isRTL: isRTL,
+            opens: isRTL ? 'right' : 'left',
+            drops: 'auto'
+        };
+
+        // Date range restrictions
+        if (!extraOptions.allowFutureDate) {
+            options.maxDate = moment();
+        }
+
+        if (extraOptions.minDate) {
+            options.minDate = extraOptions.minDate;
+        }
+
+        // Predefined ranges (only if not single date picker)
+        if (!extraOptions.singleDatePicker && !extraOptions.timePicker) {
+            options.ranges = {};
+            options.ranges[app.localize('Today')] = [moment().startOf('day'), moment().endOf('day')];
+            options.ranges[app.localize('Yesterday')] = [moment().subtract(1, 'days').startOf('day'), moment().subtract(1, 'days').endOf('day')];
+            options.ranges[app.localize('Last7Days')] = [moment().subtract(6, 'days').startOf('day'), moment().endOf('day')];
+            options.ranges[app.localize('Last30Days')] = [moment().subtract(29, 'days').startOf('day'), moment().endOf('day')];
+            options.ranges[app.localize('ThisMonth')] = [moment().startOf('month'), moment().endOf('month')];
+            options.ranges[app.localize('LastMonth')] = [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')];
+        }
+
+        return options;
+    };
+
+    /**
+     * Initializes daterangepicker with enhanced features and automatic event binding
+     * @param {string|jQuery} selector - CSS selector or jQuery object
+     * @param {Object} options - Options to pass to createDateRangePickerOptionsWithTime
+     * @param {Function} callback - Optional callback(start, end, label)
+     */
+    app.initDateRangePicker = function (selector, options, callback) {
+        var $element = typeof selector === 'string' ? $(selector) : selector;
+        var pickerOptions = app.createDateRangePickerOptionsWithTime(options || {});
+
+        // Initialize picker
+        $element.daterangepicker(pickerOptions, callback);
+
+        // Auto-bind apply event if no callback provided
+        if (!callback) {
+            $element.on('apply.daterangepicker', function (ev, picker) {
+                var format = pickerOptions.locale.format;
+                var dateRange = picker.startDate.format(format) + ' - ' + picker.endDate.format(format);
+                $(this).val(dateRange);
+            });
+
+            $element.on('cancel.daterangepicker', function (ev, picker) {
+                $(this).val('');
+            });
+        }
+
+        return $element;
+    };
+
     app.getUserProfilePicturePath = function (profilePictureId) {
         return profilePictureId ?
             (abp.appPath + 'Profile/GetProfilePictureById?id=' + profilePictureId) :

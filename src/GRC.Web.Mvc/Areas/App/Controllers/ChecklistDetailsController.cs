@@ -94,6 +94,31 @@ namespace GRC.Web.Areas.App.Controllers
 			};
 
             return View(model);
+        }
+
+        [AbpMvcAuthorize(AppPermissions.Pages_ChecklistDetails_Create, AppPermissions.Pages_ChecklistDetails_Edit)]
+        public async Task<PartialViewResult> CreateOrEditModal(int? id)
+        {
+            GetChecklistDetailForEditOutput getChecklistDetailForEditOutput;
+
+            if (id.HasValue)
+            {
+                getChecklistDetailForEditOutput = await _checklistDetailsAppService.GetChecklistDetailForEdit(new EntityDto { Id = (int)id });
+            }
+            else
+            {
+                getChecklistDetailForEditOutput = new GetChecklistDetailForEditOutput
+                {
+                    ChecklistDetail = new CreateOrEditChecklistDetailDto()
+                };
+            }
+
+            var viewModel = new CreateOrEditChecklistDetailModalViewModel()
+            {
+                ChecklistDetail = getChecklistDetailForEditOutput.ChecklistDetail
+            };
+
+            return PartialView("_CreateOrEditModal", viewModel);
         } 
        
 [AbpMvcAuthorize(AppPermissions.Pages_ChecklistDetails_Create, AppPermissions.Pages_ChecklistDetails_Edit)]

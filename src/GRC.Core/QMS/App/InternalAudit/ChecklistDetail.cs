@@ -27,6 +27,11 @@ namespace GRC.QMS.App.InternalAudit
 
 		public virtual string FilePath { get; set; }
 
+		/// <summary>
+		/// JSON data containing the complete checklist structure with departments, processes, and questions
+		/// </summary>
+		public virtual string JsonData { get; set; }
+
 		public virtual List<ChecklistMaster> ChecklistMasters { get; set; }
 
 	}

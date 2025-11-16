@@ -5,89 +5,22 @@
 
         var _departmentTransferComponent = null;
         var _criteriaTransferComponent = null;
-        var currentCulture = abp.localization.currentCulture.name;
+
         // Validate form
         _$internalAuditScheduleInformationForm.validate();
 
-
-        var dateRangeLocales = {
-            en: {
-                format: 'DD/MM/YYYY',
-                separator: ' - ',
-                applyLabel: 'Apply',
-                cancelLabel: 'Cancel',
-                fromLabel: 'From',
-                toLabel: 'To',
-                customRangeLabel: 'Custom',
-                weekLabel: 'W',
-                daysOfWeek: moment.weekdaysMin(),
-                monthNames: moment.monthsShort(),
-                firstDay: moment.localeData().firstDayOfWeek()
-            },
-            ar: {
-                format: 'DD/MM/YYYY',
-                separator: ' - ',
-                applyLabel: 'تطبيق',
-                cancelLabel: 'إلغاء',
-                fromLabel: 'من',
-                toLabel: 'إلى',
-                customRangeLabel: 'مخصص',
-                weekLabel: 'أسبوع',
-                daysOfWeek: ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'],
-                monthNames: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
-                firstDay: 6
-            },
-            // Add more cultures as needed
-
-
-        };
-        if (currentCulture === 'ar') {
-            moment.locale('ar');
-            $('.date-range-picker').daterangepicker({
-                locale: dateRangeLocales[currentCulture] || dateRangeLocales['en'], autoUpdateInput: false,
-                isRTL: true
-            });
-        } else {
-            $('.date-range-picker').daterangepicker({
-                locale: dateRangeLocales[currentCulture] || dateRangeLocales['en'],
-                autoUpdateInput: false
-            });
-        }
-
-
-        //// Initialize date range picker
-        //var dateRangePicker = $('.date-range-picker').daterangepicker({
-        //    locale: {
-        //        format: 'DD/MM/YYYY',
-        //        separator: ' - ',
-        //        applyLabel: 'Apply',
-        //        cancelLabel: 'Cancel',
-        //        fromLabel: 'From',
-        //        toLabel: 'To',
-        //        customRangeLabel: 'Custom',
-        //        weekLabel: 'W',
-        //        daysOfWeek: moment.weekdaysMin(),
-        //        monthNames: moment.monthsShort(),
-        //        firstDay: moment.localeData().firstDayOfWeek()
-        //    },
-        //    autoUpdateInput: false
-        //});
+        // Initialize date range picker using the new helper (date-only, no time picker)
+        app.initDateRangePicker('.date-range-picker', {
+            timePicker: false,           // Date only, no time
+            showDropdowns: true,         // Year/month dropdowns
+            allowFutureDate: true        // Allow future dates for scheduling
+        });
 
         // Set initial value if in edit mode
         var initialValue = $('#InternalAuditSchedule_TentativeDate').val();
         if (initialValue) {
             $('#InternalAuditSchedule_TentativeDate').val(initialValue);
         }
-
-        // Handle date range selection
-        $('.date-range-picker').on('apply.daterangepicker', function (ev, picker) {
-            var dateRange = picker.startDate.format('DD/MM/YYYY') + ' - ' + picker.endDate.format('DD/MM/YYYY');
-            $(this).val(dateRange);
-        });
-
-        $('.date-range-picker').on('cancel.daterangepicker', function (ev, picker) {
-            $(this).val('');
-        });
 
         // Initialize Department Dual Listbox (only if not Supply Chain Audit)
         if (auditType !== 4) {
@@ -214,9 +147,9 @@
                 valueName: "value",
                 groupItemName: "groupName",
                 groupArrayName: "groupData",
-                tabNameText: app.localize('AvailableDepartments'),
-                rightTabNameText: app.localize('SelectedDepartments'),
-                searchPlaceholderText: app.localize('SearchDepartmentsPlaceholder'),
+                tabNameText: app.localize('AvailableAuditScopes'),
+                rightTabNameText: app.localize('SelectedAuditScopes'),
+                searchPlaceholderText: app.localize('SearchAuditScopesPlaceholder'),
                 dataArray: simpleDataArray,
                 groupDataArray: groupDataArray,
                 callable: function (selectedItems) {

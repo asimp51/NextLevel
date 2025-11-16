@@ -53,6 +53,7 @@ namespace GRC.InternalAudit
 		private readonly IRepository<InternalAuditScheduleDepartments> _internalAuditScheduleDepartmentsRepository;
 		private readonly IRepository<InternalAuditScheduleAuditCriterias> _internalAuditScheduleAuditCriteriasRepository;
 		private readonly IRepository<LTAuditType> _ltAuditTypeRepository;
+		private readonly IRepository<AutidTypeTranslate> _autidTypeTranslateRepository;
 		private readonly IRepository<OrganizationUnit, long> _organizationUnitRepository;
 		private readonly IRepository<LTAuditCriteria> _ltAuditCriteriaRepository;
 		private readonly IRepository<InternalAuditPlan> _internalAuditPlanRepository;
@@ -75,7 +76,7 @@ namespace GRC.InternalAudit
         private readonly IRepository<ChecklistQuestionOrganizationProcess> _checklistQuestionOrganizationProcessRepository;
         private readonly IRepository<OrganizationProcess> _organizationProcessRepository;
 
-        public InternalAuditSchedulesAppService(IRepository<OrganizationProcess> organizationProcessRepository,IRepository<ChecklistQuestionOrganizationProcess> checklistQuestionOrganizationProcessRepository,IRepository<ChecklistQuestion> checklistQuestionRepository,IRepository<ChecklistSubClause> checklistSubClauseRepository,IRepository<ChecklistMaster> checklistMasterRepository,IRepository<Report> reportRepository,IRepository<OrganizationProcess, int> lookup_organizationProcessRepository,IRepository<ChecklistQuestion, int> lookup_checklistQuestionRepository,IBlobMethods blobMethods,IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository,IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository,IRepository<AuditFinding> auditFindingRepository,IRepository<AuditQuestion> auditQuestionRepository,IRepository<Role> roleRepository, IRepository<UserRole, long> userRoleRepository, IRepository<User, long> userRepository, IStoreProcedureRepository storeProcedureRepository,IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository,IRepository<InternalAuditPlan> internalAuditPlanRepository,IRepository<LTAuditCriteria> ltAuditCriteriaRepository, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<LTAuditType> ltAuditTypeRepository, IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriasRepository, IRepository<InternalAuditSchedule> internalAuditScheduleRepository, IInternalAuditSchedulesExcelExporter internalAuditSchedulesExcelExporter, IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository)
+        public InternalAuditSchedulesAppService(IRepository<OrganizationProcess> organizationProcessRepository,IRepository<ChecklistQuestionOrganizationProcess> checklistQuestionOrganizationProcessRepository,IRepository<ChecklistQuestion> checklistQuestionRepository,IRepository<ChecklistSubClause> checklistSubClauseRepository,IRepository<ChecklistMaster> checklistMasterRepository,IRepository<Report> reportRepository,IRepository<OrganizationProcess, int> lookup_organizationProcessRepository,IRepository<ChecklistQuestion, int> lookup_checklistQuestionRepository,IBlobMethods blobMethods,IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository,IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository,IRepository<AuditFinding> auditFindingRepository,IRepository<AuditQuestion> auditQuestionRepository,IRepository<Role> roleRepository, IRepository<UserRole, long> userRoleRepository, IRepository<User, long> userRepository, IStoreProcedureRepository storeProcedureRepository,IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository,IRepository<InternalAuditPlan> internalAuditPlanRepository,IRepository<LTAuditCriteria> ltAuditCriteriaRepository, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<LTAuditType> ltAuditTypeRepository, IRepository<AutidTypeTranslate> autidTypeTranslateRepository, IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriasRepository, IRepository<InternalAuditSchedule> internalAuditScheduleRepository, IInternalAuditSchedulesExcelExporter internalAuditSchedulesExcelExporter, IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository)
 		{
             _organizationProcessRepository = organizationProcessRepository;
             _checklistQuestionOrganizationProcessRepository = checklistQuestionOrganizationProcessRepository;
@@ -94,6 +95,7 @@ namespace GRC.InternalAudit
 			_internalAuditScheduleDepartmentsRepository = internalAuditScheduleDepartmentsRepository;
 			_internalAuditScheduleAuditCriteriasRepository = internalAuditScheduleAuditCriteriasRepository;
 			_ltAuditTypeRepository = ltAuditTypeRepository;
+			_autidTypeTranslateRepository = autidTypeTranslateRepository;
 			_organizationUnitRepository = organizationUnitRepository;
 			_ltAuditCriteriaRepository = ltAuditCriteriaRepository;
 			_internalAuditPlanRepository = internalAuditPlanRepository;
@@ -374,14 +376,22 @@ namespace GRC.InternalAudit
                 findingsTasks.Add(auditFinding);
             }
 
-            // Fetch internal audit schedules and related data  
+            // Get current language for audit type translation
+            var currentLanguage = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+
+            // Fetch internal audit schedules and related data
             var internalAuditSchedulesQuery = from o in _internalAuditScheduleRepository.GetAll()
                                               join ia in _internalAuditPlanRepository.GetAll() on o.Id equals ia.InternalAuditScheduleId into ps1
                                               from ia in ps1.DefaultIfEmpty()
+                                              join auditType in _ltAuditTypeRepository.GetAll().IgnoreQueryFilters() on o.AuditTypeId equals auditType.Id into at
+                                              from auditType in at.DefaultIfEmpty()
+                                              join translation in _autidTypeTranslateRepository.GetAll() on auditType.Id equals translation.CoreId into tr
+                                              from translation in tr.Where(t => t.Language == currentLanguage).DefaultIfEmpty()
                                               where ia.Id == auditPlanId
                                               select new
                                               {
                                                   o,
+                                                  AuditTypeName = translation != null ? translation.AuditTypeName : (auditType != null ? auditType.DefaultAuditTypeName : ""),
                                                   InternalAuditPlans = ObjectMapper.Map<InternalAuditPlanDto>(ia),
                                                   DepartmentName = (from o1 in _internalAuditScheduleDepartmentsRepository.GetAll()
                                                                     join o2 in _organizationUnitRepository.GetAll() on o1.OrganizationUnitId equals o2.Id
@@ -408,7 +418,7 @@ namespace GRC.InternalAudit
             {
                 InternalAuditSchedule = new InternalAuditScheduleDto
                 {
-                    AuditType = data.o.AuditTypeId == 1 ? "Internal Audit" : data.o.AuditTypeId == 2 ? "Operational Audit" : "Financial Audit",
+                    AuditType = data.AuditTypeName,
                     TenantId = data.o.TenantId,
                     UserId=AbpSession.UserId,
                     AuditLocation = data.o.AuditLocation,
@@ -934,13 +944,21 @@ namespace GRC.InternalAudit
 
             if (fdate!=null && todate!=null)
             {
+               // Get current language for audit type translation
+               var currentLanguage = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+
                var  internalAuditSchedulesQuery = from o in _internalAuditScheduleRepository.GetAll()
                                                   join ia in _internalAuditPlanRepository.GetAll() on o.Id equals ia.InternalAuditScheduleId into ps1
                                                   from ia in ps1.DefaultIfEmpty()
+                                                  join auditType in _ltAuditTypeRepository.GetAll().IgnoreQueryFilters() on o.AuditTypeId equals auditType.Id into at
+                                                  from auditType in at.DefaultIfEmpty()
+                                                  join translation in _autidTypeTranslateRepository.GetAll() on auditType.Id equals translation.CoreId into tr
+                                                  from translation in tr.Where(t => t.Language == currentLanguage).DefaultIfEmpty()
                                                   where o.Date >= fdate && o.Date <= todate && o.Status == 6
                                                   select new
                                                   {
                                                       o,
+                                                      AuditTypeName = translation != null ? translation.AuditTypeName : (auditType != null ? auditType.DefaultAuditTypeName : ""),
                                                       InternalAuditPlans = ObjectMapper.Map<InternalAuditPlanDto>(ia),
                                                       DepartmentName = (from o1 in _internalAuditScheduleDepartmentsRepository.GetAll()
                                                                         join o2 in _organizationUnitRepository.GetAll() on o1.OrganizationUnitId equals o2.Id
@@ -958,7 +976,7 @@ namespace GRC.InternalAudit
                 {
                     InternalAuditSchedule = new InternalAuditScheduleDto
                     {
-                        AuditType = data.o.AuditTypeId == 1 ? "Internal Audit" : data.o.AuditTypeId == 2 ? "Operational Audit" : "Financial Audit",
+                        AuditType = data.AuditTypeName,
                         TenantId = data.o.TenantId,
                         AuditLocation = data.o.AuditLocation,
                         AuditPurpose = data.o.AuditPurpose,
@@ -991,13 +1009,21 @@ namespace GRC.InternalAudit
             }
             if (departmentIds != null)
             {
+                // Get current language for audit type translation
+                var currentLanguage = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+
                 var internalAuditSchedulesQuery = from o in _internalAuditScheduleRepository.GetAll()
                                                   join ia in _internalAuditPlanRepository.GetAll() on o.Id equals ia.InternalAuditScheduleId into ps1
                                                   from ia in ps1.DefaultIfEmpty()
+                                                  join auditType in _ltAuditTypeRepository.GetAll().IgnoreQueryFilters() on o.AuditTypeId equals auditType.Id into at
+                                                  from auditType in at.DefaultIfEmpty()
+                                                  join translation in _autidTypeTranslateRepository.GetAll() on auditType.Id equals translation.CoreId into tr
+                                                  from translation in tr.Where(t => t.Language == currentLanguage).DefaultIfEmpty()
                                                   where o.Status == 6 && _internalAuditScheduleDepartmentsRepository.GetAll().Any(d => d.InternalAuditScheduleId == o.Id && d.OrganizationUnitId == departmentIds)
                                                   select new
                                                   {
                                                       o,
+                                                      AuditTypeName = translation != null ? translation.AuditTypeName : (auditType != null ? auditType.DefaultAuditTypeName : ""),
                                                       InternalAuditPlans = ObjectMapper.Map<InternalAuditPlanDto>(ia),
                                                       DepartmentName = (from o1 in _internalAuditScheduleDepartmentsRepository.GetAll()
                                                                         join o2 in _organizationUnitRepository.GetAll() on o1.OrganizationUnitId equals o2.Id
@@ -1015,7 +1041,7 @@ namespace GRC.InternalAudit
                 {
                     InternalAuditSchedule = new InternalAuditScheduleDto
                     {
-                        AuditType = data.o.AuditTypeId == 1 ? "Internal Audit" : data.o.AuditTypeId == 2 ? "Operational Audit" : "Financial Audit",
+                        AuditType = data.AuditTypeName,
                         TenantId = data.o.TenantId,
                         AuditLocation = data.o.AuditLocation,
                         AuditPurpose = data.o.AuditPurpose,
@@ -1048,17 +1074,25 @@ namespace GRC.InternalAudit
             }
             if (auditCriteriaIds != null)
             {
+                // Get current language for audit type translation
+                var currentLanguage = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+
                 var internalAuditSchedulesQuery = from o in _internalAuditScheduleRepository.GetAll()
                                                   join ia in _internalAuditPlanRepository.GetAll() on o.Id equals ia.InternalAuditScheduleId into ps1
                                                   from ia in ps1.DefaultIfEmpty()
+                                                  join auditType in _ltAuditTypeRepository.GetAll().IgnoreQueryFilters() on o.AuditTypeId equals auditType.Id into at
+                                                  from auditType in at.DefaultIfEmpty()
+                                                  join translation in _autidTypeTranslateRepository.GetAll() on auditType.Id equals translation.CoreId into tr
+                                                  from translation in tr.Where(t => t.Language == currentLanguage).DefaultIfEmpty()
                                                   where o.Status == 6 && _internalAuditScheduleAuditCriteriasRepository.GetAll().Any(d => d.InternalAuditScheduleId == o.Id && d.LTAuditCriteriaId == auditCriteriaIds)
                                                   select new
                                                   {
                                                       o,
+                                                      AuditTypeName = translation != null ? translation.AuditTypeName : (auditType != null ? auditType.DefaultAuditTypeName : ""),
                                                       InternalAuditPlans = ObjectMapper.Map<InternalAuditPlanDto>(ia),
                                                       DepartmentName = (from o1 in _internalAuditScheduleDepartmentsRepository.GetAll()
                                                                         join o2 in _organizationUnitRepository.GetAll() on o1.OrganizationUnitId equals o2.Id
-                                                                        where o1.InternalAuditScheduleId == o.Id 
+                                                                        where o1.InternalAuditScheduleId == o.Id
                                                                         select o2.DisplayName).ToList(),
 
                                                       AuditCriteriaName = (from o1 in _internalAuditScheduleAuditCriteriasRepository.GetAll()
@@ -1072,7 +1106,7 @@ namespace GRC.InternalAudit
                 {
                     InternalAuditSchedule = new InternalAuditScheduleDto
                     {
-                        AuditType = data.o.AuditTypeId == 1 ? "Internal Audit" : data.o.AuditTypeId == 2 ? "Operational Audit" : "Financial Audit",
+                        AuditType = data.AuditTypeName,
                         TenantId = data.o.TenantId,
                         AuditLocation = data.o.AuditLocation,
                         AuditPurpose = data.o.AuditPurpose,
@@ -1189,18 +1223,23 @@ namespace GRC.InternalAudit
         /// </summary>
         public async Task<List<LTAuditTypeDto>> GetAllAuditTypes()
         {
-            // LTAuditType is now host-level only (no TenantId), so we use IgnoreQueryFilters()
-            // to explicitly access host data from any tenant context
-            return await _ltAuditTypeRepository.GetAll()
-                .IgnoreQueryFilters()
-                .Where(x => !x.IsDeleted)
-                .OrderBy(x => x.Id)
-                .Select(x => new LTAuditTypeDto
-                {
-                    Id = x.Id,
-               //     AuditTypeName = x.AuditTypeName
-                })
-                .ToListAsync();
+            // Get current language
+            var currentLanguage = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+
+            // LTAuditType is host-level only, join with translations filtered by current language
+            var query = from auditType in _ltAuditTypeRepository.GetAll().IgnoreQueryFilters()
+                        join translation in _autidTypeTranslateRepository.GetAll()
+                            on auditType.Id equals translation.CoreId
+                        where !auditType.IsDeleted
+                        where translation.Language == currentLanguage
+                        orderby auditType.Id
+                        select new LTAuditTypeDto
+                        {
+                            Id = auditType.Id,
+                            AuditTypeName = translation.AuditTypeName ?? auditType.DefaultAuditTypeName
+                        };
+
+            return await query.ToListAsync();
         }
 
         /// <summary>
@@ -1299,10 +1338,17 @@ namespace GRC.InternalAudit
         /// </summary>
         private async Task<List<AuditCriteriaItemDto>> PrepareAuditCriteriaData()
         {
-            // Load audit types
-            var auditTypes = await _ltAuditTypeRepository.GetAll()
-                .Select(at => new { at.Id, at.DefaultAuditTypeName })
-                .ToDictionaryAsync(x => x.Id, x => x.DefaultAuditTypeName);
+            // Get current language
+            var currentLanguage = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+
+            // Load audit types with translations
+            var auditTypes = await (from auditType in _ltAuditTypeRepository.GetAll().IgnoreQueryFilters()
+                                    join translation in _autidTypeTranslateRepository.GetAll()
+                                        on auditType.Id equals translation.CoreId
+                                    where !auditType.IsDeleted
+                                    where translation.Language == currentLanguage
+                                    select new { auditType.Id, AuditTypeName = translation.AuditTypeName ?? auditType.DefaultAuditTypeName })
+                                   .ToDictionaryAsync(x => x.Id, x => x.AuditTypeName);
 
             // Load criteria with audit type names
             var criteriaData = await _ltAuditCriteriaRepository.GetAll()

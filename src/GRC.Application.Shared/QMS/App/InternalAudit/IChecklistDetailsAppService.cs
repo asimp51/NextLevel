@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Abp.Application.Services;
 using Abp.Application.Services.Dto;
@@ -9,7 +10,7 @@ using Microsoft.AspNetCore.Http;
 
 namespace GRC.QMS.App.InternalAudit
 {
-    public interface IChecklistDetailsAppService : IApplicationService 
+    public interface IChecklistDetailsAppService : IApplicationService
     {
         Task<PagedResultDto<GetChecklistDetailForViewDto>> GetAll(GetAllChecklistDetailsInput input);
 
@@ -24,6 +25,11 @@ namespace GRC.QMS.App.InternalAudit
 
 		Task<FileDto> GetChecklistDetailsToExcel(GetAllChecklistDetailsForExcelInput input);
 
-		
+		Task<int> CloneChecklistDetail(EntityDto input);
+
+		Task<List<DepartmentLookupDto>> GetAllDepartmentsForLookup();
+
+		Task<List<ProcessLookupDto>> GetProcessesByDepartment(long departmentId);
+
     }
 }

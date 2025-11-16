@@ -69,12 +69,19 @@
         $('input:radio[name="isPlanUpload"]').on('change', function (e) {
             var id = this.value;
             if (id == 1) {
+                // Create Audit Plan - show activities section
                 $("#planActivities").show();
                 $("#planActivitiesUpload").hide();
             }
-            else {
+            else if (id == 2) {
+                // Upload Audit Plan - show upload section
                 $("#planActivities").hide();
                 $("#planActivitiesUpload").show();
+            }
+            else if (id == 3) {
+                // Surprised Audit - hide both sections (no plan required)
+                $("#planActivities").hide();
+                $("#planActivitiesUpload").hide();
             }
         });
 
@@ -176,27 +183,26 @@
         $("#MemberedAuditor,#MemberedAuditTeam").select2({
             templateResult: formatState,
             templateSelection: formatState
-
         });
 
-
-        $('#InternalAuditPlan_StartDate').datetimepicker({
-            locale: abp.localization.currentLanguage.name,
-            format: 'L',
-            useCurrent: true
-        });
-        $('#InternalAuditPlan_EndDate').datetimepicker({
-            locale: abp.localization.currentLanguage.name,
-            format: 'L',
-            useCurrent: true //Important! See issue #1075
-        });
-        $('#InternalAuditPlan_StartDate').on("dp.change", function (e) {
-            $('#InternalAuditPlan_EndDate').data("DateTimePicker").minDate(e.date);
+        // Initialize date range picker using unified helper
+        app.initDateRangePicker('.date-range-picker', {
+            timePicker: false,
+            showDropdowns: true,
+            allowFutureDate: true
+        }, function (start, end, label) {
+            // Update hidden fields for form serialization
+            var format = 'DD/MM/YYYY';
+            $('#InternalAuditPlan_StartDate').val(start.format(format));
+            $('#InternalAuditPlan_EndDate').val(end.format(format));
         });
 
-        $('#InternalAuditPlan_EndDate').on("dp.change", function (e) {
-            // $('#InternalAuditPlan_StartDate').data("DateTimePicker").maxDate(e.date);
-        });
+        // Set initial value if in edit mode
+        var startDate = $('#InternalAuditPlan_StartDate').val();
+        var endDate = $('#InternalAuditPlan_EndDate').val();
+        if (startDate && endDate) {
+            $('#InternalAuditPlan_DateRange').val(startDate + ' - ' + endDate);
+        }
         $('#kt_repeater_1').repeater({
             initEmpty: false,
 
@@ -351,9 +357,23 @@
             _$internalAuditPlanInformationForm[0].reset();
         }
 
-        $('#InternalAuditPlan_StartDate,#InternalAuditPlan_EndDate,#InternalAuditPlan_ManDays').focusout(function () {
-            var startdate = $('#InternalAuditPlan_StartDate').val()
-            var enddate = $('#InternalAuditPlan_EndDate').val()
+        // Handle date range change for regenerating audit plan activities
+        $('#InternalAuditPlan_DateRange').on('apply.daterangepicker', function(ev, picker) {
+            var format = 'DD/MM/YYYY';
+            $('#InternalAuditPlan_StartDate').val(picker.startDate.format(format));
+            $('#InternalAuditPlan_EndDate').val(picker.endDate.format(format));
+
+            // Trigger the regeneration logic
+            regenerateAuditPlanActivities();
+        });
+
+        $('#InternalAuditPlan_ManDays').focusout(function () {
+            regenerateAuditPlanActivities();
+        });
+
+        function regenerateAuditPlanActivities() {
+            var startdate = $('#InternalAuditPlan_StartDate').val();
+            var enddate = $('#InternalAuditPlan_EndDate').val();
             var id = $('#id').val()
             if (id != 0) {
                 abp.message.confirm(
@@ -510,7 +530,7 @@
             //save(function () {
             //    //  window.location = "/App/InternalAuditPlans";
             //});
-        });
+        }
         $('#MemberedAuditor').change(function () {
             var startdate = $('#InternalAuditPlan_StartDate').val()
             var enddate = $('#InternalAuditPlan_EndDate').val()

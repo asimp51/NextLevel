@@ -8,44 +8,28 @@
         var _$managementReviewInformationForm = $('form[name=ManagementReviewInformationsForm]');
         _$managementReviewInformationForm.validate();
 
-        //$(".date-picker").flatpickr({
-        //    enableTime: true,
-        //    dateFormat: "m/d/Y H:i",
-        //});
-        $('.date-picker').daterangepicker({
-            "showDropdowns": true,
-            "showWeekNumbers": true,
+        // Initialize daterangepicker with time picker using the new helper
+        app.initDateRangePicker('.date-picker', {
             timePicker: true,
-            // "timePicker24Hour": true,
-            "autoApply": true,
-            //    startDate: $("#ManagementReview_StartTime").val(),
-            //     endDate: $("#ManagementReview_EndTime").val(),
-            locale: {
-                format: 'DD/MM/YYYY hh:mm a'
-            },
-            ranges: {
-                'Today': [moment().local(), moment().local()],
-
-            },
-
-
-            "alwaysShowCalendars": true,
-            "applyButtonClasses": "btn-default shadow-0",
-            "cancelClass": "btn-success shadow-0"
+            timePicker24Hour: false,
+            timePickerIncrement: 15,
+            showDropdowns: true,
+            showWeekNumbers: true,
+            allowFutureDate: true
         }, function (start, end, label) {
-            debugger;
-            $("#ManagementReview_StartTime").val(start.format('DD/MM/YYYY hh:mm a'));
-            $("#ManagementReview_EndTime").val(end.format('DD/MM/YYYY hh:mm a'));
-            date1 = new Date(start);
-            date2 = new Date(end);
-            var milli_secs = date1.getTime() - date2.getTime();
+            // Update individual date fields
+            var format = 'DD/MM/YYYY hh:mm A';
+            $("#ManagementReview_StartTime").val(start.format(format));
+            $("#ManagementReview_EndTime").val(end.format(format));
 
-            // Convert the milli seconds to Days 
+            // Calculate duration in days
+            var date1 = new Date(start);
+            var date2 = new Date(end);
+            var milli_secs = date2.getTime() - date1.getTime();
             var days = milli_secs / (1000 * 3600 * 24);
-            //document.getElementById("ans").innerHTML =
-            $("#ManagmentReview_Duration").val((Math.round(Math.abs(days))));
-            //var days = moment().diff(start, 'days');
-            //alert(days)
+
+            $("#ManagmentReview_Duration").val(Math.round(Math.abs(days)));
+
             console.log('New date range selected: ' + start.format('YYYY-MM-DD') + ' to ' + end.format('YYYY-MM-DD') + ' (predefined range: ' + label + ')');
         });
 

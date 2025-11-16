@@ -3081,8 +3081,11 @@
         <text name="CreateNewLTAuditCriterias">Create New Audit Criteria</text>
     <text name="ChecklistMaster">Checklist Master</text>
     <text name="ChecklistQuestions">Audit Checklist</text>
+    <text name="MakeChecklist">Make Checklist</text>
+    <text name="CloneChecklistConfirmMessage">This will create a copy of the checklist with all its questions. Do you want to continue?</text>
+    <text name="ChecklistClonedSuccessfully">Checklist cloned successfully.</text>
 
-  
+
     <text name="MainClause">Main Clause</text>
 
   
@@ -3286,6 +3289,10 @@
 	 <text name="AvailableDepartments">Available Departments</text>
 	 <text name="SelectedDepartments">Selected Departments</text>
 	 <text name="SearchDepartmentsPlaceholder">Search departments...</text>
+	 <text name="AuditScope">Audit Scope</text>
+	 <text name="AvailableAuditScopes">Available Audit Scopes</text>
+	 <text name="SelectedAuditScopes">Selected Audit Scopes</text>
+	 <text name="SearchAuditScopesPlaceholder">Search audit scopes...</text>
 	 <text name="AvailableAuditCriteria">Available Audit Criteria</text>
 	 <text name="SelectedAuditCriteria">Selected Audit Criteria</text>
 	 <text name="SearchAuditCriteriaPlaceholder">Search criteria...</text>
@@ -3421,6 +3428,7 @@
     <text name="EditLTAuditType">Edit audit type</text>
     <text name="DeleteLTAuditType">Delete audit type</text>
     <text name="LTAuditTypes">Audit types</text>
+    <text name="PleaseProvideAuditTypeNameForDefaultLanguage">Please provide audit type name for the default language</text>
 
     <!-- Create Multiple Audits Feature -->
     <text name="CreateMultiple">Create Multiple</text>
@@ -3752,6 +3760,11 @@
     <text name="PasswordChangeDontRememberMessage">If you can not remember your password, {0}.</text>
     <text name="ClickHere">click here</text>
     <text name="Apply">Apply</text>
+    <text name="W">W</text>
+    <text name="AuditPeriod">Audit Period</text>
+    <text name="NoCompaniesSelected">No companies selected</text>
+    <text name="CreateAuditPlan">Create Audit Plan</text>
+    <text name="SurprisedAudit">Surprised Audit (plan not required)</text>
     <text name="CustomRange">Custom range</text>
     <text name="DashboardNoteForMpaVersion">
       <![CDATA[
@@ -3824,6 +3837,7 @@
     <text name="AddSubUnit">Add sub-unit</text>
     <text name="AddDepartment">Add department</text>
     <text name="AddSubDepartment">Add sub department</text>
+    <text name="SelectProcesses">Select Processes</text>
 
     <text name="AddMember">Add member</text>
 	      <text name="AddLogo">Add logo</text>
@@ -4871,6 +4885,8 @@
 	<text name="UniqueCompanies">Unique Companies</text>
 	<text name="HighInterestCompanies">High Interest Companies</text>
 	<text name="Companies">Companies</text>
+	  	<text name="UploadAuditPlan">Upload AuditPlan</text>
+
 	<text name="EmployeeCount">Employee Count</text>
 	<text name="AllLevels">All Levels</text>
 	<text name="LastVisitDate">Last Visit Date</text>

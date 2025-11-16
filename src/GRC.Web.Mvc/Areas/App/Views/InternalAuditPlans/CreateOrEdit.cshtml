@@ -26,18 +26,39 @@
 
 </div>
 <div class="border row">
-    <div class="col-lg-12 ml-6 mt-4">
+    <div class="col-md-12 ml-6 mt-4">
+        @* Companies Section *@
+        <div class="mb-3">
+            <label class="form-label font-weight-bold">@L("Companies")</label>
+            <div class="mt-2" style="display: flex; flex-wrap: wrap; gap: 0.25rem;">
+                @if (!string.IsNullOrEmpty(Model.MemberedCompanies))
+                {
+                    foreach (var company in Model.MemberedCompanies.Split(new[] { ", " }, StringSplitOptions.RemoveEmptyEntries))
+                    {
+                        <span class="badge badge-success badge-pill p-2" style="display: inline-flex; align-items: center; gap: 0.25rem;">
+                            <i class="fal fa-industry"></i><span>@company</span>
+                        </span>
+                    }
+                }
+                else
+                {
+                    <span class="text-muted">@L("NoCompaniesSelected")</span>
+                }
+            </div>
+        </div>
+
+        @* Departments Section *@
         @if (Model.InternalAuditSchedule.AuditTypeId != 6)
         {
             <div class="mb-3">
                 <label class="form-label font-weight-bold">@L("Departments")</label>
-                <div class="mt-2">
+                <div class="mt-2" style="display: flex; flex-wrap: wrap; gap: 0.25rem;">
                     @if (!string.IsNullOrEmpty(Model.MemberedOrganizationUnits))
                     {
                         foreach (var dept in Model.MemberedOrganizationUnits.Split(new[] { ", " }, StringSplitOptions.RemoveEmptyEntries))
                         {
-                            <span class="badge badge-primary badge-pill mr-1 mb-1 p-2">
-                                <i class="fal fa-building mr-1"></i>@dept
+                            <span class="badge badge-primary badge-pill p-2" style="display: inline-flex; align-items: center; gap: 0.25rem;">
+                                <i class="fal fa-building"></i><span>@dept</span>
                             </span>
                         }
                     }
@@ -51,13 +72,13 @@
 
         <div class="mb-3">
             <label class="form-label font-weight-bold">@L("AuditCriteria")</label>
-            <div class="mt-2">
+            <div class="mt-2" style="display: flex; flex-wrap: wrap; gap: 0.25rem;">
                 @if (!string.IsNullOrEmpty(Model.MemberedAuditCriteria))
                 {
                     foreach (var criteria in Model.MemberedAuditCriteria.Split(new[] { ", " }, StringSplitOptions.RemoveEmptyEntries))
                     {
-                        <span class="badge badge-info badge-pill mr-1 mb-1 p-2">
-                            <i class="fal fa-check-circle mr-1"></i>@criteria
+                        <span class="badge badge-info badge-pill p-2" style="display: inline-flex; align-items: center; gap: 0.25rem;">
+                            <i class="fal fa-check-circle"></i><span>@criteria</span>
                         </span>
                     }
                 }
@@ -71,7 +92,7 @@
 
         <div class="row">
 
-            <div class="col-lg-6">
+            <div class="col-md-10">
 
                 <form name="InternalAuditPlanInformationsForm" role="form" novalidate>
                     @if (Model.IsEditMode)
@@ -93,36 +114,24 @@
                     <input type="hidden" id="InternalAuditPlan_InternalAuditScheduleId" name="InternalAuditScheduleId" value="@Model.InternalAuditSchedule.Id" />
 
                     <div class="form-row">
-                        <div class="col-md-3 mb-3">
-                            <label class="form-label" for="ManagementReview_StartTime">@L("StartDate")<span class="text-danger">*</span></label>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" for="InternalAuditPlan_DateRange">@L("AuditPeriod")<span class="text-danger">*</span></label>
                             <div class="input-group">
                                 <div class="input-group-prepend">
                                     <span class="input-group-text fs-sm">
                                         <i class="fal fa-calendar"></i>
                                     </span>
                                 </div>
-
-                                <input class="form-control form-control-sm date-picker" id="InternalAuditPlan_StartDate" required placeholder="Start date" type="text" name="startDate" value="@Model.InternalAuditPlan.StartDate" />
-
-
+                                <input class="form-control form-control-sm date-range-picker"
+                                       id="InternalAuditPlan_DateRange"
+                                       required
+                                       placeholder="@L("SelectDateRange")"
+                                       type="text"
+                                       value="" />
                             </div>
-
-                        </div>
-                        <div class="col-md-3 mb-3">
-                            <label class="form-label" for="ManagementReview_StartTime">@L("EndDate")<span class="text-danger">*</span></label>
-                            <div class="input-group">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text fs-sm">
-                                        <i class="fal fa-calendar"></i>
-                                    </span>
-                                </div>
-
-                                <input class="form-control form-control-sm date-picker" id="InternalAuditPlan_EndDate" required placeholder="End date" type="text" name="endDate" value="@Model.InternalAuditPlan.EndDate" />
-
-
-
-                            </div>
-
+                            <!-- Hidden fields for form serialization -->
+                            <input type="hidden" id="InternalAuditPlan_StartDate" name="startDate" value="@Model.InternalAuditPlan.StartDate" />
+                            <input type="hidden" id="InternalAuditPlan_EndDate" name="endDate" value="@Model.InternalAuditPlan.EndDate" />
                         </div>
                         <div class="col-md-2 mb-3">
                             <label class="form-label" for="ManagementReview_StartTime">@L("ManDays")<span class="text-danger">*</span></label>
@@ -187,19 +196,22 @@
                           				<div class="frame-wrap">
 					<div class="custom-control custom-radio custom-control-inline">
 						<input type="radio" class="custom-control-input" value="1" id="defaultInline1Radio" name="isPlanUpload" @Html.Raw((@Model.InternalAuditPlan.IsPlanUpload == 1 || @Model.InternalAuditPlan.IsPlanUpload==null) ? "checked=\"checked\"" : "")>
-						<label class="custom-control-label" for="defaultInline1Radio">Create Audit Plan</label>
+						<label class="custom-control-label" for="defaultInline1Radio">@L("CreateAuditPlan")</label>
 					</div>
 					<div class="custom-control custom-radio custom-control-inline">
 						<input type="radio" class="custom-control-input"  value="2" id="defaultInline2Radio" name="isPlanUpload" @Html.Raw(@Model.InternalAuditPlan.IsPlanUpload == 2 ? "checked=\"checked\"" : "")>
-						<label class="custom-control-label" for="defaultInline2Radio">Upload Audit Plan</label>
+						<label class="custom-control-label" for="defaultInline2Radio">@L("UploadAuditPlan")</label>
+					</div>
+					<div class="custom-control custom-radio custom-control-inline">
+						<input type="radio" class="custom-control-input" value="3" id="defaultInline3Radio" name="isPlanUpload" @Html.Raw(@Model.InternalAuditPlan.IsPlanUpload == 3 ? "checked=\"checked\"" : "")>
+						<label class="custom-control-label" for="defaultInline3Radio">@L("SurprisedAudit")</label>
 					</div>
 
-					
 				</div>
 
                        </div>
                     </div>
-                    <div id="planActivities" @Html.Raw((@Model.InternalAuditPlan.IsPlanUpload == 1|| @Model.InternalAuditPlan.IsPlanUpload==null ) ? "" : "style=display:none")>
+                    <div id="planActivities" @Html.Raw((@Model.InternalAuditPlan.IsPlanUpload == 1 || @Model.InternalAuditPlan.IsPlanUpload == null) ? "" : "style=\"display:none\"")>
                         @if (Model.IsEditMode)
                         {
 
@@ -209,7 +221,7 @@
 
                     </div>
 
-                     <div id="planActivitiesUpload" @Html.Raw(@Model.InternalAuditPlan.IsPlanUpload == 2 ? "" : "style=display:none") >
+                     <div id="planActivitiesUpload" @Html.Raw(@Model.InternalAuditPlan.IsPlanUpload == 2 ? "" : "style=\"display:none\"") >
                         <div class="form-row">
                             <div class="col-md-8 mb-3">
                                 <label class="form-label">@L("UploadAuditPlan")</label>

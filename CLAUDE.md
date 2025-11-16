@@ -1083,3 +1083,197 @@ When making KPI module changes, verify:
 Suppression State
 - RiskVC
 - checklist excel
+## Dual List Box Plugin Enhancement - Grouped Selected Section
+
+### Overview
+The Groupable-Searchable-Dual-Listbox-Transfer plugin was enhanced to maintain **grouped/hierarchical structure in the selected section** (right side), not just the available section (left side).
+
+**Implementation Date**: January 2025
+**Modified Plugin**: `jquery.transfer.js`, `jquery.transfer.css`, and `jquery.transfer-rtl.css`
+
+### What Was Changed
+
+**Problem**: The plugin showed groups on the left (available items) but flattened them on the right (selected items). When users selected departments under companies, the selected section only showed department names without company context.
+
+**Solution**: Modified three key functions and added CSS to maintain group structure on both sides.
+
+### Files Modified
+
+#### 1. JavaScript Plugin
+**File**: `src/GRC.Web.Mvc/wwwroot/lib/Groupable-Searchable-Dual-Listbox-Transfer/js/jquery.transfer.js`
+
+**Modified Functions**:
+
+1. **`generate_right_group_items()` (Line 482)** - Initial Load with Groups
+   - Added group header template
+   - Collects items by group
+   - Renders group headers with nested items
+   - Only renders groups that have selected items
+
+2. **`move_pre_selection_group_items()` (Line 926)** - Moving Items to Right
+   - Collects selected items grouped by groupIndex
+   - Checks if group already exists in right side
+   - If exists: appends items to existing group
+   - If new: creates group header with items
+   - Maintains group structure when adding
+
+3. **`move_selected_group_items()` (Line 1093)** - Moving Items Back to Left
+   - Removes items from grouped right side
+   - Tracks affected groups
+   - Automatically removes empty group headers
+   - Cleans up UI when group has no items left
+
+#### 2. CSS Styles
+**File**: `src/GRC.Web.Mvc/wwwroot/lib/Groupable-Searchable-Dual-Listbox-Transfer/css/jquery.transfer.css`
+
+**Added Styles** (Lines 481-514):
+```css
+/* Grouped Right Side (Selected Section) Styles */
+.transfer-double-selected-group-header {
+    list-style: none;
+    margin-bottom: 10px;
+}
+
+.transfer-double-selected-group-header .group-header-label {
+    background: #f0f0f0;
+    padding: 8px 12px;
+    border-left: 3px solid #4CAF50;
+    margin-bottom: 5px;
+}
+
+.transfer-double-selected-group-ul {
+    list-style: none;
+    padding-left: 15px;
+    margin: 0;
+}
+
+.transfer-double-selected-group-ul .transfer-double-selected-list-li {
+    margin: 3px 0;
+}
+```
+
+### How It Works
+
+#### Before (Flat Structure):
+**Selected Section**:
+```
+☑ Department 1
+☑ Department 2
+☑ Department 4
+☑ Department 5
+```
+
+#### After (Grouped Structure):
+**Selected Section**:
+```
+Company A
+  ☑ Department 1
+  ☑ Department 2
+Company B
+  ☑ Department 4
+  ☑ Department 5
+```
+
+### Where It's Used
+
+1. **InternalAuditSchedules CreateOrEdit**:
+   - Department dual list box (Companies > Departments)
+   - Audit Criteria dual list box (Audit Types > Criteria)
+
+2. **Potential Use in Other Modules**:
+   - Any module using the Groupable-Searchable-Dual-Listbox-Transfer plugin
+   - Module already benefits from these changes automatically
+
+### Technical Details
+
+**Group Header HTML Structure**:
+```html
+<li class="transfer-double-selected-group-header" data-group-index="0">
+    <div class="group-header-label">
+        <strong>Company A</strong>
+    </div>
+    <ul class="transfer-double-selected-group-ul">
+        <li class="transfer-double-selected-list-li">
+            <div class="checkbox-group">
+                <input type="checkbox" value="1" class="checkbox-normal checkbox-selected-item-123">
+                <label>Department 1</label>
+            </div>
+        </li>
+        <!-- More items -->
+    </ul>
+</li>
+```
+
+**Key Features**:
+- `data-group-index` attribute tracks which group header belongs to which group
+- Existing group detection prevents duplicate headers
+- Empty group cleanup maintains clean UI
+- CSS provides visual hierarchy with indentation and styling
+
+### Testing Checklist
+
+When using or modifying the dual list box:
+- ✅ Items grouped on left side (available)
+- ✅ Items grouped on right side (selected)
+- ✅ Moving items maintains groups
+- ✅ Multiple selections from same group appear under one header
+- ✅ Selections from different groups show multiple headers
+- ✅ Moving items back removes them from groups
+- ✅ Empty groups are removed automatically
+- ✅ Group headers styled with gray background and green border
+- ✅ Items properly indented under groups
+- ✅ RTL mode: Border on right side, text right-aligned
+- ✅ RTL mode: Checkboxes on right side, proper indentation
+
+### Future Considerations
+
+- Plugin modifications are in vendor library (not project code)
+- Consider copying plugin to project-specific location if vendor updates needed
+- Current modifications are backward compatible - non-grouped data still works
+- CSS can be customized per module if different styling needed
+
+### Related Pattern
+
+**Remember for Future**: This pattern applies to any dual list box with hierarchical/grouped data. The plugin now automatically maintains structure on both sides.
+
+
+#### 3. RTL CSS Styles (Arabic Support)
+**File**: `src/GRC.Web.Mvc/wwwroot/lib/Groupable-Searchable-Dual-Listbox-Transfer/css/jquery.transfer-rtl.css`
+
+**Added RTL Styles** (Lines 389-443):
+```css
+/* Group header styling for RTL */
+[dir="rtl"] .transfer-double-selected-group-header .group-header-label {
+    background: #f0f0f0;
+    padding: 8px 12px;
+    border-right: 3px solid #4CAF50;  /* Border on RIGHT for RTL */
+    border-left: none;
+    text-align: right;  /* Right-align text */
+}
+
+/* Group items list for RTL */
+[dir="rtl"] .transfer-double-selected-group-ul {
+    list-style: none;
+    padding-right: 15px;  /* Padding on RIGHT for RTL */
+    padding-left: 0;
+}
+
+/* Fix checkbox positioning for RTL */
+[dir="rtl"] .transfer-double-selected-group-ul .checkbox-group label {
+    padding-right: 25px;
+    padding-left: 0;
+}
+
+[dir="rtl"] .transfer-double-selected-group-ul .checkbox-group label:before {
+    right: 0;
+    left: auto;
+}
+```
+
+**RTL Key Changes**:
+- Border moved from left to right (`border-right` instead of `border-left`)
+- Text aligned to right (`text-align: right`)
+- Padding/indentation moved from left to right (`padding-right` instead of `padding-left`)
+- Checkboxes positioned on right side
+- All rules scoped with `[dir="rtl"]` selector
+

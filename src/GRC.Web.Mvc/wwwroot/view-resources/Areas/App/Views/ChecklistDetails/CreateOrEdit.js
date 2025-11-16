@@ -1,393 +1,455 @@
 (function () {
     $(function () {
         var _checklistDetailsService = abp.services.app.checklistDetails;
-        var _checklistMastersService = abp.services.app.checklistMasters;
-        var _checklistSubClausesService = abp.services.app.checklistSubClauses;
-        var _checklistQuestionsService = abp.services.app.checklistQuestions;
 
-        var _$checklistDetailInformationForm = $('form[name=ChecklistDetailInformationsForm]');
-        _$checklistDetailInformationForm.validate();
+        var departments = []; // Will hold all departments from API
+        var departmentColumns = []; // Track added department columns
+        var currentProcessCell = null; // Track which cell is being edited for process selection
 
+        // Initialize
+        loadDepartments();
+        setupEventHandlers();
 
-        const $tableID = $('#table'); const $BTN = $('#export-btn'); const $EXPORT = $('#export');
-        const newTr = `<tr class="hide">
-  <td class="pt-3-half" contenteditable="true">Example</td>
-  <td class="pt-3-half" contenteditable="true">Example</td>
-  <td class="pt-3-half" contenteditable="true">Example</td>
-  <td class="pt-3-half" contenteditable="true">Example</td>
-  <td class="pt-3-half" contenteditable="true">Example</td>
-  <td class="pt-3-half">
-    <span class="table-up"
-      ><a href="#!" class="indigo-text"
-        ><i class="fas fa-long-arrow-alt-up" aria-hidden="true"></i></a
-    ></span>
-    <span class="table-down"
-      ><a href="#!" class="indigo-text"
-        ><i class="fas fa-long-arrow-alt-down" aria-hidden="true"></i></a
-    ></span>
-  </td>
-  <td>
-    <span class="table-remove"
-      ><button
-        type="button"
-        class="btn btn-danger btn-rounded btn-sm my-0 waves-effect waves-light"
-      >
-        Remove
-      </button></span
-    >
-  </td>
-</tr>`;
-        $('.table-add').on('click', 'i', () => {
-            const $clone = $tableID.find('tbody tr').last().clone(true).removeClass('hide table-line');
-            if ($tableID.find('tbody tr').length === 0) {
-                $('tbody').append(newTr);
-            }
-            $tableID.find('table').append($clone);
-        });
-        $tableID.on('click', '.table-remove', function () { $(this).parents('tr').detach(); });
-        $tableID.on('click', '.table-up', function () {
-            const $row = $(this).parents('tr');
-            if ($row.index() === 0) { return; } $row.prev().before($row.get(0));
-        });
-        $tableID.on('click', '.table-down', function () {
-            const $row = $(this).parents('tr');
-            $row.next().after($row.get(0));
-        }); // A few jQuery helpers for exporting only jQuery.fn.pop = [].pop;
-
-        jQuery.fn.shift = [].shift; $BTN.on('click', () => {
-            const $rows = $tableID.find('tr:not(:hidden)'); const headers = []; const data = []; // Get the headers(add special header logic here) 
-            $($rows.shift()).find('th:not(:empty)').each(function () {
-                headers.push($(this).text().toLowerCase());
-            }); // Turn all existing rows into a loopable array
-            $rows.each(function () {
-                const $td = $(this).find('td'); const h = {}; // Use the headers from earlier to name our hash keys 
-                headers.forEach((header, i) => {
-                    h[header] =
-                        $td.eq(i).text();
-                }); data.push(h);
-            }); // Output the result
-            $EXPORT.text(JSON.stringify(data));
-        });
-
-        $('.date-picker').datetimepicker({
-            locale: abp.localization.currentLanguage.name,
-            format: 'L'
-        });
-        $(".select2").select2();
-        //   $("#ChecklistMaster_ManagementSystemTypeId,.selectpicker").selectpicker()
-
-        var $repeater = $('.repeater').repeater({
-            repeaters: [{
-                selector: '.inner-repeater',
-                show: function () {
-                    //$(this).find("select").select2()
-
-                    //    $('.select2-container').remove();
-                    //$(".sel").each(function () {
-
-                    //    $('.sel').select2();
-                    //    $('.select2-container').css('width', '100%');
-
-                    //});
-
-                    $(this).slideDown();
-                },
-
-                hide: function (deleteElement) {
-                    debugger;
-                    var params = [this];
-                    var id = $(this).find("a")[1].id;
-
-                    abp.message.confirm(
-                        '',
-                        app.localize('AreYouSure'),
-                        function (isConfirmed) {
-                            if (isConfirmed) {
-                                debugger
-                                _checklistMastersService.delete({
-                                    id: checklistMaster.id
-                                }).done(function () {
-                                    $(this).slideUp(deleteElement);
-                                    abp.notify.success(app.localize('SuccessfullyDeleted'));
-                                });
-                            }
-                        }
-                    );
-                    //if (confirm('Are you sure you want to delete this element?')) {
-                    //    $(this).slideUp(deleteElement);
-                    //}
-                },
-                repeaters: [{
-                    // (Required)
-                    // Specify the jQuery selector for this nested repeater
-                    selector: '.inner-repeater1',
-                    ready: function () {
-                        //$('.select2-container').remove();
-                        //$('.sel').select2({
-                        //    placeholder: "Placeholder text",
-                        //    allowClear: true
-                        //});
-                        //  $('.select2-container').css('width', '100%');
-                    },
-                    show: function () {
-
-                        // $(".selectpicker").selectpicker()
-                        //$(this).find("select").select2()
-
-                        //    $('.select2-container').remove();
-                        //$(".sel").each(function () {
-
-                        //    $('.sel').select2();
-                        //    $('.select2-container').css('width', '100%');
-
-                        //});
-
-                        $(this).slideDown();
-                        //$('.select2-container').remove();
-                        //$('.sel').select2({
-                        //    placeholder: "Placeholder text",
-                        //    allowClear: true
-                        //});
-                        //$('.select2-container').css('width', '100%');
-                    },
-
-                    hide: function (deleteElement) {
-                        debugger;
-                        var params = [this];
-                        var id = $(this).find("a")[1].id;
-
-                        abp.message.confirm(
-                            '',
-                            app.localize('AreYouSure'),
-                            function (isConfirmed) {
-                                if (isConfirmed) {
-                                    debugger
-                                    _checklistSubClausesService.delete({
-                                        id: checklistSubClause.id
-                                    }).done(function () {
-                                        $(this).slideUp(deleteElement);
-                                        abp.notify.success(app.localize('SuccessfullyDeleted'));
-                                    });
-                                }
-                            }
-                        );
-                        //if (confirm('Are you sure you want to delete this element?')) {
-                        //    $(this).slideUp(deleteElement);
-                        //}
-                    },
-                }]
-            }],
-            show: function () {
-
-
-                $(this).slideDown();
-            },
-
-            hide: function (deleteElement) {
-                debugger;
-                var params = [this];
-                var id = $(this).find("a")[1].id;
-
-                abp.message.confirm(
-                    '',
-                    app.localize('AreYouSure'),
-                    function (isConfirmed) {
-                        if (isConfirmed) {
-                            debugger
-                            _checklistQuestionsService.delete({
-                                id: checklistQuestion.id
-                            }).done(function () {
-                                $(this).slideUp(deleteElement);
-                                abp.notify.success(app.localize('SuccessfullyDeleted'));
-                            });
-                        }
-                    }
-                );
-                //if (confirm('Are you sure you want to delete this element?')) {
-                //    $(this).slideUp(deleteElement);
-                //}
-            }
-        });
-
-
-
-        function save(successCallback) {
-            $('html, body').animate({
-                'scrollTop': $(".anidiv").offset().top
-            }, 500);
-            if (!_$checklistDetailInformationForm.valid()) {
-                return;
-            }
-            if (!(document.getElementById('IsProcess').checked) && !(document.getElementById('IsClause').checked)) {
-                abp.notify.warn(app.localize('SelecttheChecklistType'));
-
-                return;
-            }
-            ChecklistMasters = [];
-            debugger;
-            var checklistDetail = _$checklistDetailInformationForm.serializeFormToObject();
-            var table = document.getElementById('checklist');
-            var rowCount = $("#checklist tr").length;
-            var colCount = $("#checklist tr th").length;
-            var OrProcess = []
-            var a = -1;
-            var b = -1;
-            var c = -1;
-            var d = 0;
-            for (var i = 0; i < 1; i++) {
-                for (var jw = 6; jw < colCount; jw++) {
-                    var OrProcessjson = {}
-
-                    OrProcessjson["OrganizationProcessName"] = table.rows[i].cells[jw].innerHTML;
-                    OrProcess.push(OrProcessjson);
-
-                }
-            }
-            var jsonCL = {};
-            var havequestions = false;
-
-            //  json["MainClauseTitle"] = checklistDetail.Repeated0[i].MainClauseTitle || '';
-
-            for (var i = 1; i < rowCount; i++) {
-
-                if (table.rows[i].cells[0].innerHTML != "") {
-                    checklistDetail.ChecklistName = table.rows[i].cells[0].innerHTML;
-                    checklistDetail.Description = table.rows[i].cells[1].innerHTML;
-
-                }
-
-                for (var w = 2; w < colCount; w++) {
-                    debugger;
-
-                    if (w == 2) {
-                        if (table.rows[i].cells[w].innerHTML != "") {
-                            a++;
-                            var jsonCM = {};
-                            jsonCM["MainClauseTitle"] = table.rows[i].cells[w].innerHTML;
-                            ChecklistMasters.push(jsonCM);
-                            ChecklistSubClause = [];
-                            b = -1;
-                        }
-                    }
-                    if (w == 3) {
-                        if (table.rows[i].cells[w].innerHTML != "") {
-                            b++;
-                            var jsonSC = {};
-                            jsonSC["SubClause"] = table.rows[i].cells[w].innerHTML;
-                            ChecklistSubClause.push(jsonSC);
-                            ChecklistMasters[a].ChecklistSubClauses = ChecklistSubClause;
-                            ChecklistQuestion = [];
-                            c = -1
-                        }
-                    }
-                    $('#checklist').find('tr:eq(' + i + ')').find('td:gt(4)').each(function (c, cell) {
-                        if ($(cell).text() != "")
-                            havequestions = true;
-                    })
-                    if (havequestions) {
-                        if (w >= 4) {
-                            //  if (table.rows[i].cells[w].innerHTML != "") {
-                            var jsonQ = {};
-                            if (w == 4 && table.rows[i].cells[5].innerHTML != "") {
-                                jsonQ["Question"] = table.rows[i].cells[4].innerHTML;
-                                jsonQ["IsClauseQuestion"] = true;
-
-                                ChecklistQuestion.push(jsonQ);
-                                ChecklistMasters[a].ChecklistSubClauses[b].ChecklistQuestions = ChecklistQuestion;
-                            }
-                            else if (w > 5 && table.rows[i].cells[w].innerHTML != "" && table.rows[i].cells[5].innerHTML == "") {
-                                jsonQ["Question"] = table.rows[i].cells[4].innerHTML;
-                                jsonQ["IsClauseQuestion"] = false;
-                                ChecklistQuestion.push(jsonQ);
-                                ChecklistMasters[a].ChecklistSubClauses[b].ChecklistQuestions = ChecklistQuestion;
-                            }
-                            SelectedChecklistQuestionOrganizationProcess = [];
-                            if ((w == 4 && table.rows[i].cells[5].innerHTML != "") || (w > 5 && table.rows[i].cells[w].innerHTML != "" && table.rows[i].cells[5].innerHTML == "")) {
-                                c++;
-
-                            }
-                            //  }
-                        }
-                        if (w > 5 && w < colCount) {
-                            if (table.rows[i].cells[w].innerHTML != "") {
-                                var jsonOP = {};
-
-                                jsonOP["OrganizationProcessId"] = $("#j-" + w).data("id");
-                                jsonOP["OrganizationProcessName"] = table.rows[0].cells[w].innerHTML;
-
-                                SelectedChecklistQuestionOrganizationProcess.push(jsonOP);
-                                ChecklistMasters[a].ChecklistSubClauses[b].ChecklistQuestions[c].ChecklistQuestionOrganizationProcesses = SelectedChecklistQuestionOrganizationProcess;
-                            }
-                        }
-                    }
-                    //else {
-                    //    break;
-                    //}
-                }
-            }
-            //for (i in checklistDetail.Repeated0) {
-            //    var json = {};
-            //    json["MainClauseTitle"] = checklistDetail.Repeated0[i].MainClauseTitle || '';
-            //    ChecklistMasters.push(json);
-            //    ChecklistSubClause = [];
-
-            //    for (j in checklistDetail.Repeated0[i].Repeated1) {
-            //        var json1 = {};
-            //        json1["SubClause"] = checklistDetail.Repeated0[i].Repeated1[j].ClauseNo || '';
-            //        ChecklistSubClause.push(json1);
-            //        ChecklistMasters[i].ChecklistSubClauses = ChecklistSubClause;
-            //        ChecklistQuestion = [];
-
-            //        for (k in checklistDetail.Repeated0[i].Repeated1[j].Repeated2) {
-            //            var json2 = {};
-            //            json2["Question"] = checklistDetail.Repeated0[i].Repeated1[j].Repeated2[k].Question || '';
-            //            ChecklistQuestion.push(json2);
-            //            ChecklistMasters[i].ChecklistSubClauses[j].ChecklistQuestions = ChecklistQuestion;
-            //            SelectedChecklistQuestionOrganizationProcess = [];
-            //            for (l in checklistDetail.Repeated0[i].Repeated1[j].Repeated2[k].OrganizationProcess) {
-            //                var json3 = {};
-            //                json3["OrganizationProcessId"] = checklistDetail.Repeated0[i].Repeated1[j].Repeated2[k].OrganizationProcess[l] || '';
-            //                SelectedChecklistQuestionOrganizationProcess.push(json3);
-            //                ChecklistMasters[i].ChecklistSubClauses[j].ChecklistQuestions[k].ChecklistQuestionOrganizationProcesses = SelectedChecklistQuestionOrganizationProcess;
-            //            }
-            //        }
-            //    }
-            //}
-            checklistDetail.ChecklistMasters = ChecklistMasters;
-            checklistDetail.OrganizationProcesses = OrProcess;
-
-            //    checklistDetail.Jsonstring = JSON.stringify(ChecklistMasters);
-            abp.ui.setBusy();
-            _checklistDetailsService.createOrEdit(
-                checklistDetail
-            ).done(function () {
-                abp.notify.info(app.localize('SavedSuccessfully'));
-                abp.event.trigger('app.createOrEditChecklistDetailModalSaved');
-
-                if (typeof (successCallback) === 'function') {
-                    successCallback();
-                }
-            }).always(function () {
-                abp.ui.clearBusy();
+        // Load departments from API
+        function loadDepartments() {
+            _checklistDetailsService.getAllDepartmentsForLookup().done(function (result) {
+                departments = result;
             });
-        };
-
-        function clearForm() {
-            _$checklistDetailInformationForm[0].reset();
         }
 
-        $('#saveBtn').click(function () {
-            save(function () {
-                window.location = "/App/InternalAuditSchedules/Setup";
-            });
-        });
+        // Setup all event handlers
+        function setupEventHandlers() {
+            // Checkbox change handlers
+            $('#IsClause').change(handleClauseCheckboxChange);
+            $('#IsProcess').change(handleProcessCheckboxChange);
 
-        $('#saveAndNewBtn').click(function () {
-            save(function () {
-                if (!$('input[name=id]').val()) {//if it is create page
-                    clearForm();
+            // Button handlers
+            $('#addRowBtn').click(addNewRow);
+            $('#addDepartmentBtn').click(showDepartmentAutocomplete);
+            $('#saveBtn').click(saveChecklist);
+
+            // Initialize table visibility
+            handleClauseCheckboxChange();
+            handleProcessCheckboxChange();
+        }
+
+        // Handle Clause checkbox change
+        function handleClauseCheckboxChange() {
+            var isClauseChecked = $('#IsClause').is(':checked');
+
+            if (isClauseChecked) {
+                // Show table and toolbar
+                $('#tableToolbar').show();
+                $('#checklistTableContainer').show();
+
+                // Add Select Clause column if not exists
+                if ($('.clause-column-header').length === 0) {
+                    $('#tableHeaderRow').append('<th class="clause-column-header" style="width: 100px;">Select Clause</th>');
+
+                    // Add clause cells to existing rows
+                    $('#checklistTableBody tr').each(function() {
+                        $(this).append('<td class="clause-cell" data-selected="false"></td>');
+                    });
+                }
+            } else {
+                // Remove Select Clause column
+                $('.clause-column-header').remove();
+                $('.clause-cell').remove();
+
+                // Hide table if process is also unchecked
+                if (!$('#IsProcess').is(':checked')) {
+                    $('#tableToolbar').hide();
+                    $('#checklistTableContainer').hide();
+                }
+            }
+        }
+
+        // Handle Process checkbox change
+        function handleProcessCheckboxChange() {
+            var isProcessChecked = $('#IsProcess').is(':checked');
+
+            if (isProcessChecked) {
+                // Show table, toolbar, and add department button
+                $('#tableToolbar').show();
+                $('#checklistTableContainer').show();
+                $('#addDepartmentBtn').show();
+            } else {
+                // Hide add department button and remove all department columns
+                $('#addDepartmentBtn').hide();
+                removeDepartmentColumns();
+
+                // Hide table if clause is also unchecked
+                if (!$('#IsClause').is(':checked')) {
+                    $('#tableToolbar').hide();
+                    $('#checklistTableContainer').hide();
+                }
+            }
+        }
+
+        // Remove all department columns
+        function removeDepartmentColumns() {
+            $('.dept-column-header').remove();
+            $('.process-cell').remove();
+            departmentColumns = [];
+        }
+
+        // Add new row to table
+        function addNewRow() {
+            var isClauseChecked = $('#IsClause').is(':checked');
+            var rowIndex = $('#checklistTableBody tr').length;
+
+            var rowHtml = '<tr data-row-index="' + rowIndex + '">';
+
+            // Actions column
+            rowHtml += '<td style="text-align: center;">';
+            rowHtml += '<button type="button" class="btn btn-sm btn-danger remove-row-btn" title="Remove Row">';
+            rowHtml += '<i class="fa fa-trash"></i>';
+            rowHtml += '</button>';
+            rowHtml += '</td>';
+
+            // Main Clause, Sub Clause, Questions (editable)
+            rowHtml += '<td contenteditable="true" class="main-clause-cell"></td>';
+            rowHtml += '<td contenteditable="true" class="sub-clause-cell"></td>';
+            rowHtml += '<td contenteditable="true" class="question-cell"></td>';
+
+            // Select Clause column (if clause mode)
+            if (isClauseChecked) {
+                rowHtml += '<td class="clause-cell" data-selected="false"></td>';
+            }
+
+            // Department columns (if process mode)
+            departmentColumns.forEach(function(dept) {
+                rowHtml += '<td class="process-cell" data-dept-id="' + dept.id + '" data-process-ids=""></td>';
+            });
+
+            rowHtml += '</tr>';
+
+            $('#checklistTableBody').append(rowHtml);
+
+            // Attach event handlers to new row
+            attachRowEventHandlers($('#checklistTableBody tr:last'));
+        }
+
+        // Attach event handlers to a row
+        function attachRowEventHandlers($row) {
+            // Remove row button
+            $row.find('.remove-row-btn').click(function() {
+                $row.remove();
+            });
+
+            // Clause cell click
+            $row.find('.clause-cell').click(function() {
+                toggleClauseSelection($(this));
+            });
+
+            // Process cell click
+            $row.find('.process-cell').click(function() {
+                showProcessDropdown($(this));
+            });
+        }
+
+        // Toggle clause selection (X mark)
+        function toggleClauseSelection($cell) {
+            var isSelected = $cell.data('selected') === 'true';
+
+            if (isSelected) {
+                $cell.html('');
+                $cell.data('selected', 'false');
+            } else {
+                $cell.html('<span class="selected-clause-badge">✓</span>');
+                $cell.data('selected', 'true');
+            }
+        }
+
+        // Show department autocomplete
+        function showDepartmentAutocomplete() {
+            // Create autocomplete input
+            var autocompleteHtml = '<div class="dept-autocomplete-container">';
+            autocompleteHtml += '<input type="text" class="form-control form-control-sm" id="deptAutocompleteInput" placeholder="Type to search department...">';
+            autocompleteHtml += '<div class="dept-autocomplete-results" id="deptAutocompleteResults"></div>';
+            autocompleteHtml += '</div>';
+
+            abp.message.info('', 'Add Department', {
+                html: autocompleteHtml,
+                buttons: {
+                    cancel: {
+                        text: 'Cancel',
+                        className: 'btn-secondary'
+                    }
                 }
             });
-        });
+
+            // Setup autocomplete behavior
+            setTimeout(function() {
+                setupDepartmentAutocomplete();
+            }, 100);
+        }
+
+        // Setup department autocomplete behavior
+        function setupDepartmentAutocomplete() {
+            var $input = $('#deptAutocompleteInput');
+            var $results = $('#deptAutocompleteResults');
+
+            $input.on('input', function() {
+                var searchTerm = $(this).val().toLowerCase();
+
+                if (searchTerm.length < 2) {
+                    $results.hide();
+                    return;
+                }
+
+                var filteredDepts = departments.filter(function(dept) {
+                    return dept.displayText.toLowerCase().indexOf(searchTerm) !== -1;
+                });
+
+                if (filteredDepts.length > 0) {
+                    var resultsHtml = '';
+                    filteredDepts.forEach(function(dept) {
+                        resultsHtml += '<div class="dept-autocomplete-item" data-dept-id="' + dept.id + '" data-dept-name="' + dept.displayText + '">';
+                        resultsHtml += dept.displayText;
+                        resultsHtml += '</div>';
+                    });
+
+                    $results.html(resultsHtml).show();
+
+                    // Click handler for autocomplete items
+                    $('.dept-autocomplete-item').click(function() {
+                        var deptId = $(this).data('dept-id');
+                        var deptName = $(this).data('dept-name');
+                        addDepartmentColumn(deptId, deptName);
+                        $('.bootbox').modal('hide');
+                    });
+                } else {
+                    $results.hide();
+                }
+            });
+
+            $input.focus();
+        }
+
+        // Add department column to table
+        function addDepartmentColumn(deptId, deptName) {
+            // Check if department already added
+            if (departmentColumns.some(function(d) { return d.id === deptId; })) {
+                abp.notify.warn('Department already added');
+                return;
+            }
+
+            departmentColumns.push({ id: deptId, name: deptName });
+
+            // Add header
+            var headerHtml = '<th class="dept-column-header department-header" data-dept-id="' + deptId + '">';
+            headerHtml += deptName;
+            headerHtml += '<button type="button" class="btn btn-xs btn-danger remove-dept-btn" data-dept-id="' + deptId + '" title="Remove Department">';
+            headerHtml += '<i class="fa fa-times"></i>';
+            headerHtml += '</button>';
+            headerHtml += '</th>';
+
+            $('#tableHeaderRow').append(headerHtml);
+
+            // Add cells to existing rows
+            $('#checklistTableBody tr').each(function() {
+                var cellHtml = '<td class="process-cell" data-dept-id="' + deptId + '" data-process-ids=""></td>';
+                $(this).append(cellHtml);
+
+                // Attach click handler
+                $(this).find('.process-cell:last').click(function() {
+                    showProcessDropdown($(this));
+                });
+            });
+
+            // Attach remove button handler
+            $('.remove-dept-btn[data-dept-id="' + deptId + '"]').click(function() {
+                removeDepartmentColumn(deptId);
+            });
+        }
+
+        // Remove department column
+        function removeDepartmentColumn(deptId) {
+            // Remove from array
+            departmentColumns = departmentColumns.filter(function(d) { return d.id !== deptId; });
+
+            // Remove header
+            $('.dept-column-header[data-dept-id="' + deptId + '"]').remove();
+
+            // Remove cells
+            $('.process-cell[data-dept-id="' + deptId + '"]').remove();
+        }
+
+        // Show process dropdown for a cell
+        function showProcessDropdown($cell) {
+            var deptId = $cell.data('dept-id');
+            currentProcessCell = $cell;
+
+            // Load processes for this department
+            _checklistDetailsService.getProcessesByDepartment(deptId).done(function(processes) {
+                if (processes.length === 0) {
+                    abp.notify.info('No processes found for this department');
+                    return;
+                }
+
+                // Get currently selected process IDs
+                var selectedIds = ($cell.data('process-ids') || '').split(',').filter(function(id) { return id !== ''; });
+
+                // Create dropdown HTML
+                var dropdownHtml = '<div style="max-height: 300px; overflow-y: auto;">';
+                processes.forEach(function(process) {
+                    var isChecked = selectedIds.indexOf(process.id.toString()) !== -1;
+                    dropdownHtml += '<div class="custom-control custom-checkbox">';
+                    dropdownHtml += '<input type="checkbox" class="custom-control-input process-checkbox" id="proc_' + process.id + '" value="' + process.id + '" ' + (isChecked ? 'checked' : '') + '>';
+                    dropdownHtml += '<label class="custom-control-label" for="proc_' + process.id + '">' + process.processName + '</label>';
+                    dropdownHtml += '</div>';
+                });
+                dropdownHtml += '</div>';
+
+                abp.message.info('', 'Select Processes', {
+                    html: dropdownHtml,
+                    buttons: {
+                        cancel: {
+                            text: 'Cancel',
+                            className: 'btn-secondary'
+                        },
+                        ok: {
+                            text: 'Save',
+                            className: 'btn-primary',
+                            callback: function() {
+                                saveProcessSelection();
+                            }
+                        }
+                    }
+                });
+            });
+        }
+
+        // Save selected processes
+        function saveProcessSelection() {
+            var selectedIds = [];
+            var selectedNames = [];
+
+            $('.process-checkbox:checked').each(function() {
+                selectedIds.push($(this).val());
+                selectedNames.push($(this).next('label').text());
+            });
+
+            // Update cell data
+            currentProcessCell.data('process-ids', selectedIds.join(','));
+
+            // Update cell display
+            if (selectedIds.length > 0) {
+                var tagsHtml = '<div class="process-tags">';
+                selectedNames.forEach(function(name) {
+                    tagsHtml += '<span class="process-tag">' + name + '</span>';
+                });
+                tagsHtml += '</div>';
+                currentProcessCell.html(tagsHtml);
+            } else {
+                currentProcessCell.html('');
+            }
+        }
+
+        // Save checklist
+        function saveChecklist() {
+            var checklistData = collectChecklistData();
+
+            if (!validateChecklistData(checklistData)) {
+                return;
+            }
+
+            abp.ui.setBusy();
+
+            _checklistDetailsService.createOrEdit(checklistData).done(function() {
+                abp.notify.success('Checklist saved successfully');
+                window.location.href = '/App/InternalAuditSchedules/Setup';
+            }).always(function() {
+                abp.ui.clearBusy();
+            });
+        }
+
+        // Collect all checklist data
+        function collectChecklistData() {
+            var checklistId = $('#ChecklistDetailInformationsForm input[name="id"]').val() || null;
+
+            // Build JSON structure
+            var jsonData = {
+                isClause: $('#IsClause').is(':checked'),
+                isProcess: $('#IsProcess').is(':checked'),
+                departments: [],
+                rows: []
+            };
+
+            // Add departments
+            departmentColumns.forEach(function(dept) {
+                jsonData.departments.push({
+                    id: dept.id,
+                    name: dept.name
+                });
+            });
+
+            // Add rows
+            $('#checklistTableBody tr').each(function() {
+                var $row = $(this);
+                var mainClause = $row.find('.main-clause-cell').text().trim();
+                var subClause = $row.find('.sub-clause-cell').text().trim();
+                var question = $row.find('.question-cell').text().trim();
+
+                if (!question) return; // Skip empty rows
+
+                var rowData = {
+                    mainClause: mainClause,
+                    subClause: subClause,
+                    question: question,
+                    isClauseSelected: false,
+                    processes: []
+                };
+
+                // Get clause selection
+                if (jsonData.isClause) {
+                    rowData.isClauseSelected = $row.find('.clause-cell').data('selected') === 'true';
+                }
+
+                // Get process selections per department
+                if (jsonData.isProcess) {
+                    $row.find('.process-cell').each(function() {
+                        var deptId = $(this).data('dept-id');
+                        var processIds = $(this).data('process-ids') || '';
+
+                        if (processIds) {
+                            rowData.processes.push({
+                                departmentId: deptId,
+                                processIds: processIds
+                            });
+                        }
+                    });
+                }
+
+                jsonData.rows.push(rowData);
+            });
+
+            // Return DTO structure
+            return {
+                id: checklistId,
+                checklistName: $('#ChecklistDetailInformationsForm input[name="ChecklistName"]').val(),
+                description: $('#ChecklistDetailInformationsForm input[name="Description"]').val(),
+                isClause: jsonData.isClause,
+                isProcess: jsonData.isProcess,
+                jsonData: JSON.stringify(jsonData)
+            };
+        }
+
+        // Validate checklist data
+        function validateChecklistData(data) {
+            if (!data.isClause && !data.isProcess) {
+                abp.notify.warn('Please select at least one mode (Clause or Process)');
+                return false;
+            }
+
+            var jsonData = JSON.parse(data.jsonData);
+            if (jsonData.rows.length === 0) {
+                abp.notify.warn('Please add at least one question');
+                return false;
+            }
+
+            return true;
+        }
     });
 })();

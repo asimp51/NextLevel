@@ -8,40 +8,11 @@
         var _modalForm;
 
         // State
-        var _currentCulture = abp.localization.currentCulture.name;
         var _dateRangeCounter = 0;
         var _sourceAuditId = 0;
 
         // Constants
         var DATE_FORMAT = 'DD/MM/YYYY';
-        var LOCALES = {
-            en: {
-                format: DATE_FORMAT,
-                separator: ' - ',
-                applyLabel: 'Apply',
-                cancelLabel: 'Cancel',
-                fromLabel: 'From',
-                toLabel: 'To',
-                customRangeLabel: 'Custom',
-                weekLabel: 'W',
-                daysOfWeek: moment.weekdaysMin(),
-                monthNames: moment.monthsShort(),
-                firstDay: moment.localeData().firstDayOfWeek()
-            },
-            ar: {
-                format: DATE_FORMAT,
-                separator: ' - ',
-                applyLabel: 'تطبيق',
-                cancelLabel: 'إلغاء',
-                fromLabel: 'من',
-                toLabel: 'إلى',
-                customRangeLabel: 'مخصص',
-                weekLabel: 'أسبوع',
-                daysOfWeek: ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'],
-                monthNames: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
-                firstDay: 6
-            }
-        };
 
         // DOM Selectors
         var SELECTORS = {
@@ -67,12 +38,10 @@
 
         // Public methods - ASP.NET Zero Modal Lifecycle
         this.init = function (modalManager, sourceAuditId) {
-            debugger
             _modalManager = modalManager;
             _modalForm = _modalManager.getModal().find(SELECTORS.FORM);
             _sourceAuditId = sourceAuditId;
 
-            _initializeCulture();
             _initializeFormValidation();
             _initializeEventHandlers();
             _resetForm();
@@ -93,11 +62,7 @@
         };
 
         // Private methods
-        function _initializeCulture() {
-            if (_currentCulture === 'ar') {
-                moment.locale('ar');
-            }
-        }
+        // Note: Culture initialization is now handled by the helper function
 
         function _initializeFormValidation() {
             _modalForm.validate({
@@ -126,15 +91,14 @@
         }
 
         function _loadSourceAuditData() {
-            debugger
             _internalAuditSchedulesService.getAuditTemplateData({
                 id: _sourceAuditId.sourceAuditId
-                            }).done(function (result) {
-                    _populateSourceAuditFields(result);
-                })
-                .fail(function (error) {
-                    abp.notify.error(app.localize('FailedToLoadAuditData'));
-                });
+            }).done(function (result) {
+                _populateSourceAuditFields(result);
+            })
+            .fail(function (error) {
+                abp.notify.error(app.localize('FailedToLoadAuditData'));
+            });
         }
 
         function _populateSourceAuditFields(auditData) {
@@ -177,21 +141,16 @@
         }
 
         function _initializeDateRangePicker(dateRangeId) {
-            var $datePicker = $('#' + dateRangeId);
-            var options = {
-                locale: LOCALES[_currentCulture] || LOCALES.en,
-                autoUpdateInput: false
-            };
+            // Initialize using the unified helper function
+            app.initDateRangePicker('#' + dateRangeId, {
+                timePicker: false,
+                showDropdowns: true,
+                allowFutureDate: true
+            });
 
-            if (_currentCulture === 'ar') {
-                options.isRTL = true;
-            }
-
-            $datePicker.daterangepicker(options);
-
-            // Event handlers for date range picker
-            $datePicker.on('apply.daterangepicker', _onDateRangeApplied);
-            $datePicker.on('cancel.daterangepicker', _onDateRangeCancelled);
+            // Custom event handlers for this modal
+            $('#' + dateRangeId).on('apply.daterangepicker', _onDateRangeApplied);
+            $('#' + dateRangeId).on('cancel.daterangepicker', _onDateRangeCancelled);
         }
 
         function _onDateRangeApplied(ev, picker) {

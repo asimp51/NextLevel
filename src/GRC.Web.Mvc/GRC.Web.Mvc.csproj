@@ -900,6 +900,7 @@
     <None Include="Areas\App\Views\ChecklistDetails\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\ChecklistDetails\Index.cshtml" />
     <None Include="Areas\App\Views\ChecklistDetails\ViewChecklistDetail.cshtml" />
+    <None Include="Areas\App\Views\ChecklistDetails\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\ChecklistDetails\_GetAuditPlanChecklistModel.cshtml" />
     <None Include="Areas\App\Views\ChecklistMasters\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\ChecklistMasters\Index.cshtml" />

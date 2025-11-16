@@ -1,0 +1,283 @@
+﻿
+@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.InternalAuditPlans
+@using GRC.Web.Areas.App.Startup
+@model CreateOrEditInternalAuditPlanViewModel
+@using GRC.Web.TagHelpers
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.InternalAuditSchedules;
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/InternalAuditPlans/CreateOrEdit.js" asp-append-version="true"></script>
+
+}
+
+<div class="subheader">
+    <h1 class="subheader-title">
+        <a href="/App/InternalAuditSchedules"> <i class="subheader-icon fal fa-pen"></i>@L("InternalAuditPlan")</a>
+        <small>
+            @(Model.IsEditMode ? (L("EditInternalAuditPlan")) : L("CreateNewInternalAuditPlan"))
+        </small>
+    </h1>
+    <a href="\App\InternalAuditSchedules\Index" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fal fa-arrow-left"></i> @L("Home")</a>
+
+</div>
+<div class="border row">
+    <div class="col-lg-12 ml-6 mt-4">
+        @* Companies Section *@
+        <div class="mb-3">
+            <label class="form-label font-weight-bold">@L("Companies")</label>
+            <div class="mt-2" style="display: flex; flex-wrap: wrap; gap: 0.25rem;">
+                @if (!string.IsNullOrEmpty(Model.MemberedCompanies))
+                {
+                    foreach (var company in Model.MemberedCompanies.Split(new[] { ", " }, StringSplitOptions.RemoveEmptyEntries))
+                    {
+                        <span class="badge badge-success badge-pill p-2" style="display: inline-flex; align-items: center; gap: 0.25rem;">
+                            <i class="fal fa-industry"></i><span>@company</span>
+                        </span>
+                    }
+                }
+                else
+                {
+                    <span class="text-muted">@L("NoCompaniesSelected")</span>
+                }
+            </div>
+        </div>
+
+        @* Departments Section *@
+        @if (Model.InternalAuditSchedule.AuditTypeId != 6)
+        {
+            <div class="mb-3">
+                <label class="form-label font-weight-bold">@L("Departments")</label>
+                <div class="mt-2" style="display: flex; flex-wrap: wrap; gap: 0.25rem;">
+                    @if (!string.IsNullOrEmpty(Model.MemberedOrganizationUnits))
+                    {
+                        foreach (var dept in Model.MemberedOrganizationUnits.Split(new[] { ", " }, StringSplitOptions.RemoveEmptyEntries))
+                        {
+                            <span class="badge badge-primary badge-pill p-2" style="display: inline-flex; align-items: center; gap: 0.25rem;">
+                                <i class="fal fa-building"></i><span>@dept</span>
+                            </span>
+                        }
+                    }
+                    else
+                    {
+                        <span class="text-muted">@L("NoDepartmentsSelected")</span>
+                    }
+                </div>
+            </div>
+        }
+
+        <div class="mb-3">
+            <label class="form-label font-weight-bold">@L("AuditCriteria")</label>
+            <div class="mt-2" style="display: flex; flex-wrap: wrap; gap: 0.25rem;">
+                @if (!string.IsNullOrEmpty(Model.MemberedAuditCriteria))
+                {
+                    foreach (var criteria in Model.MemberedAuditCriteria.Split(new[] { ", " }, StringSplitOptions.RemoveEmptyEntries))
+                    {
+                        <span class="badge badge-info badge-pill p-2" style="display: inline-flex; align-items: center; gap: 0.25rem;">
+                            <i class="fal fa-check-circle"></i><span>@criteria</span>
+                        </span>
+                    }
+                }
+                else
+                {
+                    <span class="text-muted">@L("NoAuditCriteriaSelected")</span>
+                }
+            </div>
+        </div>
+        
+
+        <div class="row">
+
+            <div class="col-md-8">
+
+                <form name="InternalAuditPlanInformationsForm" role="form" novalidate>
+                    @if (Model.IsEditMode)
+                    {
+                        <input type="hidden" id="id" name="id" value="@Model.InternalAuditPlan.Id" />
+                        <input type="hidden" id="isEdit" value="@Model.IsEditMode" />
+
+                    }
+                    else
+                    {
+                        <input type="hidden" id="id" name="id" value="" />
+                        <input type="hidden" id="isEdit" value="@Model.IsEditMode" />
+
+                    }
+                    <div style="display:none" name="templateMRM" id="templateMRM"></div>
+
+                    <input type="hidden" id="TotalActivities" name="TotalActivities" value="@Model.InternalAuditPlan.TotalActivities" />
+
+                    <input type="hidden" id="InternalAuditPlan_InternalAuditScheduleId" name="InternalAuditScheduleId" value="@Model.InternalAuditSchedule.Id" />
+
+                    <div class="form-row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" for="InternalAuditPlan_DateRange">@L("AuditPeriod")<span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text fs-sm">
+                                        <i class="fal fa-calendar"></i>
+                                    </span>
+                                </div>
+                                <input class="form-control form-control-sm date-range-picker"
+                                       id="InternalAuditPlan_DateRange"
+                                       required
+                                       placeholder="@L("SelectDateRange")"
+                                       type="text"
+                                       value="" />
+                            </div>
+                            <!-- Hidden fields for form serialization -->
+                            <input type="hidden" id="InternalAuditPlan_StartDate" name="startDate" value="@Model.InternalAuditPlan.StartDate" />
+                            <input type="hidden" id="InternalAuditPlan_EndDate" name="endDate" value="@Model.InternalAuditPlan.EndDate" />
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            <label class="form-label" for="ManagementReview_StartTime">@L("ManDays")<span class="text-danger">*</span></label>
+
+                            <input class="form-control form-control-sm" id="InternalAuditPlan_ManDays" required type="number" name="manDays" value="@(Model.InternalAuditPlan.ManDays==0 ? "" : Model.InternalAuditPlan.ManDays.ToString())" />
+
+                        </div>
+
+                    </div>
+                    <div class="form-row">
+
+                        <div class="col-md-8 mb-3">
+                            <label class="form-label" for="ManagementReview_StartTime">@L("LeadAuditor")<span class="text-danger">*</span></label>
+                          @Html.DropDownListFor(c=>c.MemberedAuditor,(IEnumerable<SelectListItem>)Model.Auditor , @L("SelectAUser") , new { @class = "form-control select2", @required = "required" ,@id = "MemberedAuditor" })
+
+@*                             <select id="MemberedAuditor" name="MemberedAuditor[]" class="form-control form-control-sm select2" required="required">
+                                <option value="">@L("SelectLeadAuditor")</option>
+
+                                @foreach (var flag in Model.Auditor)
+                                {
+
+                                    if (Model.MemberedAuditor != null && Model.MemberedAuditor.Contains(flag.Id))
+                                    {
+                                        <option value="@flag.Id" selected="selected" title="@flag.ProfilePictureId">@flag.FullName</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@flag.Id" title="@flag.ProfilePictureId">@flag.FullName</option>
+
+                                    }
+
+                                }
+                            </select>
+ *@                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="col-md-8 mb-3">
+                            <label class="form-label" for="ManagementReview_StartTime">@L("AuditTeam")</label>
+                            @Html.ListBoxFor(c=>c.MemberedAuditTeam,(IEnumerable<SelectListItem>)Model.Auditor  , new { @class = "form-control participant" , @multiple = "multiple",@id = "MemberedAuditTeam" })
+
+@*                             <select id="MemberedAuditTeam" name="MemberedAuditTeam[]" class="select2" multiple>
+                                @foreach (var flag in Model.Auditor)
+                                {
+
+                                    if (Model.MemberedAuditTeam != null && Model.MemberedAuditTeam.Contains(flag.Id))
+                                    {
+                                        <option value="@flag.Id" selected="selected" title="@flag.ProfilePictureId">@flag.FullName</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@flag.Id" title="@flag.ProfilePictureId">@flag.FullName</option>
+
+                                    }
+
+                                }
+                            </select>
+ *@                        </div>
+                    </div>
+                    <input type="hidden" id="hfInternalAuditPlanActivity_DayDate" />
+                       <div class="form-row">
+                        <div class="col-md-8 mb-3">
+                          				<div class="frame-wrap">
+					<div class="custom-control custom-radio custom-control-inline">
+						<input type="radio" class="custom-control-input" value="1" id="defaultInline1Radio" name="isPlanUpload" @Html.Raw((@Model.InternalAuditPlan.IsPlanUpload == 1 || @Model.InternalAuditPlan.IsPlanUpload==null) ? "checked=\"checked\"" : "")>
+						<label class="custom-control-label" for="defaultInline1Radio">@L("CreateAuditPlan")</label>
+					</div>
+					<div class="custom-control custom-radio custom-control-inline">
+						<input type="radio" class="custom-control-input"  value="2" id="defaultInline2Radio" name="isPlanUpload" @Html.Raw(@Model.InternalAuditPlan.IsPlanUpload == 2 ? "checked=\"checked\"" : "")>
+						<label class="custom-control-label" for="defaultInline2Radio">@L("UploadAuditPlan")</label>
+					</div>
+					<div class="custom-control custom-radio custom-control-inline">
+						<input type="radio" class="custom-control-input" value="3" id="defaultInline3Radio" name="isPlanUpload" @Html.Raw(@Model.InternalAuditPlan.IsPlanUpload == 3 ? "checked=\"checked\"" : "")>
+						<label class="custom-control-label" for="defaultInline3Radio">@L("SurprisedAudit")</label>
+					</div>
+
+				</div>
+
+                       </div>
+                    </div>
+                    <div id="planActivities" @Html.Raw((@Model.InternalAuditPlan.IsPlanUpload == 1 || @Model.InternalAuditPlan.IsPlanUpload == null) ? "" : "style=\"display:none\"")>
+                        @if (Model.IsEditMode)
+                        {
+
+                            @await Component.InvokeAsync("DayActivity", new { Startdate = Model.InternalAuditPlan.StartDate, Enddate = Model.InternalAuditPlan.EndDate, planId = Model.InternalAuditPlan.Id })
+                        }
+
+
+                    </div>
+
+                     <div id="planActivitiesUpload" @Html.Raw(@Model.InternalAuditPlan.IsPlanUpload == 2 ? "" : "style=\"display:none\"") >
+                        <div class="form-row">
+                            <div class="col-md-8 mb-3">
+                                <label class="form-label">@L("UploadAuditPlan")</label>
+                                <div class="custom-file">
+                                    <input type="file" class="custom-file-input" id="auditPlanFile" name="auditPlanFile" accept=".pdf,.doc,.docx,.xls,.xlsx">
+                                    <label class="custom-file-label" for="auditPlanFile">@L("ChooseFile")</label>
+                                </div>
+                                <small class="form-text text-muted">@L("AllowedFileTypes"): PDF, Word, Excel (Max 10MB)</small>
+                            </div>
+                        </div>
+
+                        @if (Model.IsEditMode && !string.IsNullOrEmpty(Model.InternalAuditPlan.FileName))
+                        {
+                            <div class="form-row mt-3">
+                                <div class="col-md-8">
+                                    <div class="alert alert-info">
+                                        <i class="fal fa-file-alt mr-2"></i>
+                                        <strong>@L("CurrentFile"):</strong>
+                                        <a href="javascript:void(0);" id="downloadPlanFile" class="alert-link">
+                                            @Model.InternalAuditPlan.FileName
+                                        </a>
+                                        <small class="ml-2">(@(Model.InternalAuditPlan.FileSize / 1024) KB)</small>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+
+                        <input type="hidden" id="uploadedFileName" name="uploadedFileName" value="@Model.InternalAuditPlan.FileName" />
+                        <input type="hidden" id="uploadedFilePath" name="uploadedFilePath" value="@Model.InternalAuditPlan.FilePath" />
+                        <input type="hidden" id="uploadedFileExtension" name="uploadedFileExtension" value="@Model.InternalAuditPlan.FileExtension" />
+                        <input type="hidden" id="uploadedFileSize" name="uploadedFileSize" value="@Model.InternalAuditPlan.FileSize" />
+                        <input type="hidden" id="uploadedContentType" name="uploadedContentType" value="@Model.InternalAuditPlan.ContentType" />
+                    </div>
+
+
+
+
+
+
+
+                </form>
+
+
+            </div>
+        </div>
+
+
+
+
+    </div>
+    <div class="row align-items-center mb-6 ml-6" id="Planviewer" style="display:none">
+        <div class="col-lg-12">
+            <button type="button" id="ViewPlan" class="btn btn-primary"><i class="fal fa-eye"></i> @L("ViewPlan")</button>
+            @*<button type="button" id="Notification" class="btn btn-primary"><i class="fal fa-bell"></i> @L("SendNotification")</button>*@
+        </div>
+    </div>
+
+</div>
+

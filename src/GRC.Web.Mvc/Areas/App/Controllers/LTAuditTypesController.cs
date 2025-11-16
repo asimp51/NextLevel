@@ -9,6 +9,8 @@ using GRC.LookUps;
 using GRC.LookUps.Dtos;
 using Abp.Application.Services.Dto;
 using Abp.Extensions;
+using System.Linq;
+using Abp.Localization;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -17,10 +19,13 @@ namespace GRC.Web.Areas.App.Controllers
     public class LTAuditTypesController : GRCControllerBase
     {
         private readonly ILTAuditTypesAppService _ltAuditTypesAppService;
+        private readonly ILanguageManager _languageManager;
 
-        public LTAuditTypesController(ILTAuditTypesAppService ltAuditTypesAppService)
+        public LTAuditTypesController(ILanguageManager languageManager,ILTAuditTypesAppService ltAuditTypesAppService)
         {
             _ltAuditTypesAppService = ltAuditTypesAppService;
+            _languageManager = languageManager;
+
         }
 
         public ActionResult Index()
@@ -57,26 +62,51 @@ namespace GRC.Web.Areas.App.Controllers
 
         public async Task<ActionResult> CreateOrEditModal(int? id)
         {
-            LTAuditTypeDto output;
+            // Get all enabled languages from the system
+           
+            var languages  = _languageManager.GetActiveLanguages().ToList();
+
+            LTAuditTypeDto ltAuditType;
 
             if (id.HasValue)
             {
-                output = await _ltAuditTypesAppService.GetForEdit(new EntityDto<int> { Id = id.Value });
+                // Edit mode - load existing audit type with translations
+                ltAuditType = await _ltAuditTypesAppService.GetForEdit(new EntityDto<int> { Id = id.Value });
+
+                // Ensure all languages have a translation entry (even if empty)
+                foreach (var lang in languages)
+                {
+                    if (!ltAuditType.Translations.Any(t => t.Language == lang.Name))
+                    {
+                        ltAuditType.Translations.Add(new AutidTypeTranslateDto
+                        {
+                            Language = lang.Name,
+                            CoreId = ltAuditType.Id.Value
+                        });
+                    }
+                }
             }
             else
             {
-                output = new LTAuditTypeDto
+                // Create mode - initialize empty audit type with translation entries for all languages
+                ltAuditType = new LTAuditTypeDto
                 {
-                    Translations = new System.Collections.Generic.List<AutidTypeTranslateDto>
+                    Translations = languages.Select(lang => new AutidTypeTranslateDto
                     {
-                        new AutidTypeTranslateDto { Language = "en" },
-                        new AutidTypeTranslateDto { Language = "ar" }
-                        // Add more default languages as needed
-                    }
+                        Language = lang.Name,
+                        AuditTypeName = "",
+                        Description = ""
+                    }).ToList()
                 };
             }
 
-            return View("_CreateOrEditModal", output);
+            var viewModel = new CreateOrEditLTAuditTypeViewModel
+            {
+                LTAuditType = ltAuditType,
+                Languages = languages
+            };
+
+            return View("_CreateOrEditModal", viewModel);
         }
 
         public async Task<ActionResult> ViewLTAuditType(int id)

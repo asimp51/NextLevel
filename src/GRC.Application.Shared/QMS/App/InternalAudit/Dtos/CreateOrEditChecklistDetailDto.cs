@@ -23,6 +23,12 @@ namespace GRC.QMS.App.InternalAudit.Dtos
 
 		public virtual bool IsProcess { get; set; }
 		public virtual bool IsClause { get; set; }
+
+		/// <summary>
+		/// JSON data containing the complete checklist structure
+		/// </summary>
+		public string JsonData { get; set; }
+
 		public List<OrganizationProcessDto> OrganizationProcesses { get; set; }
 
 		public List<ChecklistMasterDto> ChecklistMasters { get; set; }

@@ -134,6 +134,7 @@ namespace GRC.Web.Areas.App.Controllers
         {
             GetInternalAuditPlanForEditOutput getInternalAuditPlanForEditOutput;
             GetInternalAuditScheduleForEditOutput getInternalAuditScheduleForEditOutput = null;
+            string MemberedCompanies = null;
             string MemberedOrganizationUnits = null;
             string MemberedAuditCriteria = null;
             long? MemberedAuditor = null;
@@ -144,6 +145,7 @@ namespace GRC.Web.Areas.App.Controllers
                 getInternalAuditPlanForEditOutput = await _internalAuditPlansAppService.GetInternalAuditPlanForEdit(new EntityDto { Id = (int)id });
                 getInternalAuditScheduleForEditOutput = await _internalAuditSchedulesAppService.GetInternalAuditScheduleForEdit(new EntityDto { Id = (int)getInternalAuditPlanForEditOutput.InternalAuditPlan.InternalAuditScheduleId });
 
+                MemberedCompanies = await _internalAuditPlansAppService.GetCompanyNamesForPlan(getInternalAuditPlanForEditOutput.InternalAuditPlan.InternalAuditScheduleId);
                 MemberedAuditCriteria = await _internalAuditPlansAppService.GetMemberedAuditCriteriaNamesForPlan(getInternalAuditPlanForEditOutput.InternalAuditPlan.InternalAuditScheduleId);
                 MemberedOrganizationUnits = await _internalAuditPlansAppService.GetMemberedOrganizationUnitNamesForPlan(getInternalAuditPlanForEditOutput.InternalAuditPlan.InternalAuditScheduleId);
                 MemberedAuditor = await _internalAuditPlansAppService.GetPlanAuditor(id.Value);
@@ -153,6 +155,7 @@ namespace GRC.Web.Areas.App.Controllers
             {
                 getInternalAuditScheduleForEditOutput = await _internalAuditSchedulesAppService.GetInternalAuditScheduleForEdit(new EntityDto { Id = (int)InternalAuditScheduleId });
 
+                MemberedCompanies = await _internalAuditPlansAppService.GetCompanyNamesForPlan(InternalAuditScheduleId.Value);
                 MemberedAuditCriteria = await _internalAuditPlansAppService.GetMemberedAuditCriteriaNamesForPlan(InternalAuditScheduleId.Value);
                 MemberedOrganizationUnits = await _internalAuditPlansAppService.GetMemberedOrganizationUnitNamesForPlan(InternalAuditScheduleId.Value);
 
@@ -166,6 +169,7 @@ namespace GRC.Web.Areas.App.Controllers
             {
                 InternalAuditPlan = getInternalAuditPlanForEditOutput.InternalAuditPlan,
                 InternalAuditSchedule = getInternalAuditScheduleForEditOutput.InternalAuditSchedule,
+                MemberedCompanies = MemberedCompanies,
                 MemberedOrganizationUnits = MemberedOrganizationUnits,
                 MemberedAuditCriteria = MemberedAuditCriteria,
                 Auditor = await _internalAuditPlansAppService.Auditor(),

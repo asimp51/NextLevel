@@ -1,6 +1,123 @@
 (function () {
     $(function () {
 
+        // ============================================
+        // LTAuditTypes (Tab 1) Section
+        // ============================================
+
+        var _$ltAuditTypesTable = $('#LTAuditTypesTable');
+        var _ltAuditTypesService = abp.services.app.ltAuditTypes;
+
+        var _permissionsAuditType = {
+            create: abp.auth.hasPermission('Pages.Administration.LTAuditTypes.Create'),
+            edit: abp.auth.hasPermission('Pages.Administration.LTAuditTypes.Edit'),
+            'delete': abp.auth.hasPermission('Pages.Administration.LTAuditTypes.Delete')
+        };
+
+        var _createOrEditAuditTypeModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/LTAuditTypes/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/LTAuditTypes/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditLTAuditTypeModal'
+        });
+
+        $('#CreateNewLTAuditTypeButton').click(function () {
+            _createOrEditAuditTypeModal.open();
+        });
+
+        var auditTypesDataTable = _$ltAuditTypesTable.DataTable({
+            paging: true,
+            serverSide: true,
+            processing: true,
+            responsive: true,
+            fixedHeader: true,
+            bFilter: false,
+            listAction: {
+                ajaxFunction: _ltAuditTypesService.getAll,
+                inputFilter: function () {
+                    return {
+                        filter: $('#LTAuditTypesTableFilter').val()
+                    };
+                }
+            },
+            columnDefs: [
+                {
+                    targets: 2,
+                    data: null,
+                    orderable: false,
+                    autoWidth: false,
+                    defaultContent: '',
+                    rowAction: {
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+                        items: [
+                            {
+                                text: app.localize('Edit'),
+                                visible: function () {
+                                    return _permissionsAuditType.edit;
+                                },
+                                action: function (data) {
+                                    _createOrEditAuditTypeModal.open({ id: data.record.ltAuditType.id });
+                                }
+                            },
+                            {
+                                text: app.localize('Delete'),
+                                visible: function () {
+                                    return _permissionsAuditType.delete;
+                                },
+                                action: function (data) {
+                                    deleteLTAuditType(data.record.ltAuditType);
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    targets: 0,
+                    data: "ltAuditType.name",
+                    name: "name"
+                },
+                {
+                    targets: 1,
+                    data: "ltAuditType.description",
+                    name: "description"
+                }
+            ]
+        });
+
+        function getLTAuditTypes() {
+            auditTypesDataTable.ajax.reload();
+        }
+
+        function deleteLTAuditType(ltAuditType) {
+            abp.message.confirm(
+                '',
+                app.localize('AreYouSure'),
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        _ltAuditTypesService.delete({
+                            id: ltAuditType.id
+                        }).done(function () {
+                            getLTAuditTypes(true);
+                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+                        });
+                    }
+                }
+            );
+        }
+
+        abp.event.on('app.createOrEditLTAuditTypeModalSaved', function () {
+            getLTAuditTypes();
+        });
+
+        $('#GetLTAuditTypesButton').click(function (e) {
+            e.preventDefault();
+            getLTAuditTypes();
+        });
+
+        // ============================================
+        // LTAuditCriterias (Tab 2) Section
+        // ============================================
+
         var _$ltAuditCriteriasTable = $('#LTAuditCriteriasTable');
         var _ltAuditCriteriasService = abp.services.app.lTAuditCriterias;
 
@@ -106,50 +223,12 @@
 
                 {
                     targets: 1,
-                    data: "ltAuditCriteria.ltAuditTypeId",
-                    name: "ltAuditTypeId",
-                    render: (data, type, row, meta) => {
-                        var auditType = {
-                            1:
-                            {
-                                'title': 'Internal Audit',
-                                'class': 'badge-warning'
-                            },
-                            2:
-                            {
-                                'title': 'Operational Audit',
-                                'class': 'badge-success'
-                            },
-                            3:
-                            {
-                                'title': 'Financial Audit',
-                                'class': 'badge-secondary'
-                            },
-                            4:
-                            {
-                                'title': 'Supplier Audit',
-                                'class': 'bg-danger-100'
-                            },
-                            5:
-                            {
-                                'title': 'Customer Audit',
-                                'class': 'bg-danger-300'
-                            },
-                            6:
-                            {
-                                'title': 'External Audit',
-                                'class': 'bg-danger-300 '
-                            },
-
-                        };
-                        if (typeof auditType[data] === 'undefined') {
-                            return data;
-                        }
-                        return '<span>' + auditType[data].title + '</span>';
-
-
+                    data: "ltAuditTypeAuditTypeName",
+                    name: "ltAuditTypeAuditTypeName",
+                    render: function (data, type, row, meta) {
+                        // Use the actual audit type name from the database (multilingual)
+                        return data || '';
                     }
-
                 },
 
             ]
@@ -263,35 +342,14 @@
             serverSide: true,
             processing: true,
             bFilter: false,
-
-            ajax: function (data, callback, settings) {
-
-                var filter = $('#TblBranchContactsSearchForm').serializeFormToObject(true);
-                filter.maxResultCount = data.length;
-                filter.skipCount = data.start;
-                abp.ui.setBusy(_$checklistDetailsTable);
-                _checklistDetailsService.getAll(filter).done(function (result) {
-                    callback({
-                        recordsTotal: result.totalCount,
-                        recordsFiltered: result.totalCount,
-                        data: result.items
-                    });
-                }).always(function () {
-                    abp.ui.clearBusy(_$checklistDetailsTable);
-                });
-
+            listAction: {
+                ajaxFunction: _checklistDetailsService.getAll,
+                inputFilter: function () {
+                    return {
+                        filter: $('#ChecklistDetailsTableFilter').val()
+                    };
+                }
             },
-
-            //listAction: {
-            //    ajaxFunction: _checklistDetailsService.getAll,
-            //    inputFilter: function () {
-            //        return {
-            //            filter: $('#ChecklistDetailsTableFilter').val(),
-            //            checklistNameFilter: $('#ChecklistNameFilterId').val(),
-            //            descriptionFilter: $('#DescriptionFilterId').val()
-            //        };
-            //    }
-            //},
             responsive: true,
             fixedHeader: true,
             columnDefs: [
@@ -327,19 +385,43 @@
                         cssClass: '',
                         text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
-                            //{
-                            //    text: app.localize('View'),
-                            //    action: function (data) {
-                            //        window.location = "/App/ChecklistDetails/CreateOrEdit/" + data.record.checklistDetail.id;
-                            //    }
-                            //},
                             {
-                                text: app.localize('Edit'),
-                                visible: function () {
-                                    return _permissions.edit;
+                                text: app.localize('MakeChecklist'),
+                                visible: function (data) {
+                                    return !data.record.checklistDetail.hasChecklistMasters && _permissions.create;
                                 },
                                 action: function (data) {
                                     window.location = "/App/ChecklistDetails/CreateOrEdit/" + data.record.checklistDetail.id;
+                                }
+                            },
+                            {
+                                text: app.localize('Edit'),
+                                visible: function (data) {
+                                    return data.record.checklistDetail.hasChecklistMasters &&
+                                           !data.record.checklistDetail.isAttachedToAuditPlan &&
+                                           _permissions.edit;
+                                },
+                                action: function (data) {
+                                    // User will guide on this - for now, navigate to edit page
+                                    window.location = "/App/ChecklistDetails/CreateOrEdit/" + data.record.checklistDetail.id;
+                                }
+                            },
+                            {
+                                text: app.localize('Clone'),
+                                visible: function (data) {
+                                    return data.record.checklistDetail.isAttachedToAuditPlan && _permissions.create;
+                                },
+                                action: function (data) {
+                                    cloneChecklistDetail(data.record.checklistDetail.id);
+                                }
+                            },
+                            {
+                                text: app.localize('View'),
+                                visible: function () {
+                                    return true; // Always visible
+                                },
+                                action: function (data) {
+                                    window.location = "/App/ChecklistDetails/ViewChecklistDetail/" + data.record.checklistDetail.id;
                                 }
                             },
                             {
@@ -370,71 +452,6 @@
             dataTable1.ajax.reload();
         }
 
-        //$('#ImportUsersFromExcelButton').fileupload({
-        //    url: abp.appPath + 'App/ChecklistDetails/UploadExcelFile',
-        //    dataType: 'json',
-        //    maxFileSize: 1048576 * 100,
-        //    dropZone: $('#ChecklistDetailsTable'),
-        //    done: function (e, response) {
-        //        var jsonResult = response.result;
-        //        if (jsonResult.success) {
-        //            abp.notify.info(app.localize('ImportUsersProcessStart'));
-        //        } else {
-        //            abp.notify.warn(app.localize('ImportUsersUploadFailed'));
-        //        }
-        //    }
-        //}).prop('disabled', !$.support.fileInput)
-        //    .parent().addClass($.support.fileInput ? undefined : 'disabled');
-
-
-        $('#btnupload').on('click', function () {
-            abp.ui.setBusy();
-
-            var fileExtension = ['xls', 'xlsx'];
-            var filename = $('#fileupload').val();
-            if (filename.length == 0) {
-                alert("Please select a file.");
-                return false;
-            }
-            else {
-                var extension = filename.replace(/^.*\./, '');
-                if ($.inArray(extension, fileExtension) == -1) {
-                    alert("Please select only excel files.");
-                    return false;
-                }
-            }
-            var fdata = new FormData();
-            var fileUpload = $("#fileupload").get(0);
-            var files = fileUpload.files;
-            fdata.append(files[0].name, files[0]);
-            $.ajax({
-                type: "POST",
-                dataType: 'json',
-                url: abp.appPath + 'App/ChecklistDetails/UploadExcelFile',
-                //beforeSend: function (xhr) {
-                //    xhr.setRequestHeader("XSRF-TOKEN",
-                //        $('input:hidden[name="__RequestVerificationToken"]').val());
-                //},
-                data: fdata,
-                contentType: false,
-                processData: false,
-                success: function (response) {
-                    abp.ui.clearBusy();
-
-                    if (response)
-                        window.location = "/App/ChecklistDetails/CreateOrEdit/";
-                    else {
-                        alert('Some error occured while uploading');
-
-                    }
-                },
-                error: function (e) {
-                    abp.ui.clearBusy();
-
-                    $('#divPrint').html(e.responseText);
-                }
-            });
-        })
 
 
 
@@ -444,7 +461,6 @@
             window.location = "/App/ChecklistDetails/CreateOrEdit/"
         });
         $(document).on('click', '.deletedata', function (e) {
-            debugger;
             e.preventDefault();
             e.stopImmediatePropagation();
             var button = $(this);
@@ -463,6 +479,28 @@
                         }).done(function () {
                             getChecklistDetails(true);
                             abp.notify.success(app.localize('SuccessfullyDeleted'));
+                        });
+                    }
+                }
+            );
+        }
+
+        function cloneChecklistDetail(checklistDetailId) {
+            abp.message.confirm(
+                app.localize('CloneChecklistConfirmMessage'),
+                app.localize('AreYouSure'),
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        abp.ui.setBusy();
+                        _checklistDetailsService.cloneChecklistDetail({
+                            id: checklistDetailId
+                        }).done(function (newId) {
+                            abp.notify.success(app.localize('ChecklistClonedSuccessfully'));
+                            getChecklistDetails();
+                            // Optionally, navigate to the cloned checklist for editing
+                            // window.location = "/App/ChecklistDetails/CreateOrEdit/" + newId;
+                        }).always(function () {
+                            abp.ui.clearBusy();
                         });
                     }
                 }
@@ -493,6 +531,16 @@
                 .done(function (result) {
                     app.downloadTempFile(result);
                 });
+        });
+
+        var _createOrEditChecklistModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/ChecklistDetails/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ChecklistDetails/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditChecklistDetailModal'
+        });
+
+        $('#CreateNewChecklistButton').click(function () {
+            _createOrEditChecklistModal.open();
         });
 
         abp.event.on('app.createOrEditChecklistDetailModalSaved', function () {

@@ -7,8 +7,8 @@ namespace GRC.LookUps.Dtos
 {
     public class LTAuditTypeDto : EntityDto<int?>
     {
-      
 
+        public string AuditTypeName { get; set; }
         public List<AutidTypeTranslateDto> Translations { get; set; }
 
 

@@ -34,6 +34,9 @@ namespace GRC.QMS.InternalAudit.Question
 		public virtual int? ChecklistSubClauseId { get; set; }
 
 		public virtual int? OrganizationProessId { get; set; }
+        public virtual string JsonData { get; set; }
 
-	}
+
+
+    }
 }

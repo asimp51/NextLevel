@@ -84,9 +84,10 @@ namespace GRC.InternalAudit
         private readonly IRepository<ChecklistMaster> _checklistMastersRepository;
         private readonly IRepository<ChecklistDetail> _checklistDetailRepository;
         private readonly IRepository<OrganizationProcess> _organizationProcessRepository;
+        private readonly IRepository<GRC.BCM.BIProcess> _biProcessRepository;
         private readonly IBlobMethods _blobMethods;
 
-        public InternalAuditPlansAppService(IBlobMethods blobMethods, IRepository<ChecklistQuestionOrganizationProcess> checklistQuestionOrganizationProcessRepository,IRepository<ChecklistSubClause> checklistSubClauseRepository,IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository,IRepository<ChecklistQuestion> checklistQuestionRepository,IRepository<AuditQuestion> auditQuestionRepository,IBackgroundJobManager backgroundJobManager,IRepository<InternalAuditActivityAuditTeam> internalAuditActivityAuditTeamRepository,IRepository<InternalAuditActivityAuditor> internalAuditActivityAuditorRepository,IRepository<InternalAuditActivity> internalAuditActivityRepository,IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriasRepository,IRepository<LTAuditCriteria> ltAuditCriteriaRepository,IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository,IRepository<InternalAuditActivityDepartment> internalAuditActivityDepartmentRepository,IRepository<OrganizationUnit, long> organizationUnitRepository,IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IRepository<User, long> userRepository,IHostEnvironment env, TenantManager tenantManager, IEmailSender emailSender, UserManager userManager, IAppNotifier appNotifier, IUserEmailer userEmailer, IStoreProcedureRepository storeProcedureRepository,IRepository<InternalAuditSchedule> internalAuditScheduleRepository,IRepository<InternalAuditPlan> internalAuditPlanRepository , IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository, IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository, IRepository<ChecklistMaster> checklistMastersRepository, IRepository<ChecklistDetail> checklistDetailRepository, IRepository<OrganizationProcess> organizationProcessRepository) 
+        public InternalAuditPlansAppService(IBlobMethods blobMethods, IRepository<ChecklistQuestionOrganizationProcess> checklistQuestionOrganizationProcessRepository,IRepository<ChecklistSubClause> checklistSubClauseRepository,IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository,IRepository<ChecklistQuestion> checklistQuestionRepository,IRepository<AuditQuestion> auditQuestionRepository,IBackgroundJobManager backgroundJobManager,IRepository<InternalAuditActivityAuditTeam> internalAuditActivityAuditTeamRepository,IRepository<InternalAuditActivityAuditor> internalAuditActivityAuditorRepository,IRepository<InternalAuditActivity> internalAuditActivityRepository,IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriasRepository,IRepository<LTAuditCriteria> ltAuditCriteriaRepository,IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository,IRepository<InternalAuditActivityDepartment> internalAuditActivityDepartmentRepository,IRepository<OrganizationUnit, long> organizationUnitRepository,IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IRepository<User, long> userRepository,IHostEnvironment env, TenantManager tenantManager, IEmailSender emailSender, UserManager userManager, IAppNotifier appNotifier, IUserEmailer userEmailer, IStoreProcedureRepository storeProcedureRepository,IRepository<InternalAuditSchedule> internalAuditScheduleRepository,IRepository<InternalAuditPlan> internalAuditPlanRepository , IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository, IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository, IRepository<ChecklistMaster> checklistMastersRepository, IRepository<ChecklistDetail> checklistDetailRepository, IRepository<OrganizationProcess> organizationProcessRepository, IRepository<GRC.BCM.BIProcess> biProcessRepository)
 		  {
             _blobMethods = blobMethods;
             _checklistQuestionOrganizationProcessRepository = checklistQuestionOrganizationProcessRepository;
@@ -122,6 +123,7 @@ namespace GRC.InternalAudit
             _checklistMastersRepository = checklistMastersRepository;
             _checklistDetailRepository = checklistDetailRepository;
             _organizationProcessRepository = organizationProcessRepository;
+            _biProcessRepository = biProcessRepository;
 		}
 
 		 public async Task<PagedResultDto<GetInternalAuditPlanForViewDto>> GetAll(GetAllInternalAuditPlansInput input)
@@ -1334,6 +1336,56 @@ namespace GRC.InternalAudit
         }
 
         /// <summary>
+        /// Get unique company names (top-level organizations where ParentId is null) for selected departments
+        /// </summary>
+        public async Task<string> GetCompanyNamesForPlan(int scheduleId)
+        {
+            // Get all organizational units
+            var allOrgUnits = await _organizationUnitRepository.GetAll().ToListAsync();
+
+            // Get selected department IDs
+            var selectedDepartmentIds = await (from o in _internalAuditScheduleDepartmentsRepository.GetAll()
+                                               where o.InternalAuditScheduleId == scheduleId
+                                               select o.OrganizationUnitId).ToListAsync();
+
+            var companyNames = new HashSet<string>();
+
+            // For each selected department, trace up to find the company
+            foreach (var deptId in selectedDepartmentIds)
+            {
+                var companyName = GetCompanyNameRecursive(deptId, allOrgUnits);
+                if (!string.IsNullOrEmpty(companyName))
+                {
+                    companyNames.Add(companyName);
+                }
+            }
+
+            return string.Join(", ", companyNames.OrderBy(c => c));
+        }
+
+        /// <summary>
+        /// Recursive helper to trace up the hierarchy to find the top-level company
+        /// </summary>
+        private string GetCompanyNameRecursive(long orgUnitId, List<Abp.Organizations.OrganizationUnit> allOrgUnits)
+        {
+            var currentUnit = allOrgUnits.FirstOrDefault(ou => ou.Id == orgUnitId);
+
+            if (currentUnit == null)
+            {
+                return null;
+            }
+
+            // If no parent, this is the company (top-level)
+            if (currentUnit.ParentId == null)
+            {
+                return currentUnit.DisplayName;
+            }
+
+            // Recursively trace up to the parent
+            return GetCompanyNameRecursive(currentUnit.ParentId.Value, allOrgUnits);
+        }
+
+        /// <summary>
         /// Get plan auditor
         /// </summary>
         public async Task<long?> GetPlanAuditor(int planId)
@@ -1805,11 +1857,70 @@ namespace GRC.InternalAudit
 
         /// <summary>
         /// Get organization processes for checklist (Optimized)
+        /// Supports both JSON-based and table-based checklists
         /// </summary>
         public async Task<List<OrganizationProcessDto>> GetOrganizationProcessesForChecklist(int checklistId)
         {
-            // Start from smallest table and use proper joins
-            var result = await (from cm in _checklistMastersRepository.GetAll()
+            // First, check if checklist uses JSON data (new system)
+            var checklistDetail = await _checklistDetailRepository.FirstOrDefaultAsync(checklistId);
+
+            if (checklistDetail != null && !string.IsNullOrEmpty(checklistDetail.JsonData))
+            {
+                // New JSON-based system
+                try
+                {
+                    var jsonData = Newtonsoft.Json.JsonConvert.DeserializeObject<dynamic>(checklistDetail.JsonData);
+                    var processIds = new HashSet<int>();
+
+                    // Extract all unique process IDs from JSON structure
+                    if (jsonData.rows != null)
+                    {
+                        foreach (var row in jsonData.rows)
+                        {
+                            if (row.processes != null)
+                            {
+                                foreach (var processGroup in row.processes)
+                                {
+                                    string processIdsStr = processGroup.processIds?.ToString();
+                                    if (!string.IsNullOrEmpty(processIdsStr))
+                                    {
+                                        var ids = processIdsStr.Split(',')
+                                            .Where(id => !string.IsNullOrWhiteSpace(id))
+                                            .Select(id => int.Parse(id.Trim()));
+                                        foreach (var id in ids)
+                                        {
+                                            processIds.Add(id);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Load process details from BIProcess table (used in new system)
+                    if (processIds.Any())
+                    {
+                        var result = await _biProcessRepository.GetAll()
+                            .Where(p => processIds.Contains(p.Id))
+                            .Select(p => new OrganizationProcessDto
+                            {
+                                Id = p.Id,
+                                OrganizationProcessName = p.Title
+                            })
+                            .OrderBy(x => x.Id)
+                            .ToListAsync();
+
+                        return result;
+                    }
+                }
+                catch (Exception)
+                {
+                    // If JSON parsing fails, fall back to old system
+                }
+            }
+
+            // Old table-based system (backward compatibility)
+            var tableResult = await (from cm in _checklistMastersRepository.GetAll()
                                join sl in _checklistSubClauseRepository.GetAll() on cm.Id equals sl.ChecklistMasterId
                                join ql in _checklistQuestionRepository.GetAll() on sl.Id equals ql.ChecklistSubClauseId
                                join clqp in _checklistQuestionOrganizationProcessRepository.GetAll() on ql.Id equals clqp.ChecklistQuestionId
@@ -1824,7 +1935,7 @@ namespace GRC.InternalAudit
                                    OrganizationProcessName = x.OrganizationProcessName
                                }).ToListAsync();
 
-            return result;
+            return tableResult;
         }
 
         /// <summary>

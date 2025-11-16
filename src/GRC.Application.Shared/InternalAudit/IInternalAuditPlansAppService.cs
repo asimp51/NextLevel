@@ -75,6 +75,7 @@ namespace GRC.InternalAudit
 
         Task<string> GetMemberedAuditCriteriaNamesForPlan(int scheduleId);
         Task<string> GetMemberedOrganizationUnitNamesForPlan(int scheduleId);
+        Task<string> GetCompanyNamesForPlan(int scheduleId);
         Task<long?> GetPlanAuditor(int planId);
         Task<List<long>> GetPlanAuditTeam(int planId);
         Task<List<string>> GetAuditorsNames(int planId);
