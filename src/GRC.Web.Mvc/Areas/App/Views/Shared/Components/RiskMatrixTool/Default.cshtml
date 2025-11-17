@@ -95,7 +95,7 @@
             <table id="id=" riskMatrix"" class="table m-0 table-bordered table-sm">
                 <tr>
                     <td rowspan="2" style="vertical-align: middle; font-size: large;" align="center">Likelihood</td>
-                    <td colspan="5" style="text-align: center; font-size: large;">Consequences</td>
+                    <td colspan="5" style="text-align: center; font-size: large;">@L("Consequences")</td>
                 </tr>
                 <tr class="CNL">
                     @{
@@ -162,11 +162,11 @@
             <div class="row mb-2">
                 <div class="col-md-2"></div>
                 <div class="col-md-4">
-                    <label for="size">Matrix Size: </label>
+                    <label for="size">@L("MatrixSize")</label>
                     <div class="input-group">
                         <input type="number" class="form-control" id="size" min="1" placeholder="Enter number of rows and columns">
                         <div class="input-group-append">
-                            <button class="btn btn-outline-default waves-effect waves-themed" type="button" id="generateMatrix">Generate Matrix</button>
+                            <button class="btn btn-outline-default waves-effect waves-themed" type="button" id="generateMatrix">@L("GenerateMatrix")</button>
                         </div>
                     </div>
                 </div>
@@ -467,8 +467,8 @@ else if (IsHeatMap && !IsTool)
     <div id="controlTree">
         <table id="MG" class="table m-0 table-bordered table-sm">
             <tr>
-                <td rowspan="2" style="vertical-align: middle; font-size: large;" align="center">Likelihood</td>
-                <td colspan="5" style="text-align: center; font-size: large;">Consequences</td>
+                <td rowspan="2" style="vertical-align: middle; font-size: large;" align="center">@L("Likelihood")</td>
+                <td colspan="5" style="text-align: center; font-size: large;">@L("Consequences")</td>
             </tr>
             <tr class="CNL">
                 @{
@@ -603,8 +603,8 @@ else if (IsHeatMap)
             <div id="controlTree">
                 <table id="MG" class="table m-0 table-bordered table-sm">
                     <tr>
-                        <td rowspan="2" style="vertical-align: middle; font-size: large;" align="center">Likelihood</td>
-                        <td colspan="5" style="text-align: center; font-size: large;">Consequences</td>
+                            <td rowspan="2" style="vertical-align: middle; font-size: large;" align="center">@L("Likelihood")</td>
+                            <td colspan="5" style="text-align: center; font-size: large;">@L("Consequences")</td>
                     </tr>
                     <tr class="CNL">
                         @{
@@ -832,8 +832,8 @@ else if (IsViewMatrix)
                                 <div id="controlTree">
                                     <table id="MG" class="table m-0 table-bordered table-sm">
                                         <tr>
-                                            <td rowspan="2" style="vertical-align: middle; font-size: large;" align="center">Likelihood</td>
-                                            <td colspan="5" style="text-align: center; font-size: large;">Consequences</td>
+                                            <td rowspan="2" style="vertical-align: middle; font-size: large;" align="center">@L("Likelihood")</td>
+                                            <td colspan="5" style="text-align: center; font-size: large;">@L("Consequences")</td>
                                         </tr>
                                         <tr class="CNL">
                                             @{
@@ -1049,7 +1049,7 @@ else
         <div class="row">
             <div class="col-sm-6">
                 <div class="risk-links">
-                    <h4>Likelihood</h4>
+                    <h4>@L("Likelihood")</h4>
 
 
                     @for (int k = 0; k < @Model.LikelihoodList.Count(); k++)
@@ -1070,7 +1070,7 @@ else
             </div>
             <div class="col-sm-6">
                 <div class="risk-links risk-links1">
-                    <h4>Consequences</h4>
+                    <h4>@L("Consequences")</h4>
 
 
 
@@ -1155,7 +1155,7 @@ else
         <div class="row">
             <div class="col-sm-6">
                 <div class="risk-links">
-                    <h4>Likelihood</h4>
+                    <h4>@L("Likelihood")</h4>
                     @{
                         int i = Model.LikelihoodList.Count();
                     }
@@ -1183,7 +1183,7 @@ else
             </div>
             <div class="col-sm-6">
                 <div class="risk-links risk-links1">
-                    <h4>Consequences</h4>
+                    <h4>@L("Consequences")</h4>
 
                     @{
                         int j = Model.ConsequencesList.Count();

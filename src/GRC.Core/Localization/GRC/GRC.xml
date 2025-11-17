@@ -5344,7 +5344,61 @@
 	  <text name="ByDesignation">By Designation</text>
 	  <text name="User">User</text>
 	  <text name="InHouse">In House</text>
-	
+	  <text name="SelfAssessment">Self Assessment</text>
+      <text name="ManagerAssessment">Manager Assessment</text>
+      <text name="BorderedTable">Bordered Table</text>
+      <text name="TableStyle">Table Style</text>
+    
+	  <text name="SmallerTable">Smaller Table</text>
+      <text name="TableDark">Table Dark</text>
+      <text name="TableHover">Table Hover</text>
+      <text name="TableStripped">Table Stripped</text>
+      <text name="AccessRestricted">Access Restricted</text>
+      <text name="Note">Note:</text>
+      <text name="InitiaterWorkflow">As the initiator, you can only view the Problem Details and Document Vault sections. Other workflow sections will be available to assigned personnel as the CAR progresses through the workflow.</text>
+      <text name="Youcanonlyaccessyourassignedpanel">You can only access your assigned panel.</text>
+      <text name="AfterCorrectiveActionImplementation">After Corrective Action(s) Implementation</text>
+      <text name="ThispanelisassignedtotheContainmentCorrectionteam">This panel is assigned to the Containment/Correction team.</text>
+	  <text name="Thecorrectioncontainmentactiontakenhavebeenverifiedandconfirmedtobeeffective">The correction/ containment action(s) taken have been verified and confirmed to be effective.</text>
+	  <text name="ThispanelisassignedtotheInvestigationCauseAnalysisteam">This panel is assigned to the Investigation/Cause Analysis team.</text>
+	  <text name="Onlytheassignedapprovalusercanaccessthissection">Only the assigned approval user can access this section.</text>
+	  <text name="ThispanelisforImplementationandVerificationteam">This panel is for Implementation and Verification team.</text>
+	  <text name="CopyURL">Copy URL</text>
+      <text name="OnlytheassignedReviewandVerificationusercanaccessthissection">Only the assigned Review and Verification user can access this section.</text>
+      <text name="ImplementationSubmitted">Implementation Submitted</text>
+      <text name="Yourimplementationhasbeensubmittedforreviewandverification">Your implementation has been submitted for review and verification.</text>
+	  <text name="HighRiskAppetite">High Risk Appetite</text>
+      <text name="DefinitionHighriskappetitesignifiesanorganizationwillingnessandreadinesstoacceptasignificantlevelofriskinpursuitofitsstrategicobjectivesItindicatesaproactiveapproachtorisktakingandatoleranceforhigherlevelsofuncertainty">Definition: High risk appetite signifies an organization's willingness and readiness to accept a significant level of risk in pursuit of its strategic objectives. It indicates a proactive approach to risk-taking and a tolerance for higher levels of uncertainty.</text>
+      <text name="ModerateRiskAppetite">Moderate Risk Appetite</text>
+      <text name="DefinitionModerateriskappetitereflectsabalancedapproachtoriskmanagementOrganizationsatthislevelarewillingtoacceptacertaindegreeofriskbutexerciseprudenceandcautionintheirdecisionmakingprocessesTheyaimtostrikeabalancebetweenriskandreward">Definition: Moderate risk appetite reflects a balanced approach to risk management. Organizations at this level are willing to accept a certain degree of risk but exercise prudence and caution in their decision-making processes. They aim to strike a balance between risk and reward.</text>
+      <text name="Characteristics">Characteristics: Organizations with high risk appetite are more inclined to pursue aggressive growth strategies, invest in innovative but high-risk ventures, and prioritize potential high returns over risk mitigation.</text>
+      <text name="CharacteristicsEntitieswithmoderaterisk">Characteristics: Entities with moderate risk appetite are typically risk-aware and conduct thorough risk assessments. They are open to calculated risks that align with their strategic goals while avoiding unnecessary exposure to excessive risk.</text>
+      <text name="CharacteristicsOrganizationswithlowrisk">Characteristics: Organizations with low risk appetite tend to be risk-averse and prioritize capital preservation. They avoid speculative ventures and focus on maintaining stability, often emphasizing compliance with regulations and minimizing potential losses.</text>
+      <text name="Pursueaggressiveexpansionintoemergingmarkets.">Pursue aggressive expansion into emerging markets.</text>
+      <text name="Moderate">Moderate</text>
+      <text name="Carefullyassessrisksbeforeexpandingintonewmarkets.">Carefully assess risks before expanding into new markets.</text>
+      
+      <text name="Focusonexistingmarketsandavoidinternationalexpansion">Focus on existing markets and avoid international expansion.</text>
+      <text name="LowRiskAppetite">Low Risk Appetite</text>
+      <text name="DefinitionLowriskappetiteindicatesanorganizationpreferenceforminimizingriskexposureandprioritizingstabilityandsecurityItsignifiesaconservativeapproachtodecisionmakingwhereriskavoidanceandprotectionofassetstakeprecedence">Definition: Low risk appetite indicates an organization's preference for minimizing risk exposure and prioritizing stability and security. It signifies a conservative approach to decision-making, where risk avoidance and protection of assets take precedence.</text>
+      <text name="Pursueaggressiveexpansionintoemergingmarkets">Pursue aggressive expansion into emerging markets.</text>
+	  <text name="Carefullyassessrisksbeforeexpandingintonewmarkets">Carefully assess risks before expanding into new markets.</text>
+      <text name="SoftwareImplementationProject">Software Implementation Project</text>
+	  <text name="NewProductLaunchProject">New Product Launch Project</text>
+	  <text name="GeneralProject">General Project</text>
+      <text name="NewProductDesign">New Product Design</text>
+      <text name="SiteRiskAssessment">Site Risk Assessment</text>
+      <text name="MergersAndAquisitions">Mergers And Aquisitions</text>
+      <text name="CustomRiskAssessment">Custom Risk Assessment</text>
+      <text name="FacilityManagementRisks">Facility Management Risks</text>
+      <text name="ConstructionProjectRisks">Construction Project Risks</text>
+      <text name="Correlation">Correlation</text>
+	  
+	  <text name="Consequences">Consequences</text>
+      <text name="MatrixSize">Matrix Size: </text>
+      <text name="GenerateMatrix">Generate Matrix</text>
+
+
 
   </texts>
 </localizationDictionary>
