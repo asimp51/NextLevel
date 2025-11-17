@@ -185,23 +185,42 @@
             templateSelection: formatState
         });
 
-        // Initialize date range picker using unified helper
-        app.initDateRangePicker('.date-range-picker', {
-            timePicker: false,
-            showDropdowns: true,
-            allowFutureDate: true
-        }, function (start, end, label) {
-            // Update hidden fields for form serialization
-            var format = 'DD/MM/YYYY';
-            $('#InternalAuditPlan_StartDate').val(start.format(format));
-            $('#InternalAuditPlan_EndDate').val(end.format(format));
+        // Initialize date range picker using Flatpickr
+        app.initFlatpickr('.date-range-picker', {
+            allowFutureDate: true,
+            dateFormat: 'd/m/Y'
+        }, function (selectedDates, dateStr, instance) {
+            if (selectedDates.length === 2) {
+                // Update hidden fields for form serialization
+                var formatDate = function(date) {
+                    var day = String(date.getDate()).padStart(2, '0');
+                    var month = String(date.getMonth() + 1).padStart(2, '0');
+                    var year = date.getFullYear();
+                    return day + '/' + month + '/' + year;
+                };
+                $('#InternalAuditPlan_StartDate').val(formatDate(selectedDates[0]));
+                $('#InternalAuditPlan_EndDate').val(formatDate(selectedDates[1]));
+
+                // Trigger regeneration logic
+                regenerateAuditPlanActivities();
+            }
         });
 
         // Set initial value if in edit mode
         var startDate = $('#InternalAuditPlan_StartDate').val();
         var endDate = $('#InternalAuditPlan_EndDate').val();
         if (startDate && endDate) {
-            $('#InternalAuditPlan_DateRange').val(startDate + ' - ' + endDate);
+            // Parse dates and set Flatpickr
+            var parseDate = function(dateStr) {
+                var parts = dateStr.split('/');
+                return new Date(parts[2], parts[1] - 1, parts[0]);
+            };
+            var picker = $('#InternalAuditPlan_DateRange').data('flatpickr');
+            if (picker) {
+                picker.setDate([parseDate(startDate), parseDate(endDate)], true);
+            } else {
+                $('#InternalAuditPlan_DateRange').val(startDate + ' - ' + endDate);
+            }
         }
         $('#kt_repeater_1').repeater({
             initEmpty: false,
@@ -357,15 +376,8 @@
             _$internalAuditPlanInformationForm[0].reset();
         }
 
-        // Handle date range change for regenerating audit plan activities
-        $('#InternalAuditPlan_DateRange').on('apply.daterangepicker', function(ev, picker) {
-            var format = 'DD/MM/YYYY';
-            $('#InternalAuditPlan_StartDate').val(picker.startDate.format(format));
-            $('#InternalAuditPlan_EndDate').val(picker.endDate.format(format));
-
-            // Trigger the regeneration logic
-            regenerateAuditPlanActivities();
-        });
+        // Date range change is now handled in the Flatpickr callback above
+        // Legacy daterangepicker event handler removed
 
         $('#InternalAuditPlan_ManDays').focusout(function () {
             regenerateAuditPlanActivities();

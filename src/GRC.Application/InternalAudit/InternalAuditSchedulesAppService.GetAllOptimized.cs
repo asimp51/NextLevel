@@ -99,12 +99,28 @@ namespace GRC.InternalAudit
             // OPTIMIZATION 6: Materialize schedules with related data
             var schedules = await pagedAndFilteredInternalAuditSchedules.ToListAsync();
 
+            // Load audit type names with translations for current language (INNER JOIN - only show audit types with translation)
+            var currentLanguage = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+            var auditTypeIds = schedules.Select(s => s.AuditTypeId).Distinct().ToList();
+
+            var auditTypeNames = await (
+                from auditType in _ltAuditTypeRepository.GetAll()
+                join translation in _autidTypeTranslateRepository.GetAll()
+                    on auditType.Id equals translation.CoreId
+                where translation.Language == currentLanguage && auditTypeIds.Contains(auditType.Id)
+                select new
+                {
+                    auditType.Id,
+                    AuditTypeName = translation.AuditTypeName
+                })
+                .ToDictionaryAsync(x => x.Id, x => x.AuditTypeName);
+
             // OPTIMIZATION 7: Map to DTOs (in-memory, no more DB queries)
             var results = schedules.Select(o => new GetInternalAuditScheduleForViewDto
             {
                 InternalAuditSchedule = new InternalAuditScheduleDto
                 {
-                   // AuditType = AuditTypeName(o.AuditTypeId),
+                    AuditType = auditTypeNames.ContainsKey(o.AuditTypeId) ? auditTypeNames[o.AuditTypeId] : string.Empty,
                     AuditLocation = o.AuditLocation,
                     AuditPurpose = o.AuditPurpose,
                     CustomerId = o.CustomerId,

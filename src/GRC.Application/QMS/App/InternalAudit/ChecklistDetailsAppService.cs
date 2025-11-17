@@ -100,6 +100,7 @@ namespace GRC.QMS.App.InternalAudit
                                 Description = o.Description,
                                 Id = o.Id,
 								CreationTime=o.CreationTime,
+								JsonData=o.JsonData,
 								// Check if this ChecklistDetail has any ChecklistMasters
 								HasChecklistMasters = _checklistMasterRepository.GetAll().Any(cm => cm.ChecklistDetailId == o.Id),
 								// Check if this ChecklistDetail is attached to any AuditPlan
@@ -178,10 +179,17 @@ namespace GRC.QMS.App.InternalAudit
 		 public async Task<GetChecklistDetailForEditOutput> GetChecklistDetailForEdit(EntityDto input)
          {
             var checklistDetail = await _checklistDetailRepository.FirstOrDefaultAsync(input.Id);
-           
+
 		    var output = new GetChecklistDetailForEditOutput {ChecklistDetail = ObjectMapper.Map<CreateOrEditChecklistDetailDto>(checklistDetail)};
-            var container = await _blobMethods.SetUpContainer();
-            output.ChecklistDetail.Bytes = await _blobMethods.DownloadToByteArray(container, "Checklists/",checklistDetail.FilePath);
+
+            // Only download file from blob storage if FilePath exists (OLD functionality)
+            // For NEW functionality (JsonData), we don't need to download any file
+            if (!string.IsNullOrEmpty(checklistDetail.FilePath))
+            {
+                var container = await _blobMethods.SetUpContainer();
+                output.ChecklistDetail.Bytes = await _blobMethods.DownloadToByteArray(container, "Checklists/", checklistDetail.FilePath);
+            }
+
             return output;
         }
         [UnitOfWork]
@@ -490,21 +498,25 @@ namespace GRC.QMS.App.InternalAudit
          }
 
 		/// <summary>
-		/// Get all departments (OrganizationUnits) with their parent company information
+		/// Get all departments (OrganizationUnits) with their parent department information
+		/// Shows parent name only if parent is a department (not a company with ParentId = null)
 		/// </summary>
 		public async Task<List<DepartmentLookupDto>> GetAllDepartmentsForLookup()
 		{
 			var departments = await (from dept in _organizationUnitRepository.GetAll()
 									 where dept.ParentId != null // Only departments, not companies
-									 join company in _organizationUnitRepository.GetAll()
-										 on dept.ParentId equals company.Id into companyJoin
-									 from company in companyJoin.DefaultIfEmpty()
+									 join parent in _organizationUnitRepository.GetAll()
+										 on dept.ParentId equals parent.Id into parentJoin
+									 from parent in parentJoin.DefaultIfEmpty()
 									 select new DepartmentLookupDto
 									 {
 										 Id = dept.Id,
 										 DepartmentName = dept.DisplayName,
-										 CompanyName = company != null ? company.DisplayName : "",
-										 DisplayText = dept.DisplayName + (company != null ? " (" + company.DisplayName + ")" : "")
+										 CompanyName = parent != null && parent.ParentId != null ? parent.DisplayName : "",
+										 // Only show parent name if parent is a department (not a company with ParentId = null)
+										 DisplayText = parent != null && parent.ParentId != null
+											 ? dept.DisplayName + " (" + parent.DisplayName + ")"
+											 : dept.DisplayName
 									 })
 									 .ToListAsync();
 

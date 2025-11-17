@@ -964,15 +964,15 @@
         //public const string Pages_TblQMSDisposalMethods_Edit = "Pages.TblQMSDisposalMethods.Edit";
         //public const string Pages_TblQMSDisposalMethods_Delete = "Pages.TblQMSDisposalMethods.Delete";
 
-        public const string Pages_Administration_TblQMSAuditTypes = "Pages.Administration.TblQMSAuditTypes";
-        public const string Pages_Administration_TblQMSAuditTypes_Create = "Pages.Administration.TblQMSAuditTypes.Create";
-        public const string Pages_Administration_TblQMSAuditTypes_Edit = "Pages.Administration.TblQMSAuditTypes.Edit";
-        public const string Pages_Administration_TblQMSAuditTypes_Delete = "Pages.Administration.TblQMSAuditTypes.Delete";
+        //public const string Pages_Administration_TblQMSAuditTypes = "Pages.Administration.TblQMSAuditTypes";
+        //public const string Pages_Administration_TblQMSAuditTypes_Create = "Pages.Administration.TblQMSAuditTypes.Create";
+        //public const string Pages_Administration_TblQMSAuditTypes_Edit = "Pages.Administration.TblQMSAuditTypes.Edit";
+        //public const string Pages_Administration_TblQMSAuditTypes_Delete = "Pages.Administration.TblQMSAuditTypes.Delete";
 
-        public const string Pages_TblQMSAuditCriterias = "Pages.TblQMSAuditCriterias";
-        public const string Pages_TblQMSAuditCriterias_Create = "Pages.TblQMSAuditCriterias.Create";
-        public const string Pages_TblQMSAuditCriterias_Edit = "Pages.TblQMSAuditCriterias.Edit";
-        public const string Pages_TblQMSAuditCriterias_Delete = "Pages.TblQMSAuditCriterias.Delete";
+        //public const string Pages_TblQMSAuditCriterias = "Pages.TblQMSAuditCriterias";
+        //public const string Pages_TblQMSAuditCriterias_Create = "Pages.TblQMSAuditCriterias.Create";
+        //public const string Pages_TblQMSAuditCriterias_Edit = "Pages.TblQMSAuditCriterias.Edit";
+        //public const string Pages_TblQMSAuditCriterias_Delete = "Pages.TblQMSAuditCriterias.Delete";
 
         //public const string Pages_TblHSEHazardSituations = "Pages.TblHSEHazardSituations";
         //public const string Pages_TblHSEHazardSituations_Create = "Pages.TblHSEHazardSituations.Create";

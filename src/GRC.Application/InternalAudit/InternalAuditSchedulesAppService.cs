@@ -1226,20 +1226,25 @@ namespace GRC.InternalAudit
             // Get current language
             var currentLanguage = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
 
-            // LTAuditType is host-level only, join with translations filtered by current language
-            var query = from auditType in _ltAuditTypeRepository.GetAll().IgnoreQueryFilters()
+            // LTAuditType is tenant-specific, INNER JOIN with translations to only show audit types with translation in current language
+            var queryResult = await (from auditType in _ltAuditTypeRepository.GetAll()
                         join translation in _autidTypeTranslateRepository.GetAll()
                             on auditType.Id equals translation.CoreId
-                        where !auditType.IsDeleted
                         where translation.Language == currentLanguage
                         orderby auditType.Id
                         select new LTAuditTypeDto
                         {
                             Id = auditType.Id,
-                            AuditTypeName = translation.AuditTypeName ?? auditType.DefaultAuditTypeName
-                        };
+                            DefaultAuditTypeName = translation.AuditTypeName
+                        }).ToListAsync();
 
-            return await query.ToListAsync();
+            // Group by Id to avoid duplicates
+            var result = queryResult
+                .GroupBy(x => x.Id)
+                .Select(g => g.First())
+                .ToList();
+
+            return result;
         }
 
         /// <summary>
@@ -1341,14 +1346,18 @@ namespace GRC.InternalAudit
             // Get current language
             var currentLanguage = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
 
-            // Load audit types with translations
-            var auditTypes = await (from auditType in _ltAuditTypeRepository.GetAll().IgnoreQueryFilters()
+            // Load audit types with translations using INNER JOIN to only show audit types with translation in current language
+            var auditTypesQuery = await (from auditType in _ltAuditTypeRepository.GetAll()
                                     join translation in _autidTypeTranslateRepository.GetAll()
                                         on auditType.Id equals translation.CoreId
-                                    where !auditType.IsDeleted
                                     where translation.Language == currentLanguage
-                                    select new { auditType.Id, AuditTypeName = translation.AuditTypeName ?? auditType.DefaultAuditTypeName })
-                                   .ToDictionaryAsync(x => x.Id, x => x.AuditTypeName);
+                                    select new { auditType.Id, AuditTypeName = translation.AuditTypeName })
+                                   .ToListAsync();
+
+            // Group by Id to avoid duplicate keys (in case multiple translations exist)
+            var auditTypes = auditTypesQuery
+                .GroupBy(x => x.Id)
+                .ToDictionary(g => g.Key, g => g.First().AuditTypeName);
 
             // Load criteria with audit type names
             var criteriaData = await _ltAuditCriteriaRepository.GetAll()

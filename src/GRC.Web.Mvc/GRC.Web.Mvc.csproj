@@ -673,7 +673,6 @@
   <ItemGroup>
     <Content Remove="wwwroot\Reports\RiskReport.rdlc" />
     <Content Remove="wwwroot\SmartAdmin1\SimpleKPI\KPIEntry.js" />
-    <Content Remove="wwwroot\SmartAdmin1\SimpleKPI\KPIHelper.js" />
     <Content Remove="wwwroot\SmartAdmin1\SimpleKPI\SimpleKPI.js" />
     <Content Remove="wwwroot\swagger\ui\index.html" />
   </ItemGroup>
@@ -1453,6 +1452,7 @@
     <None Include="Areas\App\Views\LTAuditTypes\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\LTAuditTypes\Index.cshtml" />
     <None Include="Areas\App\Views\LTAuditTypes\ViewLTAuditType.cshtml" />
+    <None Include="Areas\App\Views\LTAuditTypes\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\LTDesignations\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\LTDesignations\Index.cshtml" />
     <None Include="Areas\App\Views\LTDesignations\ViewLTDesignation.cshtml" />

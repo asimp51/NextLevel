@@ -9,17 +9,25 @@
         // Validate form
         _$internalAuditScheduleInformationForm.validate();
 
-        // Initialize date range picker using the new helper (date-only, no time picker)
-        app.initDateRangePicker('.date-range-picker', {
-            timePicker: false,           // Date only, no time
-            showDropdowns: true,         // Year/month dropdowns
-            allowFutureDate: true        // Allow future dates for scheduling
+        // Initialize Flatpickr date range picker (date-only, no time picker)
+        app.initFlatpickr('.date-range-picker', {
+            allowFutureDate: true,       // Allow future dates for scheduling
+            dateFormat: 'd/m/Y'          // DD/MM/YYYY format
         });
 
         // Set initial value if in edit mode
         var initialValue = $('#InternalAuditSchedule_TentativeDate').val();
         if (initialValue) {
-            $('#InternalAuditSchedule_TentativeDate').val(initialValue);
+            // Parse the initial value and set in Flatpickr
+            var picker = $('#InternalAuditSchedule_TentativeDate').data('flatpickr');
+            if (picker && initialValue.includes(' - ')) {
+                var parts = initialValue.split(' - ');
+                var parseDate = function(dateStr) {
+                    var dateParts = dateStr.trim().split('/');
+                    return new Date(dateParts[2], dateParts[1] - 1, dateParts[0]);
+                };
+                picker.setDate([parseDate(parts[0]), parseDate(parts[1])], true);
+            }
         }
 
         // Initialize Department Dual Listbox (only if not Supply Chain Audit)

@@ -133,7 +133,7 @@ namespace GRC.Web.Areas.App.Controllers
 				InternalAuditSchedule = viewModelData.InternalAuditSchedule,
 				AuditType = viewModelData.AuditTypeId,
 				AuditTypes = viewModelData.AuditTypes, // NEW - For dynamic dropdown
-				AuditTypesSelectList = new Microsoft.AspNetCore.Mvc.Rendering.SelectList(viewModelData.AuditTypes, "Id", "AuditTypeName", viewModelData.AuditTypeId),
+				AuditTypesSelectList = new Microsoft.AspNetCore.Mvc.Rendering.SelectList(viewModelData.AuditTypes ?? new List<LTAuditTypeDto>(), "Id", "DefaultAuditTypeName", viewModelData.AuditTypeId),
 				DepartmentData = viewModelData.Departments.Select(d => new DepartmentHierarchyItem
 				{
 					Id = d.Id,

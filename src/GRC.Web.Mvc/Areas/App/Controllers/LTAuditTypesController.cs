@@ -106,7 +106,7 @@ namespace GRC.Web.Areas.App.Controllers
                 Languages = languages
             };
 
-            return View("_CreateOrEditModal", viewModel);
+            return PartialView("_CreateOrEditModal", viewModel);
         }
 
         public async Task<ActionResult> ViewLTAuditType(int id)

@@ -2788,9 +2788,13 @@
     <text name="NoOfFindings">No Of Findings</text>
 
     <text name="BySubClause">By Sub Clause</text>
+    <text name="SubClause">Sub Clause</text>
 
     <text name="ChecklistName">Checklist Name</text>
     <text name="ChecklistDescription">Checklist Description</text>
+    <text name="ChecklistNameRequired">Checklist name is required</text>
+    <text name="PleaseAddAtLeastOneClause">Please add at least one clause with questions</text>
+    <text name="PleaseAddAtLeastOneDepartment">Please add at least one department with processes and questions</text>
 
     <text name="CreateNewChecklistDetail">Create new checklist </text>
     <text name="EditChecklistDetail">Edit checklist </text>
@@ -3081,7 +3085,6 @@
         <text name="CreateNewLTAuditCriterias">Create New Audit Criteria</text>
     <text name="ChecklistMaster">Checklist Master</text>
     <text name="ChecklistQuestions">Audit Checklist</text>
-    <text name="MakeChecklist">Make Checklist</text>
     <text name="CloneChecklistConfirmMessage">This will create a copy of the checklist with all its questions. Do you want to continue?</text>
     <text name="ChecklistClonedSuccessfully">Checklist cloned successfully.</text>
 
@@ -3764,7 +3767,7 @@
     <text name="AuditPeriod">Audit Period</text>
     <text name="NoCompaniesSelected">No companies selected</text>
     <text name="CreateAuditPlan">Create Audit Plan</text>
-    <text name="SurprisedAudit">Surprised Audit (plan not required)</text>
+    <text name="SurprisedAudit">Surprise Audit / Inspection (plan not required)</text>
     <text name="CustomRange">Custom range</text>
     <text name="DashboardNoteForMpaVersion">
       <![CDATA[
@@ -3837,7 +3840,20 @@
     <text name="AddSubUnit">Add sub-unit</text>
     <text name="AddDepartment">Add department</text>
     <text name="AddSubDepartment">Add sub department</text>
+    <text name="AddRow">Add Row</text>
     <text name="SelectProcesses">Select Processes</text>
+    <text name="SelectClause">Select Clause</text>
+    <text name="TypeToSearchDepartment">Type to search department...</text>
+    <text name="NoProcessesFoundForDepartment">No processes found for this department</text>
+    <text name="Paste">Paste</text>
+    <text name="ClipboardAccessDenied">Clipboard access denied. Please allow clipboard permissions.</text>
+    <text name="PasteDataHere">Paste your data here:</text>
+    <text name="NoDataToPaste">No data to paste</text>
+    <text name="DataPastedSuccessfully">{0} rows pasted successfully</text>
+    <text name="AtLeastOneModeMustBeSelected">At least one mode (Clause or Process) must be selected</text>
+    <text name="NoDepartmentsFound">No departments found</text>
+    <text name="DeleteHierarchyConfirmation">This will delete {0} rows including all child items. Do you want to continue?</text>
+    <text name="RowsDeletedSuccessfully">{0} rows deleted successfully</text>
 
     <text name="AddMember">Add member</text>
 	      <text name="AddLogo">Add logo</text>

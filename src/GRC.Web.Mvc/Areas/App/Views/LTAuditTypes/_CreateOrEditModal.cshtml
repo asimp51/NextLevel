@@ -22,7 +22,7 @@
                     @foreach (var lang in Model.Languages)
                     {
                         var isDefault = lang.IsDefault ? " (Default)" : "";
-                        <option value="@lang.Name" @(lang.IsDefault ? "selected" : "")>@lang.DisplayName@isDefault</option>
+                        <option value="@lang.Name" selected="@(lang.IsDefault ? "selected" : null)">@lang.DisplayName@isDefault</option>
                     }
                 </select>
             </div>
@@ -51,7 +51,7 @@
                                    data-language="@lang.Name"
                                    value="@(translation?.AuditTypeName ?? "")"
                                    maxlength="200"
-                                   @(isDefaultLang ? "required" : "") />
+                                   required="@(isDefaultLang ? "required" : null)" />
                         </div>
                     </div>
 
@@ -61,9 +61,9 @@
                                 <i class="fas fa-globe text-primary"></i> @L("Description")
                             </label>
                             <textarea class="form-control form-control-sm audit-type-description"
-                                      rows="3"
-                                      data-language="@lang.Name"
-                                      maxlength="500">@(translation?.Description ?? "")</textarea>
+                                  rows="3"
+                                  data-language="@lang.Name"
+                                  maxlength="500">@(translation?.Description ?? "")</textarea>
                         </div>
                     </div>
                 </div>

@@ -1412,10 +1412,10 @@ namespace GRC.Authorization
             ltAuditCriterias.CreateChildPermission(AppPermissions.Pages_Administration_LTAuditCriterias_Edit, L("EditLTAuditCriteria"));
             ltAuditCriterias.CreateChildPermission(AppPermissions.Pages_Administration_LTAuditCriterias_Delete, L("DeleteLTAuditCriteria"));
 
-            //var ltAuditTypes = administration.CreateChildPermission(AppPermissions.Pages_Administration_LTAuditTypes, L("LTAuditTypes"));
-            //ltAuditTypes.CreateChildPermission(AppPermissions.Pages_Administration_LTAuditTypes_Create, L("CreateNewLTAuditType"));
-            //ltAuditTypes.CreateChildPermission(AppPermissions.Pages_Administration_LTAuditTypes_Edit, L("EditLTAuditType"));
-            //ltAuditTypes.CreateChildPermission(AppPermissions.Pages_Administration_LTAuditTypes_Delete, L("DeleteLTAuditType"));
+            var ltAuditTypes = internalAuditSchedules.CreateChildPermission(AppPermissions.Pages_Administration_LTAuditTypes, L("LTAuditTypes"));
+            ltAuditTypes.CreateChildPermission(AppPermissions.Pages_Administration_LTAuditTypes_Create, L("CreateNewLTAuditType"));
+            ltAuditTypes.CreateChildPermission(AppPermissions.Pages_Administration_LTAuditTypes_Edit, L("EditLTAuditType"));
+            ltAuditTypes.CreateChildPermission(AppPermissions.Pages_Administration_LTAuditTypes_Delete, L("DeleteLTAuditType"));
 
             var ltDesignations = administration.CreateChildPermission(AppPermissions.Pages_Administration_LTDesignations, L("LTDesignations"));
             ltDesignations.CreateChildPermission(AppPermissions.Pages_Administration_LTDesignations_Create, L("CreateNewLTDesignation"));

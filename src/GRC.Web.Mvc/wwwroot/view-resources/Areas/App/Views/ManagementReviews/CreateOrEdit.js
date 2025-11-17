@@ -8,29 +8,44 @@
         var _$managementReviewInformationForm = $('form[name=ManagementReviewInformationsForm]');
         _$managementReviewInformationForm.validate();
 
-        // Initialize daterangepicker with time picker using the new helper
-        app.initDateRangePicker('.date-picker', {
-            timePicker: true,
+        // Initialize Flatpickr with time picker
+        app.initFlatpickrWithTime('.date-picker', {
             timePicker24Hour: false,
             timePickerIncrement: 15,
-            showDropdowns: true,
             showWeekNumbers: true,
-            allowFutureDate: true
-        }, function (start, end, label) {
-            // Update individual date fields
-            var format = 'DD/MM/YYYY hh:mm A';
-            $("#ManagementReview_StartTime").val(start.format(format));
-            $("#ManagementReview_EndTime").val(end.format(format));
+            allowFutureDate: true,
+            dateFormat: 'd/m/Y h:i K'
+        }, function (selectedDates, dateStr, instance) {
+            if (selectedDates.length === 2) {
+                // Update individual date fields
+                var start = selectedDates[0];
+                var end = selectedDates[1];
 
-            // Calculate duration in days
-            var date1 = new Date(start);
-            var date2 = new Date(end);
-            var milli_secs = date2.getTime() - date1.getTime();
-            var days = milli_secs / (1000 * 3600 * 24);
+                // Format dates for hidden fields
+                var formatDate = function(date) {
+                    var day = String(date.getDate()).padStart(2, '0');
+                    var month = String(date.getMonth() + 1).padStart(2, '0');
+                    var year = date.getFullYear();
+                    var hours = date.getHours();
+                    var minutes = String(date.getMinutes()).padStart(2, '0');
+                    var ampm = hours >= 12 ? 'PM' : 'AM';
+                    hours = hours % 12;
+                    hours = hours ? hours : 12;
+                    var hoursStr = String(hours).padStart(2, '0');
+                    return day + '/' + month + '/' + year + ' ' + hoursStr + ':' + minutes + ' ' + ampm;
+                };
 
-            $("#ManagmentReview_Duration").val(Math.round(Math.abs(days)));
+                $("#ManagementReview_StartTime").val(formatDate(start));
+                $("#ManagementReview_EndTime").val(formatDate(end));
 
-            console.log('New date range selected: ' + start.format('YYYY-MM-DD') + ' to ' + end.format('YYYY-MM-DD') + ' (predefined range: ' + label + ')');
+                // Calculate duration in days
+                var milli_secs = end.getTime() - start.getTime();
+                var days = milli_secs / (1000 * 3600 * 24);
+
+                $("#ManagmentReview_Duration").val(Math.round(Math.abs(days)));
+
+                console.log('New date range selected: ' + start.toISOString() + ' to ' + end.toISOString());
+            }
         });
 
         //$('.date-picker').datetimepicker({

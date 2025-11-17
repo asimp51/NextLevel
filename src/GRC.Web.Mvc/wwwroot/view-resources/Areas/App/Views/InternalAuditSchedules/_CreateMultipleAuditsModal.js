@@ -141,25 +141,25 @@
         }
 
         function _initializeDateRangePicker(dateRangeId) {
-            // Initialize using the unified helper function
-            app.initDateRangePicker('#' + dateRangeId, {
-                timePicker: false,
-                showDropdowns: true,
-                allowFutureDate: true
+            // Initialize using Flatpickr
+            app.initFlatpickr('#' + dateRangeId, {
+                allowFutureDate: true,
+                dateFormat: 'd/m/Y'
+            }, function(selectedDates, dateStr, instance) {
+                // Update summary when dates are selected
+                _updateSummary();
             });
-
-            // Custom event handlers for this modal
-            $('#' + dateRangeId).on('apply.daterangepicker', _onDateRangeApplied);
-            $('#' + dateRangeId).on('cancel.daterangepicker', _onDateRangeCancelled);
         }
 
         function _onDateRangeApplied(ev, picker) {
+            // Legacy function - kept for compatibility but not used with Flatpickr
             var dateRange = picker.startDate.format(DATE_FORMAT) + ' - ' + picker.endDate.format(DATE_FORMAT);
             $(this).val(dateRange);
             _updateSummary();
         }
 
         function _onDateRangeCancelled(ev, picker) {
+            // Legacy function - kept for compatibility but not used with Flatpickr
             $(this).val('');
             _updateSummary();
         }

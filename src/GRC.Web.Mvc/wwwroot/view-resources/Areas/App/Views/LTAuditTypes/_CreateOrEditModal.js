@@ -1,7 +1,7 @@
 (function ($) {
     app.modals.CreateOrEditLTAuditTypeModal = function () {
 
-        var _ltAuditTypesService = abp.services.app.ltAuditTypes;
+        var _ltAuditTypesService = abp.services.app.lTAuditTypes;
 
         var _modalManager;
         var _$ltAuditTypeInformationForm = null;
@@ -53,9 +53,9 @@
                     });
                 }
             });
-
+            debugger
             // Validate: At least the default language must have AuditTypeName
-            var defaultLanguage = $('#languageSelector option:first').val();
+            var defaultLanguage = abp.localization.currentCulture.name;
             var hasDefaultTranslation = translations.some(function (t) {
                 return t.Language === defaultLanguage && t.AuditTypeName;
             });
@@ -70,9 +70,9 @@
 
             _modalManager.setBusy(true);
 
-            var saveMethod = ltAuditType.id ? _ltAuditTypesService.update : _ltAuditTypesService.create;
+           // var saveMethod = ltAuditType.id ? _ltAuditTypesService.update : _ltAuditTypesService.create;
 
-            saveMethod(ltAuditType).done(function () {
+            _ltAuditTypesService.createOrUpdate(ltAuditType).done(function () {
                 abp.notify.info(app.localize('SavedSuccessfully'));
                 _modalManager.close();
                 abp.event.trigger('app.createOrEditLTAuditTypeModalSaved');

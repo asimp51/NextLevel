@@ -1,0 +1,79 @@
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.LTAuditTypes
+@using GRC.Web.Areas.App.Startup
+@model CreateOrEditLTAuditTypeViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditLTAuditType")) : L("CreateNewLTAuditType")))
+
+<div class="modal-body">
+    <form name="LTAuditTypeInformationsForm" role="form" novalidate class="smart-form">
+        @if (Model.IsEditMode)
+        {
+            <input type="hidden" name="id" value="@Model.LTAuditType.Id" />
+        }
+
+        <!-- Language Selector -->
+        <div class="row mb-3">
+            <div class="col-md-12 text-right">
+                <label class="form-label">@L("Language")</label>
+                <select id="languageSelector" class="form-control form-control-sm" style="width: 250px; display: inline-block; margin-left: 10px;">
+                    @foreach (var lang in Model.Languages)
+                    {
+                        var isDefault = lang.IsDefault ? " (Default)" : "";
+                        <option value="@lang.Name" @(lang.IsDefault ? "selected" : "")>@lang.DisplayName@isDefault</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <!-- Multilingual Fields Container -->
+        <div id="multilingualFieldsContainer">
+            @foreach (var lang in Model.Languages)
+            {
+                var isDefaultLang = lang.IsDefault;
+                var displayStyle = isDefaultLang ? "display: block;" : "display: none;";
+                var translation = Model.IsEditMode ? Model.LTAuditType.Translations?.FirstOrDefault(t => t.Language == lang.Name) : null;
+
+                <div class="language-fields" data-language="@lang.Name" style="@displayStyle">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <label class="form-label">
+                                <i class="fas fa-globe text-primary"></i> @L("AuditTypeName")
+                                @if (isDefaultLang)
+                                {
+                                    <span class="text-danger">*</span>
+                                }
+                            </label>
+                            <input class="form-control form-control-sm audit-type-name"
+                                   type="text"
+                                   data-language="@lang.Name"
+                                   value="@(translation?.AuditTypeName ?? "")"
+                                   maxlength="200"
+                                   @(isDefaultLang ? "required" : "") />
+                        </div>
+                    </div>
+
+                    <div class="row mt-3">
+                        <div class="col-md-12">
+                            <label class="form-label">
+                                <i class="fas fa-globe text-primary"></i> @L("Description")
+                            </label>
+                            <textarea class="form-control form-control-sm audit-type-description"
+                                      rows="3"
+                                      data-language="@lang.Name"
+                                      maxlength="500">@(translation?.Description ?? "")</textarea>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Hidden field to store translations JSON -->
+        <input type="hidden" id="translationsData" name="translationsData" />
+
+    </form>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

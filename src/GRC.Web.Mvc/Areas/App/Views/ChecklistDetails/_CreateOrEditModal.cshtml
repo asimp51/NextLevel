@@ -30,10 +30,8 @@
         </div>
 
         <div class="modal-footer">
-            <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">@L("Cancel")</button>
-            <button type="submit" class="btn btn-primary btn-sm">
-                <i class="fa fa-save"></i> <span>@L("Save")</span>
-            </button>
+            @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
+
         </div>
     </form>
 </div>

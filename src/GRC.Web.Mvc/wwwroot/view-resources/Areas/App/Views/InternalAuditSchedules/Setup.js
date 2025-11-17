@@ -6,7 +6,7 @@
         // ============================================
 
         var _$ltAuditTypesTable = $('#LTAuditTypesTable');
-        var _ltAuditTypesService = abp.services.app.ltAuditTypes;
+        var _ltAuditTypesService = abp.services.app.lTAuditTypes;
 
         var _permissionsAuditType = {
             create: abp.auth.hasPermission('Pages.Administration.LTAuditTypes.Create'),
@@ -41,7 +41,7 @@
             },
             columnDefs: [
                 {
-                    targets: 2,
+                    targets: 1,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -56,7 +56,7 @@
                                     return _permissionsAuditType.edit;
                                 },
                                 action: function (data) {
-                                    _createOrEditAuditTypeModal.open({ id: data.record.ltAuditType.id });
+                                    _createOrEditAuditTypeModal.open({ id: data.record.id });
                                 }
                             },
                             {
@@ -65,7 +65,7 @@
                                     return _permissionsAuditType.delete;
                                 },
                                 action: function (data) {
-                                    deleteLTAuditType(data.record.ltAuditType);
+                                    deleteLTAuditType(data.record);
                                 }
                             }
                         ]
@@ -73,14 +73,14 @@
                 },
                 {
                     targets: 0,
-                    data: "ltAuditType.name",
-                    name: "name"
+                    data: "name",
+                    name: "DefaultAuditTypeName"
                 },
-                {
-                    targets: 1,
-                    data: "ltAuditType.description",
-                    name: "description"
-                }
+                //{
+                //    targets: 1,
+                //    data: ".description",
+                //    name: "description"
+                //}
             ]
         });
 
@@ -386,9 +386,9 @@
                         text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
                             {
-                                text: app.localize('MakeChecklist'),
+                                text: app.localize('CreateChecklist'),
                                 visible: function (data) {
-                                    return !data.record.checklistDetail.hasChecklistMasters && _permissions.create;
+                                    return !data.record.checklistDetail.hasChecklistMasters && data.record.checklistDetail.jsonData == null && _permissions.create;
                                 },
                                 action: function (data) {
                                     window.location = "/App/ChecklistDetails/CreateOrEdit/" + data.record.checklistDetail.id;
@@ -397,9 +397,10 @@
                             {
                                 text: app.localize('Edit'),
                                 visible: function (data) {
-                                    return data.record.checklistDetail.hasChecklistMasters &&
-                                           !data.record.checklistDetail.isAttachedToAuditPlan &&
-                                           _permissions.edit;
+                                    var hasJsonData = data.record.checklistDetail.jsonData != null && data.record.checklistDetail.jsonData !== '';
+                                    return (hasJsonData || (data.record.checklistDetail.hasChecklistMasters &&
+                                        !data.record.checklistDetail.isAttachedToAuditPlan)) &&
+                                        _permissions.edit;
                                 },
                                 action: function (data) {
                                     // User will guide on this - for now, navigate to edit page

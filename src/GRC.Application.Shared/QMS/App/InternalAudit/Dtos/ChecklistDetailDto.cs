@@ -25,6 +25,7 @@ namespace GRC.QMS.App.InternalAudit.Dtos
         // Action button flags
         public bool HasChecklistMasters { get; set; }
         public bool IsAttachedToAuditPlan { get; set; }
+        public string JsonData { get; set; }
 
     }
 }

@@ -8,18 +8,19 @@
 
         this.init = function (modalManager) {
             _modalManager = modalManager;
-
+            debugger
             var modal = _modalManager.getModal();
-            modal.find('.date-picker').datetimepicker({
-                locale: abp.localization.currentLanguage.name,
-                format: 'L'
-            });
+            //modal.find('.date-picker').datetimepicker({
+            //    locale: abp.localization.currentLanguage.name,
+            //    format: 'L'
+            //});
 
             _$checklistDetailInformationForm = _modalManager.getModal().find('form[name=ChecklistDetailForm]');
             _$checklistDetailInformationForm.validate();
         };
 
         this.save = function () {
+            debugger
             if (!_$checklistDetailInformationForm.valid()) {
                 return;
             }

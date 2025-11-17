@@ -82,12 +82,21 @@
             position: relative;
             padding-right: 30px;
         }
+        [dir="rtl"] .department-header {
+            padding-right: 8px;
+            padding-left: 30px;
+        }
         .remove-dept-btn {
             position: absolute;
             top: 5px;
             right: 5px;
+            left: auto;
             padding: 2px 6px;
             font-size: 11px;
+        }
+        [dir="rtl"] .remove-dept-btn {
+            right: auto;
+            left: 5px;
         }
         .dept-autocomplete-container {
             position: relative;
@@ -128,15 +137,27 @@
     <div class="col-md-12 anidiv">
 
 
-        <form name="ChecklistDetailInformationsForm" role="form" novalidate class="form-validation">
+        <form name="ChecklistDetailInformationsForm" id="ChecklistDetailInformationsForm" role="form" novalidate class="form-validation">
             @if (Model.IsEditMode)
             {
                 <input type="hidden" name="id" value="@Model.ChecklistDetail.Id" />
             }
             <input type="hidden" name="jsonstring" value="@json" />
-                        <input type="hidden" name="FilePath" value="@path" />
+            <input type="hidden" name="FilePath" value="@path" />
+            <input type="hidden" id="ExistingJsonData" value="@(Model.ChecklistDetail.JsonData ?? "")" />
 
-            
+            <!-- Checklist Name and Description -->
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="ChecklistName">@L("ChecklistName") <span class="text-danger">*</span></label>
+                    <input type="text" name="ChecklistName" id="ChecklistName" class="form-control" value="@(Model.ChecklistDetail.ChecklistName ?? "")" required maxlength="256" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="Description">@L("Description")</label>
+                    <input type="text" name="Description" id="Description" class="form-control" value="@(Model.ChecklistDetail.Description ?? "")" maxlength="500" />
+                </div>
+            </div>
+
             <div class="frame-wrap">
 
                 <div class="custom-control custom-checkbox custom-control-inline">
@@ -166,8 +187,8 @@
                     <thead>
                         <tr id="tableHeaderRow">
                             <th style="width: 60px;">@L("Actions")</th>
-                            <th style="width: 200px;">@L("MainClause")</th>
-                            <th style="width: 200px;">@L("SubClause")</th>
+                            <th class="main-clause-header" style="width: 200px;">@L("MainClause")</th>
+                            <th class="sub-clause-header" style="width: 200px;">@L("SubClause")</th>
                             <th>@L("Questions")</th>
                             <!-- Select Clause column added dynamically if IsClause checked -->
                             <!-- Department columns added dynamically if IsProcess checked -->
@@ -180,14 +201,10 @@
             </div>
 
 
-            @if (!Model.IsEditMode)
-            {
             <footer class="mt-3">
                 <button type="button" id="saveBtn" class="btn btn-primary"><i class="fa fa-save"></i> @L("Save")</button>
-
             </footer>
-            }
-          
+
 
 
         </form>

@@ -143,18 +143,25 @@
                     title: 'Actions',
                     orderable: false,
                     render: function (data, type, full, meta) {
+                        var hasJsonData = full.checklistDetail.jsonData != null && full.checklistDetail.jsonData !== '';
+                        var canEdit = _permissions.edit && (hasJsonData || (full.checklistDetail.hasChecklistMasters && !full.checklistDetail.isAttachedToAuditPlan));
+
+                        var editButton = '';
+                        if (canEdit) {
+                            editButton = `<a class='btn btn-sm btn-outline-primary btn-icon btn-inline-block mr-1 editdata' href='/App/ChecklistDetails/CreateOrEdit/${full.checklistDetail.id}' title='Edit'>
+                                 <i class=\"fal fa-edit\"></i>
+                            </a>`;
+                        }
 
                         return `
                             <div class='d-flex demo'>
                             <a href='javascript:void(0);' class='btn btn-sm btn-outline-danger btn-icon btn-inline-block mr-1 deletedata' title='Delete Record' data-id="${full.checklistDetail.id}">
                                  <i class=\"fal fa-trash\"></i>
                              </a>
-                            <a  class='btn btn-sm btn-outline-primary btn-icon btn-inline-block mr-1 editdata' href='/App/ChecklistDetails/CreateOrEdit/${full.checklistDetail.id}' title='Edit'>
-                                 <i class=\"fal fa-edit\"></i>
-                            </a>
-                       
+                            ${editButton}
+
                         <a class='btn btn-sm btn-outline-primary btn-icon btn-inline-block mr-1  viewMinutes' href='javascript:void(0);' data-id="${full.checklistDetail.id}" title='View Checklist '><i class=\"fal fa-eye\"></i></a>
-                       
+
                         </div>`;
 
                     }

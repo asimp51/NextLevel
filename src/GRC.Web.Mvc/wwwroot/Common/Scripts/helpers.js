@@ -12,9 +12,9 @@ var app = app || {};
 
     app.createDateRangePickerOptions = function (extraOptions) {
         extraOptions = extraOptions ||
-            {
-                allowFutureDate: false
-            };
+        {
+            allowFutureDate: false
+        };
 
         var options = {
             locale: {
@@ -165,6 +165,236 @@ var app = app || {};
         return $element;
     };
 
+    /**
+     * Initializes Flatpickr date range picker with RTL/Arabic support
+     * @param {string|jQuery} selector - CSS selector or jQuery object
+     * @param {Object} options - Configuration options
+     * @param {Function} callback - Optional callback(selectedDates, dateStr, instance)
+     */
+    app.initFlatpickr = function (selector, options, callback) {
+        var $element = typeof selector === 'string' ? $(selector) : selector;
+        var extraOptions = options || {};
+
+        // Determine RTL and Arabic settings
+        var isRTL = $('html').attr('dir') === 'rtl';
+        var currentCulture = abp.localization.currentCulture.name;
+        var isArabic = currentCulture && currentCulture.indexOf('ar') === 0;
+
+        // Base Flatpickr configuration
+        var flatpickrConfig = {
+            mode: extraOptions.mode || 'range', // range mode by default
+            dateFormat: extraOptions.dateFormat || 'd/m/Y',
+            allowInput: extraOptions.allowInput !== false,
+            clickOpens: true,
+            animate: true,
+
+            // RTL and Locale support
+            locale: isArabic ? flatpickr.l10ns.ar : 'default',
+
+            // Time picker support
+            enableTime: extraOptions.timePicker || false,
+            time_24hr: extraOptions.timePicker24Hour || false,
+            minuteIncrement: extraOptions.timePickerIncrement || 15,
+
+            // Date restrictions
+            maxDate: extraOptions.allowFutureDate ? null : 'today',
+            minDate: extraOptions.minDate || null,
+
+            // Week numbers
+            weekNumbers: extraOptions.showWeekNumbers || false,
+
+            // Custom placeholder
+            placeholder: extraOptions.placeholder || app.localize('SelectDateRange'),
+
+            // FIXED: Use auto-formatting and handle external clicks properly
+            onChange: function (selectedDates, dateStr, instance) {
+                // Call user callback
+                if (callback) {
+                    callback(selectedDates, dateStr, instance);
+                }
+            },
+
+            // FIXED: Completely rewritten onClose handler to handle external clicks
+            onClose: function (selectedDates, dateStr, instance) {
+                // If user clicks outside without selecting both dates, revert to previous state
+                if (flatpickrConfig.mode === 'range') {
+                    if (selectedDates.length === 2) {
+                        // Both dates selected - format properly
+                        var format = extraOptions.dateFormat || 'd/m/Y';
+                        var startDate = instance.formatDate(selectedDates[0], format);
+                        var endDate = instance.formatDate(selectedDates[1], format);
+                        instance.input.value = startDate + ' - ' + endDate;
+
+                        // Store the complete selection
+                        instance.element._lastValidRange = {
+                            start: selectedDates[0],
+                            end: selectedDates[1],
+                            display: instance.input.value
+                        };
+                    }
+                    else if (selectedDates.length === 1 && instance.element._lastValidRange) {
+                        // User clicked outside with only one date - revert to last valid range
+                        instance.setDate([
+                            instance.element._lastValidRange.start,
+                            instance.element._lastValidRange.end
+                        ], false);
+                        instance.input.value = instance.element._lastValidRange.display;
+                    }
+                    else if (selectedDates.length === 1 && !instance.element._lastValidRange) {
+                        // First time selection with only one date - clear it
+                        instance.clear();
+                    }
+                    else if (selectedDates.length === 0 && instance.element._lastValidRange) {
+                        // User cleared selection by clicking outside - revert to last valid
+                        instance.setDate([
+                            instance.element._lastValidRange.start,
+                            instance.element._lastValidRange.end
+                        ], false);
+                        instance.input.value = instance.element._lastValidRange.display;
+                    }
+                }
+            },
+
+            // FIXED: Handle month change to detect when user is actively selecting
+            onMonthChange: function (selectedDates, dateStr, instance) {
+                // User is actively browsing - don't interfere
+                instance.element._isUserActive = true;
+            },
+
+            // FIXED: Handle day click to detect user activity
+            onDayCreate: function (dObj, dStr, fp, dayElem) {
+                $(dayElem).on('click', function () {
+                    fp.element._isUserActive = true;
+                });
+            },
+
+            // Positioning for RTL
+            position: isRTL ? 'auto right' : 'auto left'
+        };
+
+        // Override mode if single date picker requested
+        if (extraOptions.singleDatePicker) {
+            flatpickrConfig.mode = 'single';
+        }
+
+        // Initialize Flatpickr on each matched element
+        $element.each(function () {
+            var instance = flatpickr(this, flatpickrConfig);
+
+            // Store instance on element for later access
+            $(this).data('flatpickr', instance);
+
+            // Initialize tracking variables
+            this._lastValidRange = null;
+            this._isUserActive = false;
+
+            // FIXED: Enhanced blur handler with click detection
+            $(this).on('blur', function () {
+                var fp = $(this).data('flatpickr');
+                if (!fp) return;
+
+                // Small delay to allow for click events to process
+                setTimeout(function () {
+                    // If user wasn't actively selecting and we have incomplete range
+                    if (!fp.element._isUserActive && fp.selectedDates.length === 1 && flatpickrConfig.mode === 'range') {
+                        // Restore last valid range or clear
+                        if (fp.element._lastValidRange) {
+                            fp.setDate([
+                                fp.element._lastValidRange.start,
+                                fp.element._lastValidRange.end
+                            ], false);
+                            fp.input.value = fp.element._lastValidRange.display;
+                        } else {
+                            fp.clear();
+                        }
+                    }
+
+                    // Reset activity flag
+                    fp.element._isUserActive = false;
+                }, 200);
+            });
+
+            // FIXED: Track when user opens picker
+            $(this).on('focus', function () {
+                var fp = $(this).data('flatpickr');
+                if (fp) {
+                    fp.element._isUserActive = false; // Reset on focus
+                }
+            });
+
+            // FIXED: Track complete selections
+            $(this).on('change', function () {
+                var fp = $(this).data('flatpickr');
+                if (fp && fp.selectedDates.length === 2 && flatpickrConfig.mode === 'range') {
+                    // Store valid complete range
+                    var format = extraOptions.dateFormat || 'd/m/Y';
+                    var startDate = fp.formatDate(fp.selectedDates[0], format);
+                    var endDate = fp.formatDate(fp.selectedDates[1], format);
+
+                    fp.element._lastValidRange = {
+                        start: fp.selectedDates[0],
+                        end: fp.selectedDates[1],
+                        display: startDate + ' - ' + endDate
+                    };
+                    fp.element._isUserActive = false;
+                }
+            });
+        });
+
+        return $element;
+    };
+
+    /**
+     * Initializes Flatpickr for single date selection
+     * @param {string|jQuery} selector - CSS selector or jQuery object
+     * @param {Object} options - Configuration options
+     * @param {Function} callback - Optional callback
+     */
+    app.initFlatpickrSingle = function (selector, options, callback) {
+        var opts = $.extend({}, options || {}, { singleDatePicker: true, mode: 'single' });
+        return app.initFlatpickr(selector, opts, callback);
+    };
+
+    /**
+     * Initializes Flatpickr with time picker
+     * @param {string|jQuery} selector - CSS selector or jQuery object
+     * @param {Object} options - Configuration options
+     * @param {Function} callback - Optional callback
+     */
+    app.initFlatpickrWithTime = function (selector, options, callback) {
+        var opts = $.extend({}, options || {}, { timePicker: true });
+        return app.initFlatpickr(selector, opts, callback);
+    };
+
+    /**
+     * NEW: Enhanced Flatpickr initialization that prevents external click issues
+     * @param {string|jQuery} selector - CSS selector or jQuery object
+     * @param {Object} options - Configuration options
+     */
+    app.initStableFlatpickr = function (selector, options) {
+        var $element = typeof selector === 'string' ? $(selector) : selector;
+        var extraOptions = options || {};
+
+        return app.initFlatpickr($element, extraOptions, function (selectedDates, dateStr, instance) {
+            // Only store complete ranges
+            if (selectedDates.length === 2) {
+                var format = extraOptions.dateFormat || 'd/m/Y';
+                var startDate = instance.formatDate(selectedDates[0], format);
+                var endDate = instance.formatDate(selectedDates[1], format);
+
+                // This ensures the value is properly set
+                instance.input.value = startDate + ' - ' + endDate;
+
+                // Store for recovery
+                instance.element._lastValidRange = {
+                    start: selectedDates[0],
+                    end: selectedDates[1],
+                    display: instance.input.value
+                };
+            }
+        });
+    };
+
     app.getUserProfilePicturePath = function (profilePictureId) {
         return profilePictureId ?
             (abp.appPath + 'Profile/GetProfilePictureById?id=' + profilePictureId) :
@@ -207,17 +437,17 @@ var app = app || {};
 
     app.notification.getIconFontClassBySeverity = function (severity) {
         switch (severity) {
-        case abp.notifications.severity.SUCCESS:
-            return 'kt-font-success';
-        case abp.notifications.severity.WARN:
-            return 'kt-font-warning';
-        case abp.notifications.severity.ERROR:
-            return ' kt-font-danger';
-        case abp.notifications.severity.FATAL:
-            return ' kt-font-danger';
-        case abp.notifications.severity.INFO:
-        default:
-            return ' kt-font-info';
+            case abp.notifications.severity.SUCCESS:
+                return 'kt-font-success';
+            case abp.notifications.severity.WARN:
+                return 'kt-font-warning';
+            case abp.notifications.severity.ERROR:
+                return ' kt-font-danger';
+            case abp.notifications.severity.FATAL:
+                return ' kt-font-danger';
+            case abp.notifications.severity.INFO:
+            default:
+                return ' kt-font-info';
         }
     }
 
@@ -277,7 +507,7 @@ var app = app || {};
         }
     };
 
-    app.guid = function() {
+    app.guid = function () {
         function s4() {
             return Math.floor((1 + Math.random()) * 0x10000)
                 .toString(16)
@@ -287,7 +517,7 @@ var app = app || {};
         return s4() + s4() + '-' + s4() + '-' + s4() + '-' + s4() + '-' + s4() + s4() + s4();
     };
 
-    app.isRTL = function() {
+    app.isRTL = function () {
         return document.documentElement.getAttribute('dir') === 'rtl' || document.documentElement.getAttribute('direction') === 'rtl';
     };
 })();

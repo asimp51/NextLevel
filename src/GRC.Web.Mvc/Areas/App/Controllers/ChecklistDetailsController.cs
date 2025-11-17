@@ -125,228 +125,166 @@ namespace GRC.Web.Areas.App.Controllers
 			public async Task<ActionResult> CreateOrEdit(int? id)
 			{
 				GetChecklistDetailForEditOutput getChecklistDetailForEditOutput = new GetChecklistDetailForEditOutput();
-          
+
             ChecklistMasterDto ChecklistMasterSingle = new ChecklistMasterDto();
 
-        
+
             List<OrganizationProcessDto> OrganizationProcess = null;
-            if (TempData["checklistDetail"] != null)
-            {
-                // ViewBag.Data = JsonConvert.DeserializeObject<System.Data.DataTable>(TempData["checklistDetail"].ToString());
-                ViewBag.Data = JsonConvert.DeserializeObject<string>(TempData["checklistDetail"].ToString());
 
-               ViewBag.FilePath = JsonConvert.DeserializeObject<string>(TempData["FilePath"].ToString());
-
-                   getChecklistDetailForEditOutput.ChecklistDetail = new CreateOrEditChecklistDetailDto();
-                //   getChecklistDetailForEditOutput.ChecklistDetail= JsonConvert.DeserializeObject<CreateOrEditChecklistDetailDto>(TempData["checklistDetail"].ToString());
-                //   OrganizationProcess = _organizationProcessRepository.GetAllList();
-
-            }
-            else if (id.HasValue)
+            if (id.HasValue)
             {
                 getChecklistDetailForEditOutput = await _checklistDetailsAppService.GetChecklistDetailForEdit(new EntityDto { Id = (int)id });
 
-                string fileExt = Path.GetExtension(getChecklistDetailForEditOutput.ChecklistDetail.FilePath);
-
-                string tenant = "Next Level";
-
-                if (AbpSession.TenantId != null)
+                // NEW FUNCTIONALITY: If JsonData exists, just load it and let JavaScript populate the table
+                if (!string.IsNullOrEmpty(getChecklistDetailForEditOutput.ChecklistDetail.JsonData))
                 {
-                    tenant = _tenantManager.GetByIdAsync(AbpSession.GetTenantId()).Result.TenancyName;
+                    // JsonData exists - JavaScript will handle populating the HTML table from JSON
+                    // No need to process Excel file or create HTML table here
                 }
-                string DirPath = "/Clients/" + tenant  + "/Checklists/";
-
-                string FPath = getChecklistDetailForEditOutput.ChecklistDetail.FilePath;
-
-                ViewBag.FilePath = FPath;
-                TempData["FilePath"] = FPath;
-                var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant + "\\Checklists");
-                if (!Directory.Exists(dir))
+                // OLD FUNCTIONALITY: If JsonData is null/empty but FilePath exists, process Excel file
+                else if (!string.IsNullOrEmpty(getChecklistDetailForEditOutput.ChecklistDetail.FilePath) &&
+                         getChecklistDetailForEditOutput.ChecklistDetail.Bytes != null &&
+                         getChecklistDetailForEditOutput.ChecklistDetail.Bytes.Length > 0)
                 {
-                    Directory.CreateDirectory(dir);
-                }
-                string filePath = Path.Combine(dir, FPath);
-            
-                //Uri siteUri = new Uri("http://www.contoso.com/");
-                using (var stream1 = System.IO.File.Create(filePath))
-                {
-                    stream1.Write(getChecklistDetailForEditOutput.ChecklistDetail.Bytes, 0, getChecklistDetailForEditOutput.ChecklistDetail.Bytes.Length);
+                    string fileExt = Path.GetExtension(getChecklistDetailForEditOutput.ChecklistDetail.FilePath);
 
-                }
-                StringBuilder sb = new StringBuilder();
+                    string tenant = "Next Level";
 
-                ISheet sheet;
-
-                using (var stream = System.IO.File.Open(filePath, FileMode.Open, FileAccess.Read))
-                {
-                    stream.Position = 0;
-
-                    if (fileExt == ".xls")
-
+                    if (AbpSession.TenantId != null)
                     {
+                        tenant = _tenantManager.GetByIdAsync(AbpSession.GetTenantId()).Result.TenancyName;
+                    }
+                    string DirPath = "/Clients/" + tenant  + "/Checklists/";
 
-                        HSSFWorkbook hssfwb = new HSSFWorkbook(stream); //This will read the Excel 97-2000 formats  
+                    string FPath = getChecklistDetailForEditOutput.ChecklistDetail.FilePath;
 
-                        sheet = hssfwb.GetSheetAt(0); //get first sheet from workbook  
-                        hssfwb.MissingCellPolicy = MissingCellPolicy.CREATE_NULL_AS_BLANK;
+                    ViewBag.FilePath = FPath;
+                    TempData["FilePath"] = FPath;
+                    var dir = Path.Combine(_env.ContentRootPath + "\\wwwroot\\Clients\\" + tenant + "\\Checklists");
+                    if (!Directory.Exists(dir))
+                    {
+                        Directory.CreateDirectory(dir);
+                    }
+                    string filePath = Path.Combine(dir, FPath);
+
+                    //Uri siteUri = new Uri("http://www.contoso.com/");
+                    using (var stream1 = System.IO.File.Create(filePath))
+                    {
+                        stream1.Write(getChecklistDetailForEditOutput.ChecklistDetail.Bytes, 0, getChecklistDetailForEditOutput.ChecklistDetail.Bytes.Length);
 
                     }
+                    StringBuilder sb = new StringBuilder();
 
-                    else
+                    ISheet sheet;
 
+                    using (var stream = System.IO.File.Open(filePath, FileMode.Open, FileAccess.Read))
                     {
+                        stream.Position = 0;
 
-                        XSSFWorkbook hssfwb = new XSSFWorkbook(stream); //This will read 2007 Excel format  
+                        if (fileExt == ".xls")
 
-                        sheet = hssfwb.GetSheetAt(0); //get first sheet from workbook   
-                        hssfwb.MissingCellPolicy = MissingCellPolicy.CREATE_NULL_AS_BLANK;
-                    }
-
-                    IRow headerRow = sheet.GetRow(0); //Get Header Row
-
-                    int cellCount = headerRow.LastCellNum;
-
-                    sb.Append("<table id='checklist' class='table m-0 table-responsive-sm table-striped  table-bordered table-hover'><thead>");
-
-                    for (int j = 0; j < cellCount; j++)
-
-                    {
-
-                        NPOI.SS.UserModel.ICell cell = headerRow.GetCell(j);
-                        List<int> Orpr = new List<int>();
-                        if (cell == null || string.IsNullOrWhiteSpace(cell.ToString())) continue;
-                        if (j > 4)
                         {
-                            var isExist = (from op in _organizationProcessRepository.GetAll()
-                                           where op.OrganizationProcessName == cell.ToString()
-                                           select op).FirstOrDefault();
-                            if (isExist == null)
-                            {
-                                OrganizationProcess organizationProcess = new OrganizationProcess();
-                                organizationProcess.OrganizationProcessName = cell.ToString();
-                                if (AbpSession.TenantId != null)
-                                {
-                                    organizationProcess.TenantId = (int?)AbpSession.TenantId;
-                                }
-                                var Oid = await _organizationProcessRepository.InsertAndGetIdAsync(organizationProcess);
-                                await CurrentUnitOfWork.SaveChangesAsync();
-                                Orpr.Add(Oid);
-                                sb.Append("<th contenteditable='true' id='j-" + j + "' data-id='" + Oid + "'>" + cell.ToString() + "</th>");
 
+                            HSSFWorkbook hssfwb = new HSSFWorkbook(stream); //This will read the Excel 97-2000 formats
+
+                            sheet = hssfwb.GetSheetAt(0); //get first sheet from workbook
+                            hssfwb.MissingCellPolicy = MissingCellPolicy.CREATE_NULL_AS_BLANK;
+
+                        }
+
+                        else
+
+                        {
+
+                            XSSFWorkbook hssfwb = new XSSFWorkbook(stream); //This will read 2007 Excel format
+
+                            sheet = hssfwb.GetSheetAt(0); //get first sheet from workbook
+                            hssfwb.MissingCellPolicy = MissingCellPolicy.CREATE_NULL_AS_BLANK;
+                        }
+
+                        IRow headerRow = sheet.GetRow(0); //Get Header Row
+
+                        int cellCount = headerRow.LastCellNum;
+
+                        sb.Append("<table id='checklist' class='table m-0 table-responsive-sm table-striped  table-bordered table-hover'><thead>");
+
+                        for (int j = 0; j < cellCount; j++)
+
+                        {
+
+                            NPOI.SS.UserModel.ICell cell = headerRow.GetCell(j);
+                            List<int> Orpr = new List<int>();
+                            if (cell == null || string.IsNullOrWhiteSpace(cell.ToString())) continue;
+                            if (j > 4)
+                            {
+                                var isExist = (from op in _organizationProcessRepository.GetAll()
+                                               where op.OrganizationProcessName == cell.ToString()
+                                               select op).FirstOrDefault();
+                                if (isExist == null)
+                                {
+                                    OrganizationProcess organizationProcess = new OrganizationProcess();
+                                    organizationProcess.OrganizationProcessName = cell.ToString();
+                                    if (AbpSession.TenantId != null)
+                                    {
+                                        organizationProcess.TenantId = (int?)AbpSession.TenantId;
+                                    }
+                                    var Oid = await _organizationProcessRepository.InsertAndGetIdAsync(organizationProcess);
+                                    await CurrentUnitOfWork.SaveChangesAsync();
+                                    Orpr.Add(Oid);
+                                    sb.Append("<th contenteditable='true' id='j-" + j + "' data-id='" + Oid + "'>" + cell.ToString() + "</th>");
+
+                                }
+                                else
+                                {
+
+                                    Orpr.Add(isExist.Id);
+
+                                    sb.Append("<th contenteditable='true' id='j-" + j + "' data-id='" + isExist.Id + "'>" + cell.ToString() + "</th>");
+                                }
                             }
                             else
                             {
 
-                                Orpr.Add(isExist.Id);
-
-                                sb.Append("<th contenteditable='true' id='j-" + j + "' data-id='" + isExist.Id + "'>" + cell.ToString() + "</th>");
+                                sb.Append("<th contenteditable='true'>" + cell.ToString() + "</th>");
                             }
+
+
                         }
-                        else
+
+                        sb.Append("</thead>");
+
+                        sb.AppendLine("<tr>");
+
+                        for (int i = (sheet.FirstRowNum + 1); i <= sheet.LastRowNum; i++) //Read Excel File
+
                         {
 
-                            sb.Append("<th contenteditable='true'>" + cell.ToString() + "</th>");
+
+                            IRow row = sheet.GetRow(i);
+
+                            if (row == null) continue;
+
+                            if (row.Cells.All(d => d.CellType == CellType.Blank)) continue;
+                            for (int colNumber = 0; colNumber < cellCount; colNumber++)
+                            {
+                                ICell cell = row.GetCell(colNumber, MissingCellPolicy.CREATE_NULL_AS_BLANK);
+
+                                sb.Append("<td contenteditable='true'>" + cell.ToString() + "</td>");
+                            }
+
+                            sb.AppendLine("</tr>");
+
                         }
 
+                        sb.Append("</table>");
 
                     }
 
-                    sb.Append("</thead>");
-
-                    sb.AppendLine("<tr>");
-
-                    for (int i = (sheet.FirstRowNum + 1); i <= sheet.LastRowNum; i++) //Read Excel File
-
-                    {
-
-
-                        IRow row = sheet.GetRow(i);
-
-                        if (row == null) continue;
-
-                        if (row.Cells.All(d => d.CellType == CellType.Blank)) continue;
-                        for (int colNumber = 0; colNumber < cellCount; colNumber++)
-                        {
-                            ICell cell = row.GetCell(colNumber, MissingCellPolicy.CREATE_NULL_AS_BLANK);
-
-                            sb.Append("<td contenteditable='true'>" + cell.ToString() + "</td>");
-                        }
-
-                        //for (int j = row.FirstCellNum; j < cellCount; j++)
-
-                        //{
-
-                        //    if (row.GetCell(j) != null)
-
-                        //        sb.Append("<td>" + row.GetCell(j).ToString() + "</td>");
-
-                        //}
-
-                        sb.AppendLine("</tr>");
-
-                    }
-
-                    sb.Append("</table>");
-
-
-
-
-
+                    ////////////////////////////////////////////////////////////////////////////////////
+                    TempData["checklistDetail"] = JsonConvert.SerializeObject(sb.ToString());
+                    ViewBag.Data = JsonConvert.DeserializeObject<string>(TempData["checklistDetail"].ToString());
                 }
-
-
-                ////////////////////////////////////////////////////////////////////////////////////
-                TempData["checklistDetail"] = JsonConvert.SerializeObject(sb.ToString());
-                ViewBag.Data = JsonConvert.DeserializeObject<string>(TempData["checklistDetail"].ToString());
-
-                //commented on 5-3-2022
-
-                ////getChecklistDetailForEditOutput.ChecklistDetail = new CreateOrEditChecklistDetailDto();
-
-                ////var data = _checklistDetailRepository.GetAll()
-                ////          .Include(c => c.ChecklistMasters)
-                ////          .ThenInclude(d => d.ChecklistSubClauses)
-                ////          .ThenInclude(e => e.ChecklistQuestions)
-                ////          .ThenInclude(e=>e.ChecklistQuestionOrganizationProcesses).Where(c => c.Id == id.Value).ToList();
-                ////getChecklistDetailForEditOutput.ChecklistDetail = ObjectMapper.Map<CreateOrEditChecklistDetailDto>(data[0]);
-                //getChecklistDetailForEditOutput = await _checklistDetailsAppService.GetChecklistDetailForEdit(new EntityDto { Id = (int) id });
-                //           ChecklistMaster = ObjectMapper.Map<List<ChecklistMasterDto>>((from o in _checklistMastersRepository.GetAllList()
-                //                                                                         where o.ChecklistDetailId ==id
-                //                                                                         select o).ToList());
-                //           getChecklistDetailForEditOutput.ChecklistDetail.ChecklistMasterList= new List<ChecklistMasterDto>();
-                //           getChecklistDetailForEditOutput.ChecklistDetail.ChecklistMasterList.AddRange(ChecklistMaster);
-                //           for (int i = 0; i < ChecklistMaster.Count; i++)
-                //           {
-                //               ChecklistSubClause = ObjectMapper.Map<List<ChecklistSubClauseDto>>((from o in _checklistSubClauseRepository.GetAllList()
-                //                                                                                   where o.ChecklistMasterId == ChecklistMaster[i].Id
-                //                                                                                   select o).ToList());
-                //               ChecklistMaster[i].ChecklistSubClause = new List<ChecklistSubClauseDto>();
-                //               ChecklistMaster[i].ChecklistSubClause.AddRange(ChecklistSubClause);
-
-                //               for (int j = 0; j < ChecklistSubClause.Count; j++)
-                //               {
-
-                //                   ChecklistQuestion = ObjectMapper.Map<List<ChecklistQuestionDto>>((from o in _checklistQuestionRepository.GetAllList()
-                //                                                                                     where o.ChecklistSubClauseId == ChecklistSubClause[j].Id
-                //                                                                                     select o).ToList());
-                //                   ChecklistMaster[i].ChecklistSubClause[j].ChecklistQuestion = new List<ChecklistQuestionDto>();
-                //                   ChecklistMaster[i].ChecklistSubClause[j].ChecklistQuestion.AddRange(ChecklistQuestion);
-
-                //                   for (int k = 0; k < ChecklistQuestion.Count; k++)
-                //                   {
-                //                       SelectedChecklistQuestionOrganizationProcess = ObjectMapper.Map<List<ChecklistQuestionOrganizationProcessDto>>((from o in _checklistQuestionOrganizationProcessRepository.GetAllList()
-                //                                                                                                                                       where o.ChecklistQuestionId == ChecklistQuestion[k].Id
-                //                                                                                                                                       select o).ToList());
-                //                       ChecklistMaster[i].ChecklistSubClause[j].ChecklistQuestion[k].SelectedChecklistQuestionOrganizationProcess = new List<ChecklistQuestionOrganizationProcessDto>();
-                //                       ChecklistMaster[i].ChecklistSubClause[j].ChecklistQuestion[k].SelectedChecklistQuestionOrganizationProcess.AddRange(SelectedChecklistQuestionOrganizationProcess);
-
-
-
-                //                   }
-
-                //               }
-
-                //     }
+                // If neither JsonData nor FilePath exists, it will be treated as a new checklist (empty)
             }
             else {
 					getChecklistDetailForEditOutput = new GetChecklistDetailForEditOutput{
@@ -354,7 +292,6 @@ namespace GRC.Web.Areas.App.Controllers
 					};
 				}
             OrganizationProcess = ObjectMapper.Map<List<OrganizationProcessDto>>(_organizationProcessRepository.GetAllList());
-         //   ManagementSystemTypeList = _managementSystemTypeRepository.GetAllList();
 
             var viewModel = new CreateOrEditChecklistDetailViewModel()
 				{
