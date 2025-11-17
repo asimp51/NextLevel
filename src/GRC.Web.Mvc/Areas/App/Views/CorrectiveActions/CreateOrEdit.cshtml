@@ -391,8 +391,7 @@
 {
     <div class="alert alert-info alert-dismissible fade show" role="alert">
         <i class="fas fa-info-circle"></i>
-        <strong>Note:</strong> As the initiator, you can only view the Problem Details and Document Vault sections. 
-        Other workflow sections will be available to assigned personnel as the CAR progresses through the workflow.
+        <strong>@L("Note")</strong> @L("InitiaterWorkflow")
         <button type="button" class="close" data-dismiss="alert" aria-label="Close">
             <span aria-hidden="true">&times;</span>
         </button>
@@ -465,8 +464,8 @@
                                     <div class="col-md-3">
                                         <label class="form-label"> @L("Department")* </label>
                                         <div class="form-group">
-                                                @Html.DropDownList("ncOrganizationUnitId", new SelectList(Model.CorrectiveActionOrganizationUnitList, "Value", "Text", @Model.CorrectiveAction.NCOrganizationUnitId, "Group.Name"), @L("SelectPlease"), new { @class = "form-control select2-multiple", @required = "required" })
-   
+                                                 @Html.DropDownList("ncOrganizationUnitId", new SelectList(Model.CorrectiveActionOrganizationUnitList, "Value", "Text", @Model.CorrectiveAction.NCOrganizationUnitId, "Group.Name"), @L("SelectPlease"), new { @class = "form-control select2-multiple", @required = "required" })
+    
                                         </div>
                                     </div>
                                     <div class="col-md-3">
@@ -553,8 +552,8 @@
                                         <label class="form-label"> @L("OrganizationUnit") </label>
                                         <div class="form-group">
                                             @*                                             @Html.DropDownList("productionOrganizationUnitId", new SelectList(Model.CorrectiveActionOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.CorrectiveAction.ProductionOrganizationUnitId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control select2-multiple" })
-                                            *@         @Html.DropDownList("productionOrganizationUnitId", new SelectList(Model.CorrectiveActionOrganizationUnitList, "Value", "Text", @Model.CorrectiveAction.ProductionOrganizationUnitId, "Group.Name"), @L("SelectPlease"), new { @class = "form-control select2-multiple", @required = "required" })
-   
+                                            *@          @Html.DropDownList("productionOrganizationUnitId", new SelectList(Model.CorrectiveActionOrganizationUnitList, "Value", "Text", @Model.CorrectiveAction.ProductionOrganizationUnitId, "Group.Name"), @L("SelectPlease"), new { @class = "form-control select2-multiple", @required = "required" })
+    
                                         </div>
                                     </div>
                                     <div class="col-md-3 mb-3">
@@ -852,9 +851,9 @@
         </a>
         <div class="dropdown-menu dropdown-menu-right">
             <a href="@file.URL" target="_blank" title="@file.FileName" class="dropdown-item btn download"><i class="fas fa-eye mr-2"></i>View</a>
-            <a class="dropdown-item" href="@file.URL" download><i class="fal fa-download mr-2"></i>Download</a>
+                                                                    <a class="dropdown-item" href="@file.URL" download><i class="fal fa-download mr-2"></i> @L("Download")</a>
             <div class="dropdown-divider"></div>
-            <a href="#" id="@file.URL" class="dropdown-item text-danger delFile"><i class="fas fa-trash-alt mr-2"></i>Delete</a>
+                                                                    <a href="#" id="@file.URL" class="dropdown-item text-danger delFile"><i class="fas fa-trash-alt mr-2"></i>@L("Delete")</a>
         </div>
     </div>
     <div class="file-preview1">
@@ -905,8 +904,8 @@
                         <div class="panel-overlay">
                             <div class="panel-overlay-message">
                                 <i class="fas fa-lock"></i>
-                                <h6>Access Restricted</h6>
-                                <p>You can only access your assigned panel.</p>
+                                    <h6>@L("AccessRestricted")</h6>
+                                     <p>@L("Youcanonlyaccessyourassignedpanel")</p>
                             </div>
                         </div>
                     }
@@ -1183,7 +1182,7 @@
                                                     <input class="form-control m-input date-picker" id="CorrectiveAction_ReviewAndVerificationDate" type="hidden" name="reviewAndVerificationDate" value="@Model.CorrectiveAction.ReviewAndVerificationDate" />
 
                                                     <div class="form-group">
-                                                        <label class="form-label" for="name-f">After Corrective Action(s) Implementation  @((Model.IsEditMode && Model.CorrectiveAction.ReviewAndVerificationDate.HasValue) ? Model.CorrectiveAction.ReviewAndVerificationDate.Value.ToString("dd/MM/yyyy") : "")</label>
+                                                            <label class="form-label" for="name-f">@L("AfterCorrectiveActionImplementation") @((Model.IsEditMode && Model.CorrectiveAction.ReviewAndVerificationDate.HasValue) ? Model.CorrectiveAction.ReviewAndVerificationDate.Value.ToString("dd/MM/yyyy") : "")</label>
                                                         <div class="input-group">
                                                             <div class="input-group-prepend">
                                                             </div>
@@ -1299,8 +1298,8 @@
                         <div class="panel-overlay">
                             <div class="panel-overlay-message">
                                 <i class="fas fa-lock"></i>
-                                <h6>Access Restricted</h6>
-                                <p>This panel is assigned to the Containment/Correction team.</p>
+                                    <h6>@L("AccessRestricted")</h6>
+                                    <p>@L("ThispanelisassignedtotheContainmentCorrectionteam")</p>
                             </div>
                         </div>
                     }
@@ -1379,7 +1378,7 @@
                                                         <label class="form-label"> @L("UploadEvidence") </label>
                                                         <div class="upload-area" id="containmentUploadArea">
                                                             <i class="fas fa-paperclip"></i>
-                                                            <p>Drag & drop files here or click to browse</p>
+                                                                <p>@L("Dragdropfileshereorclicktobrowse")</p>
                                                             <input type="file" name="ContainmentFiles" id="ContainmentFiles" multiple style="display:none"
                                                                 accept="application/msword, application/vnd.ms-excel, application/vnd.ms-powerpoint, application/pdf, image/*" />
                                                         </div>
@@ -1428,10 +1427,10 @@
     <div class="dropdown-container">
         <button class="dropdown-toggle" onclick="toggleMenu(this)">⋮</button>
         <div class="dropdown-menu" style="display: none;">
-            <a href="@file.URL" target="_blank" title="@file.FileName">View</a>
+                                                                                    <a href="@file.URL" target="_blank" title="@file.FileName">@L("View")</a>
             <a href="#" onclick="copyURL('@file.URL')">Copy URL</a>
             <a href="@file.URL" download>Download</a>
-            <a href="#" onclick="deleteFile(this)" data-url="@file.URL">Delete</a>
+                                                                                    <a href="#" onclick="deleteFile(this)" data-url="@file.URL">@L("Delete")</a>
         </div>
     </div>
     <div class="file-preview">
@@ -1512,17 +1511,17 @@
                                         <div class="card-body">
                                             <div class="form-row mb-3">
                                                 <div class="col-md-12">
-                                                    The correction/ containment action(s) taken have been verified and confirmed to be effective.
+                                                        @L("Thecorrectioncontainmentactiontakenhavebeenverifiedandconfirmedtobeeffective")
                                                     <div class="form-check-inline ml-auto">
                                                         <div class="custom-control custom-radio">
                                                             <input type="radio" id="customRadio113" value="1" name="reviewAndVerificationStatus" @Html.Raw(Model.CorrectiveAction.ReviewAndVerificationStatus == 1 ? "checked=\"checked\"" : "") class="custom-control-input">
-                                                            <label class="custom-control-label" for="customRadio113">Yes </label>
+                                                                <label class="custom-control-label" for="customRadio113"> @L("Yes") </label>
                                                         </div>
                                                     </div>
                                                     <div class="form-check-inline">
                                                         <div class="custom-control custom-radio">
                                                             <input type="radio" id="customRadio114" value="2" name="reviewAndVerificationStatus" @Html.Raw(Model.CorrectiveAction.ReviewAndVerificationStatus == 2 ? "checked=\"checked\"" : "") class="custom-control-input">
-                                                            <label class="custom-control-label" for="customRadio114">No</label>
+                                                                <label class="custom-control-label" for="customRadio114">@L("No")</label>
                                                         </div>
                                                     </div>
 
@@ -1625,8 +1624,8 @@
                         <div class="panel-overlay">
                             <div class="panel-overlay-message">
                                 <i class="fas fa-lock"></i>
-                                <h6>Access Restricted</h6>
-                                <p>This panel is assigned to the Investigation/Cause Analysis team.</p>
+                                <h6>@L("AccessRestricted") </h6>
+                                    <p>@L("ThispanelisassignedtotheInvestigationCauseAnalysisteam")</p>
                             </div>
                         </div>
                     }
@@ -1676,7 +1675,7 @@
                             <div class="form-row">
                                 <div class="col-md-12">
                                     <button type="button" @(Model.CorrectiveAction.FiveId != null ? ("style=display:block") : ("style=display:none")) class="btn btn-sm btn-outline-primary waves-effect waves-themed mb-3 downloadRCA">
-                                        <i class="fal fa-download mr-1"></i>Download
+                                            <i class="fal fa-download mr-1"></i>@L("Download")
                                     </button>
 
                                     <div id="WhysTables">
@@ -1951,8 +1950,8 @@
                                             <div class="panel-overlay">
                                                 <div class="panel-overlay-message">
                                                     <i class="fas fa-lock"></i>
-                                                    <h6>Access Restricted</h6>
-                                                    <p>Only the assigned approval user can access this section.</p>
+                                                        <h6> @L("AccessRestricted")</h6>
+                                                        <p>@L("Onlytheassignedapprovalusercanaccessthissection")</p>
                                                 </div>
                                             </div>
                                         }
@@ -2086,8 +2085,8 @@
                         <div class="panel-overlay">
                             <div class="panel-overlay-message">
                                 <i class="fas fa-lock"></i>
-                                <h6>Access Restricted</h6>
-                                <p>This panel is for Implementation and Verification team.</p>
+                                    <h6>@L("AccessRestricted")</h6>
+                                    <p>@L("ThispanelisforImplementationandVerificationteam")</p>
                             </div>
                         </div>
                     }
@@ -2167,7 +2166,7 @@
                                             <label class="form-label"> @L("UploadEvidence") </label>
                                             <div class="upload-area" id="implementationUploadArea">
                                                 <i class="fas fa-paperclip"></i>
-                                                <p>Drag & drop files here or click to browse</p>
+                                                    <p>@L("Dragdropfileshereorclicktobrowse")</p>
                                                 <input type="file" name="ImplementationFiles" id="ImplementationFiles" multiple style="display:none"
                                                     accept="application/msword, application/vnd.ms-excel, application/vnd.ms-powerpoint, application/pdf, image/*" />
                                             </div>
@@ -2217,9 +2216,9 @@
         <button class="dropdown-toggle" onclick="toggleMenu(this)">⋮</button>
         <div class="dropdown-menu" style="display: none;">
             <a href="@file.URL" target="_blank" title="@file.FileName">View</a>
-            <a href="#" onclick="copyURL('@file.URL')">Copy URL</a>
+                                                                        <a href="#" onclick="copyURL('@file.URL')">@L("CopyURL")</a>
             <a href="@file.URL" download>Download</a>
-            <a href="#" onclick="deleteFile(this)" data-url="@file.URL">Delete</a>
+                                                                        <a href="#" onclick="deleteFile(this)" data-url="@file.URL">@L("Delete")</a>
         </div>
     </div>
     <div class="file-preview">
@@ -2289,8 +2288,8 @@
                                             <div class="panel-overlay">
                                                 <div class="panel-overlay-message">
                                                     <i class="fas fa-lock"></i>
-                                                    <h6>Access Restricted</h6>
-                                                    <p>Only the assigned Review and Verification user can access this section.</p>
+                                                        <h6>@L("Access Restricted")</h6>
+                                                        <p>@L("OnlytheassignedReviewandVerificationusercanaccessthissection")</p>
                                                 </div>
                                             </div>
                                         }
@@ -2300,8 +2299,8 @@
                                             <div class="panel-overlay">
                                                 <div class="panel-overlay-message">
                                                     <i class="fas fa-check-circle"></i>
-                                                    <h6>Implementation Submitted</h6>
-                                                    <p>Your implementation has been submitted for review and verification.</p>
+                                                        <h6>@L("ImplementationSubmitted")</h6>
+                                                        <p>@L("Yourimplementationhasbeensubmittedforreviewandverification")</p>
                                                 </div>
                                             </div>
                                         }
@@ -2439,7 +2438,7 @@
                         <div class="card-body">
                             <a id="file-upload" href="#" class="btn btn-xs btn-primary mb-3">
                                 <em class="icon mi ni-upload-cloud"></em>
-                                <span>Upload</span>
+                                    <span>@L("Upload")</span>
                             </a>
                             @if (Model.IsEditMode)
                             {
@@ -2459,9 +2458,9 @@
                                                                 </a>
                                                                 <div class="dropdown-menu dropdown-menu-right">
                                                                     <a href="@Url.Action("ViewFile", "CorrectiveActions", new { url = @itm.URL, ext = @itm.FileExtension })" target="_blank" title="@itm.FileName" class="dropdown-item btn download"><i class="fas fa-eye mr-2"></i>View</a>
-                                                                    <a class="dropdown-item" href="@itm.URL" download><i class="fal fa-download mr-2"></i>Download</a>
+                                                                        <a class="dropdown-item" href="@itm.URL" download><i class="fal fa-download mr-2"></i>@L("Download")</a>
                                                                     <div class="dropdown-divider"></div>
-                                                                    <a href="#" id="@itm.URL" class="dropdown-item text-danger delFile"><i class="fas fa-trash-alt mr-2"></i>Delete</a>
+                                                                        <a href="#" id="@itm.URL" class="dropdown-item text-danger delFile"><i class="fas fa-trash-alt mr-2"></i>@L("Delete")</a>
                                                                 </div>
                                                             </div>
                                                             <div class="file-preview1">
@@ -2481,9 +2480,9 @@
                                                                 </a>
                                                                 <div class="dropdown-menu dropdown-menu-right">
                                                                     <a href="@Url.Action("ViewFile", "CorrectiveActions", new { url = @itm.URL, ext = @itm.FileExtension })" target="_blank" title="@itm.FileName" class="dropdown-item btn download"><i class="fas fa-eye mr-2"></i>View</a>
-                                                                    <a class="dropdown-item" href="@itm.URL" download><i class="fal fa-download mr-2"></i>Download</a>
+                                                                        <a class="dropdown-item" href="@itm.URL" download><i class="fal fa-download mr-2"></i>@L("Download") </a>
                                                                     <div class="dropdown-divider"></div>
-                                                                    <a href="#" id="@itm.URL" class="dropdown-item text-danger delFile"><i class="fas fa-trash-alt mr-2"></i>Delete</a>
+                                                                        <a href="#" id="@itm.URL" class="dropdown-item text-danger delFile"><i class="fas fa-trash-alt mr-2"></i>@L("Delete")</a>
                                                                 </div>
                                                             </div>
                                                             <div class="file-preview1">
@@ -2503,9 +2502,9 @@
                                                                 </a>
                                                                 <div class="dropdown-menu dropdown-menu-right">
                                                                     <a href="@Url.Action("ViewFile", "CorrectiveActions", new { url = @itm.URL, ext = @itm.FileExtension })" target="_blank" title="@itm.FileName" class="dropdown-item btn download"><i class="fas fa-eye mr-2"></i>View</a>
-                                                                    <a class="dropdown-item" href="@itm.URL" download><i class="fal fa-download mr-2"></i>Download</a>
+                                                                        <a class="dropdown-item" href="@itm.URL" download><i class="fal fa-download mr-2"></i>@L("Download") </a>
                                                                     <div class="dropdown-divider"></div>
-                                                                    <a href="#" id="@itm.URL" class="dropdown-item text-danger delFile"><i class="fas fa-trash-alt mr-2"></i>Delete</a>
+                                                                        <a href="#" id="@itm.URL" class="dropdown-item text-danger delFile"><i class="fas fa-trash-alt mr-2"></i>@L("Delete") </a>
                                                                 </div>
                                                             </div>
                                                             <div class="file-preview1">
@@ -2525,9 +2524,9 @@
                                                                 </a>
                                                                 <div class="dropdown-menu dropdown-menu-right">
                                                                     <a href="@Url.Action("ViewFile", "CorrectiveActions", new { url = @itm.URL, ext = @itm.FileExtension })" target="_blank" title="@itm.FileName" class="dropdown-item btn download"><i class="fas fa-eye mr-2"></i>View</a>
-                                                                    <a class="dropdown-item" href="@itm.URL" download><i class="fal fa-download mr-2"></i>Download</a>
+                                                                        <a class="dropdown-item" href="@itm.URL" download><i class="fal fa-download mr-2"></i>@L("Download")</a>
                                                                     <div class="dropdown-divider"></div>
-                                                                    <a href="#" id="@itm.URL" class="dropdown-item text-danger delFile"><i class="fas fa-trash-alt mr-2"></i>Delete</a>
+                                                                        <a href="#" id="@itm.URL" class="dropdown-item text-danger delFile"><i class="fas fa-trash-alt mr-2"></i>@L("Delete") </a>
                                                                 </div>
                                                             </div>
                                                             <div class="file-preview1">
@@ -2547,9 +2546,9 @@
                                                                 </a>
                                                                 <div class="dropdown-menu dropdown-menu-right">
                                                                     <a href="@Url.Action("ViewFile", "CorrectiveActions", new { url = @itm.URL, ext = @itm.FileExtension })" target="_blank" title="@itm.FileName" class="dropdown-item btn download"><i class="fas fa-eye mr-2"></i>View</a>
-                                                                    <a class="dropdown-item" href="@itm.URL" download><i class="fal fa-download mr-2"></i>Download</a>
+                                                                        <a class="dropdown-item" href="@itm.URL" download><i class="fal fa-download mr-2"></i> @L("Download") </a>
                                                                     <div class="dropdown-divider"></div>
-                                                                    <a href="#" id="@itm.URL" class="dropdown-item text-danger delFile"><i class="fas fa-trash-alt mr-2"></i>Delete</a>
+                                                                        <a href="#" id="@itm.URL" class="dropdown-item text-danger delFile"><i class="fas fa-trash-alt mr-2"></i>@L("Delete") </a>
                                                                 </div>
                                                             </div>
                                                             <div class="file-preview1">
@@ -2569,9 +2568,9 @@
                                                                 </a>
                                                                 <div class="dropdown-menu dropdown-menu-right">
                                                                     <a href="@Url.Action("ViewFile", "CorrectiveActions", new { url = @itm.URL, ext = @itm.FileExtension })" target="_blank" title="@itm.FileName" class="dropdown-item btn download"><i class="fas fa-eye mr-2"></i>View</a>
-                                                                    <a class="dropdown-item" href="@itm.URL" download><i class="fal fa-download mr-2"></i>Download</a>
+                                                                        <a class="dropdown-item" href="@itm.URL" download><i class="fal fa-download mr-2"></i>@L("Download")</a>
                                                                     <div class="dropdown-divider"></div>
-                                                                    <a href="#" id="@itm.URL" class="dropdown-item text-danger delFile"><i class="fas fa-trash-alt mr-2"></i>Delete</a>
+                                                                        <a href="#" id="@itm.URL" class="dropdown-item text-danger delFile"><i class="fas fa-trash-alt mr-2"></i>@L("Delete")</a>
                                                                 </div>
                                                             </div>
                                                             <div class="file-preview1">
