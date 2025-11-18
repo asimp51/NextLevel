@@ -1,13 +1,13 @@
 ﻿
 <div class="container">
     <div class="tabs">
-        <div class="tab active" onclick="openTab('dashboard')">Dashboard</div>
-        <div class="tab" onclick="openTab('new-assessment')">New Assessment</div>
-        <div class="tab" onclick="openTab('history')">Assessment History</div>
+        <div class="tab active" onclick="openTab('dashboard')">@L("Dashboard")</div>
+        <div class="tab" onclick="openTab('new-assessment')">@L("NewAssessment")</div>
+        <div class="tab" onclick="openTab('history')">@L("AssessmentHistory")</div>
     </div>
 
     <div id="dashboard" class="tab-content active">
-        <h2>ERM Maturity Dashboard</h2>
+        <h2>@L("ERMMaturityDashboard")</h2>
 
         <div class="dashboard">
             <div class="dashboard-card">
@@ -15,7 +15,7 @@
                 <div class="progress-chart">
                     <div class="overall-score">
                         <div id="current-score">--</div>
-                        <div id="current-level">Not assessed</div>
+                        <div id="current-level">@L("Notassessed")</div>
                     </div>
                     <div class="progress-bar">
                         <div class="progress-fill" id="progress-fill"></div>
@@ -27,25 +27,25 @@
                 <h3>Recent Assessments</h3>
                 <ul class="assessment-list" id="recent-assessments">
                     <li class="assessment-item" onclick="loadAssessment('1')">
-                        <h4>Q3 2023 Assessment</h4>
-                        <div class="assessment-meta">Completed on Oct 15, 2023 by ERM Team</div>
+                        <h4>@L("Q32023Assessment")</h4>
+                        <div class="assessment-meta">@L("CompletedonOct152023byERMTeam")</div>
                     </li>
                     <li class="assessment-item" onclick="loadAssessment('2')">
-                        <h4>Q2 2023 Assessment</h4>
-                        <div class="assessment-meta">Completed on Jul 10, 2023 by ERM Team</div>
+                        <h4>@L("Q22023Assessment")</h4>
+                        <div class="assessment-meta">@L("CompletedonJul102023byERMTeam")</div>
                     </li>
                 </ul>
             </div>
 
             <div class="dashboard-card">
-                <h3>Maturity Progress</h3>
+                <h3>@L("MaturityProgress")</h3>
                 <div class="progress-chart">
                     <canvas id="maturity-trend-chart"></canvas>
                 </div>
             </div>
 
             <div class="dashboard-card">
-                <h3>Characteristic Scores</h3>
+                <h3>@L("CharacteristicScores")</h3>
                 <div class="progress-chart">
                     <canvas id="characteristic-chart"></canvas>
                 </div>
@@ -54,100 +54,100 @@
     </div>
 
     <div id="new-assessment" class="tab-content">
-        <h2>New ERM Capability Assessment</h2>
+        <h2>@L("NewERMCapabilityAssessment")</h2>
 
         <form id="assessment-form" class="assessment-form">
             <div class="form-group">
-                <label for="assessment-name">Assessment Name</label>
+                <label for="assessment-name">@L("AssessmentName")</label>
                 <input type="text" id="assessment-name" class="form-control" required placeholder="e.g., Q4 2023 ERM Assessment">
             </div>
 
             <div class="form-group">
-                <label for="assessment-team">Conducted By (Team)</label>
+                <label for="assessment-team">@L("ConductedByTeam")</label>
                 <input type="text" id="assessment-team" class="form-control" required placeholder="e.g., ERM Team">
             </div>
 
-            <h3>Maturity Assessment</h3>
-            <p>Click on the statement that best describes your organization's current state for each characteristic:</p>
+            <h3>@L("MaturityAssessment")</h3>
+            <p>@L("Clickonthestatementthatbestdescribesyourorganization")</p>
 
             <table class="maturity-matrix">
                 <thead>
                     <tr>
-                        <th>Key Characteristics</th>
-                        <th>Immature<br>(1)</th>
-                        <th>Aware<br>(2)</th>
-                        <th>Performed<br>(3)</th>
-                        <th>Managed<br>(4)</th>
-                        <th>Optimized<br>(5)</th>
+                        <th>@L("KeyCharacteristics")</th>
+                        <th>@L("Immature")<br>(1)</th>
+                        <th>@L("Aware")<br>(2)</th>
+                        <th>@L("Performed")<br>(3)</th>
+                        <th>@L("Managed")<br>(4)</th>
+                        <th>@L("Optimized")<br>(5)</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
-                        <td class="characteristic-header">Risk Culture</td>
-                        <td class="maturity-cell immature-cell" data-char="risk-culture" data-level="1" onclick="selectCell(this)">Reactive approach, no risk awareness</td>
-                        <td class="maturity-cell aware-cell" data-char="risk-culture" data-level="2" onclick="selectCell(this)">Basic awareness among leadership</td>
-                        <td class="maturity-cell performed-cell" data-char="risk-culture" data-level="3" onclick="selectCell(this)">Risk discussions in some departments</td>
-                        <td class="maturity-cell managed-cell" data-char="risk-culture" data-level="4" onclick="selectCell(this)">Organization-wide risk awareness</td>
-                        <td class="maturity-cell optimized-cell" data-char="risk-culture" data-level="5" onclick="selectCell(this)">Risk-aware decision-making at all levels</td>
+                        <td class="characteristic-header">@L("RiskCulture")</td>
+                        <td class="maturity-cell immature-cell" data-char="risk-culture" data-level="1" onclick="selectCell(this)">@L("Reactiveapproachnoriskawareness")</td>
+                        <td class="maturity-cell aware-cell" data-char="risk-culture" data-level="2" onclick="selectCell(this)">@L("Basicawarenessamongleadership")</td>
+                        <td class="maturity-cell performed-cell" data-char="risk-culture" data-level="3" onclick="selectCell(this)">@L("Riskdiscussionsinsomedepartments")</td>
+                        <td class="maturity-cell managed-cell" data-char="risk-culture" data-level="4" onclick="selectCell(this)">@L("Organizationwideriskawareness")</td>
+                        <td class="maturity-cell optimized-cell" data-char="risk-culture" data-level="5" onclick="selectCell(this)">@L("Riskawaredecisionmakingatalllevels")</td>
                     </tr>
                     <tr>
-                        <td class="characteristic-header">Process Maturity</td>
-                        <td class="maturity-cell immature-cell" data-char="process-maturity" data-level="1" onclick="selectCell(this)">No formal processes</td>
-                        <td class="maturity-cell aware-cell" data-char="process-maturity" data-level="2" onclick="selectCell(this)">Ad hoc risk assessments</td>
-                        <td class="maturity-cell performed-cell" data-char="process-maturity" data-level="3" onclick="selectCell(this)">Standardized but siloed processes</td>
-                        <td class="maturity-cell managed-cell" data-char="process-maturity" data-level="4" onclick="selectCell(this)">Enterprise-wide integrated processes</td>
-                        <td class="maturity-cell optimized-cell" data-char="process-maturity" data-level="5" onclick="selectCell(this)">Continuous process optimization</td>
+                        <td class="characteristic-header">@L("ProcessMaturitys")</td>
+                        <td class="maturity-cell immature-cell" data-char="process-maturity" data-level="1" onclick="selectCell(this)">@L("Noformalprocesses")</td>
+                        <td class="maturity-cell aware-cell" data-char="process-maturity" data-level="2" onclick="selectCell(this)">@L("Adhocriskassessments")</td>
+                        <td class="maturity-cell performed-cell" data-char="process-maturity" data-level="3" onclick="selectCell(this)">@L("Standardizedbutsiloedprocesses")</td>
+                        <td class="maturity-cell managed-cell" data-char="process-maturity" data-level="4" onclick="selectCell(this)">@L("Enterprisewideintegratedprocesses")</td>
+                        <td class="maturity-cell optimized-cell" data-char="process-maturity" data-level="5" onclick="selectCell(this)">@L("Continuousprocessoptimization")</td>
                     </tr>
                     <tr>
-                        <td class="characteristic-header">Technology Use</td>
-                        <td class="maturity-cell immature-cell" data-char="technology-use" data-level="1" onclick="selectCell(this)">Manual spreadsheets or no tools</td>
-                        <td class="maturity-cell aware-cell" data-char="technology-use" data-level="2" onclick="selectCell(this)">Basic risk registers</td>
-                        <td class="maturity-cell performed-cell" data-char="technology-use" data-level="3" onclick="selectCell(this)">Departmental risk tools</td>
-                        <td class="maturity-cell managed-cell" data-char="technology-use" data-level="4" onclick="selectCell(this)">Integrated ERM platform</td>
-                        <td class="maturity-cell optimized-cell" data-char="technology-use" data-level="5" onclick="selectCell(this)">Advanced analytics and automation</td>
+                        <td class="characteristic-header">@L("TechnologyUse")</td>
+                        <td class="maturity-cell immature-cell" data-char="technology-use" data-level="1" onclick="selectCell(this)">@L("Manualspreadsheetsornotools")</td>
+                        <td class="maturity-cell aware-cell" data-char="technology-use" data-level="2" onclick="selectCell(this)">@L("Basicriskregisters")</td>
+                        <td class="maturity-cell performed-cell" data-char="technology-use" data-level="3" onclick="selectCell(this)">@L("Departmentalrisktools")</td>
+                        <td class="maturity-cell managed-cell" data-char="technology-use" data-level="4" onclick="selectCell(this)">@L("IntegratedERMplatform")</td>
+                        <td class="maturity-cell optimized-cell" data-char="technology-use" data-level="5" onclick="selectCell(this)">@L("Advancedanalyticsandautomation")</td>
                     </tr>
                     <tr>
-                        <td class="characteristic-header">Strategic Alignment</td>
-                        <td class="maturity-cell immature-cell" data-char="strategic-alignment" data-level="1" onclick="selectCell(this)">No connection to strategy</td>
-                        <td class="maturity-cell aware-cell" data-char="strategic-alignment" data-level="2" onclick="selectCell(this)">Recognized as important but not linked</td>
-                        <td class="maturity-cell performed-cell" data-char="strategic-alignment" data-level="3" onclick="selectCell(this)">Some strategic risk identification</td>
-                        <td class="maturity-cell managed-cell" data-char="strategic-alignment" data-level="4" onclick="selectCell(this)">Risk-informed strategic planning</td>
-                        <td class="maturity-cell optimized-cell" data-char="strategic-alignment" data-level="5" onclick="selectCell(this)">Risk drives competitive advantage</td>
+                        <td class="characteristic-header">@L("StrategicAlignment")</td>
+                        <td class="maturity-cell immature-cell" data-char="strategic-alignment" data-level="1" onclick="selectCell(this)">@L("Noconnectiontostrategy")</td>
+                        <td class="maturity-cell aware-cell" data-char="strategic-alignment" data-level="2" onclick="selectCell(this)">@L("Recognizedasimportantbutnotlinked")</td>
+                        <td class="maturity-cell performed-cell" data-char="strategic-alignment" data-level="3" onclick="selectCell(this)">@L("Somestrategicriskidentification")</td>
+                        <td class="maturity-cell managed-cell" data-char="strategic-alignment" data-level="4" onclick="selectCell(this)">@L("Riskinformedstrategicplanning")</td>
+                        <td class="maturity-cell optimized-cell" data-char="strategic-alignment" data-level="5" onclick="selectCell(this)">@L("Riskdrivescompetitiveadvantage")</td>
                     </tr>
                 </tbody>
             </table>
 
             <div class="form-group">
-                <label for="assessment-notes">Additional Notes</label>
+                <label for="assessment-notes">@L("AdditionalNotesMD")</label>
                 <textarea id="assessment-notes" class="form-control" placeholder="Add any additional comments or observations about your ERM capability..."></textarea>
             </div>
 
-            <button type="button" class="btn" onclick="calculateScore()">Calculate Score</button>
-            <button type="button" class="btn btn-secondary" onclick="resetForm()">Reset</button>
+            <button type="button" class="btn" onclick="calculateScore()">@L("CalculateScore")</button>
+            <button type="button" class="btn btn-secondary" onclick="resetForm()">@L("Reset")Reset</button>
 
             <div id="results-section" class="results-summary" style="display: none;">
-                <h3>Assessment Results</h3>
+                <h3>@L("AssessmentResults")</h3>
 
                 <div class="overall-score">
                     <div id="overall-score-text">Your overall ERM maturity score is: <span id="score-value">0</span>/20</div>
-                    <div id="maturity-level">Maturity Level: <span id="level-text">Not assessed</span></div>
+                    <div id="maturity-level">Maturity Level: <span id="level-text">@L("Notassessed")Not assessed</span></div>
                 </div>
 
-                <h4>Characteristic Scores:</h4>
+                <h4>@L("CharacteristicScores"):</h4>
                 <div class="characteristic-score">
-                    <div class="characteristic-name">Risk Culture: <span id="risk-culture-score">0</span>/5</div>
+                    <div class="characteristic-name">@L("RiskCulture"): <span id="risk-culture-score">0</span>/5</div>
                     <div class="score-bar">
                         <div class="score-fill" id="risk-culture-bar" style="width: 0%"></div>
                     </div>
                 </div>
                 <div class="characteristic-score">
-                    <div class="characteristic-name">Process Maturity: <span id="process-maturity-score">0</span>/5</div>
+                    <div class="characteristic-name">@L("ProcessMaturitys"): <span id="process-maturity-score">0</span>/5</div>
                     <div class="score-bar">
                         <div class="score-fill" id="process-maturity-bar" style="width: 0%"></div>
                     </div>
                 </div>
                 <div class="characteristic-score">
-                    <div class="characteristic-name">Technology Use: <span id="technology-use-score">0</span>/5</div>
+                    <div class="characteristic-name">@L("TechnologyUse"): <span id="technology-use-score">0</span>/5</div>
                     <div class="score-bar">
                         <div class="score-fill" id="technology-use-bar" style="width: 0%"></div>
                     </div>
@@ -160,28 +160,28 @@
                 </div>
 
                 <div class="recommendations">
-                    <h4>Recommendations for Improvement:</h4>
+                    <h4>@L("RecommendationsforImprovement"):</h4>
                     <div class="recommendation" id="recommendation-1"></div>
                     <div class="recommendation" id="recommendation-2"></div>
                     <div class="recommendation" id="recommendation-3"></div>
                 </div>
 
-                <button type="button" class="btn" onclick="saveAssessment()">Save Assessment</button>
+                <button type="button" class="btn" onclick="saveAssessment()">@L("SaveAssessment")</button>
             </div>
         </form>
     </div>
 
     <div id="history" class="tab-content">
-        <h2>Assessment History</h2>
+        <h2>@L("AssessmentHistory")</h2>
 
         <div class="filters">
             <div class="form-group">
-                <label for="date-filter">Filter by Date:</label>
+                <label for="date-filter">@L("FilterbyDate")</label>
                 <select id="date-filter" class="form-control">
-                    <option value="all">All Assessments</option>
-                    <option value="last-year">Last 12 Months</option>
-                    <option value="last-quarter">Last Quarter</option>
-                    <option value="last-month">Last Month</option>
+                    <option value="all"> @L("AllAssessments")</option>
+                    <option value="last-year">@L("Last12Months")</option>
+                    <option value="last-quarter">@L("LastQuarter")Last Quarter</option>
+                    <option value="last-month">@L("LastMonth")</option>
                 </select>
             </div>
         </div>
@@ -189,35 +189,35 @@
         <table class="maturity-matrix">
             <thead>
                 <tr>
-                    <th>Assessment Name</th>
-                    <th>Date</th>
-                    <th>Conducted By</th>
-                    <th>Score</th>
-                    <th>Level</th>
-                    <th>Actions</th>
+                    <th>@L("AssessmentName")</th>
+                    <th>@L("Date")Date</th>
+                    <th>@L("ConductedBy")</th>
+                    <th>@L("Score")</th>
+                    <th>@L("Level")</th>
+                    <th>@L("Actions")</th>
                 </tr>
             </thead>
             <tbody id="assessment-history">
                 <tr>
-                    <td>Q3 2023 Assessment</td>
-                    <td>Oct 15, 2023</td>
-                    <td>ERM Team</td>
-                    <td>14/20</td>
-                    <td>Managed</td>
+                    <td>@L("Q32023Assessment")Q3 2023 Assessment</td>
+                    <td>@L("Oct152023")</td>
+                    <td>@L("ERMTeam")</td>
+                    <td>@L("14/20")</td>
+                    <td>@L("Managed")</td>
                     <td>
-                        <button class="btn" onclick="viewAssessment('1')">View</button>
-                        <button class="btn btn-secondary" onclick="editAssessment('1')">Edit</button>
+                        <button class="btn" onclick="viewAssessment('1')">@L("View")</button>
+                        <button class="btn btn-secondary" onclick="editAssessment('1')">@L("Edit")</button>
                     </td>
                 </tr>
                 <tr>
-                    <td>Q2 2023 Assessment</td>
-                    <td>Jul 10, 2023</td>
-                    <td>ERM Team</td>
-                    <td>11/20</td>
-                    <td>Performed</td>
+                    <td>@L("Q2 2023 Assessment")</td>
+                    <td>@L("Jul102023")</td>
+                    <td>@L("ERMTeam")</td>
+                    <td>@L("11/20")</td>
+                    <td>@L("Performed")</td>
                     <td>
-                        <button class="btn" onclick="viewAssessment('2')">View</button>
-                        <button class="btn btn-secondary" onclick="editAssessment('2')">Edit</button>
+                        <button class="btn" onclick="viewAssessment('2')">@L("View")</button>
+                        <button class="btn btn-secondary" onclick="editAssessment('2')">@L("Edit")</button>
                     </td>
                 </tr>
             </tbody>

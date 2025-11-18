@@ -354,28 +354,28 @@
             <div class="row detail-card1 mb-3 budget" style="display:none">
             <div class="col-md-3">
                 <div class="form-group">
-                                                <label class="form-label" for="basic-addon2">Budget Allocated</label>
+                        <label class="form-label" for="basic-addon2">@L("BudgetAllocated")</label>
                                                     <input id="BudgetAllocated" value="@Model.Objective.BudgetAllocated" name="BudgetAllocated" type="text" class="form-control" placeholder="Budget Allocated">
                                                    
                                             </div>
             </div>
              <div class="col-md-3">
                 <div class="form-group">
-                                                <label class="form-label" for="basic-addon2">Budget Forecast</label>
+                        <label class="form-label" for="basic-addon2">@L("BudgetAllocated")</label>
                                                                                                   <input id="BudgetForcast" value="@Model.Objective.BudgetForcast" name="BudgetForcast" type="text" class="form-control" placeholder="Budget Forcast">
 
                                             </div>
             </div>
              <div class="col-md-3">
                 <div class="form-group">
-                                                <label class="form-label" for="basic-addon2">Budget Utilized</label>
+                        <label class="form-label" for="basic-addon2">@L("BudgetUtilized")</label>
                                                                                                    <input id="BudgetUtilized" value="@Model.Objective.BudgetUtilized" name="BudgetUtilized" type="text" class="form-control" placeholder="Budget Utilized">
 
                                             </div>
             </div>
              <div class="col-md-3">
                 <div class="form-group">
-                                                <label class="form-label" for="basic-addon2">Available Budget</label>
+                        <label class="form-label" for="basic-addon2">@L("AvailableBudget")</label>
                         <input id="BudgetAvailable" value="@Model.Objective.BudgetAvailable" name="BudgetAvailable" type="text" class="form-control" placeholder="Budget Available">
 
                                             </div>
@@ -390,7 +390,7 @@
                     <div class="custom-control custom-checkbox">
 
                         <input type="checkbox" class="custom-control-input" id="isLinkedToObjective" name="isLinkedToObjective" value="true" @Html.Raw(Model.Objective.IsLinkedToObjective ? "checked=\"checked\"" : "")>
-                        <label class="custom-control-label" for="isLinkedToObjective">Link / unlink with other objectives?</label>
+                            <label class="custom-control-label" for="isLinkedToObjective">@L("Linkunlinkwithotherobjectives")</label>
                     </div>
                 </div>
                 <div class="col-md-6" id="linkedObj">
@@ -409,7 +409,7 @@
                     <div class="custom-control custom-checkbox">
 
                         <input type="checkbox" class="custom-control-input" id="isLinkedToUN" name="isLinkedToUN" value="true" @Html.Raw(Model.Objective.IsLinkedToUN ? "checked=\"checked\"" : "")>
-                        <label class="custom-control-label" for="isLinkedToUN">Link / unlink with UN Sustainable Development Goals (UNSDG)?</label>
+                            <label class="custom-control-label" for="isLinkedToUN">@L("Link/unlinkwithUNSustainableDevelopmentGoals(UNSDG)")</label>
                     </div>
                 </div>
                 <div class="col-md-8" id="UNlinkedObj"  @Html.Raw(Model.Objective.IsLinkedToUN ? "" : "style=display:none")>
@@ -1032,7 +1032,7 @@
                 <div class="custom-control custom-checkbox">
 
                     <input type="checkbox" class="custom-control-input" id="isLinkedToObjective" name="isLinkedToObjective" value="true" @Html.Raw(Model.Objective.IsLinkedToObjective  ? "checked=\"checked\"" : "")>
-                        <label class="custom-control-label" for="isLinkedToObjective">Link / unlink with other objectives?</label>
+                        <label class="custom-control-label" for="isLinkedToObjective">@L("Linkunlinkwithotherobjectives")</label>
                 </div>
             </div>
             <div class="col-md-6" id="linkedObj">
@@ -1051,7 +1051,7 @@
                 <div class="custom-control custom-checkbox">
 
                         <input type="checkbox" class="custom-control-input" id="isLinkedToUN" name="isLinkedToUN" value="true" @Html.Raw(Model.Objective.IsLinkedToUN  ? "checked=\"checked\"" : "")>
-                    <label class="custom-control-label" for="isLinkedToUN">Link / unlink with UN Sustainable Development Goals (UNSDG)?</label>
+                        <label class="custom-control-label" for="isLinkedToUN">@L("LinkunlinkwithUNSustainableDevelopmentGoalsUNSDG")</label>
                 </div>
             </div>
                 <div class="col-md-8" id="UNlinkedObj" @Html.Raw(Model.Objective.IsLinkedToUN ? "" : "style=display:none")>

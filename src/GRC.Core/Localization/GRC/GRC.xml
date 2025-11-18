@@ -5413,8 +5413,80 @@
 	  <text name="Consequences">Consequences</text>
       <text name="MatrixSize">Matrix Size: </text>
       <text name="GenerateMatrix">Generate Matrix</text>
-
-
-
+	  <text name="NewAssessment">New Assessment</text>
+	  <text name="Fullscreen">Fullscreen</text>
+	  <text name="AssessmentHistory">Assessment History</text>
+	  <text name="ERMMaturityDashboard">ERM Maturity Dashboard</text>
+	  <text name="Notassessed">Not assessed</text>
+	  <text name="Q32023Assessment">Q3 2023 Assessment</text>
+	  <text name="CompletedonOct152023byERMTeam">Completed on Oct 15, 2023 by ERM Team</text>
+	  <text name="Q22023Assessment">Q2 2023 Assessment</text>
+	  <text name="CompletedonJul102023byERMTeam">Completed on Jul 10, 2023 by ERM Team</text>
+	  <text name="MaturityProgress">Maturity Progress</text>
+	  <text name="CharacteristicScores">Characteristic Scores</text>
+	  <text name="NewERMCapabilityAssessment">New ERM Capability Assessment</text>
+	  <text name="AssessmentName">Assessment Name</text>
+	  <text name="ConductedByTeam">Conducted By (Team)</text>
+	  <text name="MaturityAssessment">Maturity Assessment</text>
+	  <text name="Clickonthestatementthatbestdescribesyourorganization">Click on the statement that best describes your organization's current state for each characteristic:</text>
+	  <text name="KeyCharacteristics">Key Characteristics</text>
+	 
+	  <text name="RiskCulture">Risk Culture</text>
+	  <text name="Reactiveapproachnoriskawareness">Reactive approach, no risk awareness</text>
+	  <text name="Basicawarenessamongleadership">Basic awareness among leadership</text>
+	  <text name="Riskdiscussionsinsomedepartments">Risk discussions in some departments</text>
+	  <text name="Organizationwideriskawareness">Organization-wide risk awareness</text>
+	  <text name="Riskawaredecisionmakingatalllevels">Risk-aware decision-making at all levels</text>
+	  <text name="Noformalprocesses">No formal processes</text>
+	  <text name="Adhocriskassessments">Ad hoc risk assessments</text>
+	  <text name="Standardizedbutsiloedprocesses">Standardized but siloed processes</text>
+	  <text name="Enterprisewideintegratedprocesses">Enterprise-wide integrated processes</text>
+	  <text name="Continuousprocessoptimization">Continuous process optimization</text>
+	  <text name="Manualspreadsheetsornotools">Manual spreadsheets or no tools</text>
+	  <text name="Basicriskregisters">Basic risk registers</text>
+	  <text name="Departmentalrisktools">Departmental risk tools</text>	  
+	  <text name="IntegratedERMplatform">Integrated ERM platform</text>
+	  <text name="Advancedanalyticsandautomation">Advanced analytics and automation</text>
+	  <text name="Noconnectiontostrategy">No connection to strategy</text>
+	  <text name="Recognizedasimportantbutnotlinked">Recognized as important but not linked</text>
+	  <text name="Somestrategicriskidentification">Some strategic risk identification</text>
+	  <text name="Riskinformedstrategicplanning">Risk-informed strategic planning</text>
+	  <text name="Riskdrivescompetitiveadvantage">Risk drives competitive advantage</text>
+	  <text name="TechnologyUse">Technology Use</text>
+	  <text name="StrategicAlignment">Strategic Alignment</text>
+	  <text name="ProcessMaturitys">Process Maturity</text>
+	  <text name="CalculateScore">Calculate Score</text>
+	  <text name="AssessmentResults">Assessment Results</text>
+	  <text name="RecommendationsforImprovement">Recommendations for Improvement</text>
+	  <text name="SaveAssessment">Save Assessment</text>
+	  <text name="FilterbyDate">Filter by Date</text>
+	  <text name="AllAssessments">All Assessments</text>
+	  <text name="Last12Months">Last 12 Months</text>
+	  <text name="LastQuarter">Last Quarter</text>
+	 
+	  <text name="ConductedBy">Conducted By</text>
+	  <text name="Level">Level</text>
+	  <text name="Oct152023">Oct 15, 2023</text>
+	  <text name="ERMTeam">ERM Team</text>
+	  <text name="14/20">14/20</text>
+	  <text name="Jul102023">Jul 10, 2023</text>
+	  <text name="11/20">11/20</text>
+	  <text name="Clickabookormagazinetoaction">Click a book or magazine to see turn.js in action</text>
+	  <text name="StrategicPillarsGoals">Strategic Pillars &#38; Goals</text>
+	  <text name="MasterVision">Vision</text>
+	  <text name="MasterMission">Mission</text>
+	  <text name="MasterValues">Values</text>
+	  <text name="SetupYourKeyResults">Setup Your Key Results</text>
+	  
+	  <text name="Youareallset">You are all set!</text>
+	  <text name="LinkunlinkwithUNSustainableDevelopmentGoalsUNSDG">Link / unlink with UN Sustainable Development Goals (UNSDG)?</text>
+	  <text name="BudgetAllocated">Budget Allocated</text>
+	  <text name="BudgetForecast">Budget Forecast</text>
+	  <text name="BudgetUtilized">Budget Utilized</text>
+	  <text name="AvailableBudget">Available Budget</text>
+	  <text name="Linkunlinkwithotherobjectives">Link / unlink with other objectives?</text>
+	  <text name="NoObjectiveislinked">No Objective is linked</text>
+	  <text name="Link/unlinkwithUNSustainableDevelopmentGoals(UNSDG)">Link / unlink with UN Sustainable Development Goals (UNSDG)?</text>
+	  <text name="Maxfilesizeis10MBperfile">Max file size is 10MB per file.</text>	
   </texts>
 </localizationDictionary>
