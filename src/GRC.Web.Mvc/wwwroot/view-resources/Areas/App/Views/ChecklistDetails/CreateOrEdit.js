@@ -317,21 +317,32 @@
         function setupColumnPasteContextMenu() {
             // Create custom context menu
             var contextMenuHtml = '<div id="columnPasteMenu" class="column-paste-menu" style="display: none; position: absolute; z-index: 10000; background: white; border: 1px solid #ccc; border-radius: 4px; box-shadow: 0 2px 10px rgba(0,0,0,0.2);">';
-            contextMenuHtml += '<div class="paste-menu-item" style="padding: 8px 15px; cursor: pointer; hover: background-color: #f0f0f0;">';
+            contextMenuHtml += '<div class="paste-menu-item" style="padding: 8px 15px; cursor: pointer;">';
             contextMenuHtml += '<i class="fa fa-paste"></i> ' + app.localize('Paste');
+            contextMenuHtml += '</div>';
+            contextMenuHtml += '<div class="add-row-above-menu-item" style="padding: 8px 15px; cursor: pointer; display: none;">';
+            contextMenuHtml += '<i class="fa fa-arrow-up"></i> ' + app.localize('AddRowAbove');
+            contextMenuHtml += '</div>';
+            contextMenuHtml += '<div class="add-row-below-menu-item" style="padding: 8px 15px; cursor: pointer; display: none;">';
+            contextMenuHtml += '<i class="fa fa-arrow-down"></i> ' + app.localize('AddRowBelow');
+            contextMenuHtml += '</div>';
+            contextMenuHtml += '<div class="delete-selected-menu-item" style="padding: 8px 15px; cursor: pointer; display: none;">';
+            contextMenuHtml += '<i class="fa fa-trash"></i> ' + app.localize('DeleteSelected');
             contextMenuHtml += '</div>';
             contextMenuHtml += '</div>';
             $('body').append(contextMenuHtml);
 
             // Add hover effect
-            $('#columnPasteMenu .paste-menu-item').hover(
+            $('#columnPasteMenu > div').hover(
                 function() { $(this).css('background-color', '#f0f0f0'); },
                 function() { $(this).css('background-color', 'white'); }
             );
 
             var currentColumn = null;
+            var startRowIndex = 0;
+            var isHeaderClick = false;
 
-            // Right-click on column headers
+            // Right-click on column headers (paste from row 0)
             $(document).on('contextmenu', '.main-clause-header, .sub-clause-header, #tableHeaderRow th:nth-child(4)', function(e) {
                 e.preventDefault();
 
@@ -344,6 +355,15 @@
                     currentColumn = 'question';
                 }
 
+                startRowIndex = 0;
+                isHeaderClick = true;
+
+                // Select entire column
+                selectColumn(currentColumn);
+
+                // Show only paste option for headers
+                $('.add-row-above-menu-item, .add-row-below-menu-item, .delete-selected-menu-item').hide();
+
                 // Show context menu at mouse position
                 $('#columnPasteMenu').css({
                     top: e.pageY + 'px',
@@ -351,27 +371,308 @@
                 }).show();
             });
 
+            // Right-click on cells
+            $(document).on('contextmenu', '.main-clause-cell, .sub-clause-cell, .question-cell', function(e) {
+                e.preventDefault();
+
+                // Determine which column was clicked
+                if ($(this).hasClass('main-clause-cell')) {
+                    currentColumn = 'main-clause';
+                } else if ($(this).hasClass('sub-clause-cell')) {
+                    currentColumn = 'sub-clause';
+                } else {
+                    currentColumn = 'question';
+                }
+
+                startRowIndex = $(this).closest('tr').index();
+                isHeaderClick = false;
+
+                // If cell is not already selected, select it
+                if (!e.ctrlKey && !$(this).hasClass('cell-selected')) {
+                    clearCellSelection();
+                    $(this).addClass('cell-selected');
+                } else if (!$(this).hasClass('cell-selected')) {
+                    $(this).addClass('cell-selected');
+                }
+
+                // Show all options for cells
+                $('.add-row-above-menu-item, .add-row-below-menu-item, .delete-selected-menu-item').show();
+
+                // Show context menu at mouse position
+                $('#columnPasteMenu').css({
+                    top: e.pageY + 'px',
+                    left: e.pageX + 'px'
+                }).show();
+            });
+
+            // Mouse drag selection variables
+            var isDragging = false;
+            var dragStartCell = null;
+
+            // Mouse down - start drag selection
+            $(document).on('mousedown', '.main-clause-cell, .sub-clause-cell, .question-cell', function(e) {
+                if (e.button !== 0) return; // Only left click
+
+                isDragging = true;
+                dragStartCell = $(this);
+
+                if (e.ctrlKey) {
+                    // Toggle selection with Ctrl
+                    $(this).toggleClass('cell-selected');
+                } else if (e.shiftKey && lastSelectedCell) {
+                    // Range selection with Shift
+                    selectCellRange(lastSelectedCell, $(this));
+                } else {
+                    // Check if clicking on already selected cell to unselect
+                    if ($(this).hasClass('cell-selected') && $('.cell-selected').length === 1) {
+                        $(this).removeClass('cell-selected');
+                    } else {
+                        // Single selection - clear others and select this
+                        clearCellSelection();
+                        $(this).addClass('cell-selected');
+                    }
+                }
+                lastSelectedCell = $(this);
+
+                e.preventDefault(); // Prevent text selection while dragging
+            });
+
+            // Mouse move - continue drag selection
+            $(document).on('mouseover', '.main-clause-cell, .sub-clause-cell, .question-cell', function(e) {
+                if (isDragging && dragStartCell) {
+                    // Clear previous selection and select range
+                    clearCellSelection();
+                    selectDragRange(dragStartCell, $(this));
+                }
+            });
+
+            // Mouse up - end drag selection
+            $(document).on('mouseup', function(e) {
+                isDragging = false;
+                dragStartCell = null;
+            });
+
             // Hide context menu on click elsewhere
             $(document).on('click', function() {
                 $('#columnPasteMenu').hide();
             });
 
+            // Delete key handler
+            $(document).on('keydown', function(e) {
+                if (e.key === 'Delete' && $('.cell-selected').length > 0) {
+                    deleteSelectedRows();
+                }
+                // Escape to clear selection
+                if (e.key === 'Escape') {
+                    clearCellSelection();
+                }
+            });
+
             // Handle paste menu item click
             $('#columnPasteMenu .paste-menu-item').click(function() {
                 $('#columnPasteMenu').hide();
-
                 if (currentColumn) {
-                    pasteColumnData(currentColumn);
+                    pasteColumnData(currentColumn, startRowIndex);
                 }
+            });
+
+            // Handle add row above
+            $('#columnPasteMenu .add-row-above-menu-item').click(function() {
+                $('#columnPasteMenu').hide();
+                addRowAtPosition(startRowIndex, 'above');
+            });
+
+            // Handle add row below
+            $('#columnPasteMenu .add-row-below-menu-item').click(function() {
+                $('#columnPasteMenu').hide();
+                addRowAtPosition(startRowIndex, 'below');
+            });
+
+            // Handle delete selected
+            $('#columnPasteMenu .delete-selected-menu-item').click(function() {
+                $('#columnPasteMenu').hide();
+                deleteSelectedRows();
+            });
+        }
+
+        var lastSelectedCell = null;
+
+        // Hide all context menus
+        function hideAllContextMenus() {
+            $('#columnPasteMenu').hide();
+        }
+
+        // Clear all cell selections
+        function clearCellSelection() {
+            $('.cell-selected').removeClass('cell-selected');
+        }
+
+        // Select entire column
+        function selectColumn(columnType) {
+            clearCellSelection();
+            var cellClass = '';
+            switch (columnType) {
+                case 'main-clause': cellClass = '.main-clause-cell'; break;
+                case 'sub-clause': cellClass = '.sub-clause-cell'; break;
+                case 'question': cellClass = '.question-cell'; break;
+            }
+            $(cellClass).addClass('cell-selected');
+        }
+
+        // Select range of cells (Shift+Click)
+        function selectCellRange(startCell, endCell) {
+            var $rows = $('#checklistTableBody tr');
+            var startRowIdx = startCell.closest('tr').index();
+            var endRowIdx = endCell.closest('tr').index();
+
+            var minRow = Math.min(startRowIdx, endRowIdx);
+            var maxRow = Math.max(startRowIdx, endRowIdx);
+
+            // Determine column class
+            var columnClass = '';
+            if (endCell.hasClass('main-clause-cell')) columnClass = '.main-clause-cell';
+            else if (endCell.hasClass('sub-clause-cell')) columnClass = '.sub-clause-cell';
+            else if (endCell.hasClass('question-cell')) columnClass = '.question-cell';
+
+            for (var i = minRow; i <= maxRow; i++) {
+                $rows.eq(i).find(columnClass).addClass('cell-selected');
+            }
+        }
+
+        // Select drag range (mouse drag across rows and columns)
+        function selectDragRange(startCell, endCell) {
+            var $rows = $('#checklistTableBody tr');
+            var startRowIdx = startCell.closest('tr').index();
+            var endRowIdx = endCell.closest('tr').index();
+
+            var minRow = Math.min(startRowIdx, endRowIdx);
+            var maxRow = Math.max(startRowIdx, endRowIdx);
+
+            // Get column indexes
+            var columnOrder = ['main-clause-cell', 'sub-clause-cell', 'question-cell'];
+            var startColIdx = columnOrder.indexOf(getColumnClass(startCell));
+            var endColIdx = columnOrder.indexOf(getColumnClass(endCell));
+
+            var minCol = Math.min(startColIdx, endColIdx);
+            var maxCol = Math.max(startColIdx, endColIdx);
+
+            // Select all cells in the rectangle
+            for (var i = minRow; i <= maxRow; i++) {
+                var $row = $rows.eq(i);
+                for (var j = minCol; j <= maxCol; j++) {
+                    $row.find('.' + columnOrder[j]).addClass('cell-selected');
+                }
+            }
+        }
+
+        // Get column class name from cell
+        function getColumnClass(cell) {
+            if (cell.hasClass('main-clause-cell')) return 'main-clause-cell';
+            if (cell.hasClass('sub-clause-cell')) return 'sub-clause-cell';
+            if (cell.hasClass('question-cell')) return 'question-cell';
+            return '';
+        }
+
+        // Add row at specific position
+        function addRowAtPosition(rowIndex, position) {
+            var $rows = $('#checklistTableBody tr');
+            var $targetRow = $rows.eq(rowIndex);
+
+            // Create new row HTML
+            var isClauseChecked = $('#IsClause').is(':checked');
+            var isProcessChecked = $('#IsProcess').is(':checked');
+            var newRowIndex = position === 'above' ? rowIndex : rowIndex + 1;
+
+            var rowHtml = '<tr data-row-index="' + newRowIndex + '">';
+
+            // Actions column
+            rowHtml += '<td style="text-align: center;">';
+            rowHtml += '<button type="button" class="btn btn-sm btn-danger remove-row-btn" title="Remove Row">';
+            rowHtml += '<i class="fa fa-trash"></i>';
+            rowHtml += '</button>';
+            rowHtml += '</td>';
+
+            // Main Clause, Sub Clause, Questions
+            var hideClauseColumns = isProcessChecked && !isClauseChecked;
+            var clauseColumnStyle = hideClauseColumns ? ' style="display: none;"' : '';
+
+            rowHtml += '<td contenteditable="true" class="main-clause-cell"' + clauseColumnStyle + '></td>';
+            rowHtml += '<td contenteditable="true" class="sub-clause-cell"' + clauseColumnStyle + '></td>';
+            rowHtml += '<td contenteditable="true" class="question-cell"></td>';
+
+            // Select Clause column if clause mode
+            if (isClauseChecked && $('.clause-column-header').length > 0) {
+                rowHtml += '<td class="clause-cell" data-selected="false"></td>';
+            }
+
+            // Department columns
+            departmentColumns.forEach(function(dept) {
+                rowHtml += '<td class="process-cell" data-dept-id="' + dept.id + '" data-process-ids=""></td>';
+            });
+
+            rowHtml += '</tr>';
+
+            // Insert at position
+            if (position === 'above') {
+                $targetRow.before(rowHtml);
+            } else {
+                $targetRow.after(rowHtml);
+            }
+
+            // Attach event handlers to new row
+            var $newRow = position === 'above' ? $targetRow.prev() : $targetRow.next();
+            attachRowEventHandlers($newRow);
+
+            // Update row indexes
+            updateRowIndexes();
+        }
+
+        // Delete rows that contain selected cells
+        function deleteSelectedRows() {
+            var $selectedCells = $('.cell-selected');
+            if ($selectedCells.length === 0) {
+                abp.notify.warn(app.localize('NoRowsSelected'));
+                return;
+            }
+
+            // Get unique rows
+            var rowsToDelete = [];
+            $selectedCells.each(function() {
+                var $row = $(this).closest('tr');
+                if (rowsToDelete.indexOf($row[0]) === -1) {
+                    rowsToDelete.push($row[0]);
+                }
+            });
+
+            abp.message.confirm(
+                app.localize('DeleteHierarchyConfirmation').replace('{0}', rowsToDelete.length),
+                app.localize('AreYouSure'),
+                function(isConfirmed) {
+                    if (isConfirmed) {
+                        rowsToDelete.forEach(function(row) {
+                            $(row).remove();
+                        });
+                        clearCellSelection();
+                        updateRowIndexes();
+                        abp.notify.success(app.localize('RowsDeletedSuccessfully').replace('{0}', rowsToDelete.length));
+                    }
+                }
+            );
+        }
+
+        // Update row indexes after insert/delete
+        function updateRowIndexes() {
+            $('#checklistTableBody tr').each(function(index) {
+                $(this).attr('data-row-index', index);
             });
         }
 
         // Paste column data from clipboard
-        function pasteColumnData(columnType) {
+        function pasteColumnData(columnType, startRowIndex) {
             // Request clipboard access
             if (navigator.clipboard && navigator.clipboard.readText) {
                 navigator.clipboard.readText().then(function(clipboardText) {
-                    processClipboardData(clipboardText, columnType);
+                    processClipboardData(clipboardText, columnType, startRowIndex);
                 }).catch(function(err) {
                     console.error('Failed to read clipboard:', err);
                     abp.notify.error(app.localize('ClipboardAccessDenied'));
@@ -380,13 +681,13 @@
                 // Fallback for older browsers - prompt user to paste
                 var userInput = prompt(app.localize('PasteDataHere'));
                 if (userInput) {
-                    processClipboardData(userInput, columnType);
+                    processClipboardData(userInput, columnType, startRowIndex);
                 }
             }
         }
 
         // Process clipboard data and fill column
-        function processClipboardData(clipboardText, columnType) {
+        function processClipboardData(clipboardText, columnType, startRowIndex) {
             if (!clipboardText) {
                 abp.notify.warn(app.localize('NoDataToPaste'));
                 return;
@@ -409,13 +710,14 @@
             var $rows = $('#checklistTableBody tr');
             var currentRowCount = $rows.length;
 
-            // Process each line
+            // Process each line starting from startRowIndex
             lines.forEach(function(line, index) {
                 var cellValue = line.trim();
+                var targetRowIndex = startRowIndex + index;
 
-                if (index < currentRowCount) {
+                if (targetRowIndex < currentRowCount) {
                     // Update existing row
-                    var $row = $rows.eq(index);
+                    var $row = $rows.eq(targetRowIndex);
                     updateCellValue($row, columnType, cellValue);
                 } else {
                     // Create new row
@@ -915,6 +1217,15 @@
             };
         }
 
+        // Generate GUID
+        function generateGuid() {
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                var r = Math.random() * 16 | 0;
+                var v = c === 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        }
+
         // Build hierarchical clause structure: MainClause -> SubClause -> Questions
         function buildClauseHierarchy() {
             var clauseMap = {}; // mainClause -> subClause -> questions[]
@@ -955,8 +1266,9 @@
                     clauseMap[mainClause][subClause] = [];
                 }
 
-                // Add question
+                // Add question with GUID
                 clauseMap[mainClause][subClause].push({
+                    id: generateGuid(),
                     question: question,
                     isClauseSelected: isClauseSelected
                 });
@@ -970,12 +1282,14 @@
 
                 Object.keys(subClausesMap).sort().forEach(function(subClauseKey) {
                     subClausesArray.push({
+                        id: generateGuid(),
                         subClause: subClauseKey,
                         questions: subClausesMap[subClauseKey]
                     });
                 });
 
                 clauses.push({
+                    id: generateGuid(),
                     mainClause: mainClauseKey,
                     subClauses: subClausesArray
                 });

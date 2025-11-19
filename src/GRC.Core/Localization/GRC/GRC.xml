@@ -2795,6 +2795,10 @@
     <text name="ChecklistNameRequired">Checklist name is required</text>
     <text name="PleaseAddAtLeastOneClause">Please add at least one clause with questions</text>
     <text name="PleaseAddAtLeastOneDepartment">Please add at least one department with processes and questions</text>
+    <text name="AddRowAbove">Add Row Above</text>
+    <text name="AddRowBelow">Add Row Below</text>
+    <text name="DeleteSelected">Delete Selected</text>
+    <text name="NoRowsSelected">No rows selected</text>
 
     <text name="CreateNewChecklistDetail">Create new checklist </text>
     <text name="EditChecklistDetail">Edit checklist </text>

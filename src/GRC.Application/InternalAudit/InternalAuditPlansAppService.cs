@@ -1,53 +1,56 @@
 ﻿
 
-using System;
-using System.Linq;
-using System.Linq.Dynamic.Core;
-using Abp.Linq.Extensions;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using Abp.Domain.Repositories;
-using GRC.InternalAudit.Dtos;
-using GRC.Dto;
 using Abp.Application.Services.Dto;
-using GRC.Authorization;
-using Abp.Extensions;
 using Abp.Authorization;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Mvc;
-using Abp.UI;
-using Microsoft.Data.SqlClient;
-using GRC.StoreProcedure;
-using GRC.Authorization.Users;
-using GRC.Notifications;
-using Abp.Net.Mail;
-using GRC.MultiTenancy;
-using Microsoft.Extensions.Hosting;
-using Abp.Notifications;
-using Ical.Net.CalendarComponents;
-using Ical.Net.DataTypes;
-using Ical.Net;
-using Ical.Net.Serialization;
-using System.Text;
-using Abp.Runtime.Session;
-using System.IO;
-using System.Net.Mail;
-using System.Net.Mime;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using GRC.MRM;
-using GRC.Authorization.Roles;
 using Abp.Authorization.Users;
-using Abp.Organizations;
-using GRC.LookUps;
-using GRC.Authorization.Users.Dto;
 using Abp.BackgroundJobs;
+using Abp.Domain.Repositories;
+using Abp.Extensions;
+using Abp.Linq.Extensions;
+using Abp.Net.Mail;
+using Abp.Notifications;
+using Abp.Organizations;
+using Abp.Runtime.Session;
+using Abp.UI;
+using DocumentFormat.OpenXml.Bibliography;
+using GRC.Authorization;
+using GRC.Authorization.Roles;
+using GRC.Authorization.Users;
+using GRC.Authorization.Users.Dto;
 using GRC.Authorization.Users.Importing;
+using GRC.Dto;
+using GRC.FileStorage;
+using GRC.InternalAudit.Dtos;
+using GRC.LookUps;
+using GRC.MRM;
 using GRC.MRM.Dtos;
-using GRC.QMS.InternalAudit.Question.Dtos;
-using GRC.QMS.InternalAudit.Question;
+using GRC.MultiTenancy;
+using GRC.Notifications;
 using GRC.QMS.App.InternalAudit;
 using GRC.QMS.App.InternalAudit.Dtos;
-using GRC.FileStorage;
+using GRC.QMS.InternalAudit.Question;
+using GRC.QMS.InternalAudit.Question.Dtos;
+using GRC.StoreProcedure;
+using Ical.Net;
+using Ical.Net.CalendarComponents;
+using Ical.Net.DataTypes;
+using Ical.Net.Serialization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Hosting;
+using Newtonsoft.Json;
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Linq.Dynamic.Core;
+using System.Net.Mail;
+using System.Net.Mime;
+using System.Text;
+using System.Threading.Tasks;
 
 namespace GRC.InternalAudit
 {
@@ -1869,34 +1872,14 @@ namespace GRC.InternalAudit
                 // New JSON-based system
                 try
                 {
-                    var jsonData = Newtonsoft.Json.JsonConvert.DeserializeObject<dynamic>(checklistDetail.JsonData);
-                    var processIds = new HashSet<int>();
+                    var jsonData = Newtonsoft.Json.JsonConvert.DeserializeObject<DepartmentResponse>(checklistDetail.JsonData);
 
-                    // Extract all unique process IDs from JSON structure
-                    if (jsonData.rows != null)
-                    {
-                        foreach (var row in jsonData.rows)
-                        {
-                            if (row.processes != null)
-                            {
-                                foreach (var processGroup in row.processes)
-                                {
-                                    string processIdsStr = processGroup.processIds?.ToString();
-                                    if (!string.IsNullOrEmpty(processIdsStr))
-                                    {
-                                        var ids = processIdsStr.Split(',')
-                                            .Where(id => !string.IsNullOrWhiteSpace(id))
-                                            .Select(id => int.Parse(id.Trim()));
-                                        foreach (var id in ids)
-                                        {
-                                            processIds.Add(id);
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-
+                    var processIds = jsonData.Departments?
+                        .SelectMany(d => d.Processes)
+                        .Select(p => p.ProcessId)
+                        .Distinct()
+                        .ToHashSet() ?? new HashSet<int>();
+                   
                     // Load process details from BIProcess table (used in new system)
                     if (processIds.Any())
                     {
@@ -2067,93 +2050,293 @@ namespace GRC.InternalAudit
         /// </summary>
         public async Task<object> GetChecklistViewData(int checklistId, int chklistType)
         {
+            var checklistDetail = await _checklistDetailRepository.FirstOrDefaultAsync(checklistId);
             if (chklistType == 1)
             {
-                // Clause-based checklist - Optimized query
-                var data = await (from ql in _checklistQuestionRepository.GetAll()
-                            join sl in _checklistSubClauseRepository.GetAll() on ql.ChecklistSubClauseId equals sl.Id
-                            join cm in _checklistMastersRepository.GetAll() on sl.ChecklistMasterId equals cm.Id
-                            where cm.ChecklistDetailId == checklistId && ql.IsClauseQuestion == true
-                            orderby cm.Id, sl.Id, ql.Id
-                            select new
-                            {
-                                MasterId = cm.Id,
-                                MasterName = cm.MainClauseTitle,
-                                SubId = sl.Id,
-                                SubName = sl.SubClause,
-                                QuestionId = ql.Id,
-                                Question = ql.Question
-                            }).ToListAsync();
+                if (checklistDetail != null && !string.IsNullOrEmpty(checklistDetail.JsonData))
+                {
+                    // JSON-based checklist
+                    var checklistResponse = Newtonsoft.Json.JsonConvert.DeserializeObject<ChecklistResponse>(checklistDetail.JsonData);
 
-                // Group and build hierarchy in one pass
-                var result = data
-                    .GroupBy(x => new { x.MasterId, x.MasterName })
-                    .Select(masterGroup => new MastersDto
+                    var result = new List<MastersDto>();
+                    int masterId = 1, subId = 1, questionId = 1;
+
+                    foreach (var clause in checklistResponse.Clauses)
                     {
-                        MasterId = masterGroup.Key.MasterId,
-                        MasterName = masterGroup.Key.MasterName,
-                        Clauses = masterGroup
-                            .GroupBy(x => new { x.SubId, x.SubName })
-                            .Select(subGroup => new ClausesDto
-                            {
-                                ClauseId = subGroup.Key.SubId,
-                                ClauseName = subGroup.Key.SubName,
-                                Questions = subGroup
-                                    .Select(q => new QuesDto
-                                    {
-                                        QId = q.QuestionId,
-                                        Question = q.Question
-                                    }).ToList()
-                            }).ToList()
-                    }).ToList();
+                        var masterDto = new MastersDto
+                        {
+                            MasterId = masterId++,
+                            MasterName = clause.MainClause,
+                            Clauses = new List<ClausesDto>()
+                        };
 
-                return result;
+                        foreach (var subClause in clause.SubClauses)
+                        {
+                            // Filter questions where isClauseSelected is true
+                            // Replace this block inside GetChecklistViewData method (JSON-based checklist parsing)
+                            // Old code:
+                            // var selectedQuestions = subClause.Questions
+                            //     .Where(q => q.IsClauseSelected)
+                            //     .ToList();
+
+                            // Fix for CS1977:
+                            var selectedQuestions = new List<Question>();
+                            foreach (var q in subClause.Questions)
+                            {
+                                if (q.IsClauseSelected)
+                                {
+                                    selectedQuestions.Add(q);
+                                }
+                            }
+                            // Only add subclause if it has selected questions
+                            if (selectedQuestions.Any())
+                            {
+                                var clauseDto = new ClausesDto
+                                {
+                                    ClauseId = subId++,
+                                    ClauseName = subClause.SubClauseName,
+                                    Questions = new List<QuesDto>()
+                                };
+
+                                foreach (var question in selectedQuestions)
+                                {
+                                    var quesDto = new QuesDto
+                                    {
+                                        QId = questionId++,
+                                        Question = question.QuestionText
+                                    };
+                                    clauseDto.Questions.Add(quesDto);
+                                }
+
+                                masterDto.Clauses.Add(clauseDto);
+                            }
+                        }
+
+                        // Only add master if it has subclauses with selected questions
+                        if (masterDto.Clauses.Any())
+                        {
+                            result.Add(masterDto);
+                        }
+                    }
+
+                    return result;
+                }
+                else
+                {
+                    // Clause-based checklist - Optimized query
+                    var data = await (from ql in _checklistQuestionRepository.GetAll()
+                                      join sl in _checklistSubClauseRepository.GetAll() on ql.ChecklistSubClauseId equals sl.Id
+                                      join cm in _checklistMastersRepository.GetAll() on sl.ChecklistMasterId equals cm.Id
+                                      where cm.ChecklistDetailId == checklistId && ql.IsClauseQuestion == true
+                                      orderby cm.Id, sl.Id, ql.Id
+                                      select new
+                                      {
+                                          MasterId = cm.Id,
+                                          MasterName = cm.MainClauseTitle,
+                                          SubId = sl.Id,
+                                          SubName = sl.SubClause,
+                                          QuestionId = ql.Id,
+                                          Question = ql.Question
+                                      }).ToListAsync();
+
+                    // Group and build hierarchy in one pass
+                    var result = data
+                        .GroupBy(x => new { x.MasterId, x.MasterName })
+                        .Select(masterGroup => new MastersDto
+                        {
+                            MasterId = masterGroup.Key.MasterId,
+                            MasterName = masterGroup.Key.MasterName,
+                            Clauses = masterGroup
+                                .GroupBy(x => new { x.SubId, x.SubName })
+                                .Select(subGroup => new ClausesDto
+                                {
+                                    ClauseId = subGroup.Key.SubId,
+                                    ClauseName = subGroup.Key.SubName,
+                                    Questions = subGroup
+                                        .Select(q => new QuesDto
+                                        {
+                                            QId = q.QuestionId,
+                                            Question = q.Question
+                                        }).ToList()
+                                }).ToList()
+                        }).ToList();
+
+                    return result;
+                }
             }
             else
             {
-                // Process-based checklist - Optimized query
-                var data = await (from clqp in _checklistQuestionOrganizationProcessRepository.GetAll()
-                          join ql in _checklistQuestionRepository.GetAll() on clqp.ChecklistQuestionId equals ql.Id
-                          join sl in _checklistSubClauseRepository.GetAll() on ql.ChecklistSubClauseId equals sl.Id
-                          join cm in _checklistMastersRepository.GetAll() on sl.ChecklistMasterId equals cm.Id
-                          join op in _organizationProcessRepository.GetAll() on clqp.OrganizationProcessId equals op.Id
-                          where cm.ChecklistDetailId == checklistId
-                          orderby op.Id, sl.Id, ql.Id
-                          select new
-                          {
-                              ProcessId = op.Id,
-                              ProcessName = op.OrganizationProcessName,
-                              SubId = sl.Id,
-                              SubName = sl.SubClause,
-                              QuestionId = ql.Id,
-                              Question = ql.Question
-                          }).ToListAsync();
+                if (checklistDetail != null && !string.IsNullOrEmpty(checklistDetail.JsonData))
+                {
+                    // JSON-based checklist
+                    var departmentResponse = Newtonsoft.Json.JsonConvert.DeserializeObject<DepartmentResponse>(checklistDetail.JsonData);
 
-                // Group and build hierarchy in one pass
-                var result = data
-                    .GroupBy(x => new { x.ProcessId, x.ProcessName })
-                    .Select(processGroup => new OrganizationPDto
+                    var result = new List<OrganizationPDto>();
+                    int questionId = 1;
+
+                    // Flatten all departments and processes
+                    foreach (var department in departmentResponse.Departments)
                     {
-                        ProcessId = processGroup.Key.ProcessId,
-                        ProcssName = processGroup.Key.ProcessName,
-                        SubClause = processGroup
-                            .GroupBy(x => new { x.SubId, x.SubName })
-                            .Select(subGroup => new ClausesDto
-                            {
-                                ClauseId = subGroup.Key.SubId,
-                                ClauseName = subGroup.Key.SubName,
-                                Questions = subGroup
-                                    .Select(q => new QuesDto
-                                    {
-                                        QId = q.QuestionId,
-                                        Question = q.Question
-                                    }).ToList()
-                            }).ToList()
-                    }).ToList();
+                        // Each DEPARTMENT becomes a PROCESS in the result
+                        var processDto = new OrganizationPDto
+                        {
+                            ProcessId = department.DepartmentId, // Use department ID as process ID
+                            ProcessName = department.DepartmentName, // Department name becomes process name
+                            SubClause = new List<ClausesDto>()
+                        };
 
-                return result;
+                        // Each PROCESS in the department becomes a SUBCLAUSE
+                        foreach (var process in department.Processes)
+                        {
+                            var clauseDto = new ClausesDto
+                            {
+                                ClauseId = process.ProcessId, // Use process ID as clause ID
+                                ClauseName = process.ProcessName, // Process name becomes clause name
+                                Questions = new List<QuesDto>()
+                            };
+
+                            // Add all questions from the process
+                            foreach (var question in process.Questions)
+                            {
+                                var quesDto = new QuesDto
+                                {
+                                    QId = questionId++,
+                                    Question = question.QuestionText
+                                };
+                                clauseDto.Questions.Add(quesDto);
+                            }
+
+                            processDto.SubClause.Add(clauseDto);
+                        }
+
+                        result.Add(processDto);
+                    }
+
+                    return result;
+                }
+                else
+                {
+                    // Process-based checklist - Optimized query
+                    var data = await (from clqp in _checklistQuestionOrganizationProcessRepository.GetAll()
+                                      join ql in _checklistQuestionRepository.GetAll() on clqp.ChecklistQuestionId equals ql.Id
+                                      join sl in _checklistSubClauseRepository.GetAll() on ql.ChecklistSubClauseId equals sl.Id
+                                      join cm in _checklistMastersRepository.GetAll() on sl.ChecklistMasterId equals cm.Id
+                                      join op in _organizationProcessRepository.GetAll() on clqp.OrganizationProcessId equals op.Id
+                                      where cm.ChecklistDetailId == checklistId
+                                      orderby op.Id, sl.Id, ql.Id
+                                      select new
+                                      {
+                                          ProcessId = op.Id,
+                                          ProcessName = op.OrganizationProcessName,
+                                          SubId = sl.Id,
+                                          SubName = sl.SubClause,
+                                          QuestionId = ql.Id,
+                                          Question = ql.Question
+                                      }).ToListAsync();
+
+                    // Group and build hierarchy in one pass
+                    var result = data
+                        .GroupBy(x => new { x.ProcessId, x.ProcessName })
+                        .Select(processGroup => new OrganizationPDto
+                        {
+                            ProcessId = processGroup.Key.ProcessId,
+                            ProcessName = processGroup.Key.ProcessName,
+                            SubClause = processGroup
+                                .GroupBy(x => new { x.SubId, x.SubName })
+                                .Select(subGroup => new ClausesDto
+                                {
+                                    ClauseId = subGroup.Key.SubId,
+                                    ClauseName = subGroup.Key.SubName,
+                                    Questions = subGroup
+                                        .Select(q => new QuesDto
+                                        {
+                                            QId = q.QuestionId,
+                                            Question = q.Question
+                                        }).ToList()
+                                }).ToList()
+                        }).ToList();
+
+                    return result;
+                }
             }
         }
 
+        public class DepartmentResponse
+        {
+            [JsonProperty("departments")]
+            public List<DepartmentDto> Departments { get; set; }
+        }
+        public class OrganizationPDto
+        {
+            public int ProcessId { get; set; }
+            public string ProcessName { get; set; }
+            public List<ClausesDto> SubClause { get; set; }
+        }
+
+       
+
+        //public class QuesDto
+        //{
+        //    public int QId { get; set; }
+        //    public string Question { get; set; }
+        //}
+
+        public class ChecklistResponse
+        {
+            [JsonProperty("clauses")]
+            public List<Clause> Clauses { get; set; }
+        }
+
+        public class Clause
+        {
+            [JsonProperty("mainClause")]
+            public string MainClause { get; set; }
+
+            [JsonProperty("subClauses")]
+            public List<SubClause> SubClauses { get; set; }
+        }
+
+        public class SubClause
+        {
+            [JsonProperty("subClause")]
+            public string SubClauseName { get; set; }
+
+            [JsonProperty("questions")]
+            public List<Question> Questions { get; set; }
+        }
+
+        public class Question
+        {
+            [JsonProperty("question")]
+            public string QuestionText { get; set; }
+
+            [JsonProperty("isClauseSelected")]
+            public bool IsClauseSelected { get; set; }
+        }
+      
+        // Add this DTO class inside InternalAuditPlansAppService to represent Department with Processes for JSON deserialization
+        public class DepartmentDto
+        {
+            [JsonProperty("departmentId")]
+            public int DepartmentId { get; set; }
+            [JsonProperty("departmentName")]
+            public string DepartmentName { get; set; }
+
+            [JsonProperty("processes")]
+            public List<ProcessDto> Processes { get; set; }
+        }
+
+        public class ProcessDto
+        {
+            [JsonProperty("processId")]
+            public int ProcessId { get; set; }
+
+            [JsonProperty("processName")]
+            public string ProcessName { get; set; }
+
+            [JsonProperty("questions")]
+            public List<Question> Questions { get; set; }
+        }
+     
     }
 }

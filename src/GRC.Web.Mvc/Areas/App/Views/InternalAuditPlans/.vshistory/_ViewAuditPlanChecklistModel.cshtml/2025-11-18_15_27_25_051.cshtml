@@ -1,0 +1,575 @@
+﻿@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel((ViewBag.Title + " (" + ViewBag.Description + ")")))
+
+@{
+    var data = ViewBag.Data;
+    int chklistType = ViewBag.chklistType;
+}
+
+<input type="hidden" id="isView" value="1" />
+<div class="modal-body">
+    @if (chklistType == 1)
+    {
+        <div class="row">
+            <div class="col-lg-12">
+                <!-- Main Horizontal Tabs -->
+                <div class="custom-tabs-system">
+                    <!-- Horizontal Tabs Header -->
+                    <div class="horizontal-tabs-header">
+                        <div class="nav horizontal-nav" role="tablist">
+                            <button class="nav-link active" data-tab-target="#tab1">Clause 8 Operations</button>
+                            <button class="nav-link" data-tab-target="#tab2">Clause 9 Performance Evaluation</button>
+                            <button class="nav-link" data-tab-target="#tab3">Clause 10 Improvement</button>
+                        </div>
+                    </div>
+
+                    <!-- Horizontal Tab Content -->
+                    <div class="horizontal-tab-content">
+                        <!-- Tab 1 Content -->
+                        <div class="tab-pane active" id="tab1">
+                            <div class="vertical-tabs-container">
+                                <!-- Vertical Tabs Navigation -->
+                                <div class="vertical-tabs-nav">
+                                    <div class="nav vertical-nav" role="tablist">
+                                        <button class="nav-link active" data-tab-target="#subtab1_1">8.1 Operation planning and control</button>
+                                        <button class="nav-link" data-tab-target="#subtab1_2">8.2.1 Customer communication</button>
+                                        <button class="nav-link" data-tab-target="#subtab1_3">8.3.1 Design and Development</button>
+                                        <button class="nav-link" data-tab-target="#subtab1_4">8.4.2 Externally provided processes</button>
+                                        <button class="nav-link" data-tab-target="#subtab1_5">8.5.1 Control of production</button>
+                                        <button class="nav-link" data-tab-target="#subtab1_6">8.5.5 Post-delivery activities</button>
+                                        <button class="nav-link" data-tab-target="#subtab1_7">8.6 Release of products</button>
+                                    </div>
+                                </div>
+
+                                <!-- Vertical Tab Content -->
+                                <div class="vertical-tab-content">
+                                    <div class="tab-pane active" id="subtab1_1">
+                                        <!-- Page Counter -->
+                                        <div class="page-counter-container">
+                                            <span class="page-counter">1 of 2</span>
+                                        </div>
+
+                                        <!-- Question Content -->
+                                        <div class="question-content">
+                                            <div class="question-text">
+                                                <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vestibulum nibh urna, euismod ut ornare non, volutpat vel tortor. InLorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+                                            </div>
+
+                                            <!-- Response Area -->
+                                            <div class="response-area">
+                                                <div class="response-buttons">
+                                                    <button class="btn-response compliant">
+                                                        <i class="fas fa-check"></i>
+                                                        Compliant
+                                                    </button>
+                                                    <button class="btn-response non-compliant">
+                                                        <i class="fas fa-times"></i>
+                                                        Non-Compliant
+                                                    </button>
+                                                    <button class="btn-response not-applicable">
+                                                        <i class="fas fa-ban"></i>
+                                                        Not Applicable
+                                                    </button>
+                                                    <button class="btn-response not-audited">
+                                                        <i class="fas fa-exclamation-triangle"></i>
+                                                        Not Audited
+                                                    </button>
+                                                </div>
+                                                <div class="evidence-area">
+                                                    <textarea class="form-control evidence-textarea" placeholder="Objective Evidence" rows="4"></textarea>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Pagination -->
+                                        <div class="pagination-container">
+                                            <button class="btn-pagination prev" disabled>
+                                                <i class="fas fa-chevron-left"></i>
+                                                Previous
+                                            </button>
+                                            <div class="page-numbers">
+                                                <button class="btn-page active">1</button>
+                                                <button class="btn-page">2</button>
+                                            </div>
+                                            <button class="btn-pagination next">
+                                                Next
+                                                <i class="fas fa-chevron-right"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Other subtab contents would go here -->
+                                    <div class="tab-pane" id="subtab1_2">Content for 8.2.1</div>
+                                    <div class="tab-pane" id="subtab1_3">Content for 8.3.1</div>
+                                    <div class="tab-pane" id="subtab1_4">Content for 8.4.2</div>
+                                    <div class="tab-pane" id="subtab1_5">Content for 8.5.1</div>
+                                    <div class="tab-pane" id="subtab1_6">Content for 8.5.5</div>
+                                    <div class="tab-pane" id="subtab1_7">Content for 8.6</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tab 2 Content -->
+                        <div class="tab-pane" id="tab2">
+                            <div class="vertical-tabs-container">
+                                <div class="vertical-tabs-nav">
+                                    <div class="nav vertical-nav" role="tablist">
+                                        <button class="nav-link active" data-tab-target="#subtab2_1">9.1 Monitoring and measurement</button>
+                                        <button class="nav-link" data-tab-target="#subtab2_2">9.2 Customer satisfaction</button>
+                                    </div>
+                                </div>
+                                <div class="vertical-tab-content">
+                                    <div class="tab-pane active" id="subtab2_1">Clause 9 Content 1</div>
+                                    <div class="tab-pane" id="subtab2_2">Clause 9 Content 2</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tab 3 Content -->
+                        <div class="tab-pane" id="tab3">
+                            <div class="vertical-tabs-container">
+                                <div class="vertical-tabs-nav">
+                                    <div class="nav vertical-nav" role="tablist">
+                                        <button class="nav-link active" data-tab-target="#subtab3_1">10.1 General</button>
+                                        <button class="nav-link" data-tab-target="#subtab3_2">10.2 Nonconformity and corrective action</button>
+                                    </div>
+                                </div>
+                                <div class="vertical-tab-content">
+                                    <div class="tab-pane active" id="subtab3_1">Clause 10 Content 1</div>
+                                    <div class="tab-pane" id="subtab3_2">Clause 10 Content 2</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <style>
+            /* Main Container */
+            .custom-tabs-system {
+                border: 1px solid #ddd;
+                border-radius: 4px;
+                background: white;
+            }
+
+            /* Horizontal Tabs */
+            .horizontal-tabs-header {
+                background: #f8f9fa;
+                border-bottom: 1px solid #dee2e6;
+                padding: 0;
+            }
+
+            .horizontal-nav {
+                display: flex;
+                flex-wrap: wrap;
+                padding-left: 0;
+                margin-bottom: 0;
+                list-style: none;
+                border-bottom: none;
+            }
+
+                .horizontal-nav .nav-link {
+                    padding: 12px 24px;
+                    border: none;
+                    background: none;
+                    color: #495057;
+                    font-weight: 500;
+                    border-bottom: 3px solid transparent;
+                    transition: all 0.2s ease;
+                    cursor: pointer;
+                }
+
+                    .horizontal-nav .nav-link:hover {
+                        background: #e9ecef;
+                        color: #341F97;
+                    }
+
+                    .horizontal-nav .nav-link.active {
+                        background: white;
+                        color: #341F97;
+                        border-bottom: 3px solid #341F97;
+                    }
+
+            /* Horizontal Tab Content */
+            .horizontal-tab-content {
+                padding: 0;
+            }
+
+            .tab-pane {
+                display: none;
+            }
+
+                .tab-pane.active {
+                    display: block;
+                }
+
+            /* Vertical Tabs Container */
+            .vertical-tabs-container {
+                display: flex;
+                min-height: 600px;
+            }
+
+            /* Vertical Tabs Navigation */
+            .vertical-tabs-nav {
+                width: 300px;
+                background: #f8f9fa;
+                border-right: 1px solid #dee2e6;
+                padding: 20px 0;
+            }
+
+            .vertical-nav {
+                display: flex;
+                flex-direction: column;
+                padding-left: 0;
+                margin-bottom: 0;
+                list-style: none;
+            }
+
+                .vertical-nav .nav-link {
+                    padding: 12px 20px;
+                    border: none;
+                    background: none;
+                    color: #495057;
+                    text-align: left;
+                    border-left: 3px solid transparent;
+                    transition: all 0.2s ease;
+                    cursor: pointer;
+                    font-size: 14px;
+                    line-height: 1.4;
+                    margin-bottom: 2px;
+                }
+
+                    .vertical-nav .nav-link:hover {
+                        background: #e9ecef;
+                        color: #341F97;
+                    }
+
+                    .vertical-nav .nav-link.active {
+                        background: white;
+                        color: #341F97;
+                        border-left: 3px solid #341F97;
+                        font-weight: 500;
+                    }
+
+            /* Vertical Tab Content */
+            .vertical-tab-content {
+                flex: 1;
+                padding: 30px;
+                background: white;
+            }
+
+            /* Page Counter */
+            .page-counter-container {
+                margin-bottom: 20px;
+            }
+
+            .page-counter {
+                background: #28a745;
+                color: white;
+                padding: 6px 12px;
+                border-radius: 20px;
+                font-size: 14px;
+                font-weight: 500;
+            }
+
+            /* Question Content */
+            .question-content {
+                margin-bottom: 30px;
+            }
+
+            .question-text {
+                background: #f8f9fa;
+                padding: 20px;
+                border-radius: 6px;
+                border-left: 4px solid #341F97;
+                margin-bottom: 25px;
+            }
+
+                .question-text p {
+                    margin: 0;
+                    color: #495057;
+                    line-height: 1.6;
+                }
+
+            /* Response Area */
+            .response-area {
+                display: grid;
+                grid-template-columns: 1fr 300px;
+                gap: 30px;
+                align-items: start;
+            }
+
+            .response-buttons {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .btn-response {
+                padding: 12px 16px;
+                border: 2px solid #dee2e6;
+                background: white;
+                border-radius: 6px;
+                cursor: pointer;
+                transition: all 0.2s ease;
+                text-align: left;
+                font-weight: 500;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+
+                .btn-response.compliant:hover {
+                    border-color: #28a745;
+                    color: #28a745;
+                }
+
+                .btn-response.non-compliant:hover {
+                    border-color: #dc3545;
+                    color: #dc3545;
+                }
+
+                .btn-response.not-applicable:hover {
+                    border-color: #17a2b8;
+                    color: #17a2b8;
+                }
+
+                .btn-response.not-audited:hover {
+                    border-color: #ffc107;
+                    color: #ffc107;
+                }
+
+            .evidence-area {
+                display: flex;
+                flex-direction: column;
+            }
+
+            .evidence-textarea {
+                border: 1px solid #ddd;
+                border-radius: 4px;
+                resize: vertical;
+                min-height: 120px;
+            }
+
+                .evidence-textarea:focus {
+                    border-color: #341F97;
+                    box-shadow: 0 0 0 0.2rem rgba(52, 31, 151, 0.1);
+                }
+
+            /* Pagination */
+            .pagination-container {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 15px;
+                padding: 20px 0;
+                border-top: 1px solid #dee2e6;
+                margin-top: 30px;
+            }
+
+            .btn-pagination {
+                padding: 8px 16px;
+                border: 1px solid #ddd;
+                background: white;
+                border-radius: 4px;
+                cursor: pointer;
+                transition: all 0.2s ease;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+
+                .btn-pagination:hover:not(:disabled) {
+                    background: #341F97;
+                    color: white;
+                    border-color: #341F97;
+                }
+
+                .btn-pagination:disabled {
+                    background: #f8f9fa;
+                    color: #6c757d;
+                    cursor: not-allowed;
+                }
+
+            .page-numbers {
+                display: flex;
+                gap: 5px;
+            }
+
+            .btn-page {
+                width: 40px;
+                height: 40px;
+                border: 1px solid #ddd;
+                background: white;
+                border-radius: 4px;
+                cursor: pointer;
+                transition: all 0.2s ease;
+            }
+
+                .btn-page.active {
+                    background: #341F97;
+                    color: white;
+                    border-color: #341F97;
+                }
+
+                .btn-page:hover:not(.active) {
+                    background: #e9ecef;
+                    border-color: #341F97;
+                }
+
+            /* Responsive Design */
+            @media (max-width: 768px) {
+                .vertical-tabs-container
+
+            {
+                flex-direction: column;
+            }
+
+            .vertical-tabs-nav {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #dee2e6;
+            }
+
+            .response-area {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .horizontal-nav {
+                flex-direction: column;
+            }
+
+                .horizontal-nav .nav-link {
+                    border-bottom: 1px solid #dee2e6;
+                    border-left: 3px solid transparent;
+                }
+
+                    .horizontal-nav .nav-link.active {
+                        border-left: 3px solid #341F97;
+                        border-bottom: 1px solid #dee2e6;
+                    }
+
+            }
+        </style>
+
+    }
+    else
+    {
+        <!-- Similar structure for process-based checklist -->
+        <div class="row border">
+            <div class="col-lg-12">
+                <div id="parentHorizontalTab">
+                    <ul class="resp-tabs-list hor_1 OuterUl">
+                        @foreach (var itm in data)
+                        {
+                            <li id="@(itm.ProcessId)">@itm.ProcssName</li>
+                        }
+                    </ul>
+
+                    <div class="resp-tabs-container hor_1" style="border-color: #341F97">
+                        @for (int i = 0; i < data.Count; i++)
+                        {
+                            <div>
+                                <p>
+                                    <!--vertical Tabs-->
+                                </p>
+                                <div id="ChildVerticalTab_1" class="ChildVerticalTab">
+                                    <ul class="resp-tabs-list ver_1 InnerUl" id="InnerUl-@(data[i].ProcessId)" style="height:520px;overflow:scroll;border-color: #341F97">
+                                        @for (int j = 0; j < data[i].SubClause.Count; j++)
+                                        {
+                                            <li id="@(data[i].ProcessId)-Sub-@(data[i].SubClause[j].ClauseId)" class="sub-clause-tab">@data[i].SubClause[j].ClauseName</li>
+                                        }
+                                    </ul>
+
+                                    <input type="hidden" id="SubClauseText" value="@data[0].SubClause[0].ClauseName" />
+                                    <input type="hidden" id="OldChecklistSubClauseId" value="@data[0].SubClause[0].ClauseId" />
+                                    <input type="hidden" id="ChecklistSubClauseId" value="@data[0].SubClause[0].ClauseId" />
+
+                                    <div class="resp-tabs-container ver_1 mb-5">
+                                        @for (int j = 0; j < data[i].SubClause.Count; j++)
+                                        {
+                                            var subClause = data[i].SubClause[j];
+                                            <div class="resp-tab-content ver_1 questions-container" aria-labelledby="ver_1_tab_item-0" style="display:none" id="@(data[i].ProcessId)Qpartial@(subClause.ClauseId)">
+
+                                                <!-- Progress Bar for this sub-clause -->
+                                                <div class="panel-hdr">
+                                                    <h2></h2>
+                                                    <div class="progress progress-md mr-3 width-sm rounded bg-warning-200">
+                                                        <div id="progressBar@(subClause.ClauseId)" class="progress-bar progress-bar-striped bg-primary-500 progress-bar-animated"
+                                                             role="progressbar" style="width: 0%;"
+                                                             aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                                                            0%
+                                                        </div>
+                                                    </div>
+                                                    <div class="panel-toolbar">
+                                                        <h5 class="m-0">
+                                                            <span class="badge badge-pill badge-success fw-400 l-h-n page-counter" id="pageCounter@(subClause.ClauseId)">1 of @subClause.Questions.Count</span>
+                                                        </h5>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Questions for this sub-clause -->
+                                                <div class="questions-wrapper" data-subclause-id="@subClause.ClauseId">
+                                                    @for (int q = 0; q < subClause.Questions.Count; q++)
+                                                    {
+                                                        var question = subClause.Questions[q];
+                                                        <div class="question-page @(q == 0 ? "active" : "hidden")" data-page="@(q + 1)" data-question-id="@question.QId">
+                                                            <div class="question-header-wrapper">
+                                                                <div class="panel-tag">
+                                                                    @Html.Raw(question.Question)
+                                                                </div>
+                                                            </div>
+                                                            <!-- Add any other question details you want to display -->
+                                                        </div>
+                                                    }
+                                                </div>
+
+                                                <!-- Pagination Controls -->
+                                                <div class="pagination-controls-wrapper mt-4">
+                                                    <div class="pagination-legend mb-3">
+                                                        <span class="legend-item">
+                                                            <span class="legend-box legend-compliant"></span>
+                                                            Compliant
+                                                        </span>
+                                                        <span class="legend-item">
+                                                            <span class="legend-box legend-noncompliant"></span>
+                                                            Non-Compliant
+                                                        </span>
+                                                        <span class="legend-item">
+                                                            <span class="legend-box legend-notapplicable"></span>
+                                                            Not Applicable
+                                                        </span>
+                                                        <span class="legend-item">
+                                                            <span class="legend-box legend-notaudited"></span>
+                                                            Not Audited
+                                                        </span>
+                                                        <span class="legend-item">
+                                                            <span class="legend-box legend-current"></span>
+                                                            Current
+                                                        </span>
+                                                    </div>
+
+                                                    <div id="paginationButtons@(subClause.ClauseId)" class="pagination-controls">
+                                                        <!-- Pagination buttons will be rendered here -->
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+
+

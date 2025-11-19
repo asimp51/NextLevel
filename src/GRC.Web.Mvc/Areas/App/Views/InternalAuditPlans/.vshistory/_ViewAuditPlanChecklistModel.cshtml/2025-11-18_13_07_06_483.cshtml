@@ -1,0 +1,732 @@
+﻿@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel((ViewBag.Title + " (" + ViewBag.Description + ")")))
+
+@{
+    var data = ViewBag.Data;
+    int chklistType = ViewBag.chklistType;
+}
+<input type="hidden" id="isView" value="1" />
+<div class="modal-body">
+    @if (chklistType == 1)
+    {
+        <div class="row border">
+            <div class="col-lg-12">
+                <div id="parentHorizontalTab">
+                    <ul class="resp-tabs-list hor_1 OuterUl">
+                        @foreach (var itm in data)
+                        {
+                            <li id="@(itm.MasterId)">@itm.MasterName</li>
+                        }
+                    </ul>
+
+                    <div class="resp-tabs-container hor_1" style="border-color: #341F97">
+                        @for (int i = 0; i < data.Count; i++)
+                        {
+                            <div>
+                                <p><!--vertical Tabs--></p>
+                                <div id="ChildVerticalTab_@(i)" class="ChildVerticalTab">
+                                    <ul class="resp-tabs-list ver_1 InnerUl" id="InnerUl-@(data[i].MasterId)" style="border-color: #341F97">
+                                        @for (int j = 0; j < data[i].Clauses.Count; j++)
+                                        {
+                                            <li id="@data[i].Clauses[j].ClauseId" class="sub-clause-tab">@data[i].Clauses[j].ClauseName</li>
+                                        }
+                                    </ul>
+
+                                    <input type="hidden" id="SubClauseText" value="@data[0].Clauses[0].ClauseName" />
+                                    <input type="hidden" id="OldChecklistSubClauseId" value="@data[0].Clauses[0].ClauseId" />
+                                    <input type="hidden" id="ChecklistSubClauseId" value="@data[0].Clauses[0].ClauseId" />
+
+                                    <div class="resp-tabs-container ver_1">
+                                        @for (int j = 0; j < data[i].Clauses.Count; j++)
+                                        {
+                                            var clause = data[i].Clauses[j];
+                                            <div class="resp-tab-content ver_1 questions-container" aria-labelledby="ver_1_tab_item-@j" style="display:block" id="Qpartial@(clause.ClauseId)">
+
+                                                <!-- Progress Bar for this sub-clause -->
+                                                <div class="panel-hdr">
+                                                    <h2></h2>
+                                                    <div class="progress progress-md mr-3 width-sm rounded bg-warning-200">
+                                                        <div id="progressBar@(clause.ClauseId)" class="progress-bar progress-bar-striped bg-primary-500 progress-bar-animated"
+                                                             role="progressbar" style="width: 0%;"
+                                                             aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                                                            0%
+                                                        </div>
+                                                    </div>
+                                                    <div class="panel-toolbar">
+                                                        <h5 class="m-0">
+                                                            <span class="badge badge-pill badge-success fw-400 l-h-n page-counter" id="pageCounter@(clause.ClauseId)">1 of @clause.Questions.Count</span>
+                                                        </h5>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Questions for this sub-clause -->
+                                                <div class="questions-wrapper" data-subclause-id="@clause.ClauseId">
+                                                    @for (int q = 0; q < clause.Questions.Count; q++)
+                                                    {
+                                                        var question = clause.Questions[q];
+                                                        <div class="question-page @(q == 0 ? "active" : "d-none")" data-page="@(q + 1)" data-question-id="@question.QId">
+                                                            <div class="question-header-wrapper">
+                                                                <div class="panel-tag">
+                                                                    @Html.Raw(question.Question)
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    }
+                                                </div>
+
+                                                <!-- Pagination Controls -->
+                                                <div class="pagination-controls-wrapper mt-4">
+                                                    <div class="pagination-legend mb-3">
+                                                        <span class="legend-item">
+                                                            <span class="legend-box legend-compliant"></span>
+                                                            Compliant
+                                                        </span>
+                                                        <span class="legend-item">
+                                                            <span class="legend-box legend-noncompliant"></span>
+                                                            Non-Compliant
+                                                        </span>
+                                                        <span class="legend-item">
+                                                            <span class="legend-box legend-notapplicable"></span>
+                                                            Not Applicable
+                                                        </span>
+                                                        <span class="legend-item">
+                                                            <span class="legend-box legend-notaudited"></span>
+                                                            Not Audited
+                                                        </span>
+                                                        <span class="legend-item">
+                                                            <span class="legend-box legend-current"></span>
+                                                            Current
+                                                        </span>
+                                                    </div>
+
+                                                    <div id="paginationButtons@(clause.ClauseId)" class="pagination-controls">
+                                                        <!-- Pagination buttons will be rendered here -->
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <style>
+            .question-page {
+                display: none;
+                min-height: 150px;
+                padding: 15px;
+                border: 1px solid #e9ecef;
+                border-radius: 5px;
+                margin-bottom: 15px;
+            }
+
+                .question-page.active {
+                    display: block;
+                }
+
+                .question-page.d-none {
+                    display: none;
+                }
+
+            .question-header-wrapper {
+                margin-bottom: 15px;
+                padding-bottom: 10px;
+                border-bottom: 1px solid #dee2e6;
+            }
+
+            .pagination-controls-wrapper {
+                text-align: center;
+                border-top: 1px solid #dee2e6;
+                padding-top: 20px;
+            }
+
+            .pagination-controls {
+                margin: 10px 0;
+                text-align: center;
+                padding: 10px;
+                background: #f8f9fa;
+                border-radius: 5px;
+            }
+
+            .btn-pagination {
+                margin: 0 2px;
+                min-width: 40px;
+                font-size: 14px;
+                padding: 5px 10px;
+            }
+
+                .btn-pagination.active {
+                    background-color: #341F97 !important;
+                    color: white !important;
+                    border-color: #341F97 !important;
+                    font-weight: bold;
+                }
+
+            .pagination-legend {
+                text-align: center;
+                margin-bottom: 15px;
+                padding: 8px;
+                background: #f9f9f9;
+                border-radius: 5px;
+                font-size: 12px;
+            }
+
+                .pagination-legend .legend-item {
+                    display: inline-block;
+                    margin: 0 8px;
+                    font-size: 11px;
+                }
+
+                .pagination-legend .legend-box {
+                    display: inline-block;
+                    width: 12px;
+                    height: 12px;
+                    margin-right: 3px;
+                    border-radius: 2px;
+                    vertical-align: middle;
+                }
+
+            .legend-compliant {
+                background-color: #28a745;
+            }
+
+            .legend-noncompliant {
+                background-color: #dc3545;
+            }
+
+            .legend-notapplicable {
+                background-color: #007bff;
+            }
+
+            .legend-notaudited {
+                background-color: #ffc107;
+            }
+
+            .legend-current {
+                background-color: #341F97;
+            }
+
+            .pagination-ellipsis {
+                margin: 0 8px;
+                color: #6c757d;
+                font-size: 16px;
+            }
+
+            /* Ensure proper tab display */
+            .resp-tabs-container .resp-tab-content {
+                display: none;
+            }
+
+                .resp-tabs-container .resp-tab-content.active {
+                    display: block;
+                }
+        </style>
+
+        <script>
+            (function ($) {
+                debugger;
+                app.modals.ClauseAuditPlanChecklist = function () {
+
+                    var _modalManager;
+                    var currentSubClauseId = 0;
+
+                    this.init = function (modalManager) {
+                        debugger;
+                        _modalManager = modalManager;
+
+                        // Initialize main horizontal tabs first
+                        $('#parentHorizontalTab').easyResponsiveTabs({
+                            type: 'default',
+                            width: 'auto',
+                            fit: true,
+                            closed: 'accordion',
+                            tabidentify: 'hor_1',
+                            activate: function (event) {
+                                console.log('Main tab activated:', $(this).attr('id'));
+                                // Initialize vertical tabs when main tab is activated
+                                initializeVerticalTabs();
+                            }
+                        });
+
+                        // Initialize first vertical tabs immediately
+                        setTimeout(function() {
+                            initializeVerticalTabs();
+                            initializeFirstSubClause();
+                            bindEventHandlers();
+                        }, 100);
+                    };
+
+                    function initializeVerticalTabs() {
+                        $('.ChildVerticalTab').each(function() {
+                            var $this = $(this);
+                            if (!$this.hasClass('easyResponsiveTabs-initialized')) {
+                                $this.easyResponsiveTabs({
+                                    type: 'vertical',
+                                    width: 'auto',
+                                    fit: true,
+                                    tabidentify: 'ver_1',
+                                    activetab_bg: '#fff',
+                                    inactive_bg: '#F5F5F5',
+                                    active_border_color: '#c1c1c1',
+                                    active_content_border_color: '#5AB1D0',
+                                    activate: function (event) {
+                                        var tabId = $(this).attr('id');
+                                        console.log('Sub-clause tab activated:', tabId);
+                                        currentSubClauseId = tabId;
+                                        showSubClauseQuestions(tabId);
+                                    }
+                                }).addClass('easyResponsiveTabs-initialized');
+                            }
+                        });
+                    }
+
+                    function initializeFirstSubClause() {
+                        var firstSubClause = $('.sub-clause-tab.resp-tab-active').first();
+                        if (firstSubClause.length === 0) {
+                            firstSubClause = $('.sub-clause-tab').first();
+                        }
+
+                        if (firstSubClause.length > 0) {
+                            var subClauseId = firstSubClause.attr('id');
+                            currentSubClauseId = subClauseId;
+
+                            // Add active class to first tab if not already active
+                            if (!firstSubClause.hasClass('resp-tab-active')) {
+                                firstSubClause.addClass('resp-tab-active');
+                            }
+
+                            console.log('Initializing first sub-clause:', subClauseId);
+                            showSubClauseQuestions(subClauseId);
+                        }
+                    }
+
+                    function showSubClauseQuestions(subClauseId) {
+                        console.log('Showing questions for sub-clause:', subClauseId);
+
+                        var questionsContainer = $('#Qpartial' + subClauseId);
+                        if (questionsContainer.length > 0) {
+                            // Show this container and hide others in the same vertical tab
+                            questionsContainer.closest('.resp-tabs-container').find('.resp-tab-content').removeClass('active').hide();
+                            questionsContainer.addClass('active').show();
+
+                            var questionsWrapper = questionsContainer.find('.questions-wrapper');
+                            var totalQuestions = questionsWrapper.find('.question-page').length;
+
+                            if (totalQuestions > 0) {
+                                // Initialize pagination
+                                initializePagination(subClauseId, totalQuestions);
+
+                                // Show first question
+                                showQuestion(subClauseId, 1);
+
+                                // Update progress
+                                updateProgress(subClauseId, totalQuestions);
+                            }
+                        }
+                    }
+
+                    function initializePagination(subClauseId, totalPages) {
+                        var paginationContainer = $('#paginationButtons' + subClauseId);
+                        if (paginationContainer.length > 0 && totalPages > 0) {
+                            renderPaginationControls(paginationContainer, 1, totalPages);
+                        }
+                    }
+
+                    function renderPaginationControls(container, currentPage, totalPages) {
+                        if (totalPages <= 1) {
+                            container.html('<p class="text-muted">Single question</p>');
+                            return;
+                        }
+
+                        var paginationHtml = '';
+
+                        // Previous button
+                        var hasPrevious = currentPage > 1;
+                        if (hasPrevious) {
+                            paginationHtml += '<button type="button" class="btn btn-default btn-pagination btn-nav-prev">';
+                            paginationHtml += '<i class="fal fa-chevron-left"></i> Previous';
+                            paginationHtml += '</button>';
+                        } else {
+                            paginationHtml += '<button type="button" class="btn btn-default btn-pagination" disabled>';
+                            paginationHtml += '<i class="fal fa-chevron-left"></i> Previous';
+                            paginationHtml += '</button>';
+                        }
+
+                        // Page numbers (show max 5 pages)
+                        var startPage = Math.max(1, currentPage - 2);
+                        var endPage = Math.min(totalPages, startPage + 4);
+
+                        // Adjust start page if we're near the end
+                        if (endPage - startPage < 4) {
+                            startPage = Math.max(1, endPage - 4);
+                        }
+
+                        // First page and ellipsis
+                        if (startPage > 1) {
+                            paginationHtml += renderPageButton(1, currentPage);
+                            if (startPage > 2) {
+                                paginationHtml += '<span class="pagination-ellipsis">...</span>';
+                            }
+                        }
+
+                        // Page numbers
+                        for (var i = startPage; i <= endPage; i++) {
+                            paginationHtml += renderPageButton(i, currentPage);
+                        }
+
+                        // Last page and ellipsis
+                        if (endPage < totalPages) {
+                            if (endPage < totalPages - 1) {
+                                paginationHtml += '<span class="pagination-ellipsis">...</span>';
+                            }
+                            paginationHtml += renderPageButton(totalPages, currentPage);
+                        }
+
+                        // Next button
+                        var hasNext = currentPage < totalPages;
+                        if (hasNext) {
+                            paginationHtml += '<button type="button" class="btn btn-default btn-pagination btn-nav-next">';
+                            paginationHtml += 'Next <i class="fal fa-chevron-right"></i>';
+                            paginationHtml += '</button>';
+                        } else {
+                            paginationHtml += '<button type="button" class="btn btn-default btn-pagination" disabled>';
+                            paginationHtml += 'Next <i class="fal fa-chevron-right"></i>';
+                            paginationHtml += '</button>';
+                        }
+
+                        container.html(paginationHtml);
+                    }
+
+                    function renderPageButton(pageNum, currentPage) {
+                        var isCurrentPage = (pageNum === currentPage);
+                        var btnClass = isCurrentPage ? 'btn-primary active' : 'btn-default';
+
+                        return '<button type="button" class="btn ' + btnClass + ' btn-pagination btn-page-num" data-page="' + pageNum + '">' + pageNum + '</button>';
+                    }
+
+                    function showQuestion(subClauseId, pageNumber) {
+                        var questionsContainer = $('#Qpartial' + subClauseId);
+                        if (questionsContainer.length > 0) {
+                            var questionsWrapper = questionsContainer.find('.questions-wrapper');
+                            var totalQuestions = questionsWrapper.find('.question-page').length;
+
+                            if (pageNumber >= 1 && pageNumber <= totalQuestions) {
+                                // Hide all questions
+                                questionsWrapper.find('.question-page').removeClass('active').addClass('d-none');
+
+                                // Show the selected question
+                                var targetQuestion = questionsWrapper.find('.question-page[data-page="' + pageNumber + '"]');
+                                targetQuestion.removeClass('d-none').addClass('active');
+
+                                // Update page counter
+                                var pageCounter = questionsContainer.find('.page-counter');
+                                pageCounter.text(pageNumber + ' of ' + totalQuestions);
+
+                                // Update pagination
+                                var paginationContainer = $('#paginationButtons' + subClauseId);
+                                if (paginationContainer.length > 0) {
+                                    renderPaginationControls(paginationContainer, pageNumber, totalQuestions);
+                                }
+                            }
+                        }
+                    }
+
+                    function updateProgress(subClauseId, totalQuestions) {
+                        var progressBar = $('#progressBar' + subClauseId);
+                        if (progressBar.length > 0 && totalQuestions > 0) {
+                            // For view-only mode, calculate progress based on current page
+                            var currentPage = getCurrentPage(subClauseId);
+                            var progressPercent = Math.round((currentPage / totalQuestions) * 100);
+
+                            progressBar.css('width', progressPercent + '%')
+                                      .attr('aria-valuenow', progressPercent)
+                                      .text(progressPercent + '%');
+                        }
+                    }
+
+                    function bindEventHandlers() {
+                        // Pagination button clicks
+                        $(document).on('click', '.btn-page-num', function () {
+                            var pageNumber = $(this).data('page');
+                            showQuestion(currentSubClauseId, pageNumber);
+                            updateProgress(currentSubClauseId, getTotalPages(currentSubClauseId));
+                        });
+
+                        $(document).on('click', '.btn-nav-prev', function () {
+                            var currentPage = getCurrentPage(currentSubClauseId);
+                            if (currentPage > 1) {
+                                showQuestion(currentSubClauseId, currentPage - 1);
+                                updateProgress(currentSubClauseId, getTotalPages(currentSubClauseId));
+                            }
+                        });
+
+                        $(document).on('click', '.btn-nav-next', function () {
+                            var currentPage = getCurrentPage(currentSubClauseId);
+                            var totalPages = getTotalPages(currentSubClauseId);
+                            if (currentPage < totalPages) {
+                                showQuestion(currentSubClauseId, currentPage + 1);
+                                updateProgress(currentSubClauseId, totalPages);
+                            }
+                        });
+                    }
+
+                    function getCurrentPage(subClauseId) {
+                        var questionsContainer = $('#Qpartial' + subClauseId);
+                        if (questionsContainer.length > 0) {
+                            var activeQuestion = questionsContainer.find('.question-page.active');
+                            return activeQuestion.length > 0 ? parseInt(activeQuestion.data('page')) : 1;
+                        }
+                        return 1;
+                    }
+
+                    function getTotalPages(subClauseId) {
+                        var questionsContainer = $('#Qpartial' + subClauseId);
+                        if (questionsContainer.length > 0) {
+                            return questionsContainer.find('.question-page').length;
+                        }
+                        return 0;
+                    }
+                };
+            })(jQuery);
+        </script>
+    }
+    else
+    {
+        <!-- Similar structure for process-based checklist -->
+        <div class="row border">
+            <div class="col-lg-12">
+                <div id="parentHorizontalTab">
+                    <ul class="resp-tabs-list hor_1 OuterUl">
+                        @foreach (var itm in data)
+                        {
+                            <li id="@(itm.ProcessId)">@itm.ProcssName</li>
+                        }
+                    </ul>
+
+                    <div class="resp-tabs-container hor_1" style="border-color: #341F97">
+                        @for (int i = 0; i < data.Count; i++)
+                        {
+                            <div>
+                                <p>
+                                    <!--vertical Tabs-->
+                                </p>
+                                <div id="ChildVerticalTab_1" class="ChildVerticalTab">
+                                    <ul class="resp-tabs-list ver_1 InnerUl" id="InnerUl-@(data[i].ProcessId)" style="height:520px;overflow:scroll;border-color: #341F97">
+                                        @for (int j = 0; j < data[i].SubClause.Count; j++)
+                                        {
+                                            <li id="@(data[i].ProcessId)-Sub-@(data[i].SubClause[j].ClauseId)" class="sub-clause-tab">@data[i].SubClause[j].ClauseName</li>
+                                        }
+                                    </ul>
+
+                                    <input type="hidden" id="SubClauseText" value="@data[0].SubClause[0].ClauseName" />
+                                    <input type="hidden" id="OldChecklistSubClauseId" value="@data[0].SubClause[0].ClauseId" />
+                                    <input type="hidden" id="ChecklistSubClauseId" value="@data[0].SubClause[0].ClauseId" />
+
+                                    <div class="resp-tabs-container ver_1 mb-5">
+                                        @for (int j = 0; j < data[i].SubClause.Count; j++)
+                                        {
+                                            var subClause = data[i].SubClause[j];
+                                            <div class="resp-tab-content ver_1 questions-container" aria-labelledby="ver_1_tab_item-0" style="display:none" id="@(data[i].ProcessId)Qpartial@(subClause.ClauseId)">
+
+                                                <!-- Progress Bar for this sub-clause -->
+                                                <div class="panel-hdr">
+                                                    <h2></h2>
+                                                    <div class="progress progress-md mr-3 width-sm rounded bg-warning-200">
+                                                        <div id="progressBar@(subClause.ClauseId)" class="progress-bar progress-bar-striped bg-primary-500 progress-bar-animated"
+                                                             role="progressbar" style="width: 0%;"
+                                                             aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                                                            0%
+                                                        </div>
+                                                    </div>
+                                                    <div class="panel-toolbar">
+                                                        <h5 class="m-0">
+                                                            <span class="badge badge-pill badge-success fw-400 l-h-n page-counter" id="pageCounter@(subClause.ClauseId)">1 of @subClause.Questions.Count</span>
+                                                        </h5>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Questions for this sub-clause -->
+                                                <div class="questions-wrapper" data-subclause-id="@subClause.ClauseId">
+                                                    @for (int q = 0; q < subClause.Questions.Count; q++)
+                                                    {
+                                                        var question = subClause.Questions[q];
+                                                        <div class="question-page @(q == 0 ? "active" : "hidden")" data-page="@(q + 1)" data-question-id="@question.QId">
+                                                            <div class="question-header-wrapper">
+                                                                <div class="panel-tag">
+                                                                    @Html.Raw(question.Question)
+                                                                </div>
+                                                            </div>
+                                                            <!-- Add any other question details you want to display -->
+                                                        </div>
+                                                    }
+                                                </div>
+
+                                                <!-- Pagination Controls -->
+                                                <div class="pagination-controls-wrapper mt-4">
+                                                    <div class="pagination-legend mb-3">
+                                                        <span class="legend-item">
+                                                            <span class="legend-box legend-compliant"></span>
+                                                            Compliant
+                                                        </span>
+                                                        <span class="legend-item">
+                                                            <span class="legend-box legend-noncompliant"></span>
+                                                            Non-Compliant
+                                                        </span>
+                                                        <span class="legend-item">
+                                                            <span class="legend-box legend-notapplicable"></span>
+                                                            Not Applicable
+                                                        </span>
+                                                        <span class="legend-item">
+                                                            <span class="legend-box legend-notaudited"></span>
+                                                            Not Audited
+                                                        </span>
+                                                        <span class="legend-item">
+                                                            <span class="legend-box legend-current"></span>
+                                                            Current
+                                                        </span>
+                                                    </div>
+
+                                                    <div id="paginationButtons@(subClause.ClauseId)" class="pagination-controls">
+                                                        <!-- Pagination buttons will be rendered here -->
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+
+@* <style>
+    .question-page {
+        display: none;
+        min-height: 200px;
+    }
+
+        .question-page.active {
+            display: block;
+        }
+
+        .question-page.hidden {
+            display: none;
+        }
+
+    .question-header-wrapper {
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #e9ecef;
+    }
+
+    .pagination-controls-wrapper {
+        text-align: center;
+    }
+
+    .pagination-controls {
+        margin: 10px 0;
+        text-align: center;
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 5px;
+    }
+
+    .btn-pagination {
+        margin: 0 3px;
+        min-width: 40px;
+        font-size: 14px;
+    }
+
+        .btn-pagination.active {
+            background-color: #341F97 !important;
+            color: white !important;
+            border-color: #341F97 !important;
+            font-weight: bold;
+        }
+
+        .btn-pagination.btn-answered {
+            background-color: #28a745 !important;
+            color: white !important;
+            border-color: #28a745 !important;
+        }
+
+        .btn-pagination.btn-noncompliant {
+            background-color: #dc3545 !important;
+            color: white !important;
+            border-color: #dc3545 !important;
+        }
+
+        .btn-pagination.btn-notapplicable {
+            background-color: #007bff !important;
+            color: white !important;
+            border-color: #007bff !important;
+        }
+
+        .btn-pagination.btn-notaudited {
+            background-color: #ffc107 !important;
+            color: black !important;
+            border-color: #ffc107 !important;
+        }
+
+    .pagination-legend {
+        text-align: center;
+        margin-bottom: 15px;
+        padding: 10px;
+        background: #f9f9f9;
+        border-radius: 5px;
+    }
+
+        .pagination-legend .legend-item {
+            display: inline-block;
+            margin: 0 15px;
+            font-size: 13px;
+        }
+
+        .pagination-legend .legend-box {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            margin-right: 5px;
+            border-radius: 3px;
+            vertical-align: middle;
+        }
+
+    .legend-compliant {
+        background-color: #28a745;
+    }
+
+    .legend-noncompliant {
+        background-color: #dc3545;
+    }
+
+    .legend-notapplicable {
+        background-color: #007bff;
+    }
+
+    .legend-notaudited {
+        background-color: #ffc107;
+    }
+
+    .legend-current {
+        background-color: #341F97;
+    }
+
+    .pagination-ellipsis {
+        margin: 0 10px;
+        color: #999;
+        font-size: 18px;
+    }
+</style>
+ *@
