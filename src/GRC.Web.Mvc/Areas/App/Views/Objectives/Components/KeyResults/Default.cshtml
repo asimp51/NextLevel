@@ -91,11 +91,11 @@
                             <ul class="dropdown-menu">
                                 @if ((itm.Objective.UserId != null && itm.Objective.UserId == AbpSession.UserId) || itm.Objective.CreatorUserId == AbpSession.UserId)
                                 {
-                                    <li><a data-template-id="@itm.Objective.Id"  class="editdetailplan"><i class="fas fa-edit pr-2"></i>Edit</a></li>
+                                    <li><a data-template-id="@itm.Objective.Id" class="editdetailplan"><i class="fas fa-edit pr-2"></i>@L("Edit")</a></li>
                                 }
                                 @if (itm.Objective.CreatorUserId == AbpSession.UserId)
                                 {
-                                    <li><a data-template-id="@itm.Objective.Id" class="js-delete"><i class="fas fa-trash pr-2"></i>Delete</a></li>
+                                    <li><a data-template-id="@itm.Objective.Id" class="js-delete"><i class="fas fa-trash pr-2"></i>@L("Delete")</a></li>
                                 }
                                  @if (itm.Objective.UserId != null && itm.Objective.UserId == AbpSession.UserId) 
                                 {
@@ -1021,7 +1021,7 @@ _todolistsService.createList(data).done(function () {
 else
 {
     <p>
-        No Record Found
+        @L("NoRecordFound")
     </p>
 
     <script>
