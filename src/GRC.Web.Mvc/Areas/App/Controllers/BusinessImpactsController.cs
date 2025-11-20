@@ -11,9 +11,11 @@ using GRC.TrainingManagement.Dtos;
 using GRC.Web.Areas.App.Models.BIProcesses;
 using GRC.Web.Areas.App.Models.BusinessImpacts;
 using GRC.Web.Areas.App.Models.Incidents;
+using GRC.Web.Areas.App.PredefinedReports;
 using GRC.Web.Controllers;
 using Microsoft.AspNetCore.Mvc;
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
@@ -236,6 +238,25 @@ namespace GRC.Web.Areas.App.Controllers
             {
                 return Json(new { success = false, message = ex.Message });
             }
+        }
+        public async Task<IActionResult> Report(int? id)
+        {
+            GetBusinessImpactForEditOutput getBusinessImpactForEditOutput;
+            getBusinessImpactForEditOutput = await _businessImpactsAppService.GetBusinessImpactForEdit(new EntityDto { Id = (int)id });
+            var Team = getBusinessImpactForEditOutput.BusinessImpact.Teams != null ? getBusinessImpactForEditOutput.BusinessImpact.Teams.Split(',').Select(item => { int.TryParse(item, out int id); return id; }).ToArray() : null;
+            var teamDetails = await _bcPlansAppService.GetTeamDetails(Team);
+            var viewModel = new GetBusinessImpactViewReportDto()
+            {
+                BusinessImpact = getBusinessImpactForEditOutput.BusinessImpact,
+                BusinessImpactOrganizationUnitList = await _businessImpactsAppService.GetAllOrganizationUnitForTableDropdown(),
+                OrganizationUnits = getBusinessImpactForEditOutput.BusinessImpact.OrganizationUnits != null ? getBusinessImpactForEditOutput.BusinessImpact.OrganizationUnits.Split(',').Select(item => { long.TryParse(item, out long id); return id; }).ToArray() : null,
+                BusinessImpactTblTeamList = await _businessImpactsAppService.GetAllTblTeamForTableDropdown(),
+                Teams = getBusinessImpactForEditOutput.BusinessImpact.Teams != null ? getBusinessImpactForEditOutput.BusinessImpact.Teams.Split(',').Select(item => { int.TryParse(item, out int id); return id; }).ToArray() : null,
+                BusinessImpactTblTeamMemberList = teamDetails
+            };
+            var report = new BusinessImpactAnalysisReport();
+            report.DataSource = new List<GetBusinessImpactViewReportDto> { viewModel };
+            return View(report);
         }
     }
 }

@@ -11,6 +11,7 @@ namespace GRC.BCM.Dtos
 
         [Required]
         public string Title { get; set; }
+        public int? TenantId { get; set; }
 
         public DateTime? NextReviewDate { get; set; }
 
@@ -21,7 +22,7 @@ namespace GRC.BCM.Dtos
         public string Steps { get; set; }
 
         public string OrganizationUnits { get; set; }
-        public List<BIDepartmentDto> Departments { get; set; }
+     //   public List<BIDepartmentDto> Departments { get; set; }
 
         public virtual string Teams { get; set; }
 
