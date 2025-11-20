@@ -354,118 +354,44 @@ namespace GRC.Web.Areas.App.Controllers
         #region Checklist By Clause
         public async Task<ActionResult> InternalAuditPlanChecklist(int? auditPlanId, int? checklistId, int? auditscheduleId, bool isthere = false)
         {
-            int icId = await _internalAuditPlansAppService.InitializePlanChecklist(auditPlanId.Value, checklistId.Value, auditscheduleId, isthere, AbpSession.TenantId);
-
-            // Update schedule status if checklist is newly created
-            if (!isthere && icId > 0)
+            // Call AppService to handle all database operations
+            var input = new GetChecklistByClauseInput
             {
-                using (var unitOfWork = _unitOfWorkManager.Begin())
-                {
-                    CreateOrEditInternalAuditScheduleDto auditS = new CreateOrEditInternalAuditScheduleDto
-                    {
-                        Id = auditscheduleId,
-                        Status = (int?)GRC.Status.ModuleStatusNames.Audit.InProgress
-                    };
-                    await _internalAuditSchedulesAppService.CreateOrEdit(auditS);
-                    await _unitOfWorkManager.Current.SaveChangesAsync();
-                    unitOfWork.Complete();
-                }
-            }
-            List<ChecklistQuestionDto> ChecklistQuestions = new List<ChecklistQuestionDto>();
-            List<ChecklistSubClauseDto> ChecklistSubClauses = new List<ChecklistSubClauseDto>();
+                AuditPlanId = auditPlanId,
+                ChecklistId = checklistId,
+                AuditScheduleId = auditscheduleId,
+                IsThere = isthere
+            };
 
-            //var data = (from cld in _checklistDetailRepository.GetAll()
-            //               .Include(c => c.ChecklistMasters)
-            //               .ThenInclude(d => d.ChecklistSubClauses)
-            //               .ThenInclude(e => e.ChecklistQuestions)
-            //            where cld.Id == checklistId.Value 
-            //            select cld).ToList();
-            //ViewBag.Data = data;
+            var result = await _internalAuditPlansAppService.GetInternalAuditPlanChecklistByClauseData(input);
 
-            var data = (from cld in _checklistDetailRepository.GetAll()
-                        join cm in _checklistMastersRepository.GetAll() on cld.Id equals cm.ChecklistDetailId //into ps1
-                                                                                                              //   from cm in ps1.DefaultIfEmpty()
-                        join sl in _checklistSubClauseRepository.GetAll() on cm.Id equals sl.ChecklistMasterId // into ps2
-                                                                                                               //   from sl in ps2.DefaultIfEmpty()
-                        join ql in _checklistQuestionRepository.GetAll() on sl.Id equals ql.ChecklistSubClauseId //into ps4
-                                                                                                                 //    from ql in ps4.DefaultIfEmpty()
-                        where cld.Id == checklistId.Value && ql.IsClauseQuestion == true
-                        group new { cm, sl } by new { checklistid = cm.ChecklistDetailId, checkquesId = ql.Id, checklistsubId = sl.Id, question = ql.Question, checllistid = cm.Id, checklistclause = cm.MainClauseTitle, checklistsub = sl.SubClause } into grp
-                        orderby grp.Key.checkquesId
-                        select new
-                        {
-                            Count = grp.Count(),
-                            Name = grp.Key.checklistclause,
-                            Id = grp.Key.checllistid,
-                            checkquesId = grp.Key.checkquesId,
-                            Question = grp.Key.question,
-                            SubName = grp.Key.checklistsub,
-                            SubId = grp.Key.checklistsubId
-                        }
-                                ).ToList();
-
-            var data20 = data.GroupBy(c => new { c.Id, c.Name }).ToList();
-
-            List<Masters> Ar = new List<Masters>();
-
-            foreach (var itm in data20)
+            // Convert DTOs to view models for backward compatibility with view
+            var viewData = result.Data.Select(d => new Masters
             {
-
-                Masters Ars = new Masters();
-                List<Clauses> S = new List<Clauses>();
-
-                Ars.MasterName = itm.Key.Name;
-                Ars.MasterId = itm.Key.Id;
-                var data21 = itm.GroupBy(c => new { c.SubName, c.SubId });
-
-                foreach (var itm1 in data21)
+                MasterId = d.MasterId,
+                MasterName = d.MasterName,
+                Clauses = d.Clauses.Select(c => new Clauses
                 {
-                    Clauses S1 = new Clauses();
-                    List<Ques> Q3 = new List<Ques>();
-
-
-                    S1.ClauseName = itm1.Key.SubName;
-                    S1.ClauseId = itm1.Key.SubId;
-                    S.Add(S1);
-                    foreach (var itm2 in itm1)
+                    ClauseId = c.ClauseId,
+                    ClauseName = c.ClauseName,
+                    Questions = c.Questions.Select(q => new Ques
                     {
-                        Ques Q2 = new Ques();
-                        Q2.QId = itm2.checkquesId;
-                        Q2.Question = itm2.Question;
-                        Q3.Add(Q2);
-                    }
+                        QId = q.QId,
+                        Question = q.Question,
+                        QuestionGuid = q.QuestionGuid
+                    }).ToList()
+                }).ToList()
+            }).ToList();
 
-                    S1.Questions = new List<Ques>();
-
-                    S1.Questions.AddRange(Q3);
-
-                }
-                Ars.Clauses = new List<Clauses>();
-                Ars.Clauses.AddRange(S);
-                Ar.Add(Ars);
-            }
-
-            ViewData["Data"] = Ar;
-            //var data = (from cld in _checklistDetailRepository.GetAll()
-            //               .Include(c=>c.ChecklistMasters)
-            //               .ThenInclude(d=>d.ChecklistSubClauses)
-            //               .ThenInclude(e=>e.ChecklistQuestions)
-            //               join acId in _internalAuditPlanChecklistRepository.GetAll() on cld.Id equals acId.ChecklistId
-            //               where cld.Id == checklistId.Value && acId.Id == icId
-            //            select cld).ToList();
-            //ViewBag.Data = data;
-
+            ViewData["Data"] = viewData;
 
             var viewModel = new CreateOrEditChecklistDetailViewModel()
             {
-                InternalAuditChecklistId = icId,
-                InternalAuditPlanId = auditPlanId.Value,
-                AuditScheduleId = auditscheduleId,
-                ChecklistType = 1
+                InternalAuditChecklistId = result.InternalAuditChecklistId,
+                InternalAuditPlanId = result.InternalAuditPlanId.Value,
+                AuditScheduleId = result.AuditScheduleId,
+                ChecklistType = result.ChecklistType
             };
-
-
-
 
             return View(viewModel);
         }
@@ -496,7 +422,10 @@ namespace GRC.Web.Areas.App.Controllers
                 IsAnswered = getChecklistQuestionForEditOutput.IsAnswered,
                 ProgressPercent = getChecklistQuestionForEditOutput.ProgressPercent,
                 TotalAnswered = getChecklistQuestionForEditOutput.TotalAnswered,
-                CompletionPercent = getChecklistQuestionForEditOutput.CompletionPercent
+                CompletionPercent = getChecklistQuestionForEditOutput.CompletionPercent,
+                // JSON-based checklist properties
+                QuestionGuid = getChecklistQuestionForEditOutput.AuditQuestion?.QuestionGuid,
+                SaveToJson = !string.IsNullOrEmpty(getChecklistQuestionForEditOutput.AuditQuestion?.QuestionGuid)
             };
 
             return PartialView(model);
@@ -712,7 +641,54 @@ namespace GRC.Web.Areas.App.Controllers
         #region Checklist By Process
         public async Task<ActionResult> InternalAuditPlanChecklistByProcess(int? auditPlanId, int? checklistId, int? auditscheduleId, string Processes, bool isthere = false)
         {
+            // Call AppService to handle all database operations
+            var input = new GetChecklistByProcessInput
+            {
+                AuditPlanId = auditPlanId,
+                ChecklistId = checklistId,
+                AuditScheduleId = auditscheduleId,
+                DepartmentIds = Processes,
+                IsThere = isthere
+            };
 
+            var result = await _internalAuditPlansAppService.GetInternalAuditPlanChecklistByProcessData(input);
+
+            // Convert DTOs to view models for backward compatibility with view
+            var viewData = result.Data.Select(d => new OrganizationP
+            {
+                ProcessId = d.ProcessId,
+                ProcessName = d.ProcessName,
+                PlanchecklistId = d.PlanchecklistId,
+                SubClause = d.SubClause.Select(s => new Clauses
+                {
+                    ClauseId = s.ClauseId,
+                    ClauseName = s.ClauseName,
+                    Questions = s.Questions.Select(q => new Ques
+                    {
+                        QId = q.QId,
+                        Question = q.Question,
+                        QuestionGuid = q.QuestionGuid
+                    }).ToList()
+                }).ToList()
+            }).ToList();
+
+            ViewData["Data"] = viewData;
+
+            var viewModel = new CreateOrEditChecklistDetailViewModel()
+            {
+                ChecklistDetail = null,
+                InternalAuditPlanId = result.InternalAuditPlanId,
+                AuditScheduleId = result.AuditScheduleId,
+                ChecklistType = result.ChecklistType,
+                InternalAuditChecklistId = result.InternalAuditChecklistId
+            };
+
+            return View(viewModel);
+        }
+
+        // Old code removed - all database operations moved to AppService
+        #region Old Code Backup (Removed)
+        /*
             List<ChecklistQuestionDto> ChecklistQuestion = new List<ChecklistQuestionDto>();
             List<ChecklistQuestionDto> ChecklistQuestions = new List<ChecklistQuestionDto>();
             CreateOrEditChecklistDetailDto ChecklistDetail = null;
@@ -972,9 +948,9 @@ namespace GRC.Web.Areas.App.Controllers
 
                 return View(viewModel);
             }
-               
-          
-        }
+        */
+        #endregion
+        #endregion
 
         [HttpPost]
         public async Task<ActionResult> AddEditQuestionByProcess(
@@ -1005,7 +981,7 @@ namespace GRC.Web.Areas.App.Controllers
                 QuestionId = getChecklistQuestionForEditOutput.ChecklistQuestion?.Id ?? 0,
                 ChecklistSubClauseId = checklistSubClauseId,
                 InternalAuditPlanChecklistId = internalAuditPlanChecklistId,
-                OrganizationProessId = organizationProcessId,
+                OrganizationProcessId = organizationProcessId,
 
                 // Pagination properties
                 CurrentPage = getChecklistQuestionForEditOutput.CurrentPage,
@@ -1016,6 +992,10 @@ namespace GRC.Web.Areas.App.Controllers
                 ProgressPercent = getChecklistQuestionForEditOutput.ProgressPercent,
                 TotalAnswered = getChecklistQuestionForEditOutput.TotalAnswered,
                 CompletionPercent = getChecklistQuestionForEditOutput.CompletionPercent,
+
+                // JSON-based checklist properties
+                QuestionGuid = getChecklistQuestionForEditOutput.AuditQuestion?.QuestionGuid,
+                SaveToJson = !string.IsNullOrEmpty(getChecklistQuestionForEditOutput.AuditQuestion?.QuestionGuid),
 
                 CLQ = 0, // Not used in pagination mode
                 AQ = 0   // Not used in pagination mode
@@ -1320,7 +1300,6 @@ namespace GRC.Web.Areas.App.Controllers
 
         }
 
-        #endregion
         public class DistinctAuthor : IEquatable<DistinctAuthor>
         {
             public string FirstName { get; set; }
@@ -1362,15 +1341,14 @@ namespace GRC.Web.Areas.App.Controllers
         }
         public class Ques
         {
-
             public string Question { get; set; }
             public int QId { get; set; }
-
+            public string QuestionGuid { get; set; }
         }
         public class OrganizationP
         {
             public List<Clauses> SubClause { get; set; }
-            public string ProcssName { get; set; }
+            public string ProcessName { get; set; }
             public int ProcessId { get; set; }
             public int PlanchecklistId { get; set; }
 

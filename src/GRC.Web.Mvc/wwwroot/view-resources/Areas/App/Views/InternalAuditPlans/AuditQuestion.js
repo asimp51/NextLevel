@@ -34,31 +34,71 @@
             extraPlugins: 'switchbar'
         };
 
-        // Initialize tabs
-        $('#parentHorizontalTab').easyResponsiveTabs({
-            type: 'default',
-            width: 'auto',
-            fit: true,
-            closed: 'accordion',
-            tabidentify: 'hor_1',
-            activate: function (event) {
-                var $tab = $(this);
-                var $info = $('#nested-tabInfo');
-                var $name = $('span', $info);
-                $name.text($tab.text());
-                $info.show();
+        // Initialize custom tabs (no EasyResponsiveTabs)
+        // Horizontal tab click handler
+        $(document).on('click', '.horizontal-nav .nav-link', function() {
+            var $this = $(this);
+            var target = $this.data('tab-target');
+
+            // Update active state for horizontal tabs
+            $('.horizontal-nav .nav-link').removeClass('active');
+            $this.addClass('active');
+
+            // Show/hide tab content
+            $('.horizontal-tab-content > .tab-pane').removeClass('active');
+            $(target).addClass('active');
+
+            // Activate first vertical tab in this horizontal tab
+            var $firstVerticalTab = $(target).find('.vertical-nav .nav-link').first();
+            if ($firstVerticalTab.length && !$firstVerticalTab.hasClass('active')) {
+                $firstVerticalTab.click();
             }
         });
 
-        $('.ChildVerticalTab').easyResponsiveTabs({
-            type: 'vertical',
-            width: 'auto',
-            fit: true,
-            tabidentify: 'ver_1',
-            activetab_bg: '#fff',
-            inactive_bg: '#F5F5F5',
-            active_border_color: '#c1c1c1',
-            active_content_border_color: '#5AB1D0'
+        // Vertical tab click handler
+        $(document).on('click', '.vertical-nav .nav-link', function() {
+            var $this = $(this);
+            var target = $this.data('tab-target');
+            var clauseId = $this.data('clause-id');
+            var clauseName = $this.data('clause-name');
+
+            // Update active state for vertical tabs within the same container
+            $this.closest('.vertical-nav').find('.nav-link').removeClass('active');
+            $this.addClass('active');
+
+            // Show/hide tab content
+            $this.closest('.vertical-tabs-container').find('.vertical-tab-content > .tab-pane').removeClass('active');
+            $(target).addClass('active');
+
+            // Get current clause ID from hidden field
+            var currentSubClauseIdFromField = parseInt($("#ChecklistSubClauseId").val()) || 0;
+
+            // Skip if clicking the same sub-clause
+            if (clauseId == currentSubClauseIdFromField) {
+                console.log('Same clause clicked, skipping reload');
+                return;
+            }
+
+            console.log('=== VERTICAL TAB CLICKED ===');
+            console.log('Clause ID:', clauseId);
+            console.log('Current Clause ID:', currentSubClauseIdFromField);
+
+            // Update hidden fields
+            var oldClauseId = currentSubClauseIdFromField;
+            $("#OldChecklistSubClauseId").val(oldClauseId);
+            $("#ChecklistSubClauseId").val(clauseId);
+            $("#SubClauseText").val(clauseName);
+            previousSubClauseId = oldClauseId;
+            currentSubClauseId = clauseId;
+
+            // Clear old partial content
+            if (oldClauseId && oldClauseId != 0) {
+                $("#Qpartial" + oldClauseId).empty();
+                $("#paginationButtons" + oldClauseId).empty();
+            }
+
+            // Load first question of this sub-clause
+            navigateToPage(1);
         });
 
         // ====================================================================
@@ -69,22 +109,20 @@
 
             // Small delay to ensure DOM is fully rendered
             setTimeout(function() {
-                // Get the first sub-clause tab that's active or the first one
-                var firstSubClause = $('.InnerUl li.resp-tab-active').first();
+                // Get the first active vertical tab (sub-clause) or the first one
+                var firstSubClause = $('.vertical-nav .nav-link.active').first();
                 if (firstSubClause.length === 0) {
-                    firstSubClause = $('.InnerUl li').first();
+                    firstSubClause = $('.vertical-nav .nav-link').first();
                 }
 
                 if (firstSubClause.length > 0) {
-                    var subClauseId = parseInt(firstSubClause.attr('id')) || 0;
+                    var subClauseId = parseInt(firstSubClause.data('clause-id')) || 0;
 
                     if (!subClauseId) {
-                        console.error('CRITICAL: First sub-clause tab has invalid ID:', firstSubClause.attr('id'));
+                        console.error('CRITICAL: First sub-clause tab has invalid ID:', firstSubClause.data('clause-id'));
                         abp.message.error('Unable to load audit questions. Invalid sub-clause ID.');
                         return;
                     }
-
-                    $("#InnerUl-" + subClauseId).css({ 'height': '500px', 'overflow-y': 'scroll' })
 
                     var planId = $("#InternalAuditPlanId").val();
                     // Try both field IDs (with and without the "1" suffix)
@@ -99,7 +137,7 @@
                     previousSubClauseId = 0;
                     currentSubClauseId = subClauseId;
 
-                    $("#SubClauseText").val(firstSubClause.text());
+                    $("#SubClauseText").val(firstSubClause.data('clause-name'));
 
                     console.log('Initial load - Current SubClause:', currentSubClauseId, 'View Mode:', isViewMode);
 
@@ -387,12 +425,16 @@
             }
 
             console.log('Generated HTML length:', paginationHtml.length);
-            console.log('First 200 chars of HTML:', paginationHtml.substring(0, 200));
+            console.log('First 200 chars of HTML:', paginationHtml ? paginationHtml.substring(0, 200) : 'N/A');
 
             // Update pagination container (sub-clause-specific)
-            $(paginationButtonsId).html(paginationHtml);
-
-            console.log('After setting HTML, pagination content:', $(paginationButtonsId).html().substring(0, 200));
+            if ($(paginationButtonsId).length > 0) {
+                $(paginationButtonsId).html(paginationHtml);
+                var currentHtml = $(paginationButtonsId).html();
+                console.log('After setting HTML, pagination content:', currentHtml ? currentHtml.substring(0, 200) : 'N/A');
+            } else {
+                console.error('Pagination container not found:', paginationButtonsId);
+            }
         }
 
         // Function to render individual page button
@@ -583,10 +625,16 @@
 
                 // Initialize CKEDITOR for this specific textarea
                 try {
+                    // Detect RTL mode from HTML dir attribute or lang attribute
+                    var isRTL = $('html').attr('dir') === 'rtl' ||
+                               $('html').attr('lang') === 'ar' ||
+                               $('html').attr('lang') === 'ar-SA';
+
                     var editor = CKEDITOR.replace($descriptionField[0], {
-                        height: '100px'
+                        height: '100px',
+                        contentsLangDirection: isRTL ? 'rtl' : 'ltr'  // Set text direction based on page language
                     });
-                    console.log('CKEDITOR initialized successfully for:', descriptionId, 'Editor:', editor);
+                    console.log('CKEDITOR initialized successfully for:', descriptionId, 'Editor:', editor, 'Direction:', isRTL ? 'RTL' : 'LTR');
                 } catch (e) {
                     console.error('Error initializing CKEDITOR:', e);
                 }
@@ -693,141 +741,7 @@
             }
         });
 
-        // When user clicks on a master clause tab
-        $(document).on('click', '.OuterUl li', function (e) {
-         //   var data = $("#InnerUl-" + $(this)[0].id + "> li ")[0].id;
-        //    $("#InnerUl-" + $(this)[0].id).find('li.resp-tab-active').removeClass("resp-tab-active");
-
-            // Only trigger if we're clicking the master tab itself, not sub-elements inside it
-            if ($(e.target).closest('.InnerUl').length > 0) {
-                console.log('Click is inside InnerUl (sub-clause area), ignoring master clause handler');
-                return;
-            }
-
-            console.log('=== MASTER CLAUSE CLICKED (Clause-Based Handler) ===');
-
-            var newMasterId = parseInt($(this).attr('id')) || 0;
-            console.log('Master Clause ID:', newMasterId);
-
-            // Find the first sub-clause tab in the newly visible ChildVerticalTab
-            setTimeout(function () {
-                var firstSubClause = $('.ChildVerticalTab:visible .InnerUl li').first();
-                $("#InnerUl-" + newMasterId).find('li.resp-tab-active').removeClass("resp-tab-active");
-
-                $("#InnerUl-" + newMasterId).css({ 'height': '500px', 'overflow-y': 'scroll' });
-
-                $("#" + firstSubClause.attr('id')).addClass("resp-tab-active");
-
-                if (firstSubClause.length > 0) {
-                    var newSubClauseId = parseInt(firstSubClause.attr('id')) || 0;
-                    console.log('First sub-clause of master:', newSubClauseId);
-
-                    // Read current ID from hidden field for comparison
-                    var currentSubClauseIdFromField = parseInt($("#ChecklistSubClauseId").val()) || 0;
-
-                    // Skip if it's the same sub-clause
-                    if (newSubClauseId == currentSubClauseIdFromField) {
-                        console.log('Same sub-clause already loaded, skipping');
-                        console.log('Comparison: newSubClauseId', newSubClauseId, '== currentSubClauseIdFromField', currentSubClauseIdFromField);
-                        return;
-                    }
-
-                    var planId = $("#InternalAuditPlanId").val();
-                    var planChecklistId = $("#InternalAuditPlanChecklistId").val() || $("#InternalAuditPlanChecklistId1").val();
-                    var isViewMode = $("#isView").val() === "1";
-
-                    console.log('Master clause navigation parameters:', {
-                        newSubClauseId: newSubClauseId,
-                        planId: planId,
-                        planChecklistId: planChecklistId,
-                        isViewMode: isViewMode
-                    });
-
-                    // Clear old sub-clause content and pagination using OLD ID
-                    var oldId = currentSubClauseIdFromField;
-                    if (oldId && oldId != 0) {
-                        console.log('Clearing old sub-clause content:', oldId);
-                        $("#Qpartial" + oldId).empty();
-                        $("#paginationButtons" + oldId).empty();
-                    }
-
-                    // Update BOTH hidden fields AND JS variables (keep them synchronized)
-                    $("#OldChecklistSubClauseId").val(currentSubClauseIdFromField);
-                    $("#ChecklistSubClauseId").val(newSubClauseId);
-                    previousSubClauseId = currentSubClauseIdFromField;
-                    currentSubClauseId = newSubClauseId;
-
-                    console.log('Updated hidden fields - ChecklistSubClauseId set to:', newSubClauseId);
-                    console.log('Verify hidden field value:', $("#ChecklistSubClauseId").val());
-
-                    $("#SubClauseText").val(firstSubClause.text());
-
-                    // Load first question of this sub-clause
-                    console.log('Calling navigateToPage(1) from master clause handler');
-                    navigateToPage(1);
-                }
-            }, 200); // Small delay to let the tab switch complete
-        });
-
-        // When user clicks on a sub-clause tab
-        $(document).on('click', '.InnerUl li', function (e) {
-            e.stopImmediatePropagation(); // Prevent event bubbling
-            debugger;
-
-            var tabId = $(this).attr('id');
-            console.log('=== SUB-CLAUSE TAB CLICKED (Clause-Based) ===');
-            console.log('Tab ID:', tabId);
-
-            var newSubClauseId = parseInt(tabId) || 0;
-            console.log('NEW SubClause ID from tab:', newSubClauseId);
-
-            if (!newSubClauseId) {
-                console.error('CRITICAL: Sub-clause ID is empty or invalid!', tabId);
-                abp.message.error('Invalid sub-clause tab. Unable to load question.');
-                return;
-            }
-
-            // IMPORTANT: Read current ID from hidden field (source of truth) for comparison
-            var currentSubClauseIdFromField = parseInt($("#ChecklistSubClauseId").val()) || 0;
-
-            console.log('CURRENT SubClause ID from hidden field:', currentSubClauseIdFromField);
-            console.log('CURRENT SubClause ID from JS variable:', currentSubClauseId);
-
-            // Skip if clicking the same sub-clause (compare against hidden field value)
-            if (newSubClauseId == currentSubClauseIdFromField) {
-                console.log('Same sub-clause clicked, skipping reload');
-                console.log('Comparison: newSubClauseId', newSubClauseId, '== currentSubClauseIdFromField', currentSubClauseIdFromField);
-                return;
-            }
-
-            console.log('Different sub-clause detected - proceeding with navigation');
-
-            var planId = $("#InternalAuditPlanId").val();
-            var planChecklistId = $("#InternalAuditPlanChecklistId").val() || $("#InternalAuditPlanChecklistId1").val();
-
-            console.log('Switching from sub-clause', currentSubClauseId, 'to', newSubClauseId);
-
-            // Clear old sub-clause content and pagination using OLD ID
-            var oldId = parseInt($("#ChecklistSubClauseId").val()) || 0;
-            if (oldId && oldId != 0) {
-                console.log('Clearing old sub-clause content:', oldId);
-                $("#Qpartial" + oldId).empty();
-                $("#paginationButtons" + oldId).empty();
-            }
-
-            // Update BOTH hidden fields AND JS variables (keep them synchronized)
-            $("#OldChecklistSubClauseId").val(currentSubClauseId);
-            $("#ChecklistSubClauseId").val(newSubClauseId);
-            previousSubClauseId = currentSubClauseId;
-            currentSubClauseId = newSubClauseId;
-
-            console.log('Updated IDs - Old:', previousSubClauseId, 'Current:', currentSubClauseId);
-            $("#SubClauseText").val($(this).text());
-
-            // Load first question of this sub-clause
-            console.log('Calling navigateToPage(1) for sub-clause:', newSubClauseId);
-            navigateToPage(1);
-        });
+        // OLD TAB HANDLERS REMOVED - Using custom tab system in the initialization section above
 
         // ====================================================================
         // BIND EVENT HANDLERS FOR EACH QUESTION

@@ -14,18 +14,25 @@ using GRC.Authorization;
 using Abp.Extensions;
 using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
+using GRC.InternalAudit;
+using GRC.InternalAudit.Dtos;
+using Newtonsoft.Json;
+using GRC.QMS.App.InternalAudit;
 
 namespace GRC.QMS.InternalAudit.Question
 {
     public class AuditQuestionsAppService : GRCAppServiceBase, IAuditQuestionsAppService
     {
         private readonly IRepository<AuditQuestion> _auditQuestionRepository;
+        private readonly IRepository<InternalAuditPlanChecklist> _internalAuditPlanChecklistRepository;
 
 
-        public AuditQuestionsAppService(IRepository<AuditQuestion> auditQuestionRepository)
+        public AuditQuestionsAppService(
+            IRepository<AuditQuestion> auditQuestionRepository,
+            IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository)
         {
             _auditQuestionRepository = auditQuestionRepository;
-
+            _internalAuditPlanChecklistRepository = internalAuditPlanChecklistRepository;
         }
 
         public async Task<PagedResultDto<GetAuditQuestionForViewDto>> GetAll(GetAllAuditQuestionsInput input)
@@ -91,16 +98,130 @@ namespace GRC.QMS.InternalAudit.Question
 
         public async Task<object> CreateOrEdit(CreateOrEditAuditQuestionDto1 input)
         {
+            // Check if this is a JSON-based save
+            if (input.SaveToJson && !string.IsNullOrEmpty(input.QuestionGuid) && input.InternalAuditPlanChecklistId.HasValue)
+            {
+                return await SaveToJsonAsync(input);
+            }
+
+            // Traditional database save
             int? id;
             if (input.Id == null)
             {
-                id=await Create(input);
+                id = await Create(input);
             }
             else
             {
-                id= await Update(input);
+                id = await Update(input);
             }
             return id;
+        }
+
+        /// <summary>
+        /// Saves audit question answer data directly into the JSON structure in InternalAuditPlanChecklist
+        /// </summary>
+        private async Task<object> SaveToJsonAsync(CreateOrEditAuditQuestionDto1 input)
+        {
+            // Get the InternalAuditPlanChecklist that contains the JSON
+            var planChecklist = await _internalAuditPlanChecklistRepository.FirstOrDefaultAsync(input.InternalAuditPlanChecklistId.Value);
+            if (planChecklist == null)
+            {
+                throw new Abp.UI.UserFriendlyException("Audit plan checklist not found");
+            }
+
+            if (string.IsNullOrEmpty(planChecklist.JsonData))
+            {
+                throw new Abp.UI.UserFriendlyException("JSON data not found in audit plan checklist");
+            }
+
+            // Determine the JSON structure type based on Type field
+            // Type = 1 for Clause-based, Type = 2 for Process-based
+            bool updated = false;
+
+            if (planChecklist.Type == 1)
+            {
+                // Parse as clause-based structure (List<MastersDto>)
+                var masters = JsonConvert.DeserializeObject<List<MastersDto>>(planChecklist.JsonData);
+                updated = UpdateQuestionInClauseStructure(masters, input);
+                if (updated)
+                {
+                    planChecklist.JsonData = JsonConvert.SerializeObject(masters);
+                }
+            }
+            else if (planChecklist.Type == 2)
+            {
+                // Parse as process-based structure (List<OrganizationPDto>)
+                var processes = JsonConvert.DeserializeObject<List<OrganizationPDto>>(planChecklist.JsonData);
+                updated = UpdateQuestionInProcessStructure(processes, input);
+                if (updated)
+                {
+                    planChecklist.JsonData = JsonConvert.SerializeObject(processes);
+                }
+            }
+
+            if (!updated)
+            {
+                throw new Abp.UI.UserFriendlyException($"Question with GUID {input.QuestionGuid} not found in JSON structure");
+            }
+
+            // Return the QuestionGuid as the identifier for JSON-based questions
+            return input.QuestionGuid;
+        }
+
+        /// <summary>
+        /// Updates a question in clause-based JSON structure
+        /// </summary>
+        private bool UpdateQuestionInClauseStructure(List<MastersDto> masters, CreateOrEditAuditQuestionDto1 input)
+        {
+            foreach (var master in masters)
+            {
+                if (master.Clauses == null) continue;
+
+                foreach (var clause in master.Clauses)
+                {
+                    if (clause.Questions == null) continue;
+
+                    var question = clause.Questions.FirstOrDefault(q => q.QuestionGuid == input.QuestionGuid);
+                    if (question != null)
+                    {
+                        // Update the audit answer data
+                        question.FindingId = input.FindingId;
+                        question.Description = input.Description;
+                        question.FilePath = input.FilePath;
+                        question.ReportFinding = input.ReportFinding;
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Updates a question in process-based JSON structure
+        /// </summary>
+        private bool UpdateQuestionInProcessStructure(List<OrganizationPDto> processes, CreateOrEditAuditQuestionDto1 input)
+        {
+            foreach (var process in processes)
+            {
+                if (process.SubClause == null) continue;
+
+                foreach (var subClause in process.SubClause)
+                {
+                    if (subClause.Questions == null) continue;
+
+                    var question = subClause.Questions.FirstOrDefault(q => q.QuestionGuid == input.QuestionGuid);
+                    if (question != null)
+                    {
+                        // Update the audit answer data
+                        question.FindingId = input.FindingId;
+                        question.Description = input.Description;
+                        question.FilePath = input.FilePath;
+                        question.ReportFinding = input.ReportFinding;
+                        return true;
+                    }
+                }
+            }
+            return false;
         }
 
 

@@ -9,27 +9,29 @@ namespace GRC.QMS.InternalAudit.Question.Dtos
     {
 
 		public int? QuestionId { get; set; }
-		
-		
+
+
 		public int? FindingId { get; set; }
-		
-		
+
+
 		public string Description { get; set; }
-		
-		
+
+
 		public string FilePath { get; set; }
-		
-		
+
+
 		public bool ReportFinding { get; set; }
-		
-		
+
+
 		public int? InternalAuditPlanChecklistId { get; set; }
-		
-		
+
+
 		public int? ChecklistSubClauseId { get; set; }
 
 		public  int? OrganizationProessId { get; set; }
 
+		// For JSON-based checklists - use GUID instead of QuestionId
+		public string QuestionGuid { get; set; }
 
 	}
 
@@ -58,6 +60,11 @@ namespace GRC.QMS.InternalAudit.Question.Dtos
 
         public int? OrganizationProessId { get; set; }
 
+        // For JSON-based checklists - use GUID instead of QuestionId
+        public string QuestionGuid { get; set; }
+
+        // For JSON-based saving - identifies if we should save to JSON
+        public bool SaveToJson { get; set; }
 
     }
 

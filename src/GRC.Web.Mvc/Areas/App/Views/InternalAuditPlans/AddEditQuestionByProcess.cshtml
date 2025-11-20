@@ -1,4 +1,4 @@
-﻿@using System.Globalization
+@using System.Globalization
 @using GRC.Authorization
 @using GRC.Web.Areas.App.Models.AuditQuestions
 @using GRC.Web.Areas.App.Startup
@@ -7,6 +7,289 @@
 @{
     ViewBag.CurrentPageName = AppPageNames.Common.AuditQuestions;
 }
+
+<style>
+    /* Question Content - RTL compatible */
+    .question-content {
+        margin-bottom: 30px;
+    }
+
+    .question-text {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 6px;
+        border-left: 4px solid #341F97;
+        margin-bottom: 25px;
+    }
+
+    [dir="rtl"] .question-text {
+        border-left: none;
+        border-right: 4px solid #341F97;
+    }
+
+    .question-text p {
+        margin: 0;
+        color: #495057;
+        line-height: 1.6;
+    }
+
+    .question-text :last-child {
+        margin-bottom: 0;
+    }
+
+    /* Page Counter - RTL compatible */
+    .page-counter-container {
+        margin-bottom: 20px;
+        text-align: right;
+    }
+
+    [dir="rtl"] .page-counter-container {
+        text-align: left;
+    }
+
+    .page-counter {
+        background: #28a745;
+        color: white;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 14px;
+        font-weight: 500;
+        display: inline-block;
+    }
+
+    /* Response Area - RTL compatible */
+    .response-area {
+        display: grid;
+        grid-template-columns: 1fr 200px;
+        gap: 30px;
+        align-items: start;
+    }
+
+    [dir="rtl"] .response-area {
+        direction: rtl;
+    }
+
+    .evidence-area {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .evidence-textarea {
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        resize: vertical;
+        min-height: 120px;
+        width: 100%;
+        text-align: left;
+    }
+
+    [dir="rtl"] .evidence-textarea {
+        text-align: right;
+    }
+
+    .evidence-textarea:focus {
+        border-color: #341F97;
+        box-shadow: 0 0 0 0.2rem rgba(52, 31, 151, 0.1);
+    }
+
+    /* Response Buttons - RTL compatible */
+    .response-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        width: 200px;
+    }
+
+    .btn-response {
+        padding: 8px 12px;
+        border: 2px solid #dee2e6;
+        background: white;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        text-align: left;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        width: 100%;
+        font-size: 13px;
+        min-height: 40px;
+        margin: 0;
+    }
+
+    [dir="rtl"] .btn-response {
+        text-align: right;
+        flex-direction: row-reverse;
+    }
+
+    .btn-response i {
+        font-size: 12px;
+        min-width: 16px;
+    }
+
+    .btn-text {
+        flex: 1;
+    }
+
+    /* Active states */
+    .btn-response.compliant.active {
+        background: #28a745;
+        color: white;
+        border-color: #28a745;
+    }
+
+    .btn-response.non-compliant.active {
+        background: #dc3545;
+        color: white;
+        border-color: #dc3545;
+    }
+
+    .btn-response.not-applicable.active {
+        background: #17a2b8;
+        color: white;
+        border-color: #17a2b8;
+    }
+
+    .btn-response.not-audited.active {
+        background: #ffc107;
+        color: #000;
+        border-color: #ffc107;
+    }
+
+    .btn-response.compliant:hover:not(.active) {
+        border-color: #28a745;
+        color: #28a745;
+    }
+
+    .btn-response.non-compliant:hover:not(.active) {
+        border-color: #dc3545;
+        color: #dc3545;
+    }
+
+    .btn-response.not-applicable:hover:not(.active) {
+        border-color: #17a2b8;
+        color: #17a2b8;
+    }
+
+    .btn-response.not-audited:hover:not(.active) {
+        border-color: #ffc107;
+        color: #ffc107;
+    }
+
+    /* Pagination Controls - RTL Support */
+    .pagination-controls-wrapper {
+        direction: ltr;
+    }
+
+    [dir="rtl"] .pagination-controls-wrapper,
+    html[lang="ar"] .pagination-controls-wrapper,
+    html[lang="ar-SA"] .pagination-controls-wrapper {
+        direction: rtl;
+    }
+
+    .pagination-controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .btn-pagination {
+        padding: 6px 12px;
+        border: 1px solid #dee2e6;
+        background: white;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        min-width: 40px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+    }
+
+    /* Previous/Next buttons - swap icons in RTL */
+    [dir="rtl"] .btn-nav-prev .fa-chevron-left,
+    html[lang="ar"] .btn-nav-prev .fa-chevron-left,
+    html[lang="ar-SA"] .btn-nav-prev .fa-chevron-left {
+        transform: rotate(180deg);
+    }
+
+    [dir="rtl"] .btn-nav-next .fa-chevron-right,
+    html[lang="ar"] .btn-nav-next .fa-chevron-right,
+    html[lang="ar-SA"] .btn-nav-next .fa-chevron-right {
+        transform: rotate(180deg);
+    }
+
+    /* Pagination Legend - RTL Support */
+    .pagination-legend {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-bottom: 10px;
+    }
+
+    [dir="rtl"] .pagination-legend,
+    html[lang="ar"] .pagination-legend,
+    html[lang="ar-SA"] .pagination-legend {
+        flex-direction: row-reverse;
+    }
+
+    .legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+    }
+
+    [dir="rtl"] .legend-item,
+    html[lang="ar"] .legend-item,
+    html[lang="ar-SA"] .legend-item {
+        flex-direction: row-reverse;
+    }
+
+    /* Progress Bar - RTL Support */
+    .progress {
+        direction: ltr;
+    }
+
+    [dir="rtl"] .progress,
+    html[lang="ar"] .progress,
+    html[lang="ar-SA"] .progress {
+        direction: rtl;
+    }
+
+    [dir="rtl"] .progress-bar,
+    html[lang="ar"] .progress-bar,
+    html[lang="ar-SA"] .progress-bar {
+        transform-origin: right;
+    }
+
+    /* Page Counter - RTL Support */
+    .panel-toolbar {
+        direction: ltr;
+    }
+
+    [dir="rtl"] .panel-toolbar,
+    html[lang="ar"] .panel-toolbar,
+    html[lang="ar-SA"] .panel-toolbar {
+        direction: rtl;
+    }
+
+    /* Responsive Design */
+    @@media (max-width: 768px) {
+        .response-area {
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .response-buttons {
+            width: 100%;
+        }
+    }
+</style>
 
 <div id="panel-8" class="">
     <div id="chkqProg">
@@ -25,28 +308,43 @@
             </div>
             <div class="panel-toolbar">
                 <h5 class="m-0">
-                    <span class="badge badge-pill badge-success fw-400 l-h-n paging">@Model.CurrentPage of @Model.TotalPages</span>
+                    <span class="page-counter paging">@Model.CurrentPage of @Model.TotalPages</span>
                 </h5>
             </div>
         </div>
     </div>
     <div class="panel-container show">
         <div class="panel-content">
-            <div class="panel-tag">
+            <!-- Question Text with new design -->
+            <div class="question-text">
                 @Html.Raw(Model.Question)
             </div>
+
             <div class="row">
                 <div class="col-12 col-lg-12 m-auto">
-                    @if (@Model.AuditQuestion.QuestionId != 0 || Model.QuestionId != 0)
+                    <!-- DEBUG: Model values -->
+                    <script>
+                        console.log('DEBUG - AddEditQuestionByProcess Model values:', {
+                            'Model.QuestionId': @Model.QuestionId,
+                            'Model.QuestionGuid': '@Model.QuestionGuid',
+                            'Model.AuditQuestion': @Html.Raw(Model.AuditQuestion != null ? "{ exists: true }" : "null"),
+                            'Model.SaveToJson': @Model.SaveToJson.ToString().ToLower(),
+                            'Condition result': @((Model.AuditQuestion?.QuestionId != 0 && Model.AuditQuestion?.QuestionId != null) || Model.QuestionId != 0 || !string.IsNullOrEmpty(Model.QuestionGuid) ? "true" : "false")
+                        });
+                    </script>
+                    @if ((Model.AuditQuestion?.QuestionId != 0 && Model.AuditQuestion?.QuestionId != null) || Model.QuestionId != 0 || !string.IsNullOrEmpty(Model.QuestionGuid))
                     {
-                    <form class=" form-validation multisteps-form__form" name="AuditQuestionInformationsForm@(Model.QuestionId)" role="form" novalidate>
-                        <input type="hidden" name="id" id="Id" value="@Model.AuditQuestion.Id" />
+                    <form class="form-validation" name="AuditQuestionInformationsForm@(Model.QuestionId)" role="form" novalidate>
+                        <input type="hidden" name="id" id="Id" value="@Model.AuditQuestion?.Id" />
                         <input type="hidden" name="questionId" id="QuestionId" value="@Model.QuestionId" />
                         <input type="hidden" name="checklistSubClauseId" id="ChecklistSubClauseId1" value="@Model.ChecklistSubClauseId" />
                         <input type="hidden" id="InternalAuditPlanChecklistId" name="internalAuditPlanChecklistId" value="@Model.InternalAuditPlanChecklistId" />
                         <input type="hidden" id="CLC" value="" />
                         <input type="hidden" id="CLQ" value="" />
                         <input type="hidden" id="Paging" value="" />
+                        <!-- JSON-based checklist fields -->
+                        <input type="hidden" name="questionGuid" id="QuestionGuid" value="@Model.QuestionGuid" />
+                        <input type="hidden" name="saveToJson" id="SaveToJson" value="@Model.SaveToJson.ToString().ToLower()" />
 
                         <!-- Pagination Data -->
                         <input type="hidden" id="CurrentPage" value="@(Model.CurrentPage ?? 1)" />
@@ -54,65 +352,52 @@
                         <input type="hidden" id="HasPrevious" value="@(Model.HasPrevious ? "1" : "0")" />
                         <input type="hidden" id="HasNext" value="@(Model.HasNext ? "1" : "0")" />
 
-                      @*   <input type="hidden" name="creatorUserId" id="creatorUserId" value="@Model.AuditQuestion.CreatorUserId" />
-                        <input type="hidden" name="lastModifierUserId" id="lastModifierUserId" value="@Model.AuditQuestion.LastModifierUserId" /> *@
-                        <input type="hidden" id="OrganizationProessId1" name="organizationProessId" value="@Model.OrganizationProessId" />
-                        <input type="hidden" id="OrganizationProcessIdold" name="OrganizationProcessIdold" value="@Model.OrganizationProessId" />
+                        <input type="hidden" id="OrganizationProessId1" name="organizationProcessId" value="@Model.OrganizationProcessId" />
+                        <input type="hidden" id="OrganizationProcessIdold" name="OrganizationProcessIdold" value="@Model.OrganizationProcessId" />
 
                         <!-- Hidden fields for tracking sub-clause and process IDs -->
                         <input type="hidden" id="OldChecklistSubClauseId" value="@Model.ChecklistSubClauseId" />
                         <input type="hidden" id="ChecklistSubClauseId" value="@Model.ChecklistSubClauseId" />
-                        <input type="hidden" id="OldOrganizationProcessId" value="@Model.OrganizationProessId" />
-                        <input type="hidden" id="OrganizationProcessId" value="@Model.OrganizationProessId" />
+                        <input type="hidden" id="OldOrganizationProcessId" value="@Model.OrganizationProcessId" />
+                        <input type="hidden" id="OrganizationProcessId" value="@Model.OrganizationProcessId" />
 
-
-
-                        <!--single form panel-->
-
-                        <div class="row">
-                            <div class="col-md-9 mb-2">
-                                <div class="form-group">
-                                    <textarea type="text" id="description" name="description" required placeholder="Objective Evidence" class="form-control">@Model.AuditQuestion.Description</textarea>
-
-                                </div>
+                        <!-- Response Area with new design -->
+                        <div class="response-area">
+                            <div class="evidence-area">
+                                <textarea id="description" name="description" required placeholder="@L("ObjectiveEvidence")" class="form-control evidence-textarea">@Model.AuditQuestion?.Description</textarea>
                             </div>
-                            <div class="col-md-3 pl-6">
-                                <div class="btn-group btn-group-toggle" data-toggle="buttons" role="group" aria-label="Vertical button group">
-
-                                    <div role="group" aria-label="Group A" class="btn-group-vertical btn-group-toggle mr-2">
-                                        <label class="nowrap mb-2 btn btn-outline-success waves-effect waves-themed @(Model.AuditQuestion.FindingId == 1  ? ("active") : (""))">
-                                            <input required type="radio" data-label="@L("Compliant")" name="findingId" value="1" @Html.Raw(Model.AuditQuestion.FindingId == 1 ? "checked=\"checked\"" : "")>
-                                            <i class="fal fa-check mr-1"></i>     @L("Compliant")
-                                        </label>
-                                        <label class="nowrap mb-2 btn btn-outline-danger waves-effect waves-themed @(Model.AuditQuestion.FindingId == 2  ? ("active") : (""))" style="white-space:nowrap">
-                                            <input required type="radio" data-label="@L("NonCompliant")" name="findingId" value="2" @Html.Raw(Model.AuditQuestion.FindingId == 2 ? "checked=\"checked\"" : "")>
-                                            <i class="fal fa-times mr-1"></i>      @L("NonCompliant")
-                                        </label>
-                                        <label class="nowrap mb-2 btn btn-outline-info @(Model.AuditQuestion.FindingId == 4  ? ("active") : (""))" style="white-space:nowrap">
-                                            <input required type="radio" data-label="@L("NotApplicable")" name="findingId" value="4" @Html.Raw(Model.AuditQuestion.FindingId == 4 ? "checked=\"checked\"" : "")>
-                                            <i class="fal fa-ban mr-1"></i>  @L("NotApplicable")
-
-                                        </label>
-                                        <label class="nowrap mb-2 btn btn-outline-warning1 @(Model.AuditQuestion.FindingId == 3  ? ("active") : (""))" style="white-space:nowrap">
-                                            <input required type="radio" data-label="@L("NotAudited")" name="findingId" value="3" @Html.Raw(Model.AuditQuestion.FindingId == 3 ? "checked=\"checked\"" : "")>
-                                            <i class="fal fa-exclamation-triangle mr-1"></i> @L("NotAudited")
-                                        </label>
-                                    </div>
-
-
-                                </div>
-
+                            <div class="response-buttons">
+                                <label class="btn-response compliant @(Model.AuditQuestion?.FindingId == 1 ? "active" : "")">
+                                    <input required type="radio" data-label="@L("Compliant")" name="findingId" value="1" @Html.Raw(Model.AuditQuestion?.FindingId == 1 ? "checked=\"checked\"" : "") style="display:none">
+                                    <i class="fas fa-check"></i>
+                                    <span class="btn-text">@L("Compliant")</span>
+                                </label>
+                                <label class="btn-response non-compliant @(Model.AuditQuestion?.FindingId == 2 ? "active" : "")">
+                                    <input required type="radio" data-label="@L("NonCompliant")" name="findingId" value="2" @Html.Raw(Model.AuditQuestion?.FindingId == 2 ? "checked=\"checked\"" : "") style="display:none">
+                                    <i class="fas fa-times"></i>
+                                    <span class="btn-text">@L("NonCompliant")</span>
+                                </label>
+                                <label class="btn-response not-applicable @(Model.AuditQuestion?.FindingId == 4 ? "active" : "")">
+                                    <input required type="radio" data-label="@L("NotApplicable")" name="findingId" value="4" @Html.Raw(Model.AuditQuestion?.FindingId == 4 ? "checked=\"checked\"" : "") style="display:none">
+                                    <i class="fas fa-ban"></i>
+                                    <span class="btn-text">@L("NotApplicable")</span>
+                                </label>
+                                <label class="btn-response not-audited @(Model.AuditQuestion?.FindingId == 3 ? "active" : "")">
+                                    <input required type="radio" data-label="@L("NotAudited")" name="findingId" value="3" @Html.Raw(Model.AuditQuestion?.FindingId == 3 ? "checked=\"checked\"" : "") style="display:none">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    <span class="btn-text">@L("NotAudited")</span>
+                                </label>
                             </div>
                         </div>
-                        @if (Model.AuditQuestion.FindingId == 1 || Model.AuditQuestion.FindingId == 2)
+
+                        @if (Model.AuditQuestion?.FindingId == 1 || Model.AuditQuestion?.FindingId == 2)
                         {
                             <div class="form-row mt-3" id="isFinding">
                                 <div class="custom-control custom-switch">
-                                    <input type="checkbox" class="custom-control-input" value="true" name="reportFinding" id="AuditQuestion_ReportFinding" @Html.Raw(Model.AuditQuestion.ReportFinding ? "checked=\"checked\"" : "")>
-                                    <label class="custom-control-label fw-500" for="AuditQuestion_ReportFinding" style="color:red">@L("ReportFinding")</label>
+                                        <input type="checkbox" class="custom-control-input" value="true" name="reportFinding" id="AuditQuestion_ReportFinding" @Html.Raw(Model.AuditQuestion?.ReportFinding ?? false ? "checked=\"checked\"" : "")>   
+                                        <label class="custom-control-label fw-500" for="AuditQuestion_ReportFinding" style="color:red">@L("ReportFinding")</label>
                                 </div>
-                                    <div class="form-group isviewFinding" id="isviewFinding" @Html.Raw(Model.AuditQuestion.ReportFinding ? "style=display:block" : "style=display:none")>
-
+                                    <div class="form-group isviewFinding" id="isviewFinding" @Html.Raw((Model.AuditQuestion?.ReportFinding ?? false) ? "style=display:block" : "style=display:none")>
                                     <a href="#" id="@Model.QuestionId" class="btn btn-outline-secondary btn-xs btn-icon waves-effect waves-themed findingview ml-2" tooltip="View Finding"><i class="flaticon-eye"></i> </a>
                                 </div>
                             </div>
@@ -122,8 +407,7 @@
                         {
                             <div class="form-row mt-3" id="isFinding" style="display:none">
                                 <div class="custom-control custom-switch">
-                                    <input type="checkbox" class="custom-control-input" value="true" id="AuditQuestion_ReportFinding" name="reportFinding" @Html.Raw(Model.AuditQuestion.ReportFinding ? "checked=\"checked\"" : "")>
-                                    <label class="custom-control-label fw-500" for="AuditQuestion_ReportFinding" style="color:red">@L("ReportFinding")</label>
+                                        <input type="checkbox" class="custom-control-input" value="true" name="reportFinding" id="AuditQuestion_ReportFinding" @Html.Raw(Model.AuditQuestion?.ReportFinding ?? false ? "checked=\"checked\"" : "")>                                    <label class="custom-control-label fw-500" for="AuditQuestion_ReportFinding" style="color:red">@L("ReportFinding")</label>
                                 </div>
 
                             </div>
@@ -133,7 +417,7 @@
                         <div class="button-row d-flex mt-4 mb-2">
                             <div class="pagination-controls-wrapper w-100">
                                 <!-- Pagination Legend (Hidden in view mode via JavaScript) -->
-                                <div class="pagination-legend mb-3" id="paginationLegend@(Model.OrganizationProessId)_@(Model.ChecklistSubClauseId)">
+                                <div class="pagination-legend mb-2" id="paginationLegend@(Model.OrganizationProcessId)_@(Model.ChecklistSubClauseId)">
                                         <span class="legend-item">
                                             <span class="legend-box legend-compliant"></span>
                                             @L("Compliant")
@@ -151,17 +435,13 @@
                                             @L("NotAudited")
                                         </span>
                                         <span class="legend-item">
-                                            <span class="legend-box legend-current"></span>
-                                            @L("Current")
-                                        </span>
-                                        <span class="legend-item">
                                             <span class="legend-box legend-unanswered"></span>
                                             @L("NotAnswered")
                                         </span>
                                 </div>
 
                                 <!-- Pagination Buttons Container (Linked to ProcessId + SubClauseId) -->
-                                <div id="paginationButtons@(Model.OrganizationProessId)_@(Model.ChecklistSubClauseId)" class="pagination-controls">
+                                <div id="paginationButtons@(Model.OrganizationProcessId)_@(Model.ChecklistSubClauseId)" class="pagination-controls">
                                     <!-- Pagination buttons will be rendered here by JavaScript -->
                                 </div>
                             </div>
@@ -172,10 +452,10 @@
                     }
                     else
                     {
-                        <input type="hidden" name="Id" id="Id" value="@Model.AuditQuestion.Id" />
+                        <input type="hidden" name="Id" id="Id" value="@Model.AuditQuestion?.Id" />
                         <input type="hidden" name="questionId" id="QuestionId" value="@Model.QuestionId" />
                         <input type="hidden" name="checklistSubClauseId" id="ChecklistSubClauseId1" value="@Model.ChecklistSubClauseId" />
-                        <input type="hidden" name="organizationProessId" id="OrganizationProessId" value="@Model.OrganizationProessId" />
+                        <input type="hidden" name="organizationProcessId" id="OrganizationProessId" value="@Model.OrganizationProcessId" />
 
                         <input type="hidden" id="InternalAuditPlanChecklistId" name="internalAuditPlanChecklistId" />
 
@@ -197,18 +477,18 @@
                 <span class="mr-2">
                     @L("CreatedBy") :
                 </span>
-                @if (Model.AuditQuestion.CreatorUserId != null)
+                @if (Model.AuditQuestion?.CreatorUserId != null)
                 {
-                    var creatorProfilePicture = "/Profile/GetProfilePictureByUser?userId=" + Model.AuditQuestion.CreatorUserId;
+                    var creatorProfilePicture = "/Profile/GetProfilePictureByUser?userId=" + Model.AuditQuestion?.CreatorUserId;
                     <img src="@creatorProfilePicture" alt="creator" class="profile-image-sm rounded-circle" />
                 }
 
                 <span class="ml-auto mr-2">
                     @L("LastModifiedBy")
                 </span>
-                @if (Model.AuditQuestion.LastModifierUserId != null)
+                @if (Model.AuditQuestion?.LastModifierUserId != null)
                 {
-                    var modifierProfilePicture = "/Profile/GetProfilePictureByUser?userId=" + Model.AuditQuestion.LastModifierUserId;
+                    var modifierProfilePicture = "/Profile/GetProfilePictureByUser?userId=" + Model.AuditQuestion?.LastModifierUserId;
                     <img src="@modifierProfilePicture" alt="modifier" class="profile-image-sm rounded-circle" />
                 }
             </div>
@@ -216,544 +496,8 @@
     </div>
 </div>
 
-<script>
- @*    var IsView = $("#isView").val()
-    if (IsView != "1") {
-        $(function () {
-            var _auditQuestionsService = abp.services.app.auditQuestions;
-            var _auditFindingsService = abp.services.app.auditFindings;
-            var _internalAuditSchedulesService = abp.services.app.internalAuditSchedules;
-
-            var _$auditQuestionInformationForm = $('form[name="AuditQuestionInformationsForm'+ @(Model.QuestionId)+'"]');
-            _$auditQuestionInformationForm.validate();
-
-            abp.event.on('app.ChecklistProgress', function (data) {
-                debugger;
-                abp.ui.setBusy();
-                //   e.preventDefault()
-
-                $.ajax({
-                    url: abp.appPath + "App/InternalAuditPlans/ChecklistProgress",
-                    type: 'POST',
-                    datatype: 'html',
-                    data: { ChecklistSubClauseId: data.ChecklistSubClauseId, InternalAuditPlanChecklistId: data.InternalAuditPlanChecklistId, isProcess: data.isProcess, isOverall: data.isOverall, OrganizationProessId: data.OrganizationProessId },
-                    success: function (dataR) {
-                        abp.ui.clearBusy();
-                        if (dataR) {
-                            $("#chkqProg").html("");
-                            $("#chkqProg").html(dataR);
-
-                        }
-
-                    }
-                });
-
-
-            });
-
-
-            abp.event.on('app.AuditQuestionProfile', function (data) {
-                debugger;
-                abp.ui.setBusy();
-                //   e.preventDefault()
-
-                $.ajax({
-                    url: abp.appPath + "App/InternalAuditPlans/AuditQuestionProfile",
-                    type: 'POST',
-                    datatype: 'html',
-                    data: { Id: data.Id, ChecklistSubClauseId: data.ChecklistSubClauseId, InternalAuditPlanChecklistId: data.InternalAuditPlanChecklistId, IsProcess: data.IsProcess, OrganizationProessId: data.OrganizationProessId },
-                    success: function (dataR) {
-                        abp.ui.clearBusy();
-                        if (dataR) {
-                            $("#auditQ").html("");
-                            $("#auditQ").html(dataR);
-
-                        }
-
-                    }
-                });
-
-
-            });
-
-
-            function save@(Model.QuestionId)(id) {
-                var ChecklistSubClauseId = @Model.ChecklistSubClauseId;
-                var InternalAuditPlanChecklistId = @Model.InternalAuditPlanChecklistId;
-                var OrganizationProessId = @Model.OrganizationProessId;
-                if (!_$auditQuestionInformationForm.valid()) {
-                    return;
-                }
-                var messageLength = CKEDITOR.instances.description.getData().replace(/<[^>]*>/gi, '').length;
-                if (!messageLength) {
-                    abp.notify.warn(app.localize('DescriptionIsRequired'));
-                    return;
-                }
-                debugger;
-                $("#description").val(CKEDITOR.instances.description.getData());
-                $("#InternalAuditPlanChecklistId").val($("#InternalAuditPlanChecklistId1").val())
-                var auditQuestion = _$auditQuestionInformationForm.serializeFormToObject();
-
-                abp.ui.setBusy();
-                _auditQuestionsService.createOrEdit(
-                    auditQuestion
-                ).done(function (data) {
-                    debugger;
-                    $("#Id").val(data);
-                    abp.notify.success(app.localize('SavedSuccessfully'));
-                    //abp.event.trigger('app.createOrEditAuditQuestionModalSaved');
-                    //  document.getElementById("btnNext").click();
-                    //  $(':button:contains("btnNext")').click()
-                    if (id == 2) {
-                        $("input[name='reportFinding']").prop("checked", true)
-                        $("input[name='reportFinding']").trigger('change')
-                    }
-                    abp.event.trigger('app.ChecklistProgress', { ChecklistSubClauseId: ChecklistSubClauseId, InternalAuditPlanChecklistId: InternalAuditPlanChecklistId, isProcess: true, isOverall: false, OrganizationProessId: OrganizationProessId });
-                    abp.event.trigger('app.AuditQuestionProfile', { Id: data, ChecklistSubClauseId: ChecklistSubClauseId, InternalAuditPlanChecklistId: InternalAuditPlanChecklistId, isProcess: true, isOverall: false, OrganizationProessId: OrganizationProessId });
-
-                }).always(function () {
-                    abp.ui.clearBusy();
-                });
-            };
-
-     
-            var _createOrEditModal = new app.ModalManager({
-                viewUrl: abp.appPath + 'App/AuditFindings/CreateOrEditModal',
-                scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AuditFindings/_CreateOrEditModal.js',
-                modalClass: 'CreateOrEditAuditFindingModal'
-            });
-       
-            $("input[name = 'findingId']").click(function (e) {
-                e.stopImmediatePropagation();
-                var id = this.value;
-                if (id == 1 || id == 2) {
-                    $("#isFinding").show();
-                    var messageLength = CKEDITOR.instances.description.getData().replace(/<[^>]*>/gi, '').length;
-                    if (!messageLength) {
-                        CKEDITOR.instances['description'].setData($("input[name='findingId']:checked").data("label"));
-
-                    }
-                }
-                else {
-
-                    $("#isFinding").hide();
-                    CKEDITOR.instances['description'].setData($("input[name='findingId']:checked").data("label"));
-
-                }
-
-                save@(Model.QuestionId)(id);
-            });
-
-            $("button[name = 'isfinish']").click(function (e) {
-                var Id = this.id;
-                if (!e) var e = window.event
-                e.cancelBubble = true;
-                if (e.stopImmediatePropagation) e.stopImmediatePropagation()
-                abp.ui.setBusy();
-                $.ajax({
-                    type: "POST",
-                    url: abp.appPath + "App/InternalAuditPlans/IsFinish",
-                    dataType: "html",
-                    //contentType: "application/json; charset=utf-8",
-                    data: {
-                        "AuditTypeId": $("#InternalAuditPlanId").val(),//id == 0 ? $("#id").val() : id,
-                        "IsProcess": true,
-
-                    },
-                    success: function (data) {
-                        debugger;
-                        abp.ui.clearBusy();
-                        var obj = JSON.parse(data);
-                        total = (parseInt(obj.result.clq) - parseInt(obj.result.aq));
-                        abp.message.confirm(
-                            '',
-                            app.localize('AreYouSureToFinish') + " " + total + " " + app.localize('outof') + " " + obj.result.clq + " " + app.localize('questionsarenotanswered'),
-
-                            function (isConfirmed) {
-                                if (isConfirmed) {
-                                    _internalAuditSchedulesService.createOrEdit({
-
-                                        id: Id,
-                                        status: 6
-                                    }).done(function (data) {
-                                        abp.ui.clearBusy();
-                                        window.location = "/App/InternalAuditSchedules/";
-                                    })
-                                }
-                            }
-                        );
-
-                    }
-                });
-            });
-
-         
-
-            $('#saveAndNewBtn').click(function () {
-                save@(Model.QuestionId)(function () {
-                    if (!$('input[name=id]').val()) {//if it is create page
-                        clearForm();
-                    }
-                });
-            });
-
-            $(".js-btn-next").on('click', function () {
-                debugger;
-                var CLC = $("#CLC").val();
-                var CLQ = $("#CLQ").val();
-                var ckId;
-                var ckIdOld;
-                var OrganizationProcessId = $("#OrganizationProessId1").val();
-
-                if (CLC == CLQ) {
-
-                    ckId = $("#ChecklistSubClauseId").val();
-                    ckIdOld = ckId;
-                    $("#" + OrganizationProcessId + "-Sub-" + ckId).removeClass("resp-tab-active")
-                    $("#" + OrganizationProcessId + "Qpartial" + ckId).removeClass("resp-tab-active")
-                    ckId = parseInt(ckId) + 1;
-
-                    $("#" + ckId).addClass("resp-tab-active");
-                    $("#" + OrganizationProcessId + "Qpartial" + ckId).removeClass("resp-tab-active")
-                    $("#ChecklistSubClauseId").val(ckId);
-                    $("#CLC").val(0)
-                }
-                else {
-                    ckId = $("#ChecklistSubClauseId").val();
-                }
-                debugger;
-                abp.ui.setBusy();
-                $.ajax({
-                    type: "POST",
-                    url: abp.appPath + "App/InternalAuditPlans/AddEditQuestionByProcess",
-                    dataType: "html",
-                    //contentType: "application/json; charset=utf-8",
-                    data: {
-                        "id": this.id, //$("#QuestionId").val(),//id == 0 ? $("#id").val() : id,
-                        "OrganizationProcessId": $("#OrganizationProessId1").val(),
-                        "ChecklistSubClauseId": $("#ChecklistSubClauseId").val(),
-                                                                    "PlanId": $("#InternalAuditPlanId").val(),
-
-                        "flow": "Next",
-                        "CLC": $("#CLC").val(),
-                        "InternalAuditPlanChecklistId": $("#InternalAuditPlanChecklistId1").val(),
-                        //== 0 ? $("#typeId").val() : auditTypeId
-                    },
-                    success: function (data) {
-                        abp.ui.clearBusy();
-                        $("#" + OrganizationProcessId + "Qpartial" + ckId).html("");
-                        $("#Qpartial" + "#" + OrganizationProcessId + "Qpartial" + ckIdOld).html("");
-                        $("#" + OrganizationProcessId + "Qpartial" + ckIdOld).html("");
-
-                        $("#" + OrganizationProcessId + "Qpartial" + ckId).html(data);
-                        CKEDITOR.replace('description', {
-                            height: '100px',
-                        });
-
-                    }
-                });
-            });
-
-            $(document).on('change', "input[name='reportFinding']", function (event, state) {
-                debugger;
-                event.stopImmediatePropagation();
-                var planId = $("#InternalAuditPlanId").val()
-                var qId = $("#QuestionId").val()
-                var SubClauseText = $("#SubClauseText").val()
-                var AuditScheduleId = $("#AuditScheduleId").val()
-                var ChecklistType = $("#ChecklistType").val()
-                var OrganizationProcessId = $("#OrganizationProessId1").val()
-                                var InternalAuditChecklistId = $("#InternalAuditPlanChecklistId").val()
-
-                if (event.target.checked) {
-                    _createOrEditModal.open({ planid: planId,InternalAuditChecklistId:InternalAuditChecklistId, qId: qId, SubClauseText: SubClauseText, AuditScheduleId: AuditScheduleId, ChecklistType: ChecklistType, OrganizationProcessId: OrganizationProcessId });
-
-                }
-                else {
-                    var id = $("#QuestionId").val(); 11
-                    deleteAuditFinding(id);
-                }
-
-            });
-         
-            function deleteAuditFinding(auditFinding) {
-                abp.message.confirm(
-                    '',
-                    app.localize('AreYouSure'),
-                    function (isConfirmed) {
-                        if (isConfirmed) {
-                            _auditFindingsService.delete({
-                                id: auditFinding
-                            }).done(function () {
-                                getAuditFindings(true);
-                                abp.notify.success(app.localize('SuccessfullyDeleted'));
-                            });
-                        }
-                        else {
-                            $("input[name='reportFinding']").prop("checked", true)
-                        }
-                    }
-                );
-            }
-
-            $(".findingview").on('click', function () {
-                debugger;
-                var planId = $("#InternalAuditPlanId").val()
-                var qId = $("#QuestionId").val()
-
-                var SubClauseText = $("#SubClauseText").val()
-                var AuditScheduleId = $("#AuditScheduleId").val()
-                var ChecklistType = $("#ChecklistType").val()
-                var OrganizationProcessId = $("#OrganizationProcessId").val()
-                                                var InternalAuditChecklistId = $("#InternalAuditPlanChecklistId").val()
-
-                _createOrEditModal.open({ id: this.id,InternalAuditChecklistId:InternalAuditChecklistId, planid: planId, qId: qId, SubClauseText: SubClauseText, AuditScheduleId: AuditScheduleId, ChecklistType: ChecklistType, OrganizationProcessId: OrganizationProcessId, Isview: true });
-
-            });
-            $(".js-btn-prev").on('click', function () {
-                debugger;
-                debugger;
-                var CLC = parseInt($("#CLC").val());
-                var CLQ = parseInt($("#CLQ").val());
-                var ckId;
-                var ckIdOld;
-                var OrganizationProcessId = $("#OrganizationProessId1").val();
-
-                if (CLC == CLQ || CLC != 1) {
-
-                    ckId = $("#ChecklistSubClauseId").val();
-                    // ckIdOld = ckId;
-                    // $("#" + ckId).removeClass("resp-tab-active")
-                    //  $("#Qpartial" + ckId).removeClass("resp-tab-active")
-                    if (CLC != CLQ) {
-                        CLQ = CLC;
-                    }
-                    //  $("#" + ckId).addClass("resp-tab-active")
-                    //   $("#Qpartial" + ckId).removeClass("resp-tab-active")
-                    //   $("#ChecklistSubClauseId").val(ckId);
-                    $("#CLC").val(CLQ)
-                }
-                else {
-                    ckId = $("#ChecklistSubClauseId").val();
-                    ckIdOld = ckId;
-                    $("#" + OrganizationProcessId + "-Sub-" + ckId).removeClass("resp-tab-active")
-                    $("#" + OrganizationProcessId + "Qpartial" + ckId).removeClass("resp-tab-active")
-                    ckId = parseInt(ckId) - 1;
-
-                    $("#" + OrganizationProcessId + "-Sub-" + ckId).addClass("resp-tab-active")
-                    $("#" + OrganizationProcessId + "Qpartial" + ckId).removeClass("resp-tab-active")
-                    $("#ChecklistSubClauseId").val(ckId);
-                    $("#CLC").val(0)
-                }
-
-                abp.ui.setBusy();
-                $.ajax({
-                    type: "POST",
-                    url: abp.appPath + "App/InternalAuditPlans/AddEditQuestionByProcess",
-                    dataType: "html",
-                    //contentType: "application/json; charset=utf-8",
-                    data: {
-                        "id": this.id,//$("#QuestionId").val(),//id == 0 ? $("#id").val() : id,
-                        "OrganizationProcessId": $("#OrganizationProessId1").val(),
-                        "ChecklistSubClauseId": $("#ChecklistSubClauseId").val(),
-                                                                    "PlanId": $("#InternalAuditPlanId").val(),
-
-                        "flow": "Previous",
-                        "CLC": $("#CLC").val(),
-                        "InternalAuditPlanChecklistId": $("#InternalAuditPlanChecklistId1").val()
-
-                        //== 0 ? $("#typeId").val() : auditTypeId
-                    },
-                    success: function (data) {
-                        abp.ui.clearBusy();
-                        $("#" + OrganizationProcessId + "Qpartial" + ckId).html("");
-                        $("#" + OrganizationProcessId + "Qpartial" + ckIdOld).html("");
-                        $("#" + OrganizationProcessId + "Qpartial" + ckId).show();
-
-                        $("#" + OrganizationProcessId + "Qpartial" + ckId).html(data);
-                        CKEDITOR.replace('description', {
-                            height: '100px',
-                        });
-
-                    }
-                });
-            });
-        });
-    }
-    else {
-        $(".js-btn-next").on('click', function () {
-            debugger;
-            var CLC = $("#CLC").val();
-            var CLQ = $("#CLQ").val();
-            var ckId;
-            var ckIdOld;
-            var OrganizationProcessId = $("#OrganizationProessId1").val();
-
-            if (CLC == CLQ) {
-
-                ckId = $("#ChecklistSubClauseId").val();
-                ckIdOld = ckId;
-                $("#" + OrganizationProcessId + "-Sub-" + ckId).removeClass("resp-tab-active")
-                $("#" + OrganizationProcessId + "Qpartial" + ckId).removeClass("resp-tab-active")
-                ckId = parseInt(ckId) + 1;
-
-                $("#" + ckId).addClass("resp-tab-active");
-                $("#" + OrganizationProcessId + "Qpartial" + ckId).removeClass("resp-tab-active")
-                $("#ChecklistSubClauseId").val(ckId);
-                $("#CLC").val(0)
-            }
-            else {
-                ckId = $("#ChecklistSubClauseId").val();
-            }
-            debugger;
-            abp.ui.setBusy();
-            $.ajax({
-                type: "POST",
-                url: abp.appPath + "App/InternalAuditPlans/AddEditQuestionByProcess",
-                dataType: "html",
-                //contentType: "application/json; charset=utf-8",
-                data: {
-                    "id": this.id, //$("#QuestionId").val(),//id == 0 ? $("#id").val() : id,
-                    "OrganizationProcessId": $("#OrganizationProessId1").val(),
-                    "ChecklistSubClauseId": $("#ChecklistSubClauseId").val(),
-                                                                "PlanId": $("#InternalAuditPlanId").val(),
-
-                    "flow": "Next",
-                    "CLC": $("#CLC").val(),
-                    "InternalAuditPlanChecklistId": $("#InternalAuditPlanChecklistId1").val()
-                    //== 0 ? $("#typeId").val() : auditTypeId
-                },
-                success: function (data) {
-                    abp.ui.clearBusy();
-                    $("#" + OrganizationProcessId + "Qpartial" + ckId).html("");
-                    $("#Qpartial" + "#" + OrganizationProcessId + "Qpartial" + ckIdOld).html("");
-                    $("#" + OrganizationProcessId + "Qpartial" + ckIdOld).html("");
-
-                    $("#" + OrganizationProcessId + "Qpartial" + ckId).html(data);
-                    CKEDITOR.replace('description', {
-                        height: '100px',
-                    });
-
-                }
-            });
-        });
-
-        $(".js-btn-prev").on('click', function () {
-            debugger;
-            debugger;
-            var CLC = parseInt($("#CLC").val());
-            var CLQ = parseInt($("#CLQ").val());
-            var ckId;
-            var ckIdOld;
-            var OrganizationProcessId = $("#OrganizationProessId1").val();
-
-            if (CLC == CLQ || CLC != 1) {
-
-                ckId = $("#ChecklistSubClauseId").val();
-                // ckIdOld = ckId;
-                // $("#" + ckId).removeClass("resp-tab-active")
-                //  $("#Qpartial" + ckId).removeClass("resp-tab-active")
-                if (CLC != CLQ) {
-                    CLQ = CLC;
-                }
-                //  $("#" + ckId).addClass("resp-tab-active")
-                //   $("#Qpartial" + ckId).removeClass("resp-tab-active")
-                //   $("#ChecklistSubClauseId").val(ckId);
-                $("#CLC").val(CLQ)
-            }
-            else {
-                ckId = $("#ChecklistSubClauseId").val();
-                ckIdOld = ckId;
-                $("#" + OrganizationProcessId + "-Sub-" + ckId).removeClass("resp-tab-active")
-                $("#" + OrganizationProcessId + "Qpartial" + ckId).removeClass("resp-tab-active")
-                ckId = parseInt(ckId) - 1;
-
-                $("#" + OrganizationProcessId + "-Sub-" + ckId).addClass("resp-tab-active")
-                $("#" + OrganizationProcessId + "Qpartial" + ckId).removeClass("resp-tab-active")
-                $("#ChecklistSubClauseId").val(ckId);
-                $("#CLC").val(0)
-            }
-
-            abp.ui.setBusy();
-            $.ajax({
-                type: "POST",
-                url: abp.appPath + "App/InternalAuditPlans/AddEditQuestionByProcess",
-                dataType: "html",
-                //contentType: "application/json; charset=utf-8",
-                data: {
-                    "id": this.id,//$("#QuestionId").val(),//id == 0 ? $("#id").val() : id,
-                    "OrganizationProcessId": $("#OrganizationProessId1").val(),
-                    "ChecklistSubClauseId": $("#ChecklistSubClauseId").val(),
-                                                                "PlanId": $("#InternalAuditPlanId").val(),
-
-                    "flow": "Previous",
-                    "CLC": $("#CLC").val(),
-                    "InternalAuditPlanChecklistId": $("#InternalAuditPlanChecklistId1").val()
-
-                    //== 0 ? $("#typeId").val() : auditTypeId
-                },
-                success: function (data) {
-                    abp.ui.clearBusy();
-                    $("#" + OrganizationProcessId + "Qpartial" + ckId).html("");
-                    $("#" + OrganizationProcessId + "Qpartial" + ckIdOld).html("");
-                    $("#" + OrganizationProcessId + "Qpartial" + ckId).show();
-
-                    $("#" + OrganizationProcessId + "Qpartial" + ckId).html(data);
-                    CKEDITOR.replace('description', {
-                        height: '100px',
-                    });
-
-                }
-            });
-        });
-
-    } *@
-
-    // Initialize pagination data for this partial view (Process-based)
-    window.AuditQuestionByProcessPaginationData = {
-        currentPage: @(Model.CurrentPage ?? 1),
-        totalPages: @(Model.TotalPages ?? 0),
-        hasPrevious: @(Model.HasPrevious ? "true" : "false"),
-        hasNext: @(Model.HasNext ? "true" : "false"),
-        isAnswered: @(Model.IsAnswered ? "true" : "false"),
-        questionId: @Model.QuestionId,
-        checklistSubClauseId: @Model.ChecklistSubClauseId,
-        organizationProcessId: @Model.OrganizationProessId,
-        internalAuditPlanChecklistId: @Model.InternalAuditPlanChecklistId,
-        isView: $("#isView").val()
-    };
-
-    // DEBUG: Log pagination data
-    console.log('Process Pagination Data:', window.AuditQuestionByProcessPaginationData);
-
-    // Trigger event for AuditQuestionByProcess.js to initialize pagination
-    $(document).trigger('auditQuestionByProcessPartialLoaded', window.AuditQuestionByProcessPaginationData);
-</script>
-
 <!-- Pagination CSS Styles -->
 <style>
-    /* Question Header */
-    .question-header-wrapper {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 20px;
-        padding-bottom: 15px;
-        border-bottom: 2px solid #e9ecef;
-    }
-
-    .question-meta-info {
-        display: flex;
-        align-items: center;
-    }
-
-    .question-page-number {
-        margin: 0;
-        color: #341F97;
-        font-size: 16px;
-        font-weight: 600;
-    }
-
     /* Pagination Controls */
     .pagination-controls-wrapper {
         text-align: center;
@@ -798,27 +542,27 @@
         font-size: 11px;
     }
 
-    /* Pagination legend */
+    /* Pagination legend - compact */
     .pagination-legend {
         text-align: center;
-        margin-bottom: 15px;
-        padding: 10px;
+        margin-bottom: 8px;
+        padding: 6px 10px;
         background: #f9f9f9;
-        border-radius: 5px;
+        border-radius: 4px;
     }
 
     .pagination-legend .legend-item {
         display: inline-block;
-        margin: 0 15px;
-        font-size: 13px;
+        margin: 0 8px;
+        font-size: 11px;
     }
 
     .pagination-legend .legend-box {
         display: inline-block;
-        width: 20px;
-        height: 20px;
-        margin-right: 5px;
-        border-radius: 3px;
+        width: 14px;
+        height: 14px;
+        margin-right: 4px;
+        border-radius: 2px;
         vertical-align: middle;
     }
 
@@ -838,10 +582,6 @@
         background-color: #ffc107;
     }
 
-    .pagination-legend .legend-current {
-        background-color: #341F97;
-    }
-
     .pagination-legend .legend-unanswered {
         background-color: #6c757d;
     }
@@ -852,3 +592,42 @@
         font-size: 18px;
     }
 </style>
+
+<script>
+    // Initialize pagination data for this partial view (Process-based)
+    window.AuditQuestionByProcessPaginationData = {
+        currentPage: @(Model.CurrentPage ?? 1),
+        totalPages: @(Model.TotalPages ?? 0),
+        hasPrevious: @(Model.HasPrevious ? "true" : "false"),
+        hasNext: @(Model.HasNext ? "true" : "false"),
+        isAnswered: @(Model.IsAnswered ? "true" : "false"),
+        questionId: @Model.QuestionId,
+        checklistSubClauseId: @Model.ChecklistSubClauseId,
+        organizationProcessId: @Model.OrganizationProcessId,
+        internalAuditPlanChecklistId: @Model.InternalAuditPlanChecklistId,
+        isView: $("#isView").val()
+    };
+
+    // DEBUG: Log pagination data
+    console.log('Process Pagination Data:', window.AuditQuestionByProcessPaginationData);
+
+    // Trigger event for AuditQuestionByProcess.js to initialize pagination
+    $(document).trigger('auditQuestionByProcessPartialLoaded', window.AuditQuestionByProcessPaginationData);
+
+    // Handle response button clicks
+    $(document).ready(function() {
+        $('.btn-response').on('click', function() {
+            var $this = $(this);
+            var $buttons = $this.closest('.response-buttons');
+
+            // Remove active class from all buttons in this group
+            $buttons.find('.btn-response').removeClass('active');
+
+            // Add active class to clicked button
+            $this.addClass('active');
+
+            // Check the radio input
+            $this.find('input[type="radio"]').prop('checked', true);
+        });
+    });
+</script>

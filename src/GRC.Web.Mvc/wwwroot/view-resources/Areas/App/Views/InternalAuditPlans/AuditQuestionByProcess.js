@@ -27,7 +27,7 @@
             previousSubClauseId = parseInt($("#OldChecklistSubClauseId").val()) || 0;
             currentProcessId = parseInt($("#OrganizationProcessId").val()) || 0;
             previousProcessId = parseInt($("#OldOrganizationProcessId").val()) || 0;
-            console.log('âœ… Process-based audit initialized:', { currentSubClauseId, previousSubClauseId, currentProcessId, previousProcessId });
+            console.log('✅ Process-based audit initialized:', { currentSubClauseId, previousSubClauseId, currentProcessId, previousProcessId });
         });
 
         var config = {
@@ -38,36 +38,95 @@
             extraPlugins: 'switchbar'
         };
 
-        // Initialize tabs
-        $('#parentHorizontalTab').easyResponsiveTabs({
-            type: 'default',
-            width: 'auto',
-            fit: true,
-            useHash: false,
-            history: true,
-            closed: 'accordion',
-            tabidentify: 'hor_1',
-            activate: function (event) {
-                var $tab = $(this);
-                var $info = $('#nested-tabInfo');
-                var $name = $('span', $info);
-                $name.text($tab.text());
-                $info.show();
-            }
-        });
+        // ====================================================================
+        // TAB CLICK HANDLERS - Custom tab system (no plugin)
+        // ====================================================================
+        function initializeCustomTabs() {
+            console.log('Initializing custom tab system for Process-based audit...');
 
-        $('.ChildVerticalTab').easyResponsiveTabs({
-            type: 'vertical',
-            width: 'auto',
-            fit: true,
-            useHash: false,
-            history: true,
-            tabidentify: 'ver_1',
-            activetab_bg: '#fff',
-            inactive_bg: '#F5F5F5',
-            active_border_color: '#c1c1c1',
-            active_content_border_color: '#5AB1D0'
-        });
+            // Horizontal tabs (Process tabs)
+            $('.horizontal-nav .nav-link').on('click', function (e) {
+                e.preventDefault();
+                var $this = $(this);
+                var target = $this.data('tab-target');
+                var processId = $this.data('process-id');
+
+                console.log('Process tab clicked:', { target: target, processId: processId });
+
+                // Update active state
+                $('.horizontal-nav .nav-link').removeClass('active');
+                $this.addClass('active');
+
+                // Show target content
+                $('.horizontal-tab-content .tab-pane').removeClass('active');
+                $(target).addClass('active');
+
+                // Update hidden field for process ID
+                $('#OrganizationProcessId').val(processId);
+                currentProcessId = processId;
+
+                // Auto-click the first vertical tab (sub-clause) in the new process
+                var $firstSubClause = $(target).find('.vertical-nav .nav-link').first();
+                if ($firstSubClause.length > 0) {
+                    console.log('Auto-clicking first sub-clause in new process');
+                    $firstSubClause.trigger('click');
+                }
+            });
+
+            // Vertical tabs (Sub-clause/Department tabs)
+            $('.vertical-nav .nav-link').on('click', function (e) {
+                e.preventDefault();
+                var $this = $(this);
+                var target = $this.data('tab-target');
+                var processId = $this.data('process-id');
+                var departmentId = $this.data('department-id');
+                var departmentName = $this.data('department-name');
+
+                console.log('Sub-clause tab clicked:', {
+                    target: target,
+                    processId: processId,
+                    departmentId: departmentId,
+                    departmentName: departmentName
+                });
+
+                // Update active state within this vertical nav
+                $this.closest('.vertical-nav').find('.nav-link').removeClass('active');
+                $this.addClass('active');
+
+                // Show target content within this vertical tab content area
+                $this.closest('.vertical-tabs-container').find('.vertical-tab-content .tab-pane').removeClass('active');
+                $(target).addClass('active');
+
+                // Update hidden fields
+                $('#ChecklistSubClauseId').val(departmentId);
+                $('#SubClauseText').val(departmentName);
+                $('#OrganizationProcessId').val(processId);
+                currentSubClauseId = departmentId;
+                currentProcessId = processId;
+
+                // Load questions for this sub-clause via AJAX
+                console.log('Loading questions for process:', processId, 'sub-clause:', departmentId);
+                loadFirstQuestion(processId, departmentId);
+            });
+
+            console.log('Custom tabs initialized successfully');
+        }
+
+        // Helper function to load first question when tab is clicked
+        function loadFirstQuestion(processId, subClauseId) {
+            console.log('loadFirstQuestion called with:', { processId: processId, subClauseId: subClauseId });
+
+            // Update global state
+            currentProcessId = processId;
+            currentSubClauseId = subClauseId;
+            currentPage = 1;
+
+            // Call navigateToPage with page 1
+            navigateToPage(1);
+        }
+
+        // Initialize custom tabs (new system without plugin)
+        initializeCustomTabs();
 
         // ====================================================================
         // INITIAL PAGE LOAD - Load first question of first process/sub-clause
@@ -76,37 +135,33 @@
             console.log('Document ready - loading first question (Process-Based)');
 
             // Small delay to ensure DOM is fully rendered
-            setTimeout(function() {
-                // Get the first process (master clause) that's active or the first one
-                var firstProcess = $('.OuterUl li.resp-tab-active').first();
+            setTimeout(function () {
+                // Get the first process tab (using new custom tab selectors)
+                var firstProcess = $('.horizontal-nav .nav-link.active').first();
                 if (firstProcess.length === 0) {
-                    firstProcess = $('.OuterUl li').first();
+                    firstProcess = $('.horizontal-nav .nav-link').first();
                 }
 
                 if (firstProcess.length > 0) {
-                    var processId = parseInt(firstProcess.attr('id')) || 0;
+                    var processId = parseInt(firstProcess.data('process-id')) || 0;
 
                     if (!processId) {
-                        console.error('CRITICAL: First process tab has invalid ID:', firstProcess.attr('id'));
+                        console.error('CRITICAL: First process tab has invalid process-id:', firstProcess.data('process-id'));
                         abp.message.error('Unable to load audit questions. Invalid process ID.');
                         return;
                     }
 
-                    // Find first sub-clause under this process
-                    var firstSubClause = $("#InnerUl-" + processId + " li").first();
+                    // Find first sub-clause under this process (in the active tab pane)
+                    var processTabId = firstProcess.data('tab-target');
+                    var firstSubClause = $(processTabId + ' .vertical-nav .nav-link').first();
 
                     if (firstSubClause.length > 0) {
-                        $("#InnerUl-" + processId).css({ 'height': '500px', 'overflow-y': 'scroll' });
-
-                        // Parse sub-clause ID from tab ID (format: processId-something-subClauseId)
-                        var tabId = firstSubClause.attr('id');
-                        console.log('First sub-clause tab ID:', tabId);
-
-                        var ids = tabId.split("-");
-                        var subClauseId = parseInt(ids[2]) || 0;
+                        // Get sub-clause ID from data attribute
+                        var subClauseId = parseInt(firstSubClause.data('department-id')) || 0;
+                        console.log('First sub-clause:', { processId: processId, subClauseId: subClauseId });
 
                         if (!subClauseId) {
-                            console.error('CRITICAL: First sub-clause has invalid ID format:', tabId, 'Parsed:', ids);
+                            console.error('CRITICAL: First sub-clause has invalid department-id:', firstSubClause.data('department-id'));
                             abp.message.error('Unable to load audit questions. Invalid sub-clause ID format.');
                             return;
                         }
@@ -227,8 +282,8 @@
               - Prevents conflicts when switching between tabs
 
            === renderPageButton(pageNum) - Line 334 ===
-           1. Checks: if pageNum === currentPage â†’ Blue button (active)
-           2. Checks: if pageNum in answeredPages â†’ Green button with checkmark
+           1. Checks: if pageNum === currentPage → Blue button (active)
+           2. Checks: if pageNum in answeredPages → Green button with checkmark
            3. Otherwise: Gray button (unanswered)
            4. Returns HTML for button
 
@@ -362,12 +417,11 @@
             debugger
             console.log('renderPaginationControls (Process) called - currentPage:', currentPage, 'totalPages:', totalPages);
 
-            // Always read current process and sub-clause IDs from hidden fields
-            var currentProcessIdFromField = parseInt($("#OrganizationProcessId").val()) || 0;
-            var currentSubClauseIdFromField = parseInt($("#ChecklistSubClauseId").val()) || 0;
+            // Use global currentProcessId and currentSubClauseId (set from paginationData)
+            console.log('Using IDs from globals:', { currentProcessId: currentProcessId, currentSubClauseId: currentSubClauseId });
 
             // Use process+sub-clause-specific pagination container ID
-            var paginationButtonsId = '#paginationButtons' + currentProcessIdFromField + '_' + currentSubClauseIdFromField;
+            var paginationButtonsId = '#paginationButtons' + currentProcessId + '_' + currentSubClauseId;
             console.log('Pagination container ID:', paginationButtonsId, 'exists:', $(paginationButtonsId).length);
 
             var paginationHtml = '';
@@ -424,12 +478,16 @@
             }
 
             console.log('Generated HTML length:', paginationHtml.length);
-            console.log('First 200 chars of HTML:', paginationHtml.substring(0, 200));
+            console.log('First 200 chars of HTML:', paginationHtml ? paginationHtml.substring(0, 200) : 'N/A');
 
             // Update pagination container (process+sub-clause-specific)
-            $(paginationButtonsId).html(paginationHtml);
-
-            console.log('After setting HTML, pagination content:', $(paginationButtonsId).html().substring(0, 200));
+            if ($(paginationButtonsId).length > 0) {
+                $(paginationButtonsId).html(paginationHtml);
+                var currentHtml = $(paginationButtonsId).html();
+                console.log('After setting HTML, pagination content:', currentHtml ? currentHtml.substring(0, 200) : 'N/A');
+            } else {
+                console.error('Pagination container not found:', paginationButtonsId);
+            }
         }
 
         // Function to render individual page button
@@ -516,7 +574,7 @@
 
             // Validate required fields (in view mode, planId and internalAuditPlanChecklistId are optional)
             if (!subClauseId || !processId) {
-                console.error('âŒ VALIDATION FAILED: subClauseId or processId is missing or 0');
+                console.error('❌ VALIDATION FAILED: subClauseId or processId is missing or 0');
                 console.error('Hidden field values:', {
                     '#ChecklistSubClauseId': $("#ChecklistSubClauseId").val(),
                     '#OrganizationProcessId': $("#OrganizationProcessId").val()
@@ -526,14 +584,14 @@
             }
 
             if (!isViewMode && (!planId || !internalAuditPlanChecklistId)) {
-                console.error('âŒ VALIDATION FAILED: In EDIT mode but missing planId or internalAuditPlanChecklistId');
+                console.error('❌ VALIDATION FAILED: In EDIT mode but missing planId or internalAuditPlanChecklistId');
                 console.error('Edit mode requires planId and internalAuditPlanChecklistId');
                 console.error('Current values:', { planId: planId, internalAuditPlanChecklistId: internalAuditPlanChecklistId, isViewMode: isViewMode });
                 abp.message.error('Missing required fields for navigation: planId or checklistId missing (edit mode)');
                 return;
             }
 
-            console.log('âœ… Validation passed - proceeding with navigation');
+            console.log('✅ Validation passed - proceeding with navigation');
 
             // Set navigation lock
             isNavigating = true;
@@ -627,10 +685,16 @@
 
                 // Initialize CKEDITOR for this specific textarea
                 try {
+                    // Detect RTL mode from HTML dir attribute or lang attribute
+                    var isRTL = $('html').attr('dir') === 'rtl' ||
+                               $('html').attr('lang') === 'ar' ||
+                               $('html').attr('lang') === 'ar-SA';
+
                     var editor = CKEDITOR.replace($descriptionField[0], {
-                        height: '100px'
+                        height: '100px',
+                        contentsLangDirection: isRTL ? 'rtl' : 'ltr'  // Set text direction based on page language
                     });
-                    console.log('CKEDITOR initialized successfully for:', descriptionId, 'Editor:', editor);
+                    console.log('CKEDITOR initialized successfully for:', descriptionId, 'Editor:', editor, 'Direction:', isRTL ? 'RTL' : 'LTR');
                 } catch (e) {
                     console.error('Error initializing CKEDITOR:', e);
                 }
@@ -666,22 +730,32 @@
             $("#HasPrevious").val(paginationData.hasPrevious ? "1" : "0");
             $("#HasNext").val(paginationData.hasNext ? "1" : "0");
 
-            // Always read current IDs from hidden fields
-            var currentProcessIdFromField = parseInt($("#OrganizationProcessId").val()) || 0;
-            var currentSubClauseIdFromField = parseInt($("#ChecklistSubClauseId").val()) || 0;
+            // Always read current IDs from paginationData (passed from partial view)
+            var currentProcessIdFromField = paginationData.organizationProcessId;
+            var currentSubClauseIdFromField = paginationData.checklistSubClauseId;
+
+            console.log('IDs from paginationData:', { processId: currentProcessIdFromField, subClauseId: currentSubClauseIdFromField });
 
             if (isViewMode) {
                 // In view mode, render simple pagination without color-coding
                 console.log('View mode - rendering simple pagination without colors');
 
-                // Hide the legend in view mode
-                $("#paginationLegend" + currentProcessIdFromField + "_" + currentSubClauseIdFromField).hide();
+                // Wait for DOM to be ready, then render pagination
+                setTimeout(function() {
+                    // Hide the legend in view mode
+                    $("#paginationLegend" + currentProcessIdFromField + "_" + currentSubClauseIdFromField).hide();
 
-                compliantPages = [];
-                nonCompliantPages = [];
-                notApplicablePages = [];
-                notAuditedPages = [];
-                renderPaginationControls();
+                    compliantPages = [];
+                    nonCompliantPages = [];
+                    notApplicablePages = [];
+                    notAuditedPages = [];
+
+                    // Update global variables so renderPaginationControls uses correct IDs
+                    currentProcessId = currentProcessIdFromField;
+                    currentSubClauseId = currentSubClauseIdFromField;
+
+                    renderPaginationControls();
+                }, 100);
 
                 // Initialize form validation and CKEDITOR
                 var questionId = paginationData.questionId;
@@ -698,23 +772,31 @@
                 var internalAuditPlanChecklistId = $("#InternalAuditPlanChecklistId1").val();
 
                 console.log('Calling loadAnsweredPages with:', { currentProcessId: currentProcessIdFromField, currentSubClauseId: currentSubClauseIdFromField, planId: planId, internalAuditPlanChecklistId: internalAuditPlanChecklistId });
-                debugger;
-                loadAnsweredPages(currentSubClauseIdFromField, currentProcessIdFromField, planId, internalAuditPlanChecklistId, function () {
-                    console.log('Pagination rendered successfully');
-                    // Initialize form validation after pagination is rendered
-                    var questionId = paginationData.questionId;
-                    var _$auditQuestionInformationForm = $('form[name="AuditQuestionInformationsForm' + questionId + '"]');
 
-                    if (_$auditQuestionInformationForm.length > 0) {
-                        _$auditQuestionInformationForm.validate();
+                // Update global variables so loadAnsweredPages and renderPaginationControls use correct IDs
+                currentProcessId = currentProcessIdFromField;
+                currentSubClauseId = currentSubClauseIdFromField;
 
-                        // Initialize CKEDITOR after partial view is fully loaded
-                        initializeCKEditor(currentProcessIdFromField, currentSubClauseIdFromField, _$auditQuestionInformationForm);
+                // Wait for DOM to be ready, then load answered pages
+                setTimeout(function() {
+                    debugger;
+                    loadAnsweredPages(currentSubClauseIdFromField, currentProcessIdFromField, planId, internalAuditPlanChecklistId, function () {
+                        console.log('Pagination rendered successfully');
+                        // Initialize form validation after pagination is rendered
+                        var questionId = paginationData.questionId;
+                        var _$auditQuestionInformationForm = $('form[name="AuditQuestionInformationsForm' + questionId + '"]');
 
-                        // Bind event handlers
-                        bindEventHandlers(questionId, _$auditQuestionInformationForm);
-                    }
-                });
+                        if (_$auditQuestionInformationForm.length > 0) {
+                            _$auditQuestionInformationForm.validate();
+
+                            // Initialize CKEDITOR after partial view is fully loaded
+                            initializeCKEditor(currentProcessIdFromField, currentSubClauseIdFromField, _$auditQuestionInformationForm);
+
+                            // Bind event handlers
+                            bindEventHandlers(questionId, _$auditQuestionInformationForm);
+                        }
+                    });
+                }, 100);
             }
         });
 
@@ -780,7 +862,7 @@
                     if (newProcessId == currentProcessIdFromField && newSubClauseId == currentSubClauseIdFromField) {
                         console.log('Same process+sub-clause already loaded, skipping');
                         console.log('Comparison: newProcessId', newProcessId, '== currentProcessIdFromField', currentProcessIdFromField,
-                                   '&& newSubClauseId', newSubClauseId, '== currentSubClauseIdFromField', currentSubClauseIdFromField);
+                            '&& newSubClauseId', newSubClauseId, '== currentSubClauseIdFromField', currentSubClauseIdFromField);
                         return;
                     }
 
@@ -876,7 +958,7 @@
             if (newProcessId == currentProcessIdFromField && newSubClauseId == currentSubClauseIdFromField) {
                 console.log('Same process+sub-clause clicked, skipping reload');
                 console.log('Comparison: newProcessId', newProcessId, '== currentProcessIdFromField', currentProcessIdFromField, '&&',
-                           'newSubClauseId', newSubClauseId, '== currentSubClauseIdFromField', currentSubClauseIdFromField);
+                    'newSubClauseId', newSubClauseId, '== currentSubClauseIdFromField', currentSubClauseIdFromField);
                 return;
             }
 

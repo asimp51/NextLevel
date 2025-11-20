@@ -12,7 +12,7 @@ namespace GRC.Web.Areas.App.Models.AuditQuestions
         public int ChecklistSubClauseId { get; set; }
         public int InternalAuditPlanChecklistId { get; set; }
 
-        public int? OrganizationProessId { get; set; }
+        public int? OrganizationProcessId { get; set; }
 
         public int CLQ { get; set; }
         public int CLC { get; set; }
@@ -28,6 +28,10 @@ namespace GRC.Web.Areas.App.Models.AuditQuestions
         public decimal ProgressPercent { get; set; }
         public int TotalAnswered { get; set; }
         public decimal CompletionPercent { get; set; }
+
+        // JSON-based checklist properties
+        public string QuestionGuid { get; set; }
+        public bool SaveToJson { get; set; }
 
         public bool IsEditMode => AuditQuestion.Id.HasValue;
     }

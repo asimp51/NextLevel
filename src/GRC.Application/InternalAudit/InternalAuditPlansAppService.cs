@@ -41,6 +41,7 @@ using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Hosting;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -182,23 +183,159 @@ namespace GRC.InternalAudit
             int CLC = 1,
             int PageNumber = 1)
         {
-            var parameters = new SqlParameter[] {
-                new SqlParameter("@PageNumber", PageNumber),
-                new SqlParameter("@ChecklistSubClauseId", ChecklistSubClauseId),
-                new SqlParameter("@PlanId", PlanId),
-                new SqlParameter("@InternalAuditPlanChecklistId", InternalAuditPlanChecklistId),
-                new SqlParameter("@Id", id)
-            };
+            // Check if this is a JSON-based checklist
+            var auditChecklist = await _internalAuditPlanChecklistRepository.FirstOrDefaultAsync(InternalAuditPlanChecklistId);
 
-            var data = await _storeProcedureRepository.GetStoreProcedureService(
-                "sp_AddEditQuestionForClause",
-                parameters
-            );
+            if (auditChecklist != null && !string.IsNullOrEmpty(auditChecklist.JsonData))
+            {
+                // JSON-based question retrieval
+                return await GetQuestionFromJsonForClause(auditChecklist.JsonData, ChecklistSubClauseId, PageNumber, InternalAuditPlanChecklistId);
+            }
+            else
+            {
+                // Table-based question retrieval (backward compatibility)
+                var parameters = new SqlParameter[] {
+                    new SqlParameter("@PageNumber", PageNumber),
+                    new SqlParameter("@ChecklistSubClauseId", ChecklistSubClauseId),
+                    new SqlParameter("@PlanId", PlanId),
+                    new SqlParameter("@InternalAuditPlanChecklistId", InternalAuditPlanChecklistId),
+                    new SqlParameter("@Id", id)
+                };
 
-            var output = MapToOutputClause(data);
+                var data = await _storeProcedureRepository.GetStoreProcedureService(
+                    "sp_AddEditQuestionForClause",
+                    parameters
+                );
+
+                var output = MapToOutputClause(data);
+                return output;
+            }
+        }
+
+        /// <summary>
+        /// Get question from JSON for clause-based checklist
+        /// </summary>
+        private async Task<GetChecklistQuestionForEditOutput> GetQuestionFromJsonForClause(string jsonData, int subClauseId, int pageNumber, int internalAuditPlanChecklistId)
+        {
+            var output = new GetChecklistQuestionForEditOutput();
+
+            try
+            {
+                var checklistResponse = Newtonsoft.Json.JsonConvert.DeserializeObject<ChecklistResponse>(jsonData);
+
+                // Single pass to find question and count answers
+                var (currentQuestion, totalQuestions, answeredCount, subClauseGuid) =
+                    FindClauseQuestionAndCountAnswers(checklistResponse, subClauseId, pageNumber);
+
+                if (currentQuestion == null)
+                    return output;
+
+                output.ChecklistQuestion = new CreateOrEditChecklistQuestionDto
+                {
+                    Id = pageNumber,
+                    Question = currentQuestion.QuestionText,
+                    ChecklistSubClauseId = subClauseId,
+                    IsClauseQuestion = true
+                };
+
+                output.AuditQuestion = new CreateOrEditAuditQuestionDto
+                {
+                    QuestionGuid = currentQuestion.Id,
+                    InternalAuditPlanChecklistId = internalAuditPlanChecklistId,
+                    ChecklistSubClauseId = subClauseId,
+                    FindingId = currentQuestion.FindingId,
+                    Description = currentQuestion.Description,
+                    FilePath = currentQuestion.FilePath,
+                    ReportFinding = currentQuestion.ReportFinding
+                };
+
+                // Set pagination and progress info
+                SetPaginationAndProgress(output, pageNumber, totalQuestions, answeredCount, currentQuestion.FindingId);
+            }
+            catch (Exception ex)
+            {
+                Logger.Error("Failed to get question from JSON for clause", ex);
+            }
+
             return output;
         }
 
+        private (Question currentQuestion, int totalQuestions, int answeredCount, string subClauseGuid)
+            FindClauseQuestionAndCountAnswers(ChecklistResponse checklistResponse, int subClauseId, int pageNumber)
+        {
+            Question currentQuestion = null;
+            int totalQuestions = 0;
+            int answeredCount = 0;
+            string subClauseGuid = null;
+            int currentSubClauseIndex = 0;
+
+            // First, find the target subclause and question
+            foreach (var clause in checklistResponse.Clauses)
+            {
+                foreach (var subClause in clause.SubClauses)
+                {
+                    var selectedQuestions = subClause.Questions.Where(q => q.IsClauseSelected).ToList();
+
+                    if (!selectedQuestions.Any())
+                        continue;
+
+                    currentSubClauseIndex++;
+
+                    if (currentSubClauseIndex == subClauseId)
+                    {
+                        totalQuestions = selectedQuestions.Count;
+                        subClauseGuid = subClause.Id;
+
+                        if (pageNumber > 0 && pageNumber <= totalQuestions)
+                        {
+                            currentQuestion = selectedQuestions[pageNumber - 1];
+                        }
+                        break;
+                    }
+                }
+                if (currentQuestion != null) break;
+            }
+
+            // If we found the target, count all answered questions
+            if (currentQuestion != null)
+            {
+                answeredCount = CountAllAnsweredClauseQuestions(checklistResponse);
+            }
+
+            return (currentQuestion, totalQuestions, answeredCount, subClauseGuid);
+        }
+
+        private int CountAllAnsweredClauseQuestions(ChecklistResponse checklistResponse)
+        {
+            int count = 0;
+
+            foreach (var clause in checklistResponse.Clauses)
+            {
+                foreach (var subClause in clause.SubClauses)
+                {
+                    count += subClause.Questions
+                        .Where(q => q.IsClauseSelected && q.FindingId.HasValue)
+                        .Count();
+                }
+            }
+
+            return count;
+        }
+
+        //private void SetPaginationAndProgress(GetChecklistQuestionForEditOutput output, int pageNumber, int totalQuestions, int answeredCount, int? findingId)
+        //{
+        //    output.CurrentPage = pageNumber;
+        //    output.TotalPages = totalQuestions;
+        //    output.HasPrevious = pageNumber > 1;
+        //    output.HasNext = pageNumber < totalQuestions;
+        //    output.PreviousPage = output.HasPrevious ? pageNumber - 1 : 0;
+        //    output.NextPage = output.HasNext ? pageNumber + 1 : 0;
+
+        //    output.IsAnswered = findingId != null;
+        //    output.TotalAnswered = answeredCount;
+        //    output.ProgressPercent = totalQuestions > 0 ? (decimal)answeredCount / totalQuestions * 100 : 0;
+        //    output.CompletionPercent = output.ProgressPercent;
+        //}
 
         //   public async Task<GetChecklistQuestionForEditOutput> AddEditQuestion(int id, int ChecklistSubClauseId, int PlanId,
         //int InternalAuditPlanChecklistId, string flow = "", int CLC = 1)
@@ -374,19 +511,214 @@ namespace GRC.InternalAudit
             int internalAuditPlanChecklistId,
             int planId)
         {
-            var parameters = new SqlParameter[] {
-                new SqlParameter("@PageNumber", pageNumber),
-                new SqlParameter("@ChecklistSubClauseId", checklistSubClauseId),
-                new SqlParameter("@OrganizationProcessId", organizationProcessId),
-                new SqlParameter("@InternalAuditPlanChecklistId", internalAuditPlanChecklistId),
-                new SqlParameter("@PlanId", planId)
-            };
+            // Check if this is a JSON-based checklist
+            var auditChecklist = await _internalAuditPlanChecklistRepository.FirstOrDefaultAsync(internalAuditPlanChecklistId);
 
-            var data = await _storeProcedureRepository.GetStoreProcedureService("sp_AddEditQuestionForProcess", parameters);
-            var output = MapToOutputProcess(data);
+            if (auditChecklist != null && !string.IsNullOrEmpty(auditChecklist.JsonData))
+            {
+                // JSON-based question retrieval
+                // MAPPING: UI organizationProcessId → JSON "departmentId" field (horizontal tab)
+                // MAPPING: UI checklistSubClauseId → JSON "processId" field (vertical tab)
+                return await GetQuestionFromJsonForProcess(
+                    auditChecklist.JsonData,
+                    jsonDepartmentId: organizationProcessId,  // UI horizontal tab → JSON departmentId
+                    jsonProcessId: checklistSubClauseId,      // UI vertical tab → JSON processId
+                    pageNumber,
+                    internalAuditPlanChecklistId);
+            }
+            else
+            {
+                // Table-based question retrieval (backward compatibility)
+                var parameters = new SqlParameter[] {
+                    new SqlParameter("@PageNumber", pageNumber),
+                    new SqlParameter("@ChecklistSubClauseId", checklistSubClauseId),
+                    new SqlParameter("@OrganizationProcessId", organizationProcessId),
+                    new SqlParameter("@InternalAuditPlanChecklistId", internalAuditPlanChecklistId),
+                    new SqlParameter("@PlanId", planId)
+                };
+
+                var data = await _storeProcedureRepository.GetStoreProcedureService("sp_AddEditQuestionForProcess", parameters);
+                var output = MapToOutputProcess(data);
+                return output;
+            }
+        }
+
+        /// <summary>
+        /// Get question from JSON for process-based checklist
+        /// </summary>
+        /// <param name="jsonData">JSON string containing checklist data</param>
+        /// <param name="jsonDepartmentId">
+        /// Value from UI organizationProcessId (horizontal tab showing ProcessName).
+        /// Named to match JSON structure where this value is stored in "departmentId" field.
+        /// In JSON: departments[].departmentId
+        /// </param>
+        /// <param name="jsonProcessId">
+        /// Value from UI checklistSubClauseId (vertical tab showing ClauseName/DepartmentName).
+        /// Named to match JSON structure where this value is stored in "processId" field.
+        /// In JSON: departments[].processes[].processId
+        /// </param>
+        /// <param name="pageNumber">Question page number</param>
+        /// <param name="internalAuditPlanChecklistId">Audit plan checklist ID</param>
+        private async Task<GetChecklistQuestionForEditOutput> GetQuestionFromJsonForProcess(string jsonData, int jsonDepartmentId, int jsonProcessId, int pageNumber, int internalAuditPlanChecklistId)
+        {
+            var output = new GetChecklistQuestionForEditOutput();
+
+            try
+            {
+                // Deserialize once and use strongly typed access
+                var json = Newtonsoft.Json.Linq.JObject.Parse(jsonData);
+                var departments = json["departments"] as Newtonsoft.Json.Linq.JArray;
+
+                if (departments == null)
+                    return output;
+
+                // Single pass to find both current question and count answers
+                var (currentQuestion, totalQuestions, answeredCount) = FindQuestionAndCountAnswers(departments, jsonDepartmentId, jsonProcessId, pageNumber);
+
+                if (currentQuestion == null)
+                    return output;
+
+                // Extract question data
+                string questionGuid = currentQuestion["id"]?.ToString() ?? "";
+                string questionText = currentQuestion["question"]?.ToString() ?? "";
+
+                // Extract audit data
+                var findingIdToken = currentQuestion["findingId"];
+                int? findingId = findingIdToken?.Type == Newtonsoft.Json.Linq.JTokenType.Integer ? (int?)findingIdToken : null;
+                string description = currentQuestion["description"]?.ToString();
+                string filePath = currentQuestion["filePath"]?.ToString();
+                bool reportFinding = currentQuestion["reportFinding"]?.Value<bool>() ?? false;
+
+                // Build output
+                output.ChecklistQuestion = new CreateOrEditChecklistQuestionDto
+                {
+                    Id = pageNumber,
+                    Question = questionText,
+                    ChecklistSubClauseId = jsonProcessId,  // Maps to UI vertical tab (department/subclause)
+                    IsClauseQuestion = false
+                };
+
+                output.AuditQuestion = new CreateOrEditAuditQuestionDto
+                {
+                    QuestionGuid = questionGuid,
+                    InternalAuditPlanChecklistId = internalAuditPlanChecklistId,
+                    ChecklistSubClauseId = jsonProcessId,  // Maps to UI vertical tab (department/subclause)
+                    OrganizationProessId = jsonDepartmentId,  // Maps to UI horizontal tab (process)
+                    FindingId = findingId,
+                    Description = description,
+                    FilePath = filePath,
+                    ReportFinding = reportFinding
+                };
+
+                // Set pagination and progress info
+                SetPaginationAndProgress(output, pageNumber, totalQuestions, answeredCount, findingId);
+            }
+            catch (Exception ex)
+            {
+                Logger.Error("Failed to get question from JSON for process", ex);
+            }
+
             return output;
         }
 
+        /// <summary>
+        /// Finds a specific question and counts answered questions in JSON structure
+        /// </summary>
+        /// <param name="departments">JSON departments array</param>
+        /// <param name="jsonDepartmentId">ID to match against JSON "departmentId" field (horizontal tab in UI)</param>
+        /// <param name="jsonProcessId">ID to match against JSON "processId" field (vertical tab in UI)</param>
+        /// <param name="pageNumber">Question page number to find</param>
+        private (Newtonsoft.Json.Linq.JToken currentQuestion, int totalQuestions, int answeredCount)
+            FindQuestionAndCountAnswers(Newtonsoft.Json.Linq.JArray departments, int jsonDepartmentId, int jsonProcessId, int pageNumber)
+        {
+            Newtonsoft.Json.Linq.JToken currentQuestion = null;
+            int totalQuestions = 0;
+            int answeredCount = 0;
+            bool foundTargetProcess = false;
+
+            foreach (var dept in departments)
+            {
+                // Get departmentId from JSON and compare with jsonDepartmentId parameter
+                int deptId = dept["departmentId"]?.Value<int>() ?? 0;
+                if (deptId != jsonDepartmentId) continue;  // ✅ NOW MATCHES: JSON "departmentId" == parameter "jsonDepartmentId"
+
+                var processes = dept["processes"] as Newtonsoft.Json.Linq.JArray;
+                if (processes == null) continue;
+
+                foreach (var process in processes)
+                {
+                    // Get processId from JSON and compare with jsonProcessId parameter
+                    int procId = process["processId"]?.Value<int>() ?? 0;
+                    if (procId != jsonProcessId) continue;  // ✅ NOW MATCHES: JSON "processId" == parameter "jsonProcessId"
+
+                    var questions = process["questions"] as Newtonsoft.Json.Linq.JArray;
+                    if (questions == null) continue;
+
+                    totalQuestions = questions.Count;
+                    foundTargetProcess = true;
+
+                    // Get current question
+                    if (pageNumber > 0 && pageNumber <= totalQuestions)
+                    {
+                        currentQuestion = questions[pageNumber - 1];
+                    }
+
+                    break;
+                }
+
+                if (foundTargetProcess) break;
+            }
+
+            // If we found the target process, count answers across all departments
+            if (foundTargetProcess)
+            {
+                answeredCount = CountAnsweredQuestions(departments);
+            }
+
+            return (currentQuestion, totalQuestions, answeredCount);
+        }
+
+        private int CountAnsweredQuestions(Newtonsoft.Json.Linq.JArray departments)
+        {
+            int count = 0;
+
+            foreach (var dept in departments)
+            {
+                var processes = dept["processes"] as Newtonsoft.Json.Linq.JArray;
+                if (processes == null) continue;
+
+                foreach (var process in processes)
+                {
+                    var questions = process["questions"] as Newtonsoft.Json.Linq.JArray;
+                    if (questions == null) continue;
+
+                    foreach (var question in questions)
+                    {
+                        if (question["findingId"] != null)
+                        {
+                            count++;
+                        }
+                    }
+                }
+            }
+
+            return count;
+        }
+
+        private void SetPaginationAndProgress(GetChecklistQuestionForEditOutput output, int pageNumber, int totalQuestions, int answeredCount, int? findingId)
+        {
+            output.CurrentPage = pageNumber;
+            output.TotalPages = totalQuestions;
+            output.HasPrevious = pageNumber > 1;
+            output.HasNext = pageNumber < totalQuestions;
+            output.PreviousPage = output.HasPrevious ? pageNumber - 1 : 0;
+            output.NextPage = output.HasNext ? pageNumber + 1 : 0;
+
+            output.IsAnswered = findingId != null;
+            output.TotalAnswered = answeredCount;
+            output.ProgressPercent = totalQuestions > 0 ? (decimal)answeredCount / totalQuestions * 100 : 0;
+            output.CompletionPercent = output.ProgressPercent;
+        }
         // NEW METHOD: Get answered questions for Process-based audits
         public async Task<AnsweredPagesStatusDto> GetAnsweredQuestionsForProcess(
             int checklistSubClauseId,
@@ -394,58 +726,139 @@ namespace GRC.InternalAudit
             int internalAuditPlanChecklistId,
             int planId)
         {
-            var parameters = new SqlParameter[] {
-                new SqlParameter("@ChecklistSubClauseId", checklistSubClauseId),
-                new SqlParameter("@OrganizationProcessId", organizationProcessId),
-                new SqlParameter("@InternalAuditPlanChecklistId", internalAuditPlanChecklistId),
-                new SqlParameter("@PlanId", planId)
-            };
+            // Check if this is a JSON-based checklist
+            var auditChecklist = await _internalAuditPlanChecklistRepository.FirstOrDefaultAsync(internalAuditPlanChecklistId);
 
-            // Get three result sets: Compliant (FindingId=1), NonCompliant (FindingId=2), and OtherFindings (FindingId=other)
-          
-            var (compliantData, nonCompliantData, notApplicableData, notAuditedData) = await _storeProcedureRepository.GetFourResultSets(
-              "sp_GetAnsweredQuestionsForProcess",
-              parameters
-          );
+            if (auditChecklist != null && !string.IsNullOrEmpty(auditChecklist.JsonData))
+            {
+                // JSON-based: Get answered pages from audit questions table
+                return await GetAnsweredPagesFromJsonForProcess(auditChecklist.JsonData, organizationProcessId, checklistSubClauseId, internalAuditPlanChecklistId);
+            }
+            else
+            {
+                // Table-based (backward compatibility)
+                var parameters = new SqlParameter[] {
+                    new SqlParameter("@ChecklistSubClauseId", checklistSubClauseId),
+                    new SqlParameter("@OrganizationProcessId", organizationProcessId),
+                    new SqlParameter("@InternalAuditPlanChecklistId", internalAuditPlanChecklistId),
+                    new SqlParameter("@PlanId", planId)
+                };
 
+                // Get three result sets: Compliant (FindingId=1), NonCompliant (FindingId=2), and OtherFindings (FindingId=other)
+
+                var (compliantData, nonCompliantData, notApplicableData, notAuditedData) = await _storeProcedureRepository.GetFourResultSets(
+                  "sp_GetAnsweredQuestionsForProcess",
+                  parameters
+              );
+
+                var result = new AnsweredPagesStatusDto();
+
+                // Add compliant pages (Green)
+                if (compliantData != null)
+                {
+                    foreach (var item in compliantData)
+                    {
+                        result.CompliantPages.Add((int)item.PageNumber);
+                    }
+                }
+
+                // Add non-compliant pages (Red)
+                if (nonCompliantData != null)
+                {
+                    foreach (var item in nonCompliantData)
+                    {
+                        result.NonCompliantPages.Add((int)item.PageNumber);
+                    }
+                }
+
+                // Add Not-Applicable pages (Blue)
+                if (notApplicableData != null)
+                {
+                    foreach (var item in notApplicableData)
+                    {
+                        result.NotApplicablePages.Add((int)item.PageNumber);
+                    }
+                }
+                // Add Not-Audited pages (Yellow)
+                if (notAuditedData != null)
+                {
+                    foreach (var item in notAuditedData)
+                    {
+                        result.NotAuditedPages.Add((int)item.PageNumber);
+                    }
+                }
+
+                return result;
+            }
+        }
+
+        /// <summary>
+        /// Get answered pages from JSON for process-based checklist
+        /// Reads FindingId directly from JSON structure instead of database
+        /// </summary>
+        private Task<AnsweredPagesStatusDto> GetAnsweredPagesFromJsonForProcess(string jsonData, int processId, int departmentId, int internalAuditPlanChecklistId)
+        {
             var result = new AnsweredPagesStatusDto();
 
-            // Add compliant pages (Green)
-            if (compliantData != null)
+            try
             {
-                foreach (var item in compliantData)
+                var json = Newtonsoft.Json.JsonConvert.DeserializeObject<dynamic>(jsonData);
+
+                if (json.departments != null)
                 {
-                    result.CompliantPages.Add((int)item.PageNumber);
+                    foreach (var dept in json.departments)
+                    {
+                        int deptId = dept.departmentId != null ? (int)dept.departmentId : 0;
+
+                        if (deptId == departmentId && dept.processes != null)
+                        {
+                            foreach (var process in dept.processes)
+                            {
+                                int procId = process.processId != null ? (int)process.processId : 0;
+
+                                if (procId == processId && process.questions != null)
+                                {
+                                    // Read FindingId directly from JSON for each question
+                                    int pageNum = 1;
+                                    foreach (var question in process.questions)
+                                    {
+                                        int? findingId = question.findingId != null ? (int?)question.findingId : null;
+
+                                        if (findingId.HasValue)
+                                        {
+                                            switch (findingId.Value)
+                                            {
+                                                case 1: // Compliant
+                                                    result.CompliantPages.Add(pageNum);
+                                                    break;
+                                                case 2: // Non-Compliant
+                                                    result.NonCompliantPages.Add(pageNum);
+                                                    break;
+                                                case 3: // Not Audited
+                                                    result.NotAuditedPages.Add(pageNum);
+                                                    break;
+                                                case 4: // Not Applicable
+                                                    result.NotApplicablePages.Add(pageNum);
+                                                    break;
+                                            }
+                                        }
+                                        pageNum++;
+                                    }
+                                    break;
+                                }
+                            }
+                        }
+                        if (result.CompliantPages.Any() || result.NonCompliantPages.Any() ||
+                            result.NotAuditedPages.Any() || result.NotApplicablePages.Any()) break;
+                    }
                 }
+            }
+            catch (Exception ex)
+            {
+                Logger.Error("Failed to get answered pages from JSON for process", ex);
             }
 
-            // Add non-compliant pages (Red)
-            if (nonCompliantData != null)
-            {
-                foreach (var item in nonCompliantData)
-                {
-                    result.NonCompliantPages.Add((int)item.PageNumber);
-                }
-            }
-
-            // Add Not-Applicable pages (Blue)
-            if (notApplicableData != null)
-            {
-                foreach (var item in notApplicableData)
-                {
-                    result.NotApplicablePages.Add((int)item.PageNumber);
-                }
-            }
-            // Add Not-Audited pages (Yellow)
-            if (notAuditedData != null)
-            {
-                foreach (var item in notAuditedData)
-                {
-                    result.NotAuditedPages.Add((int)item.PageNumber);
-                }
-            }
-
-            return result;
+            return Task.FromResult(result);
         }
 
 
@@ -1805,56 +2218,143 @@ namespace GRC.InternalAudit
     int planId,
     int internalAuditPlanChecklistId)
         {
-            var parameters = new SqlParameter[] {
-        new SqlParameter("@ChecklistSubClauseId", checklistSubClauseId),
-        new SqlParameter("@PlanId", planId),
-        new SqlParameter("@InternalAuditPlanChecklistId", internalAuditPlanChecklistId)
-    };
+            // Check if this is a JSON-based checklist
+            var auditChecklist = await _internalAuditPlanChecklistRepository.FirstOrDefaultAsync(internalAuditPlanChecklistId);
 
-            // Get three result sets: Compliant (FindingId=1), NonCompliant (FindingId=2), NotApplicable (FindingId=4) and NotAudited (FindingId=3)
-            var (compliantData, nonCompliantData, notApplicableData,notAuditedData) = await _storeProcedureRepository.GetFourResultSets(
-                "sp_GetAnsweredQuestions",
-                parameters
-            );
+            if (auditChecklist != null && !string.IsNullOrEmpty(auditChecklist.JsonData))
+            {
+                // JSON-based: Get answered pages from audit questions table
+                return await GetAnsweredPagesFromJsonForClause(auditChecklist.JsonData, checklistSubClauseId, internalAuditPlanChecklistId);
+            }
+            else
+            {
+                // Table-based (backward compatibility)
+                var parameters = new SqlParameter[] {
+                    new SqlParameter("@ChecklistSubClauseId", checklistSubClauseId),
+                    new SqlParameter("@PlanId", planId),
+                    new SqlParameter("@InternalAuditPlanChecklistId", internalAuditPlanChecklistId)
+                };
 
+                // Get three result sets: Compliant (FindingId=1), NonCompliant (FindingId=2), NotApplicable (FindingId=4) and NotAudited (FindingId=3)
+                var (compliantData, nonCompliantData, notApplicableData, notAuditedData) = await _storeProcedureRepository.GetFourResultSets(
+                    "sp_GetAnsweredQuestions",
+                    parameters
+                );
+
+                var result = new AnsweredPagesStatusDto();
+
+                // Add compliant pages (Green)
+                if (compliantData != null)
+                {
+                    foreach (var item in compliantData)
+                    {
+                        result.CompliantPages.Add((int)item.PageNumber);
+                    }
+                }
+
+                // Add non-compliant pages (Red)
+                if (nonCompliantData != null)
+                {
+                    foreach (var item in nonCompliantData)
+                    {
+                        result.NonCompliantPages.Add((int)item.PageNumber);
+                    }
+                }
+
+                // Add Not-Applicable pages (Blue)
+                if (notApplicableData != null)
+                {
+                    foreach (var item in notApplicableData)
+                    {
+                        result.NotApplicablePages.Add((int)item.PageNumber);
+                    }
+                }
+                // Add Not-Audited pages (Yellow)
+                if (notAuditedData != null)
+                {
+                    foreach (var item in notAuditedData)
+                    {
+                        result.NotAuditedPages.Add((int)item.PageNumber);
+                    }
+                }
+
+                return result;
+            }
+        }
+
+        /// <summary>
+        /// Get answered pages from JSON for clause-based checklist
+        /// Reads FindingId directly from JSON structure instead of database
+        /// </summary>
+        private Task<AnsweredPagesStatusDto> GetAnsweredPagesFromJsonForClause(string jsonData, int subClauseId, int internalAuditPlanChecklistId)
+        {
             var result = new AnsweredPagesStatusDto();
 
-            // Add compliant pages (Green)
-            if (compliantData != null)
+            try
             {
-                foreach (var item in compliantData)
+                var checklistResponse = Newtonsoft.Json.JsonConvert.DeserializeObject<ChecklistResponse>(jsonData);
+
+                // Find the specific subclause and get answered status from JSON
+                int currentSubClauseIndex = 0;
+
+                foreach (var clause in checklistResponse.Clauses)
                 {
-                    result.CompliantPages.Add((int)item.PageNumber);
+                    foreach (var subClause in clause.SubClauses)
+                    {
+                        var selectedQuestions = new List<Question>();
+                        foreach (var q in subClause.Questions)
+                        {
+                            if (q.IsClauseSelected)
+                            {
+                                selectedQuestions.Add(q);
+                            }
+                        }
+
+                        if (selectedQuestions.Any())
+                        {
+                            currentSubClauseIndex++;
+
+                            if (currentSubClauseIndex == subClauseId)
+                            {
+                                // Read FindingId directly from JSON for each question
+                                int pageNum = 1;
+                                foreach (var question in selectedQuestions)
+                                {
+                                    if (question.FindingId.HasValue)
+                                    {
+                                        switch (question.FindingId.Value)
+                                        {
+                                            case 1: // Compliant
+                                                result.CompliantPages.Add(pageNum);
+                                                break;
+                                            case 2: // Non-Compliant
+                                                result.NonCompliantPages.Add(pageNum);
+                                                break;
+                                            case 3: // Not Audited
+                                                result.NotAuditedPages.Add(pageNum);
+                                                break;
+                                            case 4: // Not Applicable
+                                                result.NotApplicablePages.Add(pageNum);
+                                                break;
+                                        }
+                                    }
+                                    pageNum++;
+                                }
+                                break;
+                            }
+                        }
+                    }
+                    if (result.CompliantPages.Any() || result.NonCompliantPages.Any() ||
+                        result.NotAuditedPages.Any() || result.NotApplicablePages.Any() ||
+                        currentSubClauseIndex >= subClauseId) break;
                 }
+            }
+            catch (Exception ex)
+            {
+                Logger.Error("Failed to get answered pages from JSON for clause", ex);
             }
 
-            // Add non-compliant pages (Red)
-            if (nonCompliantData != null)
-            {
-                foreach (var item in nonCompliantData)
-                {
-                    result.NonCompliantPages.Add((int)item.PageNumber);
-                }
-            }
-
-            // Add Not-Applicable pages (Blue)
-            if (notApplicableData != null)
-            {
-                foreach (var item in notApplicableData)
-                {
-                    result.NotApplicablePages.Add((int)item.PageNumber);
-                }
-            }
-            // Add Not-Audited pages (Yellow)
-            if (notAuditedData != null)
-            {
-                foreach (var item in notAuditedData)
-                {
-                    result.NotAuditedPages.Add((int)item.PageNumber);
-                }
-            }
-
-            return result;
+            return Task.FromResult(result);
         }
 
 
@@ -1872,29 +2372,19 @@ namespace GRC.InternalAudit
                 // New JSON-based system
                 try
                 {
-                    var jsonData = Newtonsoft.Json.JsonConvert.DeserializeObject<DepartmentResponse>(checklistDetail.JsonData);
+                    var jsonData = Newtonsoft.Json.JsonConvert.DeserializeObject<dynamic>(checklistDetail.JsonData);
 
-                    var processIds = jsonData.Departments?
-                        .SelectMany(d => d.Processes)
-                        .Select(p => p.ProcessId)
-                        .Distinct()
-                        .ToHashSet() ?? new HashSet<int>();
-                   
-                    // Load process details from BIProcess table (used in new system)
-                    if (processIds.Any())
-                    {
-                        var result = await _biProcessRepository.GetAll()
-                            .Where(p => processIds.Contains(p.Id))
-                            .Select(p => new OrganizationProcessDto
-                            {
-                                Id = p.Id,
-                                OrganizationProcessName = p.Title
-                            })
-                            .OrderBy(x => x.Id)
-                            .ToListAsync();
+                    // Directly extract departments from JSON
+                    var departments = ((IEnumerable<dynamic>)jsonData.departments ?? Enumerable.Empty<dynamic>())
+                        .Select(d => new OrganizationProcessDto
+                        {
+                            Id = (int)d.departmentId,
+                            OrganizationProcessName = (string)d.departmentName
+                        })
+                        .OrderBy(d => d.Id)
+                        .ToList();
 
-                        return result;
-                    }
+                    return departments;
                 }
                 catch (Exception)
                 {
@@ -2201,7 +2691,7 @@ namespace GRC.InternalAudit
                                 var quesDto = new QuesDto
                                 {
                                     QId = questionId++,
-                                    Question = question.QuestionText
+                                    Question = question.Question
                                 };
                                 clauseDto.Questions.Add(quesDto);
                             }
@@ -2266,12 +2756,12 @@ namespace GRC.InternalAudit
             [JsonProperty("departments")]
             public List<DepartmentDto> Departments { get; set; }
         }
-        public class OrganizationPDto
-        {
-            public int ProcessId { get; set; }
-            public string ProcessName { get; set; }
-            public List<ClausesDto> SubClause { get; set; }
-        }
+        //public class OrganizationPDto
+        //{
+        //    public int ProcessId { get; set; }
+        //    public string ProcessName { get; set; }
+        //    public List<ClausesDto> SubClause { get; set; }
+        //}
 
        
 
@@ -2289,6 +2779,9 @@ namespace GRC.InternalAudit
 
         public class Clause
         {
+            [JsonProperty("id")]
+            public string Id { get; set; }
+
             [JsonProperty("mainClause")]
             public string MainClause { get; set; }
 
@@ -2298,6 +2791,9 @@ namespace GRC.InternalAudit
 
         public class SubClause
         {
+            [JsonProperty("id")]
+            public string Id { get; set; }
+
             [JsonProperty("subClause")]
             public string SubClauseName { get; set; }
 
@@ -2307,11 +2803,27 @@ namespace GRC.InternalAudit
 
         public class Question
         {
+            [JsonProperty("id")]
+            public string Id { get; set; }
+
             [JsonProperty("question")]
             public string QuestionText { get; set; }
 
             [JsonProperty("isClauseSelected")]
             public bool IsClauseSelected { get; set; }
+
+            // Audit Answer Data (stored within JSON)
+            [JsonProperty("findingId")]
+            public int? FindingId { get; set; }
+
+            [JsonProperty("description")]
+            public string Description { get; set; }
+
+            [JsonProperty("filePath")]
+            public string FilePath { get; set; }
+
+            [JsonProperty("reportFinding")]
+            public bool ReportFinding { get; set; }
         }
       
         // Add this DTO class inside InternalAuditPlansAppService to represent Department with Processes for JSON deserialization
@@ -2321,6 +2833,10 @@ namespace GRC.InternalAudit
             public int DepartmentId { get; set; }
             [JsonProperty("departmentName")]
             public string DepartmentName { get; set; }
+            public List<ClausesDto> SubClause { get; set; }
+            public string ProcessName { get; set; }
+            public int ProcessId { get; set; }
+            public int PlanchecklistId { get; set; }
 
             [JsonProperty("processes")]
             public List<ProcessDto> Processes { get; set; }
@@ -2335,8 +2851,604 @@ namespace GRC.InternalAudit
             public string ProcessName { get; set; }
 
             [JsonProperty("questions")]
-            public List<Question> Questions { get; set; }
+            public List<QuesDto> Questions { get; set; }
         }
-     
+
+        /// <summary>
+        /// Get checklist data for process-based audit (Department -> Process -> Questions)
+        /// Supports both JSON-based and table-based checklists
+        /// </summary>
+        public async Task<GetChecklistByProcessOutput> GetInternalAuditPlanChecklistByProcessData(GetChecklistByProcessInput input)
+        {
+            var output = new GetChecklistByProcessOutput
+            {
+                Data = new List<OrganizationPDto>(),
+                InternalAuditPlanId = input.AuditPlanId,
+                AuditScheduleId = input.AuditScheduleId,
+                ChecklistType = 2
+            };
+
+            List<int> departmentIds = null;
+            int icId = 0;
+
+            if (!input.IsThere)
+            {
+                // Check if audit checklist already exists
+                var auditCheck = await _internalAuditPlanChecklistRepository.GetAll()
+                    .Where(ac => ac.InternalAuditPlanId == input.AuditPlanId)
+                    .FirstOrDefaultAsync();
+
+                if (auditCheck == null)
+                {
+                    // Parse department IDs
+                    departmentIds = input.DepartmentIds.Split(',').Select(int.Parse).ToList();
+
+                    // Get checklist detail to check for JSON data
+                    var checklistDetail = await _checklistDetailRepository.FirstOrDefaultAsync(input.ChecklistId.Value);
+                    string filteredJsonData = null;
+
+                    if (checklistDetail != null && !string.IsNullOrEmpty(checklistDetail.JsonData))
+                    {
+                        // Filter JSON to only include selected departments
+                        filteredJsonData = FilterJsonByDepartments(checklistDetail.JsonData, departmentIds);
+                    }
+
+                    // Create new InternalAuditPlanChecklist
+                    var ic = new InternalAuditPlanChecklist
+                    {
+                        ChecklistId = input.ChecklistId.Value,
+                        InternalAuditPlanId = input.AuditPlanId.Value,
+                        Type = 2,
+                        Processes = input.DepartmentIds, // Stores department IDs
+                        JsonData = filteredJsonData
+                    };
+
+                    if (AbpSession.TenantId != null)
+                    {
+                        ic.TenantId = (int?)AbpSession.TenantId;
+                    }
+
+                    icId = await _internalAuditPlanChecklistRepository.InsertAndGetIdAsync(ic);
+
+                    // Update audit schedule status to InProgress
+                    var auditSchedule = await _internalAuditScheduleRepository.FirstOrDefaultAsync(input.AuditScheduleId.Value);
+                    if (auditSchedule != null)
+                    {
+                        auditSchedule.Status = (int?)GRC.Status.ModuleStatusNames.Audit.InProgress;
+                        await _internalAuditScheduleRepository.UpdateAsync(auditSchedule);
+                    }
+
+                    await CurrentUnitOfWork.SaveChangesAsync();
+                }
+                else
+                {
+                    icId = auditCheck.Id;
+                    if (!string.IsNullOrEmpty(auditCheck.Processes))
+                    {
+                        departmentIds = auditCheck.Processes.Split(',').Select(int.Parse).ToList();
+                    }
+                }
+            }
+            else
+            {
+                // Get existing audit checklist
+                var iucl = await _internalAuditPlanChecklistRepository.GetAll()
+                    .Where(acId => acId.InternalAuditPlanId == input.AuditPlanId)
+                    .FirstOrDefaultAsync();
+
+                if (iucl != null)
+                {
+                    icId = iucl.Id;
+                    if (!string.IsNullOrEmpty(iucl.Processes))
+                    {
+                        departmentIds = iucl.Processes.Split(',').Select(int.Parse).ToList();
+                    }
+                }
+            }
+
+            output.InternalAuditChecklistId = icId;
+
+            // Get the audit checklist to check for JSON data
+            var auditChecklist = await _internalAuditPlanChecklistRepository.FirstOrDefaultAsync(icId);
+
+            if (auditChecklist != null && !string.IsNullOrEmpty(auditChecklist.JsonData))
+            {
+                // JSON-based system - parse from stored filtered JSON
+                output.Data = GetProcessDataFromJson(auditChecklist.JsonData, icId);
+            }
+            else if (departmentIds != null && departmentIds.Any())
+            {
+                // Old table-based system (backward compatibility)
+                output.Data = await GetProcessDataFromTables(input.AuditPlanId.Value, departmentIds, icId);
+            }
+            else
+            {
+                // Fallback: get all data without department filter
+                output.Data = await GetProcessDataFromTablesNoFilter(input.AuditPlanId.Value, icId);
+            }
+
+            return output;
+        }
+
+        /// <summary>
+        /// Filter JSON data to only include selected departments
+        /// </summary>
+        private string FilterJsonByDepartments(string jsonData, List<int> departmentIds)
+        {
+            try
+            {
+                var json = Newtonsoft.Json.JsonConvert.DeserializeObject<dynamic>(jsonData);
+
+                if (json.departments != null)
+                {
+                    var filteredDepartments = new List<dynamic>();
+
+                    foreach (var dept in json.departments)
+                    {
+                        int deptId = dept.departmentId != null ? (int)dept.departmentId : 0;
+                        if (departmentIds.Contains(deptId))
+                        {
+                            filteredDepartments.Add(dept);
+                        }
+                    }
+
+                    // Create new JSON with only filtered departments
+                    var filteredJson = new
+                    {
+                        clauses = json.clauses,
+                        departments = filteredDepartments
+                    };
+
+                    return Newtonsoft.Json.JsonConvert.SerializeObject(filteredJson);
+                }
+
+                return jsonData;
+            }
+            catch (Exception ex)
+            {
+                Logger.Error("Failed to filter JSON by departments", ex);
+                return jsonData;
+            }
+        }
+
+        /// <summary>
+        /// Get process data from JSON structure (Department -> Process -> Questions)
+        /// </summary>
+        private List<OrganizationPDto> GetProcessDataFromJson(string jsonData, int planChecklistId)
+        {
+            var result = new List<OrganizationPDto>();
+
+            try
+            {
+                var json = Newtonsoft.Json.JsonConvert.DeserializeObject<dynamic>(jsonData);
+
+                if (json.departments != null)
+                {
+                    foreach (var dept in json.departments)
+                    {
+                        int deptId = dept.departmentId != null ? (int)dept.departmentId : 0;
+                        string deptName = dept.departmentName?.ToString() ?? "";
+
+                        // Check if department already exists in result
+                        var existingDepartment = result.FirstOrDefault(d => d.ProcessId == deptId);
+                        if (existingDepartment == null)
+                        {
+                            existingDepartment = new OrganizationPDto
+                            {
+                                ProcessId = deptId,
+                                ProcessName = deptName,
+                                PlanchecklistId = planChecklistId,
+                                SubClause = new List<ClausesDto>()  // Changed from SubClause to Processes
+                            };
+                            result.Add(existingDepartment);
+                        }
+
+                        if (dept.processes != null)
+                        {
+                            foreach (var process in dept.processes)
+                            {
+                                int processId = process.processId != null ? (int)process.processId : 0;
+                                string processName = process.processName?.ToString() ?? "";
+
+                                // Add process under department
+                                var subclauseDto = new ClausesDto  // Changed from ClausesDto to ProcessDto
+                                {
+                                    ClauseId = processId,
+                                    ClauseName = processName,
+                                    Questions = new List<QuesDto>()
+                                };
+
+                                if (process.questions != null)
+                                {
+                                    int qId = 1;
+                                    foreach (var question in process.questions)
+                                    {
+                                        subclauseDto.Questions.Add(new QuesDto
+                                        {
+                                            QId = qId,
+                                            Question = question.question?.ToString() ?? "",
+                                            QuestionGuid = question.id?.ToString() ?? ""
+                                        });
+                                        qId++;
+                                    }
+                                }
+
+                                existingDepartment.SubClause.Add(subclauseDto);
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.Error("Failed to parse process data from JSON", ex);
+            }
+
+            return result;
+        }
+        /// <summary>
+        /// Get process data from tables (old system) with department filter
+        /// </summary>
+        private async Task<List<OrganizationPDto>> GetProcessDataFromTables(int auditPlanId, List<int> departmentIds, int planChecklistId)
+        {
+            var data = await (from op in _organizationProcessRepository.GetAll()
+                              join clqp in _checklistQuestionOrganizationProcessRepository.GetAll() on op.Id equals clqp.OrganizationProcessId into ps3
+                              from clqp in ps3.DefaultIfEmpty()
+                              join ql in _checklistQuestionRepository.GetAll() on clqp.ChecklistQuestionId equals ql.Id into ps4
+                              from ql in ps4.DefaultIfEmpty()
+                              join sl in _checklistSubClauseRepository.GetAll() on ql.ChecklistSubClauseId equals sl.Id into ps2
+                              from sl in ps2.DefaultIfEmpty()
+                              join cm in _checklistMastersRepository.GetAll() on sl.ChecklistMasterId equals cm.Id into ps1
+                              from cm in ps1.DefaultIfEmpty()
+                              join cl in _internalAuditPlanChecklistRepository.GetAll() on cm.ChecklistDetailId equals cl.ChecklistId into ps5
+                              from cl in ps5.DefaultIfEmpty()
+                              where cl.InternalAuditPlanId == auditPlanId && departmentIds.Contains(op.Id)
+                              group new { cm, sl, clqp, op } by new
+                              {
+                                  planchecklistId = cl.Id,
+                                  checklistid = cm.ChecklistDetailId,
+                                  checkquesId = ql.Id,
+                                  organizationP = op.OrganizationProcessName,
+                                  organiId = op.Id,
+                                  checklistsubId = sl.Id,
+                                  question = ql.Question,
+                                  checllistid = cm.Id,
+                                  checklistclause = cm.MainClauseTitle,
+                                  checklistsub = sl.SubClause
+                              } into grp
+                              orderby grp.Key.organiId
+                              select new
+                              {
+                                  Count = grp.Count(),
+                                  Name = grp.Key.checklistclause,
+                                  Id = grp.Key.checllistid,
+                                  planchecklistId = grp.Key.planchecklistId,
+                                  checkquesId = grp.Key.checkquesId,
+                                  Opid = grp.Key.organiId,
+                                  OrganizationProcess = grp.Key.organizationP,
+                                  Question = grp.Key.question,
+                                  SubName = grp.Key.checklistsub,
+                                  SubId = grp.Key.checklistsubId
+                              }).ToListAsync();
+
+            return BuildOrganizationPList(data, planChecklistId);
+        }
+
+        /// <summary>
+        /// Get process data from tables without department filter (fallback)
+        /// </summary>
+        private async Task<List<OrganizationPDto>> GetProcessDataFromTablesNoFilter(int auditPlanId, int planChecklistId)
+        {
+            var data = await (from op in _organizationProcessRepository.GetAll()
+                              join clqp in _checklistQuestionOrganizationProcessRepository.GetAll() on op.Id equals clqp.OrganizationProcessId into ps3
+                              from clqp in ps3.DefaultIfEmpty()
+                              join ql in _checklistQuestionRepository.GetAll() on clqp.ChecklistQuestionId equals ql.Id into ps4
+                              from ql in ps4.DefaultIfEmpty()
+                              join sl in _checklistSubClauseRepository.GetAll() on ql.ChecklistSubClauseId equals sl.Id into ps2
+                              from sl in ps2.DefaultIfEmpty()
+                              join cm in _checklistMastersRepository.GetAll() on sl.ChecklistMasterId equals cm.Id into ps1
+                              from cm in ps1.DefaultIfEmpty()
+                              join cl in _internalAuditPlanChecklistRepository.GetAll() on cm.ChecklistDetailId equals cl.ChecklistId into ps5
+                              from cl in ps5.DefaultIfEmpty()
+                              where cl.InternalAuditPlanId == auditPlanId
+                              group new { cm, sl, clqp, op } by new
+                              {
+                                  planchecklistId = cl.Id,
+                                  checklistid = cm.ChecklistDetailId,
+                                  checkquesId = ql.Id,
+                                  organizationP = op.OrganizationProcessName,
+                                  organiId = op.Id,
+                                  checklistsubId = sl.Id,
+                                  question = ql.Question,
+                                  checllistid = cm.Id,
+                                  checklistclause = cm.MainClauseTitle,
+                                  checklistsub = sl.SubClause
+                              } into grp
+                              orderby grp.Key.organiId
+                              select new
+                              {
+                                  Count = grp.Count(),
+                                  Name = grp.Key.checklistclause,
+                                  Id = grp.Key.checllistid,
+                                  planchecklistId = grp.Key.planchecklistId,
+                                  checkquesId = grp.Key.checkquesId,
+                                  Opid = grp.Key.organiId,
+                                  OrganizationProcess = grp.Key.organizationP,
+                                  Question = grp.Key.question,
+                                  SubName = grp.Key.checklistsub,
+                                  SubId = grp.Key.checklistsubId
+                              }).ToListAsync();
+
+            return BuildOrganizationPList(data, planChecklistId);
+        }
+
+        /// <summary>
+        /// Build OrganizationPDto list from query results
+        /// </summary>
+        private List<OrganizationPDto> BuildOrganizationPList(dynamic data, int planChecklistId)
+        {
+            var result = new List<OrganizationPDto>();
+
+            var groupedData = ((IEnumerable<dynamic>)data).GroupBy(c => new { c.OrganizationProcess, c.Opid, c.planchecklistId }).ToList();
+
+            foreach (var itm in groupedData)
+            {
+                var ars = new OrganizationPDto
+                {
+                    ProcessName = itm.Key.OrganizationProcess,
+                    ProcessId = itm.Key.Opid,
+                    PlanchecklistId = planChecklistId,
+                    SubClause = new List<ClausesDto>()
+                };
+
+                var subGrouped = ((IEnumerable<dynamic>)itm).GroupBy(c => new { c.SubName, c.SubId });
+
+                foreach (var itm1 in subGrouped)
+                {
+                    var clause = new ClausesDto
+                    {
+                        ClauseName = itm1.Key.SubName,
+                        ClauseId = itm1.Key.SubId,
+                        Questions = new List<QuesDto>()
+                    };
+
+                    foreach (var itm2 in itm1)
+                    {
+                        clause.Questions.Add(new QuesDto
+                        {
+                            QId = itm2.checkquesId,
+                            Question = itm2.Question
+                        });
+                    }
+
+                    ars.SubClause.Add(clause);
+                }
+
+                result.Add(ars);
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Get checklist data for clause-based audit (MainClause -> SubClause -> Questions)
+        /// Supports both JSON-based and table-based checklists
+        /// </summary>
+        public async Task<GetChecklistByClauseOutput> GetInternalAuditPlanChecklistByClauseData(GetChecklistByClauseInput input)
+        {
+            var output = new GetChecklistByClauseOutput
+            {
+                Data = new List<MastersDto>(),
+                InternalAuditPlanId = input.AuditPlanId,
+                AuditScheduleId = input.AuditScheduleId,
+                ChecklistType = 1
+            };
+
+            int icId = 0;
+
+            if (!input.IsThere)
+            {
+                // Check if audit checklist already exists
+                var auditCheck = await _internalAuditPlanChecklistRepository.FirstOrDefaultAsync(ac => ac.InternalAuditPlanId == input.AuditPlanId);
+
+                if (auditCheck == null)
+                {
+                    // Get checklist detail to check for JSON data
+                    var checklistDetail = await _checklistDetailRepository.FirstOrDefaultAsync(input.ChecklistId.Value);
+                    string jsonData = null;
+
+                    if (checklistDetail != null && !string.IsNullOrEmpty(checklistDetail.JsonData))
+                    {
+                        // Copy JSON data to InternalAuditPlanChecklist
+                        jsonData = checklistDetail.JsonData;
+                    }
+
+                    // Create new InternalAuditPlanChecklist
+                    var ic = new InternalAuditPlanChecklist
+                    {
+                        ChecklistId = input.ChecklistId.Value,
+                        InternalAuditPlanId = input.AuditPlanId.Value,
+                        Type = 1,
+                        JsonData = jsonData
+                    };
+
+                    if (AbpSession.TenantId != null)
+                    {
+                        ic.TenantId = (int?)AbpSession.TenantId;
+                    }
+
+                    icId = await _internalAuditPlanChecklistRepository.InsertAndGetIdAsync(ic);
+
+                    // Update audit schedule status to InProgress
+                    if (input.AuditScheduleId.HasValue)
+                    {
+                        var auditSchedule = await _internalAuditScheduleRepository.FirstOrDefaultAsync(input.AuditScheduleId.Value);
+                        if (auditSchedule != null)
+                        {
+                            auditSchedule.Status = (int?)GRC.Status.ModuleStatusNames.Audit.InProgress;
+                            await _internalAuditScheduleRepository.UpdateAsync(auditSchedule);
+                        }
+                    }
+
+                    await CurrentUnitOfWork.SaveChangesAsync();
+                }
+                else
+                {
+                    icId = auditCheck.Id;
+                }
+            }
+            else
+            {
+                // Get existing audit checklist
+                var iucl = await _internalAuditPlanChecklistRepository.GetAll()
+                    .Where(acId => acId.InternalAuditPlanId == input.AuditPlanId)
+                    .FirstOrDefaultAsync();
+
+                if (iucl != null)
+                {
+                    icId = iucl.Id;
+                }
+            }
+
+            output.InternalAuditChecklistId = icId;
+
+            // Get the audit checklist to check for JSON data
+            var auditChecklist = await _internalAuditPlanChecklistRepository.FirstOrDefaultAsync(icId);
+
+            if (auditChecklist != null && !string.IsNullOrEmpty(auditChecklist.JsonData))
+            {
+                // JSON-based system - parse from stored JSON
+                output.Data = GetClauseDataFromJson(auditChecklist.JsonData);
+            }
+            else
+            {
+                // Old table-based system (backward compatibility)
+                output.Data = await GetClauseDataFromTables(input.ChecklistId.Value);
+            }
+
+            return output;
+        }
+
+        /// <summary>
+        /// Get clause data from JSON structure (MainClause -> SubClause -> Questions)
+        /// </summary>
+        private List<MastersDto> GetClauseDataFromJson(string jsonData)
+        {
+            var result = new List<MastersDto>();
+
+            try
+            {
+                var checklistResponse = Newtonsoft.Json.JsonConvert.DeserializeObject<ChecklistResponse>(jsonData);
+
+                int masterId = 1, subId = 1, questionId = 1;
+
+                foreach (var clause in checklistResponse.Clauses)
+                {
+                    var masterDto = new MastersDto
+                    {
+                        MasterId = masterId++,
+                        MasterName = clause.MainClause,
+                        MasterGuid = clause.Id,
+                        Clauses = new List<ClausesDto>()
+                    };
+
+                    foreach (var subClause in clause.SubClauses)
+                    {
+                        // Filter questions where isClauseSelected is true
+                        var selectedQuestions = new List<Question>();
+                        foreach (var q in subClause.Questions)
+                        {
+                            if (q.IsClauseSelected)
+                            {
+                                selectedQuestions.Add(q);
+                            }
+                        }
+
+                        // Only add subclause if it has selected questions
+                        if (selectedQuestions.Any())
+                        {
+                            var clauseDto = new ClausesDto
+                            {
+                                ClauseId = subId++,
+                                ClauseName = subClause.SubClauseName,
+                                ClauseGuid = subClause.Id,
+                                Questions = new List<QuesDto>()
+                            };
+
+                            foreach (var question in selectedQuestions)
+                            {
+                                var quesDto = new QuesDto
+                                {
+                                    QId = questionId++,
+                                    Question = question.QuestionText,
+                                    QuestionGuid = question.Id
+                                };
+                                clauseDto.Questions.Add(quesDto);
+                            }
+
+                            masterDto.Clauses.Add(clauseDto);
+                        }
+                    }
+
+                    // Only add master if it has subclauses with selected questions
+                    if (masterDto.Clauses.Any())
+                    {
+                        result.Add(masterDto);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.Error("Failed to parse clause data from JSON", ex);
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Get clause data from tables (old system)
+        /// </summary>
+        private async Task<List<MastersDto>> GetClauseDataFromTables(int checklistId)
+        {
+            var data = await (from ql in _checklistQuestionRepository.GetAll()
+                              join sl in _checklistSubClauseRepository.GetAll() on ql.ChecklistSubClauseId equals sl.Id
+                              join cm in _checklistMastersRepository.GetAll() on sl.ChecklistMasterId equals cm.Id
+                              where cm.ChecklistDetailId == checklistId && ql.IsClauseQuestion == true
+                              orderby cm.Id, sl.Id, ql.Id
+                              select new
+                              {
+                                  MasterId = cm.Id,
+                                  MasterName = cm.MainClauseTitle,
+                                  SubId = sl.Id,
+                                  SubName = sl.SubClause,
+                                  QuestionId = ql.Id,
+                                  Question = ql.Question
+                              }).ToListAsync();
+
+            // Group and build hierarchy
+            var result = data
+                .GroupBy(x => new { x.MasterId, x.MasterName })
+                .Select(masterGroup => new MastersDto
+                {
+                    MasterId = masterGroup.Key.MasterId,
+                    MasterName = masterGroup.Key.MasterName,
+                    Clauses = masterGroup
+                        .GroupBy(x => new { x.SubId, x.SubName })
+                        .Select(subGroup => new ClausesDto
+                        {
+                            ClauseId = subGroup.Key.SubId,
+                            ClauseName = subGroup.Key.SubName,
+                            Questions = subGroup
+                                .Select(q => new QuesDto
+                                {
+                                    QId = q.QuestionId,
+                                    Question = q.Question
+                                }).ToList()
+                        }).ToList()
+                }).ToList();
+
+            return result;
+        }
+
     }
 }

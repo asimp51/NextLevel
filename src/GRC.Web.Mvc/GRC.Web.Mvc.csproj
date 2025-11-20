@@ -672,8 +672,6 @@
 
   <ItemGroup>
     <Content Remove="wwwroot\Reports\RiskReport.rdlc" />
-    <Content Remove="wwwroot\SmartAdmin1\SimpleKPI\KPIEntry.js" />
-    <Content Remove="wwwroot\SmartAdmin1\SimpleKPI\SimpleKPI.js" />
     <Content Remove="wwwroot\swagger\ui\index.html" />
   </ItemGroup>
 

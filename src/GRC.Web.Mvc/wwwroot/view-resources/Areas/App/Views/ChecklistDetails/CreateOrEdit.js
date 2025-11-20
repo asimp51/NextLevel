@@ -1231,6 +1231,7 @@
             var clauseMap = {}; // mainClause -> subClause -> questions[]
             var currentMainClause = '';
             var currentSubClause = '';
+            var questionId = 0;
 
             $('#checklistTableBody tr').each(function() {
                 var $row = $(this);
@@ -1266,9 +1267,11 @@
                     clauseMap[mainClause][subClause] = [];
                 }
 
-                // Add question with GUID
+                // Add question with id and guid
+                questionId++;
                 clauseMap[mainClause][subClause].push({
-                    id: generateGuid(),
+                    id: questionId,
+                    guid: generateGuid(),
                     question: question,
                     isClauseSelected: isClauseSelected
                 });
@@ -1276,20 +1279,26 @@
 
             // Convert map to array structure
             var clauses = [];
+            var mainClauseId = 0;
             Object.keys(clauseMap).sort().forEach(function(mainClauseKey) {
                 var subClausesMap = clauseMap[mainClauseKey];
                 var subClausesArray = [];
+                var subClauseId = 0;
 
                 Object.keys(subClausesMap).sort().forEach(function(subClauseKey) {
+                    subClauseId++;
                     subClausesArray.push({
-                        id: generateGuid(),
+                        id: subClauseId,
+                        guid: generateGuid(),
                         subClause: subClauseKey,
                         questions: subClausesMap[subClauseKey]
                     });
                 });
 
+                mainClauseId++;
                 clauses.push({
-                    id: generateGuid(),
+                    id: mainClauseId,
+                    guid: generateGuid(),
                     mainClause: mainClauseKey,
                     subClauses: subClausesArray
                 });
@@ -1335,7 +1344,11 @@
                         });
 
                         if (!exists) {
+                            // Get next question id for this process
+                            var nextId = deptMap[deptId][processId].length + 1;
                             deptMap[deptId][processId].push({
+                                id: nextId,
+                                guid: generateGuid(),
                                 question: question
                             });
                         }

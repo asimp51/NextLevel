@@ -96,5 +96,17 @@ namespace GRC.InternalAudit
         Task<object> CheckAuditFinishStatus(int planId, bool isProcess);
         Task<int> InitializePlanChecklist(int auditPlanId, int checklistId, int? auditScheduleId, bool isthere, int? tenantId);
 
+        /// <summary>
+        /// Get checklist data for clause-based audit (MainClause -> SubClause -> Questions)
+        /// Supports both JSON-based and table-based checklists
+        /// </summary>
+        Task<GetChecklistByClauseOutput> GetInternalAuditPlanChecklistByClauseData(GetChecklistByClauseInput input);
+
+        /// <summary>
+        /// Get checklist data for process-based audit (Department -> Process -> Questions)
+        /// Supports both JSON-based and table-based checklists
+        /// </summary>
+        Task<GetChecklistByProcessOutput> GetInternalAuditPlanChecklistByProcessData(GetChecklistByProcessInput input);
+
     }
 }
