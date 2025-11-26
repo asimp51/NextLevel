@@ -240,6 +240,7 @@ var app = app || {};
         }
 
         // Parse date from model (fixes 03/11/2025 parsing issue)
+        // Use this for DATE-ONLY pickers
         var parseDateFromModel = function (dateStr) {
             if (!dateStr || dateStr.trim() === '') return null;
 
@@ -264,6 +265,71 @@ var app = app || {};
             return isNaN(date.getTime()) ? null : date;
         };
 
+        // Parse date+time from model (for enableTime: true pickers)
+        // Handles formats: "dd/MM/yyyy HH:mm", "dd/MM/yyyy HH:mm:ss", "dd/MM/yyyy hh:mm AM/PM"
+        var parseDateTimeFromModel = function (dateStr) {
+            if (!dateStr || dateStr.trim() === '') return null;
+
+            // Split by 'T' or space to separate date and time (with possible AM/PM)
+            var parts = dateStr.includes('T') ? dateStr.split('T') : dateStr.split(' ');
+            var datePart = parts[0].trim();
+            var timeAndAmPm = parts.slice(1).join(' ').trim(); // "13:00 PM" or "13:00"
+
+            // Parse date part (dd/MM/yyyy)
+            if (!datePart.includes('/')) {
+                // Fallback if not in expected format
+                var date = new Date(dateStr);
+                return isNaN(date.getTime()) ? null : date;
+            }
+
+            var dateParts = datePart.split('/');
+            if (dateParts.length !== 3) return null;
+
+            var day = parseInt(dateParts[0], 10);
+            var month = parseInt(dateParts[1], 10) - 1; // JavaScript months are 0-based
+            var year = parseInt(dateParts[2], 10);
+
+            // Validate date
+            if (day < 1 || day > 31 || month < 0 || month > 11 || year < 1000) {
+                return null;
+            }
+
+            // Parse time part if present (HH:mm, HH:mm:ss, or hh:mm AM/PM)
+            var hours = 0, minutes = 0, seconds = 0;
+            if (timeAndAmPm) {
+                // Check for AM/PM
+                var isAM = /AM/i.test(timeAndAmPm);
+                var isPM = /PM/i.test(timeAndAmPm);
+
+                // Remove AM/PM from time string
+                var timePart = timeAndAmPm.replace(/\s*(AM|PM|am|pm)\s*/g, '').trim();
+
+                var timeParts = timePart.split(':');
+                hours = timeParts.length > 0 ? parseInt(timeParts[0], 10) : 0;
+                minutes = timeParts.length > 1 ? parseInt(timeParts[1], 10) : 0;
+                seconds = timeParts.length > 2 ? parseInt(timeParts[2], 10) : 0;
+
+                // Convert 12-hour format to 24-hour format
+                if (isAM || isPM) {
+                    if (isPM && hours !== 12) {
+                        hours += 12; // 1 PM → 13, 2 PM → 14, etc.
+                    } else if (isAM && hours === 12) {
+                        hours = 0; // 12 AM → 0 (midnight)
+                    }
+                }
+
+                // Validate time
+                if (hours < 0 || hours > 23 || minutes < 0 || minutes > 59 || seconds < 0 || seconds > 59) {
+                    hours = 0;
+                    minutes = 0;
+                    seconds = 0;
+                }
+            }
+
+            // Create Date object with both date and time
+            return new Date(year, month, day, hours, minutes, seconds);
+        };
+
         // Initialize each element
         $element.each(function () {
             var $this = $(this);
@@ -272,16 +338,23 @@ var app = app || {};
 
             // Set initial date from model
             if (initialValue) {
+                // Choose appropriate parser based on enableTime setting
+                var parseFunc = elementConfig.enableTime && !elementConfig.noCalendar
+                    ? parseDateTimeFromModel
+                    : parseDateFromModel;
+
                 if (elementConfig.mode === 'range' && initialValue.includes(' - ')) {
+                    // Range picker (with or without time)
                     var parts = initialValue.split(' - ');
-                    var startDate = parseDateFromModel(parts[0]);
-                    var endDate = parseDateFromModel(parts[1]);
+                    var startDate = parseFunc(parts[0]);
+                    var endDate = parseFunc(parts[1]);
 
                     if (startDate && endDate) {
                         elementConfig.defaultDate = [startDate, endDate];
                     }
                 } else if (elementConfig.mode === 'single' && !elementConfig.noCalendar) {
-                    var date = parseDateFromModel(initialValue);
+                    // Single date picker (with or without time)
+                    var date = parseFunc(initialValue);
                     if (date) {
                         elementConfig.defaultDate = date;
                     }
@@ -327,7 +400,8 @@ var app = app || {};
     app.initFlatpickrWithTime = function (selector, options, onChangeCallback) {
         var opts = Object.assign({}, options, {
             enableTime: true,
-            dateFormat: "d/m/Y H:i"
+            dateFormat: "d/m/Y H:i K",
+
         });
         return app.initFlatpickr(selector, opts, onChangeCallback);
     };
@@ -340,7 +414,7 @@ var app = app || {};
             enableTime: true,
             noCalendar: true,
             dateFormat: "H:i",
-            time_24hr: true
+            time_24hr: false
         });
         return app.initFlatpickr(selector, opts, onChangeCallback);
     };

@@ -93,7 +93,7 @@
             // Initialize Flatpickr time picker for Start and End Time (time only, no date)
             app.initFlatpickrTimeOnly(modal.find('#InternalAuditActivity_StartTime,#InternalAuditActivity_EndTime'), {
                 timePicker: true,
-                timePicker24Hour: true,
+                time_24hr: true,
                 dateFormat: 'H:i',
                 mode: 'single',
                 allowInput: true,
@@ -367,9 +367,9 @@
                         $("#department").select2();
 
                         // Initialize Flatpickr time picker
-                        app.initFlatpickrSingle($('#InternalAuditActivity_StartTime,#InternalAuditActivity_EndTime'), {
+                        app.initFlatpickrTimeOnly($('#InternalAuditActivity_StartTime,#InternalAuditActivity_EndTime'), {
                             timePicker: true,
-                            timePicker24Hour: true,
+                            time_24hr: true,
                             dateFormat: 'H:i',
                             mode: 'single',
                             allowInput: true,
@@ -496,15 +496,15 @@
 
                         });
                         $("#department").select2();
-
+                        debugger
                         // Initialize Flatpickr time picker
-                        app.initFlatpickrSingle($('#InternalAuditActivity_StartTime,#InternalAuditActivity_EndTime'), {
+                        app.initFlatpickrTimeOnly(modal.find('#InternalAuditActivity_StartTime,#InternalAuditActivity_EndTime'), {
                             timePicker: true,
-                            timePicker24Hour: true,
+                            time_24hr: true,
                             dateFormat: 'H:i',
                             mode: 'single',
                             allowInput: true,
-                            noCalendar: true
+                            noCalendar: true  // Time picker only, no calendar
                         });
                         getInternalAuditActivities();
 

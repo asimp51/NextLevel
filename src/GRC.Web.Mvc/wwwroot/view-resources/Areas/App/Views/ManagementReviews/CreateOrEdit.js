@@ -10,7 +10,7 @@
 
         // Initialize Flatpickr with time picker
         app.initFlatpickrWithTime('.date-picker', {
-            timePicker24Hour: false,
+            time_24hr: false,
             timePickerIncrement: 15,
             showWeekNumbers: true,
             allowFutureDate: true,
@@ -20,9 +20,9 @@
                 // Update individual date fields
                 var start = selectedDates[0];
                 var end = selectedDates[1];
-
+                debugger
                 // Format dates for hidden fields
-                var formatDate = function(date) {
+                var formatDate = function (date) {
                     var day = String(date.getDate()).padStart(2, '0');
                     var month = String(date.getMonth() + 1).padStart(2, '0');
                     var year = date.getFullYear();
@@ -34,6 +34,7 @@
                     var hoursStr = String(hours).padStart(2, '0');
                     return day + '/' + month + '/' + year + ' ' + hoursStr + ':' + minutes + ' ' + ampm;
                 };
+                debugger
 
                 $("#ManagementReview_StartTime").val(formatDate(start));
                 $("#ManagementReview_EndTime").val(formatDate(end));

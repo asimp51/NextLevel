@@ -1,0 +1,128 @@
+@using GRC.Web.Areas.App.Models.RiskHazards
+@model CreateOrEditRiskHazardModalViewModel
+
+@* Mitigation Controls Repeater - Data from Model.RiskHazard.Mitigation *@
+
+<div id="kt_repeater_3">
+
+    <div data-repeater-list="Repeated">
+
+        <label class="form-label" for="MeetingAgenda_MeetingAgenda">@L("MitigationControls")</label>
+
+        @if (Model.RiskHazard.Mitigation.Count() > 0)
+        {
+            int k = 1;
+            @foreach (var it in Model.RiskHazard.Mitigation)
+            {
+                <div data-repeater-item="">
+                    <input type="hidden" id="MitigationId" name="MitigationId" value="@it.Id" />
+                    <div class="form-row">
+                        <div class="col-md-2 mb-3">
+                            <div class="form-group">
+                                @Html.DropDownList("controlId", new SelectList(Model.MitigationControlList, "Value", "Text", it.ControlId.ToString()), @L("SelectPlease"), new { @class = "form-control" })
+                            </div>
+                        </div>
+                        <div class="col-md-8 mb-3">
+                            <div class="form-group">
+                                <div class="input-group">
+                                    <textarea rows="2" class="form-control" placeholder="" id="description" type="text" name="description">@it.Description</textarea>
+                                    <div class="input-group-append">
+                                        <div data-repeater-delete="" id="@it.Id" class="input-group-text bg-transparent border-left-0">
+                                            <i class="fal fa-trash"></i>
+                                        </div>
+                                        <div class="input-group-text S">
+                                            <div class="custom-control custom-checkbox">
+                                                <input type="checkbox" class="custom-control-input" id="checkmeout@(it.Id)" @Html.Raw(it.TaskAssigned == true ? "checked=\"checked\"" : "") data-Id="@Model.RiskHazard.Id" value="@it.TaskAssigned" @Html.Raw(it.TaskAssigned == true ? "disabled=\"disabled\"" : "") name="taskAssigned" />
+                                                <label class="custom-control-label" for="checkmeout@(it.Id)">Add to task</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="d-flex flex-wrap js-update-hdr-color radiobx">
+                                <div class="col-md-2 custom-control custom-radio radio radiobtn cl1" data-toggle="tooltip" data-placement="auto" title="Weak (33%): The control is implemented but has significant deficiencies. It provides a minimal reduction in risk but is not reliable or consistent.">
+                                    <input type="radio" id="customRadio4@(it.Id)" name="controlLimit" value="3" data-Id="@Model.RiskHazard.Id" class="custom-control-input ctrl" @Html.Raw(it.ControlLimit == 3 ? "checked=\"checked\"" : "")>
+                                    <label class="custom-control-label" for="customRadio4@(it.Id)"></label>
+                                </div>
+
+                                <div class="col-md-2 custom-control custom-radio radio radiobtn cl2" data-toggle="tooltip" data-placement="auto" title="Satisfactory (66%): The control is in place and functioning as intended most of the time. It reduces risk to a considerable extent but may have minor shortcomings.">
+                                    <input type="radio" id="customRadio5@(it.Id)" name="controlLimit" value="2" data-Id="@Model.RiskHazard.Id" class="custom-control-input ctrl" @Html.Raw(it.ControlLimit == 2 ? "checked=\"checked\"" : "")>
+                                    <label class="custom-control-label" for="customRadio5@(it.Id)"></label>
+                                </div>
+
+                                <div class="col-md-2 custom-control custom-radio radio radiobtn cl3" data-toggle="tooltip" data-placement="auto" title="Strong (100%): The control is fully implemented, operates as designed, and consistently manages the risk effectively with no known deficiencies.">
+                                    <input type="radio" id="customRadio6@(it.Id)" name="controlLimit" value="1" data-Id="@Model.RiskHazard.Id" class="custom-control-input ctrl" @Html.Raw(it.ControlLimit == 1 ? "checked=\"checked\"" : "")>
+                                    <label class="custom-control-label" for="customRadio6@(it.Id)"></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                k = k + 1;
+            }
+        }
+        else
+        {
+            <div data-repeater-item="">
+                <input type="hidden" id="MitigationId" name="MitigationId" value="" />
+                <div class="form-row">
+                    <div class="col-md-2 mb-3">
+                        <div class="form-group">
+                            @Html.DropDownList("controlId", new SelectList(Model.MitigationControlList, "Value", "Text", ""), @L("SelectPlease"), new { @class = "form-control" })
+                        </div>
+                    </div>
+                    <div class="col-md-8 mb-3">
+                        <div class="form-group">
+                            <div class="input-group">
+                                <textarea rows="2" class="form-control" placeholder="" id="description" type="text" name="description"></textarea>
+                                <div class="input-group-append">
+                                    <div data-repeater-delete="" id="" class="input-group-text bg-transparent border-left-0">
+                                        <i class="fal fa-trash"></i>
+                                    </div>
+                                    <div class="input-group-text S">
+                                        <div class="custom-control custom-checkbox">
+                                            <input type="checkbox" class="custom-control-input" id="checkmeout" data-Id="@Model.RiskHazard.Id" value="@Model.RiskHazard.Id" name="taskAssigned" />
+                                            <label class="custom-control-label" for="checkmeout">Add to task</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="d-flex flex-wrap js-update-hdr-color radiobx">
+                            <div class="col-md-2 custom-control custom-radio radio radiobtn cl1" data-toggle="tooltip" data-placement="auto" title="Weak (33%)">
+                                <input type="radio" id="customRadio4" name="controlLimit" value="3" data-Id="@Model.RiskHazard.Id" class="custom-control-input ctrl">
+                                <label class="custom-control-label" for="customRadio4"></label>
+                            </div>
+
+                            <div class="col-md-2 custom-control custom-radio radio radiobtn cl2" data-toggle="tooltip" data-placement="auto" title="Satisfactory (66%)">
+                                <input type="radio" id="customRadio5" name="controlLimit" value="2" data-Id="@Model.RiskHazard.Id" class="custom-control-input ctrl">
+                                <label class="custom-control-label" for="customRadio5"></label>
+                            </div>
+
+                            <div class="col-md-2 custom-control custom-radio radio radiobtn cl3" data-toggle="tooltip" data-placement="auto" title="Strong (100%)">
+                                <input type="radio" id="customRadio6" name="controlLimit" value="1" data-Id="@Model.RiskHazard.Id" class="custom-control-input ctrl">
+                                <label class="custom-control-label" for="customRadio6"></label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="row">
+        <div class="col-lg-4">
+            <div data-repeater-create="" class="deletebutton btn btn-sm btn-primary">
+                <i class="la la-plus"></i>@L("Addanothercontrol")
+            </div>
+        </div>
+    </div>
+
+</div>
+
+@* Note: JavaScript for repeater initialization is in _RiskHazard.js *@
