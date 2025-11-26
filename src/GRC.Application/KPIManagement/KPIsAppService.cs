@@ -241,6 +241,7 @@ namespace GRC.KPIManagement
                 // Combine both lists
                 var organizationUnitIds = organizationUnitsClaims.Concat(singleUnitClaims).ToList();
                 var filteredKPIs = _kpiRepository.GetAll()
+                    .AsNoTracking()
                            .Include(e => e.OrganizationUnitFk)
                            .Include(e => e.AssignedToFk)
                            .Include(c => c.KPICategoryFk)
@@ -344,90 +345,185 @@ namespace GRC.KPIManagement
 
         public async Task<PagedResultDto<GetKPIForViewDto>> GetAllRisk(GetAllKPIsInput input)
         {
-            
-                var filteredKPIs = (from k in _kpiRepository.GetAll()
+            var filteredKPIs = (from k in _kpiRepository.GetAll()
+                                 .AsNoTracking()
                        .Include(e => e.OrganizationUnitFk)
                        .Include(e => e.AssignedToFk)
                        .Include(c => c.KPICategoryFk)
                        .Include(e => e.KPIEntries)
-                                    join kr in _kpiRiskRepository.GetAll() on k.Id equals kr.KPIId
-                                    where kr.RiskId == input.RiskId
-                                    select k).AsQueryable();
+                                join kr in _kpiRiskRepository.GetAll() on k.Id equals kr.KPIId
+                                where kr.RiskId == input.RiskId
+                                select k).AsQueryable();
 
+            var pagedAndFilteredKPIs = filteredKPIs
+                .OrderBy(input.Sorting ?? "id asc")
+                .PageBy(input);
 
-                var pagedAndFilteredKPIs = filteredKPIs
-                    .OrderBy(input.Sorting ?? "id asc")
-                    .PageBy(input);
+            var kpIs = from o in pagedAndFilteredKPIs
+                       join o1 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o1.Id into j1
+                       from s1 in j1.DefaultIfEmpty()
+                       join o2 in _lookup_userRepository.GetAll() on o.AssignedTo equals o2.Id into j2
+                       from s2 in j2.DefaultIfEmpty()
+                       join o3 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o3.Id into j3
+                       from s3 in j3.DefaultIfEmpty()
+                       join o4 in _kpiCategoryRepository.GetAll() on o.KPICategoryId equals o4.Id into j4
+                       from s4 in j4.DefaultIfEmpty()
+                       select new
+                       {
+                           o.KPIName,
+                           o.Description,
+                           o.Frequency,
+                           o.Metric,
+                           o.MetricName,
+                           o.Visualization,
+                           o.TargetValue,
+                           o.RAG01,
+                           o.RAG02,
+                           o.RAG03,
+                           o.RAG04,
+                           o.Direction,
+                           Id = o.Id,
+                           CategoryName = s4 == null || s4.Name == null ? "" : s4.Name.ToString(),
+                           OrganizationUnitDisplayName = s1 == null || s1.DisplayName == null ? "" : s1.DisplayName.ToString(),
+                           Fullname = s2 == null || s2.FullName == null ? "" : s2.FullName.ToString(),
+                           o.CreationTime,
+                           o.CreatorUserId,
+                           o.AssignedTo,
+                           CreatorName = s3.FullName,
+                           KPIEntries = o.KPIEntries.OrderBy(e => e.EntryDate).ToList()
+                       };
 
-                var kpIs = from o in pagedAndFilteredKPIs
-                           join o1 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o1.Id into j1
-                           from s1 in j1.DefaultIfEmpty()
-                           join o2 in _lookup_userRepository.GetAll() on o.AssignedTo equals o2.Id into j2
-                           from s2 in j2.DefaultIfEmpty()
-                           join o3 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o3.Id into j3
-                           from s3 in j3.DefaultIfEmpty()
-                           join o4 in _kpiCategoryRepository.GetAll() on o.KPICategoryId equals o4.Id into j4
-                           from s4 in j4.DefaultIfEmpty()
-                           select new
-                           {
+            var totalCount = await filteredKPIs.CountAsync();
+            var dbList = await kpIs.ToListAsync();
+            var results = new List<GetKPIForViewDto>();
 
-                               o.KPIName,
-                               o.Description,
-                               o.Frequency,
-                               o.Metric,
-                               o.MetricName,
-                               o.Visualization,
-                               o.StartValue,
-                               o.TargetValue,
-                               Id = o.Id,
-                               CategoryName = s4 == null || s4.Name == null ? "" : s4.Name.ToString(),
-                               OrganizationUnitDisplayName = s1 == null || s1.DisplayName == null ? "" : s1.DisplayName.ToString(),
-                               Fullname = s2 == null || s2.FullName == null ? "" : s2.FullName.ToString(),
-                               o.CreationTime,
-                               o.CreatorUserId,
-                               o.AssignedTo,
-                               CreatorName = s3.FullName
-                           };
+            foreach (var o in dbList)
+            {
+                // Get current value (latest entry with data)
+                var currentEntry = o.KPIEntries
+                    .Where(e => e.DataValue.HasValue)
+                    .OrderByDescending(e => e.EntryDate)
+                    .FirstOrDefault();
 
-                var totalCount = await filteredKPIs.CountAsync();
+                var currentValue = currentEntry?.DataValue;
+                var targetValue = o.TargetValue;
 
-                var dbList = await kpIs.ToListAsync();
-                var results = new List<GetKPIForViewDto>();
+                // Get previous value (immediately preceding entry with data)
+                var previousValue = GetPreviousValue(o.KPIEntries, currentEntry);
 
-                foreach (var o in dbList)
+                // Calculate progress and trend
+                decimal? progressPercentage = null;
+                decimal? trendPercentage = null;
+                string trendDirection = "stable";
+
+                if (currentValue.HasValue && targetValue.HasValue && targetValue.Value != 0)
                 {
-                    var res = new GetKPIForViewDto()
-                    {
-                        KPI = new KPIDto
-                        {
-
-                            KPIName = o.KPIName,
-                            Description = o.Description,
-                            Frequency = o.Frequency,
-                            Metric = o.Metric,
-                            Visualization = o.Visualization,
-                            StartValue = o.StartValue,
-                            TargetValue = o.TargetValue,
-                            Id = o.Id,
-                            CreationTime = o.CreationTime,
-                            CreatorUserId = o.CreatorUserId,
-                            AssignedTo = o.AssignedTo,
-                            MetricName = o.MetricName
-                        },
-                        OrganizationUnitDisplayName = o.OrganizationUnitDisplayName,
-                        CategoryName = o.CategoryName,
-                        FullName = o.Fullname
-                    };
-
-                    results.Add(res);
+                    progressPercentage = (currentValue.Value / targetValue.Value) * 100;
                 }
 
-                return new PagedResultDto<GetKPIForViewDto>(
-                    totalCount,
-                    results
-                );
-                       
+                if (currentValue.HasValue && previousValue.HasValue && previousValue.Value != 0)
+                {
+                    trendPercentage = ((currentValue.Value - previousValue.Value) / Math.Abs(previousValue.Value)) * 100;
+                    trendDirection = trendPercentage > 0 ? "up" : trendPercentage < 0 ? "down" : "stable";
+                }
 
+                // Determine RAG status
+                var ragStatus = GetRAGStatus(currentValue, targetValue, o.RAG01, o.RAG02, o.RAG03);
+
+                // Prepare chart data (last 24 entries for detailed chart)
+                var chartData = o.KPIEntries
+                    .Where(e => e.DataValue.HasValue)
+                    .OrderBy(e => e.EntryDate)
+                    .Take(24)
+                    .Select(e => new KPIEntryDto
+                    {
+                        EntryDate = e.EntryDate,
+                        DataValue = e.DataValue,
+                        TargetValue = e.TargetValue,
+                        Frequency = e.Frequency
+                    })
+                    .ToList();
+
+                // Prepare sparkline data (last 12 periods)
+                var sparklineData = GetSparklineData(o.KPIEntries, o.Frequency ?? 3);
+
+                var res = new GetKPIForViewDto()
+                {
+                    KPI = new KPIDto
+                    {
+                        KPIName = o.KPIName,
+                        Description = o.Description,
+                        Frequency = o.Frequency,
+                        Metric = o.Metric,
+                        Visualization = o.Visualization,
+                        TargetValue = o.TargetValue,
+                        AssignedTo=o.AssignedTo,
+                        RAG01 = o.RAG01,
+                        RAG02 = o.RAG02,
+                        RAG03 = o.RAG03,
+                        Direction = o.Direction,
+                        Id = o.Id,
+                        MetricName = o.MetricName
+                    },
+                    OrganizationUnitDisplayName = o.OrganizationUnitDisplayName,
+                    CategoryName = o.CategoryName,
+                    FullName = o.Fullname,
+                    ChartData = chartData,
+                    SparklineData = sparklineData,
+                    CurrentValue = currentValue,
+                    PreviousValue = previousValue,
+                    TargetValue = targetValue,
+                    ProgressPercentage = progressPercentage,
+                    TrendPercentage = trendPercentage,
+                    TrendDirection = trendDirection,
+                    RAGStatus = ragStatus
+                };
+
+                results.Add(res);
+            }
+
+            return new PagedResultDto<GetKPIForViewDto>(totalCount, results);
+        }
+
+        private decimal? GetPreviousValue(List<KPIEntry> entries, KPIEntry currentEntry)
+        {
+            if (currentEntry == null) return null;
+
+            return entries
+                .Where(e => e.DataValue.HasValue)
+                .Where(e => e.EntryDate < currentEntry.EntryDate)
+                .OrderByDescending(e => e.EntryDate)
+                .FirstOrDefault()?.DataValue;
+        }
+
+        private string GetRAGStatus(decimal? currentValue, decimal? targetValue, decimal? rag01, decimal? rag02, decimal? rag03)
+        {
+            if (!currentValue.HasValue || !targetValue.HasValue) return "Gray";
+
+            var achievement = (currentValue.Value / targetValue.Value) * 100;
+
+            if (rag01.HasValue && achievement <= rag01) return "Red";
+            if (rag02.HasValue && achievement <= rag02) return "Amber";
+            if (rag03.HasValue && achievement <= rag03) return "Green";
+
+            return "Green";
+        }
+
+        private List<SparklineDataDto> GetSparklineData(List<KPIEntry> entries, int frequency)
+        {
+            // Get last 12 valid entries for sparkline
+            return entries
+                .Where(e => e.DataValue.HasValue)
+                .OrderByDescending(e => e.EntryDate)
+                .Take(12)
+                .OrderBy(e => e.EntryDate)
+                .Select(e => new SparklineDataDto
+                {
+                    Date = e.EntryDate,
+                    Value = e.DataValue.Value,
+                    FormattedDate = e.EntryDate.ToString("MMM dd")
+                })
+                .ToList();
         }
 
         public async Task<List<KPIDto>> GetAllKPI(int? categoryid)

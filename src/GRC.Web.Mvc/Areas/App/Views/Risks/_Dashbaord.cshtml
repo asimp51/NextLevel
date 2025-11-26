@@ -54,6 +54,12 @@
         text-align: center;
     }
 
+    .task-list {
+        max-height: 250px;
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+
     .task-list-item {
         padding: 15px;
         border-bottom: 1px solid #eee;
@@ -124,13 +130,16 @@
 
 <div class="modal-body" id="AuditReportScroll">
 
-    <button type="button" class="btn btn-success ml-2" id="btnExportPDF">
-        <i class="fa fa-file-pdf"></i> @L("ExportToPDF")
-    </button>
-    <button type="button" class="btn btn-info ml-2" id="btnPrint">
-        <i class="fa fa-print"></i> @L("Print")
-    </button>
-    <div class="col-12">
+    <div class="d-flex justify-content-end mb-3">
+        <button type="button" class="btn btn-success ml-2" id="btnExportPDF">
+            <i class="fa fa-file-pdf"></i> @L("ExportToPDF")
+        </button>
+        <button type="button" class="btn btn-secondary ml-2" id="btnPrint">
+            <i class="fa fa-print"></i> @L("Print")
+        </button>
+    </div>
+
+    <div class="col-12 mt-2">
         <div class="card card-custom gutter-b">
             <div class="card-body">
 
@@ -366,231 +375,260 @@
         riskReduction: @Model.RiskReductionPercent
     };
 
-        //     // Initialize ApexCharts Gauges
-        //     var initializeGauges = function () {
-        //         // Control Effectiveness Gauge
-        //         var optionsControl = {
-        //             series: [Math.round(dashboardData.controlEffectiveness)],
-        //             chart: {
-        //                 height: 200,
-        //                 type: 'radialBar',
-        //             },
-        //             plotOptions: {
-        //                 radialBar: {
-        //                     hollow: {
-        //                         size: '60%',
-        //                     },
-        //                     dataLabels: {
-        //                         name: {
-        //                             show: false
-        //                         },
-        //                         value: {
-        //                             fontSize: '28px',
-        //                             formatter: function (val) {
-        //                                 return val + '%';
-        //                             }
-        //                         }
-        //                     }
-        //                 },
-        //             },
-        //             colors: ['#FFC107'],
-        //         };
-        //         var chartControl = new ApexCharts(document.querySelector("#gaugeControl"), optionsControl);
-        //         chartControl.render();
+          //  Initialize ApexCharts Gauges
+            var initializeGauges = function () {
+           //     Control Effectiveness Gauge
+                var optionsControl = {
+                    series: [Math.round(dashboardData.controlEffectiveness)],
+                    chart: {
+                        height: 200,
+                        type: 'radialBar',
+                    },
+                    plotOptions: {
+                        radialBar: {
+                            hollow: {
+                                size: '60%',
+                            },
+                            dataLabels: {
+                                name: {
+                                    show: false
+                                },
+                                value: {
+                                    fontSize: '28px',
+                                    formatter: function (val) {
+                                        return val + '%';
+                                    }
+                                }
+                            }
+                        },
+                    },
+                    colors: ['#FFC107'],
+                };
+                var chartControl = new ApexCharts(document.querySelector("#gaugeControl"), optionsControl);
+                chartControl.render();
 
-        //         // Mitigation Progress Gauge
-        //         var optionsMitigation = {
-        //             series: [Math.round(dashboardData.mitigationProgress)],
-        //             chart: {
-        //                 height: 200,
-        //                 type: 'radialBar',
-        //             },
-        //             plotOptions: {
-        //                 radialBar: {
-        //                     hollow: {
-        //                         size: '60%',
-        //                     },
-        //                     dataLabels: {
-        //                         name: {
-        //                             show: false
-        //                         },
-        //                         value: {
-        //                             fontSize: '28px',
-        //                             formatter: function (val) {
-        //                                 return val + '%';
-        //                             }
-        //                         }
-        //                     }
-        //                 },
-        //             },
-        //             colors: ['#17A2B8'],
-        //         };
-        //         var chartMitigation = new ApexCharts(document.querySelector("#gaugeMitigation"), optionsMitigation);
-        //         chartMitigation.render();
+             //   Mitigation Progress Gauge
+                var optionsMitigation = {
+                    series: [Math.round(dashboardData.mitigationProgress)],
+                    chart: {
+                        height: 200,
+                        type: 'radialBar',
+                    },
+                    plotOptions: {
+                        radialBar: {
+                            hollow: {
+                                size: '60%',
+                            },
+                            dataLabels: {
+                                name: {
+                                    show: false
+                                },
+                                value: {
+                                    fontSize: '28px',
+                                    formatter: function (val) {
+                                        return val + '%';
+                                    }
+                                }
+                            }
+                        },
+                    },
+                    colors: ['#17A2B8'],
+                };
+                var chartMitigation = new ApexCharts(document.querySelector("#gaugeMitigation"), optionsMitigation);
+                chartMitigation.render();
 
-        //         // Risk Reduction Gauge
-        //         var optionsRiskReduction = {
-        //             series: [Math.round(dashboardData.riskReduction)],
-        //             chart: {
-        //                 height: 200,
-        //                 type: 'radialBar',
-        //             },
-        //             plotOptions: {
-        //                 radialBar: {
-        //                     hollow: {
-        //                         size: '60%',
-        //                     },
-        //                     dataLabels: {
-        //                         name: {
-        //                             show: false
-        //                         },
-        //                         value: {
-        //                             fontSize: '28px',
-        //                             formatter: function (val) {
-        //                                 return val + '%';
-        //                             }
-        //                         }
-        //                     }
-        //                 },
-        //             },
-        //             colors: ['#28A745'],
-        //         };
-        //         var chartRiskReduction = new ApexCharts(document.querySelector("#gaugeRiskReduction"), optionsRiskReduction);
-        //         chartRiskReduction.render();
-        //     };
+            //    Risk Reduction Gauge
+                var optionsRiskReduction = {
+                    series: [Math.round(dashboardData.riskReduction)],
+                    chart: {
+                        height: 200,
+                        type: 'radialBar',
+                    },
+                    plotOptions: {
+                        radialBar: {
+                            hollow: {
+                                size: '60%',
+                            },
+                            dataLabels: {
+                                name: {
+                                    show: false
+                                },
+                                value: {
+                                    fontSize: '28px',
+                                    formatter: function (val) {
+                                        return val + '%';
+                                    }
+                                }
+                            }
+                        },
+                    },
+                    colors: ['#28A745'],
+                };
+                var chartRiskReduction = new ApexCharts(document.querySelector("#gaugeRiskReduction"), optionsRiskReduction);
+                chartRiskReduction.render();
+            };
 
-        //     // Initialize ApexCharts
-        //     var initializeCharts = function () {
-        //         // Risk Progression Line Chart
-        //         var optionsProgression = {
-        //             series: [{
-        //                 name: 'Risk Score',
-        //                 data: dashboardData.riskProgression.ScoreValues || []
-        //             }],
-        //             chart: {
-        //                 height: 350,
-        //                 type: 'line',
-        //                 toolbar: {
-        //                     show: true
-        //                 }
-        //             },
-        //             stroke: {
-        //                 width: 3,
-        //                 curve: 'smooth'
-        //             },
-        //             xaxis: {
-        //                 categories: dashboardData.riskProgression.Categories || [],
-        //             },
-        //             colors: ['#007BFF'],
-        //             markers: {
-        //                 size: 6,
-        //                 colors: ['#007BFF', '#FFC107', '#28A745'],
-        //                 strokeColors: '#fff',
-        //                 strokeWidth: 2,
-        //                 hover: {
-        //                     size: 8
-        //                 }
-        //             },
-        //             yaxis: {
-        //                 title: {
-        //                     text: 'Risk Score'
-        //                 }
-        //             },
-        //             tooltip: {
-        //                 y: {
-        //                     formatter: function (val, { seriesIndex, dataPointIndex, w }) {
-        //                         var likelihood = dashboardData.riskProgression.LikelihoodValues[dataPointIndex];
-        //                         var consequence = dashboardData.riskProgression.ConsequenceValues[dataPointIndex];
-        //                         return val + ' (L' + likelihood + ' × C' + consequence + ')';
-        //                     }
-        //                 }
-        //             }
-        //         };
-        //         var chartProgression = new ApexCharts(document.querySelector("#chartRiskProgression"), optionsProgression);
-        //         chartProgression.render();
+        //    Initialize ApexCharts
+            var initializeCharts = function () {
+           //     Risk Progression Line Chart
+           debugger
+                // Helper function to calculate numeric value from formula string
+                function calculateScore(scoreValue) {
+                    if (typeof scoreValue === 'string' && scoreValue.includes('*')) {
+                        var parts = scoreValue.split('*');
+                        return parseInt(parts[0]) * parseInt(parts[1]);
+                    }
+                    return parseInt(scoreValue) || 0;
+                }
 
-        //         // Tasks Breakdown Donut Chart
-        //         var optionsTasks = {
-        //             series: [
-        //                 dashboardData.tasksBreakdown.Completed || 0,
-        //                 dashboardData.tasksBreakdown.InProgress || 0,
-        //                 dashboardData.tasksBreakdown.Pending || 0,
-        //                 dashboardData.tasksBreakdown.Overdue || 0
-        //             ],
-        //             chart: {
-        //                 type: 'donut',
-        //                 height: 350
-        //             },
-        //             labels: ['Completed', 'In Progress', 'Pending', 'Overdue'],
-        //             colors: ['#28A745', '#007BFF', '#FFC107', '#DC3545'],
-        //             legend: {
-        //                 position: 'bottom'
-        //             },
-        //             plotOptions: {
-        //                 pie: {
-        //                     donut: {
-        //                         size: '70%'
-        //                     }
-        //                 }
-        //             },
-        //             responsive: [{
-        //                 breakpoint: 480,
-        //                 options: {
-        //                     chart: {
-        //                         width: 300
-        //                     },
-        //                     legend: {
-        //                         position: 'bottom'
-        //                     }
-        //                 }
-        //             }]
-        //         };
-        //         var chartTasks = new ApexCharts(document.querySelector("#chartTasksBreakdown"), optionsTasks);
-        //         chartTasks.render();
-        //     };
+                // Calculate numeric values from formula strings for chart display
+                var calculatedScores = (dashboardData.riskProgression.scoreValues || []).map(calculateScore);
 
-        //     // Initialize Export/Print buttons
-        //     var initializeExportPrint = function () {
-        //         // Export to PDF functionality
-        //         $('#btnExportPDF').on('click', function () {
-        //             var printContents = $('.card-custom').clone();
-        //             printContents.find('.btn').remove(); // Remove buttons from print
+                var optionsProgression = {
+                    series: [{
+                        name: 'Risk Score',
+                        data: calculatedScores  // Use calculated numeric values [20, 16, 12]
+                    }],
+                    chart: {
+                        height: 200,
+                        type: 'line',
+                        toolbar: {
+                            show: true
+                        }
+                    },
+                    stroke: {
+                        width: 3,
+                        curve: 'smooth'
+                    },
+                    xaxis: {
+                        categories: dashboardData.riskProgression.Categories || [],
+                    },
+                    colors: ['#007BFF'],
+                    markers: {
+                        size: 6,
+                        colors: ['#007BFF', '#FFC107', '#28A745'],
+                        strokeColors: '#fff',
+                        strokeWidth: 2,
+                        hover: {
+                            size: 8
+                        }
+                    },
+                    yaxis: {
+                        title: {
+                            text: 'Risk Score'
+                        }
+                    },
+                    tooltip: {
+                        y: {
+                            formatter: function (val, { seriesIndex, dataPointIndex, w }) {
+                                // Show the original formula string in tooltip
+                                var formulaString = dashboardData.riskProgression.scoreValues[dataPointIndex];
+                                return val + ' (' + formulaString + ')';
+                            }
+                        }
+                    }
+                };
+                var chartProgression = new ApexCharts(document.querySelector("#chartRiskProgression"), optionsProgression);
+                chartProgression.render();
 
-        //             var printWindow = window.open('', '', 'height=800,width=1200');
-        //             printWindow.document.write('<html><head><title>Risk Detail Dashboard</title>');
-        //             printWindow.document.write('<style>');
-        //             printWindow.document.write('body { font-family: Arial, sans-serif; }');
-        //             printWindow.document.write('.kpi-card { border: 1px solid #ddd; padding: 15px; margin: 10px; display: inline-block; border-radius: 8px; }');
-        //             printWindow.document.write('.kpi-value { font-size: 2rem; font-weight: bold; }');
-        //             printWindow.document.write('.kpi-label { font-size: 0.9rem; color: #666; }');
-        //             printWindow.document.write('.heat-map-table { border-collapse: collapse; margin: 20px auto; }');
-        //             printWindow.document.write('.heat-map-table td { border: 1px solid #ddd; padding: 10px; text-align: center; }');
-        //             printWindow.document.write('.task-list-item { border-bottom: 1px solid #eee; padding: 10px; }');
-        //             printWindow.document.write('h4, h5, h6 { color: #333; margin-top: 20px; }');
-        //             printWindow.document.write('</style>');
-        //             printWindow.document.write('</head><body>');
-        //             printWindow.document.write(printContents.html());
-        //             printWindow.document.write('</body></html>');
-        //             printWindow.document.close();
+           //     Tasks Breakdown Donut Chart
+                var optionsTasks = {
+                    series: [
+                        dashboardData.tasksBreakdown.completed || 0,
+                        dashboardData.tasksBreakdown.inProgress || 0,
+                        dashboardData.tasksBreakdown.pending || 0,
+                        dashboardData.tasksBreakdown.overdue || 0
+                    ],
+                    chart: {
+                        type: 'donut',
+                        height: 350
+                    },
+                    labels: ['Completed', 'In Progress', 'Pending', 'Overdue'],
+                    colors: ['#28A745', '#007BFF', '#FFC107', '#DC3545'],
+                    legend: {
+                        position: 'bottom'
+                    },
+                    plotOptions: {
+                        pie: {
+                            donut: {
+                                size: '70%'
+                            }
+                        }
+                    },
+                    responsive: [{
+                        breakpoint: 480,
+                        options: {
+                            chart: {
+                                width: 300
+                            },
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }]
+                };
+                var chartTasks = new ApexCharts(document.querySelector("#chartTasksBreakdown"), optionsTasks);
+                chartTasks.render();
+            };
 
-        //             setTimeout(function () {
-        //                 printWindow.print();
-        //                 printWindow.close();
-        //             }, 500);
-        //         });
+         //   Initialize Export/Print buttons
+            var initializeExportPrint = function () {
+         //       Export to PDF functionality
+                $('#btnExportPDF').on('click', function () {
+                    var printContents = $('.card-custom').clone();
+                    printContents.find('.btn').remove(); 
+                //    Remove buttons from print
 
-        //         // Print functionality
-        //         $('#btnPrint').on('click', function () {
-        //             window.print();
-        //         });
-        //     };
+                    var printWindow = window.open('', '', 'height=800,width=1200');
+                    printWindow.document.write('<html><head><title>Risk Detail Dashboard</title>');
+                    printWindow.document.write('<style>');
+                    printWindow.document.write('body { font-family: Arial, sans-serif; }');
+                    printWindow.document.write('.kpi-card { border: 1px solid #ddd; padding: 15px; margin: 10px; display: inline-block; border-radius: 8px; }');
+                    printWindow.document.write('.kpi-value { font-size: 2rem; font-weight: bold; }');
+                    printWindow.document.write('.kpi-label { font-size: 0.9rem; color: #666; }');
+                    printWindow.document.write('.heat-map-table { border-collapse: collapse; margin: 20px auto; }');
+                    printWindow.document.write('.heat-map-table td { border: 1px solid #ddd; padding: 10px; text-align: center; }');
+                    printWindow.document.write('.task-list-item { border-bottom: 1px solid #eee; padding: 10px; }');
+                    printWindow.document.write('h4, h5, h6 { color: #333; margin-top: 20px; }');
+                    printWindow.document.write('</style>');
+                    printWindow.document.write('</head><body>');
+                    printWindow.document.write(printContents.html());
+                    printWindow.document.write('</body></html>');
+                    printWindow.document.close();
 
-        //     // Initialize all dashboard components
-        //     initializeGauges();
-        //     initializeCharts();
-        //     initializeExportPrint();
+                    setTimeout(function () {
+                        printWindow.print();
+                        printWindow.close();
+                    }, 500);
+                });
 
-         
+             //   Print functionality
+                $('#btnPrint').on('click', function () {
+                    window.print();
+                });
+            };
+
+         //   Initialize all dashboard components
+            $(document).ready(function() {
+                // Initialize gauges and export/print immediately
+                initializeGauges();
+                initializeExportPrint();
+
+                // Wait for modal to be fully shown before initializing charts
+                // This ensures the container has proper dimensions for ApexCharts rendering
+                $('#AuditReportScroll').closest('.modal').on('shown.bs.modal', function() {
+                    initializeCharts();
+                });
+
+                // Fallback: If modal event doesn't fire (non-modal view), use timeout
+                setTimeout(function() {
+                    if ($('#chartProgression').children().length === 0) {
+                        initializeCharts();
+                    }
+                }, 500);
+            });
+
+
 
 
     </script>

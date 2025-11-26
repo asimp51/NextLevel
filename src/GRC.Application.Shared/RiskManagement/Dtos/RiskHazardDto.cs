@@ -44,15 +44,20 @@ namespace GRC.RiskManagement.Dtos
 
         public virtual string CurrentRiskRatingColor { get; set; }
 
-        public virtual int? CurrentRiskMatrixToolId { get; set; }
         public virtual int? CurrentMatrixScore { get; set; }
+
+        public virtual int? BaseMatrixScore { get; set; }
+        public virtual string ResidualMatrixScoreFormula { get; set; }
+        public virtual string CurrentMatrixScoreFormula { get; set; }
+
+        public virtual string BaseMatrixScoreFormula { get; set; }
+        public virtual int? ResidualMatrixScore { get; set; }
+        public virtual int? CurrentRiskMatrixToolId { get; set; }
         public virtual string CurrentMatrixLikelihood { get; set; }
         public virtual string CurrentMatrixConsequences { get; set; }
-        public int? BaseMatrixScore { get; set; }
 		public long? RiskOwner { get; set; }
 		public  bool? TaskAssigned { get; set; }
 
-		public int? ResidualMatrixScore { get; set; }
 		public int? RiskImpactId { get; set; }
 
 		 		 public int? RiskTypeId { get; set; }

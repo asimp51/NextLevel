@@ -413,28 +413,35 @@
             $(document).on('mousedown', '.main-clause-cell, .sub-clause-cell, .question-cell', function(e) {
                 if (e.button !== 0) return; // Only left click
 
-                isDragging = true;
                 dragStartCell = $(this);
 
-                if (e.ctrlKey) {
-                    // Toggle selection with Ctrl
-                    $(this).toggleClass('cell-selected');
-                } else if (e.shiftKey && lastSelectedCell) {
-                    // Range selection with Shift
-                    selectCellRange(lastSelectedCell, $(this));
+                if (e.ctrlKey || e.shiftKey) {
+                    // Only enable dragging and prevent default for Ctrl/Shift clicks
+                    isDragging = true;
+                    e.preventDefault();
+
+                    if (e.ctrlKey) {
+                        // Toggle selection with Ctrl
+                        $(this).toggleClass('cell-selected');
+                    } else if (e.shiftKey && lastSelectedCell) {
+                        // Range selection with Shift
+                        selectCellRange(lastSelectedCell, $(this));
+                    }
                 } else {
+                    // Normal click - allow editing
                     // Check if clicking on already selected cell to unselect
                     if ($(this).hasClass('cell-selected') && $('.cell-selected').length === 1) {
                         $(this).removeClass('cell-selected');
+                        isDragging = false;
                     } else {
                         // Single selection - clear others and select this
                         clearCellSelection();
                         $(this).addClass('cell-selected');
+                        // Don't start dragging immediately - wait for mousemove
+                        isDragging = false;
                     }
                 }
                 lastSelectedCell = $(this);
-
-                e.preventDefault(); // Prevent text selection while dragging
             });
 
             // Mouse move - continue drag selection

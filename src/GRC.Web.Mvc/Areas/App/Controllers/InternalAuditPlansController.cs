@@ -22,6 +22,7 @@ using GRC.QMS.App.InternalAudit;
 using GRC.QMS.App.InternalAudit.Dtos;
 using GRC.QMS.InternalAudit.Question;
 using GRC.QMS.InternalAudit.Question.Dtos;
+using Microsoft.AspNetCore.Http;
 using GRC.Web.Areas.App.Models.AuditQuestions;
 using GRC.Web.Areas.App.Models.ChecklistDetails;
 using GRC.Web.Areas.App.Models.InternalAuditPlans;
@@ -86,9 +87,11 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRepository<OrganizationProcess> _organizationProcessRepository;
         private readonly IRepository<InternalAuditActivityDepartment> _internalAuditActivityDepartmentRepository;
         private readonly IRepository<AuditFinding> _auditFindingRepository;
+        private readonly AuditQuestionJsonAppService _auditQuestionJsonAppService;
 
-        public InternalAuditPlansController(IRepository<AuditFinding> auditFindingRepository,UserManager userManager, IRepository<InternalAuditActivityDepartment> internalAuditActivityDepartmentRepository, IRepository<InternalAuditActivity> internalAuditActivityRepository, IRepository<InternalAuditActivityAuditTeam> internalAuditActivityAuditTeamRepository, IPerRequestSessionCache sessionCache, IUnitOfWorkManager unitOfWorkManager, IRepository<OrganizationProcess> organizationProcessRepository, IRepository<ChecklistQuestionOrganizationProcess> checklistQuestionOrganizationProcessRepository, IRepository<Role> roleRepository, IRepository<UserRole, long> userRoleRepository, IRepository<AuditQuestion> auditQuestionRepository, IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository, IRepository<ChecklistDetail> checklistDetailRepository, IRepository<ChecklistQuestion> checklistQuestionRepository, IRepository<ChecklistSubClause> checklistSubClauseRepository, IRepository<ManagementSystemType> managementSystemTypeRepository, IRepository<ChecklistMaster> checklistMastersRepository, IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository, IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository, IRepository<User, long> userRepository, IRepository<LTAuditType> ltAuditTypeRepository, IRepository<InternalAuditSchedule> internalAuditScheduleRepository, IRepository<InternalAuditPlan> internalAuditPlanRepository, IInternalAuditPlansAppService internalAuditPlansAppService, IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriasRepository, IInternalAuditSchedulesAppService internalAuditSchedulesAppService, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository, IRepository<LTAuditCriteria> ltAuditCriteriaRepository, IRepository<LTAuditType, int> lookup_ltAuditTypeRepository, IManagementReviewsAppService managementReviewsAppService)
+        public InternalAuditPlansController(AuditQuestionJsonAppService auditQuestionJsonAppService, IRepository<AuditFinding> auditFindingRepository,UserManager userManager, IRepository<InternalAuditActivityDepartment> internalAuditActivityDepartmentRepository, IRepository<InternalAuditActivity> internalAuditActivityRepository, IRepository<InternalAuditActivityAuditTeam> internalAuditActivityAuditTeamRepository, IPerRequestSessionCache sessionCache, IUnitOfWorkManager unitOfWorkManager, IRepository<OrganizationProcess> organizationProcessRepository, IRepository<ChecklistQuestionOrganizationProcess> checklistQuestionOrganizationProcessRepository, IRepository<Role> roleRepository, IRepository<UserRole, long> userRoleRepository, IRepository<AuditQuestion> auditQuestionRepository, IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository, IRepository<ChecklistDetail> checklistDetailRepository, IRepository<ChecklistQuestion> checklistQuestionRepository, IRepository<ChecklistSubClause> checklistSubClauseRepository, IRepository<ManagementSystemType> managementSystemTypeRepository, IRepository<ChecklistMaster> checklistMastersRepository, IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository, IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository, IRepository<User, long> userRepository, IRepository<LTAuditType> ltAuditTypeRepository, IRepository<InternalAuditSchedule> internalAuditScheduleRepository, IRepository<InternalAuditPlan> internalAuditPlanRepository, IInternalAuditPlansAppService internalAuditPlansAppService, IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriasRepository, IInternalAuditSchedulesAppService internalAuditSchedulesAppService, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository, IRepository<LTAuditCriteria> ltAuditCriteriaRepository, IRepository<LTAuditType, int> lookup_ltAuditTypeRepository, IManagementReviewsAppService managementReviewsAppService)
         {
+            _auditQuestionJsonAppService = auditQuestionJsonAppService;
             _auditFindingRepository = auditFindingRepository;
             _userManager = userManager;
             _internalAuditPlansAppService = internalAuditPlansAppService;
@@ -1443,6 +1446,328 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_SendEmail");
 
         }
+
+        #region Audit Question JSON Operations
+
+        // ============================================
+        // File Upload Operations
+        // ============================================
+
+        [HttpPost]
+        public async Task<JsonResult> UploadQuestionFile(IFormFile file, int checklistId, int planId, string questionGuid)
+        {
+            try
+            {
+                var input = new UploadQuestionFileInput
+                {
+                    InternalAuditPlanChecklistId = checklistId,
+                    InternalAuditPlanId = planId,
+                    QuestionGuid = questionGuid,
+                    File = file
+                };
+
+                var result = await _auditQuestionJsonAppService.UploadQuestionFile(input);
+                return Json(new { success = true, data = result, message = L("SavedSuccessfully") });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> UploadFindingFile(IFormFile file, int checklistId, int planId, string questionGuid, string findingGuid)
+        {
+            try
+            {
+                var input = new UploadFindingFileInput
+                {
+                    InternalAuditPlanChecklistId = checklistId,
+                    InternalAuditPlanId = planId,
+                    QuestionGuid = questionGuid,
+                    FindingGuid = findingGuid,
+                    File = file
+                };
+
+                var result = await _auditQuestionJsonAppService.UploadFindingFile(input);
+                return Json(new { success = true, data = result, message = L("SavedSuccessfully") });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> UploadCommunicationFile(IFormFile file, int checklistId, int planId, string questionGuid, string chatGuid)
+        {
+            try
+            {
+                var input = new UploadCommunicationFileInput
+                {
+                    InternalAuditPlanChecklistId = checklistId,
+                    InternalAuditPlanId = planId,
+                    QuestionGuid = questionGuid,
+                    ChatGuid = chatGuid,
+                    File = file
+                };
+
+                var result = await _auditQuestionJsonAppService.UploadCommunicationFile(input);
+                return Json(new { success = true, data = result, message = L("SavedSuccessfully") });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+        // ============================================
+        // File Delete Operations (Hard Delete)
+        // ============================================
+
+        [HttpPost]
+        public async Task<JsonResult> DeleteQuestionFile(int checklistId, string questionGuid, string fileGuid, string filePath)
+        {
+            try
+            {
+                var input = new DeleteQuestionFileInput
+                {
+                    InternalAuditPlanChecklistId = checklistId,
+                    QuestionGuid = questionGuid,
+                    FileGuid = fileGuid,
+                    FilePath = filePath
+                };
+
+                await _auditQuestionJsonAppService.DeleteQuestionFile(input);
+                return Json(new { success = true, message = L("SuccessfullyDeleted") });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> DeleteFindingFile(int checklistId, string questionGuid, string findingGuid, string fileGuid, string filePath)
+        {
+            try
+            {
+                var input = new DeleteFindingFileInput
+                {
+                    InternalAuditPlanChecklistId = checklistId,
+                    QuestionGuid = questionGuid,
+                    FindingGuid = findingGuid,
+                    FileGuid = fileGuid,
+                    FilePath = filePath
+                };
+
+                await _auditQuestionJsonAppService.DeleteFindingFile(input);
+                return Json(new { success = true, message = L("SuccessfullyDeleted") });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> DeleteCommunicationFile(int checklistId, string questionGuid, string chatGuid, string fileGuid, string filePath)
+        {
+            try
+            {
+                var input = new DeleteCommunicationFileInput
+                {
+                    InternalAuditPlanChecklistId = checklistId,
+                    QuestionGuid = questionGuid,
+                    ChatGuid = chatGuid,
+                    FileGuid = fileGuid,
+                    FilePath = filePath
+                };
+
+                await _auditQuestionJsonAppService.DeleteCommunicationFile(input);
+                return Json(new { success = true, message = L("SuccessfullyDeleted") });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+        // ============================================
+        // Communication Operations
+        // ============================================
+
+        [HttpPost]
+        public async Task<JsonResult> AddCommunication([FromBody] AddCommunicationInput input)
+        {
+            try
+            {
+                var result = await _auditQuestionJsonAppService.AddCommunication(input);
+                return Json(new { success = true, data = result, message = L("SavedSuccessfully") });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> EditCommunication([FromBody] EditCommunicationInput input)
+        {
+            try
+            {
+                await _auditQuestionJsonAppService.EditCommunication(input);
+                return Json(new { success = true, message = L("SavedSuccessfully") });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> DeleteCommunication([FromBody] DeleteCommunicationInput input)
+        {
+            try
+            {
+                await _auditQuestionJsonAppService.DeleteCommunication(input);
+                return Json(new { success = true, message = L("SuccessfullyDeleted") });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> MarkCommunicationAsRead([FromBody] MarkCommunicationAsReadInput input)
+        {
+            try
+            {
+                await _auditQuestionJsonAppService.MarkCommunicationAsRead(input);
+                return Json(new { success = true, message = L("SavedSuccessfully") });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> ApproveCommunication([FromBody] ApproveCommunicationInput input)
+        {
+            try
+            {
+                await _auditQuestionJsonAppService.ApproveCommunication(input);
+                return Json(new { success = true, message = L("ApprovedSuccessfully") });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> RejectCommunication([FromBody] RejectCommunicationInput input)
+        {
+            try
+            {
+                await _auditQuestionJsonAppService.RejectCommunication(input);
+                return Json(new { success = true, message = L("RejectedSuccessfully") });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpGet]
+        public async Task<JsonResult> GetCommunications(int checklistId, string questionGuid)
+        {
+            try
+            {
+                var input = new GetCommunicationsInput
+                {
+                    InternalAuditPlanChecklistId = checklistId,
+                    QuestionGuid = questionGuid
+                };
+
+                var result = await _auditQuestionJsonAppService.GetCommunications(input);
+                return Json(new { success = true, data = result.Communications });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+        // ============================================
+        // Finding Operations
+        // ============================================
+
+        [HttpPost]
+        public async Task<JsonResult> AddFinding([FromBody] AddFindingToJsonInput input)
+        {
+            try
+            {
+                var result = await _auditQuestionJsonAppService.AddFinding(input);
+                return Json(new { success = true, data = result, message = L("SavedSuccessfully") });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> UpdateFinding([FromBody] UpdateFindingInJsonInput input)
+        {
+            try
+            {
+                await _auditQuestionJsonAppService.UpdateFinding(input);
+                return Json(new { success = true, message = L("SavedSuccessfully") });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> DeleteFinding([FromBody] DeleteFindingFromJsonInput input)
+        {
+            try
+            {
+                await _auditQuestionJsonAppService.DeleteFinding(input);
+                return Json(new { success = true, message = L("SuccessfullyDeleted") });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpGet]
+        public async Task<JsonResult> GetFindings(int checklistId, string questionGuid)
+        {
+            try
+            {
+                var input = new GetFindingsInput
+                {
+                    InternalAuditPlanChecklistId = checklistId,
+                    QuestionGuid = questionGuid
+                };
+
+                var result = await _auditQuestionJsonAppService.GetFindings(input);
+                return Json(new { success = true, data = result.Findings });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+        #endregion
     }
 
 }

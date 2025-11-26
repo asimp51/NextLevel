@@ -2069,6 +2069,7 @@
     <text name="CreateActionPlan">Create Action Plan</text>
     <text name="CostEstimation">Cost Estimation</text>
     <text name="TaskManagement">Task Hub</text>
+	  <text name="RiskDetailDashboard">Risk Detail Dashboard</text>
 
 	  <text name="ObjectiveAndKeyResults">Objective And Key Results</text>
     <text name="MeetingTypes">Meeting Types</text>
@@ -3819,7 +3820,9 @@
     <text name="EditLanguage">Edit language</text>
     <text name="ChangeTexts">Change texts</text>
     <text name="TargetValue">Target Value</text>
-    <text name="BaseValue">Base value</text>
+	  <text name="CurrentValue">Current Value</text>
+
+	  <text name="BaseValue">Base value</text>
     <text name="Key">Key</text>
     <text name="SaveAndClose">Save &amp; Close</text>
     <text name="SaveAndNext">Save &amp; Next</text>

@@ -150,138 +150,141 @@
 						data: "kpi.metric",
 						name: "metric",
 						render: (data, type, row, meta) => {
-							var Metric = {
-								1:
-								{
-									'title': '%',
-									//	'class': 'label kt-badge kt-badge--warning kt-badge--inline'
-								},
-								2:
-								{
-									'title': '$',
-									//	'class': 'label kt-badge kt-badge--success kt-badge--inline'
-								},
-								3:
-								{
-									'title': 'â‚¬',
-									//	'class': 'label kt-badge kt-badge--danger kt-badge--inline'
-								},
-								4:
-								{
-									'title': 'Â£',
-									//	'class': 'label kt-badge kt-badge--info kt-badge--inline'
-								},
-								5:
-								{
-									'title': 'Â¥',
-									//	'class': 'label kt-badge kt-badge--warning kt-badge--inline'
-								},
-								6:
-								{
-									'title': 'USD',
-									//	'class': 'label kt-badge kt-badge--success kt-badge--inline'
-								},
-								7:
-								{
-									'title': 'EUR',
-									//	'class': 'label kt-badge kt-badge--danger kt-badge--inline'
-								},
-								8:
-								{
-									'title': 'GBP',
-									//	'class': 'label kt-badge kt-badge--info kt-badge--inline'
-								},
-								9:
-								{
-									'title': 'dollars',
-									//	'class': 'label kt-badge kt-badge--warning kt-badge--inline'
-								},
-								10:
-								{
-									'title': 'euros',
-									//	'class': 'label kt-badge kt-badge--success kt-badge--inline'
-								},
-								11:
-								{
-									'title': 'pounds',
-									//	'class': 'label kt-badge kt-badge--danger kt-badge--inline'
-								},
-								12:
-								{
-									'title': 'answers',
-									//	'class': 'label kt-badge kt-badge--info kt-badge--inline'
-								},
-								13:
-								{
-									'title': 'articles',
-									//	'class': 'label kt-badge kt-badge--warning kt-badge--inline'
-								},
-								14:
-								{
-									'title': 'clients',
-									//	'class': 'label kt-badge kt-badge--success kt-badge--inline'
-								},
-								15:
-								{
-									'title': 'items',
-									//	'class': 'label kt-badge kt-badge--danger kt-badge--inline'
-								},
-								16:
-								{
-									'title': 'meetings#',
-									//	'class': 'label kt-badge kt-badge--info kt-badge--inline'
-								},
-								17:
-								{
-									'title': 'NPS',
-									//	'class': 'label kt-badge kt-badge--warning kt-badge--inline'
-								},
-								18:
-								{
-									'title': 'people',
-									//	'class': 'label kt-badge kt-badge--success kt-badge--inline'
-								},
-								19:
-								{
-									'title': 'persons',
-									//	'class': 'label kt-badge kt-badge--danger kt-badge--inline'
-								},
-								20:
-								{
-									'title': 'posts',
-									//	'class': 'label kt-badge kt-badge--info kt-badge--inline'
-								},
-								21:
-								{
-									'title': 'projects',
-									//	'class': 'label kt-badge kt-badge--warning kt-badge--inline'
-								},
-								22:
-								{
-									'title': 'signups',
-									//	'class': 'label kt-badge kt-badge--success kt-badge--inline'
-								},
-								23:
-								{
-									'title': 'trials',
-									//	'class': 'label kt-badge kt-badge--danger kt-badge--inline'
-								},
-								24:
-								{
-									'title': 'visitors',
-									//'class': 'label kt-badge kt-badge--info kt-badge--inline'
-								},
-								25:
-								{
-									'title': 'Other',
-									//	'class': 'label kt-badge kt-badge--info kt-badge--inline'
-								},
+                            var Metric = {
+                                1:
+                                {
+                                    'title': '%',
+                                    //	'class': 'label kt-badge kt-badge--warning kt-badge--inline'
+                                },
+                                2:
+                                {
+                                    'title': '$',
+                                    //	'class': 'label kt-badge kt-badge--success kt-badge--inline'
+                                },
+                                3:
+                                {
+                                    'title': '€',
+                                    //	'class': 'label kt-badge kt-badge--danger kt-badge--inline'
+                                },
+                                4:
+                                {
+                                    'title': '£',
+                                    //	'class': 'label kt-badge kt-badge--info kt-badge--inline'
+                                },
+                                5:
+                                {
+                                    'title': '¥',
+                                    //	'class': 'label kt-badge kt-badge--warning kt-badge--inline'
+                                },
+                                6:
+                                {
+                                    'title': 'USD',
+                                    //	'class': 'label kt-badge kt-badge--success kt-badge--inline'
+                                },
+                                7:
+                                {
+                                    'title': 'EUR',
+                                    //	'class': 'label kt-badge kt-badge--danger kt-badge--inline'
+                                },
+                                8:
+                                {
+                                    'title': 'GBP',
+                                    //	'class': 'label kt-badge kt-badge--info kt-badge--inline'
+                                },
+                                9:
+                                {
+                                    'title': 'dollars',
+                                    //	'class': 'label kt-badge kt-badge--warning kt-badge--inline'
+                                },
+                                10:
+                                {
+                                    'title': 'euros',
+                                    //	'class': 'label kt-badge kt-badge--success kt-badge--inline'
+                                },
+                                11:
+                                {
+                                    'title': 'pounds',
+                                    //	'class': 'label kt-badge kt-badge--danger kt-badge--inline'
+                                },
+                                12:
+                                {
+                                    'title': 'answers',
+                                    //	'class': 'label kt-badge kt-badge--info kt-badge--inline'
+                                },
+                                13:
+                                {
+                                    'title': 'articles',
+                                    //	'class': 'label kt-badge kt-badge--warning kt-badge--inline'
+                                },
+                                14:
+                                {
+                                    'title': 'clients',
+                                    //	'class': 'label kt-badge kt-badge--success kt-badge--inline'
+                                },
+                                15:
+                                {
+                                    'title': 'items',
+                                    //	'class': 'label kt-badge kt-badge--danger kt-badge--inline'
+                                },
+                                16:
+                                {
+                                    'title': 'meetings#',
+                                    //	'class': 'label kt-badge kt-badge--info kt-badge--inline'
+                                },
+                                17:
+                                {
+                                    'title': 'NPS',
+                                    //	'class': 'label kt-badge kt-badge--warning kt-badge--inline'
+                                },
+                                18:
+                                {
+                                    'title': 'people',
+                                    //	'class': 'label kt-badge kt-badge--success kt-badge--inline'
+                                },
+                                19:
+                                {
+                                    'title': 'persons',
+                                    //	'class': 'label kt-badge kt-badge--danger kt-badge--inline'
+                                },
+                                20:
+                                {
+                                    'title': 'posts',
+                                    //	'class': 'label kt-badge kt-badge--info kt-badge--inline'
+                                },
+                                21:
+                                {
+                                    'title': 'projects',
+                                    //	'class': 'label kt-badge kt-badge--warning kt-badge--inline'
+                                },
+                                22:
+                                {
+                                    'title': 'signups',
+                                    //	'class': 'label kt-badge kt-badge--success kt-badge--inline'
+                                },
+                                23:
+                                {
+                                    'title': 'trials',
+                                    //	'class': 'label kt-badge kt-badge--danger kt-badge--inline'
+                                },
+                                24:
+                                {
+                                    'title': 'visitors',
+                                    //'class': 'label kt-badge kt-badge--info kt-badge--inline'
+                                },
+                                25:
+                                {
+                                    'title': 'Other',
+                                    //	'class': 'label kt-badge kt-badge--info kt-badge--inline'
+                                },
 
-							}
-							if (Metric[data].title == "Other") {
-								return row.kpi.metricName;
-							}
-							return '<span class="' + Metric[data].class + '">' + Metric[data].title + '</span>';
+                            }
+                            if (typeof Metric[data] === 'undefined') {
+                                return data;
+                            }
+                            else if (Metric[data].title == "Other") {
+                                return row.kpi.metricName;
+                            }
+                            return '<span class="' + Metric[data].class + '">' + Metric[data].title + '</span>';
 						}
 					},
 					

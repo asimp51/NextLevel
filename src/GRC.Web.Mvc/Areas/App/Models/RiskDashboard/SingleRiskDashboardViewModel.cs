@@ -105,9 +105,9 @@ namespace GRC.Web.Areas.App.Models.RiskDashboard
     public class RiskProgressionData
     {
         public List<string> Categories { get; set; } // ["Base Risk", "Current Risk", "Residual Risk"]
-        public List<int> ScoreValues { get; set; } // [20, 16, 12]
-        public List<int> LikelihoodValues { get; set; } // [5, 4, 3]
-        public List<int> ConsequenceValues { get; set; } // [4, 4, 4]
+        public List<int> ScoreValues { get; set; } // [20, 16, 12] - Calculated integer scores
+        public List<int> LikelihoodValues { get; set; } // [5, 4, 3] - Optional: For reference
+        public List<int> ConsequenceValues { get; set; } // [4, 4, 4] - Optional: For reference
     }
 
     /// <summary>

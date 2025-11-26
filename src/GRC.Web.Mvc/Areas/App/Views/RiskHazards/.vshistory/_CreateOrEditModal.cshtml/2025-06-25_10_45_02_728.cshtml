@@ -1,0 +1,556 @@
+﻿@using GRC.Web.Areas.App.Startup
+@using Abp.Application.Services.Dto
+@using GRC.Status
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Views.Shared.Components.AppComments
+@using GRC.Web.Areas.App.Views.RiskHazards.Components.Risk
+
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.RiskHazards
+@model CreateOrEditRiskHazardModalViewModel
+@{
+    int? rId = ViewBag.rId;
+}
+@* @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.RiskActivityActivity.ToString()))
+ *@
+
+ <div class="modal-header">
+    <h3 class="modal-title">
+        <span><b>@Html.Raw(Model.RiskActivityActivity.ToString())</b></span>
+    </h3>
+    <div class="panel-toolbar">
+
+     <button type="button" class="close" data-dismiss="modal" aria-hidden="true">x</button>
+  @*  <div class="panel-toolbar mt-1">
+                    <button id="toggle_fullscreen" class="btn btn-panel bg-transparent fs-xl w-auto h-auto rounded-0 waves-effect waves-themed" data-action="panel-fullscreen" data-toggle="tooltip" data-original-title="Fullscreen"><i class="fal fa-expand"></i></button>
+                </div> *@
+</div>
+</div>
+
+<input type="hidden" id="hazardId" />
+<input type="hidden" id="controlhazardId" />
+<input type="hidden" id="CId"  />
+<input type="hidden" id="tabNumber" />
+
+<input type="hidden" id="BaseRiskId" />
+<input type="hidden" id="CurrentRiskId" />
+
+<input type="hidden" id="ResidualRiskId" />
+<input type="hidden" id="BaseOrResidual" />
+<input type="hidden" id="PId" value="@Model.RiskActivityActivity" />
+
+<style>
+    
+
+
+
+    .panel .panel-container .panel-content {
+    padding: 0.2rem 1rem;
+}
+   /*  .modal-body {
+   
+    padding: 0rem;
+} */
+    .panel {
+    display: -webkit-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-orient: vertical;
+    /* -webkit-box-direction: normal; */
+    -ms-flex-direction: column;
+    flex-direction: column;
+    position: relative;
+    background-color: #fff;
+    -webkit-box-shadow: 0 0 0px 0 rgba(62, 44, 90, .08);
+    box-shadow: 0 0 0px 0 rgba(62, 44, 90, .08);
+    margin-bottom: 1.5rem;
+    border-radius: 0px; 
+    border: 0px solid rgba(0, 0, 0, .09);
+    border-bottom: 0px solid #e0e0e0;
+     border-radius: 0px;
+    -webkit-transition: border .5s ease-out;
+    transition: border .5s ease-out;
+}
+    table {
+        border-collapse: separate;
+    }
+
+    /* td {
+            border: solid 1px #000;
+        }
+    */
+    tr:first-child td:first-child {
+        border-top-left-radius: 10px;
+    }
+
+    tr:first-child td:last-child {
+        border-top-right-radius: 10px;
+    }
+
+    tr:last-child td:first-child {
+        border-bottom-left-radius: 10px;
+    }
+
+    tr:last-child td:last-child {
+        border-bottom-right-radius: 10px;
+    }
+</style>
+<div class="modal-body" style="padding: 0rem;" id="AuditReportScroll">
+    <div id="RiskHazardInformationsTab">
+        <div id="panel-15" class="panel" data-panel-collapsed="" data-panel-close="" data-panel-locked="" data-panel-refresh="" data-panel-reset="" data-panel-custombutton="" data-panel-color="">
+            <div class="panel-hdr text-primary">
+                <h2>
+                    <span><img src="/Images/alarm.gif" height="30"><b id="Htitle">@(rId == null ? Model.RiskHazards.FirstOrDefault().Description : Model.RiskHazards.Where(c => c.Id == rId).FirstOrDefault().Description)</b></span>
+                   
+                </h2>
+                @* <div class="panel-toolbar">
+                    <button id="toggle_fullscreen" class="btn btn-panel bg-transparent fs-xl w-auto h-auto rounded-0 waves-effect waves-themed" data-action="panel-fullscreen" data-toggle="tooltip"  data-original-title="Fullscreen"><i class="fal fa-expand"></i></button>
+                </div> *@
+            </div>
+           
+        
+        <div class="panel-container collapse show">
+            <div class="panel-content">
+                <div class="row">
+                    <div class="col-auto mt-3">
+                        <div class="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+                            @{
+                                int i = 1;
+                            }
+                            @foreach (var itm in Model.RiskHazards)
+                            {
+
+                                    <a data-val="@itm.Description" class="nav-link @(rId==null ? (i==1  ? "active" :"") :(rId==itm.Id ? "active" :""))" id="v-pills-@(itm.Id)" data-Id="@itm.Id" data-toggle="pill" href="#v-pills-H@(itm.Id)" role="tab" aria-controls="v-pills-@(itm.Id)" aria-selected="true">
+                                        <i class="fal fa-exclamation-triangle"></i>
+                                        <span class="hidden-sm-down ml-1"> @L("Hazard") @i</span>
+                                </a>
+
+                                if(i==1)
+                                {
+                                    <script>
+                                        $("#CId").val("@itm.Id")
+                                    </script>
+                                }
+                                i = i + 1;
+
+                            }
+                        </div>
+                    </div>
+                    <div class="col" id="HazardTabContent">
+                            @await Component.InvokeAsync(typeof(RiskViewComponent), new { Id = (rId == null ? Model.RiskHazards.FirstOrDefault().Id : Model.RiskHazards.Where(c => c.Id == rId).FirstOrDefault().Id) })
+
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div>
+    </div>
+</div>
+
+<script>
+ 
+    
+     $('#AuditReportScroll').slimScroll(
+            {
+                position: 'right',
+                height: '600px',
+                railVisible: true,
+                alwaysVisible: false,
+                //    start:'bottom'
+            });
+  $(document).ready(function () {
+    //Toggle fullscreen
+       
+        $('[data-toggle="popover"]').popover();
+        $('[data-toggle="tooltip"]').tooltip();
+    
+    // $("#toggle_fullscreen").click(function (e) {
+    //     debugger;
+    //     e.preventDefault();
+    //     debugger;
+    //     var $this = $(this);
+    //     var parentElement = $this.closest('.modal-dialog');
+    //      if (parentElement.hasClass('modal-xl1')) {  
+    //             // Remove the class 'existing-class' from the parent element  
+    //             parentElement.removeClass('modal-xl1');  
+    //             parentElement.addClass('modal-fullscreen'); 
+    //         } 
+    //         else if (parentElement.hasClass('modal-fullscreen')) 
+    //         {  
+                
+    //              parentElement.removeClass('modal-fullscreen');  
+    //             parentElement.addClass('modal-xl1');  
+    //         }  
+            
+    // });
+});
+
+              var data = [];
+                                var data1 = [];
+
+    $('[data-toggle="tooltip"]').tooltip()
+   
+
+      $('a[data-toggle="pill"]').on('shown.bs.tab', function (e) {
+          debugger;
+                var target = $(e.target).attr("data-Id") // activated tab
+
+              $("#CId").val(target);
+                 var target1 = $(e.target).data("val") // activated tab
+            $("#Htitle").text(target1);
+
+              abp.ui.setBusy('#HazardTabContent');
+
+            $.ajax({
+                type: "POST",
+                url: abp.appPath + 'App/RiskHazards/UpdateRiskVC',
+                dataType: "html",
+                     cache: true,
+               // contentType: "application/json; charset=utf-8",
+                    data: { Id: target },
+                success: function (data) {
+                    debugger;
+                    $("#HazardTabContent").html("");
+                    $("#HazardTabContent").html(data);
+                          $('#AuditReportScroll').slimScroll(
+                {
+                    position: 'right',
+                    height: '600px',
+                    railVisible: true,
+                    alwaysVisible: false,
+                    //    start:'bottom'
+                });
+                            $('[data-toggle="tooltip"]').tooltip()
+
+                        abp.ui.clearBusy('#HazardTabContent');
+
+                },
+                error: function (data) {
+                        abp.ui.clearBusy('#HazardTabContent');
+
+               },
+            });
+
+            });
+
+              abp.event.on('app.UpdateRiskVC', UpdateRisk)
+
+         function UpdateRisk(data) {
+                                       debugger;
+                                                         abp.ui.setBusy('#HazardTabContent');
+var id=data.Id;
+      $.ajax({
+                    type: "POST",
+                    url: abp.appPath + 'App/RiskHazards/UpdateRiskVC',
+                    dataType: "html",
+                         async: true,
+                   // contentType: "application/json; charset=utf-8",
+                        data: { Id: data.Id },
+                    success: function (result) {
+                        debugger;
+                       $("#HazardTabContent").html("");
+                        $("#HazardTabContent").html(result);
+                            debugger
+                    var tabid = $("#tabNumber").val();
+                            abp.ui.clearBusy('#HazardTabContent');
+                            $("#js1"+id).removeClass("active");
+                                var element = $('a[href="' + tabid + '"]');
+                                var aid = element.attr('id');  
+                                 $("#"+aid).addClass("active");
+                            $("#js_pill_border_icon-1"+id).removeClass("active show")
+                             $(tabid).addClass("active show");
+                    },
+                    error: function (data) {
+                    //        abp.ui.clearBusy('#HazardTabContent');
+
+                   },
+                });
+
+                                    }
+
+
+
+
+
+            
+               var _OpenCorrectiveActionModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/CorrectiveActions/CreateOrEditModal',
+             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/CorrectiveActions/_CreateOrEditModal.js',
+            modalClass: 'OpenCorrectiveActionModal'
+        });
+        $(document).on("click", ".report-incident", function (e) {
+          //    abp.ui.setBusy('#HazardTabContent');
+            debugger
+            var Id=this.id
+            e.stopImmediatePropagation();
+
+        _OpenCorrectiveActionModal.open({ id: Id, subject: $("#Hdesc" + Id).val() });
+                        @*if (localStorage.getItem("ControlsData") === null) {
+                        }*@
+            });
+
+    var _OpenKRIModal = new app.XLModalManager({
+            viewUrl: abp.appPath + 'App/KPIs/LinkedKPIRiskModel',
+             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/KPIs/_LinkedKPIRiskModel.js',
+            modalClass: 'OpenKRIModal'
+        });
+
+
+             $(document).on("click", ".KRI", function (e) {
+            debugger
+            var Id=this.id
+            e.stopImmediatePropagation();
+
+        _OpenKRIModal.open({ RiskId: Id, subject: $("#Hdesc" + Id).val() });
+                        @*if (localStorage.getItem("ControlsData") === null) {
+                        }*@
+
+            });
+
+             var _OpenBowTieModal = new app.XLModalManager({
+            viewUrl: abp.appPath + 'App/RiskHazards/BowTieModel',
+           //  scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Risks/_LinkedKPIRiskModel.js',
+            modalClass: 'OpenKRIModal'
+        });
+
+
+             $(document).on("click", ".open-bowtie", function (e) {
+            debugger
+            var Id=this.id
+                     var hazard = $("#Hdesc" + Id).val();
+                    var activity = $("#PId").val();
+            e.stopImmediatePropagation();
+
+                        _OpenBowTieModal.open({ RiskId: Id,Activity:activity,Hazard:hazard});
+
+            });
+                 var _sendEmailApprovalModal = new app.ModalManager({
+                viewUrl: abp.appPath + 'App/RiskHazards/SendEmail',
+                scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ManagementReviews/MinutesView.js',
+                modalClass: 'SendEmailModal'
+            });
+
+                     $(document).on("click", ".RiskApproved", function (e) {
+                debugger
+                var Id=this.id
+                         var hazard = $("#Hdesc" + Id).val();
+                        var activity = $("#PId").val();
+                e.stopImmediatePropagation();
+
+                                _sendEmailApprovalModal.open({ RiskId: Id,Activity:activity,Hazard:hazard});
+
+                });
+
+                              var _OpenELVModal = new app.XL1ModalManager({
+                    viewUrl: abp.appPath + 'App/RiskHazards/ELVModal',
+               //  scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Risks/_LinkedKPIRiskModel.js',
+                    modalClass: 'OpenELVModal'
+            });
+                       $(document).on("click", ".ELVModal", function (e) {
+                debugger
+                var Id=this.id
+                e.stopImmediatePropagation();
+
+                _OpenELVModal.open({ id: Id});
+
+                });
+
+
+               var _OpenAIModal = new app.ModalManager({
+                viewUrl: abp.appPath + 'App/RiskHazards/GetControlSuggestionsModal',
+            modalClass: 'OpenAIModal'
+        });
+
+        $(document).on("click", ".AIbutton2", function (e) {
+            debugger
+            var Id=this.id;
+             data=[];
+              data1=[];
+              var risk=$("#PId").val();
+              var description =$("#Hdesc" + Id).val().trim();
+            $("#controlhazardId").val(Id);
+            e.stopImmediatePropagation();
+
+            _OpenAIModal.open();
+               var source = new EventSource(abp.appPath + "App/RiskHazards/GetControlSuggestions?id="+Id+"&riskName="+risk+"&riskDescription="+description);
+       
+       source.onmessage = function (event) {
+            debugger;
+                        if (event.data == "stop" || event.data == 'stop') {
+                    source.close(); // stop retry
+
+    }
+                                debugger;
+                              
+                                              var eventList = document.getElementById("actionplan");
+                                             
+                                if($.isNumeric(event.data))
+                        {
+                              let   linebreak = document.createElement("br");
+                                                       eventList.appendChild(linebreak);
+                            
+                                 div = document.createElement('div');
+                           
+                                               div.classList.add('custom-control','custom-checkbox');
+                                           eventList.appendChild(div);
+                             let checkbox = document.createElement('input');
+                                  checkbox.classList.add('custom-control-input','form-check-input');
+
+            // Assigning the attributes to created checkbox
+            checkbox.type = "checkbox";
+            checkbox.name = "name";
+            checkbox.value = event.data;
+            checkbox.id = "default"+event.data;
+                  div.appendChild(checkbox);
+
+                                 newElement = document.createElement("label");
+                                                  newElement.setAttribute("for", "default"+event.data);
+                                               //   label.htmlFor = 'some-input-id';
+
+                                             newElement.classList.add('custom-control-label');
+               if(!$.isNumeric(event.data) && event.data != "." && event.data != ' "' )
+{
+  newElement.textContent = `${event.data}`;
+  div.appendChild(newElement);
+}
+
+            // document.getElementById('actionplan').innerHTML += event.data;
+                        }
+                        else{
+               if(!$.isNumeric(event.data) && event.data != "." && event.data != ' "' )
+                newElement.textContent += `${event.data}`;
+                else
+                  div.appendChild(newElement);
+
+                        }
+
+                        }
+
+  
+     
+         
+            });
+
+        $(document).on('change', ".form-check-input", function (e) {
+       debugger
+                       e.stopImmediatePropagation();
+        var radioValue = $("input[name='clType']:checked").val();
+
+            if(this.checked)
+            {
+                if (radioValue == 1) { 
+                    var currentRow=$(this).closest("div"); 
+                    var col3=currentRow.find("label").text(); // get current row 3rd TD
+
+                    data.push(col3)
+            $(this).closest('div').css('background-color', 'lightgrey');
+                }
+                else
+                {
+                var currentRow = $(this).closest("div");
+                var col3 = currentRow.find("label").text(); // get current row 3rd TD
+
+                data1.push(col3)
+                $(this).closest('div').css('background-color', '#E1F0DE');
+                }
+
+            }
+            else
+            {
+                 if (radioValue == 1) { 
+                 var currentRow=$(this).closest("div"); 
+                    var col3=currentRow.find("label").text(); // get current row 3rd TD
+                    $(this).closest('div').css('background-color', '');
+
+                    data.pop(col3)
+                 }
+                 else
+                 {
+                var currentRow = $(this).closest("div");
+                var col3 = currentRow.find("label").text(); // get current row 3rd TD
+                $(this).closest('div').css('background-color', '');
+
+                data1.pop(col3)
+                 }
+            }
+          
+        });
+           $(document).on('click', ".save-control", function (e) {
+        debugger
+              abp.ui.setBusy('#HazardTabContent');
+                              e.stopImmediatePropagation();
+
+              var Id=$("#controlhazardId").val();
+              var radioValue = $("input[name='clType']:checked").val();
+            //  if(radioValue=="1")
+          //    {
+                debugger
+                $.ajax({
+                    method: 'POST',
+                    url: abp.appPath + "App/RiskHazards/GetExistingControl",
+                    datatype: 'html',
+                    async: true,
+                    data: {Id:Id, ids: data},
+                    success: function (response) {
+                        abp.ui.clearBusy('#HazardTabContent');
+
+                        $("#ExistingControl"+Id).html("")
+                        $("#ExistingControl"+Id).html(response)
+                                         abp.notify.info(app.localize('ControlsAreAdded'));
+
+                }
+                });
+           //     }
+           //     else
+           //     {
+                $.ajax({
+                    method: 'POST',
+                    url: abp.appPath + "App/RiskHazards/GetMitigationControl",
+                    datatype: 'html',
+                    async: true,
+                    data: {Id:Id, ids: data1},
+                    success: function (response) {
+                        abp.ui.clearBusy('#HazardTabContent');
+
+                        $("#Mitigation"+Id).html("")
+                        $("#Mitigation"+Id).html(response)
+                    abp.notify.info(app.localize('ControlsAreAdded'));
+
+                }
+                });
+           //     }
+        });
+
+                              abp.event.on('app.AddTask', AddTask)
+
+         function AddTask(data) {
+                                       debugger;
+
+                                       _todolistsService.createOrEdit({
+                                                MasterRecordId: data.MasterRecordId,
+                                                ModuleId: data.ModuleId,
+                                                title: data.title,
+                                                    description: data.description,
+                                                status:data.status
+                                            }).done(function () {
+                                                abp.event.off('app.AddTask', AddTask)
+
+                                                abp.notify.info(app.localize('SavedSuccessfully'));
+                                                debugger;
+
+                                                abp.event.trigger('app.createOrEditTodolist' + $('#hazardId').val());
+
+
+                                            }).always(function () {
+                                                                              abp.event.on('app.AddTask', AddTask)
+
+                                            });
+
+                                    }
+
+
+                              
+</script>
+
+@*@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")*@

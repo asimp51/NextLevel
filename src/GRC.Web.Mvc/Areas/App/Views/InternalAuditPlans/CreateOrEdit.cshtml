@@ -127,7 +127,7 @@
                                        required
                                        placeholder="@L("SelectDateRange")"
                                        type="text"
-                                       value="" />
+                                       value="@(Model.InternalAuditPlan.StartDate.HasValue && Model.InternalAuditPlan.EndDate.HasValue ? Model.InternalAuditPlan.StartDate.Value.ToString("dd/MM/yyyy") + " - " + Model.InternalAuditPlan.EndDate.Value.ToString("dd/MM/yyyy") : "")" />
                             </div>
                             <!-- Hidden fields for form serialization -->
                             <input type="hidden" id="InternalAuditPlan_StartDate" name="startDate" value="@Model.InternalAuditPlan.StartDate" />

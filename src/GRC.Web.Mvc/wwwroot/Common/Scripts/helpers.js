@@ -195,6 +195,7 @@ var app = app || {};
             enableTime: extraOptions.timePicker || false,
             time_24hr: extraOptions.timePicker24Hour || false,
             minuteIncrement: extraOptions.timePickerIncrement || 15,
+            noCalendar: extraOptions.noCalendar || false,  // Hide calendar when time-only picker
 
             // Date restrictions
             maxDate: extraOptions.allowFutureDate ? null : 'today',
@@ -216,8 +217,36 @@ var app = app || {};
 
             // FIXED: Completely rewritten onClose handler to handle external clicks
             onClose: function (selectedDates, dateStr, instance) {
-                // If user clicks outside without selecting both dates, revert to previous state
-                if (flatpickrConfig.mode === 'range') {
+                // For time-only picker (noCalendar: true), the dateStr is already correct
+                // Just ensure it's set - no need for recursion guard as we're not modifying programmatically
+                if (flatpickrConfig.mode === 'single' && extraOptions.noCalendar) {
+                    // Time picker - dateStr is already in correct format (e.g., "14:30")
+                    if (selectedDates.length === 1 && dateStr) {
+                        // Don't modify if already correct
+                        if (instance.input.value !== dateStr) {
+                            instance.input.value = dateStr;
+                        }
+                    }
+                    return; // Exit early for time pickers
+                }
+
+                // Prevent infinite recursion for other modes
+                if (instance.element._processingClose) {
+                    return;
+                }
+                instance.element._processingClose = true;
+
+                try {
+                    // Handle single mode (date picker)
+                    if (flatpickrConfig.mode === 'single') {
+                        if (selectedDates.length === 1) {
+                            var format = extraOptions.dateFormat || 'd/m/Y';
+                            var formattedValue = instance.formatDate(selectedDates[0], format);
+                            instance.input.value = formattedValue;
+                        }
+                    }
+                    // Handle range mode
+                    else if (flatpickrConfig.mode === 'range') {
                     if (selectedDates.length === 2) {
                         // Both dates selected - format properly
                         var format = extraOptions.dateFormat || 'd/m/Y';
@@ -252,6 +281,12 @@ var app = app || {};
                         ], false);
                         instance.input.value = instance.element._lastValidRange.display;
                     }
+                    }
+                } finally {
+                    // Reset the flag after a short delay to allow any triggered events to complete
+                    setTimeout(function() {
+                        instance.element._processingClose = false;
+                    }, 10);
                 }
             },
 
@@ -277,9 +312,56 @@ var app = app || {};
             flatpickrConfig.mode = 'single';
         }
 
+        // Helper function to parse date from dd/MM/yyyy format
+        var parseDateString = function(dateStr) {
+            if (!dateStr || dateStr.trim() === '') return null;
+            // Remove time component if present (e.g., "18/11/2025 00:00:00" -> "18/11/2025")
+            var datePart = dateStr.trim().split(' ')[0];
+            var parts = datePart.split('/');
+            if (parts.length !== 3) return null;
+            // parts[0] = day, parts[1] = month, parts[2] = year
+            return new Date(parts[2], parts[1] - 1, parts[0]);
+        };
+
         // Initialize Flatpickr on each matched element
         $element.each(function () {
-            var instance = flatpickr(this, flatpickrConfig);
+            // Clone the config for this specific element to avoid conflicts
+            var elementConfig = $.extend({}, flatpickrConfig);
+
+            // Parse initial value before Flatpickr initialization
+            var initialValue = $(this).val();
+
+            // Handle range mode
+            if (elementConfig.mode === 'range' && initialValue && initialValue.includes(' - ')) {
+                var parts = initialValue.split(' - ');
+                var startDate = parseDateString(parts[0]);
+                var endDate = parseDateString(parts[1]);
+                if (startDate && endDate) {
+                    elementConfig.defaultDate = [startDate, endDate];
+                }
+            }
+            // Handle single mode with time picker (noCalendar: true)
+            else if (elementConfig.mode === 'single' && extraOptions.noCalendar && initialValue) {
+                // For time-only picker, parse the time value (e.g., "14:30:00" or "14:30")
+                // Create a date object with today's date but the specified time
+                var timeParts = initialValue.trim().split(':');
+                if (timeParts.length >= 2) {
+                    var today = new Date();
+                    var hours = parseInt(timeParts[0], 10);
+                    var minutes = parseInt(timeParts[1], 10);
+                    today.setHours(hours, minutes, 0, 0);
+                    elementConfig.defaultDate = today;
+                }
+            }
+            // Handle single mode with date picker
+            else if (elementConfig.mode === 'single' && initialValue && !extraOptions.noCalendar) {
+                var date = parseDateString(initialValue);
+                if (date) {
+                    elementConfig.defaultDate = date;
+                }
+            }
+
+            var instance = flatpickr(this, elementConfig);
 
             // Store instance on element for later access
             $(this).data('flatpickr', instance);

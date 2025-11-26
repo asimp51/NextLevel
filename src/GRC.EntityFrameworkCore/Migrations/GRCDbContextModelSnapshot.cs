@@ -16992,6 +16992,9 @@ namespace GRC.Migrations
                     b.Property<int?>("BaseMatrixScore")
                         .HasColumnType("int");
 
+                    b.Property<string>("BaseMatrixScoreFormula")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("BaseRiskChangeReasonId")
                         .HasColumnType("int");
 
@@ -17066,6 +17069,9 @@ namespace GRC.Migrations
 
                     b.Property<int?>("CurrentMatrixScore")
                         .HasColumnType("int");
+
+                    b.Property<string>("CurrentMatrixScoreFormula")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal?>("CurrentRiskConsequenceMaxCalculated")
                         .HasColumnType("decimal(18,2)");
@@ -17189,6 +17195,9 @@ namespace GRC.Migrations
 
                     b.Property<int?>("ResidualMatrixScore")
                         .HasColumnType("int");
+
+                    b.Property<string>("ResidualMatrixScoreFormula")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("ResidualRiskChangeReasonId")
                         .HasColumnType("int");

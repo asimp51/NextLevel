@@ -543,7 +543,7 @@ namespace GRC.Web.Areas.App.Controllers
             var viewModel = new SingleRiskDashboardViewModel
             {
                 RiskTypeName = riskCategoryName,
-                RiskActivityName = activities.FirstOrDefault()?.Activity ?? "N/A"
+                RiskActivityName = risk.Title//activities.FirstOrDefault()?.Activity ?? "N/A"
             };
 
             // ==================== KPI COUNTS ====================
@@ -594,7 +594,7 @@ namespace GRC.Web.Areas.App.Controllers
             viewModel.RiskMatrixToolId = risk.RiskMatrixToolId;
 
             // ==================== CHART DATA ====================
-            // Risk Progression (Base → Current → Residual) - use AVERAGE of ALL hazards
+            // Risk Progression (Base → Current → Residual) - calculate integer scores
             if (allHazards.Any())
             {
                 viewModel.RiskProgression = new RiskProgressionData
@@ -683,17 +683,21 @@ namespace GRC.Web.Areas.App.Controllers
             }
 
             // Risk Reduction (Base to Residual) - calculate average across ALL hazards
-            if (allHazards.Any(h => h.BaseMatrixScore.HasValue && h.BaseMatrixScore.Value > 0))
+            if (allHazards.Any(h => h.BaseMatrixScore.HasValue))
             {
                 var hazardsWithBaseScore = allHazards
-                    .Where(h => h.BaseMatrixScore.HasValue && h.BaseMatrixScore.Value > 0)
+                    .Where(h => h.BaseMatrixScore.HasValue)
                     .ToList();
+                var avgReduction = hazardsWithBaseScore
+                    .Average(h =>
+                    {
+                        if (!h.BaseMatrixScore.HasValue || h.BaseMatrixScore.Value <= 0)
+                            return 0m;
 
-                var avgReduction = hazardsWithBaseScore.Average(h =>
-                {
-                    var reduction = h.BaseMatrixScore.Value - (h.ResidualMatrixScore ?? h.BaseMatrixScore.Value);
-                    return (decimal)reduction / h.BaseMatrixScore.Value * 100;
-                });
+                        var residualScore = h.ResidualMatrixScore ?? h.BaseMatrixScore.Value;
+
+                        return (decimal)(h.BaseMatrixScore.Value - residualScore) / h.BaseMatrixScore.Value;
+                    });
 
                 viewModel.RiskReductionPercent = avgReduction;
             }
@@ -705,6 +709,15 @@ namespace GRC.Web.Areas.App.Controllers
 
 
             return PartialView("_Dashbaord", viewModel);
+        }
+
+
+        private int SafeParseToInt(string value)
+        {
+            if (string.IsNullOrEmpty(value) || value.Trim() == "")
+                return 0;
+
+            return int.TryParse(value, out int result) ? result : 0;
         }
         public async Task<ViewComponentResult> GetRiskRegister(int[] RiskId, bool IsList, bool IsTree)
         {
@@ -941,18 +954,23 @@ namespace GRC.Web.Areas.App.Controllers
             }
 
             // Risk Reduction (Base to Residual) - calculate average across ALL hazards
-            if (allHazards.Any(h => h.BaseMatrixScore.HasValue && h.BaseMatrixScore.Value > 0))
+            if (allHazards.Any(h => h.BaseMatrixScore.HasValue))
             {
                 var hazardsWithBaseScore = allHazards
-                    .Where(h => h.BaseMatrixScore.HasValue && h.BaseMatrixScore.Value > 0)
+                    .Where(h => h.BaseMatrixScore.HasValue)
                     .ToList();
 
-                var avgReduction = hazardsWithBaseScore.Average(h =>
-                {
-                    var reduction = h.BaseMatrixScore.Value - (h.ResidualMatrixScore ?? h.BaseMatrixScore.Value);
-                    return (decimal)reduction / h.BaseMatrixScore.Value * 100;
-                });
 
+                var avgReduction = hazardsWithBaseScore
+                    .Average(h =>
+                    {
+                        if (!h.BaseMatrixScore.HasValue || h.BaseMatrixScore.Value <= 0)
+                            return 0m;
+
+                        var residualScore = h.ResidualMatrixScore ?? h.BaseMatrixScore.Value;
+
+                        return (decimal)(h.BaseMatrixScore.Value - residualScore) / h.BaseMatrixScore.Value;
+                    });
                 viewModel.RiskReductionPercent = avgReduction;
             }
             else
@@ -962,7 +980,26 @@ namespace GRC.Web.Areas.App.Controllers
 
             return View(viewModel);
         }
+        private int SafeParseInt(string value, int defaultValue = 0)
+        {
+            return int.TryParse(value, out int result) ? result : defaultValue;
+        }
 
+        private decimal CalculateReductionPercentage(string baseScoreStr, string residualScoreStr)
+        {
+            if (!int.TryParse(baseScoreStr, out int baseScore) || baseScore <= 0)
+                return 0m;
+
+            int residualScore = SafeParseInt(residualScoreStr, baseScore);
+            var reduction = baseScore - residualScore;
+            return (decimal)reduction / baseScore * 100;
+        }
+        private bool IsValidPositiveScore(string score)
+        {
+            return !string.IsNullOrEmpty(score) &&
+                   int.TryParse(score, out int parsedScore) &&
+                   parsedScore > 0;
+        }
         /// <summary>
         ///// Parse RiskMatrix JSON data into RiskMatrixConfig
         ///// </summary>
@@ -1029,6 +1066,7 @@ namespace GRC.Web.Areas.App.Controllers
                     return "Unknown Category";
             }
         }
+
     }
      
 

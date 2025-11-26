@@ -83,7 +83,6 @@ namespace GRC.RiskManagement.Dtos
         public virtual string CurrentRiskRatingColor { get; set; }
 
         public virtual int? CurrentRiskMatrixToolId { get; set; }
-        public virtual int? CurrentMatrixScore { get; set; }
         public virtual string CurrentMatrixLikelihood { get; set; }
         public virtual string CurrentMatrixConsequences { get; set; }
 
@@ -112,10 +111,16 @@ namespace GRC.RiskManagement.Dtos
 		public virtual int? NoOfControls { get; set; }
 		public int? ResidualRiskMatrixToolId { get; set; }
 		public virtual int? LKId { get; set; }
-		public virtual int? BaseMatrixScore { get; set; }
-		public virtual int? ResidualMatrixScore { get; set; }
+        public virtual int? CurrentMatrixScore { get; set; }
 
-		public int? IsResidualRiskAcceptable { get; set; }
+        public virtual int? BaseMatrixScore { get; set; }
+        public virtual string ResidualMatrixScoreFormula { get; set; }
+        public virtual string CurrentMatrixScoreFormula { get; set; }
+
+        public virtual string BaseMatrixScoreFormula { get; set; }
+        public virtual int? ResidualMatrixScore { get; set; }
+
+        public int? IsResidualRiskAcceptable { get; set; }
 		public bool CheckIsRisk { get; set; }
 
 		
@@ -205,7 +210,7 @@ namespace GRC.RiskManagement.Dtos
         public string ExistingControls { get; set; }
         public string BaseMatrixLikelihood { get; set; }
         public string ResidualMatrixLikelihood { get; set; }
-        public virtual int? CurrentMatrixScore { get; set; }
+        public virtual string CurrentMatrixScore { get; set; }
         public virtual string CurrentMatrixLikelihood { get; set; }
 
         public string BaseMatrixConsequences { get; set; }
@@ -243,8 +248,8 @@ namespace GRC.RiskManagement.Dtos
         public virtual int? NoOfControls { get; set; }
         public int? ResidualRiskMatrixToolId { get; set; }
         public virtual int? LKId { get; set; }
-        public virtual int? BaseMatrixScore { get; set; }
-        public virtual int? ResidualMatrixScore { get; set; }
+        public virtual string BaseMatrixScore { get; set; }
+        public virtual string ResidualMatrixScore { get; set; }
 
         public int? IsResidualRiskAcceptable { get; set; }
         public bool CheckIsRisk { get; set; }

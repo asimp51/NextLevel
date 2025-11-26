@@ -1,0 +1,193 @@
+@using GRC.Web.Areas.App.Models.RiskHazards
+@using GRC.Authorization
+@using GRC.Core.Features
+@model CreateOrEditRiskHazardModalViewModel
+
+@* Tab 1: Inherent Risk (Base Risk Assessment) *@
+
+<div class="tab-pane fade active show" id="js_pill_border_icon-1" role="tabpanel">
+
+    <div class="row">
+        <div class="col-md-9">
+            <div class="panel-content" style="position: relative;">
+
+                @* Additional Information Accordion *@
+                <div id="panel-11" class="panel">
+                    <div class="panel-container show">
+                        <div class="accordion accordion-clean" id="js_demo_accordion-1">
+                            <div class="card">
+                                <div class="card-header">
+                                    <a href="javascript:void(0);" class="card-title" data-toggle="collapse" data-target="#js_demo_accordion-1a" aria-expanded="false">
+                                        <span class="mr-2">
+                                            <span class="collapsed-reveal">
+                                                <i class="fal fa-minus fs-xl"></i>
+                                            </span>
+                                            <span class="collapsed-hidden">
+                                                <i class="fal fa-plus fs-xl"></i>
+                                            </span>
+                                        </span>
+                                        @L("AdditionalInformation")
+                                        @if (IsFeatureEnabled(AppFeatures.AIFeature))
+                                        {
+                                            <div data-val="@Model.RiskHazard.Id" class="AIbutton10 btn btn-sm  btn-pills waves-effect waves-themed">
+                                                <span><img height="50px" src="~/Images/robot2.gif" /></span> <b><u>@L("AskZaki")</u></b>
+                                            </div>
+                                        }
+                                    </a>
+                                </div>
+                                <div id="js_demo_accordion-1a" class="collapse show" data-parent="#js_demo_accordion-1">
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col-md-12">
+                                                <div class="form-group">
+                                                    <textarea rows="3" class="form-control" id="RiskHazard_ExistingControls" value="@Model.RiskHazard.ExistingControls" placeholder="@L("AdditionalInformationDescription")" name="existingControls">@Model.RiskHazard.ExistingControls</textarea>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            @* Possible Causes and Consequences Accordion *@
+            <div class="panel-content" style="position: relative;">
+
+                <div id="panel-13" class="panel">
+                    <div class="panel-container show">
+                        <div class="accordion accordion-clean" id="js_demo_accordion-2">
+                            <div class="card">
+                                <div class="card-header">
+                                    <a href="javascript:void(0);" class="card-title collapsed" data-toggle="collapse" data-target="#js_demo_accordion-2a" aria-expanded="false">
+                                        <span class="mr-2">
+                                            <span class="collapsed-reveal">
+                                                <i class="fal fa-minus fs-xl"></i>
+                                            </span>
+                                            <span class="collapsed-hidden">
+                                                <i class="fal fa-plus fs-xl"></i>
+                                            </span>
+                                        </span>
+                                        @L("PossibleCausesandConsequences")
+                                    </a>
+                                </div>
+                                <div id="js_demo_accordion-2a" class="collapse" data-parent="#js_demo_accordion-2">
+                                    <div class="card-body">
+
+                                        <ul class="nav nav-tabs" role="tablist">
+                                            <li class="nav-item">
+                                                <a class="nav-link active" data-toggle="tab" href="#tab_direction-001" role="tab" aria-selected="false">
+                                                    <i class="fal fa-home text-success"></i>
+                                                    <span class="hidden-sm-down ml-1">@L("PossibleCauses")</span>
+                                                </a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a class="nav-link" data-toggle="tab" href="#tab_direction-002" role="tab" aria-selected="false">
+                                                    <i class="fal fa-user text-primary"></i>
+                                                    <span class="hidden-sm-down ml-1">@L("PossibleConsequences")</span>
+                                                </a>
+                                            </li>
+                                        </ul>
+
+                                        <div class="tab-content p-3">
+                                            @* Possible Causes Tab *@
+                                            <div class="tab-pane fade active show" id="tab_direction-001" role="tabpanel">
+                                                <div class="form-group" id="Cause">
+                                                    @await Html.PartialAsync("_RiskCauses", Model)
+                                                </div>
+                                            </div>
+
+                                            @* Possible Consequences Tab *@
+                                            <div class="tab-pane fade" id="tab_direction-002" role="tabpanel">
+                                                <div class="form-group" id="Consequence">
+                                                    @await Html.PartialAsync("_RiskConsequences", Model)
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        @* Right Column: Risk Rating and Controls *@
+        <div class="col-md-3">
+            <div class="panel-content" style="position: relative;">
+
+                <div id="panel-12" class="panel">
+                    <div class="panel-container show">
+
+                        @* Current Risk Rating Display *@
+                        <div class="form-group">
+                            <label class="form-label" for="RiskHazard_BaseRiskRatingName">@L("InherentRiskRatingName")</label>
+                            <input id="RiskHazard_CurrentRiskRatingName" value="@Model.RiskHazard.CurrentRiskRatingName" type="hidden" name="currentRiskRatingName" />
+                            <input id="RiskHazard_CurrentRiskRatingColor" value="@Model.RiskHazard.CurrentRiskRatingColor" type="hidden" name="currentRiskRatingColor" />
+
+                            <input id="RiskHazard_CurrentMatrixLikelihood" value="@Model.RiskHazard.CurrentMatrixLikelihood" type="hidden" name="currentMatrixLikelihood" />
+                            <input id="RiskHazard_CurrentMatrixConsequences" value="@Model.RiskHazard.CurrentMatrixConsequences" type="hidden" name="currentMatrixConsequences" />
+
+                            <input id="RiskHazard_CurrentRiskMatrixToolId" value="@Model.RiskHazard.CurrentRiskMatrixToolId" type="hidden" name="currentRiskMatrixToolId" />
+                            <input id="RiskHazard_CurrentMatrixScore" value="@Model.RiskHazard.CurrentMatrixScore" type="hidden" name="currentMatrixScore" />
+                            <input id="RiskHazard_PCurrentRiskRatingName" value="@Model.RiskHazard.CurrentRiskRatingName" type="hidden" />
+
+                            <table style="width:10pc;text-align:center;height:30px">
+                                <tr>
+                                    <td id="CurrentRiskResult" style="background-color:@Model.RiskHazard.CurrentRiskRatingColor">@Model.RiskHazard.CurrentRiskRatingName</td>
+                                </tr>
+                            </table>
+
+                        </div>
+
+                        @* Calculator Button *@
+                        <a href="javascript:void(0);" id="" class="btn  btn-lg btn-icon waves-effect waves-themed CurrentRisk">
+                            <img src="~/Images/calculator.gif" height="40" />
+                        </a>
+
+                        <div>
+                            <label class="form-label">Likelihood:</label>
+                            <span id="Clik"> @Html.Raw(Model.RiskHazard.CurrentMatrixLikelihood)</span>
+                        </div>
+                        <div>
+                            <label class="form-label">Consequences:</label>
+                            <span id="Ccon"> @Html.Raw(Model.RiskHazard.CurrentMatrixConsequences)</span>
+                        </div>
+
+                        @* Risk Type Dropdown *@
+                        <div class="form-group">
+                            <label class="form-label" for="riskTypeId">@L("RiskType")*</label>
+                            @Html.DropDownList("riskTypeId", new SelectList(Model.RiskHazardRiskTypeList, "Id", "DisplayName", (Model.RiskHazard.RiskTypeId.ToString())), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
+                        </div>
+
+                        @* Risk Impact Dropdown *@
+                        <div class="form-group">
+                            <label class="form-label" for="riskImpactId">@L("RiskImpact")*</label>
+                            @Html.DropDownList("riskImpactId", new SelectList(Model.RiskHazardRiskImpactList, "Id", "DisplayName", (Model.RiskHazard.RiskImpactId.ToString())), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
+                        </div>
+
+                        @* Risk Owner Dropdown *@
+                        <div class="form-group">
+                            <label class="form-label" for="riskImpactId">@L("RiskOwner")*</label>
+
+                            <ejs-dropdowntree name="riskOwner" id="riskOwner" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                              itemTemplate="${conditionalTemplate(data)}"
+                                              valueTemplate="${valueTemplate(data)}">
+                                <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.Participant" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
+                            </ejs-dropdowntree>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+</div>

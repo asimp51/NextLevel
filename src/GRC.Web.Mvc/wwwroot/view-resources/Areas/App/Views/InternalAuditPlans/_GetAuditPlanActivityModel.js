@@ -90,10 +90,14 @@
 
             });
 
-            modal.find('#InternalAuditActivity_StartTime,#InternalAuditActivity_EndTime').datetimepicker({
-                locale: abp.localization.currentLanguage.name,
-                format: "HH:mm"
-               
+            // Initialize Flatpickr time picker for Start and End Time (time only, no date)
+            app.initFlatpickrSingle(modal.find('#InternalAuditActivity_StartTime,#InternalAuditActivity_EndTime'), {
+                timePicker: true,
+                timePicker24Hour: true,
+                dateFormat: 'H:i',
+                mode: 'single',
+                allowInput: true,
+                noCalendar: true  // Time picker only, no calendar
             });
 
             //$('.button-voice').on('click', function (e) {
@@ -362,10 +366,14 @@
                         });
                         $("#department").select2();
 
-                        $('#InternalAuditActivity_StartTime,#InternalAuditActivity_EndTime').datetimepicker({
-                            locale: abp.localization.currentLanguage.name,
-                            format: "HH:mm"
-
+                        // Initialize Flatpickr time picker
+                        app.initFlatpickrSingle($('#InternalAuditActivity_StartTime,#InternalAuditActivity_EndTime'), {
+                            timePicker: true,
+                            timePicker24Hour: true,
+                            dateFormat: 'H:i',
+                            mode: 'single',
+                            allowInput: true,
+                            noCalendar: true
                         });
                         _modalManager.getModal().animate({
                             'scrollTop': $(".anidiv").offset().top
@@ -489,10 +497,14 @@
                         });
                         $("#department").select2();
 
-                        $('#InternalAuditActivity_StartTime,#InternalAuditActivity_EndTime').datetimepicker({
-                            locale: abp.localization.currentLanguage.name,
-                            format: "HH:mm"
-
+                        // Initialize Flatpickr time picker
+                        app.initFlatpickrSingle($('#InternalAuditActivity_StartTime,#InternalAuditActivity_EndTime'), {
+                            timePicker: true,
+                            timePicker24Hour: true,
+                            dateFormat: 'H:i',
+                            mode: 'single',
+                            allowInput: true,
+                            noCalendar: true
                         });
                         getInternalAuditActivities();
 
@@ -532,9 +544,11 @@
 
                         $("#planActivities").html("");
                         $("#planActivities").html(result);
-                        $('.date-picker').datetimepicker({
-                            locale: abp.localization.currentLanguage.name,
-                            format: 'L',
+
+                        // Initialize Flatpickr for dynamically loaded date pickers (single date, not range)
+                        app.initFlatpickrSingle('.date-picker', {
+                            allowFutureDate: true,
+                            dateFormat: 'd/m/Y'
                         });
                         if ($("#Planview").val() == "0") {
                             debugger;

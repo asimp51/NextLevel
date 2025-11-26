@@ -104,63 +104,8 @@
                             }
                         </td>
                         <td id="c@(Model.RiskActivities[j].RiskHazards[i].Id)">
-               @*               @if (itm1.RiskControls.Count() > 0)
-
-                            {
-                                ctrlCount += itm1.RiskControls.Count();
-                                @foreach (var it in itm1.RiskControls)
-                                {
-
-                                    if (it.ControlLimit == 3)
-                                    {
-                                        ctrlScore += 33;
-                                    }
-                                    else if (it.ControlLimit == 2)
-                                    {
-                                        ctrlScore += 66;
-
-                                    }
-                                    else if (it.ControlLimit == 1)
-                                    {
-                                        ctrlScore += 100;
-
-                                    }
-                                }
-                            }
-                            @if (itm1.RiskMitigations.Count() > 0)
-
-                            {
-                                ctrlCount += itm1.RiskMitigations.Count();
-                                @foreach (var it1 in itm1.RiskMitigations)
-
-                                {
-                                    if (it1.ControlLimit == 3)
-                                    {
-                                        ctrlScore += 33;
-                                    }
-                                    else if (it1.ControlLimit == 2)
-                                    {
-                                        ctrlScore += 66;
-
-                                    }
-                                    else if (it1.ControlLimit == 1)
-                                    {
-                                        ctrlScore += 100;
-
-                                    }
-                                }
-                            }
-                            @if(ctrlCount==0)
-                            {
-                                                            TotalctrlScore = 0;
-
-                            }
-                            else
-                            {
-                            TotalctrlScore = (ctrlScore / ctrlCount);
-                            } *@
-@*                            <small class="mb-1 d-block">Effectiveness: @TotalctrlScore %</small>
-*@                            <div class="progress progress-md">
+              
+                           <div class="progress progress-md">
                                 <div class="progress-bar @(Model.RiskActivities[j].RiskHazards[i].Progress <= 33 ? "bg-danger" : (Model.RiskActivities[j].RiskHazards[i].Progress <= 66 && Model.RiskActivities[j].RiskHazards[i].Progress > 33) ? "bg-warning" :"bg-success")" role="progressbar" style="width:@Model.RiskActivities[j].RiskHazards[i].Progress%;" aria-valuenow="@Model.RiskActivities[j].RiskHazards[i].Progress" aria-valuemin="0" aria-valuemax="100">
                                     @Model.RiskActivities[j].RiskHazards[i].Progress%
                                 </div>

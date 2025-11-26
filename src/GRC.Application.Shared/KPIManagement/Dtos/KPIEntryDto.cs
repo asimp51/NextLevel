@@ -13,6 +13,8 @@ namespace GRC.KPIManagement.Dtos
         public string Frequency { get; set; }
 
         public int? KPIId { get; set; }
+        public string FormattedDate { get; set; }
+
 
     }
 }

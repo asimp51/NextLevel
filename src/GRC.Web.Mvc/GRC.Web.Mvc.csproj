@@ -937,6 +937,7 @@
     <Content Include="Areas\App\Views\Common\_OrganizationUnitTreeItem.cshtml" />
     <Content Include="Areas\App\Views\Common\_PermissionTree.cshtml" />
     <Content Include="Areas\App\Views\Common\_PermissionTreeItem.cshtml" />
+    <Content Include="Areas\App\Views\RiskHazards\Components\Risk\risk_treatment_css.txt" />
     <Content Include="libwkhtmltox.dll">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
@@ -1732,6 +1733,7 @@
     <None Include="Areas\App\Views\RiskHazardResponsibilties\ViewRiskHazardResponsibilty.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\AddOrEdit.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\Components\Risk\Default.cshtml" />
+    <None Include="Areas\App\Views\RiskHazards\Components\Risk\Default.cshtml.backup" />
     <None Include="Areas\App\Views\RiskHazards\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\GetControlSuggestions.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\GetExistingControl.cshtml" />

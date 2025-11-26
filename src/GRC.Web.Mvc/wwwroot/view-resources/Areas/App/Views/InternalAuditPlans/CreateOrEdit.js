@@ -14,6 +14,7 @@
             $("#Planviewer").show()
         }
 
+
         _$internalAuditPlanInformationForm.validate({
             errorPlacement: function (error, element) {
                 if (element.is("select.form-control")) {
@@ -25,10 +26,8 @@
                 }
             }
         });
-        $('.date-picker').datetimepicker({
-            locale: abp.localization.currentLanguage.name,
-            format: 'L',
-        });
+
+
 
         $(document).on("click", '.add', function (e) {
             if (!_$internalAuditPlanInformationForm.valid()) {
@@ -79,9 +78,19 @@
                 $("#planActivitiesUpload").show();
             }
             else if (id == 3) {
-                // Surprised Audit - hide both sections (no plan required)
+                // Surprise Audit - hide both sections and auto-save
                 $("#planActivities").hide();
                 $("#planActivitiesUpload").hide();
+
+                // Auto-save when Surprise Audit is selected
+                if (_$internalAuditPlanInformationForm.valid()) {
+                    save(function () {
+                        // Success callback - redirect to index or show success message
+                        window.location = "/App/InternalAuditPlans";
+                    });
+                } else {
+                    abp.notify.warn(app.localize('PleaseFillRequiredFields'));
+                }
             }
         });
 
@@ -179,20 +188,29 @@
             return $state;
         }
 
+        // Initialize Flatpickr for DayActivity date pickers (single date, not range)
+        app.initFlatpickrSingle('.date-picker', {
+            allowFutureDate: true,
+            dateFormat: 'd/m/Y'
+        });
 
         $("#MemberedAuditor,#MemberedAuditTeam").select2({
             templateResult: formatState,
             templateSelection: formatState
         });
 
+        // Flag to track if we're doing initial date load (to prevent regeneration message)
+        var isInitialDateLoad = true;
+
         // Initialize date range picker using Flatpickr
+        // Flatpickr will automatically use the value from the input field for edit mode
         app.initFlatpickr('.date-range-picker', {
             allowFutureDate: true,
             dateFormat: 'd/m/Y'
         }, function (selectedDates, dateStr, instance) {
             if (selectedDates.length === 2) {
                 // Update hidden fields for form serialization
-                var formatDate = function(date) {
+                var formatDate = function (date) {
                     var day = String(date.getDate()).padStart(2, '0');
                     var month = String(date.getMonth() + 1).padStart(2, '0');
                     var year = date.getFullYear();
@@ -201,27 +219,17 @@
                 $('#InternalAuditPlan_StartDate').val(formatDate(selectedDates[0]));
                 $('#InternalAuditPlan_EndDate').val(formatDate(selectedDates[1]));
 
-                // Trigger regeneration logic
-                regenerateAuditPlanActivities();
+                // Only trigger regeneration if this is a manual user change (not initial load)
+                if (!isInitialDateLoad) {
+                    regenerateAuditPlanActivities();
+                }
             }
         });
 
-        // Set initial value if in edit mode
-        var startDate = $('#InternalAuditPlan_StartDate').val();
-        var endDate = $('#InternalAuditPlan_EndDate').val();
-        if (startDate && endDate) {
-            // Parse dates and set Flatpickr
-            var parseDate = function(dateStr) {
-                var parts = dateStr.split('/');
-                return new Date(parts[2], parts[1] - 1, parts[0]);
-            };
-            var picker = $('#InternalAuditPlan_DateRange').data('flatpickr');
-            if (picker) {
-                picker.setDate([parseDate(startDate), parseDate(endDate)], true);
-            } else {
-                $('#InternalAuditPlan_DateRange').val(startDate + ' - ' + endDate);
-            }
-        }
+        // After a short delay, allow regeneration for future manual changes
+        setTimeout(function () {
+            isInitialDateLoad = false;
+        }, 500);
         $('#kt_repeater_1').repeater({
             initEmpty: false,
 
@@ -234,9 +242,11 @@
                 var repeaterItems = $('label[for="dayName"]').length;
                 $(this).find('label').text("Day " + repeaterItems);
                 $(this).find("a[id='addplan'").html("<i class='la la-plus'></i> Add Day " + repeaterItems + " Audit Activity");
-                $(this).find("input[id='InternalAuditPlanActivity_DayDate']").datetimepicker({
-                    locale: abp.localization.currentLanguage.name,
-                    format: 'L'
+
+                // Initialize Flatpickr for dynamically added date picker (single date, not range)
+                app.initFlatpickrSingle($(this).find("input[id='InternalAuditPlanActivity_DayDate']"), {
+                    allowFutureDate: true,
+                    dateFormat: 'd/m/Y'
                 });
                 $('.add').click(function () {
                     var name = $(this)[0].name;
@@ -386,7 +396,18 @@
         function regenerateAuditPlanActivities() {
             var startdate = $('#InternalAuditPlan_StartDate').val();
             var enddate = $('#InternalAuditPlan_EndDate').val();
-            var id = $('#id').val()
+            var id = $('#id').val();
+
+            // Convert dates from dd/MM/yyyy to ISO format (yyyy-MM-dd) for proper server parsing
+            var parseDate = function (dateStr) {
+                if (!dateStr) return null;
+                var parts = dateStr.split('/');
+                // parts[0] = day, parts[1] = month, parts[2] = year
+                return parts[2] + '-' + parts[1] + '-' + parts[0]; // yyyy-MM-dd format
+            };
+
+            var startDateISO = parseDate(startdate);
+            var endDateISO = parseDate(enddate);
             if (id != 0) {
                 abp.message.confirm(
                     '',
@@ -402,15 +423,16 @@
                                     url: abp.appPath + "App/InternalAuditPlans/GetDays",
                                     type: 'POST',
                                     datatype: 'html',
-                                    data: { Startdate: startdate, Enddate: enddate, planId: $("#id").val() },
+                                    data: { Startdate: startDateISO, Enddate: endDateISO, planId: $("#id").val() },
                                     success: function (data) {
                                         abp.ui.clearBusy();
 
                                         $("#planActivities").html("");
                                         $("#planActivities").html(data);
-                                        $('.date-picker').datetimepicker({
-                                            locale: abp.localization.currentLanguage.name,
-                                            format: 'L',
+                                        // Initialize Flatpickr for DayActivity date pickers (single date, not range)
+                                        app.initFlatpickrSingle('.date-picker', {
+                                            allowFutureDate: true,
+                                            dateFormat: 'd/m/Y'
                                         });
                                         save(function () {
                                             //  window.location = "/App/InternalAuditPlans";
@@ -434,15 +456,16 @@
                     url: abp.appPath + "App/InternalAuditPlans/GetDays",
                     type: 'POST',
                     datatype: 'html',
-                    data: { Startdate: startdate, Enddate: enddate, planId: $("#id").val() },
+                    data: { Startdate: startDateISO, Enddate: endDateISO, planId: $("#id").val() },
                     success: function (data) {
                         abp.ui.clearBusy();
 
                         $("#planActivities").html("");
                         $("#planActivities").html(data);
-                        $('.date-picker').datetimepicker({
-                            locale: abp.localization.currentLanguage.name,
-                            format: 'L',
+                        // Initialize Flatpickr for DayActivity date pickers (single date, not range)
+                        app.initFlatpickrSingle('.date-picker', {
+                            allowFutureDate: true,
+                            dateFormat: 'd/m/Y'
                         });
                         save(function () {
                             //  window.location = "/App/InternalAuditPlans";
@@ -556,7 +579,7 @@
                     url: abp.appPath + "App/InternalAuditPlans/GetDays",
                     type: 'POST',
                     datatype: 'html',
-                    data: { Startdate: startdate, Enddate: enddate, planId: $("#id").val() },
+                    data: { Startdate: startDateISO, Enddate: endDateISO, planId: $("#id").val() },
                     success: function (data) {
                         abp.ui.clearBusy();
 
@@ -676,7 +699,7 @@
                                 url: abp.appPath + "App/InternalAuditPlans/GetDays",
                                 type: 'POST',
                                 datatype: 'html',
-                                data: { Startdate: startdate, Enddate: enddate, planId: $("#id").val() },
+                                data: { Startdate: startDateISO, Enddate: endDateISO, planId: $("#id").val() },
                                 success: function (data) {
                                     abp.ui.clearBusy();
                                     $("#planActivities").html(data);
@@ -684,7 +707,7 @@
                                         locale: abp.localization.currentLanguage.name,
                                         format: 'L',
                                     });
-                                    save(function () {});
+                                    save(function () { });
                                 },
                                 error: function (xhr, status, error) {
                                     abp.ui.clearBusy();

@@ -1195,6 +1195,33 @@ namespace GRC.Web.Areas.App.Controllers
 
             return ViewComponent("Risk", new { Id = Id ,Type =Type, IsRisk= IsRisk });
         }
+
+        /// <summary>
+        /// NEW: Optimized version using Partial Views instead of ViewComponent
+        /// Loads RiskHazard data and returns partial view with cleaner architecture
+        /// </summary>
+        [HttpPost]
+        public async Task<PartialViewResult> GetRiskHazardPartial(int id)
+        {
+            GetRiskHazardForEditOutput getRiskHazardForEditOutput;
+            getRiskHazardForEditOutput = await _riskHazardsAppService.GetRiskHazardForView(id);
+
+            var viewModel = new CreateOrEditRiskHazardModalViewModel()
+            {
+                RiskHazard = getRiskHazardForEditOutput.RiskHazard,
+                RiskImpactTitle = getRiskHazardForEditOutput.RiskImpactTitle,
+                RiskTypeTitle = getRiskHazardForEditOutput.RiskTypeTitle,
+                EstimatedLossValueList = await _riskHazardsAppService.GetAllEstimatedLossValueForTableDropdown(),
+                RiskHazardRiskImpactList = await _riskHazardsAppService.GetAllRiskImpactForTableDropdown(),
+                RiskHazardRiskTypeList = await _riskHazardsAppService.GetAllRiskTypeForTableDropdown(getRiskHazardForEditOutput.RiskHazard.RiskActivityId),
+                Participant = await _riskHazardsAppService.UserListWithDepartment(),
+                ELVList = getRiskHazardForEditOutput.ELVList,
+                Currency = getRiskHazardForEditOutput.Currency
+            };
+
+            return PartialView("_RiskHazardPartial", viewModel);
+        }
+
         [HttpGet]
         
         public async Task<JsonResult> GetMatrix(int? matrixIdInt)

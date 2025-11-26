@@ -86,6 +86,10 @@ namespace GRC.RiskManagement
         public virtual int? CurrentMatrixScore { get; set; }
 
         public virtual int? BaseMatrixScore { get; set; }
+        public virtual string ResidualMatrixScoreFormula { get; set; }
+        public virtual string CurrentMatrixScoreFormula { get; set; }
+
+        public virtual string BaseMatrixScoreFormula { get; set; }
 		public virtual int? ResidualMatrixScore { get; set; }
 
         public virtual string CurrentMatrixLikelihood { get; set; }

@@ -322,22 +322,22 @@ _todolistsService.createList(data).done(function () {
                 }
                 var profileId;
                 if (state.id == 1) {
-                     profileId = '<span>ðŸ†• ' + state.text + '</span>'
+                    profileId = '<span>🆕 ' + state.text + '</span>'
 
                 }
                 else if (state.id == 2) {
-                    profileId = '<span>ðŸƒâ€ ' + state.text + '</span>'
+                    profileId = '<span>🏃‍ ' + state.text + '</span>'
 
                 }
                 else if (state.id == 3) {
-                    profileId = '<span>ðŸš© ' + state.text + '</span>'
+                    profileId = '<span>🚩 ' + state.text + '</span>'
 
                 }
                 else if (state.id == 4) {
-                    profileId = '<span>âœ…  ' + state.text + '</span>'
+                    profileId = '<span>✅  ' + state.text + '</span>'
 
                 }
-                
+
                 var $state = $(
                     profileId
                 );

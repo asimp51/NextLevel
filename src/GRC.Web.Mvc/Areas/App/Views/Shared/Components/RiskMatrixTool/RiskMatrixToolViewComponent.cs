@@ -363,6 +363,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
                 LegendKeyList = LegendKeyList,
                 LikelihoodList = LikelihoodList,
                 ConsequencesList = ConsequencesList,
+                JsonData= ViewBag.JsonData,
                 IsTool = IsTool,
                 TdCellData = TdCellData
             };

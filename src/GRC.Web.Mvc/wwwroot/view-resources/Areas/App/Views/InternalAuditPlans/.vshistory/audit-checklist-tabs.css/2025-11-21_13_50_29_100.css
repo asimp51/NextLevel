@@ -1,0 +1,384 @@
+/* ========================================================================
+   Audit Checklist Tabs - Common Styles
+   Used by: InternalAuditPlanChecklist.cshtml, InternalAuditPlanChecklistByProcess.cshtml
+   ======================================================================== */
+
+/* ========================================================================
+   RTL (Right-to-Left) Support for Arabic/Hebrew
+   Works with both dir="rtl" attribute and lang="ar" attribute
+   ======================================================================== */
+
+/* RTL for main container */
+[dir="rtl"] .custom-tabs-system,
+html[lang="ar"] .custom-tabs-system,
+html[lang="ar-SA"] .custom-tabs-system {
+    direction: rtl;
+    text-align: right;
+}
+
+/* RTL for horizontal tabs header */
+[dir="rtl"] .horizontal-tabs-header,
+html[lang="ar"] .horizontal-tabs-header,
+html[lang="ar-SA"] .horizontal-tabs-header {
+    direction: rtl;
+}
+
+/* RTL for horizontal tabs - tabs flow from right to left */
+[dir="rtl"] .horizontal-nav,
+html[lang="ar"] .horizontal-nav,
+html[lang="ar-SA"] .horizontal-nav {
+    flex-direction: row-reverse; /* First tab appears on the right */
+    padding-left: 8px;
+    padding-right: 0;
+}
+
+    [dir="rtl"] .horizontal-nav .nav-link,
+    html[lang="ar"] .horizontal-nav .nav-link,
+    html[lang="ar-SA"] .horizontal-nav .nav-link {
+        text-align: right;
+    }
+
+        /* RTL for horizontal tab active state - mirror border placement */
+        [dir="rtl"] .horizontal-nav .nav-link.active,
+        html[lang="ar"] .horizontal-nav .nav-link.active,
+        html[lang="ar-SA"] .horizontal-nav .nav-link.active {
+            border-left: 1px solid #dee2e6;
+            border-right: 1px solid #dee2e6;
+            border-top: 3px solid #341F97;
+        }
+
+/* Main Container */
+.custom-tabs-system {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: white;
+}
+
+/* ========================================================================
+   Horizontal Tabs - Based on Screenshot Design
+   ======================================================================== */
+
+.horizontal-tabs-header {
+    background: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
+    padding: 0;
+}
+
+.horizontal-nav {
+    display: flex;
+    flex-wrap: wrap;
+    padding-left: 0;
+    margin-bottom: 0;
+    list-style: none;
+    border-bottom: none;
+    gap: 8px; /* Spacing between tabs */
+    padding: 8px;
+}
+
+    /* Inactive Tab - Gray background, no borders */
+    .horizontal-nav .nav-link {
+        padding: 12px 24px;
+        border: none;
+        background: #e9ecef; /* Light gray background */
+        color: #495057;
+        font-weight: 500;
+        border-radius: 4px 4px 0 0; /* Rounded top corners */
+        transition: all 0.2s ease;
+        cursor: pointer;
+        white-space: nowrap;
+        margin-bottom: -1px; /* Overlap with bottom border */
+    }
+
+        .horizontal-nav .nav-link:hover:not(.active) {
+            background: #dee2e6; /* Slightly darker gray on hover */
+            color: #341F97;
+        }
+
+        /* Active Tab - White background with purple top border and side borders */
+        .horizontal-nav .nav-link.active {
+            background: white;
+            color: #341F97;
+            border-left: 1px solid #dee2e6;
+            border-right: 1px solid #dee2e6;
+            border-top: 3px solid #341F97; /* Thick purple top border */
+            border-bottom: 1px solid white; /* Hide bottom border to merge with content */
+            font-weight: 600;
+            position: relative;
+            z-index: 1;
+        }
+
+[dir="rtl"] .horizontal-nav .nav-link.active {
+    border-left: 1px solid #dee2e6;
+    border-right: 1px solid #dee2e6;
+    border-top: 3px solid #341F97;
+}
+
+.horizontal-tab-content {
+    padding: 0;
+}
+
+.tab-pane {
+    display: none;
+}
+
+    .tab-pane.active {
+        display: block;
+    }
+
+/* ========================================================================
+   Vertical Tabs Container
+   ======================================================================== */
+
+.vertical-tabs-container {
+    display: flex;
+    min-height: 600px;
+}
+
+[dir="rtl"] .vertical-tabs-container,
+html[lang="ar"] .vertical-tabs-container,
+html[lang="ar-SA"] .vertical-tabs-container {
+    flex-direction: row-reverse;
+}
+
+.vertical-tabs-nav {
+    width: 300px;
+    background: #f8f9fa;
+    border-right: 1px solid #dee2e6;
+    padding: 20px 0;
+    overflow-y: auto;
+    max-height: 600px;
+}
+
+[dir="rtl"] .vertical-tabs-nav,
+html[lang="ar"] .vertical-tabs-nav,
+html[lang="ar-SA"] .vertical-tabs-nav {
+    border-right: none;
+    border-left: 1px solid #dee2e6;
+}
+
+.vertical-nav {
+    display: flex;
+    flex-direction: column;
+    padding-left: 0;
+    margin-bottom: 0;
+    list-style: none;
+}
+
+[dir="rtl"] .vertical-nav,
+html[lang="ar"] .vertical-nav,
+html[lang="ar-SA"] .vertical-nav {
+    padding-right: 0;
+    padding-left: 0;
+}
+
+.vertical-nav .nav-link {
+    padding: 12px 20px;
+    border: none;
+    background: none;
+    color: #495057;
+    text-align: left;
+    border-left: 3px solid transparent;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1.4;
+    margin-bottom: 2px;
+    word-wrap: break-word;
+    white-space: normal;
+}
+
+[dir="rtl"] .vertical-nav .nav-link,
+html[lang="ar"] .vertical-nav .nav-link,
+html[lang="ar-SA"] .vertical-nav .nav-link {
+    text-align: right;
+    border-left: none;
+    border-right: 3px solid transparent;
+}
+
+.vertical-nav .nav-link.active {
+    background: #341F97;
+    color: white;
+    border-left: 3px solid #341F97;
+    font-weight: 500;
+}
+
+[dir="rtl"] .vertical-nav .nav-link.active,
+html[lang="ar"] .vertical-nav .nav-link.active,
+html[lang="ar-SA"] .vertical-nav .nav-link.active {
+    border-left: none;
+    border-right: 3px solid #341F97;
+}
+
+.vertical-tab-content {
+    flex: 1;
+    padding: 10px;
+    background: white;
+    overflow-y: auto;
+}
+
+[dir="rtl"] .vertical-tab-content,
+html[lang="ar"] .vertical-tab-content,
+html[lang="ar-SA"] .vertical-tab-content {
+    text-align: right;
+}
+
+/* ========================================================================
+   Pagination Center Alignment for LTR and RTL
+   ======================================================================== */
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    padding-left: 0;
+    list-style: none;
+    margin: 20px 0;
+}
+
+[dir="rtl"] .pagination,
+html[lang="ar"] .pagination,
+html[lang="ar-SA"] .pagination {
+    padding-right: 0;
+    padding-left: 0;
+    flex-direction: row-reverse;
+}
+
+/* Ensure pagination items are properly aligned in RTL */
+.pagination .page-item {
+    margin: 0 2px;
+}
+
+[dir="rtl"] .pagination .page-item,
+html[lang="ar"] .pagination .page-item,
+html[lang="ar-SA"] .pagination .page-item {
+    margin: 0 2px;
+}
+
+.pagination .page-link {
+    padding: 6px 12px;
+    border: 1px solid #dee2e6;
+    color: #341F97;
+    background: white;
+}
+
+.pagination .page-item.active .page-link {
+    background: #341F97;
+    border-color: #341F97;
+    color: white;
+}
+
+/* ========================================================================
+   Icon RTL Support for Question and Previous Icons
+   ======================================================================== */
+
+/* Question icon alignment */
+.icon-question,
+.fa-question-circle {
+    margin-right: 8px;
+}
+
+[dir="rtl"] .icon-question,
+[dir="rtl"] .fa-question-circle,
+html[lang="ar"] .icon-question,
+html[lang="ar"] .fa-question-circle,
+html[lang="ar-SA"] .icon-question,
+html[lang="ar-SA"] .fa-question-circle {
+    margin-right: 0;
+    margin-left: 8px;
+}
+
+/* Previous/Next icon flipping for RTL */
+.icon-previous,
+.fa-chevron-left,
+.icon-next,
+.fa-chevron-right {
+    transition: transform 0.2s ease;
+}
+
+[dir="rtl"] .icon-previous,
+[dir="rtl"] .fa-chevron-left,
+html[lang="ar"] .icon-previous,
+html[lang="ar"] .fa-chevron-left,
+html[lang="ar-SA"] .icon-previous,
+html[lang="ar-SA"] .fa-chevron-left {
+    transform: scaleX(-1); /* Flip horizontally */
+}
+
+[dir="rtl"] .icon-next,
+[dir="rtl"] .fa-chevron-right,
+html[lang="ar"] .icon-next,
+html[lang="ar"] .fa-chevron-right,
+html[lang="ar-SA"] .icon-next,
+html[lang="ar-SA"] .fa-chevron-right {
+    transform: scaleX(-1); /* Flip horizontally */
+}
+
+/* Button with icons RTL support */
+.btn-with-icon {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+[dir="rtl"] .btn-with-icon,
+html[lang="ar"] .btn-with-icon,
+html[lang="ar-SA"] .btn-with-icon {
+    flex-direction: row-reverse;
+}
+
+/* ========================================================================
+   Responsive Design
+   ======================================================================== */
+
+@media (max-width: 768px) {
+    .vertical-tabs-container {
+        flex-direction: column;
+    }
+
+    [dir="rtl"] .vertical-tabs-container,
+    html[lang="ar"] .vertical-tabs-container,
+    html[lang="ar-SA"] .vertical-tabs-container {
+        flex-direction: column;
+    }
+
+    .vertical-tabs-nav {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid #dee2e6;
+        max-height: 200px;
+    }
+
+    [dir="rtl"] .vertical-tabs-nav,
+    html[lang="ar"] .vertical-tabs-nav,
+    html[lang="ar-SA"] .vertical-tabs-nav {
+        border-left: none;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .horizontal-nav {
+        flex-direction: column;
+        gap: 4px;
+    }
+
+        .horizontal-nav .nav-link {
+            border-radius: 4px;
+        }
+
+            .horizontal-nav .nav-link.active {
+                border: 1px solid #dee2e6;
+                border-left: 3px solid #341F97;
+                border-radius: 4px;
+            }
+
+    [dir="rtl"] .horizontal-nav .nav-link.active,
+    html[lang="ar"] .horizontal-nav .nav-link.active,
+    html[lang="ar-SA"] .horizontal-nav .nav-link.active {
+        border-left: 1px solid #dee2e6;
+        border-right: 3px solid #341F97;
+    }
+
+    /* Mobile pagination */
+    .pagination {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+}

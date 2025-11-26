@@ -12,8 +12,14 @@ namespace GRC.KPIManagement.Dtos
         public string Description { get; set; }
 		public  long? AssignedTo { get; set; }
 		public string AssignedTos { get; set; }
+        public decimal? CurrentValue { get; set; }
+        public decimal? PreviousValue { get; set; }
+        public decimal? ProgressPercentage { get; set; }
 
-		public int? Frequency { get; set; }
+        
+        public decimal? TrendValue { get; set; }
+        public decimal? TrendPercentage { get; set; }
+        public int? Frequency { get; set; }
 		public virtual int? Status { get; set; }
 
 		public int? Metric { get; set; }
@@ -37,8 +43,14 @@ namespace GRC.KPIManagement.Dtos
 		public virtual int? IsCalculatedTarget { get; set; }
 
 
+        public virtual decimal? RAG01 { get; set; }
 
-		public virtual string Formula { get; set; }
+        public virtual decimal? RAG02 { get; set; }
+        public virtual decimal? RAG03 { get; set; }
+        public virtual string WorkingDays { get; set; }
+
+        public virtual decimal? RAG04 { get; set; }
+        public virtual string Formula { get; set; }
         public List<KPIEntryDto> KPIEntries { get; set; }
 
     }

@@ -17,9 +17,10 @@
     var list = group.ToList();
     var IsOk = (TotalActivities - group.Select(c => c.SelectedCount).Count());
 
-           
+
 }
 <input type="hidden" id="Planview" value="@IsOk"/>
+<input type="hidden" id="TotalDaysCalculated" value="@TotalActivities"/>
 
 @for (int i = 1; i <= TotalActivities; i++)
 {

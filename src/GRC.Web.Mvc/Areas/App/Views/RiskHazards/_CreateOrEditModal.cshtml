@@ -486,6 +486,8 @@ var id=data.Id;
             //  if(radioValue=="1")
           //    {
                 debugger
+                if(data.length > 0)
+                    {
                 $.ajax({
                     method: 'POST',
                     url: abp.appPath + "App/RiskHazards/GetExistingControl",
@@ -501,9 +503,9 @@ var id=data.Id;
 
                 }
                 });
-           //     }
-           //     else
-           //     {
+                }
+    if(data1.length > 0)          
+    {
                 $.ajax({
                     method: 'POST',
                     url: abp.appPath + "App/RiskHazards/GetMitigationControl",
@@ -519,7 +521,7 @@ var id=data.Id;
 
                 }
                 });
-           //     }
+                }
         });
 
                               abp.event.on('app.AddTask', AddTask)

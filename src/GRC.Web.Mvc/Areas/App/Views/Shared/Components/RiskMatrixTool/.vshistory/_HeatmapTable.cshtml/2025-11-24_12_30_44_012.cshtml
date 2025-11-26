@@ -1,0 +1,253 @@
+@using GRC.Web.Areas.App.Models.Risks
+@using Newtonsoft.Json;
+
+@model HeatmapTableViewModel
+
+@{
+    var matrixModel = Model.MatrixModel;
+    var riskData = Model.RiskData;
+    var fieldName = Model.FieldName;
+    var tabId = Model.TabId;
+    var isJson = Model.IsJson;
+}
+
+@if (!isJson)
+{
+    <table id="MG_@tabId" class="table m-0 table-bordered table-sm">
+        <thead>
+            <tr>
+                <td rowspan="2" style="vertical-align: middle; font-size: large;" align="center">@L("Likelihood")</td>
+                <td colspan="5" style="text-align: center; font-size: large;">@L("Consequences")</td>
+            </tr>
+            <tr class="CNL">
+                @{
+                    int j = 0;
+                }
+                @foreach (var it in matrixModel.ConsequencesList)
+                {
+                    <input type="hidden" id="CTId@(tabId)_@(j)" value="@it.Id" />
+                    <input type="hidden" id="CTName@(tabId)_@(j)" value="@it.Name" />
+                    <input type="hidden" id="CTDesc@(tabId)_@(j)" value="@it.Description" />
+                    <td class="rmcclass" id="@(tabId)_C@(j)" style="font-size: medium;">
+                        <a id="C@(tabId)_@(j)" class="btn btn-md btn-block waves-effect waves-themed" href="#">@it.Name</a>
+                    </td>
+                    j++;
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @{
+                int i = 0;
+                int l = 0;
+            }
+            @foreach (var it in matrixModel.LikelihoodList)
+            {
+                // Risk matrix score arrangement (5x5 = 25 cells)
+                int[] R = { 9, 16, 20, 23, 25, 7, 13, 18, 21, 24, 4, 11, 15, 19, 22, 2, 6, 12, 14, 17, 1, 3, 5, 8, 10 };
+
+                <tr class="LHL">
+                    <input type="hidden" id="LHTId@(tabId)_@(l)" value="@it.Id" />
+                    <input type="hidden" id="LHTName@(tabId)_@(l)" value="@it.Name" />
+                    <input type="hidden" id="LHTDesc@(tabId)_@(l)" value="@it.Description" />
+
+                    <td class="rmlclass" id="@(tabId)_L@(l)">
+                        <a id="L@(tabId)_@(l)" class="btn btn-md btn-block waves-effect waves-themed" href="#">@it.Name</a>
+                    </td>
+                    @foreach (var itm in matrixModel.LegendKeyList)
+                    {
+                        int k = itm.Min.Value;
+                        for (; k <= itm.Max; k++)
+                        {
+                            if (k == R[i])
+                            {
+                                // Get count for this matrix score from the appropriate field
+                                int? cnt = null;
+                                try
+                                {
+                                    var scoreProperty = fieldName; // e.g., "BaseMatrixScore", "ResidualMatrixScore", "CurrentMatrixScore"
+                                    cnt = riskData.ToList()
+                                        .Where(c => {
+                                            try {
+                                                var dynamicObj = (IDictionary<string, object>)c;
+                                                return dynamicObj.ContainsKey("MatrixScore") &&
+                                                       Convert.ToInt32(dynamicObj["MatrixScore"]) == R[i];
+                                            } catch {
+                                                return false;
+                                            }
+                                        })
+                                        .Select(c => {
+                                            try {
+                                                var dynamicObj = (IDictionary<string, object>)c;
+                                                return dynamicObj.ContainsKey("Count") ?
+                                                       Convert.ToInt32(dynamicObj["Count"]) : 0;
+                                            } catch {
+                                                return 0;
+                                            }
+                                        })
+                                        .FirstOrDefault();
+                                }
+                                catch
+                                {
+                                    cnt = 0;
+                                }
+
+                                <td class="lknclass" id="M@(tabId)_@(R[i])" style="background-color:@itm.Color">
+                                    <button id="LK@(tabId)_@(itm.Id)" data-Id="@itm.Id" data-name="@itm.Name"
+                                            data-color="@itm.Color" data-value="@R[i]"
+                                            class="btn btn-md btn-block waves-effect waves-themed" href="#">
+                                        @if (cnt != null && cnt > 0)
+                                        {
+                                            <span class="badge badge-dark" style="font-size:inherit; font-weight: bold;">@cnt</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted" style="font-size:0.85rem;">0</span>
+                                        }
+                                    </button>
+                                </td>
+                                if (i < 24)
+                                {
+                                    i++;
+                                }
+                            }
+                        }
+                    }
+                </tr>
+                l++;
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    @* JSON Matrix View - Dynamic generation from JSON data *@
+    <div id="matrixContainer_@tabId" style="text-align: center;"></div>
+
+    // Extract JsonData from matrixModel - this is the actual 2D array JSON string
+    var jsonData = JsonConvert.DeserializeObject<object>(matrixModel.JsonData);  // Don't serialize the whole object, just use the JsonData property
+    var riskDataJson = Newtonsoft.Json.JsonConvert.SerializeObject(riskData);
+
+    <script>
+        (function() {
+            debugger
+            // jsonData is a C# string containing JSON, Html.Raw outputs it as-is (with quotes)
+            // We need to parse it in JavaScript to convert string to actual array object
+            var matrix = @Html.Raw(jsonData);  // Output the JSON string
+            var riskData = @Html.Raw(riskDataJson);
+            var tabId = '@tabId';
+            var fieldName = '@fieldName';
+
+            function generateCellContent(score, color, id, name, riskData, fieldName) {
+                // Stored procedure uses aliases: BaseMatrixScore AS MatrixScore, BaseRiskRatingColor AS RiskRatingColor
+                // After JSON serialization, all 3 datasets use the SAME property names (not Base/Residual/Current specific)
+                var scoreField = 'MatrixScore';      // Aliased to "MatrixScore" in SQL, serialized as camelCase
+                var colorField = 'RiskRatingColor';  // Aliased to "RiskRatingColor" in SQL, serialized as camelCase
+
+                // Find the count for this score using aliased field names
+                var cnt = 0;
+                if (riskData && Array.isArray(riskData)) {
+                    var match = riskData.find(function(c) {
+                        // Use aliased property names that are consistent across all 3 risk types
+                        return c[scoreField] === parseInt(score) && c[colorField] === color;
+                    });
+                    cnt = match && match.count ? match.count : 0; // Lowercase 'count' from JSON serialization
+                }
+
+                return `
+                    <td class='lknclass' id='M_${tabId}_${score}' style='background-color:${color}'>
+                        <button id='LK_${tabId}_${id}' data-id='${id}' data-name='${name}'
+                                data-color='${color}' data-value='${score}'
+                                class='btn btn-md btn-block waves-effect waves-themed'>
+                            ${cnt > 0
+                                ? `<span class='badge badge-dark' style='font-size:inherit; font-weight: bold;'>${cnt}</span>`
+                                : `<span class='text-muted' style='font-size:0.85rem;'>0</span>`
+                            }
+                        </button>
+                    </td>`;
+            }
+
+            function populateMatrix(matrix, riskData, tabId, fieldName) {
+                debugger
+               @*  // matrix is now the 2D JSON array directly, not an object with JsonData property
+                if (!matrix || !Array.isArray(matrix) || matrix.length < 3) {
+                    $('#matrixContainer_' + tabId).html('<div class="alert alert-warning">@L("MatrixDataNotAvailable")</div>');
+                    return;
+                } *@
+
+                var size = matrix.length;
+                var table = '<table id="riskMatrix_' + tabId + '" class="table m-0 table-bordered table-sm">';
+                table += '<thead><tr><th rowspan="2" style="vertical-align: middle; font-size: large;">@L("Likelihood")</th>';
+                table += '<th colspan="' + matrix[1].length + '" style="text-align: center; font-size: large;">@L("Consequences")</th></tr>';
+                table += '<tr class="CNL">';
+
+                // Consequences header - from matrix[1] (second row of JSON array)
+                for (var i = 0; i < matrix[1].length; i++) {
+                    table += `<th class="rmcclass" id="${matrix[1][i].id}">`;
+                    table += `<span id="C_${tabId}_${i}">${matrix[1][i].value}</span>`;
+                    table += Object.keys(matrix[1][i].hiddenInputs).map(function(key) {
+                        return `<input type="hidden" id="${key}" value='${matrix[1][i].hiddenInputs[key]}'>`;
+                    }).join('');
+                    table += '</th>';
+                }
+                table += '</tr></thead><tbody>';
+
+                // Rows (Likelihood) - starting from matrix[2] (third row onwards)
+                for (var i = 2; i < matrix.length; i++) {
+                    table += `<tr class="LHL">`;
+                    // Likelihood label - first column (matrix[i][0])
+                    table += `<th class="rmlclass" id="${matrix[i][0].id}">`;
+                    table += `<span id="L_${tabId}_${matrix[i][0].id}">${matrix[i][0].value}</span>`;
+                    table += Object.keys(matrix[i][0].hiddenInputs).map(function(key) {
+                        return `<input type="hidden" id="${key}" value='${matrix[i][0].hiddenInputs[key]}'>`;
+                    }).join('');
+                    table += '</th>';
+
+                    // Matrix cells - loop through columns starting from index 1
+                    for (var j = 1; j < matrix[i].length; j++) {
+                        var score = matrix[i][j].value;
+                        var color = matrix[i][j].color;
+                        var id = matrix[i][j].id;
+                        var name = matrix[i][j].title;
+                        table += generateCellContent(score, color, id, name, riskData, fieldName);
+                    }
+                    table += '</tr>';
+                }
+
+                table += '</tbody></table>';
+                $('#matrixContainer_' + tabId).html(table);
+            }
+
+            // Populate the matrix when document is ready
+            $(document).ready(function() {
+                debugger
+                populateMatrix(matrix, riskData, tabId, fieldName);
+            });
+        })();
+    </script>
+}
+
+<style>
+    /* Heatmap Table Styling */
+    #MG_@tabId {
+        font-size: 0.9rem;
+    }
+
+    #MG_@tabId .lknclass {
+        cursor: pointer;
+        transition: transform 0.2s ease;
+    }
+
+    #MG_@tabId .lknclass:hover {
+        transform: scale(1.05);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    #MG_@tabId .badge {
+        min-width: 30px;
+    }
+
+    /* RTL Support */
+    [dir="rtl"] #MG_@tabId {
+        direction: rtl;
+    }
+</style>
