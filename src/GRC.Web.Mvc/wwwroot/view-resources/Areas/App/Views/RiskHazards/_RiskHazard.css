@@ -241,12 +241,168 @@ tr:last-child td:last-child {
 }
 
 /* ==========================================================================
+   Tab 2: Current Risk Styles
+   ========================================================================== */
+
+/* Existing Controls Repeater */
+.repeat [data-repeater-item] {
+    margin-top: 0.5rem;
+}
+
+.repeat .radiobx {
+    gap: 5px;
+}
+
+.repeat .radiobtn {
+    padding: 0;
+}
+
+/* Control Rating Radio Buttons */
+.radiobtn.cl1 .custom-control-input:checked ~ .custom-control-label::before {
+    background-color: #dc3545; /* Red - Weak */
+    border-color: #dc3545;
+}
+
+.radiobtn.cl2 .custom-control-input:checked ~ .custom-control-label::before {
+    background-color: #ffc107; /* Yellow - Satisfactory */
+    border-color: #ffc107;
+}
+
+.radiobtn.cl3 .custom-control-input:checked ~ .custom-control-label::before {
+    background-color: #28a745; /* Green - Strong */
+    border-color: #28a745;
+}
+
+/* Base Risk Rating Display */
+#BaseRiskResult {
+    font-weight: bold;
+    color: #fff;
+    padding: 0.5rem;
+    text-align: center;
+    border-radius: 4px;
+}
+
+/* Base Risk Calculator Button */
+.BaseRisk {
+    display: inline-block;
+    margin: 0.5rem 0;
+    cursor: pointer;
+    transition: opacity 0.3s ease;
+}
+
+.BaseRisk:hover {
+    opacity: 0.8;
+}
+
+/* Risk Treatment Plan Card Stack */
+.card-stack {
+    width: 100%;
+    max-width: 800px;
+}
+
+.top-card {
+    background-color: #6a1b9a;
+    color: white;
+    padding: 14px 16px;
+    font-weight: bold;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    position: relative;
+}
+
+.selected-pill {
+    float: right;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 15px;
+    font-weight: bold;
+    background-color: #ffffff33;
+    padding: 4px 10px;
+    border-radius: 20px;
+    color: #fff;
+}
+
+.option-cards {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    margin-top: 14px;
+    gap: 10px;
+}
+
+.card-option {
+    display: none;
+}
+
+.card-label {
+    background-color: #fff;
+    border: 1px solid #ddd;
+    padding: 10px;
+    border-radius: 6px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    font-weight: 500;
+    color: #333;
+    transition: background-color 0.3s, color 0.3s, transform 0.2s;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 160px;
+    text-align: center;
+}
+
+.card-label:hover {
+    background-color: #f0e6ff;
+    border-color: #341F97;
+    color: #6a1b9a;
+}
+
+.card-option:checked + .card-label {
+    background-color: #341F97;
+    border: 2px solid #4a148c;
+    color: #fff;
+    font-weight: bold;
+    transform: scale(1.02);
+}
+
+.card-icon {
+    font-size: 20px;
+    margin-bottom: 4px;
+    color: inherit;
+}
+
+.card-title {
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 2px;
+}
+
+.card-description {
+    font-size: 12px;
+    color: inherit;
+}
+
+/* RTL Support for Treatment Cards */
+[dir="rtl"] .selected-pill {
+    float: left;
+}
+
+[dir="rtl"] .card-label {
+    text-align: center;
+}
+
+[dir="rtl"] .option-cards {
+    flex-direction: row-reverse;
+}
+
+/* ==========================================================================
    TODO: Add more styles as extracted from Default.cshtml for other tabs
    ========================================================================== */
 
 /*
  * TODO List for CSS extraction:
- * - Tab 2: Current Risk styles
  * - Tab 3: Mitigation styles
  * - Tab 4: Contingency styles
  * - Tab 5: Task Management DataTable styles

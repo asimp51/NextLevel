@@ -261,15 +261,205 @@
 
         /**
          * Tab 2: Current Risk
-         * TODO: Extract all Tab 2 JavaScript from Default.cshtml
+         * Handles: Existing Controls repeater, Treatment Plan selection, Base Risk calculator
          */
         Tab2_CurrentRisk: {
             init: function() {
                 console.log('Tab 2 (Current Risk): Initializing...');
 
-                // TODO: Add Tab 2 initialization code here
+                this.initExistingControlsRepeater();
+                this.initTreatmentPlanSelection();
+                this.initBaseRiskCalculator();
 
                 console.log('Tab 2: Ready');
+            },
+
+            /**
+             * Initialize Existing Controls Repeater (kt_repeater_4)
+             * Handles dynamic add/delete of controls with effectiveness ratings
+             */
+            initExistingControlsRepeater: function() {
+                var $repeater = $('#kt_repeater_4');
+                if ($repeater.length === 0) return;
+
+                var hasControls = $repeater.find('.repeat [data-repeater-item]').length > 0;
+
+                $repeater.repeater({
+                    initEmpty: !hasControls,
+
+                    defaultValues: {
+                        'text-input': 'foo'
+                    },
+
+                    show: function () {
+                        $(this).find("div[id='ion']").hide();
+                        var repeaterItems = $("div[data-repeater-item] > div.ctr").length;
+
+                        $(this).find("span[id='incrementH']").text(repeaterItems);
+                        var el = $(this).find(".cl1").children("input").attr("id");
+                        el = Math.random() * 100;
+
+                        // Update radio button IDs to prevent conflicts
+                        $(this).find("input*[id*='customRadio1']").attr('id', "customRadio1" + (el + repeaterItems));
+                        $(this).find("label*[for*='customRadio1']").attr('for', "customRadio1" + (el + repeaterItems));
+                        $(this).find("input*[id*='customRadio2']").attr('id', "customRadio2" + (el + repeaterItems));
+                        $(this).find("label*[for*='customRadio2']").attr('for', "customRadio2" + (el + repeaterItems));
+                        $(this).find("input*[id*='customRadio3']").attr('id', "customRadio3" + (el + repeaterItems));
+                        $(this).find("label*[for*='customRadio3']").attr('for', "customRadio3" + (el + repeaterItems));
+
+                        $(this).find(".input-group-append").attr("id", "");
+                        $('[data-toggle="tooltip"]').tooltip();
+
+                        $(this).slideDown();
+
+                        // Calculate control score
+                        RiskHazardModule.Tab2_CurrentRisk.calculateControlScore();
+                    },
+
+                    hide: function (deleteElement) {
+                        var id = $(this).find(".input-group-append")[0].id;
+
+                        if (id != "") {
+                            // Existing control - confirm and delete from server
+                            abp.message.confirm(
+                                '',
+                                app.localize('AreYouSure'),
+                                function (isConfirmed) {
+                                    if (isConfirmed) {
+                                        abp.ui.setBusy();
+
+                                        _riskControlsService.delete({
+                                            id: id
+                                        }).done(function () {
+                                            abp.ui.clearBusy();
+                                            $(this).slideUp(deleteElement);
+                                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+
+                                            // Renumber remaining items
+                                            RiskHazardModule.Tab2_CurrentRisk.renumberControls();
+                                            RiskHazardModule.Tab2_CurrentRisk.calculateControlScore();
+                                        });
+                                    }
+                                }
+                            );
+                        }
+                        else {
+                            // New control (not saved yet) - just remove from UI
+                            $(this).slideUp(deleteElement);
+                            RiskHazardModule.Tab2_CurrentRisk.renumberControls();
+                            RiskHazardModule.Tab2_CurrentRisk.calculateControlScore();
+                        }
+                    }
+                });
+
+                console.log('Tab 2: Existing controls repeater initialized (' + (hasControls ? 'with data' : 'empty') + ')');
+            },
+
+            /**
+             * Renumber controls after add/delete
+             */
+            renumberControls: function() {
+                var repeaterItems = $(".repeat").find('span[id="incrementH"]').length;
+
+                for (let i = 0; i < repeaterItems; i++) {
+                    $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]']").text("");
+                    $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]']").text(i + 1);
+                }
+            },
+
+            /**
+             * Calculate total control score based on effectiveness ratings
+             * Weak (3) = 33%, Satisfactory (2) = 66%, Strong (1) = 100%
+             */
+            calculateControlScore: function() {
+                var riskId = RiskHazardModule.currentRiskId;
+                if (!riskId) return;
+
+                var ctrlScore = 0;
+                var totalCtrlScore = 0;
+                var rVal = ($("input[type=radio][data-id=" + riskId + "]").length / 3);
+
+                for (var i = 0; i < rVal; i++) {
+                    if ($(":checked[data-id=" + riskId + "]")[i] != undefined) {
+                        var value = $(":checked[data-id=" + riskId + "]")[i].value;
+                        if (value == 1) {
+                            ctrlScore += 100; // Strong
+                        }
+                        else if (value == 2) {
+                            ctrlScore += 66; // Satisfactory
+                        }
+                        else if (value == 3) {
+                            ctrlScore += 33; // Weak
+                        }
+                    }
+                }
+
+                if (ctrlScore != 0) {
+                    totalCtrlScore = parseInt((ctrlScore / rVal));
+                }
+                else {
+                    totalCtrlScore = 0;
+                }
+
+                $("#CT" + riskId).text(totalCtrlScore + "%");
+            },
+
+            /**
+             * Initialize Treatment Plan Selection
+             * Updates display when user selects Mitigate/Transfer/Avoid/Accept
+             */
+            initTreatmentPlanSelection: function() {
+                // Remove existing handler to prevent duplicates
+                $('input[name="isBaseRiskAcceptable"]').off('change');
+
+                // Bind new handler
+                $('input[name="isBaseRiskAcceptable"]').on('change', function () {
+                    var riskId = this.dataset.bid;
+                    var selectedLabel = $(this).next('.card-label');
+                    var icon = selectedLabel.find('.card-icon').text();
+                    var title = selectedLabel.find('.card-title').text();
+
+                    // Update the top card pill if it exists
+                    $('#selectedLabel' + riskId).html('<span>' + icon + '</span> ' + title);
+                });
+
+                // Initialize selected value on page load
+                $('input[name="isBaseRiskAcceptable"]:checked').each(function () {
+                    var riskId = this.dataset.bid;
+                    var selectedLabel = $(this).next('.card-label');
+                    var icon = selectedLabel.find('.card-icon').text();
+                    var title = selectedLabel.find('.card-title').text();
+                    $('#selectedLabel' + riskId).html('<span>' + icon + '</span> ' + title);
+                });
+
+                console.log('Tab 2: Treatment plan selection initialized');
+            },
+
+            /**
+             * Initialize Base Risk Calculator Button
+             * Opens Risk Matrix Tool modal for base risk assessment
+             */
+            initBaseRiskCalculator: function() {
+                // Remove existing handler to prevent duplicates
+                $(document).off('click', '.BaseRisk');
+
+                // Bind new handler
+                $(document).on('click', '.BaseRisk', function (e) {
+                    e.preventDefault();
+
+                    var id = $("#hazardId").val();
+                    $("#BaseOrResidual").val("Base");
+                    $("#BaseRiskId").val(id);
+                    $("#CurrentRiskId").val(id);
+                    $("#ResidualRiskId").val(id);
+
+                    // Open Risk Matrix Tool modal
+                    _createOrEditModalRT.open({
+                        id: $("#RiskHazard_BaseRiskMatrixToolId" + id).val()
+                    });
+                });
+
+                console.log('Tab 2: Base risk calculator initialized');
             }
         },
 

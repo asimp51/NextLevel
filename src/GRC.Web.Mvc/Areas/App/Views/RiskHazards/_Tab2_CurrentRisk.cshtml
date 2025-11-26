@@ -1,16 +1,108 @@
 @using GRC.Web.Areas.App.Models.RiskHazards
 @model CreateOrEditRiskHazardModalViewModel
 
-@*
-    Tab 2: Current Risk
-    TODO: Extract HTML from Default.cshtml lines for Current Risk tab
-    This tab displays current risk status with existing controls
-*@
+@* Tab 2: Current Risk (Risk with Existing Controls) *@
 
-<div class="tab2-container">
-    <h4>@L("CurrentRisk") - Tab Content Coming Soon</h4>
-    <p>Risk ID: @Model.RiskHazard.Id</p>
-    <p>Current Risk Rating: @Model.RiskHazard.CurrentRiskRatingName</p>
+<div class="tab-pane fade" id="js_pill_border_icon-2" role="tabpanel">
 
-    @* TODO: Add complete tab HTML here *@
+    @* Existing Controls Section *@
+    <div class="row py-2 mb-2">
+        <div class="col-md-12">
+            <div class="form-group" id="ExistingControl">
+                @await Html.PartialAsync("_RiskExistingControls", Model)
+            </div>
+        </div>
+    </div>
+
+    @* Risk Rating and Treatment Plan *@
+    <div class="row mt-3">
+        @* Left: Base Risk Rating Display *@
+        <div class="col-md-4">
+            <div class="form-group">
+                <label class="form-label" for="RiskHazard_BaseRiskRatingName">@L("CurrentRiskRatingName")</label>
+
+                @* Hidden Fields for Base Risk *@
+                <input id="RiskHazard_BaseRiskRatingName" value="@Model.RiskHazard.BaseRiskRatingName" type="hidden" name="baseRiskRatingName" />
+                <input id="RiskHazard_BaseRiskRatingColor" value="@Model.RiskHazard.BaseRiskRatingColor" type="hidden" name="baseRiskRatingColor" />
+
+                <input id="RiskHazard_BaseMatrixLikelihood" value="@Model.RiskHazard.BaseMatrixLikelihood" type="hidden" name="baseMatrixLikelihood" />
+                <input id="RiskHazard_BaseMatrixConsequences" value="@Model.RiskHazard.BaseMatrixConsequences" type="hidden" name="baseMatrixConsequences" />
+                <input id="RiskHazard_BaseRiskChangeReasonId" value="@Model.RiskHazard.BaseRiskChangeReasonId" type="hidden" name="baseRiskChangeReasonId" />
+
+                <input id="RiskHazard_BaseRiskLikelihoodPercentage" value="@(Model.RiskHazard.BaseRiskLikelihoodPercentage==null ? 0 :Model.RiskHazard.BaseRiskLikelihoodPercentage)" type="hidden" name="baseRiskLikelihoodPercentage" />
+                <input id="RiskHazard_BaseRiskLikelihoodCalculated" value="@Model.RiskHazard.BaseRiskLikelihoodCalculated" type="hidden" name="baseRiskLikelihoodCalculated" />
+                <input id="RiskHazard_BaseRiskConsequenceMinPercentage" value="@(Model.RiskHazard.BaseRiskConsequenceMinPercentage==null ? 0 :Model.RiskHazard.BaseRiskConsequenceMinPercentage)" type="hidden" name="baseRiskConsequenceMinPercentage" />
+                <input id="RiskHazard_BaseRiskConsequenceMaxPercentage" value="@(Model.RiskHazard.BaseRiskConsequenceMaxPercentage==null ? 0 :Model.RiskHazard.BaseRiskConsequenceMaxPercentage)" type="hidden" name="baseRiskConsequenceMaxPercentage" />
+                <input id="RiskHazard_BaseRiskConsequenceMinCalculated" value="@Model.RiskHazard.BaseRiskConsequenceMinCalculated" type="hidden" name="baseRiskConsequenceMinCalculated" />
+                <input id="RiskHazard_BaseRiskConsequenceMaxCalculated" value="@Model.RiskHazard.BaseRiskConsequenceMaxCalculated" type="hidden" name="baseRiskConsequenceMaxCalculated" />
+                <input id="RiskHazard_BaseRiskELV" value="@Model.RiskHazard.BaseRiskELV" type="hidden" name="baseRiskELV" />
+                <input id="RiskHazard_BaseRiskReductionFactor" value="@(Model.RiskHazard.BaseRiskReductionFactor==null ? 0 :Model.RiskHazard.BaseRiskReductionFactor)" type="hidden" name="baseRiskReductionFactor" />
+
+                @* Hidden Fields for Current Risk *@
+                <input id="RiskHazard_CurrentRiskLikelihoodPercentage" value="@(Model.RiskHazard.CurrentRiskLikelihoodPercentage==null ? 0 : Model.RiskHazard.CurrentRiskLikelihoodPercentage)" type="hidden" name="currentRiskLikelihoodPercentage" />
+                <input id="RiskHazard_CurrentRiskLikelihoodCalculated" value="@Model.RiskHazard.CurrentRiskLikelihoodCalculated" type="hidden" name="currentRiskLikelihoodCalculated" />
+                <input id="RiskHazard_CurrentRiskConsequenceMinPercentage" value="@(Model.RiskHazard.CurrentRiskConsequenceMinPercentage == null ?0 : Model.RiskHazard.CurrentRiskConsequenceMinPercentage)" type="hidden" name="currentRiskConsequenceMinPercentage" />
+                <input id="RiskHazard_CurrentRiskConsequenceMaxPercentage" value="@(Model.RiskHazard.CurrentRiskConsequenceMaxPercentage==null ? 0 :Model.RiskHazard.CurrentRiskConsequenceMaxPercentage)" type="hidden" name="currentRiskConsequenceMaxPercentage" />
+                <input id="RiskHazard_CurrentRiskConsequenceMinCalculated" value="@Model.RiskHazard.CurrentRiskConsequenceMinCalculated" type="hidden" name="currentRiskConsequenceMinCalculated" />
+                <input id="RiskHazard_CurrentRiskConsequenceMaxCalculated" value="@Model.RiskHazard.CurrentRiskConsequenceMaxCalculated" type="hidden" name="currentRiskConsequenceMaxCalculated" />
+                <input id="RiskHazard_CurrentRiskELV" value="@Model.RiskHazard.CurrentRiskELV" type="hidden" name="currentRiskELV" />
+                <input id="RiskHazard_CurrentRiskReductionFactor" value="@(Model.RiskHazard.CurrentRiskReductionFactor == null ? 0 : Model.RiskHazard.CurrentRiskReductionFactor)" type="hidden" name="currentRiskReductionFactor" />
+
+                @* Hidden Fields for Residual Risk *@
+                <input id="RiskHazard_ResidualRiskLikelihoodPercentage" value="@(Model.RiskHazard.ResidualRiskLikelihoodPercentage==null ? 0:Model.RiskHazard.ResidualRiskLikelihoodPercentage)" type="hidden" name="residualRiskLikelihoodPercentage" />
+                <input id="RiskHazard_ResidualRiskLikelihoodCalculated" value="@Model.RiskHazard.ResidualRiskLikelihoodCalculated" type="hidden" name="residualRiskLikelihoodCalculated" />
+                <input id="RiskHazard_ResidualRiskConsequenceMinPercentage" value="@(Model.RiskHazard.ResidualRiskConsequenceMinPercentage ==null ? 0 :Model.RiskHazard.ResidualRiskConsequenceMinPercentage)" type="hidden" name="residualRiskConsequenceMinPercentage" />
+                <input id="RiskHazard_ResidualRiskConsequenceMaxPercentage" value="@(Model.RiskHazard.ResidualRiskConsequenceMaxPercentage == null ? 0 : Model.RiskHazard.ResidualRiskConsequenceMaxPercentage)" type="hidden" name="residualRiskConsequenceMaxPercentage" />
+                <input id="RiskHazard_ResidualRiskConsequenceMinCalculated" value="@Model.RiskHazard.ResidualRiskConsequenceMinCalculated" type="hidden" name="residualRiskConsequenceMinCalculated" />
+                <input id="RiskHazard_ResidualRiskConsequenceMaxCalculated" value="@Model.RiskHazard.ResidualRiskConsequenceMaxCalculated" type="hidden" name="residualRiskConsequenceMaxCalculated" />
+                <input id="RiskHazard_ResidualRiskELV" value="@Model.RiskHazard.ResidualRiskELV" type="hidden" name="residualRiskELV" />
+                <input id="RiskHazard_ResidualRiskReductionFactor" value="@(Model.RiskHazard.ResidualRiskReductionFactor == null ? 0 : Model.RiskHazard.ResidualRiskReductionFactor)" type="hidden" name="residualRiskReductionFactor" />
+
+                @* Other Hidden Fields *@
+                <input id="RiskHazard_LKId" value="@Model.RiskHazard.LKId" type="hidden" name="LKId" />
+                <input id="RiskHazard_BaseRiskMatrixToolId" value="@Model.RiskHazard.BaseRiskMatrixToolId" type="hidden" name="baseRiskMatrixToolId" />
+                <input id="RiskHazard_ResidualRiskMatrixToolId" value="@Model.RiskHazard.ResidualRiskMatrixToolId" type="hidden" name="residualRiskMatrixToolId" />
+                <input id="RiskHazard_BaseMatrixScore" value="@Model.RiskHazard.BaseMatrixScore" type="hidden" name="baseMatrixScore" />
+                <input id="RiskHazard_PBaseRiskRatingName" value="@Model.RiskHazard.BaseRiskRatingName" type="hidden" />
+
+                <table style="width:10pc;text-align:center;height:30px">
+                    <tr>
+                        <td id="BaseRiskResult" style="background-color:@Model.RiskHazard.BaseRiskRatingColor">@Model.RiskHazard.BaseRiskRatingName</td>
+                    </tr>
+                </table>
+
+            </div>
+
+            @* Calculator Button *@
+            <a href="javascript:void(0);" id="" class="btn  btn-lg btn-icon waves-effect waves-themed BaseRisk">
+                <img src="~/Images/calculator.gif" height="40" />
+            </a>
+        </div>
+
+        @* Right: Risk Treatment Plan *@
+        <div class="col-md-6">
+            <div class="form-group">
+                <label class="form-label" data-toggle="tooltip" data-placement="auto" title="Select the strategy your organization will use to treat the identified risk" for="RiskHazard_IsBaseRiskAcceptable">@L("RiskTreatmentPlan")</label>
+
+                @await Html.PartialAsync("_RiskTreatmentOptions", Model)
+
+            </div>
+        </div>
+
+    </div>
+
+    @* Likelihood and Consequences Display *@
+    <div class="row mt-3">
+        <div class="col-md-6">
+            <label class="form-label">Likelihood:</label>
+            <span id="Blik"> @Html.Raw(Model.RiskHazard.BaseMatrixLikelihood)</span>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Consequences:</label>
+            <span id="Bcon"> @Html.Raw(Model.RiskHazard.BaseMatrixConsequences)</span>
+        </div>
+    </div>
+
 </div>
+
+@* Note: JavaScript for repeater and treatment selection is in _RiskHazard.js *@

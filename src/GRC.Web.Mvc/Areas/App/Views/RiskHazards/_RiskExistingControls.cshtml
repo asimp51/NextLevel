@@ -1,0 +1,142 @@
+@using GRC.Web.Areas.App.Models.RiskHazards
+@using GRC.Core.Features
+@model CreateOrEditRiskHazardModalViewModel
+
+@* Existing Controls Repeater - Data from Model.RiskHazard.Control *@
+
+<div id="kt_repeater_4">
+
+    <div data-repeater-list="Repeated1" class="repeat">
+
+        <label class="form-label" for="RiskHazard_ExistingControls">@L("ExistingControls")</label>
+        @if (IsFeatureEnabled(AppFeatures.AIFeature))
+        {
+            <div class="AIbutton2 btn btn-sm  btn-pills waves-effect waves-themed" id="@Model.RiskHazard.Id">
+                <span><img height="50px" src="/Images/robot2.gif"></span> <b><u> Ask 'Zaki'</u></b>
+            </div>
+        }
+
+        @if (Model.RiskHazard.Control.Count() > 0)
+        {
+            int k = 1;
+            @foreach (var it in Model.RiskHazard.Control)
+            {
+                <div data-repeater-item="" class="mt-2">
+                    <input type="hidden" id="ControlId" name="ControlId" value="@it.Id" />
+                    <div class="form-row ctr">
+
+                        <div class="col-md-10">
+                            <div class="form-group">
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
+                                            <span class="icon-stack fs-xxl">
+                                                <i class="base-2 icon-stack-3x color-warning-500"></i>
+                                                <span id="incrementH" name="incrementH" class="icon-stack-1x text-white">@k</span>
+                                            </span>
+                                        </span>
+                                    </div>
+                                    <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" id="Description" type="text" name="description">@it.Description</textarea>
+                                    <div class="input-group-append" id="@it.Id" data-repeater-delete="">
+                                        <span class="input-group-text bg-transparent border-left-0">
+                                            <i class="fal fa-trash"></i>
+                                        </span>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="d-flex flex-wrap js-update-hdr-color radiobx">
+
+                                <div class="col-md-2 custom-control custom-radio radio radiobtn cl1" data-toggle="tooltip" data-placement="auto" title="Weak (33%): The control is implemented but has significant deficiencies. It provides a minimal reduction in risk but is not reliable or consistent.">
+                                    <input type="radio" id="customRadio1@(it.Id)" name="controlLimit" value="3" data-Id="@Model.RiskHazard.Id" class="custom-control-input ctrl" @Html.Raw(it.ControlLimit == 3 ? "checked=\"checked\"" : "")>
+                                    <label class="custom-control-label" for="customRadio1@(it.Id)"></label>
+                                </div>
+
+                                <div class="col-md-2 custom-control custom-radio radio radiobtn cl2" data-toggle="tooltip" data-placement="auto" title="Satisfactory (66%): The control is in place and functioning as intended most of the time. It reduces risk to a considerable extent but may have minor shortcomings.">
+                                    <input type="radio" id="customRadio2@(it.Id)" name="controlLimit" value="2" data-Id="@Model.RiskHazard.Id" class="custom-control-input ctrl" @Html.Raw(it.ControlLimit == 2 ? "checked=\"checked\"" : "")>
+                                    <label class="custom-control-label" for="customRadio2@(it.Id)"></label>
+                                </div>
+
+                                <div class="col-md-2 custom-control custom-radio radio radiobtn cl3" data-toggle="tooltip" data-placement="auto" title="Strong (100%): The control is fully implemented, operates as designed, and consistently manages the risk effectively with no known deficiencies.">
+                                    <input type="radio" id="customRadio3@(it.Id)" name="controlLimit" value="1" data-Id="@Model.RiskHazard.Id" class="custom-control-input ctrl" @Html.Raw(it.ControlLimit == 1 ? "checked=\"checked\"" : "")>
+                                    <label class="custom-control-label" for="customRadio3@(it.Id)"></label>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+
+                k = k + 1;
+
+            }
+        }
+        else
+        {
+            <div data-repeater-item="" class="mt-2">
+                <input type="hidden" id="ControlId" name="ControlId" value="" />
+                <div class="form-row ctr">
+
+                    <div class="col-md-10">
+                        <div class="form-group">
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
+                                        <span class="icon-stack fs-xxl">
+                                            <i class="base-2 icon-stack-3x color-warning-500"></i>
+                                            <span id="incrementH" name="incrementH" class="icon-stack-1x text-white">1</span>
+                                        </span>
+                                    </span>
+                                </div>
+                                <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" id="Description" type="text" name="description"></textarea>
+                                <div class="input-group-append" id="" data-repeater-delete="">
+                                    <span class="input-group-text bg-transparent border-left-0">
+                                        <i class="fal fa-trash"></i>
+                                    </span>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="d-flex flex-wrap js-update-hdr-color radiobx">
+
+                            <div class="col-md-2 custom-control custom-radio radio radiobtn cl1" data-toggle="tooltip" data-placement="auto" title="Weak (33%)">
+                                <input type="radio" id="customRadio1_new" name="controlLimit" value="3" data-Id="@Model.RiskHazard.Id" class="custom-control-input ctrl">
+                                <label class="custom-control-label" for="customRadio1_new"></label>
+                            </div>
+
+                            <div class="col-md-2 custom-control custom-radio radio radiobtn cl2" data-toggle="tooltip" data-placement="auto" title="Satisfactory (66%)">
+                                <input type="radio" id="customRadio2_new" name="controlLimit" value="2" data-Id="@Model.RiskHazard.Id" class="custom-control-input ctrl">
+                                <label class="custom-control-label" for="customRadio2_new"></label>
+                            </div>
+
+                            <div class="col-md-2 custom-control custom-radio radio radiobtn cl3" data-toggle="tooltip" data-placement="auto" title="Strong (100%)">
+                                <input type="radio" id="customRadio3_new" name="controlLimit" value="1" data-Id="@Model.RiskHazard.Id" class="custom-control-input ctrl">
+                                <label class="custom-control-label" for="customRadio3_new"></label>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="row mt-2">
+        <div class="col-lg-4">
+            <div data-repeater-create="" id="addControl-" class="deletebutton btn btn-sm btn-primary">
+                <i class="la la-plus"></i>@L("AddControl")
+            </div>
+        </div>
+        <div class="col-lg-5">
+        </div>
+    </div>
+
+</div>
+
+@* Note: JavaScript for repeater initialization is in _RiskHazard.js *@

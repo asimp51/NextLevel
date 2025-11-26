@@ -91,7 +91,7 @@
             });
 
             // Initialize Flatpickr time picker for Start and End Time (time only, no date)
-            app.initFlatpickrSingle(modal.find('#InternalAuditActivity_StartTime,#InternalAuditActivity_EndTime'), {
+            app.initFlatpickrTimeOnly(modal.find('#InternalAuditActivity_StartTime,#InternalAuditActivity_EndTime'), {
                 timePicker: true,
                 timePicker24Hour: true,
                 dateFormat: 'H:i',

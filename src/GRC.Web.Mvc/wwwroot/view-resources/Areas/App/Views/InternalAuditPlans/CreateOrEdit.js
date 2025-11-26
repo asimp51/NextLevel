@@ -86,7 +86,7 @@
                 if (_$internalAuditPlanInformationForm.valid()) {
                     save(function () {
                         // Success callback - redirect to index or show success message
-                        window.location = "/App/InternalAuditPlans";
+                      //  window.location = "/App/InternalAuditPlans";
                     });
                 } else {
                     abp.notify.warn(app.localize('PleaseFillRequiredFields'));

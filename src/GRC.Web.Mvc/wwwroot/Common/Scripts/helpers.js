@@ -165,318 +165,187 @@ var app = app || {};
         return $element;
     };
 
+
     /**
-     * Initializes Flatpickr date range picker with RTL/Arabic support
-     * @param {string|jQuery} selector - CSS selector or jQuery object
-     * @param {Object} options - Configuration options
-     * @param {Function} callback - Optional callback(selectedDates, dateStr, instance)
-     */
-    app.initFlatpickr = function (selector, options, callback) {
+ * Optimized Flatpickr initializer for range, single, and time pickers
+ * @param {string|jQuery} selector - CSS selector or jQuery object
+ * @param {Object} options - Flatpickr configuration options
+ * @param {Function} onChangeCallback - Optional onChange callback
+ */
+    app.initFlatpickr = function (selector, options, onChangeCallback) {
         var $element = typeof selector === 'string' ? $(selector) : selector;
         var extraOptions = options || {};
 
-        // Determine RTL and Arabic settings
+        // Detect RTL and set locale automatically
         var isRTL = $('html').attr('dir') === 'rtl';
         var currentCulture = abp.localization.currentCulture.name;
         var isArabic = currentCulture && currentCulture.indexOf('ar') === 0;
 
-        // Base Flatpickr configuration
+        // Use Arabic locale if RTL or Arabic culture detected
+        var locale = isRTL || isArabic ? 'ar' : 'default';
+
+        // Base configuration
         var flatpickrConfig = {
-            mode: extraOptions.mode || 'range', // range mode by default
+            mode: extraOptions.mode || 'range',
             dateFormat: extraOptions.dateFormat || 'd/m/Y',
-            allowInput: extraOptions.allowInput !== false,
+            allowInput: true,
             clickOpens: true,
             animate: true,
 
-            // RTL and Locale support
-            locale: isArabic ? flatpickr.l10ns.ar : 'default',
+            // FIX: Set locale based on RTL/Arabic detection
+            locale: locale,
 
-            // Time picker support
-            enableTime: extraOptions.timePicker || false,
-            time_24hr: extraOptions.timePicker24Hour || false,
-            minuteIncrement: extraOptions.timePickerIncrement || 15,
-            noCalendar: extraOptions.noCalendar || false,  // Hide calendar when time-only picker
+            // RTL support
+            rtl: isRTL,
+            position: isRTL ? 'auto right' : 'auto left',
+
+            // Time options
+            enableTime: extraOptions.enableTime || false,
+            noCalendar: extraOptions.noCalendar || false,
+            time_24hr: extraOptions.time_24hr || false,
+            minuteIncrement: extraOptions.minuteIncrement || 1,
 
             // Date restrictions
-            maxDate: extraOptions.allowFutureDate ? null : 'today',
             minDate: extraOptions.minDate || null,
+            maxDate: extraOptions.maxDate || null,
 
-            // Week numbers
-            weekNumbers: extraOptions.showWeekNumbers || false,
+            // Placeholder
+            placeholder: extraOptions.placeholder || (isRTL ? 'حدد نطاق التاريخ' : 'Select Date Range'),
 
-            // Custom placeholder
-            placeholder: extraOptions.placeholder || app.localize('SelectDateRange'),
+            // Use provided callbacks or defaults
+            onClose: extraOptions.onClose || function (selectedDates, dateStr, instance) {
+                // Only handle time pickers if no custom onClose provided
+                if (!extraOptions.onClose && extraOptions.noCalendar && selectedDates.length === 1) {
+                    instance.input.value = dateStr;
+                }
+            },
 
-            // FIXED: Use auto-formatting and handle external clicks properly
             onChange: function (selectedDates, dateStr, instance) {
-                // Call user callback
-                if (callback) {
-                    callback(selectedDates, dateStr, instance);
-                }
-            },
-
-            // FIXED: Completely rewritten onClose handler to handle external clicks
-            onClose: function (selectedDates, dateStr, instance) {
-                // For time-only picker (noCalendar: true), the dateStr is already correct
-                // Just ensure it's set - no need for recursion guard as we're not modifying programmatically
-                if (flatpickrConfig.mode === 'single' && extraOptions.noCalendar) {
-                    // Time picker - dateStr is already in correct format (e.g., "14:30")
-                    if (selectedDates.length === 1 && dateStr) {
-                        // Don't modify if already correct
-                        if (instance.input.value !== dateStr) {
-                            instance.input.value = dateStr;
-                        }
-                    }
-                    return; // Exit early for time pickers
+                // Call the provided onChange callback (parameter)
+                if (onChangeCallback && typeof onChangeCallback === 'function') {
+                    onChangeCallback(selectedDates, dateStr, instance);
                 }
 
-                // Prevent infinite recursion for other modes
-                if (instance.element._processingClose) {
-                    return;
+                // Call the provided onChange from options
+                if (extraOptions.onChange && typeof extraOptions.onChange === 'function') {
+                    extraOptions.onChange(selectedDates, dateStr, instance);
                 }
-                instance.element._processingClose = true;
-
-                try {
-                    // Handle single mode (date picker)
-                    if (flatpickrConfig.mode === 'single') {
-                        if (selectedDates.length === 1) {
-                            var format = extraOptions.dateFormat || 'd/m/Y';
-                            var formattedValue = instance.formatDate(selectedDates[0], format);
-                            instance.input.value = formattedValue;
-                        }
-                    }
-                    // Handle range mode
-                    else if (flatpickrConfig.mode === 'range') {
-                    if (selectedDates.length === 2) {
-                        // Both dates selected - format properly
-                        var format = extraOptions.dateFormat || 'd/m/Y';
-                        var startDate = instance.formatDate(selectedDates[0], format);
-                        var endDate = instance.formatDate(selectedDates[1], format);
-                        instance.input.value = startDate + ' - ' + endDate;
-
-                        // Store the complete selection
-                        instance.element._lastValidRange = {
-                            start: selectedDates[0],
-                            end: selectedDates[1],
-                            display: instance.input.value
-                        };
-                    }
-                    else if (selectedDates.length === 1 && instance.element._lastValidRange) {
-                        // User clicked outside with only one date - revert to last valid range
-                        instance.setDate([
-                            instance.element._lastValidRange.start,
-                            instance.element._lastValidRange.end
-                        ], false);
-                        instance.input.value = instance.element._lastValidRange.display;
-                    }
-                    else if (selectedDates.length === 1 && !instance.element._lastValidRange) {
-                        // First time selection with only one date - clear it
-                        instance.clear();
-                    }
-                    else if (selectedDates.length === 0 && instance.element._lastValidRange) {
-                        // User cleared selection by clicking outside - revert to last valid
-                        instance.setDate([
-                            instance.element._lastValidRange.start,
-                            instance.element._lastValidRange.end
-                        ], false);
-                        instance.input.value = instance.element._lastValidRange.display;
-                    }
-                    }
-                } finally {
-                    // Reset the flag after a short delay to allow any triggered events to complete
-                    setTimeout(function() {
-                        instance.element._processingClose = false;
-                    }, 10);
-                }
-            },
-
-            // FIXED: Handle month change to detect when user is actively selecting
-            onMonthChange: function (selectedDates, dateStr, instance) {
-                // User is actively browsing - don't interfere
-                instance.element._isUserActive = true;
-            },
-
-            // FIXED: Handle day click to detect user activity
-            onDayCreate: function (dObj, dStr, fp, dayElem) {
-                $(dayElem).on('click', function () {
-                    fp.element._isUserActive = true;
-                });
-            },
-
-            // Positioning for RTL
-            position: isRTL ? 'auto right' : 'auto left'
+            }
         };
 
-        // Override mode if single date picker requested
+        // Override mode for single date picker
         if (extraOptions.singleDatePicker) {
             flatpickrConfig.mode = 'single';
+            flatpickrConfig.placeholder = isRTL ? 'حدد تاريخ' : 'Select Date';
         }
 
-        // Helper function to parse date from dd/MM/yyyy format
-        var parseDateString = function(dateStr) {
+        // Parse date from model (fixes 03/11/2025 parsing issue)
+        var parseDateFromModel = function (dateStr) {
             if (!dateStr || dateStr.trim() === '') return null;
-            // Remove time component if present (e.g., "18/11/2025 00:00:00" -> "18/11/2025")
-            var datePart = dateStr.trim().split(' ')[0];
-            var parts = datePart.split('/');
-            if (parts.length !== 3) return null;
-            // parts[0] = day, parts[1] = month, parts[2] = year
-            return new Date(parts[2], parts[1] - 1, parts[0]);
+
+            var datePart = dateStr.split('T')[0].split(' ')[0].trim();
+
+            // Handle dd/MM/yyyy format - ALWAYS day/month/year
+            if (datePart.includes('/')) {
+                var parts = datePart.split('/');
+                if (parts.length === 3) {
+                    var day = parseInt(parts[0], 10);
+                    var month = parseInt(parts[1], 10) - 1;
+                    var year = parseInt(parts[2], 10);
+
+                    if (day >= 1 && day <= 31 && month >= 0 && month <= 11 && year >= 1000) {
+                        return new Date(year, month, day);
+                    }
+                }
+            }
+
+            // Fallback for other formats
+            var date = new Date(dateStr);
+            return isNaN(date.getTime()) ? null : date;
         };
 
-        // Initialize Flatpickr on each matched element
+        // Initialize each element
         $element.each(function () {
-            // Clone the config for this specific element to avoid conflicts
-            var elementConfig = $.extend({}, flatpickrConfig);
+            var $this = $(this);
+            var elementConfig = Object.assign({}, flatpickrConfig);
+            var initialValue = $this.val();
 
-            // Parse initial value before Flatpickr initialization
-            var initialValue = $(this).val();
+            // Set initial date from model
+            if (initialValue) {
+                if (elementConfig.mode === 'range' && initialValue.includes(' - ')) {
+                    var parts = initialValue.split(' - ');
+                    var startDate = parseDateFromModel(parts[0]);
+                    var endDate = parseDateFromModel(parts[1]);
 
-            // Handle range mode
-            if (elementConfig.mode === 'range' && initialValue && initialValue.includes(' - ')) {
-                var parts = initialValue.split(' - ');
-                var startDate = parseDateString(parts[0]);
-                var endDate = parseDateString(parts[1]);
-                if (startDate && endDate) {
-                    elementConfig.defaultDate = [startDate, endDate];
-                }
-            }
-            // Handle single mode with time picker (noCalendar: true)
-            else if (elementConfig.mode === 'single' && extraOptions.noCalendar && initialValue) {
-                // For time-only picker, parse the time value (e.g., "14:30:00" or "14:30")
-                // Create a date object with today's date but the specified time
-                var timeParts = initialValue.trim().split(':');
-                if (timeParts.length >= 2) {
-                    var today = new Date();
-                    var hours = parseInt(timeParts[0], 10);
-                    var minutes = parseInt(timeParts[1], 10);
-                    today.setHours(hours, minutes, 0, 0);
-                    elementConfig.defaultDate = today;
-                }
-            }
-            // Handle single mode with date picker
-            else if (elementConfig.mode === 'single' && initialValue && !extraOptions.noCalendar) {
-                var date = parseDateString(initialValue);
-                if (date) {
-                    elementConfig.defaultDate = date;
-                }
-            }
+                    if (startDate && endDate) {
+                        elementConfig.defaultDate = [startDate, endDate];
+                    }
+                } else if (elementConfig.mode === 'single' && !elementConfig.noCalendar) {
+                    var date = parseDateFromModel(initialValue);
+                    if (date) {
+                        elementConfig.defaultDate = date;
+                    }
+                } else if (elementConfig.noCalendar && initialValue) {
+                    // Time-only picker
+                    var timeValue = initialValue.includes('T') || initialValue.includes(' ')
+                        ? initialValue.match(/(\d{1,2}:\d{2}(:\d{2})?)/)?.[1]
+                        : initialValue;
 
-            var instance = flatpickr(this, elementConfig);
-
-            // Store instance on element for later access
-            $(this).data('flatpickr', instance);
-
-            // Initialize tracking variables
-            this._lastValidRange = null;
-            this._isUserActive = false;
-
-            // FIXED: Enhanced blur handler with click detection
-            $(this).on('blur', function () {
-                var fp = $(this).data('flatpickr');
-                if (!fp) return;
-
-                // Small delay to allow for click events to process
-                setTimeout(function () {
-                    // If user wasn't actively selecting and we have incomplete range
-                    if (!fp.element._isUserActive && fp.selectedDates.length === 1 && flatpickrConfig.mode === 'range') {
-                        // Restore last valid range or clear
-                        if (fp.element._lastValidRange) {
-                            fp.setDate([
-                                fp.element._lastValidRange.start,
-                                fp.element._lastValidRange.end
-                            ], false);
-                            fp.input.value = fp.element._lastValidRange.display;
-                        } else {
-                            fp.clear();
+                    if (timeValue) {
+                        var today = new Date();
+                        var timeParts = timeValue.split(':');
+                        if (timeParts.length >= 2) {
+                            today.setHours(parseInt(timeParts[0], 10), parseInt(timeParts[1], 10), 0, 0);
+                            elementConfig.defaultDate = today;
                         }
                     }
-
-                    // Reset activity flag
-                    fp.element._isUserActive = false;
-                }, 200);
-            });
-
-            // FIXED: Track when user opens picker
-            $(this).on('focus', function () {
-                var fp = $(this).data('flatpickr');
-                if (fp) {
-                    fp.element._isUserActive = false; // Reset on focus
                 }
-            });
+            }
 
-            // FIXED: Track complete selections
-            $(this).on('change', function () {
-                var fp = $(this).data('flatpickr');
-                if (fp && fp.selectedDates.length === 2 && flatpickrConfig.mode === 'range') {
-                    // Store valid complete range
-                    var format = extraOptions.dateFormat || 'd/m/Y';
-                    var startDate = fp.formatDate(fp.selectedDates[0], format);
-                    var endDate = fp.formatDate(fp.selectedDates[1], format);
-
-                    fp.element._lastValidRange = {
-                        start: fp.selectedDates[0],
-                        end: fp.selectedDates[1],
-                        display: startDate + ' - ' + endDate
-                    };
-                    fp.element._isUserActive = false;
-                }
-            });
+            // Initialize Flatpickr
+            var instance = flatpickr(this, elementConfig);
+            $this.data('flatpickr', instance);
         });
 
         return $element;
     };
 
     /**
-     * Initializes Flatpickr for single date selection
-     * @param {string|jQuery} selector - CSS selector or jQuery object
-     * @param {Object} options - Configuration options
-     * @param {Function} callback - Optional callback
+     * Single date picker shortcut
      */
-    app.initFlatpickrSingle = function (selector, options, callback) {
-        var opts = $.extend({}, options || {}, { singleDatePicker: true, mode: 'single' });
-        return app.initFlatpickr(selector, opts, callback);
-    };
-
-    /**
-     * Initializes Flatpickr with time picker
-     * @param {string|jQuery} selector - CSS selector or jQuery object
-     * @param {Object} options - Configuration options
-     * @param {Function} callback - Optional callback
-     */
-    app.initFlatpickrWithTime = function (selector, options, callback) {
-        var opts = $.extend({}, options || {}, { timePicker: true });
-        return app.initFlatpickr(selector, opts, callback);
-    };
-
-    /**
-     * NEW: Enhanced Flatpickr initialization that prevents external click issues
-     * @param {string|jQuery} selector - CSS selector or jQuery object
-     * @param {Object} options - Configuration options
-     */
-    app.initStableFlatpickr = function (selector, options) {
-        var $element = typeof selector === 'string' ? $(selector) : selector;
-        var extraOptions = options || {};
-
-        return app.initFlatpickr($element, extraOptions, function (selectedDates, dateStr, instance) {
-            // Only store complete ranges
-            if (selectedDates.length === 2) {
-                var format = extraOptions.dateFormat || 'd/m/Y';
-                var startDate = instance.formatDate(selectedDates[0], format);
-                var endDate = instance.formatDate(selectedDates[1], format);
-
-                // This ensures the value is properly set
-                instance.input.value = startDate + ' - ' + endDate;
-
-                // Store for recovery
-                instance.element._lastValidRange = {
-                    start: selectedDates[0],
-                    end: selectedDates[1],
-                    display: instance.input.value
-                };
-            }
+    app.initFlatpickrSingle = function (selector, options, onChangeCallback) {
+        var opts = Object.assign({}, options, {
+            mode: 'single',
+            singleDatePicker: true
         });
+        return app.initFlatpickr(selector, opts, onChangeCallback);
     };
 
+    /**
+     * DateTime picker shortcut  
+     */
+    app.initFlatpickrWithTime = function (selector, options, onChangeCallback) {
+        var opts = Object.assign({}, options, {
+            enableTime: true,
+            dateFormat: "d/m/Y H:i"
+        });
+        return app.initFlatpickr(selector, opts, onChangeCallback);
+    };
+
+    /**
+     * Time-only picker shortcut
+     */
+    app.initFlatpickrTimeOnly = function (selector, options, onChangeCallback) {
+        var opts = Object.assign({}, options, {
+            enableTime: true,
+            noCalendar: true,
+            dateFormat: "H:i",
+            time_24hr: true
+        });
+        return app.initFlatpickr(selector, opts, onChangeCallback);
+    };
+    
+  
     app.getUserProfilePicturePath = function (profilePictureId) {
         return profilePictureId ?
             (abp.appPath + 'Profile/GetProfilePictureById?id=' + profilePictureId) :
