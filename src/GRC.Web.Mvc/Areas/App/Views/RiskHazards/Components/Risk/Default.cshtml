@@ -124,12 +124,12 @@
                                                                                             app.localize('AreYouSure'),
                                                                                             function (isConfirmed) {
                                                                                                 if (isConfirmed) {
-                                                                                                    abp.ui.setBusy();
+                        abp.ui.setBusy('#HazardTabContent');
 
                                                                                                     _riskPostMitigationsService.delete({
                                                                                                         id: id
                                                                                                     }).done(function () {
-                                                                                                        abp.ui.clearBusy();
+                                                                                                        abp.ui.clearBusy('#HazardTabContent');
                                                                                                         $(this).slideUp(deleteElement);
                                                                                                         abp.notify.success(app.localize('SuccessfullyDeleted'));
                                                                                                         var repeaterItems = $(".repeat1").find('span[id="incrementH"]').length;
@@ -249,12 +249,12 @@
                                                                                             app.localize('AreYouSure'),
                                                                                             function (isConfirmed) {
                                                                                                 if (isConfirmed) {
-                                                                                                    abp.ui.setBusy();
+                                                                        abp.ui.setBusy('#HazardTabContent');
 
                                                                                                     _riskPostMitigationsService.delete({
                                                                                                         id: id
                                                                                                     }).done(function () {
-                                                                                                        abp.ui.clearBusy();
+                                                    abp.ui.clearBusy('#HazardTabContent');
                                                                                                         $(this).slideUp(deleteElement);
                                                                                                         abp.notify.success(app.localize('SuccessfullyDeleted'));
                                                                                                         var repeaterItems = $(".repeat1").find('span[id="incrementC1"]').length;
@@ -313,7 +313,7 @@
 
                                                                 <div class="row mt-2">
                                                                     <div class="col-lg-4">
-                                                                        <div data-repeater-create="" id="addCause-" class="deletebutton btn btn-sm btn-primary">
+                                                                        <div data-repeater-create="" id="addCause" class="deletebutton btn btn-sm btn-primary">
                                                                             <i class="la la-plus"></i>@L("AddCauses")
                                                                         </div>
                                                                     </div>
@@ -411,12 +411,12 @@
                                                                                             app.localize('AreYouSure'),
                                                                                             function (isConfirmed) {
                                                                                                 if (isConfirmed) {
-                                                                                                    abp.ui.setBusy();
+                                                                        abp.ui.setBusy('#HazardTabContent');
 
                                                                                                     _riskPostMitigationsService.delete({
                                                                                                         id: id
                                                                                                     }).done(function () {
-                                                                                                        abp.ui.clearBusy();
+                                                    abp.ui.clearBusy('#HazardTabContent');
                                                                                                         $(this).slideUp(deleteElement);
                                                                                                         abp.notify.success(app.localize('SuccessfullyDeleted'));
                                                                                                         var repeaterItems = $(".repeat2").find('span[id="incrementC2"]').length;
@@ -534,12 +534,12 @@
                                                                                             app.localize('AreYouSure'),
                                                                                             function (isConfirmed) {
                                                                                                 if (isConfirmed) {
-                                                                                                    abp.ui.setBusy();
+                                                                        abp.ui.setBusy('#HazardTabContent');
 
                                                                                                 _riskPostMitigationsService.delete({
                                                                                                         id: id
                                                                                                     }).done(function () {
-                                                                                                        abp.ui.clearBusy();
+                                                    abp.ui.clearBusy('#HazardTabContent');
                                                                                                         $(this).slideUp(deleteElement);
                                                                                                         abp.notify.success(app.localize('SuccessfullyDeleted'));
                                                                                                         var repeaterItems = $(".repeat2").find('span[id="incrementC2"]').length;
@@ -597,7 +597,7 @@
 
                                                                 <div class="row mt-2">
                                                                     <div class="col-lg-4">
-                                                                        <div data-repeater-create="" id="addConsequence-" class="deletebutton btn btn-sm btn-primary">
+                                                                        <div data-repeater-create="" id="addConsequence" class="deletebutton btn btn-sm btn-primary">
                                                                             <i class="la la-plus"></i>@L("AddConsequences")
                                                                         </div>
                                                                     </div>
@@ -693,12 +693,12 @@
                                                                             app.localize('AreYouSure'),
                                                                             function (isConfirmed) {
                                                                                 if (isConfirmed) {
-                                                                                    abp.ui.setBusy();
+                                                                                    abp.ui.setBusy('#HazardTabContent');
 
                                                                                     _riskPostMitigationsService.delete({
                                                                                         id: id
                                                                                     }).done(function () {
-                                                                                        abp.ui.clearBusy();
+                                                    abp.ui.clearBusy('#HazardTabContent');
                                                                                         $(this).slideUp(deleteElement);
                                                                                         abp.notify.success(app.localize('SuccessfullyDeleted'));
                                                                                         var repeaterItems = $(".repeat3").find('span[id="incrementC3"]').length;
@@ -818,12 +818,12 @@
                                                                             app.localize('AreYouSure'),
                                                                             function (isConfirmed) {
                                                                                 if (isConfirmed) {
-                                                                                    abp.ui.setBusy();
+                                                abp.ui.setBusy('#HazardTabContent');
 
                                                                                     _riskPostMitigationService.delete({
                                                                                         id: id
                                                                                     }).done(function () {
-                                                                                        abp.ui.clearBusy();
+                                                                abp.ui.clearBusy('#HazardTabContent');
                                                                                         $(this).slideUp(deleteElement);
                                                                                         abp.notify.success(app.localize('SuccessfullyDeleted'));
                                                                                         var repeaterItems = $(".repeat3").find('span[id="incrementC3"]').length;
@@ -882,7 +882,7 @@
 
                                                 <div class="row mt-2">
                                                     <div class="col-lg-4">
-                                                        <div data-repeater-create="" id="addPostMitigation-" class="deletebutton btn btn-sm btn-primary">
+                                                        <div data-repeater-create="" id="addPostMitigation" class="deletebutton btn btn-sm btn-primary">
                                                             <i class="la la-plus"></i>@L("AddMitigation")
                                                         </div>
                                                     </div>
@@ -1064,12 +1064,12 @@
                                                                             app.localize('AreYouSure'),
                                                                             function (isConfirmed) {
                                                                                 if (isConfirmed) {
-                                                                                    abp.ui.setBusy();
+                                                                                    abp.ui.setBusy('#HazardTabContent');
 
                                                                                     _riskControlsService.delete({
                                                                                         id: id
                                                                                     }).done(function () {
-                                                                                        abp.ui.clearBusy();
+                                                    abp.ui.clearBusy('#HazardTabContent');
                                                                                         $(this).slideUp(deleteElement);
                                                                                         abp.notify.success(app.localize('SuccessfullyDeleted'));
                                                                                         var repeaterItems = $(".repeat").find('span[id="incrementH"]').length;
@@ -1283,12 +1283,12 @@
                                                                             app.localize('AreYouSure'),
                                                                             function (isConfirmed) {
                                                                                 if (isConfirmed) {
-                                                                                    abp.ui.setBusy();
+                                                                                    abp.ui.setBusy('#HazardTabContent');
 
                                                                                     _riskControlsService.delete({
                                                                                         id: id
                                                                                     }).done(function () {
-                                                                                        abp.ui.clearBusy();
+                                                    abp.ui.clearBusy('#HazardTabContent');
                                                                                         $(this).slideUp(deleteElement);
                                                                                         abp.notify.success(app.localize('SuccessfullyDeleted'));
                                                                                         var repeaterItems = $(".repeat").find('span[id="incrementH"]').length;
@@ -1560,12 +1560,12 @@
                                                                     app.localize('AreYouSure'),
                                                                     function (isConfirmed) {
                                                                         if (isConfirmed) {
-                                                                            abp.ui.setBusy();
+                                                abp.ui.setBusy('#HazardTabContent');
 
                                                                             _riskMitigationsService.delete({
                                                                                 id: id
                                                                             }).done(function () {
-                                                                                abp.ui.clearBusy();
+                                                        abp.ui.clearBusy('#HazardTabContent');
                                                                                 $(this).slideUp(deleteElement);
                                                                                 abp.notify.success(app.localize('SuccessfullyDeleted'));
                                                                                 var repeaterItems = $(".repeat").find('span[id="incrementH"]').length;
@@ -1789,12 +1789,12 @@
                                                                     app.localize('AreYouSure'),
                                                                     function (isConfirmed) {
                                                                         if (isConfirmed) {
-                                                                            abp.ui.setBusy();
+                                                abp.ui.setBusy('#HazardTabContent');
 
                                                                             _riskMitigationsService.delete({
                                                                                 id: id
                                                                             }).done(function () {
-                                                                                abp.ui.clearBusy();
+                                                        abp.ui.clearBusy('#HazardTabContent');
                                                                                 $(this).slideUp(deleteElement);
                                                                                 abp.notify.success(app.localize('SuccessfullyDeleted'));
                                                                                 var repeaterItems = $(".repeat").find('span[id="incrementH"]').length;
@@ -2039,8 +2039,8 @@ else
                     <ul class="nav nav-pills" role="tablist">
                         <li class="nav-item"><a class="nav-link active" data-toggle="tab" id="js1" data-id="1" href="#js_pill_border_icon-1">@L("InherentRisk")</a></li>
                         <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js2" data-id="2" href="#js_pill_border_icon-2">@L("CurrentRisk")</a></li>
-                        <li class="nav-item"><a class="nav-link @(Model.RiskHazard.IsBaseRiskAcceptable==1 ? "disabled" : "")" data-toggle="tab" id="js3" data-id="3" href="#js_pill_border_icon-3">@L("RiskMitigationandResidualRisk")</a></li>
-                        <li class="nav-item"><a class="nav-link @* @((Model.RiskHazard.IsBaseRiskAcceptable==1 || Model.RiskHazard.IsContigencyPlan==2) ? " disabled" : "" ) *@" data-toggle="tab" data-id="4" id="js4" href="#js_pill_border_icon-4">@L("ContingencyPlanning")</a></li>
+                        <li class="nav-item"><a class="nav-link @(Model.RiskHazard.IsBaseRiskAcceptable==4 ? "disabled" : "")" data-toggle="tab" id="js3" data-id="3" href="#js_pill_border_icon-3">@L("RiskMitigationandResidualRisk")</a></li>
+                        <li class="nav-item"><a class="nav-link @* @((Model.RiskHazard.IsBaseRiskAcceptable==4 || Model.RiskHazard.IsContigencyPlan==2) ? " disabled" : "" ) *@" data-toggle="tab" data-id="4" id="js4" href="#js_pill_border_icon-4">@L("ContingencyPlanning")</a></li>
                         <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js5" data-id="5" href="#js_pill_border_icon-5">@L("TaskManagement")</a></li>
 @*                         <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js6" data-id="6" href="#js_pill_border_icon-6">@L("Communication")</a></li>
  *@                        @if (IsFeatureEnabled(AppFeatures.KPIs))
@@ -2208,6 +2208,8 @@ else
 
                                             <input id="RiskHazard_CurrentRiskMatrixToolId" value="@Model.RiskHazard.CurrentRiskMatrixToolId" type="hidden" name="currentRiskMatrixToolId" />
                                             <input id="RiskHazard_CurrentMatrixScore" value="@Model.RiskHazard.CurrentMatrixScore" type="hidden" name="currentMatrixScore" />
+                                                        <input id="RiskHazard_CurrentMatrixScoreFormula" value="@Model.RiskHazard.CurrentMatrixScoreFormula" type="hidden" name="currentMatrixScoreFormula" />
+
                                             <input id="RiskHazard_PCurrentRiskRatingName" value="@Model.RiskHazard.CurrentRiskRatingName" type="hidden" />
 
                                             <table style="width:10pc;text-align:center;height:30px">
@@ -2270,7 +2272,7 @@ else
                                     </div>
                                 </div>
                                 <div class="row mt-3">
-                                    <div class="col-md-4">
+                                    <div class="col-md-2">
                                         <div class="form-group">
                                             <label class="form-label" for="RiskHazard_BaseRiskRatingName">@L("CurrentRiskRatingName")</label>
                                             <input id="RiskHazard_BaseRiskRatingName" value="@Model.RiskHazard.BaseRiskRatingName" type="hidden" name="baseRiskRatingName" />
@@ -2314,6 +2316,8 @@ else
                                             <input id="RiskHazard_BaseRiskMatrixToolId" value="@Model.RiskHazard.BaseRiskMatrixToolId" type="hidden" name="baseRiskMatrixToolId" />
                                             <input id="RiskHazard_ResidualRiskMatrixToolId" value="@Model.RiskHazard.ResidualRiskMatrixToolId" type="hidden" name="residualRiskMatrixToolId" />
                                             <input id="RiskHazard_BaseMatrixScore" value="@Model.RiskHazard.BaseMatrixScore" type="hidden" name="baseMatrixScore" />
+                                            <input id="RiskHazard_BaseMatrixScoreFormula" value="@Model.RiskHazard.BaseMatrixScoreFormula" type="hidden" name="baseMatrixScoreFormula" />
+
                                             <input id="RiskHazard_PBaseRiskRatingName" value="@Model.RiskHazard.BaseRiskRatingName" type="hidden" />
 
                                             <table style="width:10pc;text-align:center;height:30px">
@@ -2326,21 +2330,38 @@ else
                                         <a href="javascript:void(0);" id="" class="btn  btn-lg btn-icon waves-effect waves-themed BaseRisk">
                                             <img src="~/Images/calculator.gif" height="40" />
                                         </a>
+                                        </div>
+                                        <div class="col-md-2">
+                                        <label class="form-label">Likelihood:</label>
+                                        <span id="Blik"> @Html.Raw(Model.RiskHazard.BaseMatrixLikelihood)</span><br/>
+                                        <label class="form-label">Consequences:</label>
+                                        <span id="Bcon"> @Html.Raw(Model.RiskHazard.BaseMatrixConsequences)</span>
                                     </div>
-
+                                 
+                               
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label class="form-label" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Select the strategy your organization will use to treat the identified risk" for="RiskHazard_IsBaseRiskAcceptable">@L("RiskTreatmentPlan")</label>
 
                                             <div class="card-stack" id="cardStack">
-                                              @*   <div class="top-card">
-                                                    @L("RiskTreatmentPlan")
-                                                    <div class="selected-pill" id="selectedLabel">
-                                                        <span>🛈</span> @L("PleaseSelect")
-                                                    </div>
-                                                </div> *@
+                                      
+                                              
 
                                                 <div class="option-cards">
+
+                                                    <!-- Avoid Option -->
+                                                    <input type="radio"
+                                                           name="isBaseRiskAcceptable"
+                                                           id="opt3"
+                                                           class="card-option"
+                                                           data-BId=""
+                                                           value="3"
+                                                           @Html.Raw(Model.RiskHazard.IsBaseRiskAcceptable == 3 ? "checked=\"checked\"" : "")>
+                                                    <label for="opt3" class="card-label" title="@L("AvoidDescription")">
+                                                        <div class="card-icon">🚫</div>
+                                                        <div class="card-title">@L("Avoid")</div>
+                                                        <div class="card-description">@L("AvoidDescription")</div>
+                                                    </label>
                                                     <!-- Mitigate Option -->
                                                     <input type="radio"
                                                            name="isBaseRiskAcceptable"
@@ -2369,19 +2390,7 @@ else
                                                             <div class="card-description">@L("TransferDescription")</div>
                                                     </label>
 
-                                                    <!-- Avoid Option -->
-                                                    <input type="radio"
-                                                           name="isBaseRiskAcceptable"
-                                                           id="opt3"
-                                                           class="card-option"
-                                                           data-BId=""
-                                                           value="3"
-                                                           @Html.Raw(Model.RiskHazard.IsBaseRiskAcceptable == 3 ? "checked=\"checked\"" : "")>
-                                                    <label for="opt3" class="card-label" title="@L("AvoidDescription")">
-                                                        <div class="card-icon">🚫</div>
-                                                        <div class="card-title">@L("Avoid")</div>
-                                                            <div class="card-description">@L("AvoidDescription")</div>
-                                                    </label>
+                                                   
 
                                                     <!-- Accept Option -->
                                                     <input type="radio"
@@ -2515,7 +2524,7 @@ else
                                                     var title = selectedLabel.find('.card-title').text();
 
                                                     // Update the top card pill
-                                                    $('#selectedLabel' + riskId).html('<span>' + icon + '</span> ' + title);
+                                                    $('#selectedLabel').html('<span>' + icon + '</span> ' + title);
                                                 });
 
                                                 // Initialize selected value on page load
@@ -2524,7 +2533,7 @@ else
                                                     var selectedLabel = $(this).next('.card-label');
                                                     var icon = selectedLabel.find('.card-icon').text();
                                                     var title = selectedLabel.find('.card-title').text();
-                                                    $('#selectedLabel' + riskId).html('<span>' + icon + '</span> ' + title);
+                                                    $('#selectedLabel').html('<span>' + icon + '</span> ' + title);
                                                 });
                                             });
                                         </script>
@@ -2540,17 +2549,7 @@ else
 
                                 </div>
 
-                                <div class="row mt-3">
-                                    <div class="col-md-6">
-                                        <label class="form-label">Likelihood:</label>
-                                        <span id="Blik"> @Html.Raw(Model.RiskHazard.BaseMatrixLikelihood)</span>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label">Consequences:</label>
-                                        <span id="Bcon"> @Html.Raw(Model.RiskHazard.BaseMatrixConsequences)</span>
-                                    </div>
-
-                                </div>
+                             
                             </div>
 
                             <div class="tab-pane fade" id="js_pill_border_icon-3" role="tabpanel">
@@ -2566,7 +2565,9 @@ else
                                             <input id="RiskHazard_ResidualRiskRatingName" value="@Model.RiskHazard.ResidualRiskRatingName" type="hidden" name="residualRiskRatingName" />
                                             <input id="RiskHazard_ResidualRiskRatingColor" value="@Model.RiskHazard.ResidualRiskRatingColor" type="hidden" name="residualRiskRatingColor" />
                                             <input id="RiskHazard_ResidualMatrixScore" value="@Model.RiskHazard.ResidualMatrixScore" type="hidden" name="residualMatrixScore" />
-                                            <input id="RiskHazard_ResidualMatrixLikelihood" value="@Model.RiskHazard.ResidualMatrixLikelihood" type="hidden" name="residualMatrixLikelihood" />
+                                            <input id="RiskHazard_ResidualMatrixScoreFormula" value="@Model.RiskHazard.ResidualMatrixScoreFormula" type="hidden" name="residualMatrixScoreFormula" />
+
+  <input id="RiskHazard_ResidualMatrixLikelihood" value="@Model.RiskHazard.ResidualMatrixLikelihood" type="hidden" name="residualMatrixLikelihood" />
                                             <input id="RiskHazard_ResidualMatrixConsequences" value="@Model.RiskHazard.ResidualMatrixConsequences" type="hidden" name="residualMatrixConsequences" />
                                             <input id="RiskHazard_ResidualRiskChangeReasonId" value="@Model.RiskHazard.ResidualRiskChangeReasonId" type="hidden" name="residualRiskChangeReasonId" />
                                             <input id="RiskHazard_PResidualRiskRatingName" value="@Model.RiskHazard.ResidualRiskRatingName" type="hidden" />
@@ -2583,7 +2584,7 @@ else
                                             <img src="~/Images/calculator.gif" height="40" />
                                         </a>
                                     </div>
-                                    <div class="col-md-3">
+                                    <div class="col-md-2">
                                         <div class="form-group">
                                             <label class="form-label" for="RiskHazard_IsBaseRiskAcceptable">@L("IsResidualRiskAcceptable")</label>
                                             <div class="frame-wrap">
@@ -2599,11 +2600,11 @@ else
                                             </div>
                                         </div>
                                     </div>
-                                          <div class="col-md-2 mt-4">
+                                          <div class="col-md-3 mt-4">
                                             <div class="form-group">
                                                <a href="javascript:void(0);" id="@Model.RiskHazard.Id"  class="btn btn-secondary RiskApproved" title="Send for Approval">
 
-                                                    <img src="/Images/need-assessment.png" style="width: 20px;"> Send for Approval
+                                            <img src="/Images/need-assessment.png" style="width: 20px;">  Escalate (For high-value decisions)
                                                 </a>
                                             </div>
                                         </div>
@@ -2741,7 +2742,7 @@ else
                                     <a href="#" style="float:left;" id="@Model.RiskHazard.Id" class="btn btn-primary btn-sm mr-3 KRI"><i class="fa fa-plus"></i> @L("LinkKPI/KRI")</a>
 
 
-                                    <table id="KPIsTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100">
+                                    <table id="KPIsTable1" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100">
                                         <thead>
                                             <tr>
                                                 <th></th>
@@ -2998,8 +2999,9 @@ else
 
             $(document).on("click", ".AIbutton7", function (e) {
                 debugger;
+
                 var id = this.id;
-                var hazard = $("#Hdesc" + id).val();
+                var hazard = $("#Hdesc").val();
                 var activity = $("#PId").val();
                             var descriptions = $('textarea[name*="[description]"]').map(function() {
                 return $(this).val().trim();
@@ -3007,9 +3009,9 @@ else
 
             // Join them with commas
             var csvDescriptions = descriptions.join(', ');
-                abp.ui.setBusy();
-
                 debugger
+                                                              abp.ui.setBusy('#HazardTabContent');
+
                 e.stopImmediatePropagation();
                                         var source = new EventSource(abp.appPath + "App/RiskHazards/GetPostEventMitigation?Hazard=" + hazard + "&Activity=" + activity + "&Controls=" + csvDescriptions);
 
@@ -3017,22 +3019,22 @@ else
                     if (event.data == "lengthC" || event.data == 'lengthC' || event.data == "stopC" || event.data == 'stopC') {
                         debugger;
 
-                        abp.ui.clearBusy();
+                                abp.ui.clearBusy('#HazardTabContent');
 
                         source.close(); // stop retry
 
                     }
-                    var repeaterItems = $("div[data-repeater-item] > div.pem" + id).length;
+                    var repeaterItems = $("div[data-repeater-item] > div.pem").length;
                     if (repeaterItems == 0 && event.data == "1") {
-                        name = "Repeated7" + id + "[" + (repeaterItems) + "][description]";
+                        name = "Repeated7[" + (repeaterItems) + "][description]";
                         //  if (document.getElementsByName(name)[0].value != "")
-                        $("#addPostMitigation-" + id).trigger("click");
+                        $("#addPostMitigation").trigger("click");
 
                     }
                     if ($.isNumeric(event.data) && repeaterItems >= 1)
-                        name = "Repeated7" + id + "[" + repeaterItems + "][description]";
+                        name = "Repeated7[" + repeaterItems + "][description]";
                     if ($.isNumeric(event.data) && event.data != "1" && event.data != ' "') {
-                        $("#addPostMitigation-" + id).trigger("click");
+                        $("#addPostMitigation").trigger("click");
                         if ($.isNumeric(event.data) || event.data == "." || event.data == '.') {
 
                         }
@@ -3089,9 +3091,9 @@ else
             $(document).on("click", ".AIbutton8", function (e) {
                 debugger;
                 var id = this.id;
-                var hazard = $("#Hdesc" + id).val();
+                var hazard = $("#Hdesc").val();
                 var activity = $("#PId").val();
-                abp.ui.setBusy();
+                                              abp.ui.setBusy('#HazardTabContent');
 
                 debugger
                 e.stopImmediatePropagation();
@@ -3101,22 +3103,22 @@ else
                     if (event.data == "lengthC" || event.data == 'lengthC' || event.data == "stopC" || event.data == 'stopC') {
                         debugger;
 
-                        abp.ui.clearBusy();
+                                abp.ui.clearBusy('#HazardTabContent');
 
                         source.close(); // stop retry
 
                     }
-                    var repeaterItems = $("div[data-repeater-item] > div.cau" + id).length;
+                    var repeaterItems = $("div[data-repeater-item] > div.cau").length;
                     if (repeaterItems == 0 && event.data == "1") {
-                        name = "Repeated8" + id + "[" + (repeaterItems) + "][cause]";
+                        name = "Repeated8[" + (repeaterItems) + "][cause]";
                         // if (document.getElementsByName(name)[0].value != "")
-                        $("#addCause-" + id).trigger("click");
+                        $("#addCause").trigger("click");
 
                     }
                     if ($.isNumeric(event.data) && repeaterItems >= 1)
-                        name = "Repeated8" + id + "[" + repeaterItems + "][cause]";
+                        name = "Repeated8[" + repeaterItems + "][cause]";
                     if ($.isNumeric(event.data) && event.data != "1" && event.data != ' "') {
-                        $("#addCause-" + id).trigger("click");
+                        $("#addCause").trigger("click");
                         if ($.isNumeric(event.data) || event.data == "." || event.data == '.') {
 
                         }
@@ -3173,9 +3175,9 @@ else
             $(document).on("click", ".AIbutton9", function (e) {
                 debugger;
                 var id = this.id;
-                var hazard = $("#Hdesc" + id).val();
+                var hazard = $("#Hdesc").val();
                 var activity = $("#PId").val();
-                abp.ui.setBusy();
+                                      abp.ui.setBusy('#HazardTabContent');
 
                 debugger
                 e.stopImmediatePropagation();
@@ -3185,22 +3187,22 @@ else
                     if (event.data == "lengthC" || event.data == 'lengthC' || event.data == "stopC" || event.data == 'stopC') {
                         debugger;
 
-                        abp.ui.clearBusy();
+                                abp.ui.clearBusy('#HazardTabContent');
 
                         source.close(); // stop retry
 
                     }
-                    var repeaterItems = $("div[data-repeater-item] > div.con" + id).length;
+                    var repeaterItems = $("div[data-repeater-item] > div.con").length;
                     if (repeaterItems == 0 && event.data == "1") {
-                        name = "Repeated9" + id + "[" + (repeaterItems) + "][consequence]";
+                        name = "Repeated9[" + (repeaterItems) + "][consequence]";
                         // if (document.getElementsByName(name)[0].value != "")
-                        $("#addConsequence-" + id).trigger("click");
+                        $("#addConsequence").trigger("click");
 
                     }
                     if ($.isNumeric(event.data) && repeaterItems >= 1)
-                        name = "Repeated9" + id + "[" + repeaterItems + "][consequence]";
+                        name = "Repeated9[" + repeaterItems + "][consequence]";
                     if ($.isNumeric(event.data) && event.data != "1" && event.data != ' "') {
-                        $("#addConsequence-" + id).trigger("click");
+                        $("#addConsequence").trigger("click");
                         if ($.isNumeric(event.data) || event.data == ".") {
 
                         }
@@ -3254,7 +3256,7 @@ else
                 }
             });
 
-                                            var name = "RiskHazard_ContigencyPlan" + @Model.RiskHazard.Id;
+                                            var name = "RiskHazard_ContigencyPlan";
 
                      CKEDITOR.replace(name, { height: 100 });
 
@@ -3266,12 +3268,12 @@ else
             });
                       $(document).on("click", ".AIbutton10", function (e) {
                 debugger;
-                abp.ui.setBusy();
+                                              abp.ui.setBusy('#HazardTabContent');
 
                 var id = $(this).data("val");
-                var hazard = $("#Hdesc" + id).val();
+                var hazard = $("#Hdesc").val();
                 var activity = $("#PId").val();
-                var name = "RiskHazard_ExistingControls" + id;
+                var name = "RiskHazard_ExistingControls";
 
                 e.stopImmediatePropagation();
 
@@ -3283,8 +3285,8 @@ else
                     const stopFlags = ["lengthC", "stopC"];
 
                     if (stopFlags.includes(event.data)) {
-                        abp.ui.clearBusy();
-                        source.close(); // stop retry
+                                abp.ui.clearBusy('#HazardTabContent');
+                                source.close(); // stop retry
                         return;
                     }
 
@@ -3298,12 +3300,12 @@ else
 
             $(document).on("click", ".AIbutton1", function (e) {
                 debugger;
-                abp.ui.setBusy();
+                                              abp.ui.setBusy('#HazardTabContent');
 
                 var id = $(this).data("val");
-                var hazard = $("#Hdesc" + id).val();
+                var hazard = $("#Hdesc").val();
                 var activity = $("#PId").val();
-                var name = "RiskHazard_ContigencyPlan" + id;
+                var name = "RiskHazard_ContigencyPlan";
 
                 e.stopImmediatePropagation();
 
@@ -3316,8 +3318,8 @@ else
                     const stopFlags = ["lengthC", "stopC"];
 
                     if (stopFlags.includes(event.data)) {
-                        abp.ui.clearBusy();
-                        source.close(); // stop retry
+                                abp.ui.clearBusy('#HazardTabContent');
+                                source.close(); // stop retry
 
             // Get the HTML and process it
                   
@@ -3461,7 +3463,7 @@ else
                     _.filter(abp.custom.EntityHistory.EnabledEntities, entityType => entityType === _entityTypeFullName).length === 1;
             }
 
-            var _$todolistsTable = $('#TodolistsTable' + @Model.RiskHazard.Id);
+            var _$todolistsTable = $('#TodolistsTable');
             var _permissions = {
                 create: abp.auth.hasPermission('Pages.Todolists.Create'),
                 edit: abp.auth.hasPermission('Pages.Todolists.Edit'),
@@ -3695,7 +3697,7 @@ else
                 ]
             });
 
-            var _$kpIsTable = $('#KPIsTable' + @Model.RiskHazard.Id);
+            var _$kpIsTable = $('#KPIsTable1');
             var _kpIsService = abp.services.app.kPIs;
 
 
@@ -4063,7 +4065,7 @@ else
 
 
                         // Add this to your DataTable initialization
-              $('#KPIsTable' + @Model.RiskHazard.Id + ' tbody').on('click', 'td.details-control', function () {
+              $('#KPIsTable1 tbody').on('click', 'td.details-control', function () {
                 var tr = $(this).closest('tr');
                         var row = dataTable1.row(tr);
 
@@ -4224,6 +4226,30 @@ else
 
                 return div;
             }
+
+                          function ELVChart(amount,bMinC,bMaxC,cMinC,cMaxC,rMinC,rMaxC,Title) {
+                                                   abp.ui.setBusy('#HazardTabContent');
+
+                                   $.ajax({
+                                                        type: "POST",
+                                                        dataType: 'html',
+                                                        url: abp.appPath + 'App/RiskHazards/MakeChart',
+                                                        data: { amount: amount,bMinC :bMinC,bMaxC:bMaxC,cMinC:cMinC,cMaxC:cMaxC,rMinC:rMinC,rMaxC:rMaxC,Title:Title},
+                                                        success: function (response) {
+                                                            debugger;
+                                                                                                    abp.ui.clearBusy('#HazardTabContent');
+
+                                                                        $("#ELVChart").html("")
+
+                                                                            $("#ELVChart").html(response)
+
+                                                        },
+                                                        error: function (e) {
+                                            abp.ui.clearBusy('#HazardTabContent');
+
+                                                        }
+                                                    });
+                        }
 
                       // Global variables to store chart instances
             var gaugeChart = null;
@@ -4461,7 +4487,7 @@ else
                         yaxis: {
                             labels: {
                                 formatter: function(val) {
-                                    return val.toFixed(2);
+                                                            return Math.round(val);//val.toFixed(2);
                                 }
                             },
                             min: function(min) { return Math.min(min, targetValue || min) * 0.95; },
@@ -4682,7 +4708,7 @@ else
                                 // row.find('#CRRiskFactor').val((bELV-rELV)/bELV);
                                 // row.find('#IRRiskFactor').val((cELV-rELV)/cELV);
 
-                                                 Chart(amount,bMinC,bMaxC,cMinC,cMaxC,rMinC,rMaxC,title)
+                                                 ELVChart(amount,bMinC,bMaxC,cMinC,cMaxC,rMinC,rMaxC,title)
                     });
     function calculateTotal() {
         let total = 0;
@@ -4787,32 +4813,14 @@ else
                                                             }
                                   
 
-                                                    Chart(total,bMinC,bMaxC,cMinC,cMaxC,rMinC,rMaxC,"Total Factors")
+                                                    ELVChart(total,bMinC,bMaxC,cMinC,cMaxC,rMinC,rMaxC,"Total Factors")
             }
 
     $('.calc-field').on('change', calculateTotal);
     $('.calc-field').on('focusout', calculateTotal);
 
 
-             function Chart(amount,bMinC,bMaxC,cMinC,cMaxC,rMinC,rMaxC,Title) {
-                       $.ajax({
-                                            type: "POST",
-                                            dataType: 'html',
-                                            url: abp.appPath + 'App/RiskHazards/MakeChart',
-                                            data: { amount: amount,bMinC :bMinC,bMaxC:bMaxC,cMinC:cMinC,cMaxC:cMaxC,rMinC:rMinC,rMaxC:rMaxC,Title:Title},
-                                            success: function (response) {
-                                                debugger;
-                                                            $("#ELVChart").html("")
-
-                                                                $("#ELVChart").html(response)
-
-                                            },
-                                            error: function (e) {
-                                                abp.ui.clearBusy();
-
-                                            }
-                                        });
-            }
+           
 
 
                                                     $(document).on('click', '.btnreject', function (e) {
@@ -4896,9 +4904,9 @@ else
                         }
                     }
                     Totalctlrscore = parseInt((ctlrscore / rVal));
-                    $("#MCR" + dataId).show();
-                    $("#MCR" + dataId).addClass("d-flex flex-wrap js-update-hdr-color");
-                    $("#CT" + dataId).text(Totalctlrscore + "%");
+                    $("#MCR").show();
+                    $("#MCR").addClass("d-flex flex-wrap js-update-hdr-color");
+                    $("#CT").text(Totalctlrscore + "%");
                 }
                 //     $(this).parent().parent().parent().parent().find('textarea').val()                                        }
                 //    $("#hazardId").val(this.id)
@@ -4996,19 +5004,6 @@ else
 
 
 
-            //debugger;
-            //    $("#Participant").select2({
-            //            templateResult: formatState,
-            //            templateSelection: formatState
-
-            //    });
-
-            // $("#riskOwner").select2({
-            //            templateResult: formatState,
-            //            templateSelection: formatState
-
-            //    });
-
             function formatState(state) {
                 if (!state.id) {
                     return state.text;
@@ -5045,10 +5040,10 @@ else
 
                 debugger;
                 if (this.value == "2") {
-                    $("#js4" + riskId).addClass("disabled");
+                    $("#js4").addClass("disabled");
                 }
                 else {
-                    $("#js4" + riskId).removeClass("disabled");
+                    $("#js4").removeClass("disabled");
 
                 }
             });
@@ -5058,30 +5053,37 @@ else
 
                 // Value 4 = Accept, all others (1=Mitigate, 2=Transfer, 3=Avoid) enable mitigation tab
                 if (this.value != "4") {
-                    $("#js3" + riskId).removeClass("disabled");
-                    //        $("#js4" + riskId).removeClass("disabled");
+                    $("#js3").removeClass("disabled");
+                    //        $("#js4").removeClass("disabled");
+                                 $("#RiskHazard_ResidualRiskMatrixToolId").val("");
 
+                                // $("#ResidualRiskResult").text(name + "(" + value + "-" + fl + ")");
+                                $("#RiskHazard_ResidualRiskRatingName").val("");
+                                $("#RiskHazard_ResidualMatrixScore").val("");
+                                                                            $("#RiskHazard_ResidualMatrixScoreFormula").val("");
                 }
                 else {
                     // Value 4 = Accept: Disable mitigation tab and copy base risk to residual
-                    $("#js3" + riskId).addClass("disabled");
-                    //    $("#js4" + riskId).addClass("disabled");
-                    var name = $("#RiskHazard_BaseRiskRatingName" + riskId).val();
-                    var value = $("#RiskHazard_BaseMatrixScore" + riskId).val();
+                    $("#js3").addClass("disabled");
+                    //    $("#js4").addClass("disabled");
+                    var name = $("#RiskHazard_BaseRiskRatingName").val();
+                    var value = $("#RiskHazard_BaseMatrixScore").val();
+                    var formula = $("#RiskHazard_BaseMatrixScoreFormula").val();
 
-                    var color = $("#RiskHazard_BaseRiskRatingColor" + riskId).val();
-                    $("#ResidualRiskResult" + riskId).css("background-color", color);
-                    $("#S" + riskId).text(name);
-                    $("#RiskHazard_ResidualRiskMatrixToolId" + riskId).val($("#MatrixId").val());
+                    var color = $("#RiskHazard_BaseRiskRatingColor").val();
+                    $("#ResidualRiskResult").css("background-color", color);
+                    $("#S").text(name);
+                    $("#RiskHazard_ResidualRiskMatrixToolId").val($("#MatrixId").val());
 
-                    // $("#ResidualRiskResult" + riskId).text(name + "(" + value + "-" + fl + ")");
-                    $("#RiskHazard_ResidualRiskRatingName" + riskId).val(name);
-                    $("#RiskHazard_ResidualMatrixScore" + riskId).val(value);
+                    // $("#ResidualRiskResult").text(name + "(" + value + "-" + fl + ")");
+                    $("#RiskHazard_ResidualRiskRatingName").val(name);
+                    $("#RiskHazard_ResidualMatrixScore").val(value);
+                                                                $("#RiskHazard_ResidualMatrixScoreFormula").val(formula);
 
-                    //  $("#RiskHazard_ResidualRiskRatingName" + riskId).val(name + "(" + value + "-" + fl + ")");
-                    $("#RiskHazard_ResidualRiskRatingColor" + riskId).val(color);
+                    //  $("#RiskHazard_ResidualRiskRatingName").val(name + "(" + value + "-" + fl + ")");
+                    $("#RiskHazard_ResidualRiskRatingColor").val(color);
                     $("#toolL").css("background-color", color);
-                    $("#RCR" + riskId).css("background-color", color);
+                    $("#RCR").css("background-color", color);
 
                 }
             });
@@ -5098,90 +5100,96 @@ else
                         var name = $("#LHL" + parseInt($("#MLV").val())).find("td:eq(" + parseInt($("#MCV").val()) + ")").attr("data-name");
                         var color = $("#LHL" + parseInt($("#MLV").val())).find("td:eq(" + parseInt($("#MCV").val()) + ")").attr("data-color");
                         var value = $("#LHL" + parseInt($("#MLV").val())).find("td:eq(" + parseInt($("#MCV").val()) + ")").attr("data-value");
+                                var formula = $("#LHL" + parseInt($("#MLV").val())).find("td:eq(" + parseInt($("#MCV").val()) + ")").attr("data-id");
+
                         var fl = name.slice(0, 1)
                         if (BaseOrResidual == "0") {
                             var riskId = $("#BaseRiskId").val();
-                            $("#BaseRiskResult" + riskId).css("background-color", color);
-                            $("#BaseRiskResult" + riskId).text(name);
-                            $("#RiskHazard_BaseRiskMatrixToolId" + riskId).val($("#MatrixId").val());
-                            //  $("#BaseRiskResult" + riskId).text(name + "(" + value + "-" + fl + ")");
-                            $("#RiskHazard_BaseRiskRatingName" + riskId).val(name);
-                            $("#RiskHazard_BaseMatrixScore" + riskId).val(value);
-                            $("#BCR" + riskId).find("strong").text(name);
+                            $("#BaseRiskResult").css("background-color", color);
+                            $("#BaseRiskResult").text(name);
+                            $("#RiskHazard_BaseRiskMatrixToolId").val($("#MatrixId").val());
+                            //  $("#BaseRiskResult").text(name + "(" + value + "-" + fl + ")");
+                            $("#RiskHazard_BaseRiskRatingName").val(name);
+                            $("#RiskHazard_BaseMatrixScore").val(value);
+                                      $("#RiskHazard_BaseMatrixScoreFormula").val(formula);
 
-                            $("#RiskHazard_BaseMatrixLikelihood" + riskId).val($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(2)').text() + ")");
-                            $("#RiskHazard_BaseMatrixConsequences" + riskId).val($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="consequences"]:checked').next().children(':nth-child(2)').text() + ")");
+                            $("#BCR").find("strong").text(name);
 
-                            $("#Blik" + riskId).text($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(2)').text() + ")");
-                            $("#Bcon" + riskId).text($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="consequences"]:checked').next().children(':nth-child(2)').text() + ")");
+                            $("#RiskHazard_BaseMatrixLikelihood").val($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(2)').text() + ")");
+                            $("#RiskHazard_BaseMatrixConsequences").val($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="consequences"]:checked').next().children(':nth-child(2)').text() + ")");
+
+                            $("#Blik").text($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(2)').text() + ")");
+                            $("#Bcon").text($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="consequences"]:checked').next().children(':nth-child(2)').text() + ")");
 
 
-                            //   $("#RiskHazard_BaseRiskRatingName" + riskId).val(name + "(" + value + "-" + fl + ")");
-                            $("#RiskHazard_BaseRiskRatingColor" + riskId).val(color);
+                            //   $("#RiskHazard_BaseRiskRatingName").val(name + "(" + value + "-" + fl + ")");
+                            $("#RiskHazard_BaseRiskRatingColor").val(color);
                             $("#toolL").css("background-color", color);
                             $("#toolR").text(name + " [" + value + "-" + fl + "] ");
-                            $("#MCR" + riskId).show();
-                            $("#MCR" + riskId).addClass("d-flex flex-wrap js-update-hdr-color");
+                            $("#MCR").show();
+                            $("#MCR").addClass("d-flex flex-wrap js-update-hdr-color");
 
-                            $("#BCR" + riskId).css("background-color", color);
+                            $("#BCR").css("background-color", color);
 
 
                         }
                         else if (BaseOrResidual == "1") {
                             var riskId = $("#ResidualRiskId").val();
-                            $("#ResidualRiskResult" + riskId).css("background-color", color);
-                            $("#ResidualRiskResult" + riskId).text(name);
-                            $("#RiskHazard_ResidualRiskMatrixToolId" + riskId).val($("#MatrixId").val());
-                            $("#RCR" + riskId).find("strong").text(name);
+                            $("#ResidualRiskResult").css("background-color", color);
+                            $("#ResidualRiskResult").text(name);
+                            $("#RiskHazard_ResidualRiskMatrixToolId").val($("#MatrixId").val());
+                            $("#RCR").find("strong").text(name);
 
-                            // $("#ResidualRiskResult" + riskId).text(name + "(" + value + "-" + fl + ")");
-                            $("#RiskHazard_ResidualRiskRatingName" + riskId).val(name);
-                            $("#RiskHazard_ResidualMatrixScore" + riskId).val(value);
+                            // $("#ResidualRiskResult").text(name + "(" + value + "-" + fl + ")");
+                            $("#RiskHazard_ResidualRiskRatingName").val(name);
+                            $("#RiskHazard_ResidualMatrixScore").val(value);
+                                            $("#RiskHazard_ResidualMatrixScoreFormula").val(formula);
 
-                            $("#RiskHazard_ResidualMatrixLikelihood" + riskId).val($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(2)').text() + ")");
-                            $("#RiskHazard_ResidualMatrixConsequences" + riskId).val($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="consequences"]:checked').next().children(':nth-child(2)').text() + ")");
+                            $("#RiskHazard_ResidualMatrixLikelihood").val($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(2)').text() + ")");
+                            $("#RiskHazard_ResidualMatrixConsequences").val($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="consequences"]:checked').next().children(':nth-child(2)').text() + ")");
 
-                            $("#Rlik" + riskId).text($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(2)').text() + ")");
-                            $("#Rcon" + riskId).text($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="consequences"]:checked').next().children(':nth-child(2)').text() + ")");
+                            $("#Rlik").text($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(2)').text() + ")");
+                            $("#Rcon").text($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="consequences"]:checked').next().children(':nth-child(2)').text() + ")");
 
 
-                            //  $("#RiskHazard_ResidualRiskRatingName" + riskId).val(name + "(" + value + "-" + fl + ")");
-                            $("#RiskHazard_ResidualRiskRatingColor" + riskId).val(color);
+                            //  $("#RiskHazard_ResidualRiskRatingName").val(name + "(" + value + "-" + fl + ")");
+                            $("#RiskHazard_ResidualRiskRatingColor").val(color);
                             $("#toolL").css("background-color", color);
                             $("#toolR").text(name + " [" + value + "-" + fl + "] ");
 
-                            $("#MCR" + riskId).show();
-                            $("#MCR" + riskId).addClass("d-flex flex-wrap js-update-hdr-color");
+                            $("#MCR").show();
+                            $("#MCR").addClass("d-flex flex-wrap js-update-hdr-color");
 
-                            $("#RCR" + riskId).css("background-color", color);
+                            $("#RCR").css("background-color", color);
                         }
                         else {
                             var riskId = $("#CurrentRiskId").val();
-                            $("#CurrentRiskResult" + riskId).css("background-color", color);
-                            $("#CurrentRiskResult" + riskId).text(name);
-                            $("#RiskHazard_CurrentRiskMatrixToolId" + riskId).val($("#MatrixId").val());
-                            $("#CCR" + riskId).find("strong").text(name);
+                            $("#CurrentRiskResult").css("background-color", color);
+                            $("#CurrentRiskResult").text(name);
+                            $("#RiskHazard_CurrentRiskMatrixToolId").val($("#MatrixId").val());
+                            $("#CCR").find("strong").text(name);
 
-                            // $("#ResidualRiskResult" + riskId).text(name + "(" + value + "-" + fl + ")");
-                            $("#RiskHazard_CurrentRiskRatingName" + riskId).val(name);
-                            $("#RiskHazard_CurrentMatrixScore" + riskId).val(value);
+                            // $("#ResidualRiskResult").text(name + "(" + value + "-" + fl + ")");
+                            $("#RiskHazard_CurrentRiskRatingName").val(name);
+                            $("#RiskHazard_CurrentMatrixScore").val(value);
+                                            $("#RiskHazard_CurrentMatrixScoreFormula").val(formula);
 
-                            $("#RiskHazard_CurrentMatrixLikelihood" + riskId).val($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(2)').text() + ")");
-                            $("#RiskHazard_CurrentMatrixConsequences" + riskId).val($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="consequences"]:checked').next().children(':nth-child(2)').text() + ")");
+                            $("#RiskHazard_CurrentMatrixLikelihood").val($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(2)').text() + ")");
+                            $("#RiskHazard_CurrentMatrixConsequences").val($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="consequences"]:checked').next().children(':nth-child(2)').text() + ")");
 
-                            $("#Clik" + riskId).text($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(2)').text() + ")");
-                            $("#Ccon" + riskId).text($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="consequences"]:checked').next().children(':nth-child(2)').text() + ")");
+                            $("#Clik").text($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(2)').text() + ")");
+                            $("#Ccon").text($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="consequences"]:checked').next().children(':nth-child(2)').text() + ")");
 
 
-                            //  $("#RiskHazard_ResidualRiskRatingName" + riskId).val(name + "(" + value + "-" + fl + ")");
-                            $("#RiskHazard_CurrentRiskRatingColor" + riskId).val(color);
+                            //  $("#RiskHazard_ResidualRiskRatingName").val(name + "(" + value + "-" + fl + ")");
+                            $("#RiskHazard_CurrentRiskRatingColor").val(color);
                             $("#toolL").css("background-color", color);
                             $("#toolR").text(name + " [" + value + "-" + fl + "] ");
 
-                            $("#MCR" + riskId).show();
-                            $("#MCR" + riskId).addClass("d-flex flex-wrap js-update-hdr-color");
+                            $("#MCR").show();
+                            $("#MCR").addClass("d-flex flex-wrap js-update-hdr-color");
 
-                            $("#CCR" + riskId).css("background-color", color);
+                            $("#CCR").css("background-color", color);
                         }
                     }
                 }
@@ -5209,104 +5217,104 @@ else
                         var fl = name.slice(0, 1)
                         if (BaseOrResidual == "0") {
                             var riskId = $("#BaseRiskId").val();
-                            $("#BaseRiskResult" + riskId).css("background-color", color);
-                            $("#BaseRiskResult" + riskId).text(name);
-                            $("#RiskHazard_BaseRiskMatrixToolId" + riskId).val($("#MatrixId").val());
-                            //  $("#BaseRiskResult" + riskId).text(name + "(" + value + "-" + fl + ")");
-                            $("#RiskHazard_BaseRiskRatingName" + riskId).val(name);
-                            $("#RiskHazard_BaseMatrixScore" + riskId).val(value);
-                            $("#RiskHazard_BaseMatrixScoreFormula" + riskId).val(id);
+                            $("#BaseRiskResult").css("background-color", color);
+                            $("#BaseRiskResult").text(name);
+                            $("#RiskHazard_BaseRiskMatrixToolId").val($("#MatrixId").val());
+                            //  $("#BaseRiskResult").text(name + "(" + value + "-" + fl + ")");
+                            $("#RiskHazard_BaseRiskRatingName").val(name);
+                            $("#RiskHazard_BaseMatrixScore").val(value);
+                                    $("#RiskHazard_BaseMatrixScoreFormula").val(formula);
 
-                                       $("#RiskHazard_BaseRiskConsequenceMinPercentage" + riskId).val(parseInt(conMin));
-                                            $("#RiskHazard_BaseRiskConsequenceMaxPercentage" + riskId).val(parseInt(conMax));
-                                                    $("#RiskHazard_BaseRiskLikelihoodPercentage" + riskId).val(parseInt(likPerc));
+                                       $("#RiskHazard_BaseRiskConsequenceMinPercentage").val(parseInt(conMin));
+                                            $("#RiskHazard_BaseRiskConsequenceMaxPercentage").val(parseInt(conMax));
+                                                    $("#RiskHazard_BaseRiskLikelihoodPercentage").val(parseInt(likPerc));
 
                                     
-                            $("#BCR" + riskId).find("strong").text(name);
+                            $("#BCR").find("strong").text(name);
 
-                            $("#RiskHazard_BaseMatrixLikelihood" + riskId).val($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text());
-                                $("#RiskHazard_BaseMatrixConsequences" + riskId).val($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text());
+                            $("#RiskHazard_BaseMatrixLikelihood").val($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text());
+                                $("#RiskHazard_BaseMatrixConsequences").val($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text());
 
-                            $("#Blik" + riskId).html($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() /* + '(' + likDesc + ')' */);
-                            $("#Bcon" + riskId).html($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() /* + '(' + conDesc  + ')' */);
+                            $("#Blik").html($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() /* + '(' + likDesc + ')' */);
+                            $("#Bcon").html($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() /* + '(' + conDesc  + ')' */);
 
 
-                            //   $("#RiskHazard_BaseRiskRatingName" + riskId).val(name + "(" + value + "-" + fl + ")");
-                            $("#RiskHazard_BaseRiskRatingColor" + riskId).val(color);
+                            //   $("#RiskHazard_BaseRiskRatingName").val(name + "(" + value + "-" + fl + ")");
+                            $("#RiskHazard_BaseRiskRatingColor").val(color);
                             $("#toolL").css("background-color", color);
                             $("#toolR").text(name + " [" + value + "-" + fl + "] ");
-                            $("#MCR" + riskId).show();
-                            $("#MCR" + riskId).addClass("d-flex flex-wrap js-update-hdr-color");
+                            $("#MCR").show();
+                            $("#MCR").addClass("d-flex flex-wrap js-update-hdr-color");
 
-                            $("#BCR" + riskId).css("background-color", color);
+                            $("#BCR").css("background-color", color);
 
 
                         }
                         else if (BaseOrResidual == "1") {
                             var riskId = $("#ResidualRiskId").val();
-                            $("#ResidualRiskResult" + riskId).css("background-color", color);
-                            $("#ResidualRiskResult" + riskId).text(name);
-                            $("#RiskHazard_ResidualRiskMatrixToolId" + riskId).val($("#MatrixId").val());
-                            $("#RCR" + riskId).find("strong").text(name);
+                            $("#ResidualRiskResult").css("background-color", color);
+                            $("#ResidualRiskResult").text(name);
+                            $("#RiskHazard_ResidualRiskMatrixToolId").val($("#MatrixId").val());
+                            $("#RCR").find("strong").text(name);
 
-                            // $("#ResidualRiskResult" + riskId).text(name + "(" + value + "-" + fl + ")");
-                            $("#RiskHazard_ResidualRiskRatingName" + riskId).val(name);
-                            $("#RiskHazard_ResidualMatrixScore" + riskId).val(value);
-                                                                $("#RiskHazard_ResidualMatrixScoreFormula" + riskId).val(id);
+                            // $("#ResidualRiskResult").text(name + "(" + value + "-" + fl + ")");
+                            $("#RiskHazard_ResidualRiskRatingName").val(name);
+                            $("#RiskHazard_ResidualMatrixScore").val(value);
+                                                                        $("#RiskHazard_ResidualMatrixScoreFormula").val(formula);
 
-                                                    $("#RiskHazard_ResidualRiskConsequenceMinPercentage" + riskId).val(parseInt(conMin));
-                                                            $("#RiskHazard_ResidualRiskConsequenceMaxPercentage" + riskId).val(parseInt(conMax));
-                                                                    $("#RiskHazard_ResidualRiskLikelihoodPercentage" + riskId).val(parseInt(likPerc));
+                                                    $("#RiskHazard_ResidualRiskConsequenceMinPercentage").val(parseInt(conMin));
+                                                            $("#RiskHazard_ResidualRiskConsequenceMaxPercentage").val(parseInt(conMax));
+                                                                    $("#RiskHazard_ResidualRiskLikelihoodPercentage").val(parseInt(likPerc));
 
-                            $("#RiskHazard_ResidualMatrixLikelihood" + riskId).val($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() );
-                            $("#RiskHazard_ResidualMatrixConsequences" + riskId).val($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() );
+                            $("#RiskHazard_ResidualMatrixLikelihood").val($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() );
+                            $("#RiskHazard_ResidualMatrixConsequences").val($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() );
 
-                            $("#Rlik" + riskId).html($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() /* + "(" + likDesc+ ")" */);
-                            $("#Rcon" + riskId).html($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() /* + '(' + conDesc + ')' */);
+                            $("#Rlik").html($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() /* + "(" + likDesc+ ")" */);
+                            $("#Rcon").html($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() /* + '(' + conDesc + ')' */);
 
 
-                            //  $("#RiskHazard_ResidualRiskRatingName" + riskId).val(name + "(" + value + "-" + fl + ")");
-                            $("#RiskHazard_ResidualRiskRatingColor" + riskId).val(color);
+                            //  $("#RiskHazard_ResidualRiskRatingName").val(name + "(" + value + "-" + fl + ")");
+                            $("#RiskHazard_ResidualRiskRatingColor").val(color);
                             $("#toolL").css("background-color", color);
                             $("#toolR").text(name + " [" + value + "-" + fl + "] ");
 
-                            $("#MCR" + riskId).show();
-                            $("#MCR" + riskId).addClass("d-flex flex-wrap js-update-hdr-color");
+                            $("#MCR").show();
+                            $("#MCR").addClass("d-flex flex-wrap js-update-hdr-color");
 
-                            $("#RCR" + riskId).css("background-color", color);
+                            $("#RCR").css("background-color", color);
                         }
                         else {
                             var riskId = $("#CurrentRiskId").val();
-                            $("#CurrentRiskResult" + riskId).css("background-color", color);
-                            $("#CurrentRiskResult" + riskId).text(name);
-                            $("#RiskHazard_CurrentRiskMatrixToolId" + riskId).val($("#MatrixId").val());
-                            $("#CCR" + riskId).find("strong").text(name);
+                            $("#CurrentRiskResult").css("background-color", color);
+                            $("#CurrentRiskResult").text(name);
+                            $("#RiskHazard_CurrentRiskMatrixToolId").val($("#MatrixId").val());
+                            $("#CCR").find("strong").text(name);
 
-                            // $("#ResidualRiskResult" + riskId).text(name + "(" + value + "-" + fl + ")");
-                            $("#RiskHazard_CurrentRiskRatingName" + riskId).val(name);
-                            $("#RiskHazard_CurrentMatrixScore" + riskId).val(value);
-                                                                $("#RiskHazard_CurrentMatrixScoreFormula" + riskId).val(id);
+                            // $("#ResidualRiskResult").text(name + "(" + value + "-" + fl + ")");
+                            $("#RiskHazard_CurrentRiskRatingName").val(name);
+                            $("#RiskHazard_CurrentMatrixScore").val(value);
+                                                                        $("#RiskHazard_CurrentMatrixScoreFormula").val(formula);
 
-                                             $("#RiskHazard_CurrentRiskConsequenceMinPercentage" + riskId).val(parseInt(conMin));
-                                                                               $("#RiskHazard_CurrentRiskConsequenceMaxPercentage" + riskId).val(parseInt(conMax));
-                                                                                       $("#RiskHazard_CurrentRiskLikelihoodPercentage" + riskId).val(parseInt(likPerc));
+                                             $("#RiskHazard_CurrentRiskConsequenceMinPercentage").val(parseInt(conMin));
+                                                                               $("#RiskHazard_CurrentRiskConsequenceMaxPercentage").val(parseInt(conMax));
+                                                                                       $("#RiskHazard_CurrentRiskLikelihoodPercentage").val(parseInt(likPerc));
 
-                            $("#RiskHazard_CurrentMatrixLikelihood" + riskId).val($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() );
-                            $("#RiskHazard_CurrentMatrixConsequences" + riskId).val($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() );
+                            $("#RiskHazard_CurrentMatrixLikelihood").val($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() );
+                            $("#RiskHazard_CurrentMatrixConsequences").val($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() );
 
-                            $("#Clik" + riskId).html($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() /* + "(" + likDesc + ")" */);
-                            $("#Ccon" + riskId).html($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() /* + '(' + conDesc + ')' */);
+                            $("#Clik").html($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() /* + "(" + likDesc + ")" */);
+                            $("#Ccon").html($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() /* + '(' + conDesc + ')' */);
 
 
-                            //  $("#RiskHazard_ResidualRiskRatingName" + riskId).val(name + "(" + value + "-" + fl + ")");
-                            $("#RiskHazard_CurrentRiskRatingColor" + riskId).val(color);
+                            //  $("#RiskHazard_ResidualRiskRatingName").val(name + "(" + value + "-" + fl + ")");
+                            $("#RiskHazard_CurrentRiskRatingColor").val(color);
                             $("#toolL").css("background-color", color);
                             $("#toolR").text(name + " [" + value + "-" + fl + "]");
 
-                            $("#MCR" + riskId).show();
-                            $("#MCR" + riskId).addClass("d-flex flex-wrap js-update-hdr-color");
+                            $("#MCR").show();
+                            $("#MCR").addClass("d-flex flex-wrap js-update-hdr-color");
 
-                            $("#CCR" + riskId).css("background-color", color);
+                            $("#CCR").css("background-color", color);
                         }
                     }
                 }
@@ -5325,7 +5333,7 @@ else
                     var name = $("#LHL" + parseInt($("#MLV").val())).find("td:eq(" + parseInt($("#MCV").val()) + ")").attr("data-name");
                     var color = $("#LHL" + parseInt($("#MLV").val())).find("td:eq(" + parseInt($("#MCV").val()) + ")").attr("data-color");
                     var value = $("#LHL" + parseInt($("#MLV").val())).find("td:eq(" + parseInt($("#MCV").val()) + ")").attr("data-value");
-                     var id = $("#LHL" + parseInt($("#MLV").val())).find("td:eq(" + parseInt($("#MCV").val()) + ")").attr("data-id");
+                             var formula = $("#LHL" + parseInt($("#MLV").val())).find("td:eq(" + parseInt($("#MCV").val()) + ")").attr("data-id");
 
                     // alert($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text())
                     //alert($(this).next().children(':nth-child(2)').text())
@@ -5335,86 +5343,86 @@ else
                     var fl = name.slice(0, 1)
                     if (BaseOrResidual == "0") {
                         var riskId = $("#BaseRiskId").val();
-                        $("#BaseRiskResult" + riskId).css("background-color", color);
-                        $("#BaseRiskResult" + riskId).text(name);
-                        $("#RiskHazard_BaseRiskMatrixToolId" + riskId).val($("#MatrixId").val());
-                        $("#BCR" + riskId).find("strong").text(name);
-                        // $("#BaseRiskResult" + riskId).text(name + "(" + value + "-" + fl + ")");
-                        $("#RiskHazard_BaseRiskRatingName" + riskId).val(name);
-                        $("#RiskHazard_BaseMatrixScore" + riskId).val(value);
-                                                        $("#RiskHazard_BaseMatrixScoreFormula" + riskId).val(id);
+                        $("#BaseRiskResult").css("background-color", color);
+                        $("#BaseRiskResult").text(name);
+                        $("#RiskHazard_BaseRiskMatrixToolId").val($("#MatrixId").val());
+                        $("#BCR").find("strong").text(name);
+                        // $("#BaseRiskResult").text(name + "(" + value + "-" + fl + ")");
+                        $("#RiskHazard_BaseRiskRatingName").val(name);
+                        $("#RiskHazard_BaseMatrixScore").val(value);
+                                                                $("#RiskHazard_BaseMatrixScoreFormula").val(formula);
 
-                        $("#RiskHazard_BaseMatrixLikelihood" + riskId).val($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(2)').text() + ")");
-                        $("#RiskHazard_BaseMatrixConsequences" + riskId).val($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="consequences"]:checked').next().children(':nth-child(2)').text() + ")");
+                        $("#RiskHazard_BaseMatrixLikelihood").val($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(2)').text() + ")");
+                        $("#RiskHazard_BaseMatrixConsequences").val($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="consequences"]:checked').next().children(':nth-child(2)').text() + ")");
 
-                        $("#Blik" + riskId).text($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(2)').text() + ")");
-                        $("#Bcon" + riskId).text($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="consequences"]:checked').next().children(':nth-child(2)').text() + ")");
+                        $("#Blik").text($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(2)').text() + ")");
+                        $("#Bcon").text($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="consequences"]:checked').next().children(':nth-child(2)').text() + ")");
 
 
-                        //  $("#RiskHazard_BaseRiskRatingName" + riskId).val(name + "(" + value + "-" + fl + ")");
-                        $("#RiskHazard_BaseRiskRatingColor" + riskId).val(color);
+                        //  $("#RiskHazard_BaseRiskRatingName").val(name + "(" + value + "-" + fl + ")");
+                        $("#RiskHazard_BaseRiskRatingColor").val(color);
                         $("#toolL").css("background-color", color);
                         $("#toolR").text(name + " [" + value + "-" + fl + "]");
-                        $("#MCR" + riskId).show();
-                        $("#MCR" + riskId).addClass("d-flex flex-wrap js-update-hdr-color");
+                        $("#MCR").show();
+                        $("#MCR").addClass("d-flex flex-wrap js-update-hdr-color");
 
-                        $("#BCR" + riskId).css("background-color", color);
+                        $("#BCR").css("background-color", color);
                     }
                     else if (BaseOrResidual == "1") {
                         var riskId = $("#ResidualRiskId").val();
-                        $("#ResidualRiskResult" + riskId).css("background-color", color);
-                        $("#ResidualRiskResult" + riskId).text(name);
-                        $("#RiskHazard_ResidualRiskMatrixToolId" + riskId).val($("#MatrixId").val());
-                        $("#RCR" + riskId).find("strong").text(name);
+                        $("#ResidualRiskResult").css("background-color", color);
+                        $("#ResidualRiskResult").text(name);
+                        $("#RiskHazard_ResidualRiskMatrixToolId").val($("#MatrixId").val());
+                        $("#RCR").find("strong").text(name);
 
-                        // $("#ResidualRiskResult" + riskId).text(name + "(" + value + "-" + fl + ")");
-                        $("#RiskHazard_ResidualRiskRatingName" + riskId).val(name);
-                        $("#RiskHazard_ResidualMatrixScore" + riskId).val(value);
-                                                        $("#RiskHazard_ResidualMatrixScoreFormula" + riskId).val(id);
+                        // $("#ResidualRiskResult").text(name + "(" + value + "-" + fl + ")");
+                        $("#RiskHazard_ResidualRiskRatingName").val(name);
+                        $("#RiskHazard_ResidualMatrixScore").val(value);
+                                                                $("#RiskHazard_ResidualMatrixScoreFormula").val(formula);
 
-                        $("#RiskHazard_ResidualMatrixLikelihood" + riskId).val($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(2)').text() + ")");
-                        $("#RiskHazard_ResidualMatrixConsequences" + riskId).val($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="consequences"]:checked').next().children(':nth-child(2)').text() + ")");
+                        $("#RiskHazard_ResidualMatrixLikelihood").val($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(2)').text() + ")");
+                        $("#RiskHazard_ResidualMatrixConsequences").val($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="consequences"]:checked').next().children(':nth-child(2)').text() + ")");
 
-                        $("#Rlik" + riskId).text($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(2)').text() + ")");
-                        $("#Rcon" + riskId).text($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="consequences"]:checked').next().children(':nth-child(2)').text() + ")");
+                        $("#Rlik").text($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(2)').text() + ")");
+                        $("#Rcon").text($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="consequences"]:checked').next().children(':nth-child(2)').text() + ")");
 
 
-                        //  $("#RiskHazard_ResidualRiskRatingName" + riskId).val(name + "(" + value + "-" + fl + ")");
-                        $("#RiskHazard_ResidualRiskRatingColor" + riskId).val(color);
+                        //  $("#RiskHazard_ResidualRiskRatingName").val(name + "(" + value + "-" + fl + ")");
+                        $("#RiskHazard_ResidualRiskRatingColor").val(color);
                         $("#toolL").css("background-color", color);
                         $("#toolR").text(name + " [" + value + "-" + fl + "]");
-                        $("#MCR" + riskId).show();
-                        $("#MCR" + riskId).addClass("d-flex flex-wrap js-update-hdr-color");
+                        $("#MCR").show();
+                        $("#MCR").addClass("d-flex flex-wrap js-update-hdr-color");
 
-                        $("#RCR" + riskId).css("background-color", color);
+                        $("#RCR").css("background-color", color);
                     }
                     else {
                         var riskId = $("#CurrentRiskId").val();
-                        $("#CurrentRiskResult" + riskId).css("background-color", color);
-                        $("#CurrentRiskResult" + riskId).text(name);
-                        $("#RiskHazard_CurrentRiskMatrixToolId" + riskId).val($("#MatrixId").val());
-                        $("#CCR" + riskId).find("strong").text(name);
+                        $("#CurrentRiskResult").css("background-color", color);
+                        $("#CurrentRiskResult").text(name);
+                        $("#RiskHazard_CurrentRiskMatrixToolId").val($("#MatrixId").val());
+                        $("#CCR").find("strong").text(name);
 
-                        // $("#ResidualRiskResult" + riskId).text(name + "(" + value + "-" + fl + ")");
-                        $("#RiskHazard_CurrentRiskRatingName" + riskId).val(name);
-                        $("#RiskHazard_CurrentMatrixScore" + riskId).val(value);
-                                                        $("#RiskHazard_CurrentMatrixScoreFormula" + riskId).val(id);
+                        // $("#ResidualRiskResult").text(name + "(" + value + "-" + fl + ")");
+                        $("#RiskHazard_CurrentRiskRatingName").val(name);
+                        $("#RiskHazard_CurrentMatrixScore").val(value);
+                                                                $("#RiskHazard_CurrentMatrixScoreFormula").val(formula);
 
-                        $("#RiskHazard_CurrentMatrixLikelihood" + riskId).val($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(2)').text() + ")");
-                        $("#RiskHazard_CurrentMatrixConsequences" + riskId).val($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="consequences"]:checked').next().children(':nth-child(2)').text() + ")");
+                        $("#RiskHazard_CurrentMatrixLikelihood").val($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(2)').text() + ")");
+                        $("#RiskHazard_CurrentMatrixConsequences").val($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="consequences"]:checked').next().children(':nth-child(2)').text() + ")");
 
-                        $("#Clik" + riskId).text($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(2)').text() + ")");
-                        $("#Ccon" + riskId).text($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="consequences"]:checked').next().children(':nth-child(2)').text() + ")");
+                        $("#Clik").text($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(2)').text() + ")");
+                        $("#Ccon").text($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + $('input[type=radio][name="consequences"]:checked').next().children(':nth-child(2)').text() + ")");
 
 
-                        //  $("#RiskHazard_ResidualRiskRatingName" + riskId).val(name + "(" + value + "-" + fl + ")");
-                        $("#RiskHazard_CurrentRiskRatingColor" + riskId).val(color);
+                        //  $("#RiskHazard_ResidualRiskRatingName").val(name + "(" + value + "-" + fl + ")");
+                        $("#RiskHazard_CurrentRiskRatingColor").val(color);
                         $("#toolL").css("background-color", color);
                         $("#toolR").text(name + " [" + value + "-" + fl + "]");
-                        $("#MCR" + riskId).show();
-                        $("#MCR" + riskId).addClass("d-flex flex-wrap js-update-hdr-color");
+                        $("#MCR").show();
+                        $("#MCR").addClass("d-flex flex-wrap js-update-hdr-color");
 
-                        $("#CCR" + riskId).css("background-color", color);
+                        $("#CCR").css("background-color", color);
                     }
                 }
                  }
@@ -5432,7 +5440,7 @@ else
                     if ($("#MLV").val() != "" && $("#MCV").val() != "") {
                         var tdId = $("#MLV").val() + "*" + $("#MCV").val();
                         var value = $("input[data-id='" + tdId + "'][id^='td-value']").val();
-                        var id = $("input[data-id='" + tdId + "'][id^='td-id']").val();
+                                var formula = $("input[data-id='" + tdId + "'][id^='td-id']").val();
 
                         var color = $("input[data-id='" + tdId + "'][id^='td-color']").val();
                         var name = $("input[data-id='" + tdId + "'][id^='td-title']").val();
@@ -5444,99 +5452,99 @@ else
                         var fl = name.slice(0, 1)
                         if (BaseOrResidual == "0") {
                             var riskId = $("#BaseRiskId").val();
-                            $("#BaseRiskResult" + riskId).css("background-color", color);
-                            $("#BaseRiskResult" + riskId).text(name);
-                            $("#RiskHazard_BaseRiskMatrixToolId" + riskId).val($("#MatrixId").val());
-                            $("#BCR" + riskId).find("strong").text(name);
-                            // $("#BaseRiskResult" + riskId).text(name + "(" + value + "-" + fl + ")");
-                            $("#RiskHazard_BaseRiskRatingName" + riskId).val(name);
-                            $("#RiskHazard_BaseMatrixScore" + riskId).val(value);
-                                                                $("#RiskHazard_BaseMatrixScoreFormula" + riskId).val(id);
+                            $("#BaseRiskResult").css("background-color", color);
+                            $("#BaseRiskResult").text(name);
+                            $("#RiskHazard_BaseRiskMatrixToolId").val($("#MatrixId").val());
+                            $("#BCR").find("strong").text(name);
+                            // $("#BaseRiskResult").text(name + "(" + value + "-" + fl + ")");
+                            $("#RiskHazard_BaseRiskRatingName").val(name);
+                            $("#RiskHazard_BaseMatrixScore").val(value);
+                                                                        $("#RiskHazard_BaseMatrixScoreFormula").val(formula);
 
-                                     $("#RiskHazard_BaseRiskConsequenceMinPercentage" + riskId).val(parseInt(conMin));
-                                    $("#RiskHazard_BaseRiskConsequenceMaxPercentage" + riskId).val(parseInt(conMax));
-                                            $("#RiskHazard_BaseRiskLikelihoodPercentage" + riskId).val(parseInt(likPerc));
-
-
-                            $("#RiskHazard_BaseMatrixLikelihood" + riskId).val($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + likDesc + ")");
-                            $("#RiskHazard_BaseMatrixConsequences" + riskId).val($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + conDesc + ")");
-
-                            $("#Blik" + riskId).html($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() /* + "(" + likDesc + ")" */);
-                            $("#Bcon" + riskId).html($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() /* + '(' + conDesc  + ')' */);
+                                     $("#RiskHazard_BaseRiskConsequenceMinPercentage").val(parseInt(conMin));
+                                    $("#RiskHazard_BaseRiskConsequenceMaxPercentage").val(parseInt(conMax));
+                                            $("#RiskHazard_BaseRiskLikelihoodPercentage").val(parseInt(likPerc));
 
 
-                            //  $("#RiskHazard_BaseRiskRatingName" + riskId).val(name + "(" + value + "-" + fl + ")");
-                            $("#RiskHazard_BaseRiskRatingColor" + riskId).val(color);
+                            $("#RiskHazard_BaseMatrixLikelihood").val($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + likDesc + ")");
+                            $("#RiskHazard_BaseMatrixConsequences").val($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + conDesc + ")");
+
+                            $("#Blik").html($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() /* + "(" + likDesc + ")" */);
+                            $("#Bcon").html($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() /* + '(' + conDesc  + ')' */);
+
+
+                            //  $("#RiskHazard_BaseRiskRatingName").val(name + "(" + value + "-" + fl + ")");
+                            $("#RiskHazard_BaseRiskRatingColor").val(color);
                             $("#toolL").css("background-color", color);
                             $("#toolR").text(name + " [" + value + "-" + fl + "]");
-                            $("#MCR" + riskId).show();
-                            $("#MCR" + riskId).addClass("d-flex flex-wrap js-update-hdr-color");
+                            $("#MCR").show();
+                            $("#MCR").addClass("d-flex flex-wrap js-update-hdr-color");
 
-                            $("#BCR" + riskId).css("background-color", color);
+                            $("#BCR").css("background-color", color);
                         }
                         else if (BaseOrResidual == "1") {
                             var riskId = $("#ResidualRiskId").val();
-                            $("#ResidualRiskResult" + riskId).css("background-color", color);
-                            $("#ResidualRiskResult" + riskId).text(name);
-                            $("#RiskHazard_ResidualRiskMatrixToolId" + riskId).val($("#MatrixId").val());
-                            $("#RCR" + riskId).find("strong").text(name);
+                            $("#ResidualRiskResult").css("background-color", color);
+                            $("#ResidualRiskResult").text(name);
+                            $("#RiskHazard_ResidualRiskMatrixToolId").val($("#MatrixId").val());
+                            $("#RCR").find("strong").text(name);
 
-                            // $("#ResidualRiskResult" + riskId).text(name + "(" + value + "-" + fl + ")");
-                            $("#RiskHazard_ResidualRiskRatingName" + riskId).val(name);
-                            $("#RiskHazard_ResidualMatrixScore" + riskId).val(value);
-                             $("#RiskHazard_ResidualMatrixScoreFormula" + riskId).val(id);
+                            // $("#ResidualRiskResult").text(name + "(" + value + "-" + fl + ")");
+                            $("#RiskHazard_ResidualRiskRatingName").val(name);
+                            $("#RiskHazard_ResidualMatrixScore").val(value);
+                                     $("#RiskHazard_ResidualMatrixScoreFormula").val(formula);
 
-                                               $("#RiskHazard_ResidualRiskConsequenceMinPercentage" + riskId).val(parseInt(conMin));
-                                                    $("#RiskHazard_ResidualRiskConsequenceMaxPercentage" + riskId).val(parseInt(conMax));
-                                                            $("#RiskHazard_ResidualRiskLikelihoodPercentage" + riskId).val(parseInt(likPerc));
+                                               $("#RiskHazard_ResidualRiskConsequenceMinPercentage").val(parseInt(conMin));
+                                                    $("#RiskHazard_ResidualRiskConsequenceMaxPercentage").val(parseInt(conMax));
+                                                            $("#RiskHazard_ResidualRiskLikelihoodPercentage").val(parseInt(likPerc));
 
-                            $("#RiskHazard_ResidualMatrixLikelihood" + riskId).val($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + likDesc + ")");
-                            $("#RiskHazard_ResidualMatrixConsequences" + riskId).val($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + conDesc + ")");
+                            $("#RiskHazard_ResidualMatrixLikelihood").val($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + likDesc + ")");
+                            $("#RiskHazard_ResidualMatrixConsequences").val($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + conDesc + ")");
 
-                            $("#Rlik" + riskId).html($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() /* + "(" + likDesc + ")" */);
-                            $("#Rcon" + riskId).html($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text()/*  + '(' + conDesc  + ')' */);
+                            $("#Rlik").html($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() /* + "(" + likDesc + ")" */);
+                            $("#Rcon").html($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text()/*  + '(' + conDesc  + ')' */);
 
 
-                            //  $("#RiskHazard_ResidualRiskRatingName" + riskId).val(name + "(" + value + "-" + fl + ")");
-                            $("#RiskHazard_ResidualRiskRatingColor" + riskId).val(color);
+                            //  $("#RiskHazard_ResidualRiskRatingName").val(name + "(" + value + "-" + fl + ")");
+                            $("#RiskHazard_ResidualRiskRatingColor").val(color);
                             $("#toolL").css("background-color", color);
                             $("#toolR").text(name + " [" + value + "-" + fl + "] ");
-                            $("#MCR" + riskId).show();
-                            $("#MCR" + riskId).addClass("d-flex flex-wrap js-update-hdr-color");
+                            $("#MCR").show();
+                            $("#MCR").addClass("d-flex flex-wrap js-update-hdr-color");
 
-                            $("#RCR" + riskId).css("background-color", color);
+                            $("#RCR").css("background-color", color);
                         }
                         else {
                             var riskId = $("#CurrentRiskId").val();
-                            $("#CurrentRiskResult" + riskId).css("background-color", color);
-                            $("#CurrentRiskResult" + riskId).text(name);
-                            $("#RiskHazard_CurrentRiskMatrixToolId" + riskId).val($("#MatrixId").val());
-                            $("#CCR" + riskId).find("strong").text(name);
+                            $("#CurrentRiskResult").css("background-color", color);
+                            $("#CurrentRiskResult").text(name);
+                            $("#RiskHazard_CurrentRiskMatrixToolId").val($("#MatrixId").val());
+                            $("#CCR").find("strong").text(name);
 
-                            // $("#ResidualRiskResult" + riskId).text(name + "(" + value + "-" + fl + ")");
-                            $("#RiskHazard_CurrentRiskRatingName" + riskId).val(name);
-                            $("#RiskHazard_CurrentMatrixScore" + riskId).val(value);
-                                                                $("#RiskHazard_CurrentMatrixScoreFormula" + riskId).val(id);
+                            // $("#ResidualRiskResult").text(name + "(" + value + "-" + fl + ")");
+                            $("#RiskHazard_CurrentRiskRatingName").val(name);
+                            $("#RiskHazard_CurrentMatrixScore").val(value);
+                                                                        $("#RiskHazard_CurrentMatrixScoreFormula").val(formula);
 
-                    $("#RiskHazard_CurrentRiskConsequenceMinPercentage" + riskId).val(parseInt(conMin));
-                                                                           $("#RiskHazard_CurrentRiskConsequenceMaxPercentage" + riskId).val(parseInt(conMax));
-                                                                               $("#RiskHazard_CurrentRiskLikelihoodPercentage" + riskId).val(parseInt(likPerc));
+                    $("#RiskHazard_CurrentRiskConsequenceMinPercentage").val(parseInt(conMin));
+                                                                           $("#RiskHazard_CurrentRiskConsequenceMaxPercentage").val(parseInt(conMax));
+                                                                               $("#RiskHazard_CurrentRiskLikelihoodPercentage").val(parseInt(likPerc));
 
-                            $("#RiskHazard_CurrentMatrixLikelihood" + riskId).val($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + likDesc+ ")");
-                            $("#RiskHazard_CurrentMatrixConsequences" + riskId).val($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + conDesc + ")");
+                            $("#RiskHazard_CurrentMatrixLikelihood").val($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() + "(" + likDesc+ ")");
+                            $("#RiskHazard_CurrentMatrixConsequences").val($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() + "(" + conDesc + ")");
 
-                            $("#Clik" + riskId).html($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() /* + "(" + likDesc + ")" */);
-                            $("#Ccon" + riskId).html($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() /* + '(' + conDesc + ')' */);
+                            $("#Clik").html($('input[type=radio][name="likelihood"]:checked').next().children(':nth-child(1)').text() /* + "(" + likDesc + ")" */);
+                            $("#Ccon").html($('input[type=radio][name="consequences"]:checked').next().children(':nth-child(1)').text() /* + '(' + conDesc + ')' */);
 
 
-                            //  $("#RiskHazard_ResidualRiskRatingName" + riskId).val(name + "(" + value + "-" + fl + ")");
-                            $("#RiskHazard_CurrentRiskRatingColor" + riskId).val(color);
+                            //  $("#RiskHazard_ResidualRiskRatingName").val(name + "(" + value + "-" + fl + ")");
+                            $("#RiskHazard_CurrentRiskRatingColor").val(color);
                             $("#toolL").css("background-color", color);
                             $("#toolR").text(name + " [" + value + "-" + fl + "] ");
-                            $("#MCR" + riskId).show();
-                            $("#MCR" + riskId).addClass("d-flex flex-wrap js-update-hdr-color");
+                            $("#MCR").show();
+                            $("#MCR").addClass("d-flex flex-wrap js-update-hdr-color");
 
-                            $("#CCR" + riskId).css("background-color", color);
+                            $("#CCR").css("background-color", color);
                         }
                     }
                  }
@@ -5548,16 +5556,7 @@ else
                 modalSize: '0'
             });
 
-            //            abp.event.on('app.UpdateRiskMatrixTool', function () {
-
-            //                abp.ui.setBusy();
-            //                //     e.preventDefault()
-
-            //                $.get(abp.appPath + "App/Common/UpdateRiskMatrixToolVC", { IsTool: true }, function (data) { $(".RiskMatrixTool").html(data); });
-
-            //            });
-            //            abp.event.trigger('app.UpdateRiskMatrixTool');
-
+          
 
             $(document).on('click', '.save-button', function (e) {
                 e.stopImmediatePropagation();
@@ -5571,7 +5570,7 @@ else
                 e.stopImmediatePropagation();
                 debugger;
                 var id = $("#crid").val();
-                $("#RiskHazard_BaseRiskChangeReasonId" + id).val($(this).val());
+                $("#RiskHazard_BaseRiskChangeReasonId").val($(this).val());
 
 
             });
@@ -5593,10 +5592,10 @@ else
                 e.stopImmediatePropagation();
                 debugger;
                 var id = this.id;
-                var PBaseRiskResult = $("#RiskHazard_PBaseRiskRatingName" + id).val();
-                var BaseRiskResult = $("#RiskHazard_BaseRiskRatingName" + id).val();
-                var PResidualRiskResult = $("#RiskHazard_PResidualRiskRatingName" + id).val();
-                var ResidualRiskResult = $("#RiskHazard_ResidualRiskRatingName" + id).val();
+                var PBaseRiskResult = $("#RiskHazard_PBaseRiskRatingName").val();
+                var BaseRiskResult = $("#RiskHazard_BaseRiskRatingName").val();
+                var PResidualRiskResult = $("#RiskHazard_PResidualRiskRatingName").val();
+                var ResidualRiskResult = $("#RiskHazard_ResidualRiskRatingName").val();
 
                 if (((BaseRiskResult != PBaseRiskResult) && BaseRiskResult != "" && PBaseRiskResult != "") || ((ResidualRiskResult != PResidualRiskResult) && ResidualRiskResult != "" && PResidualRiskResult != "")) {
                     _riskChangeReason.open({ id: id });
@@ -5618,7 +5617,7 @@ else
                 $("#BaseOrResidual").val(0);
 
                 debugger;
-                _createOrEditModalRT.open({ id: $("#RiskHazard_BaseRiskMatrixToolId" + id).val() });
+                _createOrEditModalRT.open({ id: $("#RiskHazard_BaseRiskMatrixToolId").val() });
 
             });
 
@@ -5632,7 +5631,7 @@ else
 
 
                 debugger;
-                _createOrEditModalRT.open({ id: $("#RiskHazard_CurrentRiskMatrixToolId" + id).val() });
+                _createOrEditModalRT.open({ id: $("#RiskHazard_CurrentRiskMatrixToolId").val() });
 
             });
 
@@ -5644,41 +5643,43 @@ else
                 $("#ResidualRiskId").val(id);
 
                 debugger;
-                _createOrEditModalRT.open({ id: $("#RiskHazard_ResidualRiskMatrixToolId" + id).val() });
+                _createOrEditModalRT.open({ id: $("#RiskHazard_ResidualRiskMatrixToolId").val() });
 
             });
 
             abp.event.on('app.UpdateRisk', function (input) {
                 debugger;
-                abp.ui.setBusy();
-                //   e.preventDefault()
+                                abp.ui.clearBusy('#HazardTabContent');
+                        //   e.preventDefault()
             var tabid = $("#tabNumber").val();
                 //  alert(tabid)
+                                      abp.ui.setBusy('#HazardTabContent');
+
                 if (tabid != "") {
                     $.get(abp.appPath + "App/RiskHazards/UpdateModal",
                         { id: input.id },
                         function (data) {
                             debugger
-                            $('form[name="RiskHazardInformationsForm' + input.id + '"]').html("");
-                            $('form[name="RiskHazardInformationsForm' + input.id + '"]').html(data);
+                            $('form[name="RiskHazardInformationsForm"]').html("");
+                            $('form[name="RiskHazardInformationsForm"]').html(data);
                             $(tabid).addClass("active show");
 
                         }).always(function () {
-                            abp.ui.clearBusy();
+                        abp.ui.clearBusy('#HazardTabContent');
                         });
                 }
             });
 
             function save(id, taskObj) {
                 debugger;
-                                                                _$riskHazardInformationForm = $('form[name="RiskHazardInformationsForm' + id + '"]');
+                                                                _$riskHazardInformationForm = $('form[name="RiskHazardInformationsForm"]');
                                                                 _$riskHazardInformationForm.validate();
                 if (!_$riskHazardInformationForm.valid()) {
                     return;
                 }
                 var riskHazard = _$riskHazardInformationForm.serializeFormToObject();
                 // var Participants = [];
-                var dropDownTreeInstance = ej.base.getComponent(document.getElementById('Participant' + id), 'dropdowntree');
+                var dropDownTreeInstance = ej.base.getComponent(document.getElementById('Participant'), 'dropdowntree');
 
                 var selectedIds = dropDownTreeInstance.value;
                 var Participants = selectedIds.map(function (val) {
@@ -5722,19 +5723,19 @@ else
                 });
                                                                 riskHazard.Mitigation = Mitigation;
 
-                var dropDownTreeInstance = ej.base.getComponent(document.getElementById('riskOwner' + id), 'dropdowntree');
+                var dropDownTreeInstance = ej.base.getComponent(document.getElementById('riskOwner'), 'dropdowntree');
                if(dropDownTreeInstance.value!=null)
                {
                 var selectedItem = dropDownTreeInstance.value[0].split("-");
                                                                 riskHazard.riskOwner = selectedItem[1];//$("#riskOwner"+id).val();
                }
                 Cause = [];
-                var Causecount = $('.cau' + id).length;
+                var Causecount = $('.cau').length;
 
                 for (i = 0; i < Causecount; i++) {
 
-                    var RepeaterId = "Repeated8" + id + "[" + i + "]" + "[CauseId]";
-                    var RepeaterDescription = "Repeated8" + id + "[" + i + "]" + "[cause]";
+                    var RepeaterId = "Repeated8[" + i + "]" + "[CauseId]";
+                    var RepeaterDescription = "Repeated8[" + i + "]" + "[cause]";
 
                     var json = {};
                     json["Id"] = $("input[name='" + RepeaterId + "']").val();
@@ -5748,12 +5749,12 @@ else
                                                                 riskHazard.Cause = Cause;
 
                 Consequence = [];
-                var Consequencecount = $('.con' + id).length;
+                var Consequencecount = $('.con').length;
 
                 for (i = 0; i < Consequencecount; i++) {
 
-                    var RepeaterId = "Repeated9" + id + "[" + i + "]" + "[ConsequenceId]";
-                    var RepeaterDescription = "Repeated9" + id + "[" + i + "]" + "[consequence]";
+                    var RepeaterId = "Repeated9[" + i + "]" + "[ConsequenceId]";
+                    var RepeaterDescription = "Repeated9[" + i + "]" + "[consequence]";
                     var json = {};
                     json["Id"] = $("input[name='" + RepeaterId + "']").val();
                     json["Description"] = $("textarea[name='" + RepeaterDescription + "']").val();
@@ -5767,12 +5768,12 @@ else
 
 
                 PostMitigation = [];
-                var PostMitigationcount = $('.pem' + id).length;
+                var PostMitigationcount = $('.pem').length;
 
                 for (i = 0; i < PostMitigationcount; i++) {
 
-                    var RepeaterId = "Repeated7" + id + "[" + i + "]" + "[PostMitigationId]";
-                    var RepeaterDescription = "Repeated7" + id + "[" + i + "]" + "[description]";
+                    var RepeaterId = "Repeated7[" + i + "]" + "[PostMitigationId]";
+                    var RepeaterDescription = "Repeated7[" + i + "]" + "[description]";
                     var json = {};
                     json["Id"] = $("input[name='" + RepeaterId + "']").val();
                     json["Description"] = $("textarea[name='" + RepeaterDescription + "']").val();
@@ -5801,25 +5802,20 @@ else
                          });
                                            riskHazard.ELVList = ELVList;
 
-                 riskHazard.Progress = ($('#CT' + id).text().slice(0, -1).trim() =="" ? "0" : $('#CT' + id).text().slice(0, -1));
-                        var paln = "RiskHazard_ContigencyPlan" + id;
+                 riskHazard.Progress = ($('#CT').text().slice(0, -1).trim() =="" ? "0" : $('#CT').text().slice(0, -1));
+                        var paln = "RiskHazard_ContigencyPlan";
                                            riskHazard.ContigencyPlan = CKEDITOR.instances[paln].getData();
-                            var name = "RiskHazard_ExistingControls" + id;
+                            var name = "RiskHazard_ExistingControls";
                            riskHazard.ExistingControls = CKEDITOR.instances[name].getData();
-                abp.ui.setBusy();
-                _riskHazardsService.update(
+                      abp.ui.setBusy('#HazardTabContent');
+                        _riskHazardsService.update(
                     riskHazard
                                                                 ).done(function (data) {
                                                                     debugger;
                         abp.notify.info(app.localize('SavedSuccessfully'));
                         abp.event.trigger('app.UpdateRiskVC', { Id: id });
 
-                        //    abp.event.trigger('app.createOrEditRiskModalSaved');
-                //          abp.event.trigger('app.UpdateRiskVC', { Id: id, Type:1,IsRisk:true,DivId:'Cause'+id });
-                // abp.event.trigger('app.UpdateRiskVC', { Id: id,Type:2,IsRisk:true,DivId:'Consequence'+id });
-                // abp.event.trigger('app.UpdateRiskVC', { Id: id,Type:3,IsRisk:true,DivId:'PostMitigation'+id });
-                // abp.event.trigger('app.UpdateRiskVC', { Id: id,Type:4,IsRisk:true,DivId:'ExistingControl'+id });
-                // abp.event.trigger('app.UpdateRiskVC', { Id: id,Type:5,IsRisk:true,DivId:'Mitigation'+id });
+                     
                         debugger;
                         if (taskObj != null) {
 
@@ -5840,17 +5836,313 @@ else
 
                             }).always(function () {
                                 //       abp.event.on('app.AddTask', AddTask)
+                                                                abp.ui.clearBusy('#HazardTabContent');
 
                             });
 
                         }
                     }).always(function () {
-                        abp.ui.clearBusy();
+                        abp.ui.clearBusy('#HazardTabContent');
                     });
                
 
 
             };
+
+
+                                var _OpenCorrectiveActionModal = new app.ModalManager({
+                        viewUrl: abp.appPath + 'App/CorrectiveActions/CreateOrEditModal',
+                         scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/CorrectiveActions/_CreateOrEditModal.js',
+                        modalClass: 'OpenCorrectiveActionModal'
+                    });
+                    $(document).on("click", ".report-incident", function (e) {
+                      //    abp.ui.setBusy('#HazardTabContent');
+                        debugger
+                        var Id=this.id
+                        e.stopImmediatePropagation();
+
+                    _OpenCorrectiveActionModal.open({ id: Id, subject: $("#Hdesc").val() });
+
+                        });
+
+                var _OpenKRIModal = new app.XLModalManager({
+                        viewUrl: abp.appPath + 'App/KPIs/LinkedKPIRiskModel',
+                         scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/KPIs/_LinkedKPIRiskModel.js',
+                        modalClass: 'OpenKRIModal'
+                    });
+
+
+                         $(document).on("click", ".KRI", function (e) {
+                        debugger
+                        var Id=this.id
+                        e.stopImmediatePropagation();
+
+                    _OpenKRIModal.open({ RiskId: Id, subject: $("#Hdesc").val() });
+                                  
+
+                        });
+
+                         var _OpenBowTieModal = new app.XLModalManager({
+                        viewUrl: abp.appPath + 'App/RiskHazards/BowTieModel',
+                       //  scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Risks/_LinkedKPIRiskModel.js',
+                        modalClass: 'OpenKRIModal'
+                    });
+
+
+                         $(document).on("click", ".open-bowtie", function (e) {
+                        debugger
+                        var Id=this.id
+                                 var hazard = $("#Hdesc").val();
+                                var activity = $("#PId").val();
+                        e.stopImmediatePropagation();
+
+                                    _OpenBowTieModal.open({ RiskId: Id,Activity:activity,Hazard:hazard});
+
+                        });
+                             var _sendEmailApprovalModal = new app.ModalManager({
+                            viewUrl: abp.appPath + 'App/RiskHazards/SendEmail',
+                            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ManagementReviews/MinutesView.js',
+                            modalClass: 'SendEmailModal'
+                        });
+
+                                 $(document).on("click", ".RiskApproved", function (e) {
+                            debugger
+                            var Id=this.id
+                                     var hazard = $("#Hdesc").val();
+                                    var activity = $("#PId").val();
+                            e.stopImmediatePropagation();
+
+                                            _sendEmailApprovalModal.open({ RiskId: Id,Activity:activity,Hazard:hazard});
+
+                            });
+
+                                          var _OpenELVModal = new app.XL1ModalManager({
+                                viewUrl: abp.appPath + 'App/RiskHazards/ELVModal',
+                           //  scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Risks/_LinkedKPIRiskModel.js',
+                                modalClass: 'OpenELVModal'
+                        });
+                                   $(document).on("click", ".ELVModal", function (e) {
+                            debugger
+                            var Id=this.id
+                            e.stopImmediatePropagation();
+
+                            _OpenELVModal.open({ id: Id});
+
+                            });
+
+
+                           var _OpenAIModal = new app.ModalManager({
+                            viewUrl: abp.appPath + 'App/RiskHazards/GetControlSuggestionsModal',
+                        modalClass: 'OpenAIModal'
+                    });
+
+                    $(document).on("click", ".AIbutton2", function (e) {
+                           var Id=this.id;
+                                                                  abp.ui.setBusy('#HazardTabContent');
+_OpenAIModal.open();
+                                          var risk=$("#PId").val();
+                                          var description =$("#Hdesc").val().trim();
+                                        $("#controlhazardId").val(Id);
+                                        e.stopImmediatePropagation();
+                                                  setTimeout(function () {
+                        startControlEventSource(risk, description);
+                    }, 1000);
+
+                        });
+
+                         function startControlEventSource(risk,description) {
+                                debugger
+                             
+                                 data=[];
+                                  data1=[];
+                              
+
+                                   var source = new EventSource(abp.appPath + "App/RiskHazards/GetControlSuggestions?riskName="+risk+"&riskDescription="+description);
+
+                           source.onmessage = function (event) {
+                                debugger;
+                                            if (event.data == "stop" || event.data == 'stop') {
+                                        source.close(); // stop retry
+                                                                        abp.ui.clearBusy('#HazardTabContent');
+
+
+                        }
+                                                    debugger;
+
+                                                                  var eventList = document.getElementById("actionplan");
+
+                                                    if($.isNumeric(event.data))
+                                            {
+                                                  let   linebreak = document.createElement("br");
+                                                                           eventList.appendChild(linebreak);
+
+                                                     div = document.createElement('div');
+
+                                                                   div.classList.add('custom-control','custom-checkbox');
+                                                               eventList.appendChild(div);
+                                                 let checkbox = document.createElement('input');
+                                                      checkbox.classList.add('custom-control-input','form-check-input');
+
+                                // Assigning the attributes to created checkbox
+                                checkbox.type = "checkbox";
+                                checkbox.name = "name";
+                                checkbox.value = event.data;
+                                checkbox.id = "default"+event.data;
+                                      div.appendChild(checkbox);
+
+                                                     newElement = document.createElement("label");
+                                                                      newElement.setAttribute("for", "default"+event.data);
+                                                                   //   label.htmlFor = 'some-input-id';
+
+                                                                 newElement.classList.add('custom-control-label');
+                                   if(!$.isNumeric(event.data) && event.data != "." && event.data != ' "' )
+                    {
+                      newElement.textContent = `${event.data}`;
+                      div.appendChild(newElement);
+                    }
+
+                                // document.getElementById('actionplan').innerHTML += event.data;
+                                            }
+                                            else{
+                                   if(!$.isNumeric(event.data) && event.data != "." && event.data != ' "' )
+                                    newElement.textContent += `${event.data}`;
+                                    else
+                                      div.appendChild(newElement);
+
+                                            }
+
+                                            }
+
+
+
+                }
+
+                        
+                        
+                        
+                        
+                        $(document).on('change', ".form-check-input", function (e) {
+                   debugger
+                                   e.stopImmediatePropagation();
+                    var radioValue = $("input[name='clType']:checked").val();
+
+                        if(this.checked)
+                        {
+                            if (radioValue == 1) {
+                                var currentRow=$(this).closest("div");
+                                var col3=currentRow.find("label").text(); // get current row 3rd TD
+
+                                data.push(col3)
+                        $(this).closest('div').css('background-color', 'lightgrey');
+                            }
+                            else
+                            {
+                            var currentRow = $(this).closest("div");
+                            var col3 = currentRow.find("label").text(); // get current row 3rd TD
+
+                            data1.push(col3)
+                            $(this).closest('div').css('background-color', '#E1F0DE');
+                            }
+
+                        }
+                        else
+                        {
+                             if (radioValue == 1) {
+                             var currentRow=$(this).closest("div");
+                                var col3=currentRow.find("label").text(); // get current row 3rd TD
+                                $(this).closest('div').css('background-color', '');
+
+                                data.pop(col3)
+                             }
+                             else
+                             {
+                            var currentRow = $(this).closest("div");
+                            var col3 = currentRow.find("label").text(); // get current row 3rd TD
+                            $(this).closest('div').css('background-color', '');
+
+                            data1.pop(col3)
+                             }
+                        }
+
+                    });
+                       $(document).on('click', ".save-control", function (e) {
+                    debugger
+                          abp.ui.setBusy('#HazardTabContent');
+                                          e.stopImmediatePropagation();
+
+                          var Id=$("#controlhazardId").val();
+                          var radioValue = $("input[name='clType']:checked").val();
+                        //  if(radioValue=="1")
+                      //    {
+                            debugger
+                            if(data.length > 0)
+                                {
+                            $.ajax({
+                                method: 'POST',
+                                url: abp.appPath + "App/RiskHazards/GetExistingControl",
+                                datatype: 'html',
+                                async: true,
+                                data: {Id:Id, ids: data},
+                                success: function (response) {
+                                    abp.ui.clearBusy('#HazardTabContent');
+
+                                    $("#ExistingControl").html("")
+                                    $("#ExistingControl").html(response)
+                                                     abp.notify.info(app.localize('ControlsAreAdded'));
+
+                            }
+                            });
+                            }
+                if(data1.length > 0)
+                {
+                            $.ajax({
+                                method: 'POST',
+                                url: abp.appPath + "App/RiskHazards/GetMitigationControl",
+                                datatype: 'html',
+                                async: true,
+                                data: {Id:Id, ids: data1},
+                                success: function (response) {
+                                    abp.ui.clearBusy('#HazardTabContent');
+
+                                    $("#Mitigation").html("")
+                                    $("#Mitigation").html(response)
+                                abp.notify.info(app.localize('ControlsAreAdded'));
+
+                            }
+                            });
+                            }
+                    });
+
+                                          abp.event.on('app.AddTask', AddTask)
+
+                     function AddTask(data) {
+                                                   debugger;
+
+                                                   _todolistsService.createOrEdit({
+                                                            MasterRecordId: data.MasterRecordId,
+                                                            ModuleId: data.ModuleId,
+                                                            title: data.title,
+                                                                description: data.description,
+                                                            status:data.status
+                                                        }).done(function () {
+                                                            abp.event.off('app.AddTask', AddTask)
+
+                                                            abp.notify.info(app.localize('SavedSuccessfully'));
+                                                            debugger;
+
+                                                            abp.event.trigger('app.createOrEditTodolist');
+
+
+                                                        }).always(function () {
+                                                                                          abp.event.on('app.AddTask', AddTask)
+
+                                                        });
+
+                                                }
+
+
+
+
             $(document).off('focusin.modal');
 
         </script>

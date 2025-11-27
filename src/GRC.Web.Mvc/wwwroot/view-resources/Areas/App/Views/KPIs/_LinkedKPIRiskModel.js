@@ -471,7 +471,7 @@
 					abp.notify.info(app.localize('SavedSuccessfully'));
 					_modalManager.close();
 
-					abp.event.trigger('app.createOrEditKPIlist' + RiskId);
+					abp.event.trigger('app.createOrEditKPIlist');
 
 					
 				}).always(function () {

@@ -912,7 +912,7 @@ namespace GRC.Web.Areas.App.Controllers
         /// <summary>
         /// Streams AI-generated control suggestions for a risk
         /// </summary>
-        public async Task GetControlSuggestions(int? id, string riskName, string riskDescription)
+        public async Task GetControlSuggestions(string riskName, string riskDescription)
         {
             var response = Response;
             response.Headers.Add("Content-Type", "text/event-stream");

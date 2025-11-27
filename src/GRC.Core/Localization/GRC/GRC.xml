@@ -2070,6 +2070,7 @@
     <text name="CostEstimation">Cost Estimation</text>
     <text name="TaskManagement">Task Hub</text>
 	  <text name="RiskDetailDashboard">Risk Detail Dashboard</text>
+	  <text name="ExportToPDF">Export To PDF</text>
 
 	  <text name="ObjectiveAndKeyResults">Objective And Key Results</text>
     <text name="MeetingTypes">Meeting Types</text>

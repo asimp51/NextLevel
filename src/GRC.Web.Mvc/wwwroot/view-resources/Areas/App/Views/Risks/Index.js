@@ -35,7 +35,7 @@
         });
         var _viewDashboard = new app.FullScreenModalManager({
             viewUrl: abp.appPath + 'App/Risks/Dashbaord',
-            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Risks/RiskDetailDashboard.js',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Risks/_RiskDashboardModal.js',
             modalClass: 'ViewDashboard'
         });
 

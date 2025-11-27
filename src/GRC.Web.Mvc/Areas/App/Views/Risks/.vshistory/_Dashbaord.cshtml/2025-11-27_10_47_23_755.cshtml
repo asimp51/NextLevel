@@ -1,0 +1,748 @@
+﻿@using GRC.Web.Areas.App.Models.Risks
+@using GRC.Web.Areas.App.Models.RiskDashboard
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
+
+@model SingleRiskDashboardViewModel
+<style>
+    .kpi-card {
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        transition: transform 0.2s;
+    }
+
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+    .kpi-value {
+        font-size: 2rem;
+        font-weight: bold;
+        margin: 10px 0;
+    }
+
+    .kpi-label {
+        font-size: 0.9rem;
+        color: #666;
+        text-transform: uppercase;
+    }
+
+    .heat-map-container {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .chart-container {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+    }
+
+    .gauge-container {
+        background: white;
+        padding: 15px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+        text-align: center;
+    }
+
+    .task-list {
+        max-height: 250px;
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+
+    .task-list-item {
+        padding: 15px;
+        border-bottom: 1px solid #eee;
+        transition: background 0.2s;
+    }
+
+        .task-list-item:hover {
+            background: #f8f9fa;
+        }
+
+    .task-status-badge {
+        padding: 4px 12px;
+        border-radius: 12px;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+    .modal-content2 .modal-body {
+        padding-bottom: 0;
+    }
+
+    .modal-content2 {
+        border-radius: 20px;
+        box-shadow: 0px 0px 20px 0px rgba(0, 0, 0, 0.24);
+    }
+
+    .modal-backdrop {
+        background-color: #fff !important;
+    }
+
+        .modal-backdrop.show {
+            opacity: .85 !important;
+        }
+
+    .modal-header1 {
+        background-color: #341F97;
+        text-align: center;
+        align-items: center;
+        padding: 0.2rem 1.25rem;
+/*             display:-webkit-box;
+ */   /*  display:-ms-flexbox;
+    display:flex; */
+    -webkit-box-align:start;
+    -ms-flex-align:start;
+    align-items:flex-start;
+    -webkit-box-pack:justify;
+    -ms-flex-pack:justify;
+    justify-content:space-between;
+    border-bottom:0 solid #dee2e6;
+    border-top-left-radius:3px;
+    border-top-right-radius:3px;
+    }
+
+        .modal-header1 .modal-title {
+            color: #fff;
+            width: 100%;
+            text-align: center;
+            font-size: 25px;
+            padding-top:19px        }
+ 
+            .modal-header1 .close {
+    padding: 0.25rem 1.25rem;
+    margin: -2.25rem -1.25rem -1.25rem auto;
+            /* Dark Mode Styles */
+            .dark-mode
+
+    {
+        background-color: #1a1a2e !important;
+        color: #eee !important;
+    }
+
+    .dark-mode .kpi-card {
+        background-color: #16213e !important;
+        color: #eee !important;
+        box-shadow: 0 2px 4px rgba(255,255,255,0.1);
+    }
+
+        .dark-mode .kpi-card:hover {
+            box-shadow: 0 4px 8px rgba(255,255,255,0.15);
+        }
+
+    .dark-mode .kpi-label {
+        color: #aaa !important;
+    }
+
+    .dark-mode .heat-map-container,
+    .dark-mode .chart-container,
+    .dark-mode .gauge-container {
+        background-color: #16213e !important;
+        color: #eee !important;
+        box-shadow: 0 2px 4px rgba(255,255,255,0.1);
+    }
+
+    .dark-mode .task-list-item {
+        border-bottom-color: #333 !important;
+        color: #eee !important;
+    }
+
+        .dark-mode .task-list-item:hover {
+            background: #0f3460 !important;
+        }
+
+    .dark-mode .card {
+        background-color: #16213e !important;
+        color: #eee !important;
+    }
+
+    .dark-mode .card-body {
+        background-color: #16213e !important;
+    }
+
+    .dark-mode .modal-body {
+        background-color: #1a1a2e !important;
+    }
+
+    .dark-mode h1, .dark-mode h2, .dark-mode h3,
+    .dark-mode h4, .dark-mode h5, .dark-mode h6 {
+        color: #eee !important;
+    }
+
+    .dark-mode small {
+        color: #aaa !important;
+    }
+
+    /* RTL Support */
+    [dir="rtl"] .task-status-badge {
+        margin-left: 0;
+        margin-right: 10px;
+    }
+
+    [dir="rtl"] .btn.ml-2 {
+        margin-left: 0 !important;
+        margin-right: 0.5rem !important;
+    }
+
+    [dir="rtl"] .task-list-item .d-flex {
+        direction: rtl;
+    }
+
+    [dir="rtl"] .text-muted i.fa {
+        margin-left: 5px;
+        margin-right: 0;
+    }
+
+    [dir="rtl"] .kpi-label,
+    [dir="rtl"] .kpi-value,
+    [dir="rtl"] small {
+        text-align: right;
+    }
+
+    [dir="rtl"] .heat-map-container h4,
+    [dir="rtl"] .chart-container h5,
+    [dir="rtl"] .gauge-container h6 {
+        text-align: right;
+    }
+
+    [dir="rtl"] .row.text-center .col-3 {
+        text-align: center !important;
+    }
+
+    [dir="rtl"] .mt-4.text-center {
+        text-align: center !important;
+    }
+
+    /* RTL Dark Mode Combination */
+    [dir="rtl"] .dark-mode .kpi-label,
+    [dir="rtl"] .dark-mode .kpi-value,
+    [dir="rtl"] .dark-mode small {
+        text-align: right;
+    }
+}
+
+  
+</style>
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("RiskDetailDashboard")))
+
+<div class="modal-body" id="AuditReportScroll">
+
+    <div class="d-flex justify-content-end mb-3">
+        <button type="button" class="btn btn-success ml-2" id="btnExportPDF">
+            <i class="fa fa-file-pdf"></i> @L("ExportToPDF")
+        </button>
+        <button type="button" class="btn btn-secondary ml-2" id="btnPrint">
+            <i class="fa fa-print"></i> @L("Print")
+        </button>
+    </div>
+    <button type="button" class="btn btn-secondary ml-2" id="btnThemeToggle">
+        <i class="fa fa-moon" id="themeIcon"></i> <span id="themeText">Dark Mode</span>
+    </button>
+    <div class="col-12 mt-2">
+        <div class="card card-custom gutter-b">
+            <div class="card-body">
+
+                <!-- Row 1: KPI Cards -->
+                <div class="row mb-4">
+                    <!-- Activities Count -->
+                    <div class="col-lg-3 col-md-6">
+                        <div class="kpi-card bg-light-primary">
+                            <div class="kpi-label">Total Activities</div>
+                            <div class="kpi-value text-primary">@Model.TotalActivitiesCount</div>
+                            <small>in @Model.RiskTypeName</small>
+                        </div>
+                    </div>
+
+                    <!-- Hazards Count -->
+                    <div class="col-lg-3 col-md-6">
+                        <div class="kpi-card bg-light-info">
+                            <div class="kpi-label">Total Hazards</div>
+                            <div class="kpi-value text-info">@Model.TotalHazardsCount</div>
+                            <small>in @Model.RiskActivityName</small>
+                        </div>
+                    </div>
+
+                    <!-- Controls Count -->
+                    <div class="col-lg-3 col-md-6">
+                        <div class="kpi-card bg-light-warning">
+                            <div class="kpi-label">Total Controls</div>
+                            <div class="kpi-value text-warning">@Model.TotalControlsCount</div>
+                            <small>@Model.EffectiveControlsCount effective</small>
+                        </div>
+                    </div>
+
+                    <!-- Tasks Count -->
+                    <div class="col-lg-3 col-md-6">
+                        <div class="kpi-card bg-light-success">
+                            <div class="kpi-label">Total Tasks</div>
+                            <div class="kpi-value text-success">@Model.TotalTasksCount</div>
+                            <small>@Model.CompletedTasksCount completed</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row 2: Heat Map + Gauges -->
+                <div class="row mb-4">
+                    <!-- Heat Map -->
+                    <div class="col-lg-7">
+                        <div class="heat-map-container">
+                            <h4>Risk Matrix Heat Map</h4>
+                            @if (Model.RiskMatrixToolId.HasValue)
+                            {
+                                @await Component.InvokeAsync("RiskMatrixTool", new {
+                                id = Model.RiskMatrixToolId,
+                                                        RiskCode = Model.RiskCode,
+                                                        RiskId = Model.RiskId,
+                                                        IsHeatMap = true,
+                                                        IsReset = true,
+                                                        IsTool = true
+                                                        })
+                                                        }
+                                                        else
+                            {
+                                <p class="text-muted text-center py-4">No risk matrix configured for this risk</p>
+                            }
+                 
+                        </div>
+                    </div>
+
+                    <!-- Gauges -->
+                    <div class="col-lg-5">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="gauge-container">
+                                    <h6>Control Effectiveness</h6>
+                                    <div id="gaugeControl"></div>
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <div class="gauge-container">
+                                    <h6>Mitigation Progress</h6>
+                                    <div id="gaugeMitigation"></div>
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <div class="gauge-container">
+                                    <h6>Risk Reduction</h6>
+                                    <div id="gaugeRiskReduction"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row 3: Charts -->
+                <div class="row mb-4">
+                    <!-- Risk Progression Chart -->
+                    <div class="col-lg-8">
+                        <div class="chart-container">
+                            <h5>Risk Progression</h5>
+                            <div id="chartRiskProgression"></div>
+                        </div>
+                    </div>
+
+                    <!-- Tasks Breakdown Chart -->
+                    <div class="col-lg-4">
+                        <div class="chart-container">
+                            <h5>Tasks Status</h5>
+                            <div id="chartTasksBreakdown"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row 4: Task List and Controls -->
+                <div class="row">
+                    <!-- Tasks -->
+                    <div class="col-lg-6">
+                        <div class="chart-container">
+                            <h5>Related Tasks (@Model.TotalTasksCount)</h5>
+                            <div class="task-list">
+                                @if (Model.Tasks != null && Model.Tasks.Any())
+                                {
+                                    foreach (var task in Model.Tasks.OrderByDescending(t => t.CreationTime).Take(10))
+                                    {
+                                        <div class="task-list-item">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <div class="flex-grow-1">
+                                                    <a href="/App/Todolists/CreateOrEdit?id=@task.Id" class="text-dark" style="text-decoration: none;">
+                                                        <h6 class="mb-1">
+                                                            <i class="fa fa-tasks text-primary"></i> @task.Title
+                                                        </h6>
+                                                    </a>
+                                                    <small class="text-muted">
+                                                        <i class="fa fa-calendar"></i> Due: @task.DueDate?.ToString("dd MMM yyyy")
+                                                    </small>
+                                                </div>
+                                                <div>
+                                                    @if (task.Status == 3)
+                                                    {
+                                                        <span class="task-status-badge bg-success text-white">Completed</span>
+                                                    }
+                                                    else if (task.Status == 2)
+                                                    {
+                                                        <span class="task-status-badge bg-primary text-white">In Progress</span>
+                                                    }
+                                                    else if (task.DueDate.HasValue && task.DueDate.Value < DateTime.Now)
+                                                    {
+                                                        <span class="task-status-badge bg-danger text-white">Overdue</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="task-status-badge bg-warning text-white">Pending</span>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                }
+                                else
+                                {
+                                    <p class="text-muted text-center py-4">No tasks found for this risk</p>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Controls Summary -->
+                    <div class="col-lg-6">
+                        <div class="chart-container">
+                            <h5>Risk Controls Summary (@Model.TotalControlsCount)</h5>
+                            <div class="p-4">
+                                <div class="row text-center">
+                                    <div class="col-3">
+                                        <div class="mb-2">
+                                            <i class="fa fa-shield-alt fa-2x text-danger"></i>
+                                        </div>
+                                        <h6>@Model.ControlsBreakdown.Ineffective</h6>
+                                        <small class="text-muted">Ineffective</small>
+                                    </div>
+                                    <div class="col-3">
+                                        <div class="mb-2">
+                                            <i class="fa fa-shield-alt fa-2x text-warning"></i>
+                                        </div>
+                                        <h6>@Model.ControlsBreakdown.Weak</h6>
+                                        <small class="text-muted">Weak</small>
+                                    </div>
+                                    <div class="col-3">
+                                        <div class="mb-2">
+                                            <i class="fa fa-shield-alt fa-2x text-info"></i>
+                                        </div>
+                                        <h6>@Model.ControlsBreakdown.Satisfactory</h6>
+                                        <small class="text-muted">Satisfactory</small>
+                                    </div>
+                                    <div class="col-3">
+                                        <div class="mb-2">
+                                            <i class="fa fa-shield-alt fa-2x text-success"></i>
+                                        </div>
+                                        <h6>@Model.ControlsBreakdown.Strong</h6>
+                                        <small class="text-muted">Strong</small>
+                                    </div>
+                                </div>
+                                <div class="mt-4 text-center">
+                                    <p class="text-muted mb-2">Overall Effectiveness</p>
+                                    <h4 class="text-primary">@Math.Round(Model.ControlEffectivenessPercent, 1)%</h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+    <script>
+
+        $('#AuditReportScroll').slimScroll(
+                {
+                  position: 'right',
+               height: '650px',
+               railVisible: true,
+               alwaysVisible: true,
+                });
+
+
+                 var dashboardData = {
+        riskProgression: @Html.Raw(Json.Serialize(Model.RiskProgression)),
+        controlsBreakdown: @Html.Raw(Json.Serialize(Model.ControlsBreakdown)),
+        tasksBreakdown: @Html.Raw(Json.Serialize(Model.TasksBreakdown)),
+        controlEffectiveness: @Model.ControlEffectivenessPercent,
+        mitigationProgress: @Model.MitigationProgressPercent,
+        riskReduction: @Model.RiskReductionPercent
+    };
+
+          //  Initialize ApexCharts Gauges
+            var initializeGauges = function () {
+           //     Control Effectiveness Gauge
+                var optionsControl = {
+                    series: [Math.round(dashboardData.controlEffectiveness)],
+                    chart: {
+                        height: 200,
+                        type: 'radialBar',
+                    },
+                    plotOptions: {
+                        radialBar: {
+                            hollow: {
+                                size: '60%',
+                            },
+                            dataLabels: {
+                                name: {
+                                    show: false
+                                },
+                                value: {
+                                    fontSize: '28px',
+                                    formatter: function (val) {
+                                        return val + '%';
+                                    }
+                                }
+                            }
+                        },
+                    },
+                    colors: ['#FFC107'],
+                };
+                var chartControl = new ApexCharts(document.querySelector("#gaugeControl"), optionsControl);
+                chartControl.render();
+
+             //   Mitigation Progress Gauge
+                var optionsMitigation = {
+                    series: [Math.round(dashboardData.mitigationProgress)],
+                    chart: {
+                        height: 200,
+                        type: 'radialBar',
+                    },
+                    plotOptions: {
+                        radialBar: {
+                            hollow: {
+                                size: '60%',
+                            },
+                            dataLabels: {
+                                name: {
+                                    show: false
+                                },
+                                value: {
+                                    fontSize: '28px',
+                                    formatter: function (val) {
+                                        return val + '%';
+                                    }
+                                }
+                            }
+                        },
+                    },
+                    colors: ['#17A2B8'],
+                };
+                var chartMitigation = new ApexCharts(document.querySelector("#gaugeMitigation"), optionsMitigation);
+                chartMitigation.render();
+
+            //    Risk Reduction Gauge
+                var optionsRiskReduction = {
+                    series: [Math.round(dashboardData.riskReduction)],
+                    chart: {
+                        height: 200,
+                        type: 'radialBar',
+                    },
+                    plotOptions: {
+                        radialBar: {
+                            hollow: {
+                                size: '60%',
+                            },
+                            dataLabels: {
+                                name: {
+                                    show: false
+                                },
+                                value: {
+                                    fontSize: '28px',
+                                    formatter: function (val) {
+                                        return val + '%';
+                                    }
+                                }
+                            }
+                        },
+                    },
+                    colors: ['#28A745'],
+                };
+                var chartRiskReduction = new ApexCharts(document.querySelector("#gaugeRiskReduction"), optionsRiskReduction);
+                chartRiskReduction.render();
+            };
+
+        //    Initialize ApexCharts
+            var initializeCharts = function () {
+           //     Risk Progression Line Chart
+           debugger
+                // Helper function to calculate numeric value from formula string
+                function calculateScore(scoreValue) {
+                    if (typeof scoreValue === 'string' && scoreValue.includes('*')) {
+                        var parts = scoreValue.split('*');
+                        return parseInt(parts[0]) * parseInt(parts[1]);
+                    }
+                    return parseInt(scoreValue) || 0;
+                }
+
+                // Calculate numeric values from formula strings for chart display
+                var calculatedScores = (dashboardData.riskProgression.scoreValues || []).map(calculateScore);
+
+                var optionsProgression = {
+                    series: [{
+                        name: 'Risk Score',
+                        data: calculatedScores  // Use calculated numeric values [20, 16, 12]
+                    }],
+                    chart: {
+                        height: 200,
+                        type: 'line',
+                        toolbar: {
+                            show: true
+                        }
+                    },
+                    stroke: {
+                        width: 3,
+                        curve: 'smooth'
+                    },
+                    xaxis: {
+                        categories: dashboardData.riskProgression.Categories || [],
+                    },
+                    colors: ['#007BFF'],
+                    markers: {
+                        size: 6,
+                        colors: ['#007BFF', '#FFC107', '#28A745'],
+                        strokeColors: '#fff',
+                        strokeWidth: 2,
+                        hover: {
+                            size: 8
+                        }
+                    },
+                    yaxis: {
+                        title: {
+                            text: 'Risk Score'
+                        }
+                    },
+                    tooltip: {
+                        y: {
+                            formatter: function (val, { seriesIndex, dataPointIndex, w }) {
+                                // Show the original formula string in tooltip
+                                var formulaString = dashboardData.riskProgression.scoreValues[dataPointIndex];
+                                return val + ' (' + formulaString + ')';
+                            }
+                        }
+                    }
+                };
+                var chartProgression = new ApexCharts(document.querySelector("#chartRiskProgression"), optionsProgression);
+                chartProgression.render();
+
+           //     Tasks Breakdown Donut Chart
+                var optionsTasks = {
+                    series: [
+                        dashboardData.tasksBreakdown.completed || 0,
+                        dashboardData.tasksBreakdown.inProgress || 0,
+                        dashboardData.tasksBreakdown.pending || 0,
+                        dashboardData.tasksBreakdown.overdue || 0
+                    ],
+                    chart: {
+                        type: 'donut',
+                        height: 350
+                    },
+                    labels: ['Completed', 'In Progress', 'Pending', 'Overdue'],
+                    colors: ['#28A745', '#007BFF', '#FFC107', '#DC3545'],
+                    legend: {
+                        position: 'bottom'
+                    },
+                    plotOptions: {
+                        pie: {
+                            donut: {
+                                size: '70%'
+                            }
+                        }
+                    },
+                    responsive: [{
+                        breakpoint: 480,
+                        options: {
+                            chart: {
+                                width: 300
+                            },
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }]
+                };
+                var chartTasks = new ApexCharts(document.querySelector("#chartTasksBreakdown"), optionsTasks);
+                chartTasks.render();
+            };
+
+         //   Initialize Export/Print buttons
+            var initializeExportPrint = function () {
+         //       Export to PDF functionality
+                $('#btnExportPDF').on('click', function () {
+                    var printContents = $('.card-custom').clone();
+                    printContents.find('.btn').remove(); 
+                //    Remove buttons from print
+
+                    var printWindow = window.open('', '', 'height=800,width=1200');
+                    printWindow.document.write('<html><head><title>Risk Detail Dashboard</title>');
+                    printWindow.document.write('<style>');
+                    printWindow.document.write('body { font-family: Arial, sans-serif; }');
+                    printWindow.document.write('.kpi-card { border: 1px solid #ddd; padding: 15px; margin: 10px; display: inline-block; border-radius: 8px; }');
+                    printWindow.document.write('.kpi-value { font-size: 2rem; font-weight: bold; }');
+                    printWindow.document.write('.kpi-label { font-size: 0.9rem; color: #666; }');
+                    printWindow.document.write('.heat-map-table { border-collapse: collapse; margin: 20px auto; }');
+                    printWindow.document.write('.heat-map-table td { border: 1px solid #ddd; padding: 10px; text-align: center; }');
+                    printWindow.document.write('.task-list-item { border-bottom: 1px solid #eee; padding: 10px; }');
+                    printWindow.document.write('h4, h5, h6 { color: #333; margin-top: 20px; }');
+                    printWindow.document.write('</style>');
+                    printWindow.document.write('</head><body>');
+                    printWindow.document.write(printContents.html());
+                    printWindow.document.write('</body></html>');
+                    printWindow.document.close();
+
+                    setTimeout(function () {
+                        printWindow.print();
+                        printWindow.close();
+                    }, 500);
+                });
+
+             //   Print functionality
+                $('#btnPrint').on('click', function () {
+                    window.print();
+                });
+            };
+
+         //   Initialize all dashboard components
+            $(document).ready(function() {
+                // Initialize gauges and export/print immediately
+                initializeGauges();
+                initializeExportPrint();
+
+                // Wait for modal to be fully shown before initializing charts
+                // This ensures the container has proper dimensions for ApexCharts rendering
+                $('#AuditReportScroll').closest('.modal').on('shown.bs.modal', function() {
+                    initializeCharts();
+                });
+
+                // Fallback: If modal event doesn't fire (non-modal view), use timeout
+                setTimeout(function() {
+                    if ($('#chartProgression').children().length === 0) {
+                        initializeCharts();
+                    }
+                }, 500);
+            });
+
+
+
+
+    </script>
+
+
+
+
+

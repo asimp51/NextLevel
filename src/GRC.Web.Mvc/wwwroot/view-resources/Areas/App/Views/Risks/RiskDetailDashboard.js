@@ -160,7 +160,7 @@
                     ],
                     chart: {
                         type: 'donut',
-                        height: 350
+                        height: 200
                     },
                     labels: ['Completed', 'In Progress', 'Pending', 'Overdue'],
                     colors: ['#28A745', '#007BFF', '#FFC107', '#DC3545'],
@@ -178,7 +178,7 @@
                         breakpoint: 480,
                         options: {
                             chart: {
-                                width: 300
+                                width: 150
                             },
                             legend: {
                                 position: 'bottom'
@@ -188,6 +188,37 @@
                 };
                 var chartTasks = new ApexCharts(document.querySelector("#chartTasksBreakdown"), optionsTasks);
                 chartTasks.render();
+            },
+
+            initializeThemeToggle: function () {
+                // Load saved theme preference
+                var savedTheme = localStorage.getItem('riskDashboardTheme') || 'light';
+                if (savedTheme === 'dark') {
+                    $('#AuditReportScroll').addClass('dark-mode');
+                    $('#themeIcon').removeClass('fa-moon').addClass('fa-sun');
+                    $('#themeText').text('Light Mode');
+                }
+
+                // Theme toggle button click handler
+                $('#btnThemeToggle').on('click', function () {
+                    var modalBody = $('#AuditReportScroll');
+                    var themeIcon = $('#themeIcon');
+                    var themeText = $('#themeText');
+
+                    if (modalBody.hasClass('dark-mode')) {
+                        // Switch to Light Mode
+                        modalBody.removeClass('dark-mode');
+                        themeIcon.removeClass('fa-sun').addClass('fa-moon');
+                        themeText.text('Dark Mode');
+                        localStorage.setItem('riskDashboardTheme', 'light');
+                    } else {
+                        // Switch to Dark Mode
+                        modalBody.addClass('dark-mode');
+                        themeIcon.removeClass('fa-moon').addClass('fa-sun');
+                        themeText.text('Light Mode');
+                        localStorage.setItem('riskDashboardTheme', 'dark');
+                    }
+                });
             },
 
             initializeExportPrint: function () {
@@ -231,6 +262,7 @@
                 // Heat map is rendered server-side by RiskMatrixTool ViewComponent
                 this.initializeGauges();
                 this.initializeCharts();
+                this.initializeThemeToggle();
                 this.initializeExportPrint();
             }
         };

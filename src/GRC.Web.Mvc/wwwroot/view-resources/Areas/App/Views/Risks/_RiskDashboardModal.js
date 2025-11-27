@@ -33,6 +33,11 @@
             modal.on('shown.bs.modal', function () {
                 console.log('Modal shown, initializing charts...');
                 initializeDashboard();
+
+                // Re-render charts after modal is fully visible to ensure correct dimensions
+                setTimeout(function() {
+                    refreshCharts();
+                }, 300);
             });
 
             // Also try immediate initialization as fallback
@@ -95,6 +100,7 @@
                 try {
                     initializeGauges();
                     initializeCharts();
+                    initializeThemeToggle();
                     initializeExportPrint();
                     console.log('Dashboard initialized successfully');
                 } catch (error) {
@@ -118,9 +124,9 @@
                     element.innerHTML = '';
                     element.style.cssText = '';
 
-                    // Ensure it has basic styling
+                    // Ensure it has basic styling - SMALLER GAUGES
                     if (!element.style.height) {
-                        element.style.height = '200px';
+                        element.style.height = '180px'; // Reduced from 200px
                     }
                     if (!element.style.width) {
                         element.style.width = '100%';
@@ -139,13 +145,13 @@
         }
 
         function createGaugeCharts() {
-            // Control Effectiveness Gauge
+            // Control Effectiveness Gauge - SMALLER
             var controlValue = Math.max(0, Math.min(100, Math.round(dashboardData.controlEffectiveness || 0)));
             var optionsControl = {
                 series: [controlValue],
                 chart: {
                     type: 'radialBar',
-                    height: 200,
+                    height: 180, // Reduced from 200
                     parentHeightOffset: 0,
                     animations: {
                         enabled: false
@@ -164,7 +170,7 @@
                                 show: false
                             },
                             value: {
-                                fontSize: '28px',
+                                fontSize: '24px', // Slightly smaller font
                                 fontWeight: 'bold',
                                 formatter: function (val) {
                                     return val + '%';
@@ -183,13 +189,13 @@
                 chartInstances.gaugeControl.render();
             }
 
-            // Mitigation Progress Gauge
+            // Mitigation Progress Gauge - SMALLER
             var mitigationValue = Math.max(0, Math.min(100, Math.round(dashboardData.mitigationProgress || 0)));
             var optionsMitigation = {
                 series: [mitigationValue],
                 chart: {
                     type: 'radialBar',
-                    height: 200,
+                    height: 180, // Reduced from 200
                     parentHeightOffset: 0,
                     animations: {
                         enabled: false
@@ -208,7 +214,7 @@
                                 show: false
                             },
                             value: {
-                                fontSize: '28px',
+                                fontSize: '24px', // Slightly smaller font
                                 fontWeight: 'bold',
                                 formatter: function (val) {
                                     return val + '%';
@@ -227,13 +233,13 @@
                 chartInstances.gaugeMitigation.render();
             }
 
-            // Risk Reduction Gauge
+            // Risk Reduction Gauge - SMALLER
             var riskReductionValue = Math.max(0, Math.min(100, Math.round(dashboardData.riskReduction || 0)));
             var optionsRiskReduction = {
                 series: [riskReductionValue],
                 chart: {
                     type: 'radialBar',
-                    height: 200,
+                    height: 180, // Reduced from 200
                     parentHeightOffset: 0,
                     animations: {
                         enabled: false
@@ -252,7 +258,7 @@
                                 show: false
                             },
                             value: {
-                                fontSize: '28px',
+                                fontSize: '24px', // Slightly smaller font
                                 fontWeight: 'bold',
                                 formatter: function (val) {
                                     return val + '%';
@@ -284,9 +290,13 @@
                     element.innerHTML = '';
                     element.style.cssText = '';
 
-                    if (!element.style.height) {
-                        element.style.height = '350px';
+                    // SMALLER CHART SIZES
+                    if (selector === '#chartRiskProgression') {
+                        element.style.height = '250px'; // Reduced from 350px
+                    } else {
+                        element.style.height = '180px'; // Reduced from 200px
                     }
+
                     if (!element.style.width) {
                         element.style.width = '100%';
                     }
@@ -304,14 +314,14 @@
         }
 
         function createLineAndDonutCharts() {
-            // Risk Progression Line Chart
+            // Risk Progression Line Chart - SMALLER
             var optionsProgression = {
                 series: [{
                     name: 'Risk Score',
                     data: dashboardData.riskProgression.ScoreValues || []
                 }],
                 chart: {
-                    height: 350,
+                    height: 250, // Reduced from 350
                     type: 'line',
                     toolbar: {
                         show: true
@@ -321,7 +331,7 @@
                     }
                 },
                 stroke: {
-                    width: 3,
+                    width: 2, // Thinner line
                     curve: 'smooth'
                 },
                 xaxis: {
@@ -329,12 +339,12 @@
                 },
                 colors: ['#007BFF'],
                 markers: {
-                    size: 6,
-                    colors: ['#007BFF'],
+                    size: 4, // Smaller markers
+                    colors: ['#007BFF', '#FFC107', '#28A745'],
                     strokeColors: '#fff',
-                    strokeWidth: 2,
+                    strokeWidth: 1, // Thinner stroke
                     hover: {
-                        size: 8
+                        size: 6
                     }
                 },
                 yaxis: {
@@ -342,6 +352,17 @@
                         text: 'Risk Score'
                     },
                     min: 0
+                },
+                tooltip: {
+                    y: {
+                        formatter: function (val, { seriesIndex, dataPointIndex, w }) {
+                            var likelihood = dashboardData.riskProgression.LikelihoodValues ?
+                                dashboardData.riskProgression.LikelihoodValues[dataPointIndex] : 'N/A';
+                            var consequence = dashboardData.riskProgression.ConsequenceValues ?
+                                dashboardData.riskProgression.ConsequenceValues[dataPointIndex] : 'N/A';
+                            return val + ' (L' + likelihood + ' × C' + consequence + ')';
+                        }
+                    }
                 }
             };
 
@@ -351,7 +372,7 @@
                 chartInstances.chartProgression.render();
             }
 
-            // Tasks Breakdown Donut Chart
+            // Tasks Breakdown Donut Chart - SMALLER
             var optionsTasks = {
                 series: [
                     dashboardData.tasksBreakdown.Completed || 0,
@@ -361,7 +382,7 @@
                 ],
                 chart: {
                     type: 'donut',
-                    height: 350,
+                    height: 180, // Reduced from 200
                     animations: {
                         enabled: false
                     }
@@ -369,15 +390,34 @@
                 labels: ['Completed', 'In Progress', 'Pending', 'Overdue'],
                 colors: ['#28A745', '#007BFF', '#FFC107', '#DC3545'],
                 legend: {
-                    position: 'bottom'
+                    position: 'bottom',
+                    fontSize: '12px' // Smaller legend font
                 },
                 plotOptions: {
                     pie: {
                         donut: {
-                            size: '70%'
+                            size: '60%' // Smaller donut hole
                         }
                     }
-                }
+                },
+                dataLabels: {
+                    enabled: true,
+                    style: {
+                        fontSize: '10px' // Smaller data labels
+                    }
+                },
+                responsive: [{
+                    breakpoint: 480,
+                    options: {
+                        chart: {
+                            width: 150
+                        },
+                        legend: {
+                            position: 'bottom',
+                            fontSize: '10px'
+                        }
+                    }
+                }]
             };
 
             var chartTasksEl = document.querySelector("#chartTasksBreakdown");
@@ -385,6 +425,45 @@
                 chartInstances.chartTasks = new ApexCharts(chartTasksEl, optionsTasks);
                 chartInstances.chartTasks.render();
             }
+        }
+
+        function initializeThemeToggle() {
+            console.log('Initializing theme toggle...');
+
+            // Wait for DOM to be ready
+            setTimeout(function() {
+                // Load saved theme preference
+                var savedTheme = localStorage.getItem('riskDashboardTheme') || 'light';
+                var modalBody = $('#AuditReportScroll');
+                var themeToggle = $('#themeToggle');
+                var themeLabel = $('#themeLabel');
+
+                console.log('Theme toggle element found:', themeToggle.length > 0);
+
+                if (savedTheme === 'dark') {
+                    modalBody.addClass('dark-mode');
+                    themeToggle.prop('checked', true);
+                    themeLabel.html('<i class="fas fa-sun mr-1"></i> Dark Mode');
+                }
+
+                // Theme toggle switch change handler - Use event delegation on parent
+                $('#AuditReportScroll').off('change', '#themeToggle').on('change', '#themeToggle', function () {
+                    console.log('Theme toggle clicked');
+                    var isChecked = $(this).is(':checked');
+
+                    if (isChecked) {
+                        // Switch to Dark Mode
+                        modalBody.addClass('dark-mode');
+                        themeLabel.html('<i class="fas fa-sun mr-1"></i> Dark Mode');
+                        localStorage.setItem('riskDashboardTheme', 'dark');
+                    } else {
+                        // Switch to Light Mode
+                        modalBody.removeClass('dark-mode');
+                        themeLabel.html('<i class="fas fa-moon mr-1"></i> Light Mode');
+                        localStorage.setItem('riskDashboardTheme', 'light');
+                    }
+                });
+            }, 100);
         }
 
         function initializeExportPrint() {
@@ -395,7 +474,16 @@
 
                 var printWindow = window.open('', '', 'height=800,width=1200');
                 printWindow.document.write('<html><head><title>Risk Detail Dashboard</title>');
-                printWindow.document.write('<style>body { font-family: Arial, sans-serif; }</style>');
+                printWindow.document.write('<style>');
+                printWindow.document.write('body { font-family: Arial, sans-serif; }');
+                printWindow.document.write('.kpi-card { border: 1px solid #ddd; padding: 15px; margin: 10px; display: inline-block; border-radius: 8px; }');
+                printWindow.document.write('.kpi-value { font-size: 2rem; font-weight: bold; }');
+                printWindow.document.write('.kpi-label { font-size: 0.9rem; color: #666; }');
+                printWindow.document.write('.heat-map-table { border-collapse: collapse; margin: 20px auto; }');
+                printWindow.document.write('.heat-map-table td { border: 1px solid #ddd; padding: 10px; text-align: center; }');
+                printWindow.document.write('.task-list-item { border-bottom: 1px solid #eee; padding: 10px; }');
+                printWindow.document.write('h4, h5, h6 { color: #333; margin-top: 20px; }');
+                printWindow.document.write('</style>');
                 printWindow.document.write('</head><body>');
                 printWindow.document.write(printContents.html());
                 printWindow.document.write('</body></html>');
@@ -411,6 +499,38 @@
             $(document).off('click', '#btnPrint').on('click', '#btnPrint', function () {
                 window.print();
             });
+        }
+
+        function refreshCharts() {
+            console.log('Refreshing charts after modal load...');
+
+            try {
+                // Re-render Risk Progression Chart
+                if (chartInstances.chartProgression) {
+                    console.log('Re-rendering Risk Progression chart');
+                    chartInstances.chartProgression.updateOptions({
+                        chart: {
+                            width: '100%'
+                        }
+                    });
+                    chartInstances.chartProgression.render();
+                }
+
+                // Re-render Tasks Breakdown Chart
+                if (chartInstances.chartTasks) {
+                    console.log('Re-rendering Tasks Breakdown chart');
+                    chartInstances.chartTasks.updateOptions({
+                        chart: {
+                            width: '100%'
+                        }
+                    });
+                    chartInstances.chartTasks.render();
+                }
+
+                console.log('Charts refreshed successfully');
+            } catch (error) {
+                console.error('Error refreshing charts:', error);
+            }
         }
     };
 })(jQuery);

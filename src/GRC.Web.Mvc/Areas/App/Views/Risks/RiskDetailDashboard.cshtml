@@ -62,6 +62,112 @@
             font-size: 0.85rem;
             font-weight: 500;
         }
+
+        /* Dark Mode Styles */
+        .dark-mode {
+            background-color: #1a1a2e !important;
+            color: #eee !important;
+        }
+
+        .dark-mode .kpi-card {
+            background-color: #16213e !important;
+            color: #eee !important;
+            box-shadow: 0 2px 4px rgba(255,255,255,0.1);
+        }
+
+        .dark-mode .kpi-card:hover {
+            box-shadow: 0 4px 8px rgba(255,255,255,0.15);
+        }
+
+        .dark-mode .kpi-label {
+            color: #aaa !important;
+        }
+
+        .dark-mode .heat-map-container,
+        .dark-mode .chart-container,
+        .dark-mode .gauge-container {
+            background-color: #16213e !important;
+            color: #eee !important;
+            box-shadow: 0 2px 4px rgba(255,255,255,0.1);
+        }
+
+        .dark-mode .task-list-item {
+            border-bottom-color: #333 !important;
+            color: #eee !important;
+        }
+
+        .dark-mode .task-list-item:hover {
+            background: #0f3460 !important;
+        }
+
+        .dark-mode .card {
+            background-color: #16213e !important;
+            color: #eee !important;
+        }
+
+        .dark-mode .card-body {
+            background-color: #16213e !important;
+        }
+
+        .dark-mode .modal-body {
+            background-color: #1a1a2e !important;
+        }
+
+        .dark-mode h1, .dark-mode h2, .dark-mode h3,
+        .dark-mode h4, .dark-mode h5, .dark-mode h6 {
+            color: #eee !important;
+        }
+
+        .dark-mode small {
+            color: #aaa !important;
+        }
+
+        /* RTL Support */
+        [dir="rtl"] .task-status-badge {
+            margin-left: 0;
+            margin-right: 10px;
+        }
+
+        [dir="rtl"] .btn.ml-2 {
+            margin-left: 0 !important;
+            margin-right: 0.5rem !important;
+        }
+
+        [dir="rtl"] .task-list-item .d-flex {
+            direction: rtl;
+        }
+
+        [dir="rtl"] .text-muted i.fa {
+            margin-left: 5px;
+            margin-right: 0;
+        }
+
+        [dir="rtl"] .kpi-label,
+        [dir="rtl"] .kpi-value,
+        [dir="rtl"] small {
+            text-align: right;
+        }
+
+        [dir="rtl"] .heat-map-container h4,
+        [dir="rtl"] .chart-container h5,
+        [dir="rtl"] .gauge-container h6 {
+            text-align: right;
+        }
+
+        [dir="rtl"] .row.text-center .col-3 {
+            text-align: center !important;
+        }
+
+        [dir="rtl"] .mt-4.text-center {
+            text-align: center !important;
+        }
+
+        /* RTL Dark Mode Combination */
+        [dir="rtl"] .dark-mode .kpi-label,
+        [dir="rtl"] .dark-mode .kpi-value,
+        [dir="rtl"] .dark-mode small {
+            text-align: right;
+        }
     </style>
 }
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("RiskDetailDashboard")))
@@ -73,6 +179,9 @@
     </button>
     <button type="button" class="btn btn-info ml-2" id="btnPrint">
         <i class="fa fa-print"></i> @L("Print")
+    </button>
+    <button type="button" class="btn btn-secondary ml-2" id="btnThemeToggle">
+        <i class="fa fa-moon" id="themeIcon"></i> <span id="themeText">Dark Mode</span>
     </button>
     <div class="col-12">
         <div class="card card-custom gutter-b">
