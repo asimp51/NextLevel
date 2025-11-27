@@ -1,6 +1,6 @@
 (function () {
     $(function () {
-        debugger;
+
         var _$businessImpactsTable = $('#BusinessImpactsTable');
         var _businessImpactsService = abp.services.app.businessImpacts;
 
@@ -34,7 +34,7 @@
             }
             return element.data("DateTimePicker").date().format("YYYY-MM-DDT23:59:59Z");
         }
-        debugger;
+
         var dataTable = _$businessImpactsTable.DataTable({
             paging: true,
             serverSide: true,
@@ -46,8 +46,8 @@
                     return {
                         filter: $('#BusinessImpactsTableFilter').val(),
                         titleFilter: $('#TitleFilterId').val(),
-                        maxNextReviewDateFilter: getMaxDateFilter($('#MaxNextReviewDateFilterId')),
                         minNextReviewDateFilter: getDateFilter($('#MinNextReviewDateFilterId')),
+                        maxNextReviewDateFilter: getMaxDateFilter($('#MaxNextReviewDateFilterId')),
                         methodologyFilter: $('#MethodologyFilterId').val(),
                         purposeFilter: $('#PurposeFilterId').val(),
                         stepsFilter: $('#StepsFilterId').val(),
@@ -59,14 +59,14 @@
 
                 {
                     width: 120,
-                    targets: 6,
+                    targets: 3,
                     data: null,
                     orderable: false,
                     autoWidth: false,
                     defaultContent: '',
                     rowAction: {
-                        cssClass: 'btn btn-brand dropdown-toggle',
-                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
                             {
                                 text: app.localize('Edit'),
@@ -86,17 +86,6 @@
                                 },
                                 action: function (data) {
                                     deleteBusinessImpact(data.record.businessImpact);
-                                }
-                            },
-                            {
-                                text: app.localize('Report'),
-                                iconStyle: 'far fa-edit mr-2',
-                                //visible: function () {
-                                //    return _permissions.edit;
-                                //},
-                                action: function (data) {
-                                    // window.location = "/App/BusinessImpacts/Report/" + data.record.businessImpact.id;
-                                    window.open("/App/BusinessImpacts/Report/" + data.record.businessImpact.id, "_blank");
                                 }
                             }]
                     }
@@ -118,25 +107,36 @@
                     }
 
                 },
+                //{
+                //    targets: 2,
+                //    data: "businessImpact.methodology",
+                //    name: "methodology"
+                //},
+                //{
+                //    targets: 3,
+                //    data: "businessImpact.purpose",
+                //    name: "purpose"
+                //},
+                //{
+                //    targets: 4,
+                //    data: "businessImpact.steps",
+                //    name: "steps"
+                //},
                 {
                     targets: 2,
-                    data: "businessImpact.methodology",
-                    name: "methodology"
-                },
-                {
-                    targets: 3,
-                    data: "businessImpact.purpose",
-                    name: "purpose"
-                },
-                {
-                    targets: 4,
-                    data: "businessImpact.steps",
-                    name: "steps"
-                },
-                {
-                    targets: 5,
                     data: "businessImpact.organizationUnits",
-                    name: "organizationUnits"
+                    name: "organizationUnits",
+                    render: function (organizationUnits) {
+                        if (organizationUnits) {
+                            // Split by comma and create badges for each organization unit
+                            var units = organizationUnits.split(',').map(function (unit) {
+                                return '<span class="badge1 badge-secondary mr-1">' + unit.trim() + '</span>';
+                            });
+                            return units.join('');
+                            2
+                        }
+                        return "";
+                    }
                 }
             ]
         });
@@ -197,3 +197,5 @@
 
     });
 })();
+
+
