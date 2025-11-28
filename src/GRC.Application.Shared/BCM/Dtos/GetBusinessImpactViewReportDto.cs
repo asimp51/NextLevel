@@ -15,6 +15,8 @@ namespace GRC.BCM.Dtos
 
         public List<ObjectiveTblTeamLookupTableDto> BusinessImpactTblTeamList { get; set; }
         public List<TeamDetailDto> BusinessImpactTblTeamMemberList { get; set; }
+        public List<GetBIProcessForEditOutput> BIProcesses { get; set; }
+        
 
     }
 }
