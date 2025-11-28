@@ -319,7 +319,8 @@ namespace GRC.BCM
             var bcMatrix = await _bcMatrixRepository.GetAll().FirstOrDefaultAsync();
 
 
-            return bcMatrix.JsonData;
+            // return bcMatrix.JsonData;
+            return bcMatrix?.JsonData ?? "";
         }
         public async Task<List<string>> GetAllBCCriticality()
         {

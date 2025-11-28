@@ -244,6 +244,9 @@ namespace GRC.Web.Areas.App.Controllers
             GetBusinessImpactForEditOutput getBusinessImpactForEditOutput;
             getBusinessImpactForEditOutput = await _businessImpactsAppService.GetBusinessImpactForEdit(new EntityDto { Id = (int)id });
             var Team = getBusinessImpactForEditOutput.BusinessImpact.Teams != null ? getBusinessImpactForEditOutput.BusinessImpact.Teams.Split(',').Select(item => { int.TryParse(item, out int id); return id; }).ToArray() : null;
+            long[] departemnt = getBusinessImpactForEditOutput.BusinessImpact.Teams != null ? getBusinessImpactForEditOutput.BusinessImpact.OrganizationUnits.Split(',').Select(item => { long.TryParse(item, out long id); return id; }).ToArray() : null;
+            var biprocess = new List<GetBIProcessForEditOutput> { await _biProcessesAppService.GetAllBIProcess(departemnt, null) };
+
             var teamDetails = await _bcPlansAppService.GetTeamDetails(Team);
             var viewModel = new GetBusinessImpactViewReportDto()
             {
@@ -252,7 +255,8 @@ namespace GRC.Web.Areas.App.Controllers
                 OrganizationUnits = getBusinessImpactForEditOutput.BusinessImpact.OrganizationUnits != null ? getBusinessImpactForEditOutput.BusinessImpact.OrganizationUnits.Split(',').Select(item => { long.TryParse(item, out long id); return id; }).ToArray() : null,
                 BusinessImpactTblTeamList = await _businessImpactsAppService.GetAllTblTeamForTableDropdown(),
                 Teams = getBusinessImpactForEditOutput.BusinessImpact.Teams != null ? getBusinessImpactForEditOutput.BusinessImpact.Teams.Split(',').Select(item => { int.TryParse(item, out int id); return id; }).ToArray() : null,
-                BusinessImpactTblTeamMemberList = teamDetails
+                BusinessImpactTblTeamMemberList = teamDetails,
+                BIProcesses = biprocess
             };
             var report = new BusinessImpactAnalysisReport();
             report.DataSource = new List<GetBusinessImpactViewReportDto> { viewModel };

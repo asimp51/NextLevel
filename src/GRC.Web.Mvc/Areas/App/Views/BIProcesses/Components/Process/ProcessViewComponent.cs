@@ -53,7 +53,9 @@ namespace GRC.Web.Areas.App.Views.BIProcesses.Components.Process
                 GetBIProcessForEditOutput getBIProcessForEditOutput;
                 getBIProcessForEditOutput = await _biProcessesAppService.GetProcessForView(Id);
                 var headers = await _biGeneralsAppService.GetAllBCCriticality();
-                var Matrix = JsonConvert.DeserializeObject<List<MatrixData>>(await _biGeneralsAppService.GetBCMatrix());
+            //  var Matrix = JsonConvert.DeserializeObject<List<MatrixData>>(await _biGeneralsAppService.GetBCMatrix());
+               var json = await _biGeneralsAppService.GetBCMatrix();
+               var Matrix = !string.IsNullOrWhiteSpace(json)? JsonConvert.DeserializeObject<List<MatrixData>>(json): new List<MatrixData>();
                 int numberOfColumns = headers.Count; // Based on the number of columns in your result table
 
                 // Find the RTO level (the level where RTO = true)
