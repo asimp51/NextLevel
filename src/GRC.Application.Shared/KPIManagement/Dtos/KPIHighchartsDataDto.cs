@@ -124,6 +124,26 @@ namespace GRC.KPIManagement.Dtos
         /// </summary>
         public List<string> ColorPalette { get; set; }
 
+        /// <summary>
+        /// RAG threshold 1 - Red boundary (e.g., 75%)
+        /// </summary>
+        public decimal? RAG01 { get; set; }
+
+        /// <summary>
+        /// RAG threshold 2 - Red→Amber boundary (e.g., 90%)
+        /// </summary>
+        public decimal? RAG02 { get; set; }
+
+        /// <summary>
+        /// RAG threshold 3 - Amber→Green boundary (e.g., 100%)
+        /// </summary>
+        public decimal? RAG03 { get; set; }
+
+        /// <summary>
+        /// RAG threshold 4 - Green upper limit (e.g., 110%)
+        /// </summary>
+        public decimal? RAG04 { get; set; }
+
         public KPIHighchartsDataDto()
         {
             Series = new List<HighchartsSeriesDto>();

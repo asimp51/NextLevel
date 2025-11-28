@@ -198,8 +198,9 @@ namespace GRC.KPIManagement.Exporting
                         : 0;
                     var targetValue = kpi.TargetValue ?? 0;
                     var achievement = targetValue > 0 ? (latestValue / targetValue * 100) : 0;
-                    var statusBadge = achievement >= 100 ? "badge-success" : (achievement >= 80 ? "badge-warning" : "badge-danger");
-                    var statusText = achievement >= 100 ? "On Target" : (achievement >= 80 ? "Near Target" : "Below Target");
+
+                    // ✅ FIX: Use actual KPI RAG thresholds instead of hardcoded values
+                    var (statusBadge, statusText) = GetRAGStatusBadge(achievement, kpi.RAG01, kpi.RAG02, kpi.RAG03, kpi.RAG04);
 
                     // Create hyperlink for KPI name if base URL provided
                     var kpiNameDisplay = !string.IsNullOrEmpty(input.BaseUrl)
@@ -264,8 +265,9 @@ namespace GRC.KPIManagement.Exporting
                             : 0;
                         var target = kpi.TargetValue ?? 0;
                         var achievement = target > 0 ? (actual / target * 100) : 0;
-                        var statusClass = achievement >= 100 ? "badge-success" : (achievement >= 80 ? "badge-warning" : "badge-danger");
-                        var statusText = achievement >= 100 ? "Achieved" : (achievement >= 80 ? "Near Target" : "Below Target");
+
+                        // ✅ FIX: Use actual KPI RAG thresholds instead of hardcoded values
+                        var (statusClass, statusText) = GetRAGStatusBadge(achievement, kpi.RAG01, kpi.RAG02, kpi.RAG03, kpi.RAG04);
 
                         html.Append("<tr>");
                         html.Append($"<td>{categories[i]}</td>");
@@ -373,6 +375,32 @@ namespace GRC.KPIManagement.Exporting
                 default:
                     return $"{value:N2} {metric}";
             }
+        }
+
+        /// <summary>
+        /// Get RAG status badge class and text based on actual KPI RAG thresholds
+        /// </summary>
+        private (string badgeClass, string statusText) GetRAGStatusBadge(decimal achievement, decimal? rag01, decimal? rag02, decimal? rag03, decimal? rag04)
+        {
+            // ✅ CORRECT RAG LOGIC (Only 3 colors: Red, Amber, Green)
+            // RAG01 = Red threshold (e.g., 75%)
+            // RAG02 = Red→Amber boundary (e.g., 90%)
+            // RAG03 = Amber→Green boundary (e.g., 100%)
+            // RAG04 = Green upper limit (not used for color, still Green)
+
+            var r1 = rag01 ?? 0;
+            var r2 = rag02 ?? 75;
+            var r3 = rag03 ?? 90;
+
+            if (achievement < r1)
+                return ("badge-danger", "Below Target");    // Red
+            if (achievement < r2)
+                return ("badge-warning", "Near Target");    // Amber
+            if (achievement < r3)
+                return ("badge-success", "On Target");      // Green
+
+            // RAG03 and above (including RAG04 range) = Green
+            return ("badge-success", "Achieved");           // Green
         }
     }
 }

@@ -138,7 +138,7 @@ namespace GRC.Common
         {
             if(input.RiskId!=null)
             {
-                await _kpiRiskRepository.HardDeleteAsync(c => c.RiskId == input.RiskId);
+              //  await _kpiRiskRepository.HardDeleteAsync(c => c.RiskId == input.RiskId);
 
                 foreach (var itm in input.KPIIds)
                 {
@@ -155,7 +155,7 @@ namespace GRC.Common
             }
             else if(input.KPIId!=null)
             {
-                await _kpiRiskRepository.HardDeleteAsync(c => c.KPIId == input.KPIId);
+            //    await _kpiRiskRepository.HardDeleteAsync(c => c.KPIId == input.KPIId);
 
                 foreach (var itm in input.KPIIds)
                 {

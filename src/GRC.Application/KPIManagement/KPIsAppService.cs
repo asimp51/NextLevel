@@ -428,7 +428,7 @@ namespace GRC.KPIManagement
                 }
 
                 // Determine RAG status
-                var ragStatus = GetRAGStatus(currentValue, targetValue, o.RAG01, o.RAG02, o.RAG03);
+                var ragStatus = GetRAGStatus(currentValue, targetValue, o.RAG01, o.RAG02, o.RAG03, o.RAG04);
 
                 // Prepare chart data (last 24 entries for detailed chart)
                 var chartData = o.KPIEntries
@@ -496,16 +496,25 @@ namespace GRC.KPIManagement
                 .FirstOrDefault()?.DataValue;
         }
 
-        private string GetRAGStatus(decimal? currentValue, decimal? targetValue, decimal? rag01, decimal? rag02, decimal? rag03)
+        private string GetRAGStatus(decimal? currentValue, decimal? targetValue, decimal? rag01, decimal? rag02, decimal? rag03, decimal? rag04)
         {
-            if (!currentValue.HasValue || !targetValue.HasValue) return "Gray";
+            // ✅ FIX: Check for NULL and ZERO targetValue to prevent division by zero
+            if (!currentValue.HasValue || !targetValue.HasValue || targetValue.Value == 0)
+                return "Gray";
 
             var achievement = (currentValue.Value / targetValue.Value) * 100;
 
-            if (rag01.HasValue && achievement <= rag01) return "Red";
-            if (rag02.HasValue && achievement <= rag02) return "Amber";
-            if (rag03.HasValue && achievement <= rag03) return "Green";
+            // ✅ CORRECT RAG LOGIC:
+            // RAG01 = Red threshold (e.g., 75%)
+            // RAG02 = Red→Amber boundary (e.g., 90%)
+            // RAG03 = Amber→Green boundary (e.g., 100%)
+            // RAG04 = Green upper limit (e.g., 110%)
 
+            // Only 3 colors: Red, Amber, Green
+            if (achievement < (rag01 ?? 0)) return "Red";                          // Below RAG01 = Red
+            if (achievement < (rag02 ?? 75)) return "Amber";                       // RAG01 to RAG02 = Amber
+            if (achievement < (rag03 ?? 90)) return "Green";                       // RAG02 to RAG03 = Green
+            // RAG03 and above (including RAG04 range) = Green
             return "Green";
         }
 
@@ -1294,31 +1303,51 @@ namespace GRC.KPIManagement
          return Convert.ToDecimal(e.Evaluate());                                                                                                                                                            
      }
 
-        public async Task<RAGStatus> CalculateRAGStatus(KPI kpi, decimal currentValue)                                                                                                                                     
-     {                                                                                                                                                                                                      
-         var percentage = await CalculatePerformancePercentage(kpi, currentValue);                                                                                                                                
-                                                                                                                                                                                                            
-         if (percentage >= kpi.RAG04) return RAGStatus.Excellent;  // Blue                                                                                                                                  
-         if (percentage >= kpi.RAG03) return RAGStatus.Green;      // Green                                                                                                                                 
-         if (percentage >= kpi.RAG02) return RAGStatus.Amber;      // Amber                                                                                                                                 
-         return RAGStatus.Red;                                     // Red                                                                                                                                   
-     }                                                                                                                                                                                                      
-                                                                                                                                                                                                            
-     private async Task<decimal> CalculatePerformancePercentage(KPI kpi, decimal currentValue)                                                                                                                          
-     {                                                                                                                                                                                                      
-         if (kpi.TargetValue == 0) return 0;                                                                                                                                                                
-                                                                                                                                                                                                            
-         if (kpi.Direction == (int) KPIDirection.HigherIsBetter)                                                                                                                                             
-         {                                                                                                                                                                                                  
-             // Higher is better: 80/100 = 80%                                                                                                                                                              
-             return (currentValue / kpi.TargetValue.Value) * 100;                                                                                                                                           
-         }                                                                                                                                                                                                  
-         else                                                                                                                                                                                               
-         {                                                                                                                                                                                                  
-             // Lower is better: 80/100 = 20% performance (100-80)                                                                                                                                          
-             return (1 - (currentValue / kpi.TargetValue.Value)) * 100;                                                                                                                                     
-         }                                                                                                                                                                                                  
-     }                                                                                                                                                                                                      
+        public async Task<RAGStatus> CalculateRAGStatus(KPI kpi, decimal currentValue)
+        {
+            var percentage = await CalculatePerformancePercentage(kpi, currentValue);
+
+            // Handle null or missing RAG thresholds with defaults
+            var rag01 = kpi.RAG01 ?? 0;      // Red threshold (default 0%)
+            var rag02 = kpi.RAG02 ?? 75;     // Red→Amber boundary (default 75%)
+            var rag03 = kpi.RAG03 ?? 90;     // Amber→Green boundary (default 90%)
+            var rag04 = kpi.RAG04 ?? 100;    // Green upper limit (default 100%)
+
+            // ✅ CORRECT RAG LOGIC (Only 3 colors: Red, Amber, Green)
+            // RAG01 = Red threshold (e.g., 75%)
+            // RAG02 = Red→Amber boundary (e.g., 90%)
+            // RAG03 = Amber→Green boundary (e.g., 100%)
+            // RAG04 = Green upper limit (e.g., 110%) - still Green
+
+            if (percentage < rag01) return RAGStatus.Red;      // Below RAG01 = Red
+            if (percentage < rag02) return RAGStatus.Amber;    // RAG01 to RAG02 = Amber
+            if (percentage < rag03) return RAGStatus.Green;    // RAG02 to RAG03 = Green
+            // RAG03 and above (including RAG04 range) = Green
+            return RAGStatus.Green;
+        }
+
+        private async Task<decimal> CalculatePerformancePercentage(KPI kpi, decimal currentValue)
+        {
+            // Handle null or zero target value - return 0% (will result in Red status)
+            if (!kpi.TargetValue.HasValue || kpi.TargetValue.Value == 0)
+            {
+                Logger.Warn($"KPI {kpi.Id} has no target value or target is zero. Returning 0% performance.");
+                return 0;
+            }
+
+            if (kpi.Direction == (int)KPIDirection.HigherIsBetter)
+            {
+                // Higher is better: 80/100 = 80%
+                return (currentValue / kpi.TargetValue.Value) * 100;
+            }
+            else
+            {
+                // Lower is better: 80/100 = 20% performance (100-80)
+                // Prevent negative percentages when currentValue > TargetValue
+                var result = (1 - (currentValue / kpi.TargetValue.Value)) * 100;
+                return result < 0 ? 0 : result;
+            }
+        }                                                                                                                                                                                                      
  
     public enum KPIDirection                                                                                                                                                                                   
  {                                                                                                                                                                                                          
@@ -2742,7 +2771,12 @@ namespace GRC.KPIManagement
             ShowAverage = input.ShowAverage,
             ShowDataLabels = input.ShowDataLabels,
             EnableDrilldown = true,
-            EnableExport = true
+            EnableExport = true,
+            // ✅ FIX: Add RAG thresholds for report generation
+            RAG01 = kpi.RAG01,
+            RAG02 = kpi.RAG02,
+            RAG03 = kpi.RAG03,
+            RAG04 = kpi.RAG04
         };
 
         // Get KPI entries based on frequency and date range
@@ -2750,6 +2784,9 @@ namespace GRC.KPIManagement
 
         // Build series data
         result.Series = BuildHighchartsSeries(entries, kpi, input);
+
+        // ✅ FIX: Build Categories (date labels) for charts and reports
+        result.Categories = BuildCategories(entries, input.Frequency);
 
         // Calculate average if requested
         if (input.ShowAverage && entries.Any())
@@ -2778,6 +2815,8 @@ namespace GRC.KPIManagement
     /// </summary>
     private async Task<List<KPIEntry>> GetKPIEntriesForChartV2(GetKPIChartDataV2Input input)
     {
+        var kpi = await _kpiRepository.GetAsync(input.KPIId);
+
         var query = _kpiEntryRepository.GetAll()
             .Where(e => e.KPIId == input.KPIId);
 
@@ -2797,11 +2836,12 @@ namespace GRC.KPIManagement
             query = ApplyDrilldownFilterV2(query, input.DrilldownLevel, input.DrilldownContext.Value);
         }
 
-        // Apply frequency filter
-        if (!string.IsNullOrEmpty(input.Frequency))
-        {
-            query = query.Where(e => e.Frequency == input.Frequency);
-        }
+        // ❌ REMOVED: Strict frequency filter that was causing empty results
+        // The old code filtered: query.Where(e => e.Frequency == input.Frequency)
+        // This caused 0.00% results when report frequency didn't match entry frequency
+
+        // ✅ NEW: Get ALL entries regardless of stored frequency, then aggregate below
+        // This allows Daily entries to be aggregated into Monthly/Quarterly views
 
         // Apply user filter
         if (!string.IsNullOrEmpty(input.UserIds))
@@ -2810,9 +2850,178 @@ namespace GRC.KPIManagement
             query = query.Where(e => e.CreatorUserId.HasValue && userIds.Contains((int)e.CreatorUserId.Value));
         }
 
-        return await query
+        var allEntries = await query
             .OrderBy(e => e.EntryDate)
             .ToListAsync();
+
+        // ✅ NEW: Aggregate entries based on requested frequency
+        if (!string.IsNullOrEmpty(input.Frequency) && allEntries.Any())
+        {
+            return AggregateEntriesByFrequency(allEntries, input.Frequency, kpi.Aggregated);
+        }
+
+        return allEntries;
+    }
+
+    /// <summary>
+    /// Aggregate KPI entries to the requested frequency
+    /// Handles frequency conversion: Daily → Weekly → Monthly → Quarterly → Yearly
+    /// </summary>
+    private List<KPIEntry> AggregateEntriesByFrequency(List<KPIEntry> entries, string targetFrequency, int? aggregationMethod)
+    {
+        if (!entries.Any()) return entries;
+
+        // Map frequency strings to grouping logic
+        // C# 8.0 compatible - using if statements instead of 'or' pattern
+        List<KPIEntry> groupedEntries;
+
+        if (targetFrequency == "Daily" || targetFrequency == "D")
+        {
+            groupedEntries = entries; // No aggregation needed for daily
+        }
+        else if (targetFrequency == "Weekly" || targetFrequency == "W")
+        {
+            groupedEntries = entries
+                .GroupBy(e => new { Year = e.EntryDate.Year, Week = GetWeekOfYear(e.EntryDate) })
+                .Select(g => CreateAggregatedEntry(g.ToList(), g.Key.Year, g.Key.Week, aggregationMethod))
+                .ToList();
+        }
+        else if (targetFrequency == "Monthly" || targetFrequency == "M")
+        {
+            groupedEntries = entries
+                .GroupBy(e => new { e.EntryDate.Year, e.EntryDate.Month })
+                .Select(g => CreateAggregatedEntry(g.ToList(), g.Key.Year, g.Key.Month, aggregationMethod))
+                .ToList();
+        }
+        else if (targetFrequency == "Quarterly" || targetFrequency == "Q")
+        {
+            groupedEntries = entries
+                .GroupBy(e => new { e.EntryDate.Year, Quarter = (e.EntryDate.Month - 1) / 3 + 1 })
+                .Select(g => CreateAggregatedEntry(g.ToList(), g.Key.Year, g.Key.Quarter, aggregationMethod))
+                .ToList();
+        }
+        else if (targetFrequency == "Yearly" || targetFrequency == "Y")
+        {
+            groupedEntries = entries
+                .GroupBy(e => e.EntryDate.Year)
+                .Select(g => CreateAggregatedEntry(g.ToList(), g.Key, null, aggregationMethod))
+                .ToList();
+        }
+        else
+        {
+            groupedEntries = entries; // Unknown frequency, return as-is
+        }
+
+        return groupedEntries;
+    }
+
+    /// <summary>
+    /// Create aggregated entry from a group of entries
+    /// </summary>
+    private KPIEntry CreateAggregatedEntry(List<KPIEntry> group, int year, int? period, int? aggregationMethod)
+    {
+        if (!group.Any()) return null;
+
+        // Calculate aggregated value based on aggregation method
+        decimal? aggregatedValue = aggregationMethod switch
+        {
+            1 => group.Sum(e => e.DataValue ?? 0),              // Sum
+            2 => group.Average(e => e.DataValue ?? 0),          // Average
+            3 => group.OrderByDescending(e => e.EntryDate)      // Last
+                      .First().DataValue,
+            4 => group.Max(e => e.DataValue ?? 0),              // Maximum
+            5 => group.Min(e => e.DataValue ?? 0),              // Minimum
+            _ => group.Average(e => e.DataValue ?? 0)           // Default: Average
+        };
+
+        decimal? aggregatedTarget = group.Average(e => e.TargetValue ?? 0);
+
+        // Use the first entry as template
+        var template = group.First();
+
+        // Determine representative date for the period
+        DateTime representativeDate;
+        if (period.HasValue)
+        {
+            representativeDate = new DateTime(year, period.Value, 1);
+        }
+        else
+        {
+            representativeDate = new DateTime(year, 1, 1);
+        }
+
+        return new KPIEntry
+        {
+            Id = template.Id,
+            KPIId = template.KPIId,
+            EntryDate = representativeDate,
+            DataValue = aggregatedValue,
+            TargetValue = aggregatedTarget,
+            Frequency = template.Frequency,
+            CreatorUserId = template.CreatorUserId,
+            TenantId = template.TenantId
+        };
+    }
+
+    /// <summary>
+    /// Get ISO week number for a date
+    /// </summary>
+    private int GetWeekOfYear(DateTime date)
+    {
+        var culture = System.Globalization.CultureInfo.CurrentCulture;
+        var calendar = culture.Calendar;
+        var weekRule = culture.DateTimeFormat.CalendarWeekRule;
+        var firstDayOfWeek = culture.DateTimeFormat.FirstDayOfWeek;
+
+        return calendar.GetWeekOfYear(date, weekRule, firstDayOfWeek);
+    }
+
+    /// <summary>
+    /// Build category labels (X-axis labels) for charts and reports
+    /// Returns formatted date strings based on frequency
+    /// </summary>
+    private List<string> BuildCategories(List<KPIEntry> entries, string frequency)
+    {
+        if (!entries.Any()) return new List<string>();
+
+        var categories = new List<string>();
+
+        foreach (var entry in entries)
+        {
+            string label;
+
+            if (frequency == "Daily" || frequency == "D")
+            {
+                label = entry.EntryDate.ToString("MMM dd, yyyy"); // "Aug 15, 2025"
+            }
+            else if (frequency == "Weekly" || frequency == "W")
+            {
+                var weekNum = GetWeekOfYear(entry.EntryDate);
+                label = $"Week {weekNum}, {entry.EntryDate.Year}"; // "Week 32, 2025"
+            }
+            else if (frequency == "Monthly" || frequency == "M")
+            {
+                label = entry.EntryDate.ToString("MMM yyyy"); // "Aug 2025"
+            }
+            else if (frequency == "Quarterly" || frequency == "Q")
+            {
+                var quarter = (entry.EntryDate.Month - 1) / 3 + 1;
+                label = $"Q{quarter} {entry.EntryDate.Year}"; // "Q3 2025"
+            }
+            else if (frequency == "Yearly" || frequency == "Y")
+            {
+                label = entry.EntryDate.Year.ToString(); // "2025"
+            }
+            else
+            {
+                // Default to month/year
+                label = entry.EntryDate.ToString("MMM yyyy");
+            }
+
+            categories.Add(label);
+        }
+
+        return categories;
     }
 
     /// <summary>
