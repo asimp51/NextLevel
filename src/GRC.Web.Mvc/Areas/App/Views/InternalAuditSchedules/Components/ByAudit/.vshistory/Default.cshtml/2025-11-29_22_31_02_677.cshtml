@@ -1,0 +1,482 @@
+﻿@using ChartJSCore.Models;
+@using Newtonsoft.Json;
+
+@{
+    var f1 = ViewBag.C;
+    var f2 = ViewBag.N;
+    bool IsList = ViewBag.IsList;
+    var ByAuditData = ViewBag.AuditCountField == null ? null : JsonConvert.DeserializeObject(ViewBag.AuditCountField);
+    var AuditCount = ViewBag.AuditCount == null ? null : JsonConvert.DeserializeObject(ViewBag.AuditCount);
+    var Checklist = ViewBag.Checklist;
+    var ChecklistType = ViewBag.ChecklistType;
+    var Team = ViewBag.Auditor;
+
+}
+@if (IsList)
+{
+    <style>
+        .tree-container {
+            max-height: 500px;
+            overflow-y: auto;
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+            padding: 10px;
+        }
+
+        .card-header {
+            font-weight: bold;
+        }
+
+        .clause-header {
+            background-color: #0d6efd !important;
+        }
+
+        .department-header {
+            background-color: #198754 !important;
+        }
+
+        .summary-card {
+            margin-top: 20px;
+        }
+
+        .jstree-icon {
+            color: #6c757d;
+        }
+
+        .jstree-clicked {
+            background: #e7f4ff !important;
+            box-shadow: inset 0 0 1px #ccc;
+        }
+    </style>
+
+    if(ByAuditData == null)
+    {
+        <ul class="nav nav-tabs" role="tablist">
+            <li class="nav-item">
+                <a class="nav-link active" data-toggle="tab" href="#tab_direction-1" role="tab">
+                    <i class="fal fa-home text-success"></i>
+                    <span class="hidden-sm-down ml-1">Dashboard</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-toggle="tab" href="#tab_direction-2" role="tab">
+                    <i class="fal fa-tree text-primary"></i>
+                    <span class="hidden-sm-down ml-1">Checklist Tree</span>
+                </a>
+            </li>
+           
+        </ul>
+        <div class="tab-content p-3">
+            <div class="tab-pane fade active show" id="tab_direction-1" role="tabpanel">
+                <div class="row ml-6 mt-5">
+                    <h6 class="ui-sortable-handle ml-3">@L("OverallCompliance")</h6>
+
+                    <div class="col-2 col-xl-2 d-sm-flex align-items-center">
+                        <div class="p-2 mr-1 bg-fusion-200 rounded">
+                            <span class="peity-bar" data-peity="{&quot;fill&quot;: [&quot;#fff&quot;], &quot;width&quot;: 20, &quot;height&quot;: 20 }" style="display: none;">3,4,3,5</span><svg class="peity" height="20" width="20"><rect data-value="3" fill="#fff" x="0.54" y="10.8" width="4.32" height="16.2"></rect><rect data-value="4" fill="#fff" x="5.94" y="5.399999999999999" width="4.319999999999999" height="21.6"></rect><rect data-value="3" fill="#fff" x="11.34" y="10.8" width="4.32" height="16.2"></rect><rect data-value="5" fill="#fff" x="16.740000000000002" y="0" width="4.319999999999997" height="27"></rect></svg>
+                        </div>
+                        <div>
+                            <label class="fs-sm mb-0">Compliant</label>
+                            <h4 class="font-weight-bold mb-0">0 %</h4>
+                        </div>
+                    </div>
+                    <div class="col-2 col-xl-2 d-sm-flex align-items-center">
+                        <div class="p-2 mr-1 bg-fusion-200 rounded">
+                            <span class="peity-bar" data-peity="{&quot;fill&quot;: [&quot;#fff&quot;], &quot;width&quot;: 20, &quot;height&quot;: 20 }" style="display: none;">3,4,5,8</span><svg class="peity" height="20" width="20"><rect data-value="3" fill="#fff" x="0.54" y="16.875" width="4.32" height="10.125"></rect><rect data-value="4" fill="#fff" x="5.94" y="13.5" width="4.319999999999999" height="13.5"></rect><rect data-value="5" fill="#fff" x="11.34" y="10.125" width="4.32" height="16.875"></rect><rect data-value="8" fill="#fff" x="16.740000000000002" y="0" width="4.319999999999997" height="27"></rect></svg>
+                        </div>
+                        <div>
+                            <label class="fs-sm mb-0" style="white-space:nowrap">Non Compliant</label>
+                            <h4 class="font-weight-bold mb-0">0 %</h4>
+                        </div>
+                    </div>
+                    <div class="col-8 col-xl-10 align-items-center mt-3">
+                        <div id="panel-5" class="" role="widget">
+                            <div class="" role="heading">
+                                <h6 class="ui-sortable-handle ml-1">@L("AuditTeam")</h6>
+                            </div>
+
+
+                            <div class="mb-g">
+                                <div class="row row-grid no-gutters">
+                                    @foreach (var itm in Team)
+                                    {
+                                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + @itm.Id + "&profilePictureId=" + @itm.ProfilePictureId;
+
+                                        <div class="col-2">
+                                            <a href="javascript:void(0);" class="text-center p-3 d-flex flex-column hover-highlight">
+                                                <span class="profile-image rounded-circle d-block m-auto" style="background-image: url('@profilePicture'); background-size: cover;"></span>
+                                                <span class="d-block text-truncate text-muted fs-xs mt-1">@itm.FullName</span>
+                                            </a>
+                                        </div>
+                                    }
+
+
+
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            <div class="tab-pane fade" id="tab_direction-2" role="tabpanel">
+
+                @if (Checklist != null)
+                {
+                    <div class="card">
+                        <div class="card-header @(ChecklistType == "clause" ? "clause-header" : "department-header") text-white">
+                            <h5 class="mb-0">
+                                <i class="fa fa-check-circle me-2"></i>
+                                @(ChecklistType == "clause" ? "Clause Checklist" : "Department Checklist")
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="tree-container">
+                                <div id="checklist-tree"></div>
+                            </div>
+                            <div class="action-buttons">
+                                <button type="button" id="select-all-btn" class="btn btn-outline-primary btn-sm">
+                                    <i class="fa fa-check-square me-1"></i>Select All
+                                </button>
+                                <button type="button" id="deselect-all-btn" class="btn btn-outline-secondary btn-sm">
+                                    <i class="fa fa-square me-1"></i>Deselect All
+                                </button>
+                                <button type="button" id="get-selected-btn" class="btn btn-success btn-sm">
+                                    <i class="fa fa-list me-1"></i>Get Selected Questions
+                                </button>
+                                <span class="float-end text-muted">
+                                    <span id="selected-count">0</span> questions selected
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <script>
+                        $(document).ready(function() {
+                            initializeChecklistTree();
+                        });
+
+                        function initializeChecklistTree() {
+                            var treeData = [];
+                            var checklistType = '@ChecklistType';
+
+                            @if (ChecklistType == "clause")
+                            {
+                                    <text>
+                                    @foreach (var clause in Checklist.Clauses)
+                                    {
+                                            <text>
+                                            var clauseNode = {
+                                                id: '@clause.Id',
+                                                text: '@Html.Raw(clause.MainClause)',
+                                                children: []
+                                            };
+
+                                            @foreach (var subClause in clause.SubClauses)
+                                            {
+                                                    <text>
+                                                    var subClauseNode = {
+                                                        id: '@subClause.Id',
+                                                        text: '@Html.Raw(subClause.SubClauseText)',
+                                                        children: []
+                                                    };
+
+                                                    @foreach (var question in subClause.Questions)
+                                                    {
+                                                            <text>
+                                                            subClauseNode.children.push({
+                                                                id: '@question.Id',
+                                                                text: '@Html.Raw(question.QuestionText)',
+                                                                type: 'question',
+                                                                questionGuid: '@question.Id',
+                                                                state: {
+                                                                    selected: @question.IsClauseSelected.ToString().ToLower()
+                                                                }
+                                                            });
+                                                            </text>
+                                                    }
+
+                                                    clauseNode.children.push(subClauseNode);
+                                                    </text>
+                                            }
+
+                                            treeData.push(clauseNode);
+                                            </text>
+                                    }
+                                    </text>
+                            }
+                            else
+                            {
+                                    <text>
+                                    @foreach (var department in Checklist.Departments)
+                                    {
+                                            <text>
+                                            var departmentNode = {
+                                                id: 'dept-@department.DepartmentId',
+                                                text: '@department.DepartmentName',
+                                                children: []
+                                            };
+
+                                            @foreach (var process in department.Processes)
+                                            {
+                                                    <text>
+                                                    var processNode = {
+                                                        id: 'process-@process.ProcessId',
+                                                        text: '@process.ProcessName',
+                                                        children: []
+                                                    };
+
+                                                    @foreach (var question in process.Questions)
+                                                    {
+                                                            <text>
+                                                            processNode.children.push({
+                                                                id: '@question.Id',
+                                                                text: '@Html.Raw(question.QuestionText)',
+                                                                type: 'question',
+                                                                questionGuid: '@question.Id',
+                                                                state: {
+                                                                    selected: false
+                                                                }
+                                                            });
+                                                            </text>
+                                                    }
+
+                                                    departmentNode.children.push(processNode);
+                                                    </text>
+                                            }
+
+                                            treeData.push(departmentNode);
+                                            </text>
+                                    }
+                                    </text>
+                            }
+
+                            $('#checklist-tree').jstree({
+                                'core': {
+                                    'data': treeData,
+                                    'themes': {
+                                        'responsive': false,
+                                        'variant': 'large'
+                                    }
+                                },
+                                'types': {
+                                    'default': {
+                                        'icon': 'fa fa-folder text-warning'
+                                    },
+                                    'question': {
+                                        'icon': 'fa fa-question-circle text-info'
+                                    }
+                                },
+                                'checkbox': {
+                                    'keep_selected_style': false,
+                                    'three_state': false,
+                                    'cascade': ''
+                                },
+                                'plugins': ['checkbox', 'types']
+                            });
+
+                            // Event handlers
+                            $('#checklist-tree').on('changed.jstree', function(e, data) {
+                                updateSelectedCount();
+                            });
+
+                            $('#select-all-btn').click(function() {
+                                $('#checklist-tree').jstree().check_all();
+                            });
+
+                            $('#deselect-all-btn').click(function() {
+                                $('#checklist-tree').jstree().uncheck_all();
+                            });
+
+                            $('#get-selected-btn').click(function() {
+                                getSelectedQuestions();
+                            });
+
+                            // Initial count
+                            updateSelectedCount();
+                        }
+
+                        function updateSelectedCount() {
+                            var selectedNodes = $('#checklist-tree').jstree().get_checked(true);
+                            var questionCount = selectedNodes.filter(function(node) {
+                                return node.original && node.original.type === 'question';
+                            }).length;
+
+                            $('#selected-count').text(questionCount);
+                        }
+
+                        function getSelectedQuestions() {
+                            var selectedNodes = $('#checklist-tree').jstree().get_checked(true);
+                            var questions = [];
+
+                            selectedNodes.forEach(function(node) {
+                                if (node.original && node.original.type === 'question') {
+                                    questions.push({
+                                        id: node.id,
+                                        text: node.text,
+                                        questionGuid: node.original.questionGuid
+                                    });
+                                }
+                            });
+
+                            if (questions.length === 0) {
+                                abp.message.warn('No questions selected');
+                                return;
+                            }
+
+                            console.log('Selected Questions:', questions);
+                            abp.message.info('Selected ' + questions.length + ' questions. Check console for details.');
+
+                            // You can process the selected questions here
+                            // For example: send to server, display in modal, etc.
+                        }
+                    </script>
+                }
+                else
+                {
+                    <div class="alert alert-warning">
+                        <i class="fa fa-exclamation-triangle me-2"></i>
+                        No checklist data available.
+                    </div>
+                }
+            </div>
+        </div>
+
+
+     
+    }
+    else
+    {
+
+        <ul class="nav nav-tabs" role="tablist">
+            <li class="nav-item">
+                <a class="nav-link active" data-toggle="tab" href="#tab_direction-1" role="tab">
+                    <i class="fal fa-home text-success"></i>
+                    <span class="hidden-sm-down ml-1">Dashboard</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-toggle="tab" href="#tab_direction-2" role="tab">
+                    <i class="fal fa-user text-primary"></i>
+                    <span class="hidden-sm-down ml-1">Checklist Tree</span>
+                </a>
+            </li>
+
+        </ul>
+        <div class="tab-content p-3">
+            <div class="tab-pane fade active show" id="tab_direction-1" role="tabpanel">
+                <div class="row ml-6 mt-5">
+                    <h6 class="ui-sortable-handle ml-3">@L("OverallCompliance")</h6>
+
+                    <div class="col-2 col-xl-1 d-sm-flex align-items-center">
+                        <div class="p-2 mr-1 bg-success-300 rounded">
+                            <span class="peity-bar" data-peity="{&quot;fill&quot;: [&quot;#fff&quot;], &quot;width&quot;: 20, &quot;height&quot;: 20 }" style="display: none;">3,4,3,5</span><svg class="peity" height="20" width="20"><rect data-value="3" fill="#fff" x="0.54" y="10.8" width="4.32" height="16.2"></rect><rect data-value="4" fill="#fff" x="5.94" y="5.399999999999999" width="4.319999999999999" height="21.6"></rect><rect data-value="3" fill="#fff" x="11.34" y="10.8" width="4.32" height="16.2"></rect><rect data-value="5" fill="#fff" x="16.740000000000002" y="0" width="4.319999999999997" height="27"></rect></svg>
+                        </div>
+                        <div>
+                            <label class="fs-sm mb-0">Compliant</label>
+                            <h4 class="font-weight-bold mb-0">@f1 %</h4>
+                        </div>
+                    </div>
+                    <div class="col-2 col-xl-1 d-sm-flex align-items-center">
+                        <div class="p-2 mr-1 bg-danger-200 rounded">
+                            <span class="peity-bar" data-peity="{&quot;fill&quot;: [&quot;#fff&quot;], &quot;width&quot;: 20, &quot;height&quot;: 20 }" style="display: none;">3,4,5,8</span><svg class="peity" height="20" width="20"><rect data-value="3" fill="#fff" x="0.54" y="16.875" width="4.32" height="10.125"></rect><rect data-value="4" fill="#fff" x="5.94" y="13.5" width="4.319999999999999" height="13.5"></rect><rect data-value="5" fill="#fff" x="11.34" y="10.125" width="4.32" height="16.875"></rect><rect data-value="8" fill="#fff" x="16.740000000000002" y="0" width="4.319999999999997" height="27"></rect></svg>
+                        </div>
+                        <div>
+                            <label class="fs-sm mb-0" style="white-space:nowrap">Non Compliant</label>
+                            <h4 class="font-weight-bold mb-0">@f2 %</h4>
+                        </div>
+                    </div>
+                    <div class="col-8 col-xl-10 align-items-center mt-3">
+                        <div id="panel-5" class="" role="widget">
+                            <div class="" role="heading">
+                                <h6 class="ui-sortable-handle ml-1">@L("AuditTeam")</h6>
+                            </div>
+
+
+                            <div class="mb-g">
+                                <div class="row row-grid no-gutters">
+                                    @foreach (var itm in Team)
+                                    {
+                                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + @itm.Id + "&profilePictureId=" + @itm.ProfilePictureId;
+
+                                        <div class="col-2">
+                                            <a href="javascript:void(0);" class="text-center p-3 d-flex flex-column hover-highlight">
+                                                <span class="profile-image rounded-circle d-block m-auto" style="background-image: url('@profilePicture'); background-size: cover;"></span>
+                                                <span class="d-block text-truncate text-muted fs-xs mt-1">@itm.FullName</span>
+                                            </a>
+                                        </div>
+                                    }
+
+
+
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            <div class="tab-pane fade" id="tab_direction-2" role="tabpanel">
+                Food truck fixie locavore, accusamus mcsweeney's marfa nulla single-origin coffee squid. Exercitation +1 labore velit, blog sartorial PBR leggings next level wes anderson artisan four loko farm-to-table craft beer twee. Qui photo booth letterpress, commodo enim craft beer mlkshk aliquip jean shorts ullamco ad vinyl cillum PBR. Homo nostrud organic.
+            </div>
+
+        </div>
+   
+
+    }
+}
+else
+{
+    <div class="row">
+        <div class="col-lg-12">
+
+
+            <div id="pieChart"></div>
+
+        </div>
+
+    </div>
+    <script type="text/javascript">
+       var options41 = {
+          series: @Html.Raw(AuditCount),
+          chart: {
+          height: 350,
+          type: 'pie',
+        },
+         title: {
+          text: "Overall Compliance"
+        },
+        labels: @Html.Raw(ByAuditData),
+        responsive: [{
+         breakpoint: 400,
+          options: {
+            chart: {
+              width: 300
+            },
+            legend: {
+              position: 'right'
+            }
+          }
+        }]
+        };
+
+        var chart41 = new ApexCharts(document.querySelector("#pieChart"), options41);
+        chart41.render();
+            function drawChart1() {
+
+              
+
+        }
+        $(window).resize(function () {
+            drawChart1();
+
+
+        });
+        $(document).on('shown.bs.modal', function (e) {
+            drawChart1();
+        });
+
+    </script>
+}

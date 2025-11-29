@@ -186,7 +186,7 @@ namespace GRC.RiskManagement
                                                         RiskMitigationCount = rh.RiskMitigations.Count,
                                                         RiskControlCount = rh.RiskControls.Count,
                                                         TodoCount = _todolistRepository.GetAll()
-                                                          .Count(t => t.MasterRecordId == rh.Id && t.ModuleId == 9)
+                                                          .Count(t => t.MasterRecordId == rh.Id && t.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Risk)
                                                     })
                                                 })
                                             }).AsNoTracking()
@@ -238,7 +238,7 @@ namespace GRC.RiskManagement
                             RiskMitigationCount = h.RiskMitigationCount,
                             RiskControlCount = h.RiskControlCount,
                             TodolistCount = _todolistRepository.GetAll()
-                                .Count(t => t.MasterRecordId == h.Hazard.Id && t.ModuleId == 9)
+                                .Count(t => t.MasterRecordId == h.Hazard.Id && t.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Risk)
                         }).ToList()
                     }).ToList(),
                     Team = r.Risk.RiskTeam != null

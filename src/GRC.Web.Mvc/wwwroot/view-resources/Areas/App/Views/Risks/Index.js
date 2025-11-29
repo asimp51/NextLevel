@@ -507,7 +507,7 @@
                     $row.append($("<td/>", {
                         id: "h" + hazard.id,
                         "data-rId": hazard.id
-                    }).html(hazard.description + ' <span style="font-size: 1em; color: #f10909; display: none" id="RS' + hazard.id + '"><i class="fas fa-flag"></i></span>'));
+                    }).html(hazard.description + ' <span style="font-size: 1em; color: #f10909; display: none" id="RS' + hazard.id + '"><img width="15px" src="/Images/exclamation-mark.png"/></span>'));
 
                     var controlCount = (hazard.riskControlCount ? hazard.riskControlCount : 0) + (hazard.riskMitigationCount ? hazard.riskMitigationCount : 0);
                     var $controlTd = $("<td/>", {
@@ -561,7 +561,8 @@
 
                     var ctrlScore = 0;
                     var TotalctrlScore = 0;
-                    var TaskCount = hazard.todolists == null ? 0 : hazard.todolists.length;
+                    debugger;
+                    var TaskCount = hazard.todolistCount == 0 ? 0 : hazard.todolistCount;
                     var progress = hazard.progress == null ? 0 : hazard.progress;
 
                     $row.append($("<td/>", {

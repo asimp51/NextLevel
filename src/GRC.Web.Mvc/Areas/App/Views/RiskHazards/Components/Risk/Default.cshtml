@@ -2331,14 +2331,7 @@ else
                                             <img src="~/Images/calculator.gif" height="40" />
                                         </a>
                                         </div>
-                                        <div class="col-md-2">
-                                        <label class="form-label">Likelihood:</label>
-                                        <span id="Blik"> @Html.Raw(Model.RiskHazard.BaseMatrixLikelihood)</span><br/>
-                                        <label class="form-label">Consequences:</label>
-                                        <span id="Bcon"> @Html.Raw(Model.RiskHazard.BaseMatrixConsequences)</span>
-                                    </div>
-                                 
-                               
+                              
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label class="form-label" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Select the strategy your organization will use to treat the identified risk" for="RiskHazard_IsBaseRiskAcceptable">@L("RiskTreatmentPlan")</label>
@@ -2548,7 +2541,14 @@ else
                                     </div>-->
 
                                 </div>
-
+                                <div class="row">
+                                    <div class="col-md-2">
+                                        <label class="form-label">Likelihood:</label>
+                                        <span id="Blik"> @Html.Raw(Model.RiskHazard.BaseMatrixLikelihood)</span><br />
+                                        <label class="form-label">Consequences:</label>
+                                        <span id="Bcon"> @Html.Raw(Model.RiskHazard.BaseMatrixConsequences)</span>
+                                    </div>
+                                </div>
                              
                             </div>
 

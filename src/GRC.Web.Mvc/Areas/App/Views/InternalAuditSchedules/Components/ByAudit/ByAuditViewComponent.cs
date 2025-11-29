@@ -1,15 +1,19 @@
 ﻿using Abp.Domain.Repositories;
+using DevExpress.Web.FilterControl;
 using GRC.Authorization.Users;
 using GRC.InternalAudit;
+using GRC.InternalAudit.Dtos;
 using GRC.QMS.App.InternalAudit;
 using GRC.QMS.InternalAudit.Question;
 using GRC.Web.Areas.App.Models.InternalAuditSchedules;
 using GRC.Web.Views;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore.Internal;
+using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using System.Data.Entity.Core.Metadata.Edm;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -20,16 +24,18 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.ByAudit
 
         private readonly IInternalAuditSchedulesAppService _internalAuditSchedulesAppService;
         private readonly IRepository<InternalAuditPlanAuditor> _internalAuditPlanAuditorRepository;
+        private readonly IRepository<InternalAuditPlanChecklist> _internalAuditPlanChecklistRepository;
 
         private readonly IRepository<InternalAuditPlanAuditTeam> _internalAuditPlanAuditTeamRepository;
         private readonly IRepository<User, long> _userRepository;
 
-        public ByAuditViewComponent(IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository,IRepository<User, long> userRepository,IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository ,IInternalAuditSchedulesAppService internalAuditSchedulesAppService)
+        public ByAuditViewComponent(IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository,IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository,IRepository<User, long> userRepository,IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository ,IInternalAuditSchedulesAppService internalAuditSchedulesAppService)
         {
             _internalAuditSchedulesAppService = internalAuditSchedulesAppService;
             _internalAuditPlanAuditorRepository = internalAuditPlanAuditorRepository;
             _internalAuditPlanAuditTeamRepository = internalAuditPlanAuditTeamRepository;
             _userRepository = userRepository;
+            _internalAuditPlanChecklistRepository = internalAuditPlanChecklistRepository;
         }
         public async Task<IViewComponentResult> InvokeAsync(int auditPlanId,bool IsList,int Type)
         {
@@ -38,6 +44,8 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.ByAudit
             ViewBag.N = 0;
             ViewData["PieChart"] = null;
             ViewBag.data = null;
+            ViewBag.Type = Type;
+
             List<User> AuditTeam = null;
 
             if (auditPlanId != 0)
@@ -65,17 +73,117 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.ByAudit
                              select o).ToList();
                 AuditTeam.Add(Auditor);
 
+                var Checklist= (from cl in await _internalAuditPlanChecklistRepository.GetAllListAsync()
+                               where cl.InternalAuditPlanId == auditPlanId && cl.Type== Type
+                               select cl).FirstOrDefault();
+                if (Checklist?.JsonData != null)
+                {
+                    // Parse the JSON data properly
+                    var checklistData = JsonConvert.DeserializeObject<ChecklistData>(Checklist.JsonData);
+                    ViewBag.Checklist = checklistData;
+
+                    // Also set the type for the frontend
+                    ViewBag.ChecklistType = Type; // "clause" or "department"
+                }
+                else
+                {
+                    ViewBag.Checklist = null;
+                    ViewBag.ChecklistType = null;
+                }
                 ViewBag.Auditor = AuditTeam;
             }
           
 
             return View();
         }
+
+
+
+
         public class Percentage 
         {
             public string Percent { get; set; }
 
         }
+
+        public class ChecklistData
+        {
+            [JsonProperty("clauses")]
+            public List<Clause> Clauses { get; set; } = new List<Clause>();
+
+            [JsonProperty("departments")]
+            public List<Department> Departments { get; set; } = new List<Department>();
+        }
+
+        public class Clause
+        {
+            [JsonProperty("id")]
+            public string Id { get; set; }
+
+            [JsonProperty("mainClause")]
+            public string MainClause { get; set; }
+
+            [JsonProperty("subClauses")]
+            public List<SubClause> SubClauses { get; set; } = new List<SubClause>();
+        }
+
+        public class SubClause
+        {
+            [JsonProperty("id")]
+            public string Id { get; set; }
+
+            [JsonProperty("subClause")]
+            public string SubClauseText { get; set; }
+
+            [JsonProperty("questions")]
+            public List<Question> Questions { get; set; } = new List<Question>();
+        }
+
+        public class Question
+        {
+            [JsonProperty("id")]
+            public string Id { get; set; }
+
+            [JsonProperty("question")]
+            public string QuestionText { get; set; }
+
+            [JsonProperty("isClauseSelected")]
+            public bool IsClauseSelected { get; set; }
+        }
+
+        public class Department
+        {
+            [JsonProperty("departmentId")]
+            public int DepartmentId { get; set; }
+
+            [JsonProperty("departmentName")]
+            public string DepartmentName { get; set; }
+
+            [JsonProperty("processes")]
+            public List<Process> Processes { get; set; } = new List<Process>();
+        }
+
+        public class Process
+        {
+            [JsonProperty("processId")]
+            public int ProcessId { get; set; }
+
+            [JsonProperty("processName")]
+            public string ProcessName { get; set; }
+
+            [JsonProperty("questions")]
+            public List<ProcessQuestion> Questions { get; set; } = new List<ProcessQuestion>();
+        }
+
+        public class ProcessQuestion
+        {
+            [JsonProperty("id")]
+            public string Id { get; set; }
+
+            [JsonProperty("question")]
+            public string QuestionText { get; set; }
+        }
+
     }
   
 }
