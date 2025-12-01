@@ -507,7 +507,7 @@
                     $row.append($("<td/>", {
                         id: "h" + hazard.id,
                         "data-rId": hazard.id
-                    }).html(hazard.description + ' <span style="font-size: 1em; color: #f10909; display: none" id="RS' + hazard.id + '"><img width="15px" src="/Images/exclamation-mark.png"/></span>'));
+                    }).html(hazard.description + ' <span style="font-size: 1em; color: #f10909; display: none" id="RS' + hazard.id + '"><img width="20px" src="/Images/exclamation-mark.png"/></span>'));
 
                     var controlCount = (hazard.riskControlCount ? hazard.riskControlCount : 0) + (hazard.riskMitigationCount ? hazard.riskMitigationCount : 0);
                     var $controlTd = $("<td/>", {

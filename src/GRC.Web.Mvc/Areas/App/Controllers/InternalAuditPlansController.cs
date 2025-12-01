@@ -400,14 +400,14 @@ namespace GRC.Web.Areas.App.Controllers
         }
         [HttpPost]
         public async Task<ActionResult> AddEditQuestion(int id, int ChecklistSubClauseId, int PlanId,
-    int ChecklistMasterClauseId, int InternalAuditPlanChecklistId, string flow = "", int CLC = 1, int PageNumber = 1)
+    int ChecklistMasterClauseId, int InternalAuditPlanChecklistId, string flow = "", int CLC = 1, int PageNumber = 1, string SubClauseGuid = null)
         {
             // Initialize variables
             //ChecklistQuestion getChecklistQuestionForEditOutput;
             //CreateOrEditAuditQuestionDto auditQ;
             GetChecklistQuestionForEditOutput getChecklistQuestionForEditOutput;
             getChecklistQuestionForEditOutput = await _internalAuditPlansAppService.AddEditQuestion(id, ChecklistSubClauseId, PlanId,
-                 InternalAuditPlanChecklistId, flow, CLC, PageNumber);
+                 InternalAuditPlanChecklistId, flow, CLC, PageNumber, SubClauseGuid);
 
                       // Create and return the view model
             var model = new CreateOrEditAuditQuestionViewModel()
@@ -428,7 +428,8 @@ namespace GRC.Web.Areas.App.Controllers
                 CompletionPercent = getChecklistQuestionForEditOutput.CompletionPercent,
                 // JSON-based checklist properties
                 QuestionGuid = getChecklistQuestionForEditOutput.AuditQuestion?.QuestionGuid,
-                SaveToJson = !string.IsNullOrEmpty(getChecklistQuestionForEditOutput.AuditQuestion?.QuestionGuid)
+                SaveToJson = !string.IsNullOrEmpty(getChecklistQuestionForEditOutput.AuditQuestion?.QuestionGuid),
+                SubClauseGuid = getChecklistQuestionForEditOutput.SubClauseGuid
             };
 
             return PartialView(model);
@@ -1332,6 +1333,8 @@ namespace GRC.Web.Areas.App.Controllers
         {
             public string MasterName { get; set; }
             public int MasterId { get; set; }
+            public string MasterGuid { get; set; }
+
             public List<Clauses> Clauses { get; set; }
 
         }
@@ -1339,6 +1342,8 @@ namespace GRC.Web.Areas.App.Controllers
         {
             public string ClauseName { get; set; }
             public int ClauseId { get; set; }
+            public string ClauseGuid { get; set; }
+
             public List<Ques> Questions { get; set; }
 
         }

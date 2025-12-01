@@ -181,15 +181,16 @@ namespace GRC.InternalAudit
             int InternalAuditPlanChecklistId,
             string flow = "",
             int CLC = 1,
-            int PageNumber = 1)
+            int PageNumber = 1,
+            string SubClauseGuid = null)
         {
             // Check if this is a JSON-based checklist
             var auditChecklist = await _internalAuditPlanChecklistRepository.FirstOrDefaultAsync(InternalAuditPlanChecklistId);
 
             if (auditChecklist != null && !string.IsNullOrEmpty(auditChecklist.JsonData))
             {
-                // JSON-based question retrieval
-                return await GetQuestionFromJsonForClause(auditChecklist.JsonData, ChecklistSubClauseId, PageNumber, InternalAuditPlanChecklistId);
+                // JSON-based question retrieval - use GUID if provided, otherwise fall back to numeric ID
+                return await GetQuestionFromJsonForClause(auditChecklist.JsonData, ChecklistSubClauseId, PageNumber, InternalAuditPlanChecklistId, SubClauseGuid);
             }
             else
             {
@@ -215,17 +216,19 @@ namespace GRC.InternalAudit
         /// <summary>
         /// Get question from JSON for clause-based checklist
         /// </summary>
-        private async Task<GetChecklistQuestionForEditOutput> GetQuestionFromJsonForClause(string jsonData, int subClauseId, int pageNumber, int internalAuditPlanChecklistId)
+        private async Task<GetChecklistQuestionForEditOutput> GetQuestionFromJsonForClause(string jsonData, int subClauseId, int pageNumber, int internalAuditPlanChecklistId, string subClauseGuid = null)
         {
             var output = new GetChecklistQuestionForEditOutput();
 
             try
             {
-                var checklistResponse = Newtonsoft.Json.JsonConvert.DeserializeObject<ChecklistResponse>(jsonData);
+                // JSON is now just an array of Clauses (no wrapper object)
+                var clauses = Newtonsoft.Json.JsonConvert.DeserializeObject<List<Clause>>(jsonData);
 
                 // Single pass to find question and count answers
-                var (currentQuestion, totalQuestions, answeredCount, subClauseGuid) =
-                    FindClauseQuestionAndCountAnswers(checklistResponse, subClauseId, pageNumber);
+                // Use GUID if provided, otherwise fall back to numeric index
+                var (currentQuestion, totalQuestions, answeredCount, foundSubClauseGuid) =
+                    FindClauseQuestionAndCountAnswers(clauses, subClauseId, pageNumber, subClauseGuid);
 
                 if (currentQuestion == null)
                     return output;
@@ -238,9 +241,14 @@ namespace GRC.InternalAudit
                     IsClauseQuestion = true
                 };
 
+                // Use guid if available, fallback to numeric id as string if guid is null/empty
+                string questionGuid = !string.IsNullOrEmpty(currentQuestion.Id)
+                    ? currentQuestion.Id
+                    : currentQuestion.NumericId?.ToString() ?? "";
+
                 output.AuditQuestion = new CreateOrEditAuditQuestionDto
                 {
-                    QuestionGuid = currentQuestion.Id,
+                    QuestionGuid = questionGuid,
                     InternalAuditPlanChecklistId = internalAuditPlanChecklistId,
                     ChecklistSubClauseId = subClauseId,
                     FindingId = currentQuestion.FindingId,
@@ -251,6 +259,9 @@ namespace GRC.InternalAudit
 
                 // Set pagination and progress info
                 SetPaginationAndProgress(output, pageNumber, totalQuestions, answeredCount, currentQuestion.FindingId);
+
+                // Store the SubClause GUID for JavaScript to use
+                output.SubClauseGuid = foundSubClauseGuid;
             }
             catch (Exception ex)
             {
@@ -261,7 +272,7 @@ namespace GRC.InternalAudit
         }
 
         private (Question currentQuestion, int totalQuestions, int answeredCount, string subClauseGuid)
-            FindClauseQuestionAndCountAnswers(ChecklistResponse checklistResponse, int subClauseId, int pageNumber)
+            FindClauseQuestionAndCountAnswers(List<Clause> clauses, int subClauseId, int pageNumber, string targetSubClauseGuid = null)
         {
             Question currentQuestion = null;
             int totalQuestions = 0;
@@ -270,7 +281,7 @@ namespace GRC.InternalAudit
             int currentSubClauseIndex = 0;
 
             // First, find the target subclause and question
-            foreach (var clause in checklistResponse.Clauses)
+            foreach (var clause in clauses)
             {
                 foreach (var subClause in clause.SubClauses)
                 {
@@ -281,7 +292,12 @@ namespace GRC.InternalAudit
 
                     currentSubClauseIndex++;
 
-                    if (currentSubClauseIndex == subClauseId)
+                    // Match by GUID if provided (for JSON-based), otherwise by numeric index (for backward compatibility)
+                    bool isMatch = !string.IsNullOrEmpty(targetSubClauseGuid)
+                        ? subClause.Id == targetSubClauseGuid
+                        : currentSubClauseIndex == subClauseId;
+
+                    if (isMatch)
                     {
                         totalQuestions = selectedQuestions.Count;
                         subClauseGuid = subClause.Id;
@@ -299,17 +315,17 @@ namespace GRC.InternalAudit
             // If we found the target, count all answered questions
             if (currentQuestion != null)
             {
-                answeredCount = CountAllAnsweredClauseQuestions(checklistResponse);
+                answeredCount = CountAllAnsweredClauseQuestions(clauses);
             }
 
             return (currentQuestion, totalQuestions, answeredCount, subClauseGuid);
         }
 
-        private int CountAllAnsweredClauseQuestions(ChecklistResponse checklistResponse)
+        private int CountAllAnsweredClauseQuestions(List<Clause> clauses)
         {
             int count = 0;
 
-            foreach (var clause in checklistResponse.Clauses)
+            foreach (var clause in clauses)
             {
                 foreach (var subClause in clause.SubClauses)
                 {
@@ -565,9 +581,8 @@ namespace GRC.InternalAudit
 
             try
             {
-                // Deserialize once and use strongly typed access
-                var json = Newtonsoft.Json.Linq.JObject.Parse(jsonData);
-                var departments = json["departments"] as Newtonsoft.Json.Linq.JArray;
+                // JSON is now just an array of departments (no wrapper object)
+                var departments = Newtonsoft.Json.JsonConvert.DeserializeObject<List<DepartmentDto>>(jsonData);
 
                 if (departments == null)
                     return output;
@@ -578,16 +593,15 @@ namespace GRC.InternalAudit
                 if (currentQuestion == null)
                     return output;
 
-                // Extract question data
-                string questionGuid = currentQuestion["id"]?.ToString() ?? "";
-                string questionText = currentQuestion["question"]?.ToString() ?? "";
+                // Extract question data from strongly-typed QuesDto
+                string questionGuid = currentQuestion.QuestionGuid ?? "";
+                string questionText = currentQuestion.Question ?? "";
 
                 // Extract audit data
-                var findingIdToken = currentQuestion["findingId"];
-                int? findingId = findingIdToken?.Type == Newtonsoft.Json.Linq.JTokenType.Integer ? (int?)findingIdToken : null;
-                string description = currentQuestion["description"]?.ToString();
-                string filePath = currentQuestion["filePath"]?.ToString();
-                bool reportFinding = currentQuestion["reportFinding"]?.Value<bool>() ?? false;
+                int? findingId = currentQuestion.FindingId;
+                string description = currentQuestion.Description;
+                string filePath = currentQuestion.FilePath;
+                bool reportFinding = currentQuestion.ReportFinding;
 
                 // Build output
                 output.ChecklistQuestion = new CreateOrEditChecklistQuestionDto
@@ -628,39 +642,33 @@ namespace GRC.InternalAudit
         /// <param name="jsonDepartmentId">ID to match against JSON "departmentId" field (horizontal tab in UI)</param>
         /// <param name="jsonProcessId">ID to match against JSON "processId" field (vertical tab in UI)</param>
         /// <param name="pageNumber">Question page number to find</param>
-        private (Newtonsoft.Json.Linq.JToken currentQuestion, int totalQuestions, int answeredCount)
-            FindQuestionAndCountAnswers(Newtonsoft.Json.Linq.JArray departments, int jsonDepartmentId, int jsonProcessId, int pageNumber)
+        private (QuesDto currentQuestion, int totalQuestions, int answeredCount)
+            FindQuestionAndCountAnswers(List<DepartmentDto> departments, int jsonDepartmentId, int jsonProcessId, int pageNumber)
         {
-            Newtonsoft.Json.Linq.JToken currentQuestion = null;
+            QuesDto currentQuestion = null;
             int totalQuestions = 0;
             int answeredCount = 0;
             bool foundTargetProcess = false;
 
             foreach (var dept in departments)
             {
-                // Get departmentId from JSON and compare with jsonDepartmentId parameter
-                int deptId = dept["departmentId"]?.Value<int>() ?? 0;
-                if (deptId != jsonDepartmentId) continue;  // ✅ NOW MATCHES: JSON "departmentId" == parameter "jsonDepartmentId"
+                if (dept.DepartmentId != jsonDepartmentId) continue;
 
-                var processes = dept["processes"] as Newtonsoft.Json.Linq.JArray;
-                if (processes == null) continue;
+                if (dept.Processes == null) continue;
 
-                foreach (var process in processes)
+                foreach (var process in dept.Processes)
                 {
-                    // Get processId from JSON and compare with jsonProcessId parameter
-                    int procId = process["processId"]?.Value<int>() ?? 0;
-                    if (procId != jsonProcessId) continue;  // ✅ NOW MATCHES: JSON "processId" == parameter "jsonProcessId"
+                    if (process.ProcessId != jsonProcessId) continue;
 
-                    var questions = process["questions"] as Newtonsoft.Json.Linq.JArray;
-                    if (questions == null) continue;
+                    if (process.Questions == null) continue;
 
-                    totalQuestions = questions.Count;
+                    totalQuestions = process.Questions.Count;
                     foundTargetProcess = true;
 
                     // Get current question
                     if (pageNumber > 0 && pageNumber <= totalQuestions)
                     {
-                        currentQuestion = questions[pageNumber - 1];
+                        currentQuestion = process.Questions[pageNumber - 1];
                     }
 
                     break;
@@ -678,23 +686,21 @@ namespace GRC.InternalAudit
             return (currentQuestion, totalQuestions, answeredCount);
         }
 
-        private int CountAnsweredQuestions(Newtonsoft.Json.Linq.JArray departments)
+        private int CountAnsweredQuestions(List<DepartmentDto> departments)
         {
             int count = 0;
 
             foreach (var dept in departments)
             {
-                var processes = dept["processes"] as Newtonsoft.Json.Linq.JArray;
-                if (processes == null) continue;
+                if (dept.Processes == null) continue;
 
-                foreach (var process in processes)
+                foreach (var process in dept.Processes)
                 {
-                    var questions = process["questions"] as Newtonsoft.Json.Linq.JArray;
-                    if (questions == null) continue;
+                    if (process.Questions == null) continue;
 
-                    foreach (var question in questions)
+                    foreach (var question in process.Questions)
                     {
-                        if (question["findingId"] != null)
+                        if (question.FindingId.HasValue)
                         {
                             count++;
                         }
@@ -2780,6 +2786,9 @@ namespace GRC.InternalAudit
         public class Clause
         {
             [JsonProperty("id")]
+            public int? NumericId { get; set; }
+
+            [JsonProperty("guid")]
             public string Id { get; set; }
 
             [JsonProperty("mainClause")]
@@ -2792,6 +2801,9 @@ namespace GRC.InternalAudit
         public class SubClause
         {
             [JsonProperty("id")]
+            public int? NumericId { get; set; }
+
+            [JsonProperty("guid")]
             public string Id { get; set; }
 
             [JsonProperty("subClause")]
@@ -2804,6 +2816,9 @@ namespace GRC.InternalAudit
         public class Question
         {
             [JsonProperty("id")]
+            public int? NumericId { get; set; }
+
+            [JsonProperty("guid")]
             public string Id { get; set; }
 
             [JsonProperty("question")]
@@ -2829,6 +2844,9 @@ namespace GRC.InternalAudit
         // Add this DTO class inside InternalAuditPlansAppService to represent Department with Processes for JSON deserialization
         public class DepartmentDto
         {
+            [JsonProperty("id")]
+            public int? NumericId { get; set; }
+
             [JsonProperty("departmentId")]
             public int DepartmentId { get; set; }
             [JsonProperty("departmentName")]
@@ -2844,6 +2862,9 @@ namespace GRC.InternalAudit
 
         public class ProcessDto
         {
+            [JsonProperty("id")]
+            public int? NumericId { get; set; }
+
             [JsonProperty("processId")]
             public int ProcessId { get; set; }
 
@@ -2992,14 +3013,9 @@ namespace GRC.InternalAudit
                         }
                     }
 
-                    // Create new JSON with only filtered departments
-                    var filteredJson = new
-                    {
-                        clauses = json.clauses,
-                        departments = filteredDepartments
-                    };
-
-                    return Newtonsoft.Json.JsonConvert.SerializeObject(filteredJson);
+                    // Create new JSON with ONLY filtered departments (NO clauses)
+                    // Process-based checklists should not contain clause data
+                    return Newtonsoft.Json.JsonConvert.SerializeObject(filteredDepartments);
                 }
 
                 return jsonData;
@@ -3007,6 +3023,31 @@ namespace GRC.InternalAudit
             catch (Exception ex)
             {
                 Logger.Error("Failed to filter JSON by departments", ex);
+                return jsonData;
+            }
+        }
+
+        /// <summary>
+        /// Filter JSON data to only include clauses (remove departments)
+        /// </summary>
+        private string FilterJsonForClauses(string jsonData)
+        {
+            try
+            {
+                var json = Newtonsoft.Json.JsonConvert.DeserializeObject<dynamic>(jsonData);
+
+                if (json.clauses != null)
+                {
+                    // Return ONLY clauses array (NO departments)
+                    // Clause-based checklists should not contain department/process data
+                    return Newtonsoft.Json.JsonConvert.SerializeObject(json.clauses);
+                }
+
+                return jsonData;
+            }
+            catch (Exception ex)
+            {
+                Logger.Error("Failed to filter JSON for clauses", ex);
                 return jsonData;
             }
         }
@@ -3020,13 +3061,25 @@ namespace GRC.InternalAudit
 
             try
             {
-                var json = Newtonsoft.Json.JsonConvert.DeserializeObject<dynamic>(jsonData);
+                // JSON is now just an array of departments (no wrapper object)
+                var departments = Newtonsoft.Json.JsonConvert.DeserializeObject<dynamic>(jsonData);
 
-                if (json.departments != null)
+                if (departments != null)
                 {
-                    foreach (var dept in json.departments)
+                    foreach (var dept in departments)
                     {
-                        int deptId = dept.departmentId != null ? (int)dept.departmentId : 0;
+                        // Handle both numeric departmentId and string guid
+                        int deptId = 0;
+                        if (dept.departmentId != null)
+                        {
+                            deptId = (int)dept.departmentId;
+                        }
+                        else if (dept.id != null)
+                        {
+                            // Fallback to numeric id if departmentId not present
+                            deptId = (int)dept.id;
+                        }
+
                         string deptName = dept.departmentName?.ToString() ?? "";
 
                         // Check if department already exists in result
@@ -3038,7 +3091,7 @@ namespace GRC.InternalAudit
                                 ProcessId = deptId,
                                 ProcessName = deptName,
                                 PlanchecklistId = planChecklistId,
-                                SubClause = new List<ClausesDto>()  // Changed from SubClause to Processes
+                                SubClause = new List<ClausesDto>()
                             };
                             result.Add(existingDepartment);
                         }
@@ -3047,7 +3100,18 @@ namespace GRC.InternalAudit
                         {
                             foreach (var process in dept.processes)
                             {
-                                int processId = process.processId != null ? (int)process.processId : 0;
+                                // Handle both numeric processId and string guid
+                                int processId = 0;
+                                if (process.processId != null)
+                                {
+                                    processId = (int)process.processId;
+                                }
+                                else if (process.id != null)
+                                {
+                                    // Fallback to numeric id if processId not present
+                                    processId = (int)process.id;
+                                }
+
                                 string processName = process.processName?.ToString() ?? "";
 
                                 // Add process under department
@@ -3063,11 +3127,14 @@ namespace GRC.InternalAudit
                                     int qId = 1;
                                     foreach (var question in process.questions)
                                     {
+                                        // Handle both "id" (numeric) and "guid" (string) properties
+                                        string questionGuid = question.guid?.ToString() ?? question.id?.ToString() ?? "";
+
                                         subclauseDto.Questions.Add(new QuesDto
                                         {
                                             QId = qId,
                                             Question = question.question?.ToString() ?? "",
-                                            QuestionGuid = question.id?.ToString() ?? ""
+                                            QuestionGuid = questionGuid
                                         });
                                         qId++;
                                     }
@@ -3259,8 +3326,8 @@ namespace GRC.InternalAudit
 
                     if (checklistDetail != null && !string.IsNullOrEmpty(checklistDetail.JsonData))
                     {
-                        // Copy JSON data to InternalAuditPlanChecklist
-                        jsonData = checklistDetail.JsonData;
+                        // Extract ONLY clause data (NO departments)
+                        jsonData = FilterJsonForClauses(checklistDetail.JsonData);
                     }
 
                     // Create new InternalAuditPlanChecklist
@@ -3338,11 +3405,12 @@ namespace GRC.InternalAudit
 
             try
             {
-                var checklistResponse = Newtonsoft.Json.JsonConvert.DeserializeObject<ChecklistResponse>(jsonData);
+                // JSON is now just an array of Clauses (no wrapper object)
+                var clauses = Newtonsoft.Json.JsonConvert.DeserializeObject<List<Clause>>(jsonData);
 
                 int masterId = 1, subId = 1, questionId = 1;
 
-                foreach (var clause in checklistResponse.Clauses)
+                foreach (var clause in clauses)
                 {
                     var masterDto = new MastersDto
                     {

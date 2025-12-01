@@ -134,29 +134,37 @@ namespace GRC.QMS.InternalAudit.Question
                 throw new Abp.UI.UserFriendlyException("JSON data not found in audit plan checklist");
             }
 
-            // Determine the JSON structure type based on Type field
-            // Type = 1 for Clause-based, Type = 2 for Process-based
+            // Auto-detect JSON structure type by checking actual JSON content
+            // Clause-based JSON is array of clauses, Process-based is array of departments
             bool updated = false;
 
-            if (planChecklist.Type == 1)
+            var jsonTrimmed = planChecklist.JsonData.Trim();
+            bool isClauseBased = jsonTrimmed.Contains("\"mainClause\"") || jsonTrimmed.Contains("\"subClauses\"");
+            bool isProcessBased = jsonTrimmed.Contains("\"departmentId\"") || jsonTrimmed.Contains("\"processes\"");
+
+            if (isClauseBased)
             {
-                // Parse as clause-based structure (List<MastersDto>)
-                var masters = JsonConvert.DeserializeObject<List<MastersDto>>(planChecklist.JsonData);
-                updated = UpdateQuestionInClauseStructure(masters, input);
+                // Parse as clause-based structure (List<Clause>)
+                var clauses = JsonConvert.DeserializeObject<List<GRC.InternalAudit.InternalAuditPlansAppService.Clause>>(planChecklist.JsonData);
+                updated = UpdateQuestionInClauseStructure(clauses, input);
                 if (updated)
                 {
-                    planChecklist.JsonData = JsonConvert.SerializeObject(masters);
+                    planChecklist.JsonData = JsonConvert.SerializeObject(clauses);
                 }
             }
-            else if (planChecklist.Type == 2)
+            else if (isProcessBased)
             {
-                // Parse as process-based structure (List<OrganizationPDto>)
-                var processes = JsonConvert.DeserializeObject<List<OrganizationPDto>>(planChecklist.JsonData);
-                updated = UpdateQuestionInProcessStructure(processes, input);
+                // Parse as process-based structure (List<DepartmentDto>)
+                var departments = JsonConvert.DeserializeObject<List<GRC.InternalAudit.InternalAuditPlansAppService.DepartmentDto>>(planChecklist.JsonData);
+                updated = UpdateQuestionInDepartmentStructure(departments, input);
                 if (updated)
                 {
-                    planChecklist.JsonData = JsonConvert.SerializeObject(processes);
+                    planChecklist.JsonData = JsonConvert.SerializeObject(departments);
                 }
+            }
+            else
+            {
+                throw new Abp.UI.UserFriendlyException("Unable to determine JSON structure type. JSON must contain either clause or department/process data.");
             }
 
             if (!updated)
@@ -171,17 +179,17 @@ namespace GRC.QMS.InternalAudit.Question
         /// <summary>
         /// Updates a question in clause-based JSON structure
         /// </summary>
-        private bool UpdateQuestionInClauseStructure(List<MastersDto> masters, CreateOrEditAuditQuestionDto1 input)
+        private bool UpdateQuestionInClauseStructure(List<GRC.InternalAudit.InternalAuditPlansAppService.Clause> clauses, CreateOrEditAuditQuestionDto1 input)
         {
-            foreach (var master in masters)
+            foreach (var clause in clauses)
             {
-                if (master.Clauses == null) continue;
+                if (clause.SubClauses == null) continue;
 
-                foreach (var clause in master.Clauses)
+                foreach (var subClause in clause.SubClauses)
                 {
-                    if (clause.Questions == null) continue;
+                    if (subClause.Questions == null) continue;
 
-                    var question = clause.Questions.FirstOrDefault(q => q.QuestionGuid == input.QuestionGuid);
+                    var question = subClause.Questions.FirstOrDefault(q => q.Id == input.QuestionGuid);
                     if (question != null)
                     {
                         // Update the audit answer data
@@ -197,19 +205,19 @@ namespace GRC.QMS.InternalAudit.Question
         }
 
         /// <summary>
-        /// Updates a question in process-based JSON structure
+        /// Updates a question in department/process-based JSON structure
         /// </summary>
-        private bool UpdateQuestionInProcessStructure(List<OrganizationPDto> processes, CreateOrEditAuditQuestionDto1 input)
+        private bool UpdateQuestionInDepartmentStructure(List<GRC.InternalAudit.InternalAuditPlansAppService.DepartmentDto> departments, CreateOrEditAuditQuestionDto1 input)
         {
-            foreach (var process in processes)
+            foreach (var department in departments)
             {
-                if (process.SubClause == null) continue;
+                if (department.Processes == null) continue;
 
-                foreach (var subClause in process.SubClause)
+                foreach (var process in department.Processes)
                 {
-                    if (subClause.Questions == null) continue;
+                    if (process.Questions == null) continue;
 
-                    var question = subClause.Questions.FirstOrDefault(q => q.QuestionGuid == input.QuestionGuid);
+                    var question = process.Questions.FirstOrDefault(q => q.QuestionGuid == input.QuestionGuid);
                     if (question != null)
                     {
                         // Update the audit answer data

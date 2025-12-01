@@ -27,6 +27,17 @@ namespace GRC.KPIManagement.Dtos
         public string RAGStatus { get; set; }
         public string FullName { get; set; }
         public List<SparklineDataDto> SparklineData { get; set; }
+      
+     
+        public decimal? Achievement { get; set; }
+        public string FormattedAchievement { get; set; }
+        public string AchievementLabel { get; set; }
+        public string PerformanceStatus { get; set; }
+        public string TrendArrow { get; set; }
+        public bool IsPositiveTrend { get; set; }
+        public List<string> ChartLabels { get; set; }
+        public List<decimal> ChartValues { get; set; }
+        public List<decimal> TargetValues { get; set; }
     }
 
     public class SparklineDataDto

@@ -345,156 +345,527 @@ namespace GRC.KPIManagement
 
         public async Task<PagedResultDto<GetKPIForViewDto>> GetAllRisk(GetAllKPIsInput input)
         {
-            var filteredKPIs = (from k in _kpiRepository.GetAll()
-                                 .AsNoTracking()
-                       .Include(e => e.OrganizationUnitFk)
-                       .Include(e => e.AssignedToFk)
-                       .Include(c => c.KPICategoryFk)
-                       .Include(e => e.KPIEntries)
-                                join kr in _kpiRiskRepository.GetAll() on k.Id equals kr.KPIId
-                                where kr.RiskId == input.RiskId
-                                select k).AsQueryable();
+            // Base query with filtering
+            var query = from k in _kpiRepository.GetAll().AsNoTracking()
+                        join kr in _kpiRiskRepository.GetAll() on k.Id equals kr.KPIId
+                        where kr.RiskId == input.RiskId
+                        select k;
 
-            var pagedAndFilteredKPIs = filteredKPIs
-                .OrderBy(input.Sorting ?? "id asc")
-                .PageBy(input);
+            // Apply sorting and paging first for better performance
+            var sortedQuery = query.OrderBy(input.Sorting ?? "id asc");
+            var pagedQuery = sortedQuery.PageBy(input);
 
-            var kpIs = from o in pagedAndFilteredKPIs
-                       join o1 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o1.Id into j1
-                       from s1 in j1.DefaultIfEmpty()
-                       join o2 in _lookup_userRepository.GetAll() on o.AssignedTo equals o2.Id into j2
-                       from s2 in j2.DefaultIfEmpty()
-                       join o3 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o3.Id into j3
-                       from s3 in j3.DefaultIfEmpty()
-                       join o4 in _kpiCategoryRepository.GetAll() on o.KPICategoryId equals o4.Id into j4
-                       from s4 in j4.DefaultIfEmpty()
-                       select new
-                       {
-                           o.KPIName,
-                           o.Description,
-                           o.Frequency,
-                           o.Metric,
-                           o.MetricName,
-                           o.Visualization,
-                           o.TargetValue,
-                           o.RAG01,
-                           o.RAG02,
-                           o.RAG03,
-                           o.RAG04,
-                           o.Direction,
-                           Id = o.Id,
-                           CategoryName = s4 == null || s4.Name == null ? "" : s4.Name.ToString(),
-                           OrganizationUnitDisplayName = s1 == null || s1.DisplayName == null ? "" : s1.DisplayName.ToString(),
-                           Fullname = s2 == null || s2.FullName == null ? "" : s2.FullName.ToString(),
-                           o.CreationTime,
-                           o.CreatorUserId,
-                           o.AssignedTo,
-                           CreatorName = s3.FullName,
-                           KPIEntries = o.KPIEntries.OrderBy(e => e.EntryDate).ToList()
-                       };
+            // Single optimized query with all includes
+            var kpisWithDetails = await (from k in pagedQuery
+                                         join ou in _lookup_organizationUnitRepository.GetAll() on k.OrganizationUnitId equals ou.Id into ouGroup
+                                         from ou in ouGroup.DefaultIfEmpty()
+                                         join user in _lookup_userRepository.GetAll() on k.AssignedTo equals user.Id into userGroup
+                                         from user in userGroup.DefaultIfEmpty()
+                                         join creator in _lookup_userRepository.GetAll() on k.CreatorUserId equals creator.Id into creatorGroup
+                                         from creator in creatorGroup.DefaultIfEmpty()
+                                         join category in _kpiCategoryRepository.GetAll() on k.KPICategoryId equals category.Id into categoryGroup
+                                         from category in categoryGroup.DefaultIfEmpty()
+                                         select new
+                                         {
+                                             KPI = k,
+                                             OrganizationUnitDisplayName = ou.DisplayName ?? "",
+                                             CategoryName = category.Name ?? "",
+                                             AssignedUserFullName = user.FullName ?? "",
+                                             CreatorName = creator.FullName ?? "",
+                                             // Load KPIEntries with ordering for later use
+                                             KPIEntries = k.KPIEntries
+                                                 .Where(e => e.DataValue.HasValue)
+                                                 .OrderBy(e => e.EntryDate)
+                                                 .ToList()
+                                         }).ToListAsync();
 
-            var totalCount = await filteredKPIs.CountAsync();
-            var dbList = await kpIs.ToListAsync();
+            var totalCount = await query.CountAsync();
             var results = new List<GetKPIForViewDto>();
 
-            foreach (var o in dbList)
+            foreach (var item in kpisWithDetails)
             {
-                // Get current value (latest entry with data)
-                var currentEntry = o.KPIEntries
-                    .Where(e => e.DataValue.HasValue)
-                    .OrderByDescending(e => e.EntryDate)
-                    .FirstOrDefault();
+                var kpi = item.KPI;
+                var entries = item.KPIEntries;
 
+                // Get current and previous values
+                var currentEntry = entries.LastOrDefault();
                 var currentValue = currentEntry?.DataValue;
-                var targetValue = o.TargetValue;
+                var targetValue = kpi.TargetValue;
 
-                // Get previous value (immediately preceding entry with data)
-                var previousValue = GetPreviousValue(o.KPIEntries, currentEntry);
+                var previousValue = GetPreviousValue(entries, currentEntry);
 
-                // Calculate progress and trend
-                decimal? progressPercentage = null;
-                decimal? trendPercentage = null;
-                string trendDirection = "stable";
+                // Calculate metrics considering direction - NOW WITH 4 RAG VALUES
+                var kpiMetrics = CalculateKPIMetrics(currentValue, previousValue, targetValue, kpi.Direction, kpi.RAG01, kpi.RAG02, kpi.RAG03, kpi.RAG04);
 
-                if (currentValue.HasValue && targetValue.HasValue && targetValue.Value != 0)
-                {
-                    progressPercentage = (currentValue.Value / targetValue.Value) * 100;
-                }
+                var trendInfo = CalculateTrend(currentValue, previousValue, kpi.Direction);
 
-                if (currentValue.HasValue && previousValue.HasValue && previousValue.Value != 0)
-                {
-                    trendPercentage = ((currentValue.Value - previousValue.Value) / Math.Abs(previousValue.Value)) * 100;
-                    trendDirection = trendPercentage > 0 ? "up" : trendPercentage < 0 ? "down" : "stable";
-                }
+                // Determine RAG status with direction consideration - NOW WITH 4 RAG VALUES
+                var ragStatus = GetRAGStatus(currentValue, targetValue, kpi.RAG01, kpi.RAG02, kpi.RAG03, kpi.RAG04, kpi.Direction);
 
-                // Determine RAG status
-                var ragStatus = GetRAGStatus(currentValue, targetValue, o.RAG01, o.RAG02, o.RAG03, o.RAG04);
+                // Prepare detailed chart data based on actual frequency
+                var chartData = PrepareDetailedChartData(entries, kpi.Frequency);
 
-                // Prepare chart data (last 24 entries for detailed chart)
-                var chartData = o.KPIEntries
-                    .Where(e => e.DataValue.HasValue)
-                    .OrderBy(e => e.EntryDate)
-                    .Take(24)
-                    .Select(e => new KPIEntryDto
-                    {
-                        EntryDate = e.EntryDate,
-                        DataValue = e.DataValue,
-                        TargetValue = e.TargetValue,
-                        Frequency = e.Frequency
-                    })
-                    .ToList();
+                // Prepare sparkline data based on actual frequency
+                var sparklineData = GetSparklineData(entries, kpi.Frequency);
 
-                // Prepare sparkline data (last 12 periods)
-                var sparklineData = GetSparklineData(o.KPIEntries, o.Frequency ?? 3);
-
-                var res = new GetKPIForViewDto()
+                var result = new GetKPIForViewDto()
                 {
                     KPI = new KPIDto
                     {
-                        KPIName = o.KPIName,
-                        Description = o.Description,
-                        Frequency = o.Frequency,
-                        Metric = o.Metric,
-                        Visualization = o.Visualization,
-                        TargetValue = o.TargetValue,
-                        AssignedTo=o.AssignedTo,
-                        RAG01 = o.RAG01,
-                        RAG02 = o.RAG02,
-                        RAG03 = o.RAG03,
-                        Direction = o.Direction,
-                        Id = o.Id,
-                        MetricName = o.MetricName
+                        KPIName = kpi.KPIName,
+                        Description = kpi.Description,
+                        Frequency = kpi.Frequency,
+                        FrequencyName = GetFrequencyName(kpi.Frequency),
+                        Metric = kpi.Metric,
+                        Visualization = kpi.Visualization,
+                        TargetValue = targetValue,
+                        AssignedTo = kpi.AssignedTo,
+                        RAG01 = kpi.RAG01,
+                        RAG02 = kpi.RAG02,
+                        RAG03 = kpi.RAG03,
+                        RAG04 = kpi.RAG04,
+                        Direction = kpi.Direction,
+                        DirectionName = GetDirectionName(kpi.Direction),
+                        Id = kpi.Id,
+                        MetricName = kpi.MetricName
                     },
-                    OrganizationUnitDisplayName = o.OrganizationUnitDisplayName,
-                    CategoryName = o.CategoryName,
-                    FullName = o.Fullname,
+                    OrganizationUnitDisplayName = item.OrganizationUnitDisplayName,
+                    CategoryName = item.CategoryName,
+                    FullName = item.AssignedUserFullName,
                     ChartData = chartData,
                     SparklineData = sparklineData,
                     CurrentValue = currentValue,
                     PreviousValue = previousValue,
                     TargetValue = targetValue,
-                    ProgressPercentage = progressPercentage,
-                    TrendPercentage = trendPercentage,
-                    TrendDirection = trendDirection,
-                    RAGStatus = ragStatus
+                    ProgressPercentage = kpiMetrics.ProgressPercentage,
+                    Achievement = kpiMetrics.Achievement,
+                    FormattedAchievement = kpiMetrics.FormattedAchievement,
+                    AchievementLabel = kpiMetrics.AchievementLabel,
+                    PerformanceStatus = kpiMetrics.PerformanceStatus,
+                    TrendPercentage = trendInfo.TrendPercentage,
+                    TrendDirection = trendInfo.TrendDirection,
+                    TrendArrow = trendInfo.TrendArrow,
+                    IsPositiveTrend = trendInfo.IsPositiveTrend,
+                    RAGStatus = ragStatus,
+                    // Chart display properties
+                    ChartLabels = chartData.Select(x => GetFormattedPeriod(x.EntryDate, kpi.Frequency)).ToList(),
+                    ChartValues = chartData.Select(x => x.DataValue ?? 0).ToList(),
+                    TargetValues = chartData.Select(x => x.TargetValue ?? targetValue ?? 0).ToList()
                 };
 
-                results.Add(res);
+                results.Add(result);
             }
 
             return new PagedResultDto<GetKPIForViewDto>(totalCount, results);
         }
 
-        private decimal? GetPreviousValue(List<KPIEntry> entries, KPIEntry currentEntry)
+        private KPIMetricsResult CalculateKPIMetrics(
+            decimal? currentValue, decimal? previousValue, decimal? targetValue, int? direction,
+            decimal? rag01, decimal? rag02, decimal? rag03, decimal? rag04)
         {
-            if (currentEntry == null) return null;
+            if (!currentValue.HasValue || !targetValue.HasValue || targetValue.Value == 0)
+            {
+                return new KPIMetricsResult
+                {
+                    ProgressPercentage = null,
+                    Achievement = null,
+                    FormattedAchievement = "N/A",
+                    AchievementLabel = "Achievement",
+                    PerformanceStatus = "No Data"
+                };
+            }
+
+            decimal achievement;
+            decimal? progressPercentage;
+            string performanceStatus;
+            string formattedAchievement;
+            string achievementLabel;
+
+            switch (direction)
+            {
+                case 2: // Down
+                    achievementLabel = "Target Variance";
+
+                    // For "Down" KPIs, calculate variance from target
+                    var variance = currentValue.Value - targetValue.Value;
+                    achievement = variance;
+
+                    // Format variance: positive = over target (bad), negative = under target (good)
+                    if (variance > 0)
+                        formattedAchievement = $"+{variance:F2}"; // Over target
+                    else if (variance < 0)
+                        formattedAchievement = $"{variance:F2}"; // Under target (already has minus sign)
+                    else
+                        formattedAchievement = "0.00"; // Exactly at target
+
+                    // Progress calculation: 100% when at or below target, decreasing as we go above target
+                    if (currentValue.Value <= targetValue.Value)
+                    {
+                        progressPercentage = 100m;
+                    }
+                    else
+                    {
+                        // Calculate how far above target we are (capped at 0%)
+                        var overTargetPercentage = ((currentValue.Value - targetValue.Value) / targetValue.Value) * 100;
+                        progressPercentage = Math.Max(0, 100 - overTargetPercentage);
+                    }
+
+                    // Performance status based on absolute RAG thresholds - NOW WITH 4 RAG VALUES
+                    if (currentValue.Value <= (rag01 ?? targetValue.Value * 0.1m))
+                        performanceStatus = "Excellent";
+                    else if (currentValue.Value <= (rag02 ?? targetValue.Value * 0.3m))
+                        performanceStatus = "Good";
+                    else if (currentValue.Value <= (rag03 ?? targetValue.Value * 0.6m))
+                        performanceStatus = "Fair";
+                    else if (currentValue.Value <= (rag04 ?? targetValue.Value * 0.9m))
+                        performanceStatus = "Poor";
+                    else
+                        performanceStatus = "Critical";
+                    break;
+
+                case 1: // Up
+                case 3: // None (treat as Up for calculations)
+                default:
+                    achievementLabel = "Target Achievement";
+
+                    // Traditional achievement percentage for "Up" KPIs
+                    achievement = (currentValue.Value / targetValue.Value) * 100;
+                    formattedAchievement = $"{achievement:F1}%";
+
+                    // Progress capped at 100% for "Up" KPIs
+                    progressPercentage = Math.Min(achievement, 100);
+
+                    // Performance status for "Up" KPIs - NOW WITH 4 RAG VALUES
+                    if (currentValue.Value >= (rag04 ?? targetValue.Value * 1.3m))
+                        performanceStatus = "Excellent";
+                    else if (currentValue.Value >= (rag03 ?? targetValue.Value * 1.1m))
+                        performanceStatus = "Good";
+                    else if (currentValue.Value >= (rag02 ?? targetValue.Value * 0.9m))
+                        performanceStatus = "Fair";
+                    else if (currentValue.Value >= (rag01 ?? targetValue.Value * 0.7m))
+                        performanceStatus = "Poor";
+                    else
+                        performanceStatus = "Critical";
+                    break;
+            }
+
+            return new KPIMetricsResult
+            {
+                ProgressPercentage = progressPercentage,
+                Achievement = achievement,
+                FormattedAchievement = formattedAchievement,
+                AchievementLabel = achievementLabel,
+                PerformanceStatus = performanceStatus
+            };
+        }
+
+        private TrendResult CalculateTrend(decimal? currentValue, decimal? previousValue, int? direction)
+        {
+            if (!currentValue.HasValue || !previousValue.HasValue || previousValue.Value == 0)
+            {
+                return new TrendResult
+                {
+                    TrendPercentage = null,
+                    TrendDirection = "stable",
+                    TrendArrow = "→",
+                    IsPositiveTrend = false
+                };
+            }
+
+            var rawTrend = ((currentValue.Value - previousValue.Value) / Math.Abs(previousValue.Value)) * 100;
+
+            string trendDirection;
+            string trendArrow;
+            bool isPositiveTrend;
+
+            switch (direction)
+            {
+                case 2: // Down
+                        // For "Down" KPIs, negative trend is GOOD (decreasing incidents)
+                    if (rawTrend < 0)
+                    {
+                        trendDirection = "improving";
+                        trendArrow = "▼";
+                        isPositiveTrend = true; // Good trend
+                    }
+                    else if (rawTrend > 0)
+                    {
+                        trendDirection = "deteriorating";
+                        trendArrow = "▲";
+                        isPositiveTrend = false; // Bad trend
+                    }
+                    else
+                    {
+                        trendDirection = "stable";
+                        trendArrow = "→";
+                        isPositiveTrend = false;
+                    }
+                    break;
+
+                case 1: // Up
+                case 3: // None (treat as Up for trend)
+                default:
+                    // For "Up" KPIs, positive trend is GOOD (increasing values)
+                    if (rawTrend > 0)
+                    {
+                        trendDirection = "improving";
+                        trendArrow = "▲";
+                        isPositiveTrend = true;
+                    }
+                    else if (rawTrend < 0)
+                    {
+                        trendDirection = "deteriorating";
+                        trendArrow = "▼";
+                        isPositiveTrend = false;
+                    }
+                    else
+                    {
+                        trendDirection = "stable";
+                        trendArrow = "→";
+                        isPositiveTrend = false;
+                    }
+                    break;
+            }
+
+            return new TrendResult
+            {
+                TrendPercentage = Math.Abs(rawTrend),
+                TrendDirection = trendDirection,
+                TrendArrow = trendArrow,
+                IsPositiveTrend = isPositiveTrend
+            };
+        }
+
+        private string GetRAGStatus(decimal? currentValue, decimal? targetValue, decimal? rag01, decimal? rag02, decimal? rag03, decimal? rag04, int? direction)
+        {
+            if (!currentValue.HasValue || !targetValue.HasValue)
+                return "Gray";
+
+            switch (direction)
+            {
+                case 2: // Down
+                        // For "Down" KPIs (like cybersecurity incidents) - lower values are better
+                        // Using all 4 RAG thresholds for more granular status
+                    if (currentValue.Value <= (rag01 ?? targetValue.Value * 0.1m))
+                        return "Green";    // Excellent - well below target
+                    if (currentValue.Value <= (rag02 ?? targetValue.Value * 0.3m))
+                        return "Amber";    // Good - below target
+                    if (currentValue.Value <= (rag03 ?? targetValue.Value * 0.6m))
+                        return "Yellow";   // Fair - approaching target
+                    if (currentValue.Value <= (rag04 ?? targetValue.Value * 0.9m))
+                        return "Orange";   // Poor - near target
+                    return "Red";          // Critical - above target
+
+                case 1: // Up
+                case 3: // None (treat as Up)
+                default:
+                    // For "Up" KPIs - higher values are better
+                    // Using all 4 RAG thresholds for more granular status
+                    if (currentValue.Value >= (rag04 ?? targetValue.Value * 1.3m))
+                        return "Green";    // Excellent - well above target
+                    if (currentValue.Value >= (rag03 ?? targetValue.Value * 1.1m))
+                        return "Amber";    // Good - above target
+                    if (currentValue.Value >= (rag02 ?? targetValue.Value * 0.9m))
+                        return "Yellow";   // Fair - approaching target
+                    if (currentValue.Value >= (rag01 ?? targetValue.Value * 0.7m))
+                        return "Orange";   // Poor - below target
+                    return "Red";          // Critical - well below target
+            }
+        }
+
+        private List<KPIEntryDto> PrepareDetailedChartData(List<KPIEntry> entries, int? frequency)
+        {
+            var periods = GetChartPeriodsCount(frequency);
+
+            var recentEntries = entries
+                .Where(e => e.DataValue.HasValue)
+                .OrderBy(e => e.EntryDate)
+                .TakeLast(periods)
+                .ToList();
+
+            return recentEntries.Select(e => new KPIEntryDto
+            {
+                EntryDate = e.EntryDate,
+                FormattedDate = GetFormattedPeriod(e.EntryDate, frequency),
+                DataValue = e.DataValue,
+                TargetValue = e.TargetValue,
+                Frequency = frequency ==1 ? "Daily" :
+                            frequency ==2 ? "Weekly" :
+                            frequency ==3 ? "Monthly" :
+                            frequency ==4 ? "Quarterly" :
+                            frequency ==5 ? "Yearly" : "Unknown"
+            }).ToList();
+        }
+
+        private List<SparklineDataDto> GetSparklineData(List<KPIEntry> entries, int? frequency)
+        {
+            var sparklinePeriods = GetSparklinePeriodsCount(frequency);
 
             return entries
                 .Where(e => e.DataValue.HasValue)
-                .Where(e => e.EntryDate < currentEntry.EntryDate)
                 .OrderByDescending(e => e.EntryDate)
-                .FirstOrDefault()?.DataValue;
+                .Take(sparklinePeriods)
+                .OrderBy(e => e.EntryDate)
+                .Select(e => new SparklineDataDto
+                {
+                    Date = e.EntryDate,
+                    Value = e.DataValue.Value,
+                    FormattedDate = GetFormattedPeriod(e.EntryDate, frequency, true)
+                })
+                .ToList();
         }
+
+        private decimal? GetPreviousValue(List<KPIEntry> entries, KPIEntry currentEntry)
+        {
+            if (currentEntry == null || entries.Count < 2) return null;
+
+            var currentIndex = entries.FindIndex(e => e.EntryDate == currentEntry.EntryDate);
+            return currentIndex > 0 ? entries[currentIndex - 1].DataValue : null;
+        }
+
+        private string GetFormattedPeriod(DateTime entryDate, int? frequency, bool forSparkline = false)
+        {
+            if (!frequency.HasValue)
+                return forSparkline ? entryDate.ToString("MMM dd") : entryDate.ToString("MMM dd, yyyy");
+
+            return frequency.Value switch
+            {
+                1 => forSparkline ? entryDate.ToString("MMM dd") : entryDate.ToString("MMM dd, yyyy"), // Daily
+                2 => forSparkline ? entryDate.ToString("MMM dd") : $"Week {GetWeekOfMonth(entryDate)} {entryDate:MMM}", // Weekly
+                3 => forSparkline ? entryDate.ToString("MMM") : entryDate.ToString("MMM yyyy"), // Monthly
+                4 => forSparkline ? $"Q{(entryDate.Month + 2) / 3}" : $"Q{(entryDate.Month + 2) / 3} {entryDate:yyyy}", // Quarterly
+                5 => forSparkline ? entryDate.ToString("yy") : entryDate.ToString("yyyy"), // Yearly
+                _ => forSparkline ? entryDate.ToString("MMM dd") : entryDate.ToString("MMM dd, yyyy")
+            };
+        }
+
+        private int GetChartPeriodsCount(int? frequency)
+        {
+            if (!frequency.HasValue) return 12;
+
+            return frequency.Value switch
+            {
+                1 => 30,  // Daily: Last 30 days
+                2 => 12,  // Weekly: Last 12 weeks
+                3 => 12,  // Monthly: Last 12 months
+                4 => 8,   // Quarterly: Last 8 quarters
+                5 => 5,   // Yearly: Last 5 years
+                _ => 12
+            };
+        }
+
+        private int GetSparklinePeriodsCount(int? frequency)
+        {
+            if (!frequency.HasValue) return 12;
+
+            return frequency.Value switch
+            {
+                1 => 14,  // Daily: Last 14 days
+                2 => 8,   // Weekly: Last 8 weeks
+                3 => 6,   // Monthly: Last 6 months
+                4 => 8,   // Quarterly: Last 8 quarters
+                5 => 5,   // Yearly: Last 5 years
+                _ => 12
+            };
+        }
+
+        private int GetWeekOfMonth(DateTime date)
+        {
+            var beginningOfMonth = new DateTime(date.Year, date.Month, 1);
+            var firstDayOfWeek = (int)beginningOfMonth.DayOfWeek;
+            var weekNumber = (date.Day + firstDayOfWeek - 1) / 7 + 1;
+            return weekNumber;
+        }
+
+        private string GetFrequencyName(int? frequency)
+        {
+            if (!frequency.HasValue) return "Unknown";
+
+            return frequency.Value switch
+            {
+                1 => "Daily",
+                2 => "Weekly",
+                3 => "Monthly",
+                4 => "Quarterly",
+                5 => "Yearly",
+                _ => "Unknown"
+            };
+        }
+
+        private string GetDirectionName(int? direction)
+        {
+            return direction switch
+            {
+                1 => "Up",
+                2 => "Down",
+                3 => "None",
+                _ => "Unknown"
+            };
+        }
+
+        // Supporting classes
+        public class KPIMetricsResult
+        {
+            public decimal? ProgressPercentage { get; set; }
+            public decimal? Achievement { get; set; }
+            public string FormattedAchievement { get; set; }
+            public string AchievementLabel { get; set; }
+            public string PerformanceStatus { get; set; }
+        }
+
+        public class TrendResult
+        {
+            public decimal? TrendPercentage { get; set; }
+            public string TrendDirection { get; set; }
+            public string TrendArrow { get; set; }
+            public bool IsPositiveTrend { get; set; }
+        }
+
+        //public class GetKPIForViewDto
+        //{
+        //    public KPIDto KPI { get; set; }
+        //    public string OrganizationUnitDisplayName { get; set; }
+        //    public string CategoryName { get; set; }
+        //    public string FullName { get; set; }
+        //    public List<KPIEntryDto> ChartData { get; set; }
+        //    public List<SparklineDataDto> SparklineData { get; set; }
+        //    public decimal? CurrentValue { get; set; }
+        //    public decimal? PreviousValue { get; set; }
+        //    public decimal? TargetValue { get; set; }
+        //    public decimal? ProgressPercentage { get; set; }
+        //    public decimal? Achievement { get; set; }
+        //    public string FormattedAchievement { get; set; }
+        //    public string AchievementLabel { get; set; }
+        //    public string PerformanceStatus { get; set; }
+        //    public decimal? TrendPercentage { get; set; }
+        //    public string TrendDirection { get; set; }
+        //    public string TrendArrow { get; set; }
+        //    public bool IsPositiveTrend { get; set; }
+        //    public string RAGStatus { get; set; }
+        //    public List<string> ChartLabels { get; set; }
+        //    public List<decimal> ChartValues { get; set; }
+        //    public List<decimal> TargetValues { get; set; }
+        //}
+
+      
+
+        //public class SparklineDataDto
+        //{
+        //    public DateTime Date { get; set; }
+        //    public decimal Value { get; set; }
+        //    public string FormattedDate { get; set; }
+        //}
+
+        //private decimal? GetPreviousValue(List<KPIEntry> entries, KPIEntry currentEntry)
+        //{
+        //    if (currentEntry == null) return null;
+
+        //    return entries
+        //        .Where(e => e.DataValue.HasValue)
+        //        .Where(e => e.EntryDate < currentEntry.EntryDate)
+        //        .OrderByDescending(e => e.EntryDate)
+        //        .FirstOrDefault()?.DataValue;
+        //}
 
         private string GetRAGStatus(decimal? currentValue, decimal? targetValue, decimal? rag01, decimal? rag02, decimal? rag03, decimal? rag04)
         {

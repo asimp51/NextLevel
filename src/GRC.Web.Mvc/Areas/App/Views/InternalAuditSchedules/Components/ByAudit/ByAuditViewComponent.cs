@@ -74,16 +74,31 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.ByAudit
                 AuditTeam.Add(Auditor);
 
                 var Checklist= (from cl in await _internalAuditPlanChecklistRepository.GetAllListAsync()
-                               where cl.InternalAuditPlanId == auditPlanId && cl.Type== Type
+                               where cl.InternalAuditPlanId == auditPlanId 
                                select cl).FirstOrDefault();
                 if (Checklist?.JsonData != null)
                 {
-                    // Parse the JSON data properly
-                    var checklistData = JsonConvert.DeserializeObject<ChecklistData>(Checklist.JsonData);
-                    ViewBag.Checklist = checklistData;
+                    // Auto-detect JSON structure type (segregated arrays, not wrapper object)
+                    var checklistData = new ChecklistData();
+                    var jsonTrimmed = Checklist.JsonData.Trim();
+                    bool isClauseBased = jsonTrimmed.Contains("\"mainClause\"") || jsonTrimmed.Contains("\"subClauses\"");
+                    bool isProcessBased = jsonTrimmed.Contains("\"departmentId\"") || jsonTrimmed.Contains("\"processes\"");
 
-                    // Also set the type for the frontend
-                    ViewBag.ChecklistType = Type; // "clause" or "department"
+                    if (isClauseBased)
+                    {
+                        // JSON is array of clauses only
+                        checklistData.Clauses = JsonConvert.DeserializeObject<List<Clause>>(Checklist.JsonData);
+                        checklistData.Departments = new List<Department>();
+                    }
+                    else if (isProcessBased)
+                    {
+                        // JSON is array of departments only
+                        checklistData.Departments = JsonConvert.DeserializeObject<List<Department>>(Checklist.JsonData);
+                        checklistData.Clauses = new List<Clause>();
+                    }
+
+                    ViewBag.Checklist = checklistData;
+                    ViewBag.ChecklistType = isClauseBased ? "clause" : "department";
                 }
                 else
                 {
@@ -118,6 +133,9 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.ByAudit
         public class Clause
         {
             [JsonProperty("id")]
+            public int? NumericId { get; set; }
+
+            [JsonProperty("guid")]
             public string Id { get; set; }
 
             [JsonProperty("mainClause")]
@@ -130,6 +148,9 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.ByAudit
         public class SubClause
         {
             [JsonProperty("id")]
+            public int? NumericId { get; set; }
+
+            [JsonProperty("guid")]
             public string Id { get; set; }
 
             [JsonProperty("subClause")]
@@ -142,6 +163,9 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.ByAudit
         public class Question
         {
             [JsonProperty("id")]
+            public int? NumericId { get; set; }
+
+            [JsonProperty("guid")]
             public string Id { get; set; }
 
             [JsonProperty("question")]
@@ -153,6 +177,9 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.ByAudit
 
         public class Department
         {
+            [JsonProperty("id")]
+            public int? NumericId { get; set; }
+
             [JsonProperty("departmentId")]
             public int DepartmentId { get; set; }
 
@@ -165,6 +192,9 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.ByAudit
 
         public class Process
         {
+            [JsonProperty("id")]
+            public int? NumericId { get; set; }
+
             [JsonProperty("processId")]
             public int ProcessId { get; set; }
 
@@ -178,6 +208,9 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.ByAudit
         public class ProcessQuestion
         {
             [JsonProperty("id")]
+            public int? NumericId { get; set; }
+
+            [JsonProperty("guid")]
             public string Id { get; set; }
 
             [JsonProperty("question")]

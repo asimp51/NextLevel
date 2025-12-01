@@ -24,6 +24,9 @@ namespace GRC.InternalAudit.Dtos
         public int TotalAnswered { get; set; }
         public decimal CompletionPercent { get; set; }
 
+        // JSON-based checklist properties
+        public string SubClauseGuid { get; set; }
+
     }
     public class AuditQuestionCountsDto
     {

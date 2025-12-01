@@ -509,10 +509,13 @@
             // Try both field IDs (with and without the "1" suffix)
             var internalAuditPlanChecklistId = $("#InternalAuditPlanChecklistId").val() || $("#InternalAuditPlanChecklistId1").val();
             var isViewMode = $("#isView").val() === "1";
+            // Get SubClauseGuid for JSON-based checklists (helps with unique identification)
+            var subClauseGuid = $("#SubClauseGuid").val() || null;
 
             console.log('=== navigateToPage called ===');
             console.log('Page Number:', pageNumber);
             console.log('ChecklistSubClauseId (ckId):', ckId, '(from hidden field #ChecklistSubClauseId)');
+            console.log('SubClauseGuid:', subClauseGuid, '(from hidden field #SubClauseGuid)');
             console.log('InternalAuditPlanId:', planId, '(from hidden field #InternalAuditPlanId)');
             console.log('InternalAuditPlanChecklistId:', internalAuditPlanChecklistId, '(from #InternalAuditPlanChecklistId or #InternalAuditPlanChecklistId1)');
             console.log('isView field value:', $("#isView").val());
@@ -556,7 +559,8 @@
                     "InternalAuditPlanChecklistId": internalAuditPlanChecklistId || 0,
                     "PlanId": planId || 0,
                     "Id": 0,
-                    "ChecklistMasterClauseId": 0
+                    "ChecklistMasterClauseId": 0,
+                    "SubClauseGuid": subClauseGuid  // Pass GUID for JSON-based checklists
                 },
                 success: function (data) {
                     debugger

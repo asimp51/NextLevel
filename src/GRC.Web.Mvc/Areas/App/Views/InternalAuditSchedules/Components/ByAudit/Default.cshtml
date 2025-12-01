@@ -61,7 +61,7 @@
             <li class="nav-item">
                 <a class="nav-link" data-toggle="tab" href="#tab_direction-2" role="tab">
                     <i class="fal fa-check-square text-primary"></i>
-                    <span class="hidden-sm-down ml-1">Checklist Tree</span>
+                    <span class="hidden-sm-down ml-1">Audit Communication</span>
                 </a>
             </li>
            
@@ -128,14 +128,14 @@
                         <div class="card-header @(ChecklistType == "clause" ? "clause-header" : "department-header") text-white">
                             <h5 class="mb-0">
                                 <i class="fa fa-check-circle me-2"></i>
-                                @(ChecklistType == "clause" ? "Clause Checklist" : "Department Checklist")
+                                @(ChecklistType == "clause" ? "Clause Checklist" : "Process Checklist")
                             </h5>
                         </div>
                         <div class="card-body">
                             <div class="tree-container">
                                 <div id="checklist-tree"></div>
                             </div>
-                            <div class="action-buttons">
+@*                             <div class="action-buttons">
                                 <button type="button" id="select-all-btn" class="btn btn-outline-primary btn-sm">
                                     <i class="fa fa-check-square me-1"></i>Select All
                                 </button>
@@ -149,7 +149,7 @@
                                     <span id="selected-count">0</span> questions selected
                                 </span>
                             </div>
-                        </div>
+ *@                        </div>
                     </div>
 
                     <script>
@@ -161,51 +161,58 @@
                             var treeData = [];
                             var checklistType = '@ChecklistType';
 
-                            @if (ChecklistType == "clause")
-                            {
-                                    <text>
-                                    @foreach (var clause in Checklist.Clauses)
-                                    {
-                                            <text>
-                                            var clauseNode = {
-                                                id: '@clause.Id',
-                                                text: '@Html.Raw(clause.MainClause)',
-                                                children: []
-                                            };
+                                                    @if (ChecklistType == "clause")
+                        {
+                                <text>
+                                @foreach (var clause in Checklist.Clauses)
+                                {
+                                        <text>
+                                        var clauseNode = {
+                                            id: '@clause.Id',
+                                            text: '@Html.Raw(clause.MainClause)',
+                                            children: []
+                                        };
 
-                                            @foreach (var subClause in clause.SubClauses)
-                                            {
-                                                    <text>
-                                                    var subClauseNode = {
-                                                        id: '@subClause.Id',
-                                                        text: '@Html.Raw(subClause.SubClauseText)',
-                                                        children: []
-                                                    };
+                                        @foreach (var subClause in clause.SubClauses)
+                                        {
+                                                <text>
+                                                var subClauseNode = {
+                                                    id: '@subClause.Id',
+                                                    text: '@Html.Raw(subClause.SubClauseText)',
+                                                    children: []
+                                                };
 
-                                                    @foreach (var question in subClause.Questions)
-                                                    {
-                                                            <text>
-                                                            subClauseNode.children.push({
-                                                                id: '@question.Id',
-                                                                text: '@Html.Raw(question.QuestionText)',
-                                                                type: 'question',
-                                                                questionGuid: '@question.Id',
-                                                                state: {
-                                                                    selected: @question.IsClauseSelected.ToString().ToLower()
-                                                                }
-                                                            });
-                                                            </text>
-                                                    }
+                                                @foreach (var question in subClause.Questions)
+                                                {
+                                                        @if (question.IsClauseSelected)
+                                                        {
+                                                                <text>
+                                                                subClauseNode.children.push({
+                                                                    id: '@question.Id',
+                                                                    text: '@Html.Raw(question.QuestionText)',
+                                                                    type: 'question',
+                                                                    questionGuid: '@question.Id',
+                                                                   
+                                                                });
+                                                                </text>
+                                                        }
+                                                }
 
+                                                // Only add subclause if it has at least one selected question
+                                                if (subClauseNode.children.length > 0) {
                                                     clauseNode.children.push(subClauseNode);
-                                                    </text>
-                                            }
+                                                }
+                                                </text>
+                                        }
 
+                                        // Only add clause if it has at least one subclause with selected questions
+                                        if (clauseNode.children.length > 0) {
                                             treeData.push(clauseNode);
-                                            </text>
-                                    }
-                                    </text>
-                            }
+                                        }
+                                        </text>
+                                }
+                                </text>
+                        }
                             else
                             {
                                     <text>
@@ -340,6 +347,7 @@
                         No checklist data available.
                     </div>
                 }
+           
             </div>
         </div>
 
@@ -359,7 +367,7 @@
             <li class="nav-item">
                 <a class="nav-link" data-toggle="tab" href="#tab_direction-2" role="tab">
                     <i class="fal fa-check-square text-primary"></i>
-                    <span class="hidden-sm-down ml-1">Checklist Tree</span>
+                    <span class="hidden-sm-down ml-1">Audit Communication</span>
                 </a>
             </li>
 
@@ -419,7 +427,231 @@
                 </div>
             </div>
             <div class="tab-pane fade" id="tab_direction-2" role="tabpanel">
-                Food truck fixie locavore, accusamus mcsweeney's marfa nulla single-origin coffee squid. Exercitation +1 labore velit, blog sartorial PBR leggings next level wes anderson artisan four loko farm-to-table craft beer twee. Qui photo booth letterpress, commodo enim craft beer mlkshk aliquip jean shorts ullamco ad vinyl cillum PBR. Homo nostrud organic.
+                @if (Checklist != null)
+                {
+                    <div class="card">
+                        <div class="card-header @(ChecklistType == "clause" ? "clause-header" : "department-header") text-white">
+                            <h5 class="mb-0">
+                                <i class="fa fa-check-circle me-2"></i>
+                                @(ChecklistType == "clause" ? "Clause Checklist" : "Process Checklist")
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="tree-container">
+                                <div id="checklist-tree"></div>
+                            </div>
+                            @*                             <div class="action-buttons">
+                                <button type="button" id="select-all-btn" class="btn btn-outline-primary btn-sm">
+                                    <i class="fa fa-check-square me-1"></i>Select All
+                                </button>
+                                <button type="button" id="deselect-all-btn" class="btn btn-outline-secondary btn-sm">
+                                    <i class="fa fa-square me-1"></i>Deselect All
+                                </button>
+                                <button type="button" id="get-selected-btn" class="btn btn-success btn-sm">
+                                    <i class="fa fa-list me-1"></i>Get Selected Questions
+                                </button>
+                                <span class="float-end text-muted">
+                                    <span id="selected-count">0</span> questions selected
+                                </span>
+                            </div>
+ *@                        </div>
+                    </div>
+
+                    <script>
+                        $(document).ready(function() {
+                            initializeChecklistTree();
+                        });
+
+                        function initializeChecklistTree() {
+                            var treeData = [];
+                            var checklistType = '@ChecklistType';
+
+                                                    @if (ChecklistType == "clause")
+                        {
+                                    <text>
+                                    @foreach (var clause in Checklist.Clauses)
+                                    {
+                                                <text>
+                                                var clauseNode = {
+                                                    id: '@clause.Id',
+                                                    text: '@Html.Raw(clause.MainClause)',
+                                                    children: []
+                                                };
+
+                                                @foreach (var subClause in clause.SubClauses)
+                                                {
+                                                            <text>
+                                                            var subClauseNode = {
+                                                                id: '@subClause.Id',
+                                                                text: '@Html.Raw(subClause.SubClauseText)',
+                                                                children: []
+                                                            };
+
+                                                            @foreach (var question in subClause.Questions)
+                                                            {
+                                                                        @if (question.IsClauseSelected)
+                                                                        {
+                                                                                    <text>
+                                                                                    subClauseNode.children.push({
+                                                                                        id: '@question.Id',
+                                                                                        text: '@Html.Raw(question.QuestionText)',
+                                                                                        type: 'question',
+                                                                                        questionGuid: '@question.Id',
+
+                                                                                    });
+                                                                                    </text>
+                                                                        }
+                                                            }
+
+                                                            // Only add subclause if it has at least one selected question
+                                                            if (subClauseNode.children.length > 0) {
+                                                                clauseNode.children.push(subClauseNode);
+                                                            }
+                                                            </text>
+                                                }
+
+                                                // Only add clause if it has at least one subclause with selected questions
+                                                if (clauseNode.children.length > 0) {
+                                                    treeData.push(clauseNode);
+                                                }
+                                                </text>
+                                    }
+                                    </text>
+                        }
+                            else
+                            {
+                                        <text>
+                                        @foreach (var department in Checklist.Departments)
+                                        {
+                                                    <text>
+                                                    var departmentNode = {
+                                                        id: 'dept-@department.DepartmentId',
+                                                        text: '@department.DepartmentName',
+                                                        children: []
+                                                    };
+
+                                                    @foreach (var process in department.Processes)
+                                                    {
+                                                                <text>
+                                                                var processNode = {
+                                                                    id: 'process-@process.ProcessId',
+                                                                    text: '@process.ProcessName',
+                                                                    children: []
+                                                                };
+
+                                                                @foreach (var question in process.Questions)
+                                                                {
+                                                                            <text>
+                                                                            processNode.children.push({
+                                                                                id: '@question.Id',
+                                                                                text: '@Html.Raw(question.QuestionText)',
+                                                                                type: 'question',
+                                                                                questionGuid: '@question.Id',
+                                                                                state: {
+                                                                                    selected: false
+                                                                                }
+                                                                            });
+                                                                            </text>
+                                                                }
+
+                                                                departmentNode.children.push(processNode);
+                                                                </text>
+                                                    }
+
+                                                    treeData.push(departmentNode);
+                                                    </text>
+                                        }
+                                        </text>
+                            }
+
+                            $('#checklist-tree').jstree({
+                                'core': {
+                                    'data': treeData,
+                                    'themes': {
+                                        'responsive': false,
+                                        'variant': 'large'
+                                    }
+                                },
+                                'types': {
+                                    'default': {
+                                        'icon': 'fa fa-folder text-warning'
+                                    },
+                                    'question': {
+                                        'icon': 'fa fa-question-circle text-info'
+                                    }
+                                },
+                                'checkbox': {
+                                    'keep_selected_style': false,
+                                    'three_state': false,
+                                    'cascade': ''
+                                },
+                                'plugins': ['checkbox', 'types']
+                            });
+
+                            // Event handlers
+                            $('#checklist-tree').on('changed.jstree', function(e, data) {
+                                updateSelectedCount();
+                            });
+
+                            $('#select-all-btn').click(function() {
+                                $('#checklist-tree').jstree().check_all();
+                            });
+
+                            $('#deselect-all-btn').click(function() {
+                                $('#checklist-tree').jstree().uncheck_all();
+                            });
+
+                            $('#get-selected-btn').click(function() {
+                                getSelectedQuestions();
+                            });
+
+                            // Initial count
+                            updateSelectedCount();
+                        }
+
+                        function updateSelectedCount() {
+                            var selectedNodes = $('#checklist-tree').jstree().get_checked(true);
+                            var questionCount = selectedNodes.filter(function(node) {
+                                return node.original && node.original.type === 'question';
+                            }).length;
+
+                            $('#selected-count').text(questionCount);
+                        }
+
+                        function getSelectedQuestions() {
+                            var selectedNodes = $('#checklist-tree').jstree().get_checked(true);
+                            var questions = [];
+
+                            selectedNodes.forEach(function(node) {
+                                if (node.original && node.original.type === 'question') {
+                                    questions.push({
+                                        id: node.id,
+                                        text: node.text,
+                                        questionGuid: node.original.questionGuid
+                                    });
+                                }
+                            });
+
+                            if (questions.length === 0) {
+                                abp.message.warn('No questions selected');
+                                return;
+                            }
+
+                            console.log('Selected Questions:', questions);
+                            abp.message.info('Selected ' + questions.length + ' questions. Check console for details.');
+
+                            // You can process the selected questions here
+                            // For example: send to server, display in modal, etc.
+                        }
+                    </script>
+                }
+                else
+                {
+                    <div class="alert alert-warning">
+                        <i class="fa fa-exclamation-triangle me-2"></i>
+                        No checklist data available.
+                    </div>
+                }
             </div>
 
         </div>

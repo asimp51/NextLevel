@@ -337,6 +337,7 @@
                         <!-- JSON-based checklist fields -->
                         <input type="hidden" name="questionGuid" id="QuestionGuid" value="@Model.QuestionGuid" />
                         <input type="hidden" name="saveToJson" id="SaveToJson" value="@Model.SaveToJson.ToString().ToLower()" />
+                        <input type="hidden" name="subClauseGuid" id="SubClauseGuid" value="@Model.SubClauseGuid" />
 
                         <!-- Pagination Data -->
                         <input type="hidden" id="CurrentPage" value="@(Model.CurrentPage ?? 1)" />
@@ -398,7 +399,7 @@
                         <div class="button-row d-flex mt-4 mb-2">
                             <div class="pagination-controls-wrapper w-100">
                                 <!-- Pagination Legend (Hidden in view mode via JavaScript) -->
-                                <div class="pagination-legend mb-2" id="paginationLegend@(Model.ChecklistSubClauseId)">
+@*                                 <div class="pagination-legend mb-2" id="paginationLegend@(Model.ChecklistSubClauseId)">
                                     <span class="legend-item">
                                         <span class="legend-box legend-compliant"></span>
                                         @L("Compliant")
@@ -420,7 +421,7 @@
                                         @L("NotAnswered")
                                     </span>
                                 </div>
-
+ *@
                                 <!-- Pagination Buttons Container (Linked to ChecklistSubClauseId) -->
                                 <div id="paginationButtons@(Model.ChecklistSubClauseId)" class="pagination-controls">
                                     <!-- Pagination buttons will be rendered here by JavaScript -->

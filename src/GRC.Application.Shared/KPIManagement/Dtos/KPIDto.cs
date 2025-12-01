@@ -20,7 +20,11 @@ namespace GRC.KPIManagement.Dtos
         public decimal? TrendValue { get; set; }
         public decimal? TrendPercentage { get; set; }
         public int? Frequency { get; set; }
-		public virtual int? Status { get; set; }
+        public string FrequencyName { get; set; }
+        
+        public string DirectionName { get; set; }
+
+        public virtual int? Status { get; set; }
 
 		public int? Metric { get; set; }
 

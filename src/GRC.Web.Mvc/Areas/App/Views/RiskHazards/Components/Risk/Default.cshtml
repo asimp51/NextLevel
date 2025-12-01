@@ -4252,7 +4252,7 @@ else
                         }
 
                       // Global variables to store chart instances
-            var gaugeChart = null;
+                   var gaugeChart = null;
             var sparklineChart = null;
             var lineChart = null;
 
@@ -4291,26 +4291,47 @@ else
                 }
             }
 
-                    function initializeGaugeChart(kpiData) {
+            function initializeGaugeChart(kpiData) {
                 try {
                     const currentValue = kpiData.currentValue || 0;
                     const targetValue = kpiData.targetValue || 100;
-                    const rag01 = kpiData.kpi.rag01 || 33;
-                    const rag02 = kpiData.kpi.rag02 || 66;
-                    const rag03 = kpiData.kpi.rag03 || 100;
+                    const direction = kpiData.kpi.direction || 1; // 1=Up, 2=Down, 3=None
+                    const rag01 = kpiData.kpi.rag01 || 25;
+                    const rag02 = kpiData.kpi.rag02 || 50;
+                    const rag03 = kpiData.kpi.rag03 || 75;
+                    const rag04 = kpiData.kpi.rag04 || 100;
 
-                    // Calculate achievement percentage
-                    const achievement = targetValue !== 0 ? (currentValue / targetValue) * 100 : 0;
+                    // Use progress percentage from backend (already direction-aware)
+                    const progressPercentage = kpiData.progressPercentage || 0;
 
-                    // Determine gauge segments based on RAG
-                    const segments = [
-                        { from: 0, to: rag01, color: '#FF4560' },    // Red
-                        { from: rag01, to: rag02, color: '#FEB019' }, // Amber
-                        { from: rag02, to: rag03, color: '#00E396' }  // Green
-                    ];
+                    // Determine gauge segments based on direction and 4 RAG values
+                    let segments = [];
+                    let gaugeColor = '#008FFB';
 
-            const options = {
-                        series: [achievement],
+                    if (direction === 2) { // Down direction
+                        segments = [
+                            { from: 0, to: rag01, color: '#00E396' },    // Green - Excellent
+                            { from: rag01, to: rag02, color: '#FEB019' }, // Amber - Good
+                            { from: rag02, to: rag03, color: '#FFB01A' }, // Yellow - Fair
+                            { from: rag03, to: rag04, color: '#FF4560' }  // Red - Poor
+                        ];
+                        // For Down direction, use amber color for the progress indicator
+                        gaugeColor = '#FEB019';
+                    } else { // Up or None direction
+                        segments = [
+                            { from: 0, to: rag01, color: '#FF4560' },    // Red - Critical
+                            { from: rag01, to: rag02, color: '#FFB01A' }, // Orange - Poor
+                            { from: rag02, to: rag03, color: '#FEB019' }, // Yellow - Fair
+                            { from: rag03, to: rag04, color: '#00E396' }  // Green - Excellent
+                        ];
+                        gaugeColor = '#00E396';
+                    }
+
+                    // Set gauge value based on progress percentage
+                    const gaugeValue = Math.min(Math.max(progressPercentage, 0), 100);
+
+                    const options = {
+                        series: [gaugeValue],
                         chart: {
                             type: 'radialBar',
                             height: 200,
@@ -4320,29 +4341,54 @@ else
                                 hollow: {
                                     size: '70%',
                                 },
+                                track: {
+                                    background: '#f0f0f0',
+                                    strokeWidth: '100%',
+                                    margin: 0,
+                                },
                                 dataLabels: {
                                     name: {
                                         show: true,
                                         fontSize: '12px',
                                         offsetY: -10,
+                                        color: '#333',
+                                        formatter: function() {
+                                            // Show different label based on direction
+                                            if (direction === 2) {
+                                                return kpiData.achievementLabel || 'Progress';
+                                            } else {
+                                                return 'Target Achievement';
+                                            }
+                                        }
                                     },
                                     value: {
                                         show: true,
                                         fontSize: '24px',
                                         offsetY: 5,
+                                        color: '#333',
                                         formatter: function(val) {
-                                            return val.toFixed(1) + '%';
+                                            if (direction === 2) {
+                                                // For Down direction, show variance
+                                                return kpiData.formattedAchievement || '0.00';
+                                            } else {
+                                                // For Up direction, show percentage
+                                                return val.toFixed(1) + '%';
+                                            }
                                         }
                                     }
                                 }
                             }
                         },
                         fill: {
-                            colors: ['#00E396']
+                            type: 'solid',
+                            colors: [gaugeColor]
                         },
-                        labels: ['Target Achievement'],
+                        stroke: {
+                            lineCap: 'round'
+                        },
+                        labels: ['Progress'],
                     };
-                    debugger
+
                     gaugeChart = new ApexCharts(document.querySelector("#gaugeChart"), options);
                     gaugeChart.render();
 
@@ -4352,66 +4398,91 @@ else
                 }
             }
 
-            function getRAGColorForValue(value, rag01, rag02, rag03) {
-                if (value <= rag01) return '#FF4560';
-                if (value <= rag02) return '#FEB019';
-                return '#00E396';
+            function getRAGColorForValue(value, rag01, rag02, rag03, rag04, direction) {
+                if (direction === 2) { // Down direction
+                    if (value <= rag01) return '#00E396'; // Green
+                    if (value <= rag02) return '#FEB019'; // Amber
+                    if (value <= rag03) return '#FFB01A'; // Yellow
+                    if (value <= rag04) return '#FF7043'; // Orange
+                    return '#FF4560'; // Red
+                } else { // Up direction
+                    if (value >= rag04) return '#00E396'; // Green
+                    if (value >= rag03) return '#FEB019'; // Amber
+                    if (value >= rag02) return '#FFB01A'; // Yellow
+                    if (value >= rag01) return '#FF7043'; // Orange
+                    return '#FF4560'; // Red
+                }
             }
 
-
-                        function initializeSparklineChart(kpiData) {
+            function initializeSparklineChart(kpiData) {
                 try {
                     const sparklineData = kpiData.sparklineData || [];
+                    const direction = kpiData.kpi.direction || 1;
 
                     if (sparklineData.length === 0) {
                         $('#sparklineChart').html('<div class="text-center text-muted p-4">No trend data available</div>');
                         return;
                     }
 
-                    const trendColor = getTrendColor(kpiData.trendDirection);
+                    // Use trend color based on whether it's positive or negative for the direction
+                    const trendColor = kpiData.isPositiveTrend ? '#00E396' : '#FF4560';
 
                     const options = {
                         series: [{
                             name: 'Trend',
                             data: sparklineData.map(item => item.value)
                         }],
-                                chart: {
-                        type: 'area',
-                        height: 120,
-                        width: '100%',
-                        sparkline: {
-                            enabled: true
-                        }
-                    },
-                    stroke: {
-                        curve: 'smooth',
-                        width: 2,
-                        colors: ['#008FFB']
-                    },
-                    fill: {
-                        colors: ['#008FFB'],
-                        opacity: 0.3
-                    },
-                    markers: {
-                        size: 0
-                    },
-                    grid: {
-                        show: false
-                    },
-                    xaxis: {
-                        labels: {
+                        chart: {
+                            type: 'area',
+                            height: 120,
+                            width: '100%',
+                            sparkline: {
+                                enabled: true
+                            }
+                        },
+                        stroke: {
+                            curve: 'smooth',
+                            width: 2,
+                            colors: [trendColor]
+                        },
+                        fill: {
+                            colors: [trendColor],
+                            opacity: 0.3,
+                            type: 'gradient',
+                            gradient: {
+                                shadeIntensity: 1,
+                                opacityFrom: 0.7,
+                                opacityTo: 0.1,
+                            }
+                        },
+                        markers: {
+                            size: 0
+                        },
+                        grid: {
                             show: false
+                        },
+                        xaxis: {
+                            labels: {
+                                show: false
+                            }
+                        },
+                        yaxis: {
+                            labels: {
+                                show: false
+                            }
+                        },
+                        tooltip: {
+                            enabled: true,
+                            x: {
+                                show: false
+                            },
+                            y: {
+                                formatter: function(value) {
+                                    return value.toFixed(2);
+                                }
+                            }
                         }
-                    },
-                    yaxis: {
-                        labels: {
-                            show: false
-                        }
-                    },
-                    tooltip: {
-                        enabled: false
-                    }
-                };
+                    };
 
                     sparklineChart = new ApexCharts(document.querySelector("#sparklineChart"), options);
                     sparklineChart.render();
@@ -4422,14 +4493,15 @@ else
                 }
             }
 
-
-                        function initializeLineChart(kpiData) {
+            function initializeLineChart(kpiData) {
                 try {
                     const chartData = kpiData.chartData || [];
                     const targetValue = kpiData.targetValue;
+                    const direction = kpiData.kpi.direction || 1;
                     const rag01 = kpiData.kpi.rag01;
                     const rag02 = kpiData.kpi.rag02;
                     const rag03 = kpiData.kpi.rag03;
+                    const rag04 = kpiData.kpi.rag04;
 
                     if (chartData.length === 0) {
                         $('#lineChart').html('<div class="text-center text-muted p-4">No chart data available</div>');
@@ -4482,16 +4554,30 @@ else
                             size: [4, 0]
                         },
                         xaxis: {
-                            type: 'datetime'
+                            type: 'datetime',
+                            labels: {
+                                formatter: function(value) {
+                                    return new Date(value).toLocaleDateString('en-US', {
+                                        month: 'short',
+                                        year: '2-digit'
+                                    });
+                                }
+                            }
                         },
                         yaxis: {
                             labels: {
                                 formatter: function(val) {
-                                                            return Math.round(val);//val.toFixed(2);
+                                    return Math.round(val);
                                 }
                             },
-                            min: function(min) { return Math.min(min, targetValue || min) * 0.95; },
-                            max: function(max) { return Math.max(max, targetValue || max) * 1.05; }
+                            min: function(min) {
+                                const baseMin = Math.min(min, targetValue || min);
+                                return direction === 2 ? 0 : baseMin * 0.95;
+                            },
+                            max: function(max) {
+                                const baseMax = Math.max(max, targetValue || max);
+                                return direction === 2 ? Math.max(baseMax * 1.1, targetValue * 1.1) : baseMax * 1.05;
+                            }
                         },
                         tooltip: {
                             x: {
@@ -4503,49 +4589,16 @@ else
                         }
                     };
 
-                    // Add RAG background colors if thresholds are defined
-                    if (rag01 && rag02 && rag03 && targetValue) {
-                        options.yaxis = {
-                            ...options.yaxis,
-                            min: 0,
-                            max: targetValue * 1.2,
-                        };
+                    // Add RAG background colors with 4 thresholds
+                    if (rag01 && rag02 && rag03 && rag04 && targetValue) {
+                        const annotations = { yaxis: [] };
 
-                        options.annotations = {
-                            yaxis: [
+                        if (direction === 2) { // Down direction
+                            // For Down direction: lower values are better
+                            annotations.yaxis.push(
                                 {
-                                    y: targetValue * (rag01 / 100),
-                                    y2: 0,
-                                    borderColor: '#000',
-                                    fillColor: '#FF4560',
-                                    opacity: 0.1,
-                                    label: {
-                                        borderColor: '#FF4560',
-                                        style: {
-                                            color: '#fff',
-                                            background: '#FF4560'
-                                        },
-                                        text: 'Red Zone'
-                                    }
-                                },
-                                {
-                                    y: targetValue * (rag02 / 100),
-                                    y2: targetValue * (rag01 / 100),
-                                    borderColor: '#000',
-                                    fillColor: '#FEB019',
-                                    opacity: 0.1,
-                                    label: {
-                                        borderColor: '#FEB019',
-                                        style: {
-                                            color: '#fff',
-                                            background: '#FEB019'
-                                        },
-                                        text: 'Amber Zone'
-                                    }
-                                },
-                                {
-                                    y: targetValue * (rag03 / 100),
-                                    y2: targetValue * (rag02 / 100),
+                                    y: 0,
+                                    y2: rag01,
                                     borderColor: '#000',
                                     fillColor: '#00E396',
                                     opacity: 0.1,
@@ -4555,11 +4608,152 @@ else
                                             color: '#fff',
                                             background: '#00E396'
                                         },
-                                        text: 'Green Zone'
+                                        text: 'Excellent'
+                                    }
+                                },
+                                {
+                                    y: rag01,
+                                    y2: rag02,
+                                    borderColor: '#000',
+                                    fillColor: '#FEB019',
+                                    opacity: 0.1,
+                                    label: {
+                                        borderColor: '#FEB019',
+                                        style: {
+                                            color: '#fff',
+                                            background: '#FEB019'
+                                        },
+                                        text: 'Good'
+                                    }
+                                },
+                                {
+                                    y: rag02,
+                                    y2: rag03,
+                                    borderColor: '#000',
+                                    fillColor: '#FFB01A',
+                                    opacity: 0.1,
+                                    label: {
+                                        borderColor: '#FFB01A',
+                                        style: {
+                                            color: '#fff',
+                                            background: '#FFB01A'
+                                        },
+                                        text: 'Fair'
+                                    }
+                                },
+                                {
+                                    y: rag03,
+                                    y2: rag04,
+                                    borderColor: '#000',
+                                    fillColor: '#FF7043',
+                                    opacity: 0.1,
+                                    label: {
+                                        borderColor: '#FF7043',
+                                        style: {
+                                            color: '#fff',
+                                            background: '#FF7043'
+                                        },
+                                        text: 'Poor'
+                                    }
+                                },
+                                {
+                                    y: rag04,
+                                    y2: options.yaxis.max,
+                                    borderColor: '#000',
+                                    fillColor: '#FF4560',
+                                    opacity: 0.1,
+                                    label: {
+                                        borderColor: '#FF4560',
+                                        style: {
+                                            color: '#fff',
+                                            background: '#FF4560'
+                                        },
+                                        text: 'Critical'
                                     }
                                 }
-                            ]
-                        };
+                            );
+                        } else { // Up direction
+                            // For Up direction: higher values are better
+                            annotations.yaxis.push(
+                                {
+                                    y: 0,
+                                    y2: rag01,
+                                    borderColor: '#000',
+                                    fillColor: '#FF4560',
+                                    opacity: 0.1,
+                                    label: {
+                                        borderColor: '#FF4560',
+                                        style: {
+                                            color: '#fff',
+                                            background: '#FF4560'
+                                        },
+                                        text: 'Critical'
+                                    }
+                                },
+                                {
+                                    y: rag01,
+                                    y2: rag02,
+                                    borderColor: '#000',
+                                    fillColor: '#FF7043',
+                                    opacity: 0.1,
+                                    label: {
+                                        borderColor: '#FF7043',
+                                        style: {
+                                            color: '#fff',
+                                            background: '#FF7043'
+                                        },
+                                        text: 'Poor'
+                                    }
+                                },
+                                {
+                                    y: rag02,
+                                    y2: rag03,
+                                    borderColor: '#000',
+                                    fillColor: '#FFB01A',
+                                    opacity: 0.1,
+                                    label: {
+                                        borderColor: '#FFB01A',
+                                        style: {
+                                            color: '#fff',
+                                            background: '#FFB01A'
+                                        },
+                                        text: 'Fair'
+                                    }
+                                },
+                                {
+                                    y: rag03,
+                                    y2: rag04,
+                                    borderColor: '#000',
+                                    fillColor: '#FEB019',
+                                    opacity: 0.1,
+                                    label: {
+                                        borderColor: '#FEB019',
+                                        style: {
+                                            color: '#fff',
+                                            background: '#FEB019'
+                                        },
+                                        text: 'Good'
+                                    }
+                                },
+                                {
+                                    y: rag04,
+                                    y2: options.yaxis.max,
+                                    borderColor: '#000',
+                                    fillColor: '#00E396',
+                                    opacity: 0.1,
+                                    label: {
+                                        borderColor: '#00E396',
+                                        style: {
+                                            color: '#fff',
+                                            background: '#00E396'
+                                        },
+                                        text: 'Excellent'
+                                    }
+                                }
+                            );
+                        }
+
+                        options.annotations = annotations;
                     }
 
                     lineChart = new ApexCharts(document.querySelector("#lineChart"), options);
@@ -4571,30 +4765,26 @@ else
                 }
             }
 
-
-
-                        function getTrendIcon(trendDirection) {
-                switch (trendDirection) {
-                    case 'up': return '▲';
-                    case 'down': return '▼';
-                    default: return '●';
-                }
+            function getTrendIcon(trendDirection, isPositiveTrend) {
+                if (trendDirection === 'improving') return '▲';
+                if (trendDirection === 'deteriorating') return '▼';
+                return '●';
             }
 
-            function getTrendColor(trendDirection) {
-                switch (trendDirection) {
-                    case 'up': return 'text-success';
-                    case 'down': return 'text-danger';
-                    default: return 'text-warning';
-                }
+            function getTrendColor(trendDirection, isPositiveTrend) {
+                if (trendDirection === 'improving') return 'text-success';
+                if (trendDirection === 'deteriorating') return 'text-danger';
+                return 'text-warning';
             }
 
             function getRagColor(ragStatus) {
                 if (!ragStatus) return 'secondary';
                 switch (ragStatus.toLowerCase()) {
-                    case 'red': return 'danger';
-                    case 'amber': return 'warning';
                     case 'green': return 'success';
+                    case 'amber': return 'warning';
+                    case 'yellow': return 'warning';
+                    case 'orange': return 'warning';
+                    case 'red': return 'danger';
                     default: return 'secondary';
                 }
             }
@@ -4602,10 +4792,22 @@ else
             function getRagBadgeClass(ragStatus) {
                 if (!ragStatus) return 'badge-secondary';
                 switch (ragStatus.toLowerCase()) {
-                    case 'red': return 'badge-danger';
-                    case 'amber': return 'badge-warning';
                     case 'green': return 'badge-success';
+                    case 'amber': return 'badge-warning';
+                    case 'yellow': return 'badge-warning';
+                    case 'orange': return 'badge-warning';
+                    case 'red': return 'badge-danger';
                     default: return 'badge-secondary';
+                }
+            }
+
+            function getDirectionText(direction) {
+                if (direction == null) return 'Not Specified';
+                switch (direction) {
+                    case 1: return 'Up';
+                    case 2: return 'Down';
+                    case 3: return 'None';
+                    default: return 'Not Specified';
                 }
             }
 
@@ -4621,6 +4823,53 @@ else
                 }
             }
 
+            // Helper function to format values based on direction
+            function formatKPIValue(value, direction) {
+                if (value == null) return 'N/A';
+
+                if (direction === 2) { // Down direction
+                    // For Down KPIs, we might want to show variance differently
+                    return value.toFixed(2);
+                } else {
+                    return value.toFixed(2);
+                }
+            }
+
+            // Update display functions to handle direction
+            function updateKPIDisplay(kpiData) {
+                const direction = kpiData.kpi.direction || 1;
+
+                // Update current value display
+                $('#currentValue').text(formatKPIValue(kpiData.currentValue, direction));
+
+                // Update trend display
+                $('#trendValue').html(`
+                    ${getTrendIcon(kpiData.trendDirection, kpiData.isPositiveTrend)}
+                    ${kpiData.trendPercentage ? kpiData.trendPercentage.toFixed(1) + '%' : 'N/A'}
+                `);
+                $('#trendValue').removeClass('text-success text-danger text-warning')
+                               .addClass(getTrendColor(kpiData.trendDirection, kpiData.isPositiveTrend));
+
+                // Update achievement/variance display
+                if (direction === 2) {
+                    $('#achievementLabel').text(kpiData.achievementLabel || 'Target Variance');
+                    $('#achievementValue').text(kpiData.formattedAchievement || '0.00');
+                } else {
+                    $('#achievementLabel').text(kpiData.achievementLabel || 'Target Achievement');
+                    $('#achievementValue').text(kpiData.formattedAchievement || '0%');
+                }
+
+                // Update RAG status
+                $('#ragStatus').removeClass('badge-success badge-warning badge-danger badge-secondary')
+                               .addClass(getRagBadgeClass(kpiData.ragStatus))
+                               .text(kpiData.ragStatus || 'Unknown');
+
+                // Update performance status
+                $('#performanceStatus').text(kpiData.performanceStatus || 'No Data');
+
+                // Update direction display
+                $('#directionDisplay').text(getDirectionText(direction));
+            }
 
 
 

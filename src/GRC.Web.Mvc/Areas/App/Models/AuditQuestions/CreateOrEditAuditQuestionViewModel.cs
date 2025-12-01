@@ -32,6 +32,7 @@ namespace GRC.Web.Areas.App.Models.AuditQuestions
         // JSON-based checklist properties
         public string QuestionGuid { get; set; }
         public bool SaveToJson { get; set; }
+        public string SubClauseGuid { get; set; }
 
         public bool IsEditMode => AuditQuestion.Id.HasValue;
     }
