@@ -436,6 +436,75 @@ namespace GRC.BCM
                 Processes = processes
             };
         }
+        
+        public async Task<List<BIProcessGroupDto>> GetAllDepartmentWithBIProcess(long[] Departments, int? type)
+        {
+            var data = (from rh in _biProcessRepository.GetAll()
+                        join Bg in _biGeneralRepository.GetAll() on rh.Id equals Bg.BIProcessId into j1
+                        from s1 in j1.DefaultIfEmpty()
+                        where Departments.Contains((long)rh.OrganizationUnitId)
+                        select new CreateOrEditBIProcessDto
+                        {
+                            Id = rh.Id,
+                            Title = rh.Title,
+                            RTO = s1.RTO,
+                            OrganizationUnitId = (int)rh.OrganizationUnitId,
+                            BIGenerals = s1 != null
+                            ? new List<BIGeneralDto> {
+                             new BIGeneralDto {
+                            Id = s1.Id,
+                            Description = s1.Description,
+                            PeakPeriod = s1.PeakPeriod,
+                            MinimumLevel = s1.MinimumLevel,
+                            PrimaryLocation = s1.PrimaryLocation,
+                            IsRemoteWorkPosibble = s1.IsRemoteWorkPosibble,
+                            Teams = s1.Teams,
+                            FTEMax = s1.FTEMax,
+                            FTEMin = s1.FTEMin,
+                            ProcessOwner = s1.ProcessOwner,
+                            BIProcessId = s1.BIProcessId,
+                            DependencyType = s1.DependencyType,
+                            DependencyDescription = s1.DependencyDescription,
+                            Comments = s1.Comments,
+                            Processes = s1.Processes,
+                            Activity = s1.Activity,
+                            Vendors = s1.Vendors,
+                            UpDepartments = s1.UpDepartments,
+                            DNDepartments = s1.DNDepartments,
+                            EActivity = s1.EActivity,
+                            UActivity = s1.UActivity,
+                            DActivity = s1.DActivity,
+                            EComments = s1.EComments,
+                            DComments = s1.DComments,
+                            UComments = s1.UComments,
+                            RTO = s1.RTO,
+                            MTPD = s1.MTPD,
+                            MBCO = s1.MBCO,
+                            Rationale = s1.Rationale,
+                            WorsePossibleTimeOfDisruption = s1.WorsePossibleTimeOfDisruption,
+                            UpProcesses = s1.UpProcesses,
+                            DNProcesses = s1.DNProcesses,
+                            ResourcesJson = s1.ResourcesJson,
+                            ImpactMatrix = s1.ImpactMatrix
 
+                             }
+                            }
+                            : new List<BIGeneralDto>()
+
+
+                        }).ToList();
+
+            var grouped = data
+                .GroupBy(x => x.OrganizationUnitId)
+                .Select(g => new BIProcessGroupDto
+                {
+                    OrganizationUnitId = g.Key,
+                    Processes = g.ToList()
+                })
+                .ToList();
+
+            return grouped;
+        }
+        
     }
 }
