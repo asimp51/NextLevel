@@ -23,7 +23,7 @@ namespace GRC.InternalAudit
         Task<AnsweredPagesStatusDto> GetAnsweredQuestions(
             int checklistSubClauseId,
             int planId,
-            int internalAuditPlanChecklistId);
+            int internalAuditPlanChecklistId, string SubClauseGuid = null);
         /// <summary>
         /// Get compliant and non-compliant page numbers for Process-based audits
         /// Returns: CompliantPages (FindingId=1, Green) and NonCompliantPages (FindingId=2, Red)
