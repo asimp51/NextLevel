@@ -38,7 +38,7 @@ namespace GRC.InternalAudit
 
 		Task<GetInternalAuditPlanForEditOutput> GetInternalAuditPlanForEdit(EntityDto input);
         Task<GetChecklistQuestionForEditOutput> AddEditQuestion(int id, int ChecklistSubClauseId, int PlanId,
-     int InternalAuditPlanChecklistId, string flow = "", int CLC = 1, int PageNumber = 1);
+     int InternalAuditPlanChecklistId, string flow = "", int CLC = 1, int PageNumber = 1, string SubClauseGuid = null);
 
         Task<GetChecklistQuestionForEditOutput> AddEditQuestionByProcess(
             int pageNumber,

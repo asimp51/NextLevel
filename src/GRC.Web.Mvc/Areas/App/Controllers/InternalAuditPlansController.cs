@@ -377,6 +377,7 @@ namespace GRC.Web.Areas.App.Controllers
                 {
                     ClauseId = c.ClauseId,
                     ClauseName = c.ClauseName,
+                    ClauseGuid = c.ClauseGuid,  // Pass SubClause GUID for JSON-based checklists
                     Questions = c.Questions.Select(q => new Ques
                     {
                         QId = q.QId,

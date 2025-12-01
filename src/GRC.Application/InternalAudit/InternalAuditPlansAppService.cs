@@ -2222,15 +2222,16 @@ namespace GRC.InternalAudit
         public async Task<AnsweredPagesStatusDto> GetAnsweredQuestions(
     int checklistSubClauseId,
     int planId,
-    int internalAuditPlanChecklistId)
+    int internalAuditPlanChecklistId,
+    string subClauseGuid = null)
         {
             // Check if this is a JSON-based checklist
             var auditChecklist = await _internalAuditPlanChecklistRepository.FirstOrDefaultAsync(internalAuditPlanChecklistId);
 
             if (auditChecklist != null && !string.IsNullOrEmpty(auditChecklist.JsonData))
             {
-                // JSON-based: Get answered pages from audit questions table
-                return await GetAnsweredPagesFromJsonForClause(auditChecklist.JsonData, checklistSubClauseId, internalAuditPlanChecklistId);
+                // JSON-based: Get answered pages from audit questions table with GUID matching
+                return await GetAnsweredPagesFromJsonForClause(auditChecklist.JsonData, checklistSubClauseId, internalAuditPlanChecklistId, subClauseGuid);
             }
             else
             {
@@ -2292,35 +2293,34 @@ namespace GRC.InternalAudit
         /// Get answered pages from JSON for clause-based checklist
         /// Reads FindingId directly from JSON structure instead of database
         /// </summary>
-        private Task<AnsweredPagesStatusDto> GetAnsweredPagesFromJsonForClause(string jsonData, int subClauseId, int internalAuditPlanChecklistId)
+        private Task<AnsweredPagesStatusDto> GetAnsweredPagesFromJsonForClause(string jsonData, int subClauseId, int internalAuditPlanChecklistId, string subClauseGuid = null)
         {
             var result = new AnsweredPagesStatusDto();
 
             try
             {
-                var checklistResponse = Newtonsoft.Json.JsonConvert.DeserializeObject<ChecklistResponse>(jsonData);
+                // JSON is now just an array of Clauses (no wrapper object after segregation)
+                var clauses = Newtonsoft.Json.JsonConvert.DeserializeObject<List<Clause>>(jsonData);
 
                 // Find the specific subclause and get answered status from JSON
                 int currentSubClauseIndex = 0;
 
-                foreach (var clause in checklistResponse.Clauses)
+                foreach (var clause in clauses)
                 {
                     foreach (var subClause in clause.SubClauses)
                     {
-                        var selectedQuestions = new List<Question>();
-                        foreach (var q in subClause.Questions)
-                        {
-                            if (q.IsClauseSelected)
-                            {
-                                selectedQuestions.Add(q);
-                            }
-                        }
+                        var selectedQuestions = subClause.Questions.Where(q => q.IsClauseSelected).ToList();
 
                         if (selectedQuestions.Any())
                         {
                             currentSubClauseIndex++;
 
-                            if (currentSubClauseIndex == subClauseId)
+                            // Match by GUID if provided (for JSON-based), otherwise by numeric index (for backward compatibility)
+                            bool isMatch = !string.IsNullOrEmpty(subClauseGuid)
+                                ? subClause.Id == subClauseGuid
+                                : currentSubClauseIndex == subClauseId;
+
+                            if (isMatch)
                             {
                                 // Read FindingId directly from JSON for each question
                                 int pageNum = 1;
@@ -2352,7 +2352,7 @@ namespace GRC.InternalAudit
                     }
                     if (result.CompliantPages.Any() || result.NonCompliantPages.Any() ||
                         result.NotAuditedPages.Any() || result.NotApplicablePages.Any() ||
-                        currentSubClauseIndex >= subClauseId) break;
+                        (string.IsNullOrEmpty(subClauseGuid) && currentSubClauseIndex >= subClauseId)) break;
                 }
             }
             catch (Exception ex)

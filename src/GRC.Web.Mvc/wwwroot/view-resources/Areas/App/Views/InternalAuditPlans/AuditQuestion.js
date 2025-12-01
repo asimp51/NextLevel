@@ -60,6 +60,7 @@
             var $this = $(this);
             var target = $this.data('tab-target');
             var clauseId = $this.data('clause-id');
+            var clauseGuid = $this.data('clause-guid') || null;  // Get SubClause GUID for JSON-based checklists
             var clauseName = $this.data('clause-name');
 
             // Update active state for vertical tabs within the same container
@@ -81,12 +82,14 @@
 
             console.log('=== VERTICAL TAB CLICKED ===');
             console.log('Clause ID:', clauseId);
+            console.log('Clause GUID:', clauseGuid);
             console.log('Current Clause ID:', currentSubClauseIdFromField);
 
             // Update hidden fields
             var oldClauseId = currentSubClauseIdFromField;
             $("#OldChecklistSubClauseId").val(oldClauseId);
             $("#ChecklistSubClauseId").val(clauseId);
+            $("#SubClauseGuid").val(clauseGuid);  // Update SubClause GUID for JSON-based matching
             $("#SubClauseText").val(clauseName);
             previousSubClauseId = oldClauseId;
             currentSubClauseId = clauseId;
@@ -253,7 +256,9 @@
         // Function to load answered pages from backend
         function loadAnsweredPages(checklistSubClauseId, planId, internalAuditPlanChecklistId, callback) {
             debugger;
-            console.log('loadAnsweredPages called with:', { checklistSubClauseId, planId, internalAuditPlanChecklistId, isLoadingAnsweredPages });
+            // Get SubClauseGuid for JSON-based checklists (helps with unique identification)
+            var subClauseGuid = $("#SubClauseGuid").val() || null;
+            console.log('loadAnsweredPages called with:', { checklistSubClauseId, planId, internalAuditPlanChecklistId, subClauseGuid, isLoadingAnsweredPages });
 
             // Prevent concurrent calls
             if (isLoadingAnsweredPages) {
@@ -282,7 +287,8 @@
                 data: {
                     checklistSubClauseId: checklistSubClauseId,
                     planId: planId,
-                    internalAuditPlanChecklistId: internalAuditPlanChecklistId
+                    internalAuditPlanChecklistId: internalAuditPlanChecklistId,
+                    subClauseGuid: subClauseGuid
                 },
                 success: function (data) {
                     console.log('GetAnsweredQuestions response:', data);

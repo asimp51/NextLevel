@@ -95,6 +95,7 @@
 <!-- Hidden fields for JavaScript -->
 <input type="hidden" id="OldChecklistSubClauseId" value="@data[0].Clauses[0].ClauseId" />
 <input type="hidden" id="ChecklistSubClauseId" value="@data[0].Clauses[0].ClauseId" />
+<input type="hidden" id="SubClauseGuid" value="@data[0].Clauses[0].ClauseGuid" />
 <input type="hidden" id="AuditcheckId" value="@Model.InternalAuditChecklistId" />
 <input type="hidden" id="InternalAuditPlanChecklistId1" value="@Model.InternalAuditChecklistId" />
 <input type="hidden" id="InternalAuditPlanId" value="@Model.InternalAuditPlanId" />
@@ -135,6 +136,7 @@
                                         <button class="nav-link @(i == 0 && j == 0 ? "active" : "")"
                                                 data-tab-target="#clause_@(data[i].MasterId)_@(data[i].Clauses[j].ClauseId)"
                                                 data-clause-id="@data[i].Clauses[j].ClauseId"
+                                                data-clause-guid="@data[i].Clauses[j].ClauseGuid"
                                                 data-clause-name="@data[i].Clauses[j].ClauseName"
                                                 data-first-question-id="@data[i].Clauses[j].Questions[0].QId">
                                             @data[i].Clauses[j].ClauseName
@@ -149,7 +151,8 @@
                                 {
                                     <div class="tab-pane clause-content @(i == 0 && j == 0 ? "active" : "")"
                                          id="clause_@(data[i].MasterId)_@(data[i].Clauses[j].ClauseId)"
-                                         data-clause-id="@data[i].Clauses[j].ClauseId">
+                                         data-clause-id="@data[i].Clauses[j].ClauseId"
+                                         data-clause-guid="@data[i].Clauses[j].ClauseGuid">
                                         <!-- Question partial will be loaded here via AJAX -->
                                         <div id="Qpartial@(data[i].Clauses[j].ClauseId)">
                                             <!-- Loading placeholder -->
