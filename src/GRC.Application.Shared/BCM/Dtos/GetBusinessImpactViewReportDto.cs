@@ -1,4 +1,5 @@
 ﻿using GRC.ObjectiveManagement.Dtos;
+using GRC.Organizations.Dto;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using System;
 using System.Collections.Generic;
@@ -16,7 +17,7 @@ namespace GRC.BCM.Dtos
         public List<ObjectiveTblTeamLookupTableDto> BusinessImpactTblTeamList { get; set; }
         public List<TeamDetailDto> BusinessImpactTblTeamMemberList { get; set; }
         public List<BIProcessGroupDto> DepartmentWithBIProcesses { get; set; }
-        
 
     }
+   
 }

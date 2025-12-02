@@ -19,8 +19,10 @@ using GRC.StoreProcedure;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Linq.Dynamic.Core;
 using System.Threading.Tasks;
@@ -485,7 +487,10 @@ namespace GRC.BCM
                             UpProcesses = s1.UpProcesses,
                             DNProcesses = s1.DNProcesses,
                             ResourcesJson = s1.ResourcesJson,
-                            ImpactMatrix = s1.ImpactMatrix
+                            ImpactMatrix = s1.ImpactMatrix,
+                            DownstreamDependenciesJson = s1.DownstreamDependenciesJson,
+                            UpstreamDependenciesJson = s1.UpstreamDependenciesJson,
+                            DependenciesJson = s1.DependenciesJson
 
                              }
                             }
@@ -502,9 +507,252 @@ namespace GRC.BCM
                     Processes = g.ToList()
                 })
                 .ToList();
-
+            MapDependenciesToProcesses(grouped);
             return grouped;
         }
-        
+        //private void MapDependenciesToProcesses(List<BIProcessGroupDto> processGroups)
+        //{
+        //    if (processGroups == null)
+        //        return;
+
+        //    foreach (var group in processGroups)
+        //    {
+        //        if (group?.Processes == null)
+        //            continue;
+
+        //        foreach (var proc in group.Processes)
+        //        {
+        //            string jsonDownstream = proc.DownstreamDependenciesJson;
+        //            string jsonUpstream = proc.UpstreamDependenciesJson;
+
+        //            // Fallback from BIGenerals
+        //            if (string.IsNullOrWhiteSpace(jsonDownstream))
+        //            {
+        //                jsonDownstream = proc.BIGenerals?
+        //                    .Select(bg => bg.DownstreamDependenciesJson)
+        //                    .FirstOrDefault(j => !string.IsNullOrWhiteSpace(j));
+        //            }
+        //            if (string.IsNullOrWhiteSpace(jsonUpstream))
+        //            {
+        //                jsonUpstream = proc.BIGenerals?
+        //                    .Select(bg => bg.UpstreamDependenciesJson)
+        //                    .FirstOrDefault(j => !string.IsNullOrWhiteSpace(j));
+        //            }
+
+        //            if (string.IsNullOrWhiteSpace(jsonDownstream))
+        //                continue;
+
+        //            try
+        //            {
+        //                proc.DownstreamDependencies = JsonConvert.DeserializeObject<List<DependencyMatrix>>(jsonDownstream);
+        //            }
+        //            catch
+        //            {
+        //                // ignore corrupt JSON
+        //            }
+
+        //            if (string.IsNullOrWhiteSpace(jsonUpstream))
+        //                continue;
+
+        //            try
+        //            {
+        //                proc.UpstreamDependencies = JsonConvert.DeserializeObject<List<DependencyMatrix>>(jsonUpstream);
+        //            }
+        //            catch
+        //            {
+        //                // ignore corrupt JSON
+        //            }
+        //        }
+        //    }
+        //}
+
+        //private void MapDependenciesToProcesses(List<BIProcessGroupDto> groups)
+        //{
+        //    if (groups == null) return;
+
+        //    foreach (var proc in groups
+        //        .Where(g => g?.Processes != null)
+        //        .SelectMany(g => g.Processes))
+        //    {
+        //        string dsJson = proc.DownstreamDependenciesJson
+        //                      ?? proc.BIGenerals?.FirstOrDefault(bg =>
+        //                             !string.IsNullOrWhiteSpace(bg.DownstreamDependenciesJson))
+        //                         ?.DownstreamDependenciesJson;
+
+        //        string usJson = proc.UpstreamDependenciesJson
+        //                      ?? proc.BIGenerals?.FirstOrDefault(bg =>
+        //                             !string.IsNullOrWhiteSpace(bg.UpstreamDependenciesJson))
+        //                         ?.UpstreamDependenciesJson;
+
+        //        // Parse Downstream
+        //        if (!string.IsNullOrWhiteSpace(dsJson))
+        //        {
+        //            try { proc.DownstreamDependencies = JsonConvert.DeserializeObject<List<DependencyMatrix>>(dsJson); }
+        //            catch { proc.DownstreamDependencies = new List<DependencyMatrix>(); }
+        //        }
+
+        //        // Parse Upstream
+        //        if (!string.IsNullOrWhiteSpace(usJson))
+        //        {
+        //            try { proc.UpstreamDependencies = JsonConvert.DeserializeObject<List<DependencyMatrix>>(usJson); }
+        //            catch { proc.UpstreamDependencies = new List<DependencyMatrix>(); }
+        //        }
+
+        //            try
+        //            {
+        //            string rsJson = proc.ResourcesJson
+        //                  ?? proc.BIGenerals?.FirstOrDefault(bg =>
+        //                         !string.IsNullOrWhiteSpace(bg.ResourcesJson))
+        //                     ?.ResourcesJson;
+        //            var obj = JsonConvert.DeserializeObject<PeopleJsonRoot>(rsJson);
+        //                var subcategories = obj?.People?.Subcategories ?? new List<PeopleSubcategory>();
+        //                var customColumns = obj?.People?.CustomColumnHeaders ?? new List<PeopleCustomColumnHeader>();
+
+        //                proc.PeopleSubcategories = subcategories;
+        //                proc.PeopleCustomColumnHeaders = customColumns;
+
+        //                // Dynamic headers: Name, NormalBusiness, unique criticalities, custom columns
+        //                proc.PeopleTableHeaders = new List<string> { "Name", "NormalBusiness" };
+        //                var criticalityHeaders = subcategories
+        //                    .SelectMany(s => s.Criticalities ?? new List<string>())
+        //                    .Distinct()
+        //                    .ToList();
+        //                proc.PeopleTableHeaders.AddRange(criticalityHeaders);
+        //                proc.PeopleTableHeaders.AddRange(customColumns.Select(c => c.Name));
+
+        //                // Build table rows
+        //                proc.PeopleTableRows = new List<Dictionary<string, object>>();
+        //                foreach (var sub in subcategories)
+        //                {
+        //                    var row = new Dictionary<string, object>
+        //                    {
+        //                        ["Name"] = sub.Name,
+        //                        ["NormalBusiness"] = sub.NormalBusiness
+        //                    };
+
+        //                    // Fill criticalities
+        //                    foreach (var c in criticalityHeaders)
+        //                        row[c] = sub.Criticalities != null && sub.Criticalities.Contains(c) ? c : "";
+
+        //                    // Fill custom columns
+        //                    if (sub.CustomColumns != null)
+        //                        foreach (var kvp in sub.CustomColumns)
+        //                            row[kvp.Key] = kvp.Value;
+
+        //                    proc.PeopleTableRows.Add(row);
+        //                }
+        //            }
+        //            catch
+        //            {
+        //                proc.PeopleSubcategories = new List<PeopleSubcategory>();
+        //                proc.PeopleCustomColumnHeaders = new List<PeopleCustomColumnHeader>();
+        //                proc.PeopleTableHeaders = new List<string>();
+        //                proc.PeopleTableRows = new List<Dictionary<string, object>>();
+        //            }
+
+        //    }
+        //}
+        private void MapDependenciesToProcesses(List<BIProcessGroupDto> groups)
+        {
+            if (groups == null) return;
+
+            foreach (var proc in groups
+                .Where(g => g?.Processes != null)
+                .SelectMany(g => g.Processes))
+            {
+                // -------------------- DOWNSTREAM --------------------
+                string dsJson = proc.DownstreamDependenciesJson
+                              ?? proc.BIGenerals?.FirstOrDefault(bg =>
+                                     !string.IsNullOrWhiteSpace(bg.DownstreamDependenciesJson))
+                                 ?.DownstreamDependenciesJson;
+
+                if (!string.IsNullOrWhiteSpace(dsJson))
+                {
+                    try { proc.DownstreamDependencies = JsonConvert.DeserializeObject<List<DependencyMatrix>>(dsJson); }
+                    catch { proc.DownstreamDependencies = new List<DependencyMatrix>(); }
+                }
+
+                // -------------------- UPSTREAM --------------------
+                string usJson = proc.UpstreamDependenciesJson
+                              ?? proc.BIGenerals?.FirstOrDefault(bg =>
+                                     !string.IsNullOrWhiteSpace(bg.UpstreamDependenciesJson))
+                                 ?.UpstreamDependenciesJson;
+
+                if (!string.IsNullOrWhiteSpace(usJson))
+                {
+                    try { proc.UpstreamDependencies = JsonConvert.DeserializeObject<List<DependencyMatrix>>(usJson); }
+                    catch { proc.UpstreamDependencies = new List<DependencyMatrix>(); }
+                }
+
+                // -------------------- PEOPLE / RESOURCES JSON --------------------
+                try
+                {
+                    string rsJson = proc.ResourcesJson
+                                ?? proc.BIGenerals?.FirstOrDefault(bg =>
+                                       !string.IsNullOrWhiteSpace(bg.ResourcesJson))
+                                   ?.ResourcesJson;
+
+                    if (string.IsNullOrWhiteSpace(rsJson))
+                        throw new Exception("People/Resources JSON not found");
+
+                    var obj = JsonConvert.DeserializeObject<PeopleJsonRoot>(rsJson);
+
+                    var subcategories = obj?.People?.Subcategories ?? new List<PeopleSubcategory>();
+                    var customColumns = obj?.People?.CustomColumnHeaders ?? new List<PeopleCustomColumnHeader>();
+
+                    proc.PeopleSubcategories = subcategories;
+                    proc.PeopleCustomColumnHeaders = customColumns;
+
+                    // -------------------- BUILD HEADERS --------------------
+                    var headers = new List<string> { "Name", "NormalBusiness" };
+
+                    var criticalityHeaders = subcategories
+                        .SelectMany(s => s.Criticalities ?? new List<string>())
+                        .Distinct()
+                        .ToList();
+
+                    headers.AddRange(criticalityHeaders); // ZXC, XC, etc.
+                    headers.AddRange(customColumns.Select(c => c.Name)); // abc, etc.
+
+                    proc.PeopleTableHeaders = headers;
+
+                    // -------------------- BUILD ROWS (In Same Header Order) --------------------
+                    proc.PeopleTableRows = new List<Dictionary<string, object>>();
+
+                    foreach (var sub in subcategories)
+                    {
+                        var row = new Dictionary<string, object>();
+
+                        foreach (var header in headers)
+                        {
+                            if (header == "Name")
+                                row[header] = sub.Name;
+
+                            else if (header == "NormalBusiness")
+                                row[header] = sub.NormalBusiness;
+
+                            else if (sub.Criticalities != null && sub.Criticalities.Contains(header))
+                                row[header] = header;  // show value (ZXC, XC)
+
+                            else if (sub.CustomColumns != null && sub.CustomColumns.ContainsKey(header))
+                                row[header] = sub.CustomColumns[header];
+
+                            else
+                                row[header] = "";   // blank if not available
+                        }
+
+                        proc.PeopleTableRows.Add(row);
+                    }
+                }
+                catch
+                {
+                    proc.PeopleSubcategories = new List<PeopleSubcategory>();
+                    proc.PeopleCustomColumnHeaders = new List<PeopleCustomColumnHeader>();
+                    proc.PeopleTableHeaders = new List<string>();
+                    proc.PeopleTableRows = new List<Dictionary<string, object>>();
+                }
+            }
+        }
+
     }
 }
