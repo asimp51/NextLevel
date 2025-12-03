@@ -48,9 +48,14 @@
             $('.horizontal-tab-content > .tab-pane').removeClass('active');
             $(target).addClass('active');
 
+            // Clear the current clause ID to force reload when auto-clicking first vertical tab
+            $("#ChecklistSubClauseId").val(0);
+            currentSubClauseId = 0;
+
             // Activate first vertical tab in this horizontal tab
             var $firstVerticalTab = $(target).find('.vertical-nav .nav-link').first();
-            if ($firstVerticalTab.length && !$firstVerticalTab.hasClass('active')) {
+            if ($firstVerticalTab.length) {
+                // Always trigger click to load the first question, even if already marked active
                 $firstVerticalTab.click();
             }
         });
@@ -932,16 +937,29 @@
                 event.stopImmediatePropagation();
 
                 var planId = $("#InternalAuditPlanId").val()
-                var id = $("#Id").val()
-                var qId = $("#QuestionId").val()
+                var id = $("#Id").val()  // Database-based AuditQuestion ID
+                var qId = $("#QuestionId").val()  // Checklist Question ID
                 var SubClauseText = $("#SubClauseText").val()
                 var AuditScheduleId = $("#AuditScheduleId").val()
                 var ChecklistType = $("#ChecklistType").val()
                 var InternalAuditChecklistId = $("#InternalAuditPlanChecklistId").val()
 
-                if (id != "") {
+                // For JSON-based checklists, check QuestionGuid instead of database Id
+                var questionGuid = $("#QuestionGuid").val() || "";
+                var isJsonBased = questionGuid != "";
+
+                // Check if question has been answered (either database-based or JSON-based)
+                if (id != "" || isJsonBased) {
                     if (event.target.checked) {
-                        _createOrEditModal.open({ planid: planId, InternalAuditChecklistId: InternalAuditChecklistId, qId: qId, SubClauseText: SubClauseText, AuditScheduleId: AuditScheduleId, ChecklistType: ChecklistType });
+                        _createOrEditModal.open({
+                            planid: planId,
+                            InternalAuditChecklistId: InternalAuditChecklistId,
+                            qId: qId,
+                            SubClauseText: SubClauseText,
+                            AuditScheduleId: AuditScheduleId,
+                            ChecklistType: ChecklistType,
+                            questionGuid: questionGuid  // ✅ Pass questionGuid for JSON-based checklists
+                        });
                     } else {
                         var id = $("#QuestionId").val();
                         deleteAuditFinding(id);
@@ -977,8 +995,9 @@
                 var AuditScheduleId = $("#AuditScheduleId").val()
                 var ChecklistType = $("#ChecklistType").val()
                 var InternalAuditChecklistId = $("#InternalAuditPlanChecklistId").val()
+                var questionGuid = $("#QuestionGuid").val() || "";  // ✅ Get QuestionGuid for JSON-based checklists
 
-                _createOrEditModal.open({ id: this.id, InternalAuditChecklistId: InternalAuditChecklistId, planid: planId, qId: qId, SubClauseText: SubClauseText, AuditScheduleId: AuditScheduleId, ChecklistType: ChecklistType, Isview: true });
+                _createOrEditModal.open({ id: this.id, InternalAuditChecklistId: InternalAuditChecklistId, planid: planId, qId: qId, SubClauseText: SubClauseText, AuditScheduleId: AuditScheduleId, ChecklistType: ChecklistType, questionGuid: questionGuid, Isview: true });
             });
         }
 

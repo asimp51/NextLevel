@@ -1,0 +1,125 @@
+@using GRC.Web.Areas.App.Startup
+@using Abp.Application.Services.Dto
+@using GRC.Status
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Views.Shared.Components.AppComments
+@using GRC.Web.Areas.App.Views.RiskHazards.Components.Risk
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.RiskHazards
+@using GRC.Features;
+@model CreateOrEditRiskHazardModalViewModel
+
+@*
+    NEW OPTIMIZED VERSION - Partial View Architecture
+    Purpose: Main container for RiskHazard display with 9 tabs
+    Benefits: Clean HTML only, JavaScript loaded externally
+    Created: @DateTime.Now.ToString("yyyy-MM-dd")
+*@
+
+<div id="riskHazardContainer" data-risk-id="@Model.RiskHazard.Id">
+
+    @* Tab Navigation *@
+    <ul class="nav nav-pills" role="tablist">
+        <li class="nav-item">
+            <a class="nav-link active" data-toggle="tab" id="js1" data-id="1" href="#js_pill_border_icon-1">
+                @L("InherentRisk")
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" data-toggle="tab" id="js2" data-id="2" href="#js_pill_border_icon-2">
+                @L("CurrentRisk")
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link @(Model.RiskHazard.IsBaseRiskAcceptable==1 ? "disabled" : "")"
+               data-toggle="tab" id="js3" data-id="3" href="#js_pill_border_icon-3">
+                @L("RiskMitigationandResidualRisk")
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" data-toggle="tab" data-id="4" id="js4" href="#js_pill_border_icon-4">
+                @L("ContingencyPlanning")
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" data-toggle="tab" id="js5" data-id="5" href="#js_pill_border_icon-5">
+                @L("TaskManagement")
+            </a>
+        </li>
+        @if (IsGranted(AppPermissions.Pages_KPIs))
+        {
+            <li class="nav-item">
+                <a class="nav-link" data-toggle="tab" id="js7" data-id="7" href="#js_pill_border_icon-7">
+                    @L("LinkKPI/KRI")
+                </a>
+            </li>
+        }
+        <li class="nav-item">
+            <a class="nav-link" data-toggle="tab" id="js8" data-id="8" href="#js_pill_border_icon-8">
+                @L("EstimatedLossValues")
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" data-toggle="tab" id="js9" data-id="9" href="#js_pill_border_icon-9">
+                @L("RiskSimulator")
+            </a>
+        </li>
+    </ul>
+
+    @* Tab Content *@
+    <div class="tab-content" id="riskTabContent">
+
+        @* Tab 1: Inherent Risk *@
+        <div class="tab-pane fade show active" id="js_pill_border_icon-1" role="tabpanel">
+            @await Html.PartialAsync("_Tab1_InherentRisk", Model)
+        </div>
+
+        @* Tab 2: Current Risk *@
+        <div class="tab-pane fade" id="js_pill_border_icon-2" role="tabpanel">
+            @await Html.PartialAsync("_Tab2_CurrentRisk", Model)
+        </div>
+
+        @* Tab 3: Risk Mitigation and Residual Risk *@
+        <div class="tab-pane fade" id="js_pill_border_icon-3" role="tabpanel">
+            @await Html.PartialAsync("_Tab3_Mitigation", Model)
+        </div>
+
+        @* Tab 4: Contingency Planning *@
+        <div class="tab-pane fade" id="js_pill_border_icon-4" role="tabpanel">
+            @await Html.PartialAsync("_Tab4_Contingency", Model)
+        </div>
+
+        @* Tab 5: Task Management *@
+        <div class="tab-pane fade" id="js_pill_border_icon-5" role="tabpanel">
+            @await Html.PartialAsync("_Tab5_TaskManagement", Model)
+        </div>
+
+        @* Tab 7: Link KPI/KRI *@
+        @if (IsGranted(AppPermissions.Pages_KPIs))
+        {
+            <div class="tab-pane fade" id="js_pill_border_icon-7" role="tabpanel">
+                @await Html.PartialAsync("_Tab7_LinkKPI", Model)
+            </div>
+        }
+
+        @* Tab 8: Estimated Loss Values *@
+        <div class="tab-pane fade" id="js_pill_border_icon-8" role="tabpanel">
+            @await Html.PartialAsync("_Tab8_EstimatedLoss", Model)
+        </div>
+
+        @* Tab 9: Risk Simulator *@
+        <div class="tab-pane fade" id="js_pill_border_icon-9" role="tabpanel">
+            @await Html.PartialAsync("_Tab9_RiskSimulator", Model)
+        </div>
+
+    </div>
+</div>
+
+@*
+    NOTE: NO <script> or <style> blocks here!
+    All JavaScript is in: wwwroot/view-resources/Areas/App/Views/RiskHazards/_RiskHazard.js
+    All CSS is in: wwwroot/view-resources/Areas/App/Views/RiskHazards/_RiskHazard.css
+
+    Initialization is called from _CreateOrEditModal.cshtml after HTML loads
+*@

@@ -10499,6 +10499,9 @@ namespace GRC.Migrations
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("NCStatement")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("OrganizationProcessId")
                         .HasColumnType("int");
 
@@ -16915,11 +16918,32 @@ namespace GRC.Migrations
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+                    b.Property<string>("AssessmentMode")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Color")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ControlCategory")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ControlEvalData")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ControlFrequency")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("ControlLimit")
                         .HasColumnType("int");
+
+                    b.Property<string>("ControlName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ControlResponsibility")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ControlType")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
@@ -16945,6 +16969,21 @@ namespace GRC.Migrations
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("Question1Answer")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Question2Answer")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Question3Answer")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Question4Answer")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long?>("Responsibility")
+                        .HasColumnType("bigint");
+
                     b.Property<int?>("RiskHazardId")
                         .HasColumnType("int");
 
@@ -16952,6 +16991,8 @@ namespace GRC.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Responsibility");
 
                     b.HasIndex("RiskHazardId");
 
@@ -17419,11 +17460,29 @@ namespace GRC.Migrations
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+                    b.Property<string>("AssessmentMode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ControlCategory")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ControlFrequency")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("ControlId")
                         .HasColumnType("int");
 
                     b.Property<int?>("ControlLimit")
                         .HasColumnType("int");
+
+                    b.Property<string>("ControlName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ControlResponsibility")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ControlType")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
@@ -17449,6 +17508,24 @@ namespace GRC.Migrations
                     b.Property<long?>("LastModifierUserId")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("MitigationEvalData")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Question1Answer")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Question2Answer")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Question3Answer")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Question4Answer")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long?>("Responsibility")
+                        .HasColumnType("bigint");
+
                     b.Property<int?>("RiskHazardId")
                         .HasColumnType("int");
 
@@ -17459,6 +17536,8 @@ namespace GRC.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Responsibility");
 
                     b.HasIndex("RiskHazardId");
 
@@ -21429,6 +21508,10 @@ namespace GRC.Migrations
 
             modelBuilder.Entity("GRC.RiskManagement.RiskControl", b =>
                 {
+                    b.HasOne("GRC.Authorization.Users.User", "UserFk")
+                        .WithMany()
+                        .HasForeignKey("Responsibility");
+
                     b.HasOne("GRC.RiskManagement.RiskHazard", "RiskHazardFk")
                         .WithMany("RiskControls")
                         .HasForeignKey("RiskHazardId");
@@ -21470,6 +21553,10 @@ namespace GRC.Migrations
 
             modelBuilder.Entity("GRC.RiskManagement.RiskMitigation", b =>
                 {
+                    b.HasOne("GRC.Authorization.Users.User", "UserFk")
+                        .WithMany()
+                        .HasForeignKey("Responsibility");
+
                     b.HasOne("GRC.RiskManagement.RiskHazard", "RiskHazardFk")
                         .WithMany("RiskMitigations")
                         .HasForeignKey("RiskHazardId");

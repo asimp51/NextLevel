@@ -314,7 +314,7 @@ namespace GRC.Web.Areas.App.Controllers
             var report = new PredefinedReports.AuditReport();
             var toc = report.Bands.SelectMany(b => b.Controls.OfType<XRTableOfContents>()).FirstOrDefault();
 
-            if (uiCulture == "en")
+            if (uiCulture == "en" || uiCulture== "en-GB")
 			{
                 var output = await _internalAuditSchedulesAppService.GetAuditReport(id, Type);
                 report.DataSource = new List<AuditReportTypeDataViewModel> { output };

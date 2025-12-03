@@ -3199,6 +3199,7 @@
     <text name="Summary">Summary</text>
     <text name="RiskTaxonomyScan">Risk Taxonomy Scan</text>
 	  <text name="RiskTaxonomy">Risk Taxonomy</text>
+	  <text name="NCStatement">NC Statement</text>
 
 	  <text name="StrategicGoals">Strategic Goals</text>
     <text name="DepartmentalObjectives">Departmental Objectives</text>

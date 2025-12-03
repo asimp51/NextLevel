@@ -81,415 +81,289 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
             _storeProcedureRepository = storeProcedureRepository;
 
         }
+
         public async Task<IViewComponentResult> InvokeAsync(int auditPlanId, int Type, bool IsReport = false)
         {
-            List<string> data1 = new List<string>();
-            List<AuditReport> Ar = new List<AuditReport>();
             ViewBag.Type = Type;
             ViewBag.IsReport = IsReport;
             ViewBag.auditPlanId = auditPlanId;
 
-            var internalAuditSchedules = (from o in await _internalAuditScheduleRepository.GetAllListAsync()
-                                          join ia in await _internalAuditPlanRepository.GetAllListAsync() on o.Id equals ia.InternalAuditScheduleId
-                                          join iac in await _internalAuditPlanChecklistRepository.GetAllListAsync() on ia.Id equals iac.InternalAuditPlanId into ps2
-                                          from iac in ps2.DefaultIfEmpty()
+            // 1. Execute all repository calls in parallel
+            var allSchedulesTask = _internalAuditScheduleRepository.GetAllListAsync();
+            var allPlansTask = _internalAuditPlanRepository.GetAllListAsync();
+            var allFindingsTask = _auditFindingRepository.GetAllListAsync();
+            var allChecklistQuestionsTask = _lookup_checklistQuestionRepository.GetAllListAsync();
+            var allOrgProcessesTask = _lookup_organizationProcessRepository.GetAllListAsync();
+            var allOrgUnitsTask = _organizationUnitRepository.GetAllListAsync();
+            var allAuditCriteriaTask = _ltAuditCriteriaRepository.GetAllListAsync();
 
+            // Wait for all tasks to complete
+            await Task.WhenAll(
+                allSchedulesTask,
+                allPlansTask,
+                allFindingsTask,
+                allChecklistQuestionsTask,
+                allOrgProcessesTask,
+                allOrgUnitsTask,
+                allAuditCriteriaTask
+            );
 
-                                          let InternalAuditPlans = ObjectMapper.Map<InternalAuditPlanDto>(ia)
-                                          //   let Department = ObjectMapper.Map<InternalAuditPlanChecklistDto>(o1)
-                                          //  let Criteria= ObjectMapper.Map<InternalAuditPlanChecklistDto>(o1)
-                                          where ia.Id == auditPlanId
-                                          select new GetInternalAuditScheduleForViewDto()
-                                          {
-                                              InternalAuditSchedule = new InternalAuditScheduleDto
-                                              {
-                                                 // AuditType = AuditTypeName(o.AuditTypeId),
-                                                  AuditLocation = o.AuditLocation,
-                                                  AuditPurpose = o.AuditPurpose,
-                                                  CustomerId = o.CustomerId,
-                                                  Date = o.Date,
-                                                  OrganizationName = o.OrganizationName,
-                                                  SupplierId = o.SupplierId,
-                                                  Id = o.Id,
-                                                  AuditTypeId = o.AuditTypeId,
-                                                  Status = o.Status,
-                                                  CancelReason = o.CancelReason,
-                                                  Confidentiality = o.Confidentiality,
-                                                  AuditSummary = o.AuditSummary,
-                                                  Objective = o.Objective,
-                                                  Observation = o.Observation,
-                                                  Procedure = o.Procedure,
-                                                  Control = o.Control,
-                                                  Metrics = o.Metrics,
-                                                  Improvement = o.Improvement,
-                                              },
-                                              //AuditCriteria = await _ltAuditCriteriaRepository.GetAllListAsync()//where(o1.Id == o3.Id) select o1.AuditCriteriaName).ToList(),
-                                              //OrganizationUnits = GetCriteria(o.Id),
-                                              InternalAuditPlan = InternalAuditPlans,
-                                              //LTAuditCriteria = new LTAuditCriteriaDto
-                                              //{
-                                              // AuditCriteriaName = (from o1 in _ltAuditCriteriaRepository.GetAll() where (o1.Id == o2.LTAuditCriteriaId) select o1.AuditCriteriaName).FirstOrDefault()
-                                              //},
-                                              //OrganizationUnit = new OrganizationUnitDto
-                                              //{
-                                              // DisplayName = (from o1 in _organizationUnitRepository.GetAll() where o1.Id == o1.Id select o1.DisplayName).FirstOrDefault()
-                                              //}
+            // Get the results from each task
+            var allSchedules = allSchedulesTask.Result;
+            var allPlans = allPlansTask.Result;
+            var allFindings = allFindingsTask.Result;
+            var allChecklistQuestions = allChecklistQuestionsTask.Result;
+            var allOrgProcesses = allOrgProcessesTask.Result;
+            var allOrgUnits = allOrgUnitsTask.Result;
+            var allAuditCriteria = allAuditCriteriaTask.Result;
 
-                                          }).FirstOrDefault();
-            internalAuditSchedules.AuditCriteria = string.Join(", ", GetCriteria(internalAuditSchedules.InternalAuditSchedule.Id).Result);
-            internalAuditSchedules.OrganizationUnit = string.Join(", ", GetDepartments(internalAuditSchedules.InternalAuditSchedule.Id).Result);
-            internalAuditSchedules.Auditor = GetAuditors(auditPlanId).Result;
-            internalAuditSchedules.AuditTeam = GetAuditTeams(auditPlanId).Result;
-            internalAuditSchedules.LoginInformations = await _sessionCache.GetCurrentLoginInformationsAsync();
+            // 2. Optimize the main query with filtered data
+            var plan = allPlans.FirstOrDefault(p => p.Id == auditPlanId);
+            if (plan == null)
+                return View();
+
+            var schedule = allSchedules.FirstOrDefault(s => s.Id == plan.InternalAuditScheduleId);
+
+            var internalAuditSchedules = new GetInternalAuditScheduleForViewDto()
+            {
+                InternalAuditSchedule = schedule != null ? new InternalAuditScheduleDto
+                {
+                    AuditLocation = schedule.AuditLocation,
+                    AuditPurpose = schedule.AuditPurpose,
+                    CustomerId = schedule.CustomerId,
+                    Date = schedule.Date,
+                    OrganizationName = schedule.OrganizationName,
+                    SupplierId = schedule.SupplierId,
+                    Id = schedule.Id,
+                    AuditTypeId = schedule.AuditTypeId,
+                    Status = schedule.Status,
+                    CancelReason = schedule.CancelReason,
+                    Confidentiality = schedule.Confidentiality,
+                    AuditSummary = schedule.AuditSummary,
+                    Objective = schedule.Objective,
+                    Observation = schedule.Observation,
+                    Procedure = schedule.Procedure,
+                    Control = schedule.Control,
+                    Metrics = schedule.Metrics,
+                    Improvement = schedule.Improvement,
+                } : null,
+                InternalAuditPlan = ObjectMapper.Map<InternalAuditPlanDto>(plan)
+            };
+
+            // 3. Parallelize helper method calls
+            var criteriaTask = GetCriteria(schedule?.Id ?? 0);
+            var departmentsTask = GetDepartments(schedule?.Id ?? 0);
+            var auditorsTask = GetAuditors(auditPlanId);
+            var auditTeamsTask = GetAuditTeams(auditPlanId);
+            var loginInfoTask = _sessionCache.GetCurrentLoginInformationsAsync();
+
+            await Task.WhenAll(criteriaTask, departmentsTask, auditorsTask, auditTeamsTask, loginInfoTask);
+
+            internalAuditSchedules.AuditCriteria = string.Join(", ", criteriaTask.Result);
+            internalAuditSchedules.OrganizationUnit = string.Join(", ", departmentsTask.Result);
+            internalAuditSchedules.Auditor = auditorsTask.Result;
+            internalAuditSchedules.AuditTeam = auditTeamsTask.Result;
+            internalAuditSchedules.LoginInformations = loginInfoTask.Result;
+
             ViewData["Detail"] = internalAuditSchedules;
 
+            // 4. Optimize findings query with pre-filtered data and parallel file fetching
+            var auditPlanFindings = allFindings
+                .Where(f => f.InternalAuditPlanId == auditPlanId)
+                .ToList();
 
+            // Create lookup dictionaries for efficient joins
+            var checklistQuestionDict = allChecklistQuestions.ToDictionary(x => x.Id);
+            var orgProcessDict = allOrgProcesses.ToDictionary(x => x.Id);
+            var orgUnitDict = allOrgUnits.ToDictionary(x => x.Id);
+            var auditCriteriaDict = allAuditCriteria.ToDictionary(x => x.Id);
 
-            var queryResult = (from o in await _auditFindingRepository.GetAllListAsync()
-                               join o1 in await _lookup_checklistQuestionRepository.GetAllListAsync() on o.ChecklistQuestionId equals o1.Id into j1
-                               from s1 in j1.DefaultIfEmpty()
-                               join o2 in await _lookup_organizationProcessRepository.GetAllListAsync() on o.OrganizationProcessId equals o2.Id into j2
-                               from s2 in j2.DefaultIfEmpty()
-                               join o3 in await _organizationUnitRepository.GetAllListAsync() on o.OrganizationUnitId equals o3.Id into j3
-                               from s3 in j3.DefaultIfEmpty()
-                               join o4 in await _ltAuditCriteriaRepository.GetAllListAsync() on o.Standard equals o4.Id into j4
-                               from s4 in j4.DefaultIfEmpty()
-                               where o.InternalAuditPlanId == auditPlanId
-
-                               select new
-                               {
-                                   o,
-                                   s1,
-                                   s2,
-                                   s3,
-                                   s4
-                               }).ToList();
-
-            // Create a list of tasks to fetch files asynchronously
-            var findingsTasks = queryResult.Select(async x => new GetAuditFindingForViewDto
-            {
-                AuditFinding = new AuditFindingDto
+            // Process findings and get files in parallel batches
+            var findingsTasks = auditPlanFindings
+                .Select(async finding =>
                 {
-                    Standard = x.o.Standard,
-                    Requirement = x.o.Requirement,
-                    Finding = x.o.Finding,
-                    Evidence = x.o.Evidence,
-                    FilePath = x.o.FilePath,
-                    Classification = x.o.Classification,
-                    InternalAuditPlanId = x.o.InternalAuditPlanId,
-                   ChecklistQuestionId=x.o.ChecklistQuestionId,
-                    OrganizationProcessId= x.s2== null ? 0 : x.s2.Id,
-                    OrganizationUnitId= x.s3 == null ? 0 : x.s3.Id,
-                    Id = x.o.Id
-                },
-                ChecklistQuestionQuestion = x.s1?.Question ?? "",
-                OrganizationProcessOrganizationProcessName = x.s2?.OrganizationProcessName ?? "",
-                OrganizationUnitDisplayName = x.s3?.DisplayName ?? "",
-                AuditCriteriaName = x.s4?.AuditCriteriaName ?? "",
-                MyFiles = await _internalAuditSchedulesAppService.GetFilesInSubfolder("AuditPlan/" + x.o.InternalAuditPlanId + "/" + x.o.ChecklistQuestionId)
-            }).ToList();
+                    // Fixed: Use GetValueOrDefault with proper spelling and null checks
+                    var checklistQuestion = finding.ChecklistQuestionId.HasValue
+                        ? checklistQuestionDict.GetValueOrDefault(finding.ChecklistQuestionId.Value)
+                        : null;
 
+                    var orgProcess = finding.OrganizationProcessId.HasValue
+                        ? orgProcessDict.GetValueOrDefault(finding.OrganizationProcessId.Value)
+                        : null;
+
+                    var orgUnit = finding.OrganizationUnitId.HasValue
+                        ? orgUnitDict.GetValueOrDefault(finding.OrganizationUnitId.Value)
+                        : null;
+
+                    var auditCriteria = finding.Standard.HasValue
+                        ? auditCriteriaDict.GetValueOrDefault(finding.Standard.Value)
+                        : null;
+
+                    // Get files for this finding
+                    var filesTask = _internalAuditSchedulesAppService.GetFilesInSubfolder(
+                        $"AuditPlan/{finding.InternalAuditPlanId}/{finding.ChecklistQuestionId}");
+
+                    return new GetAuditFindingForViewDto
+                    {
+                        AuditFinding = new AuditFindingDto
+                        {
+                            Standard = finding.Standard,
+                            Requirement = finding.Requirement,
+                            NCStatement = finding.NCStatement,
+                            Finding = finding.Finding,
+                            Evidence = finding.Evidence,
+                            FilePath = finding.FilePath,
+                            Classification = finding.Classification,
+                            InternalAuditPlanId = finding.InternalAuditPlanId,
+                            ChecklistQuestionId = finding.ChecklistQuestionId,
+                            OrganizationProcessId = orgProcess?.Id ?? 0,
+                            OrganizationUnitId = orgUnit?.Id ?? 0,
+                            Id = finding.Id
+                        },
+                        ChecklistQuestionQuestion = checklistQuestion?.Question ?? "",
+                        OrganizationProcessOrganizationProcessName = orgProcess?.OrganizationProcessName ?? "",
+                        OrganizationUnitDisplayName = orgUnit?.DisplayName ?? "",
+                        AuditCriteriaName = auditCriteria?.AuditCriteriaName ?? "",
+                        MyFiles = await filesTask
+                    };
+                })
+                .ToList();
 
             var findings = await Task.WhenAll(findingsTasks);
-            ViewBag.findings = findings.ToList();
-            ViewBag.findingCount1 = findings.Count(c => c.AuditFinding.Classification == 1);
-            ViewBag.findingCount2 = findings.Count(c => c.AuditFinding.Classification == 2);
-            ViewBag.findingCount3 = findings.Count(c => c.AuditFinding.Classification == 3);
-            ViewBag.findingCount4 = findings.Count(c => c.AuditFinding.Classification == 4);
-            if (Type == 1)
+            var findingsList = findings.ToList();
+
+            // Calculate counts in a single pass
+            int count1 = 0, count2 = 0, count3 = 0, count4 = 0;
+            foreach (var finding in findingsList)
             {
-
-                //var data2 = (from acl in await _internalAuditPlanChecklistRepository.GetAllListAsync()
-                //             join cm in await _checklistMastersRepository.GetAllListAsync() on acl.ChecklistId equals cm.ChecklistDetailId 
-                //             join sl in await _checklistSubClauseRepository.GetAllListAsync() on cm.Id equals sl.ChecklistMasterId 
-                //             join ql in await _checklistQuestionRepository.GetAllListAsync() on sl.Id equals ql.ChecklistSubClauseId 
-                //             join aq in await _auditQuestionRepository.GetAllListAsync() on ql.Id equals aq.QuestionId
-                //             where acl.InternalAuditPlanId == auditPlanId
-                //             group new { cm, sl, aq } by new { checklistsubId = sl.Id, description = aq == null ? null : aq.Description, questionId = ql.Id, question = ql.Question, checllistid = cm.Id, checklistclause = cm.MainClauseTitle, checklistsub = sl.SubClause, Finding = aq == null ? null : aq.FindingId } into grp
-                //             orderby grp.Key.checklistsubId
-                //             select new
-                //             {
-                //                 Count = grp.Count(),
-                //                 Name = grp.Key.checklistclause,
-                //                 Id = grp.Key.checllistid,
-                //                 Description = grp.Key.description,
-                //                 Question = grp.Key.question,
-                //                 QuestionId= grp.Key.questionId,
-                //                 finding = grp.Key.Finding,
-                //                 SubName = grp.Key.checklistsub,
-                //                 SubId = grp.Key.checklistsubId
-                //             }
-                //                    ).ToList();
-                var parameters = new SqlParameter[] {
-                new  SqlParameter("@PlanId", auditPlanId)
-            };
-                var data2 = await _storeProcedureRepository.GetStoreProcedureService("AuditReportByClause", parameters);
-
-                var data20 = data2.GroupBy(c => new { c.SubName }).ToList();
-                var data26 = data2.GroupBy(c => new { c.Name, c.Id }).ToList();
-                var data21 = new List<double?>();
-                var data31 = new List<string>();
-                foreach (var itm in data26)
+                switch (finding.AuditFinding.Classification)
                 {
-                    int count = 0;
-                    int fcount = 0;
-                    data31.Add(itm.Key.Name);
-                    foreach (var itm1 in itm)
-                    {
-                        if (itm1.finding == 1 || itm1.finding == 2)
-                        {
-                            count += itm1.Count;
-                        }
-                        if (itm1.finding == 1)
-                        {
-                            fcount += itm1.Count;
-                        }
-                    }
-                    data21.Add((fcount * 100) / count);
+                    case 1: count1++; break;
+                    case 2: count2++; break;
+                    case 3: count3++; break;
+                    case 4: count4++; break;
                 }
-                ViewBag.MainClause = data31;
-                ViewBag.MainClausePer = data21;
-                var total = data2.Where(c => c.finding == 1 || c.finding == 2).Count();
-                var f3 = data2.Where(c => c.finding == 1).Count();
-
-                var f3count = (f3 * 100) / total;
-                ViewBag.C = f3count;
-                foreach (var itm2 in data26)
-                {
-                    AuditReport Ars = new AuditReport();
-                    Ars.MasterTitle = itm2.Key.Name;
-                    Ars.Id = itm2.Key.Id;
-                    Ars.SubClasue = new List<SubClasue>();
-                    var subdata = itm2.GroupBy(c => new { c.SubName, c.SubId }).ToList();
-                    foreach (var itm in subdata)
-                    {
-                        int count = 0;
-                        int f1count = 0;
-                        int f2count = 0;
-                        List<Percentage> Q = new List<Percentage>();
-                        SubClasue S1 = new SubClasue();
-                        S1.Description = itm.Key.SubName;
-                        S1.SId = itm.Key.SubId;
-                        foreach (var itm1 in itm)
-                        {
-                            Percentage Q1 = new Percentage();
-
-                            Q1.Question = itm1.Question;
-                            Q1.Description = itm1.Description;
-                            Q1.QuestionId = itm1.QuestionId;
-                            Q1.CreatorUserId = itm1.QCreator;
-                            Q1.AuditfindingId = itm1.auditfindingId;
-                            Q1.Compliant = itm1.finding == null ? 0 : itm1.finding;
-                            if (itm1.finding == 1 || itm1.finding == 2)
-                            {
-                                count += itm1.Count;
-                            }
-
-                            if (itm1.finding != null && itm1.finding == 1)
-                            {
-                                f1count += itm1.Count;
-                            }
-                            Q.Add(Q1);
-                            if (itm1.finding != null && itm1.finding == 2)
-                            {
-                                f2count += itm1.Count;
-                            }
-                        }
-                        S1.Question = new List<Percentage>();
-                        S1.Question.AddRange(Q);
-
-                        if (count != 0)
-                        {
-                            S1.CPercentage = (f1count * 100) / count;
-                            S1.NPercentage = (f2count * 100) / count;
-                            Ars.SubClasue.Add(S1);
-
-                        }
-                    }
-                    Ar.Add(Ars);
-
-                }
-                //IEnumerable<dynamic> finding = (from o1 in await _auditFindingRepository.GetAllListAsync()
-                //                                join o2 in await _organizationUnitRepository.GetAllListAsync() on o1.OrganizationUnitId equals o2.Id
-                //                                join o3 in await _ltAuditCriteriaRepository.GetAllListAsync() on o1.Standard equals o3.Id
-
-                //                                where o1.InternalAuditPlanId == auditPlanId
-                //                                select new
-                //                                {
-                //                                    Id = o1.Id,
-                //                                    ChecklistQuestionId = o1.ChecklistQuestionId,
-                //                                    InternalAuditPlanId = o1.InternalAuditPlanId,
-                //                                    Requirement = o1.Requirement,
-                //                                    Standard = o3.AuditCriteriaName,
-                //                                    Finding = o1.Finding,
-                //                                    Evidence = o1.Evidence,
-                //                                    Classification = o1.Classification,
-
-                //                                    ClassificationName = o1.Classification == 1 ? "Major" : o1.Classification == 2 ? "Minor" : "",
-                //                                    OrganizationUnitId = o2.DisplayName,
-                //                                }).AsEnumerable().Select(c => c.ToExpando());
-                ////where f.InternalAuditPlanId == auditPlanId
-                ////group new { f } by new {
-                ////    classification = f.Classification, 
-                ////    afId=f.Id,
-                ////    afQid=f.ChecklistQuestionId
-                ////} into grp
-                ////select new
-                ////{
-                ////    Count=grp.Count(),
-                ////    afId = grp.Key.afId,
-                ////    afQid = grp.Key.afQid,
-                ////    classification = grp.Key.classification
-                ////}).AsEnumerable().Select(c => c.ToExpando());
-                //ViewBag.finding = finding;
-                //ViewBag.finding1 = finding.Where(c => c.Classification == 1).Count();
-                //ViewBag.finding2 = finding.Where(c => c.Classification == 2).Count();
-                //ViewBag.finding3 = finding.Where(c => c.Classification == 3).Count();
-                //ViewBag.finding4 = finding.Where(c => c.Classification == 4).Count();
-
-            }
-            else
-            {
-
-
-                var parameters = new SqlParameter[] {
-                new  SqlParameter("@PlanId", auditPlanId)
-            };
-                var data2 = await _storeProcedureRepository.GetStoreProcedureService("AuditReportByProcess", parameters);
-
-                var data20 = data2.GroupBy(c => new { c.SubName }).ToList();
-                var data26 = data2.GroupBy(c => new { c.Name, c.Id }).ToList();
-                var data21 = new List<double?>();
-                var data31 = new List<string>();
-                foreach (var itm in data26)
-                {
-                    int count = 0;
-                    int fcount = 0;
-                    data31.Add(itm.Key.Name);
-                    foreach (var itm1 in itm)
-                    {
-                        if (itm1.finding == 1 || itm1.finding == 2)
-                        {
-                            count += itm1.Count;
-                        }
-                        if (itm1.finding == 1)
-                        {
-                            fcount += itm1.Count;
-                        }
-                    }
-                    data21.Add((fcount * 100) / count);
-                }
-                ViewBag.MainClause = data31;
-                ViewBag.MainClausePer = data21;
-                var total = data2.Where(c => c.finding == 1 || c.finding == 2).Count();
-                var f3 = data2.Where(c => c.finding == 1).Count();
-
-                var f3count = (f3 * 100) / total;
-                ViewBag.C = f3count;
-                foreach (var itm2 in data26)
-                {
-                    AuditReport Ars = new AuditReport();
-                    Ars.MasterTitle = itm2.Key.Name;
-                    Ars.Id = itm2.Key.Id;
-                    Ars.SubClasue = new List<SubClasue>();
-                    var subdata = itm2.GroupBy(c => new { c.SubName, c.SubId }).ToList();
-                    foreach (var itm in subdata)
-                    {
-                        int count = 0;
-                        int f1count = 0;
-                        int f2count = 0;
-                        List<Percentage> Q = new List<Percentage>();
-                        SubClasue S1 = new SubClasue();
-                        S1.Description = itm.Key.SubName;
-                        S1.SId = itm.Key.SubId;
-                        foreach (var itm1 in itm)
-                        {
-                            Percentage Q1 = new Percentage();
-
-                            Q1.Question = itm1.Question;
-                            Q1.Description = itm1.Description;
-                            Q1.QuestionId = itm1.QuestionId;
-                            Q1.CreatorUserId = itm1.QCreator;
-                            Q1.AuditfindingId = itm1.auditfindingId;
-
-                            Q1.Compliant = itm1.finding == null ? 0 : itm1.finding;
-                            if (itm1.finding == 1 || itm1.finding == 2)
-                            {
-                                count += itm1.Count;
-                            }
-
-                            if (itm1.finding != null && itm1.finding == 1)
-                            {
-                                f1count += itm1.Count;
-                            }
-                            Q.Add(Q1);
-                            if (itm1.finding != null && itm1.finding == 2)
-                            {
-                                f2count += itm1.Count;
-                            }
-                        }
-                        S1.Question = new List<Percentage>();
-                        S1.Question.AddRange(Q);
-
-                        if (count != 0)
-                        {
-                            S1.CPercentage = (f1count * 100) / count;
-                            S1.NPercentage = (f2count * 100) / count;
-                            Ars.SubClasue.Add(S1);
-
-                        }
-                    }
-                    Ar.Add(Ars);
-
-                }
-
-
-                //IEnumerable<dynamic> finding = (from o1 in await _auditFindingRepository.GetAllListAsync()
-                //                                join o2 in await _organizationUnitRepository.GetAllListAsync() on o1.OrganizationUnitId equals o2.Id
-                //                                join o3 in await _ltAuditCriteriaRepository.GetAllListAsync() on o1.Standard equals o3.Id
-
-                //                                where o1.InternalAuditPlanId == auditPlanId
-                //                                select new
-                //                                {
-                //                                    Id = o1.Id,
-                //                                    ChecklistQuestionId = o1.ChecklistQuestionId,
-                //                                    InternalAuditPlanId = o1.InternalAuditPlanId,
-                //                                    Requirement = o1.Requirement,
-                //                                    Standard = o3.AuditCriteriaName,
-                //                                    Finding = o1.Finding,
-                //                                    Evidence = o1.Evidence,
-                //                                    Classification = o1.Classification,
-
-                //                                    ClassificationName = o1.Classification == 1 ? "Major" : o1.Classification == 2 ? "Minor" : "",
-                //                                    OrganizationUnitId = o2.DisplayName,
-                //                                }).AsEnumerable().Select(c => c.ToExpando());
-                //// group new { f } by new
-                //// {
-                ////     classification = f.Classification,
-                ////     afId = f.Id,
-                ////     afQid = f.ChecklistQuestionId
-                //// } into grp
-                //// select new 
-                ////{
-                ////     Count = grp.Count(),
-                ////     afId = grp.Key.afId,
-                ////     afQid = grp.Key.afQid,
-                ////     classification = grp.Key.classification
-                //// }).AsEnumerable().Select(c=>c.ToExpando());
-
-                ////  dynamic o = new ExpandoObject();
-                ////  o.finding = finding;
-                //ViewBag.finding = finding;
-                //ViewBag.finding1 = finding.Where(c => c.Classification == 1).Count();
-                //ViewBag.finding2 = finding.Where(c => c.Classification == 2).Count();
-                //ViewBag.finding3 = finding.Where(c => c.Classification == 3).Count();
-                //ViewBag.finding4 = finding.Where(c => c.Classification == 4).Count();
             }
 
+            ViewBag.findings = findingsList;
+            ViewBag.findingCount1 = count1;
+            ViewBag.findingCount2 = count2;
+            ViewBag.findingCount3 = count3;
+            ViewBag.findingCount4 = count4;
+
+            // 5. Optimize report data processing
+            var Ar = new List<AuditReport>();
+
+            var parameters = new SqlParameter[] {
+        new SqlParameter("@PlanId", auditPlanId)
+    };
+
+            var storedProcedureName = Type == 1 ? "AuditReportByClause" : "AuditReportByProcess";
+            var data2 = await _storeProcedureRepository.GetStoreProcedureService(storedProcedureName, parameters);
+
+            if (data2.Any())
+            {
+                // Process data in memory more efficiently
+                var groupedData = data2.GroupBy(c => new { c.Name, c.Id }).ToList();
+                var mainClauseNames = new List<string>();
+                var mainClausePercentages = new List<double?>();
+
+                // Calculate percentages in a single pass
+                foreach (var group in groupedData)
+                {
+                    mainClauseNames.Add(group.Key.Name);
+
+                    int totalCount = 0;
+                    int compliantCount = 0;
+
+                    foreach (var item in group)
+                    {
+                        if (item.finding == 1 || item.finding == 2)
+                        {
+                            totalCount += item.Count;
+                        }
+                        if (item.finding == 1)
+                        {
+                            compliantCount += item.Count;
+                        }
+                    }
+
+                    mainClausePercentages.Add(totalCount > 0 ? (compliantCount * 100) / (double?)totalCount : 0);
+                }
+
+                ViewBag.MainClause = mainClauseNames;
+                ViewBag.MainClausePer = mainClausePercentages;
+
+                // Calculate overall percentage
+                var totalOverall = data2.Where(c => c.finding == 1 || c.finding == 2).Sum(c => c.Count);
+                var f3Overall = data2.Where(c => c.finding == 1).Sum(c => c.Count);
+                ViewBag.C = totalOverall > 0 ? (f3Overall * 100) / totalOverall : 0;
+
+                // Build AuditReport objects
+                foreach (var group in groupedData)
+                {
+                    var auditReport = new AuditReport
+                    {
+                        MasterTitle = group.Key.Name,
+                        Id = group.Key.Id,
+                        SubClasue = new List<SubClasue>()
+                    };
+
+                    var subGroups = group.GroupBy(c => new { c.SubName, c.SubId }).ToList();
+
+                    foreach (var subGroup in subGroups)
+                    {
+                        int subTotalCount = 0;
+                        int subCompliantCount = 0;
+                        int subNonCompliantCount = 0;
+                        var questions = new List<Percentage>();
+
+                        foreach (var item in subGroup)
+                        {
+                            var percentage = new Percentage
+                            {
+                                Question = item.Question,
+                                Description = item.Description,
+                                QuestionId = item.QuestionId,
+                                CreatorUserId = item.QCreator,
+                                AuditfindingId = item.auditfindingId,
+                                Compliant = item.finding ?? 0
+                            };
+                            questions.Add(percentage);
+
+                            if (item.finding == 1 || item.finding == 2)
+                            {
+                                subTotalCount += item.Count;
+                            }
+                            if (item.finding == 1)
+                            {
+                                subCompliantCount += item.Count;
+                            }
+                            if (item.finding == 2)
+                            {
+                                subNonCompliantCount += item.Count;
+                            }
+                        }
+
+                        if (subTotalCount > 0)
+                        {
+                            auditReport.SubClasue.Add(new SubClasue
+                            {
+                                Description = subGroup.Key.SubName,
+                                SId = subGroup.Key.SubId,
+                                Question = questions,
+                                CPercentage = (subCompliantCount * 100) / subTotalCount,
+                                NPercentage = (subNonCompliantCount * 100) / subTotalCount
+                            });
+                        }
+                    }
+
+                    Ar.Add(auditReport);
+                }
+            }
 
             ViewData["Data"] = Ar;
-
-            return await Task.FromResult((IViewComponentResult)View());
+            return View();
         }
         public class Percentage
         {

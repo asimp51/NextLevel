@@ -28,6 +28,9 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.WindowsAzure.Storage.Blob;
 using System.IO;
 using GRC.FileStorage;
+using GRC.QMS.App.InternalAudit;
+using Newtonsoft.Json;
+using Abp.UI;
 
 namespace GRC.InternalAudit
 {
@@ -40,10 +43,10 @@ namespace GRC.InternalAudit
 		 private readonly IRepository<OrganizationUnit,long> _lookup_organizationUnitRepository;
 		private readonly IRepository<LTAuditCriteria> _ltAuditCriteriaRepository;
         private readonly IBlobMethods _blobMethods;
-
         private readonly IRepository<AuditQuestion> _auditQuestionRepository;
+        private readonly IRepository<InternalAuditPlanChecklist> _internalAuditPlanChecklistRepository;
 
-		public AuditFindingsAppService(IBlobMethods blobMethods,IRepository<LTAuditCriteria> ltAuditCriteriaRepository,IRepository<AuditQuestion> auditQuestionRepository ,IRepository<AuditFinding> auditFindingRepository, IAuditFindingsExcelExporter auditFindingsExcelExporter , IRepository<ChecklistQuestion, int> lookup_checklistQuestionRepository, IRepository<OrganizationProcess, int> lookup_organizationProcessRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository) 
+		public AuditFindingsAppService(IBlobMethods blobMethods,IRepository<LTAuditCriteria> ltAuditCriteriaRepository,IRepository<AuditQuestion> auditQuestionRepository ,IRepository<AuditFinding> auditFindingRepository, IAuditFindingsExcelExporter auditFindingsExcelExporter , IRepository<ChecklistQuestion, int> lookup_checklistQuestionRepository, IRepository<OrganizationProcess, int> lookup_organizationProcessRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository)
 		  {
 			_auditFindingRepository = auditFindingRepository;
 			_auditFindingsExcelExporter = auditFindingsExcelExporter;
@@ -53,6 +56,7 @@ namespace GRC.InternalAudit
 			_auditQuestionRepository = auditQuestionRepository;
 			_ltAuditCriteriaRepository = ltAuditCriteriaRepository;
             _blobMethods = blobMethods;
+            _internalAuditPlanChecklistRepository = internalAuditPlanChecklistRepository;
 
           }
 
@@ -202,14 +206,30 @@ namespace GRC.InternalAudit
 			return output;
          }
 
-		 public async Task<object> CreateOrEdit(CreateOrEditAuditFindingDto input)
+		 public async Task<object> CreateOrEdit(CreateOrEditAuditFindingDto input, string questionGuid = null)
          {
-            if(input.Id == null){
-				return await Create(input);
-			}
-			else{
-                return await Update(input);
-			}
+            // Check if this is a JSON-based checklist
+            var isJsonBased = await IsJsonBasedChecklist(input.InternalAuditChecklistId);
+
+            if (isJsonBased)
+            {
+                // Route to JSON-based finding save
+                if (string.IsNullOrEmpty(questionGuid))
+                {
+                    throw new UserFriendlyException("QuestionGuid is required for JSON-based findings");
+                }
+                return await CreateOrEditJsonBasedFinding(input, questionGuid);
+            }
+            else
+            {
+                // Route to database-based finding save (existing logic)
+                if(input.Id == null){
+                    return await Create(input);
+                }
+                else{
+                    return await Update(input);
+                }
+            }
          }
 
 		 protected virtual async Task<object> Create(CreateOrEditAuditFindingDto input)
@@ -308,6 +328,292 @@ namespace GRC.InternalAudit
 
         }
 
+        // ========================================================================
+        // JSON-BASED FINDING SUPPORT - Added for Option 2 implementation
+        // ========================================================================
+
+        /// <summary>
+        /// Check if a checklist is JSON-based (stores findings in JsonData) or database-based
+        /// </summary>
+        public virtual async Task<bool> IsJsonBasedChecklist(int? checklistId)
+        {
+            if (!checklistId.HasValue || checklistId.Value == 0)
+            {
+                return false;
+            }
+
+            var checklist = await _internalAuditPlanChecklistRepository
+                .FirstOrDefaultAsync(c => c.Id == checklistId.Value);
+
+            // If JsonData field is populated, it's JSON-based
+            return checklist != null && !string.IsNullOrWhiteSpace(checklist.JsonData);
+        }
+
+        /// <summary>
+        /// Load finding from JSON checklist for viewing/editing
+        /// Uses QuestionGuid for JSON-based lookups
+        /// Supports both clause-based (Type 1) and process-based (Type 2) checklists
+        /// </summary>
+        public virtual async Task<GetAuditFindingForEditOutput> GetJsonBasedFindingForEdit(
+            string questionGuid,
+            int? planId,
+            int? checklistId)
+        {
+            // Step 1: Load checklist from database
+            var checklist = await _internalAuditPlanChecklistRepository
+                .FirstOrDefaultAsync(c => c.Id == checklistId);
+
+            if (checklist == null || string.IsNullOrWhiteSpace(checklist.JsonData))
+            {
+                throw new UserFriendlyException("Checklist not found or not JSON-based");
+            }
+
+            // Step 2: Find the question with this QuestionGuid based on checklist type
+            AuditFindingDataDto findingData = null;
+            QuesDto foundQuestion = null;
+            string requirement = "";
+
+            // Type 1 = Clause-based (List<MastersDto>), Type 2 = Process-based (List<OrganizationPDto>)
+            if (checklist.Type == 1)
+            {
+                // Clause-based: Deserialize as List<MastersDto>
+                var masters = JsonConvert.DeserializeObject<List<MastersDto>>(checklist.JsonData);
+
+                foreach (var master in masters)
+                {
+                    if (master.Clauses == null) continue;
+
+                    foreach (var clause in master.Clauses)
+                    {
+                        if (clause.Questions == null) continue;
+
+                        foreach (var question in clause.Questions)
+                        {
+                            // ✅ Compare by QuestionGuid
+                            if (!string.IsNullOrEmpty(question.QuestionGuid) &&
+                                question.QuestionGuid.Equals(questionGuid, StringComparison.OrdinalIgnoreCase))
+                            {
+                                // Found the question!
+                                foundQuestion = question;
+                                findingData = question.Finding;
+                                requirement = clause.ClauseName;
+                                break;
+                            }
+                        }
+                        if (findingData != null) break;
+                    }
+                    if (findingData != null) break;
+                }
+            }
+            else if (checklist.Type == 2)
+            {
+                // Process-based: Deserialize as List<OrganizationPDto>
+                var processes = JsonConvert.DeserializeObject<List<OrganizationPDto>>(checklist.JsonData);
+
+                foreach (var process in processes)
+                {
+                    if (process.SubClause == null) continue;
+
+                    foreach (var subClause in process.SubClause)
+                    {
+                        if (subClause.Questions == null) continue;
+
+                        foreach (var question in subClause.Questions)
+                        {
+                            // ✅ Compare by QuestionGuid
+                            if (!string.IsNullOrEmpty(question.QuestionGuid) &&
+                                question.QuestionGuid.Equals(questionGuid, StringComparison.OrdinalIgnoreCase))
+                            {
+                                // Found the question!
+                                foundQuestion = question;
+                                findingData = question.Finding;
+                                requirement = subClause.ClauseName;
+                                break;
+                            }
+                        }
+                        if (findingData != null) break;
+                    }
+                    if (findingData != null) break;
+                }
+            }
+            else
+            {
+                throw new UserFriendlyException("Unknown checklist type: " + checklist.Type);
+            }
+
+            if (findingData == null || foundQuestion == null)
+            {
+                throw new UserFriendlyException("Finding not found in JSON checklist for question GUID: " + questionGuid);
+            }
+
+            // Step 3: Map JSON finding to DTO format (same as database)
+            var output = new GetAuditFindingForEditOutput
+            {
+                AuditFinding = new CreateOrEditAuditFindingDto
+                {
+                    Id = null, // JSON findings don't have database ID
+                    Standard = findingData.Standard,
+                    Requirement = !string.IsNullOrEmpty(findingData.Requirement) ? findingData.Requirement : requirement,
+                    NCStatement = findingData.NCStatement,  // ✅ NCStatement from JSON
+                    Finding = findingData.Finding,
+                    Evidence = findingData.Evidence,
+                    Classification = findingData.Classification,
+                    InternalAuditPlanId = planId,
+                    ChecklistQuestionId = foundQuestion.QId,  // Keep QId for compatibility
+                    InternalAuditChecklistId = checklistId
+                }
+            };
+
+            return output;
+        }
+
+        /// <summary>
+        /// Save or update finding in JSON checklist
+        /// Uses QuestionGuid for JSON-based lookups
+        /// Supports both clause-based (Type 1) and process-based (Type 2) checklists
+        /// </summary>
+        public virtual async Task<object> CreateOrEditJsonBasedFinding(CreateOrEditAuditFindingDto input, string questionGuid)
+        {
+            // Load checklist
+            var checklist = await _internalAuditPlanChecklistRepository
+                .FirstOrDefaultAsync(c => c.Id == input.InternalAuditChecklistId);
+
+            if (checklist == null || string.IsNullOrWhiteSpace(checklist.JsonData))
+            {
+                throw new UserFriendlyException("Checklist not found or not JSON-based");
+            }
+
+            // Find question and update finding using QuestionGuid based on checklist type
+            bool found = false;
+
+            // Type 1 = Clause-based (List<MastersDto>), Type 2 = Process-based (List<OrganizationPDto>)
+            if (checklist.Type == 1)
+            {
+                // Clause-based: Deserialize as List<MastersDto>
+                var masters = JsonConvert.DeserializeObject<List<MastersDto>>(checklist.JsonData);
+
+                foreach (var master in masters)
+                {
+                    if (master.Clauses == null) continue;
+
+                    foreach (var clause in master.Clauses)
+                    {
+                        if (clause.Questions == null) continue;
+
+                        foreach (var question in clause.Questions)
+                        {
+                            // ✅ Compare by QuestionGuid
+                            if (!string.IsNullOrEmpty(question.QuestionGuid) &&
+                                question.QuestionGuid.Equals(questionGuid, StringComparison.OrdinalIgnoreCase))
+                            {
+                                // Update finding in JSON
+                                question.Finding = new AuditFindingDataDto
+                                {
+                                    FindingGuid = question.Finding?.FindingGuid ?? Guid.NewGuid().ToString(),
+                                    Standard = input.Standard,
+                                    Requirement = input.Requirement,
+                                    NCStatement = input.NCStatement,  // ✅ Save NCStatement to JSON
+                                    Finding = input.Finding,
+                                    Evidence = input.Evidence,
+                                    Classification = input.Classification,
+                                    StatusId = (int?)Status.ModuleStatusNames.Finding.Open,
+                                    StatusName = "Open",
+                                    CreatedDate = question.Finding?.CreatedDate ?? Clock.Now,
+                                    CreatedUserId = AbpSession.UserId,
+                                    CreatedByName = UserManager.GetUserById((long)AbpSession.UserId).FullName,
+                                    LastModifiedDate = Clock.Now,
+                                    LastModifiedUserId = AbpSession.UserId,
+                                    LastModifiedByName = UserManager.GetUserById((long)AbpSession.UserId).FullName
+                                };
+                                question.ReportFinding = true;
+                                question.FindingId = 2;  // Non-Compliant
+                                found = true;
+                                break;
+                            }
+                        }
+                        if (found) break;
+                    }
+                    if (found) break;
+                }
+
+                if (!found)
+                {
+                    throw new UserFriendlyException("Question not found in JSON checklist with GUID: " + questionGuid);
+                }
+
+                // Serialize back and save
+                checklist.JsonData = JsonConvert.SerializeObject(masters);
+            }
+            else if (checklist.Type == 2)
+            {
+                // Process-based: Deserialize as List<OrganizationPDto>
+                var processes = JsonConvert.DeserializeObject<List<OrganizationPDto>>(checklist.JsonData);
+
+                foreach (var process in processes)
+                {
+                    if (process.SubClause == null) continue;
+
+                    foreach (var subClause in process.SubClause)
+                    {
+                        if (subClause.Questions == null) continue;
+
+                        foreach (var question in subClause.Questions)
+                        {
+                            // ✅ Compare by QuestionGuid
+                            if (!string.IsNullOrEmpty(question.QuestionGuid) &&
+                                question.QuestionGuid.Equals(questionGuid, StringComparison.OrdinalIgnoreCase))
+                            {
+                                // Update finding in JSON
+                                question.Finding = new AuditFindingDataDto
+                                {
+                                    FindingGuid = question.Finding?.FindingGuid ?? Guid.NewGuid().ToString(),
+                                    Standard = input.Standard,
+                                    Requirement = input.Requirement,
+                                    NCStatement = input.NCStatement,  // ✅ Save NCStatement to JSON
+                                    Finding = input.Finding,
+                                    Evidence = input.Evidence,
+                                    Classification = input.Classification,
+                                    StatusId = (int?)Status.ModuleStatusNames.Finding.Open,
+                                    StatusName = "Open",
+                                    CreatedDate = question.Finding?.CreatedDate ?? Clock.Now,
+                                    CreatedUserId = AbpSession.UserId,
+                                    CreatedByName = UserManager.GetUserById((long)AbpSession.UserId).FullName,
+                                    LastModifiedDate = Clock.Now,
+                                    LastModifiedUserId = AbpSession.UserId,
+                                    LastModifiedByName = UserManager.GetUserById((long)AbpSession.UserId).FullName
+                                };
+                                question.ReportFinding = true;
+                                question.FindingId = 2;  // Non-Compliant
+                                found = true;
+                                break;
+                            }
+                        }
+                        if (found) break;
+                    }
+                    if (found) break;
+                }
+
+                if (!found)
+                {
+                    throw new UserFriendlyException("Question not found in JSON checklist with GUID: " + questionGuid);
+                }
+
+                // Serialize back and save
+                checklist.JsonData = JsonConvert.SerializeObject(processes);
+            }
+            else
+            {
+                throw new UserFriendlyException("Unknown checklist type: " + checklist.Type);
+            }
+
+            await _internalAuditPlanChecklistRepository.UpdateAsync(checklist);
+
+            return input;
+        }
+
+        // ========================================================================
+        // END JSON-BASED FINDING SUPPORT
+        // ========================================================================
 
         public async Task<string> UploadDocument(IFormFile files, string documentFolder)
         {
@@ -470,6 +776,7 @@ namespace GRC.InternalAudit
 							{
                                 Standard = o.Standard,
                                 Requirement = o.Requirement,
+                                NCStatement=o.NCStatement,
                                 Finding = o.Finding,
                                 Evidence = o.Evidence,
                                 FilePath = o.FilePath,

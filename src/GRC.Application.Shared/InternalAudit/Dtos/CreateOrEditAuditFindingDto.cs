@@ -11,9 +11,10 @@ namespace GRC.InternalAudit.Dtos
     {
 
 		public int? Standard { get; set; }
-		
-		
-		public string Requirement { get; set; }
+
+        public virtual string NCStatement { get; set; }
+
+        public string Requirement { get; set; }
 		
 		
 		public string Finding { get; set; }

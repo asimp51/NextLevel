@@ -86,7 +86,7 @@
                 if (_$internalAuditPlanInformationForm.valid()) {
                     save(function () {
                         // Success callback - redirect to index or show success message
-                      //  window.location = "/App/InternalAuditPlans";
+                        //  window.location = "/App/InternalAuditPlans";
                     });
                 } else {
                     abp.notify.warn(app.localize('PleaseFillRequiredFields'));
@@ -569,6 +569,16 @@
         $('#MemberedAuditor').change(function () {
             var startdate = $('#InternalAuditPlan_StartDate').val()
             var enddate = $('#InternalAuditPlan_EndDate').val()
+            // Convert dates from dd/MM/yyyy to ISO format (yyyy-MM-dd) for proper server parsing
+            var parseDate = function (dateStr) {
+                if (!dateStr) return null;
+                var parts = dateStr.split('/');
+                // parts[0] = day, parts[1] = month, parts[2] = year
+                return parts[2] + '-' + parts[1] + '-' + parts[0]; // yyyy-MM-dd format
+            };
+
+            var startDateISO = parseDate(startdate);
+            var endDateISO = parseDate(enddate);
             if (!_$internalAuditPlanInformationForm.valid()) {
                 return;
             }
@@ -585,9 +595,9 @@
 
                         $("#planActivities").html("");
                         $("#planActivities").html(data);
-                        $('.date-picker').datetimepicker({
-                            locale: abp.localization.currentLanguage.name,
-                            format: 'L',
+                        app.initFlatpickrSingle('.date-picker', {
+                            allowFutureDate: true,
+                            dateFormat: 'd/m/Y'
                         });
                         save(function () {
                             //  window.location = "/App/InternalAuditPlans";
@@ -703,9 +713,9 @@
                                 success: function (data) {
                                     abp.ui.clearBusy();
                                     $("#planActivities").html(data);
-                                    $('.date-picker').datetimepicker({
-                                        locale: abp.localization.currentLanguage.name,
-                                        format: 'L',
+                                    app.initFlatpickrSingle('.date-picker', {
+                                        allowFutureDate: true,
+                                        dateFormat: 'd/m/Y'
                                     });
                                     save(function () { });
                                 },

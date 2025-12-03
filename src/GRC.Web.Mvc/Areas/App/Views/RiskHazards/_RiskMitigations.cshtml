@@ -1,4 +1,5 @@
 @using GRC.Web.Areas.App.Models.RiskHazards
+@using GRC.Features
 @model CreateOrEditRiskHazardModalViewModel
 
 @* Mitigation Controls Repeater - Data from Model.RiskHazard.Mitigation *@
@@ -8,6 +9,12 @@
     <div data-repeater-list="Repeated">
 
         <label class="form-label" for="MeetingAgenda_MeetingAgenda">@L("MitigationControls")</label>
+        @if (IsFeatureEnabled(AppFeatures.AIFeature))
+        {
+            <div class="AIbutton3 btn btn-sm  btn-pills waves-effect waves-themed" id="@Model.RiskHazard.Id">
+                <span><img height="50px" src="/Images/robot2.gif"></span> <b><u> Ask 'Zaki'</u></b>
+            </div>
+        }
 
         @if (Model.RiskHazard.Mitigation.Count() > 0)
         {
@@ -41,21 +48,42 @@
                             </div>
                         </div>
                         <div class="col-md-2">
-                            <div class="d-flex flex-wrap js-update-hdr-color radiobx">
-                                <div class="col-md-2 custom-control custom-radio radio radiobtn cl1" data-toggle="tooltip" data-placement="auto" title="Weak (33%): The control is implemented but has significant deficiencies. It provides a minimal reduction in risk but is not reliable or consistent.">
-                                    <input type="radio" id="customRadio4@(it.Id)" name="controlLimit" value="3" data-Id="@Model.RiskHazard.Id" class="custom-control-input ctrl" @Html.Raw(it.ControlLimit == 3 ? "checked=\"checked\"" : "")>
-                                    <label class="custom-control-label" for="customRadio4@(it.Id)"></label>
+                            @* Effectiveness Display (Badge + Evaluate Button) *@
+                            <div class="d-flex flex-column align-items-center">
+                                @* Effectiveness Badge *@
+                                <div id="effectivenessBadge_@it.Id" class="mb-2">
+                                    @{
+                                        var ratingText = "";
+                                        var score = 0;
+                                        var badgeColor = "";
+
+                                        // 4-level system: 4=Strong, 3=Moderate, 2=Weak, 1=Ineffective
+                                        if (it.ControlLimit == 4) { ratingText = "Strong"; score = 4; badgeColor = "success"; }
+                                        else if (it.ControlLimit == 3) { ratingText = "Moderate"; score = 3; badgeColor = "warning"; }
+                                        else if (it.ControlLimit == 2) { ratingText = "Weak"; score = 2; badgeColor = "orange"; }
+                                        else if (it.ControlLimit == 1) { ratingText = "Ineffective"; score = 1; badgeColor = "danger"; }
+
+                                        if (!string.IsNullOrEmpty(ratingText))
+                                        {
+                                            <span class="badge badge-@badgeColor" style="font-size: 0.85rem; padding: 0.4rem 0.6rem;">
+                                                @ratingText (@score/4)
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-secondary" style="font-size: 0.85rem; padding: 0.4rem 0.6rem;">
+                                                Not Evaluated
+                                            </span>
+                                        }
+                                    }
                                 </div>
 
-                                <div class="col-md-2 custom-control custom-radio radio radiobtn cl2" data-toggle="tooltip" data-placement="auto" title="Satisfactory (66%): The control is in place and functioning as intended most of the time. It reduces risk to a considerable extent but may have minor shortcomings.">
-                                    <input type="radio" id="customRadio5@(it.Id)" name="controlLimit" value="2" data-Id="@Model.RiskHazard.Id" class="custom-control-input ctrl" @Html.Raw(it.ControlLimit == 2 ? "checked=\"checked\"" : "")>
-                                    <label class="custom-control-label" for="customRadio5@(it.Id)"></label>
-                                </div>
-
-                                <div class="col-md-2 custom-control custom-radio radio radiobtn cl3" data-toggle="tooltip" data-placement="auto" title="Strong (100%): The control is fully implemented, operates as designed, and consistently manages the risk effectively with no known deficiencies.">
-                                    <input type="radio" id="customRadio6@(it.Id)" name="controlLimit" value="1" data-Id="@Model.RiskHazard.Id" class="custom-control-input ctrl" @Html.Raw(it.ControlLimit == 1 ? "checked=\"checked\"" : "")>
-                                    <label class="custom-control-label" for="customRadio6@(it.Id)"></label>
-                                </div>
+                                @* Evaluate Button - Opens Modal with Data from Database *@
+                                <button type="button" class="btn btn-sm btn-warning evaluate-mitigation-btn"
+                                        data-control-id="@it.Id"
+                                        data-is-mitigation="true">
+                                    <i class="fal fa-clipboard-check"></i> Evaluate
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -93,21 +121,21 @@
                         </div>
                     </div>
                     <div class="col-md-2">
-                        <div class="d-flex flex-wrap js-update-hdr-color radiobx">
-                            <div class="col-md-2 custom-control custom-radio radio radiobtn cl1" data-toggle="tooltip" data-placement="auto" title="Weak (33%)">
-                                <input type="radio" id="customRadio4" name="controlLimit" value="3" data-Id="@Model.RiskHazard.Id" class="custom-control-input ctrl">
-                                <label class="custom-control-label" for="customRadio4"></label>
+                        @* Effectiveness Display for New Mitigations *@
+                        <div class="d-flex flex-column align-items-center">
+                            @* Badge (Initially Not Evaluated) *@
+                            <div id="effectivenessBadge_new" class="mb-2">
+                                <span class="badge badge-secondary" style="font-size: 0.85rem; padding: 0.4rem 0.6rem;">
+                                    Not Evaluated
+                                </span>
                             </div>
 
-                            <div class="col-md-2 custom-control custom-radio radio radiobtn cl2" data-toggle="tooltip" data-placement="auto" title="Satisfactory (66%)">
-                                <input type="radio" id="customRadio5" name="controlLimit" value="2" data-Id="@Model.RiskHazard.Id" class="custom-control-input ctrl">
-                                <label class="custom-control-label" for="customRadio5"></label>
-                            </div>
-
-                            <div class="col-md-2 custom-control custom-radio radio radiobtn cl3" data-toggle="tooltip" data-placement="auto" title="Strong (100%)">
-                                <input type="radio" id="customRadio6" name="controlLimit" value="1" data-Id="@Model.RiskHazard.Id" class="custom-control-input ctrl">
-                                <label class="custom-control-label" for="customRadio6"></label>
-                            </div>
+                            @* Evaluate Button *@
+                            <button type="button" class="btn btn-sm btn-warning evaluate-mitigation-btn"
+                                    data-control-id="0"
+                                    data-is-mitigation="true">
+                                <i class="fal fa-clipboard-check"></i> Evaluate
+                            </button>
                         </div>
                     </div>
                 </div>

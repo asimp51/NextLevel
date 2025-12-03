@@ -21,8 +21,9 @@ namespace GRC.InternalAudit
 		public LTAuditCriteria LTAuditCriteriaFk { get; set; }
 
 		public virtual string Requirement { get; set; }
-		
-		public virtual string Finding { get; set; }
+        public virtual string NCStatement { get; set; }
+
+        public virtual string Finding { get; set; }
 		public virtual string StatusName { get; set; }
 		public virtual int? Status { get; set; }
 

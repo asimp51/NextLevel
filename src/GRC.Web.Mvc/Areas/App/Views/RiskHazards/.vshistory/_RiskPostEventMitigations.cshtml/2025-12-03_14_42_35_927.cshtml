@@ -1,0 +1,85 @@
+﻿@using GRC.Web.Areas.App.Models.RiskHazards
+@using GRC.Features
+@model CreateOrEditRiskHazardModalViewModel
+<div id="kt_repeater_7">
+    <div data-repeater-list="Repeated7" class="repeat3">
+        <label class="form-label" for="RiskHazard_ExistingControls">@L("PostEventMitigations")</label>
+        @if (IsFeatureEnabled(AppFeatures.AIFeature))
+        {
+            <div class="AIbutton7 btn btn-sm  btn-pills waves-effect waves-themed" id="@Model.RiskHazard.Id">
+                <span><img height="50px" src="/Images/robot2.gif"></span> <b><u> Ask 'Zaki'</u></b>
+            </div>
+        }
+
+        @if (Model.RiskHazard.PostMitigation.Count() > 0)
+        {
+            int k = 1;
+            @foreach (var it in Model.RiskHazard.PostMitigation)
+            {
+                <div data-repeater-item="" class="mt-2">
+                    <input type="hidden" id="PostMitigationId" name="PostMitigationId" value="@it.Id" />
+                    <div class="form-row pem">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
+                                            <span class="icon-stack fs-xxl">
+                                                <i class="base-2 icon-stack-3x color-warning-500"></i>
+                                                <span id="incrementC3" name="incrementC3" class="icon-stack-1x text-white">@k</span>
+                                            </span>
+                                        </span>
+                                    </div>
+                                    <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" id="description" type="text" name="description">@it.Description</textarea>
+                                    <div class="input-group-append" id="@it.Id" data-repeater-delete="">
+                                        <span class="input-group-text bg-transparent border-left-0">
+                                            <i class="fal fa-trash"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                k++;
+            }
+        }
+        else
+        {
+            @* Empty state - single blank post-mitigation *@
+            <div data-repeater-item="" class="mt-2">
+                <input type="hidden" id="PostMitigationId" name="PostMitigationId" value="" />
+                <div class="form-row pem">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
+                                        <span class="icon-stack fs-xxl">
+                                            <i class="base-2 icon-stack-3x color-warning-500"></i>
+                                            <span id="incrementC3" name="incrementC3" class="icon-stack-1x text-white">1</span>
+                                        </span>
+                                    </span>
+                                </div>
+                                <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" id="description" type="text" name="description"></textarea>
+                                <div class="input-group-append" id="" data-repeater-delete="">
+                                    <span class="input-group-text bg-transparent border-left-0">
+                                        <i class="fal fa-trash"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="row mt-2">
+        <div class="col-lg-4">
+            <div data-repeater-create="" class="deletebutton btn btn-sm btn-primary">
+                <i class="la la-plus"></i>@L("AddPostEventMitigation")
+            </div>
+        </div>
+    </div>
+</div>

@@ -57,7 +57,7 @@ html[lang="ar-SA"] .horizontal-tabs-header {
 }
 
 /* RTL - Horizontal tabs start from right */
-[dir="rtl"] .horizontal-nav,
+/*[dir="rtl"] .horizontal-nav,
 html[lang="ar"] .horizontal-nav,
 html[lang="ar-SA"] .horizontal-nav {
     flex-direction: row-reverse;
@@ -70,7 +70,7 @@ html[lang="ar-SA"] .horizontal-nav {
     html[lang="ar"] .horizontal-nav .nav-link,
     html[lang="ar-SA"] .horizontal-nav .nav-link {
         text-align: right;
-    }
+    }*/
 
 /* Horizontal Tab Styles */
 .horizontal-nav .nav-link {
@@ -105,13 +105,13 @@ html[lang="ar-SA"] .horizontal-nav {
     }
 
 /* RTL Active Tab Borders */
-[dir="rtl"] .horizontal-nav .nav-link.active,
+/*[dir="rtl"] .horizontal-nav .nav-link.active,
 html[lang="ar"] .horizontal-nav .nav-link.active,
 html[lang="ar-SA"] .horizontal-nav .nav-link.active {
     border-left: 1px solid #dee2e6;
     border-right: 1px solid #dee2e6;
     border-top: 3px solid #341F97;
-}
+}*/
 
 .horizontal-tab-content {
     padding: 0;
@@ -149,19 +149,19 @@ html[lang="ar-SA"] .horizontal-nav .nav-link.active {
 }
 
 /* RTL - Vertical tabs on RIGHT side */
-[dir="rtl"] .vertical-tabs-container,
+/*[dir="rtl"] .vertical-tabs-container,
 html[lang="ar"] .vertical-tabs-container,
 html[lang="ar-SA"] .vertical-tabs-container {
     flex-direction: row-reverse;
-}
+}*/
 
-[dir="rtl"] .vertical-tabs-nav,
+/*[dir="rtl"] .vertical-tabs-nav,
 html[lang="ar"] .vertical-tabs-nav,
 html[lang="ar-SA"] .vertical-tabs-nav {
     border-right: none;
     border-left: 1px solid #dee2e6;
 }
-
+*/
 .vertical-nav {
     display: flex;
     flex-direction: column;

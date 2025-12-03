@@ -398,6 +398,233 @@ tr:last-child td:last-child {
 }
 
 /* ==========================================================================
+   Tab 3: Risk Mitigation and Residual Risk Styles
+   ========================================================================== */
+
+/* Mitigations Repeater */
+#kt_repeater_3 [data-repeater-item] {
+    margin-top: 0.5rem;
+}
+
+#kt_repeater_3 .radiobx {
+    gap: 5px;
+}
+
+#kt_repeater_3 .radiobtn {
+    padding: 0;
+}
+
+/* Mitigation Control Effectiveness Ratings */
+#kt_repeater_3 .radiobtn.cl1 .custom-control-input:checked ~ .custom-control-label::before {
+    background-color: #dc3545; /* Red - Weak */
+    border-color: #dc3545;
+}
+
+#kt_repeater_3 .radiobtn.cl2 .custom-control-input:checked ~ .custom-control-label::before {
+    background-color: #ffc107; /* Yellow - Satisfactory */
+    border-color: #ffc107;
+}
+
+#kt_repeater_3 .radiobtn.cl3 .custom-control-input:checked ~ .custom-control-label::before {
+    background-color: #28a745; /* Green - Strong */
+    border-color: #28a745;
+}
+
+/* Task Assignment Checkbox */
+#kt_repeater_3 .S .custom-checkbox {
+    padding: 0.5rem;
+}
+
+#kt_repeater_3 .input-group-text.S {
+    border-left: 1px solid #ddd;
+}
+
+/* Residual Risk Rating Display */
+#ResidualRiskResult {
+    font-weight: bold;
+    color: #fff;
+    padding: 0.5rem;
+    text-align: center;
+    border-radius: 4px;
+}
+
+/* Residual Risk Calculator Button */
+.ResidualRisk {
+    display: inline-block;
+    margin: 0.5rem 0;
+    cursor: pointer;
+    transition: opacity 0.3s ease;
+}
+
+.ResidualRisk:hover {
+    opacity: 0.8;
+}
+
+/* Send for Approval Button */
+.RiskApproved {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.RiskApproved img {
+    width: 20px;
+    height: auto;
+}
+
+/* Date Picker */
+.date-picker {
+    cursor: pointer;
+}
+
+/* Follow-up Date Section */
+#Risk_NextReviewDate {
+    background-color: #fff;
+}
+
+/* Residual Risk Acceptance Radio Buttons */
+.frame-wrap {
+    display: flex;
+    gap: 1rem;
+}
+
+/* RTL Support for Tab 3 */
+[dir="rtl"] #kt_repeater_3 .input-group-text.S {
+    border-left: none;
+    border-right: 1px solid #ddd;
+}
+
+[dir="rtl"] .frame-wrap {
+    flex-direction: row-reverse;
+}
+
+/* ==========================================================================
+   Tab 4: Contingency Planning Styles
+   ========================================================================== */
+
+/* Post-Event Mitigations Repeater */
+#kt_repeater_7 [data-repeater-item] {
+    margin-top: 0.5rem;
+}
+
+#kt_repeater_7 .repeat3 {
+    margin-bottom: 1rem;
+}
+
+#kt_repeater_7 .pem {
+    padding: 0.5rem 0;
+}
+
+/* Numbered Badge in Post-Mitigations */
+#kt_repeater_7 .icon-stack {
+    position: relative;
+    display: inline-block;
+}
+
+#kt_repeater_7 .icon-stack-1x {
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+
+/* Contingency Plan Textarea */
+#RiskHazard_ContigencyPlan {
+    min-height: 200px;
+    resize: vertical;
+}
+
+/* Employee Dropdown Tree */
+#Participant {
+    width: 100%;
+}
+
+.ddt-template {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+/* Sub-tabs for Contingency Planning */
+.nav-tabs .nav-link {
+    padding: 0.75rem 1rem;
+}
+
+    .nav-tabs .nav-link.active {
+        border-color: #dee2e6 #dee2e6 #fff;
+    }
+
+/* RTL Support for Tab 4 */
+[dir="rtl"] #kt_repeater_7 .input-group-prepend {
+    margin-right: 0;
+    margin-left: -1px;
+}
+
+[dir="rtl"] #kt_repeater_7 .input-group-append {
+    margin-left: 0;
+    margin-right: -1px;
+}
+
+/* ==========================================================================
+   Tab 5: Task Management Styles
+   ========================================================================== */
+
+/* Tasks DataTable */
+#TodolistsTable {
+    font-size: 0.875rem;
+}
+
+    #TodolistsTable thead th {
+        background-color: #f8f9fa;
+        font-weight: 600;
+        border-bottom: 2px solid #dee2e6;
+    }
+
+    #TodolistsTable tbody tr:hover {
+        background-color: #f8f9fa;
+    }
+
+/* Create Task Button */
+.addTask {
+    margin-bottom: 1rem;
+}
+
+/* Task Status Badges */
+.badge-warning {
+    background-color: #ffc107;
+    color: #212529;
+}
+
+.badge-info {
+    background-color: #17a2b8;
+    color: #fff;
+}
+
+.badge-success {
+    background-color: #28a745;
+    color: #fff;
+}
+
+.badge-danger {
+    background-color: #dc3545;
+    color: #fff;
+}
+
+/* Task Action Buttons */
+.edit-task, .delete-task {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+}
+
+/* RTL Support for Tab 5 */
+[dir="rtl"] .addTask {
+    float: right !important;
+}
+
+[dir="rtl"] .delete-task {
+    margin-left: 0 !important;
+    margin-right: 0.25rem;
+}
+
+
+/* ==========================================================================
    TODO: Add more styles as extracted from Default.cshtml for other tabs
    ========================================================================== */
 

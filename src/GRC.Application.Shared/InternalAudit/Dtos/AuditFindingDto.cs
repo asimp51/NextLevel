@@ -7,8 +7,9 @@ namespace GRC.InternalAudit.Dtos
     public class AuditFindingDto : EntityDto
     {
 		public int? Standard { get; set; }
+        public virtual string NCStatement { get; set; }
 
-		public string Requirement { get; set; }
+        public string Requirement { get; set; }
 
 		public string Finding { get; set; }
 

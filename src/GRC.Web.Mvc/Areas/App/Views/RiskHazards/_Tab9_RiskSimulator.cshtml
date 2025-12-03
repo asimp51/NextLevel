@@ -1,15 +1,7 @@
 @using GRC.Web.Areas.App.Models.RiskHazards
 @model CreateOrEditRiskHazardModalViewModel
 
-@*
-    Tab 9: Risk Simulator (ERM Capability Assessment)
-    TODO: Extract HTML from Default.cshtml lines for Risk Simulator tab
-    This tab displays Enterprise Risk Management capability assessment and simulations
-*@
+<div class="tab-pane fade" id="js_pill_border_icon-9" role="tabpanel">
+    @await Html.PartialAsync("_ERMCapabilityAssessment")
 
-<div class="tab9-container">
-    <h4>@L("RiskSimulator") - Tab Content Coming Soon</h4>
-    <p>Risk ID: @Model.RiskHazard.Id</p>
-
-    @* TODO: Add complete tab HTML here *@
 </div>

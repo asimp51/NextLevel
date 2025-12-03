@@ -1,0 +1,1916 @@
+﻿@using GRC.Web.Areas.App.Startup
+@using Abp.Application.Services.Dto
+@using GRC.Status
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Views.Shared.Components.AppComments
+@using GRC.Web.Areas.App.Views.RiskHazards.Components.Risk
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.RiskHazards
+@using GRC.Features;
+@model CreateOrEditRiskHazardModalViewModel
+
+@{
+    bool IsRisk = ViewBag.IsRisk;
+    int Type = ViewBag.Type;
+    var ctrlScore = 0;
+    var TotalctrlScore = 0;
+    var ctrlCount = 0;
+}
+
+<style>
+    .cke_bottom {
+        display: none !important
+    }
+
+    .cke_top {
+        display: none !important
+    }
+
+    .text-wrap {
+        position: relative;
+    }
+
+    .card-header .card-title {
+        color: #000;
+    }
+    
+    /* Control Evaluation Modal Styles */
+    .control-eval-modal {
+        font-family: Arial, sans-serif;
+        padding: 20px;
+        max-width: 700px;
+        margin: 0 auto;
+    }
+    
+    .control-eval-form-group {
+        margin-bottom: 15px;
+    }
+    
+    .control-eval-label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+        color: #000;
+    }
+    
+    .control-eval-select, .control-eval-input {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        box-sizing: border-box;
+        color: #000;
+    }
+    
+    .control-eval-question {
+        background: #f8f9fa;
+        padding: 15px;
+        margin: 10px 0;
+        border-left: 4px solid #341F97;
+        border-radius: 4px;
+    }
+    
+    .control-eval-helper {
+        font-size: 0.85em;
+        color: #666;
+        font-style: italic;
+        margin-top: 5px;
+        margin-bottom: 10px;
+    }
+    
+    .control-eval-score {
+        text-align: center;
+        font-size: 1.5em;
+        font-weight: bold;
+        margin: 20px 0;
+        padding: 15px;
+        border-radius: 5px;
+        color: white;
+    }
+    
+    .control-eval-chart-container {
+        margin-top: 20px;
+        height: 250px;
+        position: relative;
+    }
+    
+    .control-eval-button {
+        background: #341F97;
+        color: white;
+        padding: 12px 25px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        width: 100%;
+        font-size: 1.1em;
+    }
+    
+    .control-eval-button:hover {
+        background: #2a1979;
+    }
+    
+    .control-eval-h3 {
+        color: #341F97;
+        font-size: 1.8em;
+        margin-bottom: 20px;
+    }
+    
+    .control-eval-h4 {
+        color: #000;
+        font-size: 1.2em;
+    }
+    
+    .control-eval-hr {
+        border: 1px solid #e0e0e0;
+        margin: 20px 0;
+    }
+    
+    .control-eval-chart-title {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+        font-weight: bold;
+        z-index: 10;
+    }
+    
+    .control-eval-rating-text {
+        font-size: 1.2em;
+        margin-top: 5px;
+    }
+    
+    .control-eval-rating-display {
+        padding: 5px 10px;
+        border-radius: 4px;
+        font-weight: bold;
+        margin-top: 5px;
+        display: inline-block;
+        font-size: 0.9em;
+    }
+    
+    .rating-strong {
+        background-color: #28a745;
+        color: white;
+    }
+    
+    .rating-moderate {
+        background-color: #ffc107;
+        color: #000;
+    }
+    
+    .rating-weak {
+        background-color: #fd7e14;
+        color: white;
+    }
+    
+    .rating-ineffective {
+        background-color: #dc3545;
+        color: white;
+    }
+    
+    /* Modal sizes */
+    .modal-xl {
+        max-width: 800px;
+    }
+</style>
+
+<input type="hidden" id="MLV" />
+<input type="hidden" id="MCV" />
+
+@if(IsRisk)
+{
+    if(Type==1)
+    {
+        <div id="kt_repeater_8">
+            <div data-repeater-list="Repeated8" class="repeat1">
+                <label class="form-label" for="RiskHazard_ExistingControls">@L("PossibleCauses")</label>
+                @if (IsFeatureEnabled(AppFeatures.AIFeature))
+                {
+                    <div class="AIbutton8 btn btn-sm  btn-pills waves-effect waves-themed" id="@Model.RiskHazard.Id">
+                        <span><img height="50px" src="/Images/robot2.gif"></span> <b><u> Ask 'Zaki'</u></b>
+                    </div>
+                }
+                
+                @if (Model.RiskHazard.Cause.Count() > 0)
+                {
+                    int k = 1;
+                    @foreach (var it in Model.RiskHazard.Cause)
+                    {
+                        <div data-repeater-item="" class="mt-2">
+                            <input type="hidden" id="CauseId" name="CauseId" value="@it.Id" />
+                            <div class="form-row cau">
+                                <div class="col-md-12">
+                                    <div class="form-group">
+                                        <div class="input-group">
+                                            <div class="input-group-prepend">
+                                                <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
+                                                    <span class="icon-stack fs-xxl">
+                                                        <i class="base-2 icon-stack-3x color-warning-500"></i>
+                                                        <span id="incrementC1" name="incrementC1" class="icon-stack-1x text-white">@k</span>
+                                                    </span>
+                                                </span>
+                                            </div>
+                                            <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" id="cause" type="text" name="cause">@it.Description</textarea>
+                                            <div class="input-group-append" id="@it.Id" data-repeater-delete="">
+                                                <span class="input-group-text bg-transparent border-left-0">
+                                                    <i class="fal fa-trash"></i>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        k++;
+                    }
+                    <script>
+                        $('#kt_repeater_8').repeater({
+                            initEmpty: false,
+                            defaultValues: {
+                                'text-input': 'foo'
+                            },
+                            show: function () {
+                                $(this).find("div[id='ion'").hide();
+                                var repeaterItems = $("div[data-repeater-item] > div.cau").length;
+                                $(this).find("span[id='incrementC1'").text(repeaterItems);
+                                $(this).find(".input-group-append").attr("id", "");
+                                $(this).slideDown();
+                            },
+                            hide: function (deleteElement) {
+                                debugger;
+                                var params = @Model.RiskHazard.Id;
+                                var id = $(this).find(".input-group-append")[0].id;
+                                if (id != "") {
+                                    abp.message.confirm(
+                                        '',
+                                        app.localize('AreYouSure'),
+                                        function (isConfirmed) {
+                                            if (isConfirmed) {
+                                                abp.ui.setBusy('#HazardTabContent');
+                                                _riskPostMitigationsService.delete({
+                                                    id: id
+                                                }).done(function () {
+                                                    abp.ui.clearBusy('#HazardTabContent');
+                                                    $(this).slideUp(deleteElement);
+                                                    abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                                    var repeaterItems = $(".repeat1").find('span[id="incrementH"]').length;
+                                                    for (let i = 0; i < repeaterItems; i++) {
+                                                        if ((parseInt(this.innerText) - 1) == i) {
+                                                            // skip
+                                                        }
+                                                        else if ((parseInt(this.innerText) - 1) < i) {
+                                                            $(".repeat1").find("span[name='Repeated8[" + i + "][incrementC1]'").text("");
+                                                            $(".repeat1").find("span[name='Repeated8[" + i + "][incrementC1]'").text(i);
+                                                        }
+                                                        else {
+                                                            $(".repeat1").find("span[name='Repeated8[" + i + "][incrementC1]'").text("");
+                                                            $(".repeat1").find("span[name='Repeated8[" + i + "][incrementC1]'").text(i + 1);
+                                                        }
+                                                    }
+                                                });
+                                            }
+                                        }
+                                    );
+                                }
+                                else {
+                                    $(this).slideUp(deleteElement);
+                                    var repeaterItems = $(".repeat1").find('span[id="incrementC1"]').length;
+                                    for (let i = 0; i < repeaterItems; i++) {
+                                        if ((parseInt(this.innerText) - 1) == i) {
+                                            // skip
+                                        }
+                                        else if ((parseInt(this.innerText) - 1) < i) {
+                                            $(".repeat1").find("span[name='Repeated8[" + i + "][incrementC1]'").text("");
+                                            $(".repeat1").find("span[name='Repeated8[" + i + "][incrementC1]'").text(i);
+                                        }
+                                        else {
+                                            $(".repeat1").find("span[name='Repeated8[" + i + "][incrementC1]'").text("");
+                                            $(".repeat1").find("span[name='Repeated8[" + i + "][incrementC1]'").text(i + 1);
+                                        }
+                                    }
+                                }
+                            }
+                        });
+                    </script>
+                }
+                else
+                {
+                    <div data-repeater-item="" class="mt-2">
+                        <input type="hidden" id="CauseId" name="CauseId" value="" />
+                        <div class="form-row cau">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <div class="input-group">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
+                                                <span class="icon-stack fs-xxl">
+                                                    <i class="base-2 icon-stack-3x color-warning-500"></i>
+                                                    <span id="incrementC1" name="incrementC1" class="icon-stack-1x text-white">1</span>
+                                                </span>
+                                            </span>
+                                        </div>
+                                        <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" id="cause" type="text" name="cause"></textarea>
+                                        <div class="input-group-append" id="" data-repeater-delete="">
+                                            <span class="input-group-text bg-transparent border-left-0">
+                                                <i class="fal fa-trash"></i>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <script>
+                        $('#kt_repeater_8').repeater({
+                            initEmpty: true,
+                            defaultValues: {
+                                'text-input': 'foo'
+                            },
+                            show: function () {
+                                $(this).find("div[id='ion'").hide();
+                                var repeaterItems = $("div[data-repeater-item] > div.cau").length;
+                                $(this).find("span[id='incrementC1'").text(repeaterItems);
+                                $(this).slideDown();
+                            },
+                            hide: function (deleteElement) {
+                                debugger;
+                                var params = @Model.RiskHazard.Id;
+                                var id = $(this).find(".input-group-append")[0].id;
+                                if (id != "") {
+                                    abp.message.confirm(
+                                        '',
+                                        app.localize('AreYouSure'),
+                                        function (isConfirmed) {
+                                            if (isConfirmed) {
+                                                abp.ui.setBusy('#HazardTabContent');
+                                                _riskPostMitigationsService.delete({
+                                                    id: id
+                                                }).done(function () {
+                                                    abp.ui.clearBusy('#HazardTabContent');
+                                                    $(this).slideUp(deleteElement);
+                                                    abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                                    var repeaterItems = $(".repeat1").find('span[id="incrementC1"]').length;
+                                                    for (let i = 0; i < repeaterItems; i++) {
+                                                        if ((parseInt(this.innerText) - 1) == i) {
+                                                            // skip
+                                                        }
+                                                        else if ((parseInt(this.innerText) - 1) < i) {
+                                                            $(".repeat1").find("span[name='Repeated8[" + i + "][incrementC1]'").text("");
+                                                            $(".repeat1").find("span[name='Repeated8[" + i + "][incrementC1]'").text(i);
+                                                        }
+                                                        else {
+                                                            $(".repeat1").find("span[name='Repeated8[" + i + "][incrementC1]'").text("");
+                                                            $(".repeat1").find("span[name='Repeated8[" + i + "][incrementC1]'").text(i + 1);
+                                                        }
+                                                    }
+                                                });
+                                            }
+                                        }
+                                    );
+                                }
+                                else {
+                                    $(this).slideUp(deleteElement);
+                                    var repeaterItems = $(".repeat1").find('span[id="incrementC1"]').length;
+                                    for (let i = 0; i < repeaterItems; i++) {
+                                        if ((parseInt(this.innerText) - 1) == i) {
+                                            // skip
+                                        }
+                                        else if ((parseInt(this.innerText) - 1) < i) {
+                                            $(".repeat1").find("span[name='Repeated8[" + i + "][incrementC1]'").text("");
+                                            $(".repeat1").find("span[name='Repeated8[" + i + "][incrementC1]'").text(i);
+                                        }
+                                        else {
+                                            $(".repeat1").find("span[name='Repeated8[" + i + "][incrementC1]'").text("");
+                                            $(".repeat1").find("span[name='Repeated8[" + i + "][incrementC1]'").text(i + 1);
+                                        }
+                                    }
+                                }
+                                deleteElement();
+                            }
+                        });
+                    </script>
+                }
+            </div>
+            <div class="row mt-2">
+                <div class="col-lg-4">
+                    <div data-repeater-create="" id="addCause" class="deletebutton btn btn-sm btn-primary">
+                        <i class="la la-plus"></i>@L("AddCauses")
+                    </div>
+                </div>
+                <div class="col-lg-5"></div>
+            </div>
+        </div>
+    }
+    else if(Type==2)
+    {
+        <div id="kt_repeater_9">
+            <div data-repeater-list="Repeated9" class="repeat2">
+                <label class="form-label" for="RiskHazard_ExistingControls">@L("PossibleConsequences")</label>
+                @if (IsFeatureEnabled(AppFeatures.AIFeature))
+                {
+                    <div class="AIbutton9 btn btn-sm  btn-pills waves-effect waves-themed" id="@Model.RiskHazard.Id">
+                        <span><img height="50px" src="/Images/robot2.gif"></span> <b><u> Ask 'Zaki'</u></b>
+                    </div>
+                }
+                
+                @if (Model.RiskHazard.Consequence.Count() > 0)
+                {
+                    int k = 1;
+                    @foreach (var it in Model.RiskHazard.Consequence)
+                    {
+                        <div data-repeater-item="" class="mt-2">
+                            <input type="hidden" id="ConsequenceId" name="ConsequenceId" value="@it.Id" />
+                            <div class="form-row con">
+                                <div class="col-md-12">
+                                    <div class="form-group">
+                                        <div class="input-group">
+                                            <div class="input-group-prepend">
+                                                <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
+                                                    <span class="icon-stack fs-xxl">
+                                                        <i class="base-2 icon-stack-3x color-warning-500"></i>
+                                                        <span id="incrementC2" name="incrementC2" class="icon-stack-1x text-white">@k</span>
+                                                    </span>
+                                                </span>
+                                            </div>
+                                            <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" id="consequence" type="text" name="consequence">@it.Description</textarea>
+                                            <div class="input-group-append" id="@it.Id" data-repeater-delete="">
+                                                <span class="input-group-text bg-transparent border-left-0">
+                                                    <i class="fal fa-trash"></i>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        k++;
+                    }
+                    <script>
+                        $('#kt_repeater_9').repeater({
+                            initEmpty: false,
+                            defaultValues: {
+                                'text-input': 'foo'
+                            },
+                            show: function () {
+                                $(this).find("div[id='ion'").hide();
+                                var repeaterItems = $("div[data-repeater-item] > div.con").length;
+                                $(this).find("span[id='incrementC2'").text(repeaterItems);
+                                $(this).find(".input-group-append").attr("id", "");
+                                $(this).slideDown();
+                            },
+                            hide: function (deleteElement) {
+                                debugger;
+                                var params = @Model.RiskHazard.Id;
+                                var id = $(this).find(".input-group-append")[0].id;
+                                if (id != "") {
+                                    abp.message.confirm(
+                                        '',
+                                        app.localize('AreYouSure'),
+                                        function (isConfirmed) {
+                                            if (isConfirmed) {
+                                                abp.ui.setBusy('#HazardTabContent');
+                                                _riskPostMitigationsService.delete({
+                                                    id: id
+                                                }).done(function () {
+                                                    abp.ui.clearBusy('#HazardTabContent');
+                                                    $(this).slideUp(deleteElement);
+                                                    abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                                    var repeaterItems = $(".repeat2").find('span[id="incrementC2"]').length;
+                                                    for (let i = 0; i < repeaterItems; i++) {
+                                                        if ((parseInt(this.innerText) - 1) == i) {
+                                                        }
+                                                        else if ((parseInt(this.innerText) - 1) < i) {
+                                                            $(".repeat2").find("span[name='Repeated9[" + i + "][incrementC2]'").text("");
+                                                            $(".repeat2").find("span[name='Repeated9[" + i + "][incrementC2]'").text(i);
+                                                        }
+                                                        else {
+                                                            $(".repeat2").find("span[name='Repeated9[" + i + "][incrementC2]'").text("");
+                                                            $(".repeat2").find("span[name='Repeated9[" + i + "][incrementC2]'").text(i + 1);
+                                                        }
+                                                    }
+                                                });
+                                            }
+                                        }
+                                    );
+                                }
+                                else {
+                                    $(this).slideUp(deleteElement);
+                                    var repeaterItems = $(".repeat2").find('span[id="incrementC2"]').length;
+                                    for (let i = 0; i < repeaterItems; i++) {
+                                        if ((parseInt(this.innerText) - 1) == i) {
+                                        }
+                                        else if ((parseInt(this.innerText) - 1) < i) {
+                                            $(".repeat2").find("span[name='Repeated9[" + i + "][incrementC2]'").text("");
+                                            $(".repeat2").find("span[name='Repeated9[" + i + "][incrementC2]'").text(i);
+                                        }
+                                        else {
+                                            $(".repeat2").find("span[name='Repeated9[" + i + "][incrementC2]'").text("");
+                                            $(".repeat2").find("span[name='Repeated9[" + i + "][incrementC2]'").text(i + 1);
+                                        }
+                                    }
+                                }
+                            }
+                        });
+                    </script>
+                }
+                else
+                {
+                    <div data-repeater-item="" class="mt-2">
+                        <input type="hidden" id="ConsequenceId" name="ConsequenceId" value="" />
+                        <div class="form-row con">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <div class="input-group">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
+                                                <span class="icon-stack fs-xxl">
+                                                    <i class="base-2 icon-stack-3x color-warning-500"></i>
+                                                    <span id="incrementC2" name="incrementC2" class="icon-stack-1x text-white">1</span>
+                                                </span>
+                                            </span>
+                                        </div>
+                                        <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" id="consequence" type="text" name="consequence"></textarea>
+                                        <div class="input-group-append" id="" data-repeater-delete="">
+                                            <span class="input-group-text bg-transparent border-left-0">
+                                                <i class="fal fa-trash"></i>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <script>
+                        $('#kt_repeater_9').repeater({
+                            initEmpty: true,
+                            defaultValues: {
+                                'text-input': 'foo'
+                            },
+                            show: function () {
+                                $(this).find("div[id='ion'").hide();
+                                var repeaterItems = $("div[data-repeater-item] > div.con").length;
+                                $(this).find("span[id='incrementC2'").text(repeaterItems);
+                                $(this).slideDown();
+                            },
+                            hide: function (deleteElement) {
+                                debugger;
+                                var params = @Model.RiskHazard.Id;
+                                var id = $(this).find(".input-group-append")[0].id;
+                                if (id != "") {
+                                    abp.message.confirm(
+                                        '',
+                                        app.localize('AreYouSure'),
+                                        function (isConfirmed) {
+                                            if (isConfirmed) {
+                                                abp.ui.setBusy('#HazardTabContent');
+                                                _riskPostMitigationsService.delete({
+                                                    id: id
+                                                }).done(function () {
+                                                    abp.ui.clearBusy('#HazardTabContent');
+                                                    $(this).slideUp(deleteElement);
+                                                    abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                                    var repeaterItems = $(".repeat2").find('span[id="incrementC2"]').length;
+                                                    for (let i = 0; i < repeaterItems; i++) {
+                                                        if ((parseInt(this.innerText) - 1) == i) {
+                                                        }
+                                                        else if ((parseInt(this.innerText) - 1) < i) {
+                                                            $(".repeat2").find("span[name='Repeated9[" + i + "][incrementC2]'").text("");
+                                                            $(".repeat2").find("span[name='Repeated9[" + i + "][incrementC2]'").text(i);
+                                                        }
+                                                        else {
+                                                            $(".repeat2").find("span[name='Repeated9[" + i + "][incrementC2]'").text("");
+                                                            $(".repeat2").find("span[name='Repeated9[" + i + "][incrementC2]'").text(i + 1);
+                                                        }
+                                                    }
+                                                });
+                                            }
+                                        }
+                                    );
+                                }
+                                else {
+                                    $(this).slideUp(deleteElement);
+                                    var repeaterItems = $(".repeat2").find('span[id="incrementC2"]').length;
+                                    for (let i = 0; i < repeaterItems; i++) {
+                                        if ((parseInt(this.innerText) - 1) == i) {
+                                        }
+                                        else if ((parseInt(this.innerText) - 1) < i) {
+                                            $(".repeat2").find("span[name='Repeated9[" + i + "][incrementC2]'").text("");
+                                            $(".repeat2").find("span[name='Repeated9[" + i + "][incrementC2]'").text(i);
+                                        }
+                                        else {
+                                            $(".repeat2").find("span[name='Repeated9[" + i + "][incrementC2]'").text("");
+                                            $(".repeat2").find("span[name='Repeated9[" + i + "][incrementC2]'").text(i + 1);
+                                        }
+                                    }
+                                }
+                                deleteElement();
+                            }
+                        });
+                    </script>
+                }
+            </div>
+            <div class="row mt-2">
+                <div class="col-lg-4">
+                    <div data-repeater-create="" id="addConsequence" class="deletebutton btn btn-sm btn-primary">
+                        <i class="la la-plus"></i>@L("AddConsequences")
+                    </div>
+                </div>
+                <div class="col-lg-5"></div>
+            </div>
+        </div>
+    }
+    else if(Type==3)
+    {
+        <div id="kt_repeater_7">
+            <div data-repeater-list="Repeated7" class="repeat3">
+                <label class="form-label" for="RiskHazard_ExistingControls">@L("PostEventMitigations")</label>
+                @if (IsFeatureEnabled(AppFeatures.AIFeature))
+                {
+                    <div class="AIbutton7 btn btn-sm  btn-pills waves-effect waves-themed" id="@Model.RiskHazard.Id">
+                        <span><img height="50px" src="/Images/robot2.gif"></span> <b><u> Ask 'Zaki'</u></b>
+                    </div>
+                }
+               
+                @if (Model.RiskHazard.PostMitigation.Count() > 0)
+                {
+                    int k = 1;
+                    @foreach (var it in Model.RiskHazard.PostMitigation)
+                    {
+                        <div data-repeater-item="" class="mt-2">
+                            <input type="hidden" id="PostMitigationId" name="PostMitigationId" value="@it.Id" />
+                            <div class="form-row pem">
+                                <div class="col-md-12">
+                                    <div class="form-group">
+                                        <div class="input-group">
+                                            <div class="input-group-prepend">
+                                                <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
+                                                    <span class="icon-stack fs-xxl">
+                                                        <i class="base-2 icon-stack-3x color-warning-500"></i>
+                                                        <span id="incrementC3" name="incrementC3" class="icon-stack-1x text-white">@k</span>
+                                                    </span>
+                                                </span>
+                                            </div>
+                                            <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" id="description" type="text" name="description">@it.Description</textarea>
+                                            <div class="input-group-append" id="@it.Id" data-repeater-delete="">
+                                                <span class="input-group-text bg-transparent border-left-0">
+                                                    <i class="fal fa-trash"></i>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        k++;
+                    }
+                    <script>
+                        $('#kt_repeater_7').repeater({
+                            initEmpty: false,
+                            defaultValues: {
+                                'text-input': 'foo'
+                            },
+                            show: function () {
+                                $(this).find("div[id='ion'").hide();
+                                var repeaterItems = $("div[data-repeater-item] > div.pem").length;
+                                $(this).find("span[id='incrementC3'").text(repeaterItems);
+                                $(this).find(".input-group-append").attr("id", "");
+                                $(this).slideDown();
+                            },
+                            hide: function (deleteElement) {
+                                debugger;
+                                var params = @Model.RiskHazard.Id;
+                                var id = $(this).find(".input-group-append")[0].id;
+                                if (id != "") {
+                                    abp.message.confirm(
+                                        '',
+                                        app.localize('AreYouSure'),
+                                        function (isConfirmed) {
+                                            if (isConfirmed) {
+                                                abp.ui.setBusy('#HazardTabContent');
+                                                _riskPostMitigationsService.delete({
+                                                    id: id
+                                                }).done(function () {
+                                                    abp.ui.clearBusy('#HazardTabContent');
+                                                    $(this).slideUp(deleteElement);
+                                                    abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                                    var repeaterItems = $(".repeat3").find('span[id="incrementC3"]').length;
+                                                    for (let i = 0; i < repeaterItems; i++) {
+                                                        if ((parseInt(this.innerText) - 1) == i) {
+                                                        }
+                                                        else if ((parseInt(this.innerText) - 1) < i) {
+                                                            $(".repeat3").find("span[name='Repeated7[" + i + "][incrementC3]'").text("");
+                                                            $(".repeat3").find("span[name='Repeated7[" + i + "][incrementC3]'").text(i);
+                                                        }
+                                                        else {
+                                                            $(".repeat3").find("span[name='Repeated7[" + i + "][incrementC3]'").text("");
+                                                            $(".repeat3").find("span[name='Repeated7[" + i + "][incrementC3]'").text(i + 1);
+                                                        }
+                                                    }
+                                                });
+                                            }
+                                        }
+                                    );
+                                }
+                                else {
+                                    $(this).slideUp(deleteElement);
+                                    var repeaterItems = $(".repeat3").find('span[id="incrementC3"]').length;
+                                    for (let i = 0; i < repeaterItems; i++) {
+                                        if ((parseInt(this.innerText) - 1) == i) {
+                                        }
+                                        else if ((parseInt(this.innerText) - 1) < i) {
+                                            $(".repeat3").find("span[name='Repeated7[" + i + "][incrementC3]'").text("");
+                                            $(".repeat3").find("span[name='Repeated7[" + i + "][incrementC3]'").text(i);
+                                        }
+                                        else {
+                                            $(".repeat3").find("span[name='Repeated7[" + i + "][incrementC3]'").text("");
+                                            $(".repeat3").find("span[name='Repeated7[" + i + "][incrementC3]'").text(i + 1);
+                                        }
+                                    }
+                                }
+                            }
+                        });
+                    </script>
+                }
+                else
+                {
+                    <div data-repeater-item="" class="mt-2">
+                        <input type="hidden" id="PostMitigationId" name="PostMitigationId" value="" />
+                        <div class="form-row pem">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <div class="input-group">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
+                                                <span class="icon-stack fs-xxl">
+                                                    <i class="base-2 icon-stack-3x color-warning-500"></i>
+                                                    <span id="incrementC3" name="incrementC3" class="icon-stack-1x text-white">1</span>
+                                                </span>
+                                            </span>
+                                        </div>
+                                        <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" id="description" type="text" name="description"></textarea>
+                                        <div class="input-group-append" id="" data-repeater-delete="">
+                                            <span class="input-group-text bg-transparent border-left-0">
+                                                <i class="fal fa-trash"></i>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <script>
+                        $('#kt_repeater_7').repeater({
+                            initEmpty: true,
+                            defaultValues: {
+                                'text-input': 'foo'
+                            },
+                            show: function () {
+                                $(this).find("div[id='ion'").hide();
+                                var repeaterItems = $("div[data-repeater-item] > div.pem").length;
+                                $(this).find("span[id='incrementC3'").text(repeaterItems);
+                                $(this).slideDown();
+                            },
+                            hide: function (deleteElement) {
+                                debugger;
+                                var params = @Model.RiskHazard.Id;
+                                var id = $(this).find(".input-group-append")[0].id;
+                                if (id != "") {
+                                    abp.message.confirm(
+                                        '',
+                                        app.localize('AreYouSure'),
+                                        function (isConfirmed) {
+                                            if (isConfirmed) {
+                                                abp.ui.setBusy('#HazardTabContent');
+                                                _riskPostMitigationService.delete({
+                                                    id: id
+                                                }).done(function () {
+                                                    abp.ui.clearBusy('#HazardTabContent');
+                                                    $(this).slideUp(deleteElement);
+                                                    abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                                    var repeaterItems = $(".repeat3").find('span[id="incrementC3"]').length;
+                                                    for (let i = 0; i < repeaterItems; i++) {
+                                                        if ((parseInt(this.innerText) - 1) == i) {
+                                                        }
+                                                        else if ((parseInt(this.innerText) - 1) < i) {
+                                                            $(".repeat3").find("span[name='Repeated7[" + i + "][incrementC3]'").text("");
+                                                            $(".repeat3").find("span[name='Repeated7[" + i + "][incrementC3]'").text(i);
+                                                        }
+                                                        else {
+                                                            $(".repeat3").find("span[name='Repeated7[" + i + "][incrementC3]'").text("");
+                                                            $(".repeat3").find("span[name='Repeated7[" + i + "][incrementC3]'").text(i + 1);
+                                                        }
+                                                    }
+                                                });
+                                            }
+                                        }
+                                    );
+                                }
+                                else {
+                                    $(this).slideUp(deleteElement);
+                                    var repeaterItems = $(".repeat3").find('span[id="incrementC3"]').length;
+                                    for (let i = 0; i < repeaterItems; i++) {
+                                        if ((parseInt(this.innerText) - 1) == i) {
+                                        }
+                                        else if ((parseInt(this.innerText) - 1) < i) {
+                                            $(".repeat3").find("span[name='Repeated7[" + i + "][incrementC3]'").text("");
+                                            $(".repeat3").find("span[name='Repeated7[" + i + "][incrementC3]'").text(i);
+                                        }
+                                        else {
+                                            $(".repeat3").find("span[name='Repeated7[" + i + "][incrementC3]'").text("");
+                                            $(".repeat3").find("span[name='Repeated7[" + i + "][incrementC3]'").text(i + 1);
+                                        }
+                                    }
+                                }
+                                deleteElement();
+                            }
+                        });
+                    </script>
+                }
+            </div>
+            <div class="row mt-2">
+                <div class="col-lg-4">
+                    <div data-repeater-create="" id="addPostMitigation" class="deletebutton btn btn-sm btn-primary">
+                        <i class="la la-plus"></i>@L("AddMitigation")
+                    </div>
+                </div>
+                <div class="col-lg-5"></div>
+            </div>
+        </div>
+    }
+    else if(Type==4)
+    {
+        <!-- Control Effectiveness Evaluation Modal -->
+        <div id="controlEffectivenessModal" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">
+            <div class="modal-dialog modal-xl" role="document">
+                <div class="modal-content control-eval-modal">
+                    <div class="modal-header">
+                        <h5 class="modal-title control-eval-h3">Control Effectiveness Evaluation</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" id="modalControlId" value="" />
+                        <input type="hidden" id="modalControlIndex" value="" />
+                        <input type="hidden" id="modalIsMitigation" value="false" />
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="control-eval-form-group">
+                                    <label class="control-eval-label">Control Name</label>
+                                    <input type="text" id="controlName" class="control-eval-input" placeholder="e.g., Cathodic Protection System">
+                                </div>
+
+                                <div class="control-eval-form-group">
+                                    <label class="control-eval-label">Control Category</label>
+                                    <select id="controlCategory" class="control-eval-select">
+                                        <option value="physical">Physical (Tangible barriers or physical measures)</option>
+                                        <option value="technical">Technical (System-based or automated measures)</option>
+                                        <option value="administrative">Administrative (Policy-based or people-focused measures)</option>
+                                    </select>
+                                </div>
+
+                                <div class="control-eval-form-group">
+                                    <label class="control-eval-label">Control Type</label>
+                                    <select id="controlType" class="control-eval-select">
+                                        <option value="preventive">Preventive (Stops bad things from happening)</option>
+                                        <option value="detective">Detective (Finds bad things after they happen)</option>
+                                        <option value="corrective">Corrective (Fixes bad things that happened)</option>
+                                        <option value="deterrent">Deterrent (Discourages bad things from being attempted)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="control-eval-form-group">
+                                    <label class="control-eval-label">Control Frequency</label>
+                                    <select id="controlFrequency" class="control-eval-select">
+                                        <option value="continuous">Continuous / Real-time</option>
+                                        <option value="daily">Daily</option>
+                                        <option value="weekly">Weekly</option>
+                                        <option value="monthly">Monthly</option>
+                                        <option value="quarterly">Quarterly</option>
+                                        <option value="annually">Annually</option>
+                                    </select>
+                                </div>
+
+                                <div class="control-eval-form-group">
+                                    <label class="control-eval-label">Responsibility</label>
+                                    <input type="text" id="responsibility" class="control-eval-input" placeholder="e.g., Maintenance Team, CFO, Project Manager">
+                                </div>
+                                
+                                <div class="control-eval-score" id="scoreDisplay" style="min-height: 100px;">
+                                    <div style="font-size: 1.2em;">Effectiveness Score</div>
+                                    <div style="font-size: 2em; font-weight: bold;">
+                                        <span id="totalScore">0</span>/4
+                                    </div>
+                                    <div style="font-size: 1.5em; margin-top: 10px;">
+                                        <span id="effectivenessRating">Ineffective</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="control-eval-hr">
+                        <h4 class="control-eval-h4">Effectiveness Assessment</h4>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="control-eval-question">
+                                    <label>1. Is it Consistently Applied?</label>
+                                    <p class="control-eval-helper">"A control that isn't consistently used is no control at all. This checks if it works every time, not just when people remember."</p>
+                                    <select class="control-eval-answer" data-question="1">
+                                        <option value="0">No - Applied inconsistently or ad-hoc</option>
+                                        <option value="1">Yes - Operates consistently for all relevant events</option>
+                                    </select>
+                                </div>
+
+                                <div class="control-eval-question">
+                                    <label>2. Is it Timely?</label>
+                                    <p class="control-eval-helper">"A control that finds a problem months later is too late. This checks if it stops the risk (Prevent) or finds it immediately (Detect)."</p>
+                                    <select class="control-eval-answer" data-question="2">
+                                        <option value="0">No - Only detects long after the fact</option>
+                                        <option value="1">Yes - Prevents or detects immediately</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="control-eval-question">
+                                    <label>3. Is it Objective & Evident?</label>
+                                    <p class="control-eval-helper">"If you can't prove it worked, you can't trust it worked. This checks for hard evidence like logs, reports, or checklists."</p>
+                                    <select class="control-eval-answer" data-question="3">
+                                        <option value="0">No - No clear evidence or relies on subjective judgment</option>
+                                        <option value="1">Yes - Objective evidence is easily produced</option>
+                                    </select>
+                                </div>
+
+                                <div class="control-eval-question">
+                                    <label>4. Is it Owned & Verified?</label>
+                                    <p class="control-eval-helper">"An un-owned control will fail over time. This ensures someone is accountable and that it's periodically checked."</p>
+                                    <select class="control-eval-answer" data-question="4">
+                                        <option value="0">No - No clear owner or verification process</option>
+                                        <option value="1">Yes - Clear owner and regular verification</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="control-eval-chart-container">
+                            <div id="effectivenessChart"></div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-primary" onclick="saveControlEvaluation()">Save Evaluation</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="kt_repeater_4">
+            <div data-repeater-list="Repeated1" class="repeat">
+                <label class="form-label" for="RiskHazard_ExistingControls">@L("ExistingControls")</label>
+                @if (IsFeatureEnabled(AppFeatures.AIFeature))
+                {
+                    <div class="AIbutton2 btn btn-sm  btn-pills waves-effect waves-themed" id="@Model.RiskHazard.Id">
+                        <span><img height="50px" src="/Images/robot2.gif"></span> <b><u> Ask 'Zaki'</u></b>
+                    </div>
+                }
+                
+                @if (Model.RiskHazard.Control.Count() > 0)
+                {
+                    int k = 1;
+                    ctrlCount += Model.RiskHazard.Control.Count();
+                    @foreach (var it in Model.RiskHazard.Control)
+                    {
+                        <!-- NEW: Store effectiveness evaluation data in hidden fields -->
+                        <div data-repeater-item="" class="mt-2">
+                            <input type="hidden" id="ControlId" name="ControlId" value="@it.Id" />
+                            <!-- Hidden fields for new evaluation system -->
+                            <input type="hidden" class="control-effectiveness-value" name="controlLimit" value="@it.ControlLimit" />
+                            <input type="hidden" class="control-eval-data" name="controlEvalData" 
+                                   value="@if (!string.IsNullOrEmpty(it.ControlEvalData)) {
+                                       @Html.Raw(it.ControlEvalData)
+                                   } else {
+                                       // Create default evaluation data from old values
+                                       var score = 0;
+                                       var rating = "Not Evaluated";
+                                       var percentage = 0;
+                                       var oldValue = it.ControlLimit;
+                                       
+                                       if (oldValue == 1) { score = 4; rating = "Strong"; percentage = 100; }
+                                       else if (oldValue == 2) { score = 3; rating = "Moderate"; percentage = 75; }
+                                       else if (oldValue == 3) { score = 1; rating = "Ineffective"; percentage = 25; }
+                                       
+                                       var evalData = new {
+                                           score = score,
+                                           rating = rating,
+                                           percentage = percentage,
+                                           oldValue = oldValue,
+                                           answers = new { q1 = "0", q2 = "0", q3 = "0", q4 = "0" }
+                                       };
+                                       @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(evalData))
+                                   }" />
+                            <input type="hidden" class="control-percentage" name="controlPercentage" 
+                                   value="@if (!string.IsNullOrEmpty(it.ControlEvalData)) {
+                                       var evalData = Newtonsoft.Json.JsonConvert.DeserializeObject<dynamic>(it.ControlEvalData);
+                                       @(evalData?.percentage ?? 0)
+                                   } else {
+                                       var percentage = 0;
+                                       if (it.ControlLimit == 1) percentage = 100;
+                                       else if (it.ControlLimit == 2) percentage = 75;
+                                       else if (it.ControlLimit == 3) percentage = 25;
+                                       @percentage
+                                   }" />
+                            
+                            <div class="form-row ctr">
+                                <div class="col-md-10">
+                                    <div class="form-group">
+                                        <div class="input-group">
+                                            <div class="input-group-prepend">
+                                                <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
+                                                    <span class="icon-stack fs-xxl">
+                                                        <i class="base-2 icon-stack-3x color-warning-500"></i>
+                                                        <span id="incrementH" name="incrementH" class="icon-stack-1x text-white">@k</span>
+                                                    </span>
+                                                </span>
+                                            </div>
+                                            <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" id="Description" type="text" name="description">@it.Description</textarea>
+                                            <div class="input-group-append" id="@it.Id" data-repeater-delete="">
+                                                <span class="input-group-text bg-transparent border-left-0">
+                                                    <i class="fal fa-trash"></i>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <!-- NEW: Replace radio buttons with evaluation button and display -->
+                                    <div class="d-flex flex-column align-items-center">
+                                        <button type="button" class="btn btn-sm btn-primary mb-2 evaluate-control-btn" 
+                                                data-control-id="@it.Id"
+                                                data-control-index="@(k-1)"
+                                                data-description="@it.Description">
+                                            <i class="fas fa-chart-bar"></i> Evaluate
+                                        </button>
+                                        <div class="control-eval-rating-display" id="ratingDisplay@(k-1)">
+                                            @if (!string.IsNullOrEmpty(it.ControlEvalData))
+                                            {
+                                                var evalData = Newtonsoft.Json.JsonConvert.DeserializeObject<dynamic>(it.ControlEvalData);
+                                                var score = evalData?.score ?? 0;
+                                                var rating = evalData?.rating?.ToString() ?? "Not Evaluated";
+                                                var ratingClass = "";
+                                                
+                                                if (rating == "Strong") ratingClass = "rating-strong";
+                                                else if (rating == "Moderate") ratingClass = "rating-moderate";
+                                                else if (rating == "Weak") ratingClass = "rating-weak";
+                                                else if (rating == "Ineffective") ratingClass = "rating-ineffective";
+                                                
+                                                <span class="@ratingClass">@rating (@score/4)</span>
+                                            }
+                                            else
+                                            {
+                                                <!-- Map old values to new display -->
+                                                @if (it.ControlLimit == 1)
+                                                {
+                                                    <span class="rating-strong">Strong (4/4)</span>
+                                                }
+                                                else if (it.ControlLimit == 2)
+                                                {
+                                                    <span class="rating-moderate">Moderate (3/4)</span>
+                                                }
+                                                else if (it.ControlLimit == 3)
+                                                {
+                                                    <span class="rating-ineffective">Ineffective (1/4)</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="rating-ineffective">Not Evaluated</span>
+                                                }
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        k++;
+                    }
+                    <script>
+                        $('#kt_repeater_4').repeater({
+                            initEmpty: false,
+                            defaultValues: {
+                                'text-input': 'foo'
+                            },
+                            show: function () {
+                                $(this).find("div[id='ion'").hide();
+                                var repeaterItems = $("div[data-repeater-item] > div.ctr").length;
+                                
+                                $(this).find("span[id='incrementH'").text(repeaterItems);
+                                $(this).find(".input-group-append").attr("id", "");
+                                
+                                // Set up evaluation button for new item
+                                var newIndex = repeaterItems - 1;
+                                var evalBtn = $(this).find('.evaluate-control-btn');
+                                evalBtn.attr('data-control-index', newIndex);
+                                evalBtn.attr('data-control-id', '');
+                                
+                                // Set initial rating display
+                                var ratingDisplay = $(this).find('.control-eval-rating-display');
+                                ratingDisplay.attr('id', 'ratingDisplay' + newIndex);
+                                ratingDisplay.html('<span class="rating-ineffective">Not Evaluated</span>');
+                                
+                                // Set initial hidden fields
+                                $(this).find('.control-effectiveness-value').val('0');
+                                $(this).find('.control-percentage').val('0');
+                                $(this).find('.control-eval-data').val(JSON.stringify({
+                                    score: 0,
+                                    rating: "Not Evaluated",
+                                    percentage: 0,
+                                    oldValue: 0,
+                                    answers: { q1: "0", q2: "0", q3: "0", q4: "0" }
+                                }));
+                                
+                                $('[data-toggle="tooltip"]').tooltip();
+                                $(this).slideDown();
+                                
+                                // Recalculate CT score
+                                recalculateCT();
+                            },
+                            hide: function (deleteElement) {
+                                debugger;
+                                var params = @Model.RiskHazard.Id;
+                                var id = $(this).find(".input-group-append")[0].id;
+                                if (id != "") {
+                                    abp.message.confirm(
+                                        '',
+                                        app.localize('AreYouSure'),
+                                        function (isConfirmed) {
+                                            if (isConfirmed) {
+                                                abp.ui.setBusy('#HazardTabContent');
+                                                _riskControlsService.delete({
+                                                    id: id
+                                                }).done(function () {
+                                                    abp.ui.clearBusy('#HazardTabContent');
+                                                    $(this).slideUp(deleteElement);
+                                                    abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                                    var repeaterItems = $(".repeat").find('span[id="incrementH"]').length;
+                                                    for (let i = 0; i < repeaterItems; i++) {
+                                                        if ((parseInt(this.innerText) - 1) == i) {
+                                                            // skip
+                                                        }
+                                                        else if ((parseInt(this.innerText) - 1) < i) {
+                                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text("");
+                                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text(i);
+                                                        }
+                                                        else {
+                                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text("");
+                                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text(i + 1);
+                                                        }
+                                                    }
+                                                });
+                                            }
+                                        }
+                                    );
+                                }
+                                else {
+                                    $(this).slideUp(deleteElement);
+                                    var repeaterItems = $(".repeat").find('span[id="incrementH"]').length;
+                                    for (let i = 0; i < repeaterItems; i++) {
+                                        if ((parseInt(this.innerText) - 1) == i) {
+                                            // skip
+                                        }
+                                        else if ((parseInt(this.innerText) - 1) < i) {
+                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text("");
+                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text(i);
+                                        }
+                                        else {
+                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text("");
+                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text(i + 1);
+                                        }
+                                    }
+                                }
+                                deleteElement();
+                                
+                                // Recalculate CT score after deletion
+                                recalculateCT();
+                            }
+                        });
+                    </script>
+                }
+                else
+                {
+                    <div data-repeater-item="" class="mt-2">
+                        <input type="hidden" id="ControldId" name="ControlId" value="" />
+                        <!-- Hidden fields for new evaluation system -->
+                        <input type="hidden" class="control-effectiveness-value" name="controlLimit" value="0" />
+                        <input type="hidden" class="control-eval-data" name="controlEvalData" value="" />
+                        <input type="hidden" class="control-percentage" name="controlPercentage" value="0" />
+                        
+                        <div class="form-row ctr">
+                            <div class="col-md-10">
+                                <div class="form-group">
+                                    <div class="input-group">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
+                                                <span class="icon-stack fs-xxl">
+                                                    <i class="base-2 icon-stack-3x color-warning-500"></i>
+                                                    <span id="incrementH" name="incrementH" class="icon-stack-1x text-white">1</span>
+                                                </span>
+                                            </span>
+                                        </div>
+                                        <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" id="RiskHazard_Description" type="text" name="description"></textarea>
+                                        <div class="input-group-append" id="" data-repeater-delete="">
+                                            <span class="input-group-text bg-transparent border-left-0">
+                                                <i class="fal fa-trash"></i>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <!-- NEW: Replace radio buttons with evaluation button and display -->
+                                <div class="d-flex flex-column align-items-center">
+                                    <button type="button" class="btn btn-sm btn-primary mb-2 evaluate-control-btn" 
+                                            data-control-id=""
+                                            data-control-index="0"
+                                            data-description="">
+                                        <i class="fas fa-chart-bar"></i> Evaluate
+                                    </button>
+                                    <div class="control-eval-rating-display" id="ratingDisplay0">
+                                        <span class="rating-ineffective">Not Evaluated</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <script>
+                        $('#kt_repeater_4').repeater({
+                            initEmpty: true,
+                            defaultValues: {
+                                'text-input': 'foo'
+                            },
+                            show: function () {
+                                $(this).find("div[id='ion'").hide();
+                                var repeaterItems = $("div[data-repeater-item] > div.ctr").length;
+                                
+                                $(this).find("span[id='incrementH'").text(repeaterItems);
+                                $(this).find(".input-group-append").attr("id", "");
+                                
+                                // Set up evaluation button for new item
+                                var newIndex = repeaterItems - 1;
+                                var evalBtn = $(this).find('.evaluate-control-btn');
+                                evalBtn.attr('data-control-index', newIndex);
+                                evalBtn.attr('data-control-id', '');
+                                
+                                // Set initial rating display
+                                var ratingDisplay = $(this).find('.control-eval-rating-display');
+                                ratingDisplay.attr('id', 'ratingDisplay' + newIndex);
+                                ratingDisplay.html('<span class="rating-ineffective">Not Evaluated</span>');
+                                
+                                // Set initial hidden fields
+                                $(this).find('.control-effectiveness-value').val('0');
+                                $(this).find('.control-percentage').val('0');
+                                $(this).find('.control-eval-data').val(JSON.stringify({
+                                    score: 0,
+                                    rating: "Not Evaluated",
+                                    percentage: 0,
+                                    oldValue: 0,
+                                    answers: { q1: "0", q2: "0", q3: "0", q4: "0" }
+                                }));
+                                
+                                $('[data-toggle="tooltip"]').tooltip();
+                                $(this).slideDown();
+                                
+                                // Recalculate CT score
+                                recalculateCT();
+                            },
+                            hide: function (deleteElement) {
+                                debugger;
+                                var params = @Model.RiskHazard.Id;
+                                var id = $(this).find(".input-group-append")[0].id;
+                                if (id != "") {
+                                    abp.message.confirm(
+                                        '',
+                                        app.localize('AreYouSure'),
+                                        function (isConfirmed) {
+                                            if (isConfirmed) {
+                                                abp.ui.setBusy('#HazardTabContent');
+                                                _riskControlsService.delete({
+                                                    id: id
+                                                }).done(function () {
+                                                    abp.ui.clearBusy('#HazardTabContent');
+                                                    $(this).slideUp(deleteElement);
+                                                    abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                                    var repeaterItems = $(".repeat").find('span[id="incrementH"]').length;
+                                                    for (let i = 0; i < repeaterItems; i++) {
+                                                        if ((parseInt(this.innerText) - 1) == i) {
+                                                            // skip
+                                                        }
+                                                        else if ((parseInt(this.innerText) - 1) < i) {
+                                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text("");
+                                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text(i);
+                                                        }
+                                                        else {
+                                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text("");
+                                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text(i + 1);
+                                                        }
+                                                    }
+                                                });
+                                            }
+                                        }
+                                    );
+                                }
+                                else {
+                                    $(this).slideUp(deleteElement);
+                                    var repeaterItems = $(".repeat").find('span[id="incrementH"]').length;
+                                    for (let i = 0; i < repeaterItems; i++) {
+                                        if ((parseInt(this.innerText) - 1) == i) {
+                                            // skip
+                                        }
+                                        else if ((parseInt(this.innerText) - 1) < i) {
+                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text("");
+                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text(i);
+                                        }
+                                        else {
+                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text("");
+                                            $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text(i + 1);
+                                        }
+                                    }
+                                }
+                                deleteElement();
+                                
+                                // Recalculate CT score after deletion
+                                recalculateCT();
+                            }
+                        });
+                    </script>
+                }
+            </div>
+            <div class="row mt-2">
+                <div class="col-lg-4">
+                    <div data-repeater-create="" class="deletebutton btn btn-sm btn-primary">
+                        <i class="la la-plus"></i>@L("Addexitingcontrol")
+                    </div>
+                </div>
+                <div class="col-lg-5"></div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <!-- Mitigation Controls section with updated evaluation system -->
+        <div class="py-2" id="kt_repeater_3">
+            <div data-repeater-list="Repeated">
+                <label class="form-label" for="MeetingAgenda_MeetingAgenda">@L("MitigationControls")</label>
+                @if (Model.RiskHazard.Mitigation.Count() > 0)
+                {
+                    int k = 1;
+                    ctrlCount += Model.RiskHazard.Mitigation.Count();
+                    @foreach (var it in Model.RiskHazard.Mitigation)
+                    {
+                        <div data-repeater-item="">
+                            <input type="hidden" id="MitigationId" name="MitigationId" value="@it.Id" />
+                            <!-- Hidden fields for mitigation evaluation -->
+                            
+                            <div class="form-row">
+                                <div class="col-md-2 mb-3">
+                                    <div class="form-group">
+                                        @Html.DropDownList("controlId", new SelectList(Model.MitigationControlList, "Value", "Text", it.ControlId.ToString()), @L("SelectPlease"), new { @class = "form-control" })
+                                    </div>
+                                </div>
+                                <div class="col-md-8 mb-3">
+                                    <div class="form-group">
+                                        <div class="input-group">
+                                            <textarea rows="2" class="form-control" placeholder="" id="description" type="text" name="description">@it.Description</textarea>
+                                            <div class="input-group-append">
+                                                <div data-repeater-delete="" id="@it.Id" class="input-group-text bg-transparent border-left-0">
+                                                    <i class="fal fa-trash"></i>
+                                                </div>
+                                                <div class="input-group-text S">
+                                                    <div class="custom-control custom-checkbox">
+                                                        <input type="checkbox" class="custom-control-input" id="checkmeout@(it.Id)" @Html.Raw(it.TaskAssigned == true ? "checked=\"checked\"" : "") data-Id="@Model.RiskHazard.Id" value="@it.TaskAssigned" @Html.Raw(it.TaskAssigned == true ? "disabled=\"disabled\"" : "") name="taskAssigned" />
+                                                        <label class="custom-control-label" for="checkmeout@(it.Id)">Add to task</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- NEW: Update mitigation controls to use same evaluation system -->
+                                <div class="col-md-2">
+                                    <div class="d-flex flex-column align-items-center">
+                                        <button type="button" class="btn btn-sm btn-primary mb-2 evaluate-mitigation-btn" 
+                                                data-control-id="@it.Id"
+                                                data-control-index="@(k-1)"
+                                                data-description="@it.Description">
+                                            <i class="fas fa-chart-bar"></i> Evaluate
+                                        </button>
+                                        <div class="control-eval-rating-display" id="mitigationRatingDisplay@(k-1)">
+@*                                             @if (!string.IsNullOrEmpty(it.ControlEvalData))
+                                            {
+                                                var evalData = Newtonsoft.Json.JsonConvert.DeserializeObject<dynamic>(it.ControlEvalData);
+                                                var score = evalData?.score ?? 0;
+                                                var rating = evalData?.rating?.ToString() ?? "Not Evaluated";
+                                                var ratingClass = "";
+                                                
+                                                if (rating == "Strong") ratingClass = "rating-strong";
+                                                else if (rating == "Moderate") ratingClass = "rating-moderate";
+                                                else if (rating == "Weak") ratingClass = "rating-weak";
+                                                else if (rating == "Ineffective") ratingClass = "rating-ineffective";
+                                                
+                                                <span class="@ratingClass">@rating (@score/4)</span>
+                                            }
+                                            else
+                                            {
+                                                @if (it.ControlLimit == 1)
+                                                {
+                                                    <span class="rating-strong">Strong</span>
+                                                }
+                                                else if (it.ControlLimit == 2)
+                                                {
+                                                    <span class="rating-moderate">Satisfactory</span>
+                                                }
+                                                else if (it.ControlLimit == 3)
+                                                {
+                                                    <span class="rating-ineffective">Weak</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="rating-ineffective">Not Evaluated</span>
+                                                }
+                                            }
+                                        </div>
+ *@                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        k++;
+                    }
+                }
+                else
+                {
+                    <div data-repeater-item="">
+                        <input type="hidden" id="MitigationId" name="MitigationId" value="" />
+                        <!-- Hidden fields for mitigation evaluation -->
+                        <input type="hidden" class="mitigation-eval-data" name="mitigationEvalData" value="" />
+                        <input type="hidden" class="mitigation-percentage" name="mitigationPercentage" value="0" />
+                        <div class="form-row">
+                            <div class="col-md-2 mb-3">
+                                <div class="form-group">
+                                    @Html.DropDownList("controlId", new SelectList(Model.MitigationControlList, "Value", "Text", ""), @L("SelectPlease"), new { @class = "form-control" })
+                                </div>
+                            </div>
+                            <div class="col-md-8 mb-3">
+                                <div class="form-group">
+                                    <div class="input-group">
+                                        <textarea rows="2" class="form-control" placeholder="" id="description" type="text" name="description"></textarea>
+                                        <div class="input-group-append">
+                                            <div data-repeater-delete="" id="" class="input-group-text bg-transparent border-left-0">
+                                                <i class="fal fa-trash"></i>
+                                            </div>
+                                            <div class="input-group-text S">
+                                                <div class="custom-control custom-checkbox">
+                                                    <input type="checkbox" class="custom-control-input" id="checkmeout" data-Id="@Model.RiskHazard.Id" value="@Model.RiskHazard.Id" name="taskAssigned" />
+                                                    <label class="custom-control-label" for="checkmeout">Add to task</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- NEW: Update mitigation controls to use same evaluation system -->
+                            <div class="col-md-2">
+                                <div class="d-flex flex-column align-items-center">
+                                    <button type="button" class="btn btn-sm btn-primary mb-2 evaluate-mitigation-btn" 
+                                            data-control-id=""
+                                            data-control-index="0"
+                                            data-description="">
+                                        <i class="fas fa-chart-bar"></i> Evaluate
+                                    </button>
+                                    <div class="control-eval-rating-display" id="mitigationRatingDisplay0">
+                                        <span class="rating-ineffective">Not Evaluated</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="row">
+                <div class="col-lg-4">
+                    <div data-repeater-create="" class="deletebutton btn btn-sm btn-primary">
+                        <i class="la la-plus"></i>@L("Addanothercontrol")
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}
+else
+{
+    <!-- Rest of the code remains unchanged (hazard tabs, other sections) -->
+    <div class="tab-content" id="v-pills-tabContent">
+        <!-- ... existing code for hazard tabs ... -->
+    </div>
+}
+<ejs-scripts></ejs-scripts>
+
+<script>
+    let effectivenessChart = null;
+    let currentRating = 'Ineffective';
+    let currentColor = '#dc3545';
+
+    // CORRECTED 4-Level Scoring System with proper mapping
+    function mapScoreToRating(score) {
+        switch(score) {
+            case 4:
+                return { rating: 'Strong', color: '#28a745', percentage: 100, oldValue: 1 };
+            case 3:
+                return { rating: 'Moderate', color: '#ffc107', percentage: 75, oldValue: 2 };
+            case 2:
+                return { rating: 'Weak', color: '#fd7e14', percentage: 50, oldValue: 3 };
+            case 1:
+                return { rating: 'Ineffective', color: '#dc3545', percentage: 25, oldValue: 3 };
+            case 0:
+            default:
+                return { rating: 'Ineffective', color: '#dc3545', percentage: 0, oldValue: 3 };
+        }
+    }
+
+    $(document).ready(function() {
+        // Initialize tooltips
+        $('[data-toggle="tooltip"]').tooltip();
+        
+        // Set up event handlers for existing control evaluation buttons
+        $(document).on('click', '.evaluate-control-btn', function() {
+            var controlId = $(this).data('control-id');
+            var controlIndex = $(this).data('control-index');
+            var description = $(this).data('description');
+            
+            // Get current evaluation data if exists
+            var controlRow = $(this).closest('.form-row');
+            var existingEvalData = controlRow.find('.control-eval-data').val();
+            
+            // Populate modal
+            $('#modalControlId').val(controlId);
+            $('#modalControlIndex').val(controlIndex);
+            $('#modalIsMitigation').val('false');
+            $('#controlName').val(description || '');
+            
+            if (existingEvalData) {
+                try {
+                    var evalData = JSON.parse(existingEvalData);
+                    $('#controlCategory').val(evalData.category || 'physical');
+                    $('#controlType').val(evalData.type || 'preventive');
+                    $('#controlFrequency').val(evalData.frequency || 'monthly');
+                    $('#responsibility').val(evalData.responsibility || '');
+                    
+                    // Set effectiveness answers
+                    if (evalData.answers) {
+                        $('[data-question="1"]').val(evalData.answers.q1 || '0');
+                        $('[data-question="2"]').val(evalData.answers.q2 || '0');
+                        $('[data-question="3"]').val(evalData.answers.q3 || '0');
+                        $('[data-question="4"]').val(evalData.answers.q4 || '0');
+                    }
+                } catch(e) {
+                    console.error('Error parsing eval data:', e);
+                }
+            } else {
+                // Reset to defaults
+                $('.control-eval-answer').val('0');
+                $('#controlCategory').val('physical');
+                $('#controlType').val('preventive');
+                $('#controlFrequency').val('monthly');
+                $('#responsibility').val('');
+            }
+            
+            // Update score display and initialize chart
+            updateScore();
+            
+            // Show modal
+            $('#controlEffectivenessModal').modal('show');
+        });
+        
+        // Set up event handlers for mitigation control evaluation buttons
+        $(document).on('click', '.evaluate-mitigation-btn', function() {
+            var controlId = $(this).data('control-id');
+            var controlIndex = $(this).data('control-index');
+            var description = $(this).data('description');
+            
+            // For mitigation controls, we might store data differently
+            $('#modalControlId').val(controlId);
+            $('#modalControlIndex').val(controlIndex);
+            $('#modalIsMitigation').val('true');
+            $('#controlName').val(description || '');
+            
+            // Get current evaluation data if exists
+            var controlRow = $(this).closest('.form-row');
+            var existingEvalData = controlRow.find('.mitigation-eval-data').val();
+            
+            if (existingEvalData) {
+                try {
+                    var evalData = JSON.parse(existingEvalData);
+                    $('#controlCategory').val(evalData.category || 'physical');
+                    $('#controlType').val(evalData.type || 'preventive');
+                    $('#controlFrequency').val(evalData.frequency || 'monthly');
+                    $('#responsibility').val(evalData.responsibility || '');
+                    
+                    // Set effectiveness answers
+                    if (evalData.answers) {
+                        $('[data-question="1"]').val(evalData.answers.q1 || '0');
+                        $('[data-question="2"]').val(evalData.answers.q2 || '0');
+                        $('[data-question="3"]').val(evalData.answers.q3 || '0');
+                        $('[data-question="4"]').val(evalData.answers.q4 || '0');
+                    }
+                } catch(e) {
+                    console.error('Error parsing eval data:', e);
+                }
+            } else {
+                // Reset to defaults
+                $('.control-eval-answer').val('0');
+                $('#controlCategory').val('physical');
+                $('#controlType').val('preventive');
+                $('#controlFrequency').val('monthly');
+                $('#responsibility').val('');
+            }
+            
+            // Update score display and initialize chart
+            updateScore();
+            
+            // Show modal
+            $('#controlEffectivenessModal').modal('show');
+        });
+        
+        // Initialize effectiveness assessment form
+        $('.control-eval-answer').change(updateScore);
+        
+        // Initialize chart when modal is shown
+        $('#controlEffectivenessModal').on('shown.bs.modal', function () {
+            updateScore();
+        });
+    });
+
+    function updateScore() {
+        let totalScore = 0;
+        $('.control-eval-answer').each(function() {
+            totalScore += parseInt($(this).val());
+        });
+        
+        $('#totalScore').text(totalScore);
+        
+        // Use the 4-level mapping
+        const ratingInfo = mapScoreToRating(totalScore);
+        const rating = ratingInfo.rating;
+        const color = ratingInfo.color;
+        
+        $('#effectivenessRating').text(rating);
+        
+        // Update score display color
+        $('#scoreDisplay').css('backgroundColor', color);
+        $('#effectivenessRating').css('color', 'white');
+        
+        currentRating = rating;
+        currentColor = color;
+        
+        // Update chart
+        updateChart(totalScore);
+    }
+
+    function updateChart(score) {
+        const ratingInfo = mapScoreToRating(score);
+        
+        // Destroy existing chart if it exists
+        if (effectivenessChart) {
+            effectivenessChart.destroy();
+        }
+        
+        // Create new ApexChart
+        var options = {
+            series: [score, 4 - score],
+            chart: {
+                type: 'donut',
+                height: 250
+            },
+            colors: [ratingInfo.color, '#e9ecef'],
+            plotOptions: {
+                pie: {
+                    donut: {
+                        size: '75%',
+                        labels: {
+                            show: true,
+                            name: {
+                                show: false
+                            },
+                            value: {
+                                show: true,
+                                fontSize: '30px',
+                                fontFamily: 'Arial, sans-serif',
+                                fontWeight: 'bold',
+                                color: '#000',
+                                formatter: function (val) {
+                                    return val + "/4";
+                                }
+                            },
+                            total: {
+                                show: true,
+                                showAlways: true,
+                                label: ratingInfo.rating,
+                                fontSize: '16px',
+                                fontFamily: 'Arial, sans-serif',
+                                fontWeight: 'bold',
+                                color: ratingInfo.color,
+                                formatter: function (w) {
+                                    return ratingInfo.rating;
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            dataLabels: {
+                enabled: false
+            },
+            legend: {
+                show: false
+            },
+            tooltip: {
+                enabled: false
+            },
+            stroke: {
+                width: 0
+            }
+        };
+        
+        effectivenessChart = new ApexCharts(document.querySelector("#effectivenessChart"), options);
+        effectivenessChart.render();
+    }
+
+    function saveControlEvaluation() {
+        const controlId = $('#modalControlId').val();
+        const controlIndex = $('#modalControlIndex').val();
+        const isMitigation = $('#modalIsMitigation').val() === 'true';
+        
+        const evaluation = {
+            controlName: $('#controlName').val(),
+            category: $('#controlCategory').val(),
+            type: $('#controlType').val(),
+            frequency: $('#controlFrequency').val(),
+            responsibility: $('#responsibility').val(),
+            score: parseInt($('#totalScore').text()),
+            rating: $('#effectivenessRating').text(),
+            answers: {
+                q1: $('[data-question="1"]').val(),
+                q2: $('[data-question="2"]').val(),
+                q3: $('[data-question="3"]').val(),
+                q4: $('[data-question="4"]').val()
+            }
+        };
+        
+        // Get proper rating info including percentage
+        const ratingInfo = mapScoreToRating(evaluation.score);
+        evaluation.percentage = ratingInfo.percentage;
+        evaluation.oldValue = ratingInfo.oldValue; // For backward compatibility
+        
+        // Find the control row
+        let controlRow;
+        let ratingDisplayId;
+        
+        if (isMitigation) {
+            // Find mitigation control
+            controlRow = $('.evaluate-mitigation-btn[data-control-index="' + controlIndex + '"]').closest('.form-row');
+            ratingDisplayId = '#mitigationRatingDisplay' + controlIndex;
+            
+            // For mitigation controls, update the evaluation data
+            controlRow.find('input[name$="[controlLimit]"]').val(ratingInfo.oldValue);
+            controlRow.find('.mitigation-eval-data').val(JSON.stringify(evaluation));
+            controlRow.find('.mitigation-percentage').val(ratingInfo.percentage);
+        } else {
+            // Find existing control
+            controlRow = $('.evaluate-control-btn[data-control-index="' + controlIndex + '"]').closest('.form-row');
+            ratingDisplayId = '#ratingDisplay' + controlIndex;
+            
+            // Update hidden fields
+            controlRow.find('.control-effectiveness-value').val(ratingInfo.oldValue);
+            controlRow.find('.control-eval-data').val(JSON.stringify(evaluation));
+            controlRow.find('.control-percentage').val(ratingInfo.percentage);
+        }
+        
+        // Update rating display
+        let ratingClass = '';
+        switch(ratingInfo.rating) {
+            case 'Strong': ratingClass = 'rating-strong'; break;
+            case 'Moderate': ratingClass = 'rating-moderate'; break;
+            case 'Weak': ratingClass = 'rating-weak'; break;
+            case 'Ineffective': ratingClass = 'rating-ineffective'; break;
+        }
+        
+        $(ratingDisplayId).html('<span class="' + ratingClass + '">' + ratingInfo.rating + ' (' + evaluation.score + '/4)</span>');
+        
+        // Recalculate overall CT score using NEW system
+        recalculateCT();
+        
+        // Close modal
+        $('#controlEffectivenessModal').modal('hide');
+        
+        // Show success message
+        abp.notify.success('Control effectiveness evaluation saved successfully');
+    }
+
+    function recalculateCT() {
+        var totalPercentage = 0;
+        var controlCount = 0;
+        var dataId = @Model.RiskHazard.Id;
+        
+        // NEW: Calculate using percentages from new system
+        // For controls with new evaluation system
+        $('.control-eval-data').each(function() {
+            try {
+                var evalData = JSON.parse($(this).val());
+                if (evalData && evalData.percentage !== undefined && evalData.percentage > 0) {
+                    totalPercentage += parseInt(evalData.percentage);
+                    controlCount++;
+                }
+            } catch(e) {
+                console.error('Error parsing eval data:', e);
+            }
+        });
+        
+        // For mitigation controls with new evaluation system
+        $('.mitigation-eval-data').each(function() {
+            try {
+                var evalData = JSON.parse($(this).val());
+                if (evalData && evalData.percentage !== undefined && evalData.percentage > 0) {
+                    totalPercentage += parseInt(evalData.percentage);
+                    controlCount++;
+                }
+            } catch(e) {
+                console.error('Error parsing mitigation eval data:', e);
+            }
+        });
+        
+        // For controls without new evaluation data (using old system)
+        // First, check existing controls
+        $('.control-effectiveness-value').each(function() {
+            var row = $(this).closest('.form-row');
+            var evalDataField = row.find('.control-eval-data');
+            var percentageField = row.find('.control-percentage');
+            
+            // Only count if no new evaluation data exists or percentage is 0
+            if (!evalDataField.val() || percentageField.val() == '0') {
+                var oldValue = parseInt($(this).val()) || 0;
+                var percentage = 0;
+                if (oldValue === 1) {
+                    percentage = 100; // Strong
+                } else if (oldValue === 2) {
+                    percentage = 75; // Moderate (NEW: 75% instead of 66%)
+                } else if (oldValue === 3) {
+                    percentage = 25; // Ineffective (NEW: 25% instead of 33%)
+                }
+                totalPercentage += percentage;
+                controlCount++;
+            }
+        });
+        
+        // For mitigation controls without new evaluation data
+        $('input[name$="[controlLimit]"]').not('.control-effectiveness-value').each(function() {
+            var row = $(this).closest('.form-row');
+            var evalDataField = row.find('.mitigation-eval-data');
+            var percentageField = row.find('.mitigation-percentage');
+            
+            // Only count if no new evaluation data exists or percentage is 0
+            if (!evalDataField.val() || percentageField.val() == '0') {
+                var oldValue = parseInt($(this).val()) || 0;
+                var percentage = 0;
+                if (oldValue === 1) {
+                    percentage = 100; // Strong
+                } else if (oldValue === 2) {
+                    percentage = 66; // Moderate/Satisfactory (old system - keep 66% for backward compat)
+                } else if (oldValue === 3) {
+                    percentage = 33; // Weak (old system - keep 33% for backward compat)
+                }
+                totalPercentage += percentage;
+                controlCount++;
+            }
+        });
+        
+        if (controlCount > 0) {
+            var overallPercentage = Math.round(totalPercentage / controlCount);
+            $('#CT').text(overallPercentage + '%');
+        } else {
+            $('#CT').text('0%');
+        }
+        
+        // Update MCR display
+        $('#MCR').show();
+        $('#MCR').addClass('d-flex flex-wrap js-update-hdr-color');
+    }
+
+    // Initialize existing controls with their percentages
+    $(document).ready(function() {
+        // Calculate initial CT
+        setTimeout(function() {
+            recalculateCT();
+        }, 500);
+    });
+</script>

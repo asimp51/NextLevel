@@ -379,6 +379,7 @@
                             <div class="form-row mt-3" id="isFinding">
                                 <div class="custom-control custom-switch">
                                         <input type="checkbox" class="custom-control-input" value="true" name="reportFinding" id="AuditQuestion_ReportFinding" @Html.Raw(Model.AuditQuestion?.ReportFinding ?? false ? "checked=\"checked\"" : "")>
+                                        <label class="custom-control-label fw-500" for="AuditQuestion_ReportFinding" style="color:red">@L("ReportFinding")</label>
                                 </div>
                                     <div class="form-group ml-4 isviewFinding" id="isviewFinding" style="@(Model.AuditQuestion?.ReportFinding ?? false ? "display:block" : "display:none")">
                                     <a href="#" id="@Model.QuestionId" class="btn btn-outline-secondary btn-xs btn-icon waves-effect waves-themed findingview ml-2" tooltip="View Finding"><i class="flaticon-eye"></i> </a>

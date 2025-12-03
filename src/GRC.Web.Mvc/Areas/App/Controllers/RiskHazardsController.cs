@@ -326,8 +326,93 @@ namespace GRC.Web.Areas.App.Controllers
         //    }
 
 
-         
+
         //}
+
+        [HttpGet]
+        public async Task<PartialViewResult> GetControlEffectivenessModal(int controlId, bool isMitigation)
+        {
+            var viewModel = new ControlEffectivenessModalViewModel
+            {
+                ControlId = controlId,
+                IsMitigation = isMitigation
+            };
+
+            // Get control/mitigation data from database
+            if (isMitigation)
+            {
+                var mitigation = await _riskHazardsAppService.GetMitigationForEffectiveness(controlId);
+                viewModel.ControlLimit = mitigation.ControlLimit;
+                viewModel.ControlName = mitigation.ControlName;
+                viewModel.ControlCategory = mitigation.ControlCategory ?? "physical";
+                viewModel.ControlType = mitigation.ControlType ?? "preventive";
+                viewModel.ControlFrequency = mitigation.ControlFrequency ?? "monthly";
+                viewModel.Responsibility = mitigation.Responsibility;
+                viewModel.AssessmentMode = mitigation.AssessmentMode ?? "quick";
+                viewModel.Question1Answer = mitigation.Question1Answer ?? "0";
+                viewModel.Question2Answer = mitigation.Question2Answer ?? "0";
+                viewModel.Question3Answer = mitigation.Question3Answer ?? "0";
+                viewModel.Question4Answer = mitigation.Question4Answer ?? "0";
+            }
+            else
+            {
+                var control = await _riskHazardsAppService.GetControlForEffectiveness(controlId);
+                viewModel.ControlLimit = control.ControlLimit;
+                viewModel.ControlName = control.ControlName;
+                viewModel.ControlCategory = control.ControlCategory ?? "physical";
+                viewModel.ControlType = control.ControlType ?? "preventive";
+                viewModel.ControlFrequency = control.ControlFrequency ?? "monthly";
+                viewModel.Responsibility = control.Responsibility;
+                viewModel.AssessmentMode = control.AssessmentMode ?? "quick";
+                viewModel.Question1Answer = control.Question1Answer ?? "0";
+                viewModel.Question2Answer = control.Question2Answer ?? "0";
+                viewModel.Question3Answer = control.Question3Answer ?? "0";
+                viewModel.Question4Answer = control.Question4Answer ?? "0";
+            }
+
+            // Get dropdown data
+            viewModel.UserList = await _riskHazardsAppService.UserListWithDepartment();
+            viewModel.CategoryList = GetCategoryList();
+            viewModel.TypeList = GetTypeList();
+            viewModel.FrequencyList = GetFrequencyList();
+
+            return PartialView("_ControlEffectivenessModal", viewModel);
+        }
+
+        private List<SelectListItemDto> GetCategoryList()
+        {
+            return new List<SelectListItemDto>
+    {
+        new SelectListItemDto { Value = "physical", Text = "Physical (Tangible barriers)" },
+        new SelectListItemDto { Value = "technical", Text = "Technical (System-based)" },
+        new SelectListItemDto { Value = "administrative", Text = "Administrative (Policy-based)" }
+    };
+        }
+
+        private List<SelectListItemDto> GetTypeList()
+        {
+            return new List<SelectListItemDto>
+    {
+        new SelectListItemDto { Value = "preventive", Text = "Preventive (Stops bad things)" },
+        new SelectListItemDto { Value = "detective", Text = "Detective (Finds bad things)" },
+        new SelectListItemDto { Value = "corrective", Text = "Corrective (Fixes bad things)" },
+        new SelectListItemDto { Value = "deterrent", Text = "Deterrent (Discourages attempts)" }
+    };
+        }
+
+        private List<SelectListItemDto> GetFrequencyList()
+        {
+            return new List<SelectListItemDto>
+    {
+        new SelectListItemDto { Value = "continuous", Text = "Continuous / Real-time" },
+        new SelectListItemDto { Value = "daily", Text = "Daily" },
+        new SelectListItemDto { Value = "weekly", Text = "Weekly" },
+        new SelectListItemDto { Value = "monthly", Text = "Monthly" },
+        new SelectListItemDto { Value = "quarterly", Text = "Quarterly" },
+        new SelectListItemDto { Value = "annually", Text = "Annually" }
+    };
+        }
+
 
         public async Task<PartialViewResult> GetControlSuggestionsModal()
         {
@@ -1276,35 +1361,9 @@ namespace GRC.Web.Areas.App.Controllers
             });
         }
 
-        #region Refactored Risk Data Partial Views (New Implementation)
-
-        /// <summary>
-        /// Loads complete risk data with all sections included
-        /// Single query approach - all data loaded at once
-        /// Returns partial view that displays all risk sections
-        /// </summary>
-        /// <param name="id">Risk Hazard ID</param>
-        public async Task<PartialViewResult> RiskDataPartial(int id)
-        {
-            // Load ALL risk data with includes in single query
-            var data = await _riskHazardsAppService.GetRiskHazardForView(id);
-
-            var viewModel = new CreateOrEditRiskHazardModalViewModel
-            {
-                RiskHazard = data.RiskHazard,
-                RiskImpactTitle = data.RiskImpactTitle,
-                RiskTypeTitle = data.RiskHazard.RiskTypeTitle,
-                Currency = data.Currency,
-                ELVList = data.ELVList,
-                RiskHazardRiskImpactList = await _riskHazardsAppService.GetAllRiskImpactForTableDropdown(),
-                RiskHazardRiskTypeList = await _riskHazardsAppService.GetAllRiskTypeForTableDropdown(data.RiskHazard.RiskActivityId),
-                Participant = await _riskHazardsAppService.UserListWithDepartment()
-            };
-
-            return PartialView("_RiskDataPartial", viewModel);
-        }
-
-        #endregion
+        // NOTE: RiskDataPartial method removed - not needed
+        // _RiskHazardPartial.cshtml handles all data display
+        // When switching risks, call GetRiskHazardPartial(newRiskId) and reinitialize JavaScript
 
 
     }

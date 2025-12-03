@@ -1744,6 +1744,7 @@
     <None Include="Areas\App\Views\RiskHazards\UpdateModal.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\ViewRiskHazard.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_BowTieModel.cshtml" />
+    <None Include="Areas\App\Views\RiskHazards\_ControlEffectivenessModal.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_ELVModal.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_ERMCapabilityAssessment.cshtml" />
@@ -1758,6 +1759,7 @@
     <None Include="Areas\App\Views\RiskHazards\_RiskHazardPartial.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_RiskMitigations.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_RiskPartial.cshtml" />
+    <None Include="Areas\App\Views\RiskHazards\_RiskPostEventMitigations.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_RiskTreatmentOptions.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_SectionPartialViews.Example.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_SendEmail.cshtml" />

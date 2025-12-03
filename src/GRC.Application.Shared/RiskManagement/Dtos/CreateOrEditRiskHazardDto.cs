@@ -282,6 +282,47 @@ namespace GRC.RiskManagement.Dtos
 
     }
 
+    public class ControlEffectivenessDto
+    {
+        public int? ControlLimit { get; set; }
+        public string ControlName { get; set; }
+        public string ControlCategory { get; set; }
+        public string ControlType { get; set; }
+        public string ControlFrequency { get; set; }
+        public long? Responsibility { get; set; }
+        public string AssessmentMode { get; set; }
+        public string Question1Answer { get; set; }
+        public string Question2Answer { get; set; }
+        public string Question3Answer { get; set; }
+        public string Question4Answer { get; set; }
+    }
+
+    public class SaveEffectivenessInput
+    {
+        public int? ControlId { get; set; }
+
+        public string Description { get; set; }
+
+        public int? ControlLimit { get; set; } // 1-4
+
+        public int? RiskHazardId { get; set; }
+        public bool IsMitigation { get; set; }
+        public virtual long? Responsibility { get; set; }
+
+
+        public string ControlCategory { get; set; }
+        public string ControlType { get; set; }
+        public string ControlFrequency { get; set; }
+        public string ControlResponsibility { get; set; }
+
+        public string AssessmentMode { get; set; }  // 'quick' or 'advanced'
+        public string Question1Answer { get; set; }
+        public string Question2Answer { get; set; }
+        public string Question3Answer { get; set; }
+        public string Question4Answer { get; set; }
+    }
+
+
     public class ApprovalHistory
     {
         public int? ApproverId { get; set; }

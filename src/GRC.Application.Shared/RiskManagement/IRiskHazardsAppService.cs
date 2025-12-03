@@ -20,8 +20,9 @@ namespace GRC.RiskManagement
 		Task<List<CreateOrEditRiskControlDto>> GetRiskControl(int RiskId);
         Task<GetRiskHazardForEditOutput> GetRiskHazardForEdit(EntityDto input);
 		Task<RiskHazardDto> GetRiskHazardReport(int Id);
-
-		Task<GetRiskHazardForEditOutput> GetAllRiskHazard(EntityDto input);
+		Task<ControlEffectivenessDto> GetMitigationForEffectiveness(int mitigationId);
+		Task<ControlEffectivenessDto> GetControlForEffectiveness(int controlId);
+        Task<GetRiskHazardForEditOutput> GetAllRiskHazard(EntityDto input);
 
 		
 		Task CreateOrEdit(CreateOrEditRiskHazardDto input);

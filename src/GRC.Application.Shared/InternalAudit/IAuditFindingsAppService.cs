@@ -21,7 +21,7 @@ namespace GRC.InternalAudit
 
 		Task<GetAuditFindingForEditOutput> GetAuditFindingForEdit(EntityDto input, int? planId, bool Isview);
 
-        Task<object> CreateOrEdit(CreateOrEditAuditFindingDto input);
+        Task<object> CreateOrEdit(CreateOrEditAuditFindingDto input,string questionGuid = null);
 
 		Task Delete(EntityDto input);
         Task<Tuple<Byte[], string>> DownloadDocument(string url);
@@ -37,6 +37,7 @@ namespace GRC.InternalAudit
 		Task<List<AuditFindingOrganizationProcessLookupTableDto>> GetAllOrganizationProcessForTableDropdown();
 		
 		Task<List<AuditFindingOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown();
-		
+        Task<bool> IsJsonBasedChecklist(int? internalAuditChecklistId);
+        Task<GetAuditFindingForEditOutput> GetJsonBasedFindingForEdit(string questionGuid, int? planId, int? internalAuditChecklistId);
     }
 }

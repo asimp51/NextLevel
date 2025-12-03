@@ -61,9 +61,11 @@
                 $('.horizontal-tab-content .tab-pane').removeClass('active');
                 $(target).addClass('active');
 
-                // Update hidden field for process ID
+                // Update hidden field for process ID and clear sub-clause ID to force reload
                 $('#OrganizationProcessId').val(processId);
+                $('#ChecklistSubClauseId').val(0);
                 currentProcessId = processId;
+                currentSubClauseId = 0;
 
                 // Auto-click the first vertical tab (sub-clause) in the new process
                 var $firstSubClause = $(target).find('.vertical-nav .nav-link').first();
@@ -635,6 +637,19 @@
                         }
                     });
 
+                    // IMPORTANT: Initialize CKEditor immediately after content is loaded
+                    // This fixes the issue where CKEditor doesn't work on first question load
+                    setTimeout(function () {
+                        console.log('Initializing CKEditor after first load...');
+                        var questionId = parseInt($("#QuestionId").val()) || 0;
+                        if (questionId) {
+                            var _$auditQuestionInformationForm = $('form[name="AuditQuestionInformationsForm' + questionId + '"]');
+                            if (_$auditQuestionInformationForm.length > 0) {
+                                initializeCKEditor(processId, subClauseId, _$auditQuestionInformationForm);
+                            }
+                        }
+                    }, 200);
+
                     // Release navigation lock after a short delay to prevent rapid re-triggering
                     setTimeout(function () {
                         isNavigating = false;
@@ -1143,17 +1158,31 @@
                 event.stopImmediatePropagation();
 
                 var planId = $("#InternalAuditPlanId").val()
-                var id = $("#Id").val()
-                var qId = $("#QuestionId").val()
+                var id = $("#Id").val()  // Database-based AuditQuestion ID
+                var qId = $("#QuestionId").val()  // Checklist Question ID
                 var SubClauseText = $("#SubClauseText").val()
                 var AuditScheduleId = $("#AuditScheduleId").val()
                 var ChecklistType = $("#ChecklistType").val()
                 var OrganizationProcessId = $("#OrganizationProessId1").val()
                 var InternalAuditChecklistId = $("#InternalAuditPlanChecklistId").val()
 
-                if (id != "") {
+                // For JSON-based checklists, check QuestionGuid instead of database Id
+                var questionGuid = $("#QuestionGuid").val() || "";
+                var isJsonBased = questionGuid != "";
+
+                // Check if question has been answered (either database-based or JSON-based)
+                if (id != "" || isJsonBased) {
                     if (event.target.checked) {
-                        _createOrEditModal.open({ planid: planId, InternalAuditChecklistId: InternalAuditChecklistId, qId: qId, SubClauseText: SubClauseText, AuditScheduleId: AuditScheduleId, ChecklistType: ChecklistType, OrganizationProcessId: OrganizationProcessId });
+                        _createOrEditModal.open({
+                            planid: planId,
+                            InternalAuditChecklistId: InternalAuditChecklistId,
+                            qId: qId,
+                            SubClauseText: SubClauseText,
+                            AuditScheduleId: AuditScheduleId,
+                            ChecklistType: ChecklistType,
+                            OrganizationProcessId: OrganizationProcessId,
+                            questionGuid: questionGuid  // ✅ Pass questionGuid for JSON-based checklists
+                        });
                     } else {
                         var id = $("#QuestionId").val();
                         deleteAuditFinding(id);
@@ -1190,8 +1219,9 @@
                 var ChecklistType = $("#ChecklistType").val()
                 var OrganizationProcessId = $("#OrganizationProessId1").val()
                 var InternalAuditChecklistId = $("#InternalAuditPlanChecklistId").val()
+                var questionGuid = $("#QuestionGuid").val() || "";  // ✅ Get QuestionGuid for JSON-based checklists
 
-                _createOrEditModal.open({ id: this.id, InternalAuditChecklistId: InternalAuditChecklistId, planid: planId, qId: qId, SubClauseText: SubClauseText, AuditScheduleId: AuditScheduleId, ChecklistType: ChecklistType, OrganizationProcessId: OrganizationProcessId, Isview: true });
+                _createOrEditModal.open({ id: this.id, InternalAuditChecklistId: InternalAuditChecklistId, planid: planId, qId: qId, SubClauseText: SubClauseText, AuditScheduleId: AuditScheduleId, ChecklistType: ChecklistType, OrganizationProcessId: OrganizationProcessId, questionGuid: questionGuid, Isview: true });
             });
         }
 

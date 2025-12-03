@@ -1,46 +1,83 @@
+using Newtonsoft.Json;
 using System.Collections.Generic;
 
 namespace GRC.InternalAudit.Dtos
 {
     public class MastersDto
     {
+        [JsonProperty("mainClause")]
         public string MasterName { get; set; }
+
+        [JsonProperty("id")]
         public int MasterId { get; set; }
+
+        [JsonProperty("guid")]
         public string MasterGuid { get; set; } // For JSON-based checklists
+
+        [JsonProperty("subClauses")]
         public List<ClausesDto> Clauses { get; set; }
     }
 
     public class ClausesDto
     {
+        [JsonProperty("subClause")]
         public string ClauseName { get; set; }
+
+        [JsonProperty("id")]
         public int ClauseId { get; set; }
+
+        [JsonProperty("guid")]
         public string ClauseGuid { get; set; } // For JSON-based checklists
+
+        [JsonProperty("questions")]
         public List<QuesDto> Questions { get; set; }
     }
 
     public class QuesDto
     {
+        [JsonProperty("question")]
         public string Question { get; set; }
+
+        [JsonProperty("id")]
         public int QId { get; set; }
+
+        [JsonProperty("guid")]
         public string QuestionGuid { get; set; } // For JSON-based checklists
 
         // Audit Answer Data (stored within JSON)
+        [JsonProperty("findingId", NullValueHandling = NullValueHandling.Ignore)]
         public int? FindingId { get; set; } // 1=Compliant, 2=NonCompliant, 3=NotAudited, 4=NotApplicable
+
+        [JsonProperty("description", NullValueHandling = NullValueHandling.Ignore)]
         public string Description { get; set; } // Audit response/notes
+
+        [JsonProperty("filePath", NullValueHandling = NullValueHandling.Ignore)]
         public string FilePath { get; set; } // Keep for backward compatibility (database-based)
+
+        [JsonProperty("reportFinding", NullValueHandling = NullValueHandling.Ignore)]
         public bool ReportFinding { get; set; } // Whether to report as finding
 
         // NEW: Multiple files at question level (for JSON-based checklists)
+        [JsonProperty("files", NullValueHandling = NullValueHandling.Ignore)]
         public List<QuestionFileDto> Files { get; set; }
 
         // NEW: Communication thread at question level (for JSON-based checklists)
+        [JsonProperty("communications", NullValueHandling = NullValueHandling.Ignore)]
         public List<CommunicationDto> Communications { get; set; }
 
         // Audit Finding Data (stored within JSON)
+        [JsonProperty("finding", NullValueHandling = NullValueHandling.Ignore)]
         public AuditFindingDataDto Finding { get; set; } // Keep for backward compatibility
 
         // NEW: Multiple findings per question (for JSON-based checklists)
+        [JsonProperty("findings", NullValueHandling = NullValueHandling.Ignore)]
         public List<AuditFindingDataDto> Findings { get; set; }
+
+        // Legacy field for migration (if your existing JSON has isClauseSelected)
+        [JsonProperty("isClauseSelected", NullValueHandling = NullValueHandling.Ignore)]
+        public bool? IsClauseSelected { get; set; }
+
+     
     }
 
     // Embedded audit finding data for JSON storage
@@ -64,6 +101,7 @@ namespace GRC.InternalAudit.Dtos
         // NEW: Fields matching database AuditFinding entity
         public int? Standard { get; set; } // Audit Criteria ID
         public string Requirement { get; set; }
+        public string NCStatement { get; set; } // NC Statement field - matches database field
         public string Finding { get; set; }
         public string Evidence { get; set; }
         public int? Classification { get; set; } // 1=Major NC, 2=Minor NC, 4=To be determined
@@ -81,9 +119,16 @@ namespace GRC.InternalAudit.Dtos
 
     public class OrganizationPDto
     {
+        [JsonProperty("subClauses")]
         public List<ClausesDto> SubClause { get; set; }
+
+        [JsonProperty("processName")]
         public string ProcessName { get; set; }
+
+        [JsonProperty("processId")]
         public int ProcessId { get; set; }
+
+        [JsonProperty("planChecklistId")]
         public int PlanchecklistId { get; set; }
     }
 

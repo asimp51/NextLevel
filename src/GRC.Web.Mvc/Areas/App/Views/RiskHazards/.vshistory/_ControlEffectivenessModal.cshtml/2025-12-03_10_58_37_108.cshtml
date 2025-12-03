@@ -1,0 +1,245 @@
+@*
+    Control Effectiveness Evaluation Modal
+    Supports 2 assessment modes: Quick (4 visual buttons) and Advanced (4 questions)
+*@
+
+<div id="controlEffectivenessModal" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content control-eval-modal">
+            <div class="modal-header">
+                <h5 class="modal-title control-eval-h3">Control Effectiveness Evaluation</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="modalControlId" value="" />
+                <input type="hidden" id="modalControlIndex" value="" />
+                <input type="hidden" id="modalIsMitigation" value="false" />
+
+                @* Assessment Mode Selection (Radio Toggle) *@
+                <div class="row mb-4">
+                    <div class="col-md-12">
+                        <div class="d-flex align-items-center">
+                            <label class="control-eval-label mr-4 mb-0 font-weight-bold">Assessment Mode:</label>
+                            <div class="custom-control custom-radio custom-control-inline">
+                                <input type="radio" id="quickAssessmentMode" name="assessmentMode" class="custom-control-input" value="quick" checked>
+                                <label class="custom-control-label" for="quickAssessmentMode">
+                                    <i class="fal fa-bolt text-warning"></i> <strong>Quick Assessment</strong>
+                                </label>
+                            </div>
+                            <div class="custom-control custom-radio custom-control-inline">
+                                <input type="radio" id="advancedAssessmentMode" name="assessmentMode" class="custom-control-input" value="advanced">
+                                <label class="custom-control-label" for="advancedAssessmentMode">
+                                    <i class="fal fa-clipboard-list-check text-info"></i> <strong>Advanced Assessment</strong>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="control-eval-hr">
+
+                @* Control Information Section (Always Visible) *@
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="control-eval-form-group">
+                            <label class="control-eval-label">Control Name</label>
+                            <input type="text" id="controlName" class="control-eval-input" placeholder="e.g., Cathodic Protection System">
+                        </div>
+
+                        <div class="control-eval-form-group">
+                            <label class="control-eval-label">Control Category</label>
+                            <select id="controlCategory" class="control-eval-select">
+                                <option value="physical">Physical (Tangible barriers or physical measures)</option>
+                                <option value="technical">Technical (System-based or automated measures)</option>
+                                <option value="administrative">Administrative (Policy-based or people-focused measures)</option>
+                            </select>
+                        </div>
+
+                        <div class="control-eval-form-group">
+                            <label class="control-eval-label">Control Type</label>
+                            <select id="controlType" class="control-eval-select">
+                                <option value="preventive">Preventive (Stops bad things from happening)</option>
+                                <option value="detective">Detective (Finds bad things after they happen)</option>
+                                <option value="corrective">Corrective (Fixes bad things that happened)</option>
+                                <option value="deterrent">Deterrent (Discourages bad things from being attempted)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="control-eval-form-group">
+                            <label class="control-eval-label">Control Frequency</label>
+                            <select id="controlFrequency" class="control-eval-select">
+                                <option value="continuous">Continuous / Real-time</option>
+                                <option value="daily">Daily</option>
+                                <option value="weekly">Weekly</option>
+                                <option value="monthly">Monthly</option>
+                                <option value="quarterly">Quarterly</option>
+                                <option value="annually">Annually</option>
+                            </select>
+                        </div>
+
+                        <div class="control-eval-form-group">
+                            <label class="control-eval-label">Responsibility</label>
+                            <input type="text" id="responsibility" class="control-eval-input" placeholder="e.g., Maintenance Team, CFO, Project Manager">
+                        </div>
+
+                        <div class="control-eval-score" id="scoreDisplay" style="min-height: 100px;">
+                            <div style="font-size: 1.2em;">Effectiveness Score</div>
+                            <div style="font-size: 2em; font-weight: bold;">
+                                <span id="totalScore">0</span>/4
+                            </div>
+                            <div style="font-size: 1.5em; margin-top: 10px;">
+                                <span id="effectivenessRating">Ineffective</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="control-eval-hr">
+
+                @* QUICK ASSESSMENT SECTION (Default - Visible by default) *@
+                <div id="quickAssessmentSection">
+                    <h4 class="control-eval-h4 mb-3">
+                        <i class="fal fa-bolt text-warning"></i> Quick Self Assessment
+                    </h4>
+                    <p class="text-muted mb-4">Select the effectiveness level that best describes this control:</p>
+
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="d-flex justify-content-around align-items-stretch" style="gap: 15px;">
+                                @* Strong Button *@
+                                <div class="quick-rating-btn" data-rating="4" data-label="Strong" style="flex: 1;">
+                                    <div class="card h-100 border-0 shadow-sm hover-shadow" style="cursor: pointer; transition: all 0.3s;">
+                                        <div class="card-body text-center p-4" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">
+                                            <div class="mb-3">
+                                                <i class="fal fa-shield-check" style="font-size: 3em; color: white;"></i>
+                                            </div>
+                                            <h5 class="font-weight-bold mb-2" style="color: white;">STRONG</h5>
+                                            <p class="small mb-0" style="color: rgba(255,255,255,0.9);">
+                                                Works automatically every time and provides immediate proof
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                @* Moderate Button *@
+                                <div class="quick-rating-btn" data-rating="3" data-label="Moderate" style="flex: 1;">
+                                    <div class="card h-100 border-0 shadow-sm hover-shadow" style="cursor: pointer; transition: all 0.3s;">
+                                        <div class="card-body text-center p-4" style="background: linear-gradient(135deg, #ffc107 0%, #ffb300 100%);">
+                                            <div class="mb-3">
+                                                <i class="fal fa-shield" style="font-size: 3em; color: white;"></i>
+                                            </div>
+                                            <h5 class="font-weight-bold mb-2" style="color: white;">MODERATE</h5>
+                                            <p class="small mb-0" style="color: rgba(255,255,255,0.9);">
+                                                Works consistently but relies on human follow-up
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                @* Weak Button *@
+                                <div class="quick-rating-btn" data-rating="2" data-label="Weak" style="flex: 1;">
+                                    <div class="card h-100 border-0 shadow-sm hover-shadow" style="cursor: pointer; transition: all 0.3s;">
+                                        <div class="card-body text-center p-4" style="background: linear-gradient(135deg, #fd7e14 0%, #ff6b35 100%);">
+                                            <div class="mb-3">
+                                                <i class="fal fa-exclamation-triangle" style="font-size: 3em; color: white;"></i>
+                                            </div>
+                                            <h5 class="font-weight-bold mb-2" style="color: white;">WEAK</h5>
+                                            <p class="small mb-0" style="color: rgba(255,255,255,0.9);">
+                                                Applied inconsistently or detects problems too late
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                @* Ineffective Button *@
+                                <div class="quick-rating-btn" data-rating="1" data-label="Ineffective" style="flex: 1;">
+                                    <div class="card h-100 border-0 shadow-sm hover-shadow" style="cursor: pointer; transition: all 0.3s;">
+                                        <div class="card-body text-center p-4" style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);">
+                                            <div class="mb-3">
+                                                <i class="fal fa-times-circle" style="font-size: 3em; color: white;"></i>
+                                            </div>
+                                            <h5 class="font-weight-bold mb-2" style="color: white;">INEFFECTIVE</h5>
+                                            <p class="small mb-0" style="color: rgba(255,255,255,0.9);">
+                                                Exists only on paper with no real-world operation
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    @* Legend for Quick Assessment *@
+                    <div class="row mt-4">
+                        <div class="col-md-12">
+                            <div class="alert alert-info mb-0">
+                                <small>
+                                    <strong>Tip:</strong> Click on any card to select that rating. Your selection will be highlighted with a checkmark.
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                @* ADVANCED ASSESSMENT SECTION (Hidden by default) *@
+                <div id="advancedAssessmentSection" style="display: none;">
+                    <h4 class="control-eval-h4">
+                        <i class="fal fa-clipboard-list-check text-info"></i> Advanced Effectiveness Assessment
+                    </h4>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="control-eval-question">
+                                <label>1. Is it Consistently Applied?</label>
+                                <p class="control-eval-helper">"A control that isn't consistently used is no control at all. This checks if it works every time, not just when people remember."</p>
+                                <select class="control-eval-answer" data-question="1">
+                                    <option value="0">No - Applied inconsistently or ad-hoc</option>
+                                    <option value="1">Yes - Operates consistently for all relevant events</option>
+                                </select>
+                            </div>
+
+                            <div class="control-eval-question">
+                                <label>2. Is it Timely?</label>
+                                <p class="control-eval-helper">"A control that finds a problem months later is too late. This checks if it stops the risk (Prevent) or finds it immediately (Detect)."</p>
+                                <select class="control-eval-answer" data-question="2">
+                                    <option value="0">No - Only detects long after the fact</option>
+                                    <option value="1">Yes - Prevents or detects immediately</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="control-eval-question">
+                                <label>3. Is it Objective & Evident?</label>
+                                <p class="control-eval-helper">"If you can't prove it worked, you can't trust it worked. This checks for hard evidence like logs, reports, or checklists."</p>
+                                <select class="control-eval-answer" data-question="3">
+                                    <option value="0">No - No clear evidence or relies on subjective judgment</option>
+                                    <option value="1">Yes - Objective evidence is easily produced</option>
+                                </select>
+                            </div>
+
+                            <div class="control-eval-question">
+                                <label>4. Is it Owned & Verified?</label>
+                                <p class="control-eval-helper">"An un-owned control will fail over time. This ensures someone is accountable and that it's periodically checked."</p>
+                                <select class="control-eval-answer" data-question="4">
+                                    <option value="0">No - No clear owner or verification process</option>
+                                    <option value="1">Yes - Clear owner and regular verification</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="control-eval-chart-container">
+                        <div id="effectivenessChart"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveControlEvaluation()">Save Evaluation</button>
+            </div>
+        </div>
+    </div>
+</div>

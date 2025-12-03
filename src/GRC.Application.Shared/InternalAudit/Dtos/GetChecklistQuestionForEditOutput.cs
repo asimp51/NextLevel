@@ -20,9 +20,9 @@ namespace GRC.InternalAudit.Dtos
         public int PreviousPage { get; set; }
         public int NextPage { get; set; }
         public bool IsAnswered { get; set; }
-        public decimal ProgressPercent { get; set; }
+        public int ProgressPercent { get; set; }  // Changed from decimal to int for frontend display
         public int TotalAnswered { get; set; }
-        public decimal CompletionPercent { get; set; }
+        public int CompletionPercent { get; set; }  // Changed from decimal to int for frontend display
 
         // JSON-based checklist properties
         public string SubClauseGuid { get; set; }
@@ -61,9 +61,9 @@ namespace GRC.InternalAudit.Dtos
         public int TotalQuestions { get; set; }
         public bool HasPrevious { get; set; }
         public bool HasNext { get; set; }
-        public decimal ProgressPercent { get; set; }
+        public int ProgressPercent { get; set; }  // Changed from decimal to int for frontend display
         public int TotalAnswered { get; set; }
-        public decimal CompletionPercent { get; set; }
+        public int CompletionPercent { get; set; }  // Changed from decimal to int for frontend display
         public bool IsAnswered { get; set; }
 
         public int CLC { get; set; }

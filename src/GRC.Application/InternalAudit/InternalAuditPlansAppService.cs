@@ -306,16 +306,14 @@ namespace GRC.InternalAudit
                         {
                             currentQuestion = selectedQuestions[pageNumber - 1];
                         }
+
+                        // Count answered questions ONLY for THIS SubClause (not all subclauses)
+                        answeredCount = selectedQuestions.Count(q => q.FindingId.HasValue);
+
                         break;
                     }
                 }
                 if (currentQuestion != null) break;
-            }
-
-            // If we found the target, count all answered questions
-            if (currentQuestion != null)
-            {
-                answeredCount = CountAllAnsweredClauseQuestions(clauses);
             }
 
             return (currentQuestion, totalQuestions, answeredCount, subClauseGuid);
@@ -512,9 +510,9 @@ namespace GRC.InternalAudit
                 PreviousPage = item.PreviousPage != null ? Convert.ToInt32(item.PreviousPage) : 0,
                 NextPage = item.NextPage != null ? Convert.ToInt32(item.NextPage) : 0,
                 IsAnswered = item.IsAnswered != null ? Convert.ToBoolean(item.IsAnswered) : false,
-                ProgressPercent = item.ProgressPercent != null ? Convert.ToDecimal(item.ProgressPercent) : 0,
+                ProgressPercent = item.ProgressPercent != null ? Convert.ToInt32(item.ProgressPercent) : 0,
                 TotalAnswered = item.TotalAnswered != null ? Convert.ToInt32(item.TotalAnswered) : 0,
-                CompletionPercent = item.CompletionPercent != null ? Convert.ToDecimal(item.CompletionPercent) : 0
+                CompletionPercent = item.CompletionPercent != null ? Convert.ToInt32(item.CompletionPercent) : 0
             };
 
             return output;
@@ -671,16 +669,13 @@ namespace GRC.InternalAudit
                         currentQuestion = process.Questions[pageNumber - 1];
                     }
 
+                    // Count answered questions ONLY for THIS process (not all processes)
+                    answeredCount = process.Questions.Count(q => q.FindingId.HasValue);
+
                     break;
                 }
 
                 if (foundTargetProcess) break;
-            }
-
-            // If we found the target process, count answers across all departments
-            if (foundTargetProcess)
-            {
-                answeredCount = CountAnsweredQuestions(departments);
             }
 
             return (currentQuestion, totalQuestions, answeredCount);
@@ -722,7 +717,7 @@ namespace GRC.InternalAudit
 
             output.IsAnswered = findingId != null;
             output.TotalAnswered = answeredCount;
-            output.ProgressPercent = totalQuestions > 0 ? (decimal)answeredCount / totalQuestions * 100 : 0;
+            output.ProgressPercent = totalQuestions > 0 ? (int)Math.Round((decimal)answeredCount / totalQuestions * 100) : 0;
             output.CompletionPercent = output.ProgressPercent;
         }
         // NEW METHOD: Get answered questions for Process-based audits
@@ -738,7 +733,8 @@ namespace GRC.InternalAudit
             if (auditChecklist != null && !string.IsNullOrEmpty(auditChecklist.JsonData))
             {
                 // JSON-based: Get answered pages from audit questions table
-                return await GetAnsweredPagesFromJsonForProcess(auditChecklist.JsonData, organizationProcessId, checklistSubClauseId, internalAuditPlanChecklistId);
+                // NOTE: organizationProcessId is the DEPARTMENT (horizontal tab), checklistSubClauseId is the PROCESS (vertical tab)
+                return await GetAnsweredPagesFromJsonForProcess(auditChecklist.JsonData, checklistSubClauseId, organizationProcessId, internalAuditPlanChecklistId);
             }
             else
             {
@@ -808,52 +804,45 @@ namespace GRC.InternalAudit
 
             try
             {
-                var json = Newtonsoft.Json.JsonConvert.DeserializeObject<dynamic>(jsonData);
+                // JSON is now just an array of departments (no wrapper object after segregation)
+                var departments = Newtonsoft.Json.JsonConvert.DeserializeObject<List<DepartmentDto>>(jsonData);
 
-                if (json.departments != null)
+                foreach (var dept in departments)
                 {
-                    foreach (var dept in json.departments)
+                    if (dept.DepartmentId == departmentId && dept.Processes != null)
                     {
-                        int deptId = dept.departmentId != null ? (int)dept.departmentId : 0;
-
-                        if (deptId == departmentId && dept.processes != null)
+                        foreach (var process in dept.Processes)
                         {
-                            foreach (var process in dept.processes)
+                            if (process.ProcessId == processId && process.Questions != null)
                             {
-                                int procId = process.processId != null ? (int)process.processId : 0;
-
-                                if (procId == processId && process.questions != null)
+                                // Read FindingId directly from JSON for each question
+                                int pageNum = 1;
+                                foreach (var question in process.Questions)
                                 {
-                                    // Read FindingId directly from JSON for each question
-                                    int pageNum = 1;
-                                    foreach (var question in process.questions)
+                                    if (question.FindingId.HasValue)
                                     {
-                                        int? findingId = question.findingId != null ? (int?)question.findingId : null;
-
-                                        if (findingId.HasValue)
+                                        switch (question.FindingId.Value)
                                         {
-                                            switch (findingId.Value)
-                                            {
-                                                case 1: // Compliant
-                                                    result.CompliantPages.Add(pageNum);
-                                                    break;
-                                                case 2: // Non-Compliant
-                                                    result.NonCompliantPages.Add(pageNum);
-                                                    break;
-                                                case 3: // Not Audited
-                                                    result.NotAuditedPages.Add(pageNum);
-                                                    break;
-                                                case 4: // Not Applicable
-                                                    result.NotApplicablePages.Add(pageNum);
-                                                    break;
-                                            }
+                                            case 1: // Compliant
+                                                result.CompliantPages.Add(pageNum);
+                                                break;
+                                            case 2: // Non-Compliant
+                                                result.NonCompliantPages.Add(pageNum);
+                                                break;
+                                            case 3: // Not Audited
+                                                result.NotAuditedPages.Add(pageNum);
+                                                break;
+                                            case 4: // Not Applicable
+                                                result.NotApplicablePages.Add(pageNum);
+                                                break;
                                         }
-                                        pageNum++;
                                     }
-                                    break;
+                                    pageNum++;
                                 }
+                                break;
                             }
                         }
+
                         if (result.CompliantPages.Any() || result.NonCompliantPages.Any() ||
                             result.NotAuditedPages.Any() || result.NotApplicablePages.Any()) break;
                     }

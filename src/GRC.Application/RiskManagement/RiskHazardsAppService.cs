@@ -709,7 +709,94 @@ namespace GRC.RiskManagement
 
         }
 
-         public async Task Delete(EntityDto input)
+        public async Task<ControlEffectivenessDto> GetControlForEffectiveness(int controlId)
+        {
+            var control = await _riskControlRepository.FirstOrDefaultAsync(controlId);
+            if (control == null)
+                throw new UserFriendlyException("Control not found");
+
+            return new ControlEffectivenessDto
+            {
+                ControlLimit = control.ControlLimit,
+                ControlName = control.ControlName,
+                ControlCategory = control.ControlCategory,
+                ControlType = control.ControlType,
+                ControlFrequency = control.ControlFrequency,
+                Responsibility = control.Responsibility,
+                AssessmentMode = control.AssessmentMode,
+                Question1Answer = control.Question1Answer,
+                Question2Answer = control.Question2Answer,
+                Question3Answer = control.Question3Answer,
+                Question4Answer = control.Question4Answer
+            };
+        }
+
+        public async Task<ControlEffectivenessDto> GetMitigationForEffectiveness(int mitigationId)
+        {
+            var mitigation = await _riskMitigationRepository.FirstOrDefaultAsync(mitigationId);
+            if (mitigation == null)
+                throw new UserFriendlyException("Mitigation not found");
+
+            return new ControlEffectivenessDto
+            {
+                ControlLimit = mitigation.ControlLimit,
+                ControlName = mitigation.ControlName,
+                ControlCategory = mitigation.ControlCategory,
+                ControlType = mitigation.ControlType,
+                ControlFrequency = mitigation.ControlFrequency,
+                Responsibility = mitigation.Responsibility,
+                AssessmentMode = mitigation.AssessmentMode,
+                Question1Answer = mitigation.Question1Answer,
+                Question2Answer = mitigation.Question2Answer,
+                Question3Answer = mitigation.Question3Answer,
+                Question4Answer = mitigation.Question4Answer
+            };
+        }
+
+        public async Task SaveControlEffectiveness(SaveEffectivenessInput input)
+        {
+            if (input.IsMitigation)
+            {
+                var mitigation = await _riskMitigationRepository.GetAsync((int)input.ControlId);
+                mitigation.ControlLimit = input.ControlLimit;
+                mitigation.ControlName = input.Description;
+                mitigation.ControlCategory = input.ControlCategory;
+                mitigation.ControlType = input.ControlType;
+                mitigation.ControlFrequency = input.ControlFrequency;
+                mitigation.Responsibility = input.Responsibility;
+                mitigation.AssessmentMode = input.AssessmentMode;
+                mitigation.Question1Answer = input.Question1Answer;
+                mitigation.Question2Answer = input.Question2Answer;
+                mitigation.Question3Answer = input.Question3Answer;
+                mitigation.Question4Answer = input.Question4Answer;
+                mitigation.MitigationEvalData = JsonConvert.SerializeObject(input);
+
+                await _riskMitigationRepository.UpdateAsync(mitigation);
+            }
+            else
+            {
+                var control = await _riskControlRepository.GetAsync((int)input.ControlId);
+                control.ControlLimit = input.ControlLimit;
+                control.ControlName = input.Description;
+                control.ControlCategory = input.ControlCategory;
+                control.ControlType = input.ControlType;
+                control.ControlFrequency = input.ControlFrequency;
+                control.Responsibility = input.Responsibility;
+                control.AssessmentMode = input.AssessmentMode;
+                control.Question1Answer = input.Question1Answer;
+                control.Question2Answer = input.Question2Answer;
+                control.Question3Answer = input.Question3Answer;
+                control.Question4Answer = input.Question4Answer;
+                control.ControlEvalData = JsonConvert.SerializeObject(input);
+
+                await _riskControlRepository.UpdateAsync(control);
+            }
+
+            await CurrentUnitOfWork.SaveChangesAsync();
+        }
+
+
+        public async Task Delete(EntityDto input)
          {
             await _riskHazardRepository.DeleteAsync(input.Id);
          }

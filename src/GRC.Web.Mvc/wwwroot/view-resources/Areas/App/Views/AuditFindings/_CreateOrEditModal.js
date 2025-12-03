@@ -49,6 +49,53 @@ Dropzone.options.myDropzone = false;
             });
         });
 
+        $(document).on('click focus', '.AIbutton', function (e) {
+            debugger;
+            //   abp.ui.setBusy();
+           
+            var standard = $("#standard option:selected").text(); 
+            var clause = $("#AuditFinding_Requirement").val();
+            var observation = $("#AuditFinding_Finding").val();
+         
+
+            startEventSource(standard, clause, observation);
+      
+
+
+
+
+        });
+
+        function startEventSource(standard, clause, observation) {
+            var source = new EventSource(abp.appPath + "App/AuditFindings/GetStatement?standard=" + standard + "&clause=" + clause + "&observation=" + observation);
+            source.onmessage = function (event) {
+                debugger;
+                if (event.data == "lengthC" || event.data == 'lengthC' || event.data == "stopC" || event.data == 'stopC') {
+                    source.close(); // stop retry  
+                }
+                if (event.data == ":") {
+                    CKEDITOR.instances['nCStatement'].insertHtml(event.data);
+                    CKEDITOR.instances['nCStatement'].insertHtml("<br>");
+                } else if (event.data.indexOf("Recomme") != -1) {
+                    CKEDITOR.instances['nCStatement'].insertHtml("<br>");
+                    CKEDITOR.instances['nCStatement'].insertHtml("<br>");
+                    CKEDITOR.instances['nCStatement'].insertHtml(event.data);
+                } else if ($.isNumeric(event.data)) {
+                    CKEDITOR.instances['nCStatement'].insertHtml("<br>");
+                    CKEDITOR.instances['nCStatement'].insertHtml(event.data);
+                } else if (event.data == "lengthC" || event.data == 'lengthC' || event.data == "stopC" || event.data == 'stopC') {
+                    // Do nothing, as the source will be closed  
+                } else {
+                    CKEDITOR.instances['nCStatement'].insertHtml(event.data);
+                }
+            }
+        }
+
+
+
+
+
+
         $('.dropzone').each(function (i, el) {
             const name = 'g_' + el.id
             if (el.id != "kt_inbox_compose_attachments") {
@@ -172,6 +219,13 @@ Dropzone.options.myDropzone = false;
                    var isReport=  $('#isReportRefresh').val();
 
             _modalManager.setBusy(true);
+
+            // IMPORTANT: Extract CKEditor content before creating FormData
+            // CKEditor doesn't automatically update the textarea, so we must do it manually
+            if (CKEDITOR.instances['nCStatement']) {
+                var ncStatementContent = CKEDITOR.instances['nCStatement'].getData();
+                $('#nCStatement').val(ncStatementContent);
+            }
 
             let Form = new FormData($('form[name=AuditFindingInformationsForm]')[0]);
 
