@@ -47,7 +47,10 @@ namespace GRC.BCM.Dtos
 
         public List<string> PeopleTableHeaders { get; set; }
         public List<Dictionary<string, object>> PeopleTableRows { get; set; }
+
         public virtual string ResourcesJson { get; set; }
+        public RootDto ResourceRoot { get; set; }
+
 
     }
 

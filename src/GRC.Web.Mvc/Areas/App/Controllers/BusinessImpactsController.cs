@@ -248,6 +248,8 @@ namespace GRC.Web.Areas.App.Controllers
             var Team = getBusinessImpactForEditOutput.BusinessImpact.Teams != null ? getBusinessImpactForEditOutput.BusinessImpact.Teams.Split(',').Select(item => { int.TryParse(item, out int id); return id; }).ToArray() : null;
             long[] departemnt = getBusinessImpactForEditOutput.BusinessImpact.Teams != null ? getBusinessImpactForEditOutput.BusinessImpact.OrganizationUnits.Split(',').Select(item => { long.TryParse(item, out long id); return id; }).ToArray() : null;
             var biprocess =  await _businessImpactsAppService.GetAllDepartmentWithBIProcess(departemnt, null) ;
+            var obj = JsonConvert.DeserializeObject<DynamicFormRoot>(getBusinessImpactForEditOutput.BusinessImpact.DynamicJson);
+
            
 
             var teamDetails = await _bcPlansAppService.GetTeamDetails(Team);
@@ -260,7 +262,8 @@ namespace GRC.Web.Areas.App.Controllers
                 BusinessImpactTblTeamList = await _businessImpactsAppService.GetAllTblTeamForTableDropdown(),
                 Teams = getBusinessImpactForEditOutput.BusinessImpact.Teams != null ? getBusinessImpactForEditOutput.BusinessImpact.Teams.Split(',').Select(item => { int.TryParse(item, out int id); return id; }).ToArray() : null,
                 BusinessImpactTblTeamMemberList = teamDetails,
-                DepartmentWithBIProcesses = biprocess
+                DepartmentWithBIProcesses = biprocess,
+                DynamicJsonData = obj
             };
             var report = new BusinessImpactAnalysisReport();
             report.DataSource = new List<GetBusinessImpactViewReportDto> { viewModel };

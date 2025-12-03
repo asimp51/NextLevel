@@ -685,6 +685,11 @@ namespace GRC.BCM
                 }
 
                 // -------------------- PEOPLE / RESOURCES JSON --------------------
+                //string rsJson = proc.ResourcesJson
+                //                ?? proc.BIGenerals?.FirstOrDefault(bg =>
+                //                       !string.IsNullOrWhiteSpace(bg.ResourcesJson))
+                //                   ?.ResourcesJson;
+                //proc.ResourceRoot = JsonConvert.DeserializeObject<RootDto>(rsJson);
                 try
                 {
                     string rsJson = proc.ResourcesJson
