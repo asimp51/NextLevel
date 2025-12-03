@@ -18,5 +18,7 @@ namespace GRC.Web.Areas.App.DataSources
 
         public List<ObjectiveTblTeamLookupTableDto> BusinessImpactTblTeamList { get; set; }
         public List<TeamDetailDto> BusinessImpactTblTeamMemberList { get; set; }
+        public List<BIProcessGroupDto> DepartmentWithBIProcesses { get; set; }
+        public DynamicFormRoot DynamicJsonData { get; set; }
     }
 }

@@ -7,6 +7,7 @@ using GRC.Authorization;
 using GRC.BCM;
 using GRC.BCM.Dtos;
 using GRC.Inspection.Dtos;
+using GRC.Organizations.Dto;
 using GRC.TrainingManagement.Dtos;
 using GRC.Web.Areas.App.Models.BIProcesses;
 using GRC.Web.Areas.App.Models.BusinessImpacts;
@@ -14,6 +15,7 @@ using GRC.Web.Areas.App.Models.Incidents;
 using GRC.Web.Areas.App.PredefinedReports;
 using GRC.Web.Controllers;
 using Microsoft.AspNetCore.Mvc;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -245,9 +247,13 @@ namespace GRC.Web.Areas.App.Controllers
             getBusinessImpactForEditOutput = await _businessImpactsAppService.GetBusinessImpactForEdit(new EntityDto { Id = (int)id });
             var Team = getBusinessImpactForEditOutput.BusinessImpact.Teams != null ? getBusinessImpactForEditOutput.BusinessImpact.Teams.Split(',').Select(item => { int.TryParse(item, out int id); return id; }).ToArray() : null;
             long[] departemnt = getBusinessImpactForEditOutput.BusinessImpact.Teams != null ? getBusinessImpactForEditOutput.BusinessImpact.OrganizationUnits.Split(',').Select(item => { long.TryParse(item, out long id); return id; }).ToArray() : null;
-            var biprocess = new List<GetBIProcessForEditOutput> { await _biProcessesAppService.GetAllBIProcess(departemnt, null) };
+            var biprocess =  await _businessImpactsAppService.GetAllDepartmentWithBIProcess(departemnt, null) ;
+            var obj = JsonConvert.DeserializeObject<DynamicFormRoot>(getBusinessImpactForEditOutput.BusinessImpact.DynamicJson);
+
+           
 
             var teamDetails = await _bcPlansAppService.GetTeamDetails(Team);
+
             var viewModel = new GetBusinessImpactViewReportDto()
             {
                 BusinessImpact = getBusinessImpactForEditOutput.BusinessImpact,
@@ -256,7 +262,8 @@ namespace GRC.Web.Areas.App.Controllers
                 BusinessImpactTblTeamList = await _businessImpactsAppService.GetAllTblTeamForTableDropdown(),
                 Teams = getBusinessImpactForEditOutput.BusinessImpact.Teams != null ? getBusinessImpactForEditOutput.BusinessImpact.Teams.Split(',').Select(item => { int.TryParse(item, out int id); return id; }).ToArray() : null,
                 BusinessImpactTblTeamMemberList = teamDetails,
-                BIProcesses = biprocess
+                DepartmentWithBIProcesses = biprocess,
+                DynamicJsonData = obj
             };
             var report = new BusinessImpactAnalysisReport();
             report.DataSource = new List<GetBusinessImpactViewReportDto> { viewModel };

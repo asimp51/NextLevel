@@ -40,6 +40,18 @@ namespace GRC.BCM.Dtos
         
         // Vendor list property for external dependencies
         public int[] VendorsList { get; set; }
+        public List<DependencyMatrix> DownstreamDependencies { get; set; } = new List<DependencyMatrix>();
+        public List<DependencyMatrix> UpstreamDependencies { get; set; } = new List<DependencyMatrix>();
+        public List<PeopleSubcategory> PeopleSubcategories { get; set; }
+        public List<PeopleCustomColumnHeader> PeopleCustomColumnHeaders { get; set; }
+
+        public List<string> PeopleTableHeaders { get; set; }
+        public List<Dictionary<string, object>> PeopleTableRows { get; set; }
+
+        public virtual string ResourcesJson { get; set; }
+        public RootDto ResourceRoot { get; set; }
+
+
     }
 
 

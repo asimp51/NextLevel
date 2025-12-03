@@ -559,6 +559,7 @@
 
                                     // Function to create table headers
                                     function createTableHeaders(headers) {
+                                        debugger
                                         const tableHeader = document.getElementById('tableHeader');
                                         const headerRow = document.createElement('tr');
                                          const th = document.createElement('th');
@@ -635,6 +636,7 @@
 
                                     // Function to create table rows
                                     function createTableRows(data) {
+                                        debugger;
                                         console.log('Creating table rows with data:', data);
                                         const tableBody = document.getElementById('tableBody');
                                         tableBody.innerHTML = '';
@@ -760,7 +762,7 @@
 
                                     console.log('Impact Matrix Data Source:', useExistingMatrix ? 'Existing BIGeneral.ImpactMatrix' : 'Generated from BC Matrix');
                                     console.log('Matrix data:', data);
-
+                                    debugger;
                                     // Initialize the table with headers and data from ViewBag
                                     createTableHeaders(headers);
                                     createTableRows(data);
@@ -785,6 +787,7 @@
                                     
                                     // Auto-populate RTO field based on matching colors in matrix
                                     function updateRTOFieldFromTable() {
+                                        debugger;
                                         if (rtoInfo.HasRTO) {
                                             const rtoColor = colorMapping[rtoInfo.Score];
                                             const rtoInputField = document.getElementById('BIGeneral_MinimumLevel');
@@ -855,6 +858,7 @@
 
                                     // Function to load resources from JSON data (edit mode)
                                     function loadResourcesFromJson() {
+                                        debugger;
                                         try {
                                             // Debug logging
                                             console.log('Edit Mode - Loading resources from JSON');
@@ -944,6 +948,7 @@
 
                                     // Function to load resources from subcategories (new mode)
                                     function loadResourcesFromSubcategories() {
+                                     debugger;
                                         $('.resource-table').each(function() {
                                             var resourceCategory = $(this).data('resource-category');
                                             var tableId = $(this).attr('id');
@@ -2535,6 +2540,7 @@
             
             // Function to restore downstream dependencies without clearing dropdown selections
             function restoreDownstreamDependencies(dependencies) {
+                debugger;
                 if (!dependencies || dependencies.length === 0) return;
                 
                 window.isRestoringDependencies = true;
@@ -2626,6 +2632,7 @@
 
             // Function to load and populate upstream dependencies from JSON
             function loadUpstreamDependencies(jsonData) {
+                debugger;
                 if (!jsonData) {
                     console.log('loadUpstreamDependencies: No JSON data provided');
                     return;
@@ -2880,11 +2887,12 @@
 
             // Function to load and populate downstream dependencies from JSON
             function loadDownstreamDependencies(jsonData) {
+                debugger;
                 if (!jsonData) {
                     console.log('loadDownstreamDependencies: No JSON data provided');
                     return;
                 }
-                
+                debugger;
                 console.log('loadDownstreamDependencies: Starting to load data');
                 console.log('JSON Data:', jsonData);
                 

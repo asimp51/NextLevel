@@ -710,8 +710,9 @@
             // xrTableCell11
             // 
             this.xrTableCell11.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "IIF([Task].[Status] = \'1\', \'New\',\n    [Task].[Status] = \'2\', \'In Progress\', \n    " +
-                    "[Task].[Status] = \'3\', \'On Hold\',\n    [Task].[Status] = \'4\', \'Complete\',\'\')\n\n")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "IIF([Task].[Status] = \'1\', \'New\',\nIIF([Task].[Status] = \'2\', \'In Progress\', \nIIF(" +
+                    "[Task].[Status] = \'3\', \'On Hold\',\nIIF([Task].[Status] = \'4\', \'Complete\',\nIIF([Ta" +
+                    "sk].[Status] = \'5\', \'OverDue\',\'\')))))\n\n")});
             this.xrTableCell11.Multiline = true;
             this.xrTableCell11.Name = "xrTableCell11";
             // 
