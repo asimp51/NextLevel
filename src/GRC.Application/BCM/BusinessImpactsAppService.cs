@@ -550,72 +550,148 @@ namespace GRC.BCM
                 //                       !string.IsNullOrWhiteSpace(bg.ResourcesJson))
                 //                   ?.ResourcesJson;
                 //proc.ResourceRoot = JsonConvert.DeserializeObject<RootDto>(rsJson);
+                proc.DynamicTables = new List<DynamicSectionTable>();
+
+                string json = proc.ResourcesJson
+                            ?? proc.BIGenerals?.FirstOrDefault(bg =>
+                                   !string.IsNullOrWhiteSpace(bg.ResourcesJson))
+                               ?.ResourcesJson;
+
+                if (string.IsNullOrWhiteSpace(json))
+                    continue;
+
+                Dictionary<string, DynamicSection> sections;
+
                 try
                 {
-                    string rsJson = proc.ResourcesJson
-                                ?? proc.BIGenerals?.FirstOrDefault(bg =>
-                                       !string.IsNullOrWhiteSpace(bg.ResourcesJson))
-                                   ?.ResourcesJson;
-
-                    if (string.IsNullOrWhiteSpace(rsJson))
-                        throw new Exception("People/Resources JSON not found");
-
-                    var obj = JsonConvert.DeserializeObject<PeopleJsonRoot>(rsJson);
-
-                    var subcategories = obj?.People?.Subcategories ?? new List<PeopleSubcategory>();
-                    var customColumns = obj?.People?.CustomColumnHeaders ?? new List<PeopleCustomColumnHeader>();
-
-                    proc.PeopleSubcategories = subcategories;
-                    proc.PeopleCustomColumnHeaders = customColumns;
-
-                    // -------------------- BUILD HEADERS --------------------
-                    var headers = new List<string> { "Name", "NormalBusiness" };
-
-                    var criticalityHeaders = subcategories
-                        .SelectMany(s => s.Criticalities ?? new List<string>())
-                        .Distinct()
-                        .ToList();
-
-                    headers.AddRange(criticalityHeaders); // ZXC, XC, etc.
-                    headers.AddRange(customColumns.Select(c => c.Name)); // abc, etc.
-
-                    proc.PeopleTableHeaders = headers;
-
-                    // -------------------- BUILD ROWS (In Same Header Order) --------------------
-                    proc.PeopleTableRows = new List<Dictionary<string, object>>();
-
-                    foreach (var sub in subcategories)
-                    {
-                        var row = new Dictionary<string, object>();
-
-                        foreach (var header in headers)
-                        {
-                            if (header == "Name")
-                                row[header] = sub.Name;
-
-                            else if (header == "NormalBusiness")
-                                row[header] = sub.NormalBusiness;
-
-                            else if (sub.Criticalities != null && sub.Criticalities.Contains(header))
-                                row[header] = header;  // show value (ZXC, XC)
-
-                            else if (sub.CustomColumns != null && sub.CustomColumns.ContainsKey(header))
-                                row[header] = sub.CustomColumns[header];
-
-                            else
-                                row[header] = "";   // blank if not available
-                        }
-
-                        proc.PeopleTableRows.Add(row);
-                    }
+                    sections = JsonConvert.DeserializeObject<Dictionary<string, DynamicSection>>(json);
                 }
                 catch
                 {
-                    proc.PeopleSubcategories = new List<PeopleSubcategory>();
-                    proc.PeopleCustomColumnHeaders = new List<PeopleCustomColumnHeader>();
-                    proc.PeopleTableHeaders = new List<string>();
-                    proc.PeopleTableRows = new List<Dictionary<string, object>>();
+                    continue;
                 }
+
+                /* ---------------------------------------------------------------
+                   BUILD DYNAMIC TABLES FOR EACH SECTION
+                ----------------------------------------------------------------*/
+                foreach (var sectionName in sections.Keys)
+                {
+                    var sec = sections[sectionName];
+
+                    var table = new DynamicSectionTable
+                    {
+                        SectionName = sectionName,
+                        Headers = new List<string>(),
+                        Rows = new List<Dictionary<string, object>>()
+                    };
+
+                    // Fixed required headers
+                    table.Headers.Add("Name");
+                    table.Headers.Add("NormalBusiness");
+
+                    foreach (var sub in sec.Subcategories)
+                    {
+                        var row = new Dictionary<string, object>();
+
+                        row["Name"] = sub.Name;
+                        row["NormalBusiness"] = sub.NormalBusiness;
+
+                        /* ---------------- CRITICALITIES (Dynamic) ---------------- */
+                        if (sub.Criticalities != null)
+                        {
+                            for (int i = 0; i < sub.Criticalities.Count; i++)
+                            {
+                                string col = $"criticalities{i + 1}";
+                                row[col] = sub.Criticalities[i];
+
+                                if (!table.Headers.Contains(col))
+                                    table.Headers.Add(col);
+                            }
+                        }
+
+                        /* ---------------- CUSTOM COLUMNS (Dynamic) -------------- */
+                        if (sub.CustomColumns != null)
+                        {
+                            foreach (var kv in sub.CustomColumns)
+                            {
+                                row[kv.Key] = kv.Value;
+
+                                if (!table.Headers.Contains(kv.Key))
+                                    table.Headers.Add(kv.Key);
+                            }
+                        }
+
+                        table.Rows.Add(row);
+                    }
+
+                    proc.DynamicTables.Add(table);
+                }
+                //try
+                //{
+                //    string rsJson = proc.ResourcesJson
+                //                ?? proc.BIGenerals?.FirstOrDefault(bg =>
+                //                       !string.IsNullOrWhiteSpace(bg.ResourcesJson))
+                //                   ?.ResourcesJson;
+
+                //    if (string.IsNullOrWhiteSpace(rsJson))
+                //        throw new Exception("People/Resources JSON not found");
+
+                //    var obj = JsonConvert.DeserializeObject<PeopleJsonRoot>(rsJson);
+
+                //    var subcategories = obj?.People?.Subcategories ?? new List<PeopleSubcategory>();
+                //    var customColumns = obj?.People?.CustomColumnHeaders ?? new List<PeopleCustomColumnHeader>();
+
+                //    proc.PeopleSubcategories = subcategories;
+                //    proc.PeopleCustomColumnHeaders = customColumns;
+
+                //    // -------------------- BUILD HEADERS --------------------
+                //    var headers = new List<string> { "Name", "NormalBusiness" };
+
+                //    var criticalityHeaders = subcategories
+                //        .SelectMany(s => s.Criticalities ?? new List<string>())
+                //        .Distinct()
+                //        .ToList();
+
+                //    headers.AddRange(criticalityHeaders); // ZXC, XC, etc.
+                //    headers.AddRange(customColumns.Select(c => c.Name)); // abc, etc.
+
+                //    proc.PeopleTableHeaders = headers;
+
+                //    // -------------------- BUILD ROWS (In Same Header Order) --------------------
+                //    proc.PeopleTableRows = new List<Dictionary<string, object>>();
+
+                //    foreach (var sub in subcategories)
+                //    {
+                //        var row = new Dictionary<string, object>();
+
+                //        foreach (var header in headers)
+                //        {
+                //            if (header == "Name")
+                //                row[header] = sub.Name;
+
+                //            else if (header == "NormalBusiness")
+                //                row[header] = sub.NormalBusiness;
+
+                //            else if (sub.Criticalities != null && sub.Criticalities.Contains(header))
+                //                row[header] = header;  // show value (ZXC, XC)
+
+                //            else if (sub.CustomColumns != null && sub.CustomColumns.ContainsKey(header))
+                //                row[header] = sub.CustomColumns[header];
+
+                //            else
+                //                row[header] = "";   // blank if not available
+                //        }
+
+                //        proc.PeopleTableRows.Add(row);
+                //    }
+                //}
+                //catch
+                //{
+                //    proc.PeopleSubcategories = new List<PeopleSubcategory>();
+                //    proc.PeopleCustomColumnHeaders = new List<PeopleCustomColumnHeader>();
+                //    proc.PeopleTableHeaders = new List<string>();
+                //    proc.PeopleTableRows = new List<Dictionary<string, object>>();
+                //}
             }
         }
 
