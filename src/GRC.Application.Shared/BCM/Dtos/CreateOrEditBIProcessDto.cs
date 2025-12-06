@@ -50,7 +50,8 @@ namespace GRC.BCM.Dtos
 
         public virtual string ResourcesJson { get; set; }
         public RootDto ResourceRoot { get; set; }
-
+        // Check resouece 
+        public List<DynamicSectionTable> DynamicTables { get; set; }
 
     }
 

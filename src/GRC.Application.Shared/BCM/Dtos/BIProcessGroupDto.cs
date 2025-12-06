@@ -105,5 +105,27 @@ namespace GRC.BCM.Dtos
         [JsonProperty("customColumns")]
         public Dictionary<string, string> CustomColumns { get; set; }
     }
+    /// check resource json
+    public class DynamicSection
+    {
+        [JsonProperty("subcategories")]
+        public List<DynamicSubCategory> Subcategories { get; set; }
+    }
+
+    public class DynamicSubCategory
+    {
+        public string Name { get; set; }
+        public string NormalBusiness { get; set; }
+        public List<string> Criticalities { get; set; }
+        public Dictionary<string, string> CustomColumns { get; set; }
+    }
+
+    public class DynamicSectionTable
+    {
+        public string SectionName { get; set; }
+        public List<string> Headers { get; set; }
+        public List<Dictionary<string, object>> Rows { get; set; }
+    }
+
 
 }
