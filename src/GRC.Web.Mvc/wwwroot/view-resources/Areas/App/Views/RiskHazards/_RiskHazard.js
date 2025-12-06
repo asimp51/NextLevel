@@ -1078,16 +1078,27 @@
                 $(document).on('click', '.evaluate-control-btn', function () {
                     var controlId = $(this).data('control-id');
                     var isMitigation = $(this).data('is-mitigation');
+                    var row = $(this).closest('[data-repeater-item]');
+
+                    // Get description from textarea for new controls (controlId = 0)
+                    var description = row.find('textarea[name="description"]').val();
 
                     // Load modal from server
                     $.ajax({
                         url: '/App/RiskHazards/GetControlEffectivenessModal',
                         type: 'GET',
-                        data: { controlId: controlId, isMitigation: isMitigation },
+                        data: {
+                            controlId: controlId,
+                            isMitigation: isMitigation,
+                            description: description  // Pass description for modal
+                        },
                         success: function (html) {
                             // Inject modal HTML into body
                             $('#controlEffectivenessModalContainer').remove();
                             $('body').append('<div id="controlEffectivenessModalContainer">' + html + '</div>');
+
+                            // Store row reference for save function
+                            $('#controlEffectivenessModal').data('sourceRow', row);
 
                             // Open modal
                             $('#controlEffectivenessModal').modal('show');
@@ -1106,14 +1117,26 @@
                 $(document).on('click', '.evaluate-mitigation-btn', function () {
                     var controlId = $(this).data('control-id');
                     var isMitigation = $(this).data('is-mitigation');
+                    var row = $(this).closest('[data-repeater-item]');
+
+                    // Get description from textarea for new mitigations
+                    var description = row.find('textarea[name="description"]').val();
 
                     $.ajax({
                         url: '/App/RiskHazards/GetControlEffectivenessModal',
                         type: 'GET',
-                        data: { controlId: controlId, isMitigation: isMitigation },
+                        data: {
+                            controlId: controlId,
+                            isMitigation: isMitigation,
+                            description: description  // Pass description for modal
+                        },
                         success: function (html) {
                             $('#controlEffectivenessModalContainer').remove();
                             $('body').append('<div id="controlEffectivenessModalContainer">' + html + '</div>');
+
+                            // Store row reference for save function
+                            $('#controlEffectivenessModal').data('sourceRow', row);
+
                             $('#controlEffectivenessModal').modal('show');
                             self.init();
                         },
@@ -1315,51 +1338,52 @@
                     score = parseInt($('#totalScore').text());
                 }
 
+                // Get all form values
+                var controlName = $('#controlName').val();
+                var controlCategory = $('#controlCategory').val();
+                var controlType = $('#controlType').val();
+                var controlFrequency = $('#controlFrequency').val();
+
                 // Get responsibility from Syncfusion dropdown
                 var responsibilityTree = ej.base.getComponent(document.getElementById('responsibility'), 'dropdowntree');
-                var responsibilityValue = responsibilityTree ? responsibilityTree.value : null;
+                var responsibilityValue = responsibilityTree ? responsibilityTree.value[0] : null;
 
-                var inputData = {
-                    controlId: controlId,
-                    isMitigation: isMitigation,
-                    controlLimit: score,
-                    controlName: $('#controlName').val(),
-                    controlCategory: $('#controlCategory').val(),
-                    controlType: $('#controlType').val(),
-                    controlFrequency: $('#controlFrequency').val(),
-                    responsibility: responsibilityValue,
-                    assessmentMode: assessmentMode,
-                    question1Answer: $('[data-question="1"]').val() || '0',
-                    question2Answer: $('[data-question="2"]').val() || '0',
-                    question3Answer: $('[data-question="3"]').val() || '0',
-                    question4Answer: $('[data-question="4"]').val() || '0'
-                };
+                // Get the source row that was stored when modal opened
+                var row = $('#controlEffectivenessModal').data('sourceRow');
 
-                $.ajax({
-                    url: '/App/RiskHazards/SaveControlEffectiveness',
-                    type: 'POST',
-                    contentType: 'application/json',
-                    data: JSON.stringify(inputData),
-                    success: function (result) {
-                        if (result.success) {
-                            // Update badge
-                            var badgeColor = score == 4 ? 'success' : score == 3 ? 'warning' : score == 2 ? 'orange' : 'danger';
-                            var ratingText = score == 4 ? 'Strong' : score == 3 ? 'Moderate' : score == 2 ? 'Weak' : 'Ineffective';
+                // UPDATE HIDDEN FIELDS in the repeater row
+                row.find('.control-effectiveness-controlname').val(controlName);
+                row.find('.control-effectiveness-category').val(controlCategory);
+                row.find('.control-effectiveness-type').val(controlType);
+                row.find('.control-effectiveness-frequency').val(controlFrequency);
+                row.find('.control-effectiveness-responsibility').val(responsibilityValue);
+                row.find('.control-effectiveness-assessmentmode').val(assessmentMode);
+                row.find('.control-effectiveness-q1').val($('[data-question="1"]').val() || '0');
+                row.find('.control-effectiveness-q2').val($('[data-question="2"]').val() || '0');
+                row.find('.control-effectiveness-q3').val($('[data-question="3"]').val() || '0');
+                row.find('.control-effectiveness-q4').val($('[data-question="4"]').val() || '0');
+                row.find('.control-effectiveness-limit').val(score);
 
-                            $('#effectivenessBadge_' + controlId).html(
-                                '<span class="badge badge-' + badgeColor + '" style="font-size: 0.85rem; padding: 0.4rem 0.6rem;">' +
-                                ratingText + ' (' + score + '/4)</span>'
-                            );
+                // UPDATE BADGE in UI
+                var badgeColor = score == 4 ? 'success' : score == 3 ? 'warning' : score == 2 ? 'orange' : 'danger';
+                var ratingText = score == 4 ? 'Strong' : score == 3 ? 'Moderate' : score == 2 ? 'Weak' : 'Ineffective';
 
-                            // Recalculate CT
-                            self.recalculateCT();
+                var badgeHtml = '<span class="badge badge-' + badgeColor + '" style="font-size: 0.85rem; padding: 0.4rem 0.6rem;">' +
+                                ratingText + ' (' + score + '/4)</span>';
 
-                            // Close modal
-                            $('#controlEffectivenessModal').modal('hide');
-                            abp.notify.success('Effectiveness evaluation saved');
-                        }
-                    }
-                });
+                // Update badge (works for both ID-based and class-based badges)
+                if (controlId && controlId !== '0') {
+                    $('#effectivenessBadge_' + controlId).html(badgeHtml);
+                } else {
+                    row.find('.effectivenessBadge').html(badgeHtml);
+                }
+
+                // Update ExistingControl with weakest control
+                self.updateExistingControl();
+
+                // Close modal
+                $('#controlEffectivenessModal').modal('hide');
+                abp.notify.success('Effectiveness evaluation saved to form. Click Save button to persist.');
             },
 
 
@@ -1457,14 +1481,76 @@
             },
 
             /**
+             * Update ExistingControl field with weakest control rating
+             * Finds the minimum ControlLimit value from both existing controls and mitigations
+             * Displays weakest rating text with colored background
+             */
+            updateExistingControl: function() {
+                var weakestScore = 5; // Start with max + 1 to detect if any controls exist
+                var hasControls = false;
+
+                // Check all existing controls
+                $('[data-repeater-list="Repeated1"] [data-repeater-item]').each(function() {
+                    var score = parseInt($(this).find('.control-effectiveness-limit').val());
+                    if (score > 0) { // Only count evaluated controls
+                        hasControls = true;
+                        if (score < weakestScore) {
+                            weakestScore = score;
+                        }
+                    }
+                });
+
+                // Check all mitigation controls
+                $('#kt_repeater_3 [data-repeater-item]').each(function() {
+                    var score = parseInt($(this).find('.control-effectiveness-limit').val());
+                    if (score > 0) { // Only count evaluated controls
+                        hasControls = true;
+                        if (score < weakestScore) {
+                            weakestScore = score;
+                        }
+                    }
+                });
+
+                // Update display based on weakest control
+                var displayHtml = '';
+                if (!hasControls || weakestScore === 5) {
+                    // No controls evaluated
+                    displayHtml = '<span class="badge badge-secondary" style="font-size: 1.2rem; padding: 0.5rem 1rem;">Not Evaluated</span>';
+                } else {
+                    // Map score to rating and color
+                    var ratingText = '';
+                    var bgColor = '';
+
+                    if (weakestScore === 4) {
+                        ratingText = 'Strong';
+                        bgColor = '#28a745'; // Green
+                    } else if (weakestScore === 3) {
+                        ratingText = 'Moderate';
+                        bgColor = '#ffc107'; // Yellow
+                    } else if (weakestScore === 2) {
+                        ratingText = 'Weak';
+                        bgColor = '#fd7e14'; // Orange
+                    } else if (weakestScore === 1) {
+                        ratingText = 'Ineffective';
+                        bgColor = '#dc3545'; // Red
+                    }
+
+                    displayHtml = '<span class="badge" style="background-color: ' + bgColor + '; color: white; font-size: 1.2rem; padding: 0.5rem 1rem;">' + ratingText + '</span>';
+                }
+
+                // Update the CT display (which we're repurposing for ExistingControl)
+                $('#CT').html(displayHtml);
+            },
+
+            /**
              * Initialize existing controls with their percentages on page load
              */
             initializeExistingData: function() {
                 var self = this;
 
-                // Calculate initial CT after short delay to ensure DOM is ready
+                // Update ExistingControl with weakest control after short delay to ensure DOM is ready
                 setTimeout(function() {
-                    self.recalculateCT();
+                    self.updateExistingControl();
                 }, 500);
             }
         }

@@ -19,6 +19,27 @@
 
 }
 <style>
+
+    /* Orange badge for Weak (2) effectiveness rating */
+.badge-orange {
+    background-color: #fd7e14 !important;
+    color: white;
+}
+
+/* Clickable effectiveness badge */
+.effectivenessBadge {
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.effectivenessBadge:hover {
+    transform: scale(1.05);
+    opacity: 0.9;
+}
+
+.effectivenessBadge:hover .badge {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
     .cke_bottom {
         display: none !important
     }
@@ -914,24 +935,23 @@
                     ctrlCount += Model.RiskHazard.Control.Count();
                     @foreach (var it in Model.RiskHazard.Control)
                     {
-                        @*  {
-                                                                if (it.ControlLimit == 3)
-                                                                {
-                                                                    ctrlScore += 33;
-                                                                }
-                                                                else if (it.ControlLimit == 2)
-                                                                {
-                                                                    ctrlScore += 66;
-
-                                                                }
-                                                                else if (it.ControlLimit == 1)
-                                                                {
-                                                                    ctrlScore += 100;
-
-                                                                }
-                                                            } *@
+                       
                         <div data-repeater-item="" class="mt-2">
                             <input type="hidden" id="ControlId" name="ControlId" value="@it.Id" />
+
+                            @* Hidden fields for effectiveness data *@
+                            <input type="hidden" class="control-effectiveness-controlname" name="controlName" value="@it.ControlName" />
+                            <input type="hidden" class="control-effectiveness-category" name="controlCategory" value="@it.ControlCategory" />
+                            <input type="hidden" class="control-effectiveness-type" name="controlType" value="@it.ControlType" />
+                            <input type="hidden" class="control-effectiveness-frequency" name="controlFrequency" value="@it.ControlFrequency" />
+                            <input type="hidden" class="control-effectiveness-responsibility" name="responsibility" value="@it.Responsibility" />
+                            <input type="hidden" class="control-effectiveness-assessmentmode" name="assessmentMode" value="@it.AssessmentMode" />
+                            <input type="hidden" class="control-effectiveness-q1" name="question1Answer" value="@(it.Question1Answer ?? "0")" />
+                            <input type="hidden" class="control-effectiveness-q2" name="question2Answer" value="@(it.Question2Answer ?? "0")" />
+                            <input type="hidden" class="control-effectiveness-q3" name="question3Answer" value="@(it.Question3Answer ?? "0")" />
+                            <input type="hidden" class="control-effectiveness-q4" name="question4Answer" value="@(it.Question4Answer ?? "0")" />
+                            <input type="hidden" class="control-effectiveness-limit" name="controlLimit" value="@(it.ControlLimit ?? 0)" />
+
                             <div class="form-row ctr">
 
                                 <div class="col-md-10">
@@ -945,7 +965,7 @@
                                                     </span>
                                                 </span>
                                             </div>
-                                            <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" id="Description" type="text" name="description">@it.Description</textarea>
+                                            <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" id="description" type="text" name="description">@it.Description</textarea>
                                             <div class="input-group-append" id="@it.Id" data-repeater-delete="">
                                                 <span class="input-group-text bg-transparent border-left-0">
                                                     <i class="fal fa-trash"></i>
@@ -956,27 +976,39 @@
                                     </div>
                                 </div>
                                 <div class="col-md-2">
-                                    <div class="d-flex flex-wrap js-update-hdr-color radiobx">
+                                     @* Effectiveness Display (Clickable Badge) *@
+                                     <div class="d-flex align-items-center justify-content-center" style="height: 100%;">
+                                         @* Clickable Effectiveness Badge *@
+                                         <div id="effectivenessBadge_@it.Id" class="effectivenessBadge evaluate-control-btn"
+                                              data-control-id="@it.Id"
+                                              data-is-mitigation="false">
+                                             @{
+                                                 var ratingText = "";
+                                                 var score = 0;
+                                                 var badgeColor = "";
 
-                                        <div class="col-md-2 custom-control custom-radio radio radiobtn cl1" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Weak (33%): The control is implemented but has significant deficiencies. It provides a minimal reduction in risk but is not reliable or consistent.">
-                                            <input type="radio" id="customRadio1@(it.Id)" name="controlLimit" value="3" data-Id="@Model.RiskHazard.Id" class="custom-control-input ctrl" @Html.Raw(it.ControlLimit == 3 ? "checked=\"checked\"" : "")>
-                                            <label class="custom-control-label" for="customRadio1@(it.Id)"></label>
-                                        </div>
+                                                 // 4-level system: 4=Strong, 3=Moderate, 2=Weak, 1=Ineffective
+                                                 if (it.ControlLimit == 4) { ratingText = "Strong"; score = 4; badgeColor = "success"; }
+                                                 else if (it.ControlLimit == 3) { ratingText = "Moderate"; score = 3; badgeColor = "warning"; }
+                                                 else if (it.ControlLimit == 2) { ratingText = "Weak"; score = 2; badgeColor = "orange"; }
+                                                 else if (it.ControlLimit == 1) { ratingText = "Ineffective"; score = 1; badgeColor = "danger"; }
 
-                                        <div class="col-md-2 custom-control custom-radio radio radiobtn cl2" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Satisfactory (66%): The control is in place and functioning as intended most of the time. It reduces risk to a considerable extent but may have minor shortcomings.">
-                                            <input type="radio" id="customRadio2@(it.Id)" name="controlLimit" value="2" data-Id="@Model.RiskHazard.Id" class="custom-control-input ctrl" @Html.Raw(it.ControlLimit == 2 ? "checked=\"checked\"" : "")>
-                                            <label class="custom-control-label" for="customRadio2@(it.Id)"></label>
-                                        </div>
-
-
-                                        <div class="col-md-2 custom-control custom-radio radio radiobtn cl3" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Strong (100%): The control is fully implemented, operates as designed, and consistently manages the risk effectively with no known deficiencies.">
-                                            <input type="radio" id="customRadio3@(it.Id)" name="controlLimit" value="1" data-Id="@Model.RiskHazard.Id" class="custom-control-input ctrl" @Html.Raw(it.ControlLimit == 1 ? "checked=\"checked\"" : "")>
-                                            <label class="custom-control-label" for="customRadio3@(it.Id)"></label>
-                                        </div>
-                                    </div>
-
-                                </div>
-
+                                                 if (!string.IsNullOrEmpty(ratingText))
+                                                 {
+                                                     <span class="badge badge-@badgeColor" style="font-size: 0.85rem; padding: 0.4rem 0.6rem;">
+                                                         @ratingText 
+                                                     </span>
+                                                 }
+                                                 else
+                                                 {
+                                                     <span class="badge badge-secondary" style="font-size: 0.85rem; padding: 0.4rem 0.6rem;">
+                                                         Not Evaluated
+                                                     </span>
+                                                 }
+                                             }
+                                         </div>
+                                     </div>
+                                 </div>                   
                             </div>
                         </div>
 
@@ -1155,6 +1187,20 @@
                 {
                     <div data-repeater-item="" class="mt-2">
                         <input type="hidden" id="ControldId" name="ControlId" value="" />
+
+                        @* Hidden fields for effectiveness data *@
+                        <input type="hidden" class="control-effectiveness-controlname" name="controlName" value="" />
+                        <input type="hidden" class="control-effectiveness-category" name="controlCategory" value="" />
+                        <input type="hidden" class="control-effectiveness-type" name="controlType" value="" />
+                        <input type="hidden" class="control-effectiveness-frequency" name="controlFrequency" value="" />
+                        <input type="hidden" class="control-effectiveness-responsibility" name="responsibility" value="" />
+                        <input type="hidden" class="control-effectiveness-assessmentmode" name="assessmentMode" value="" />
+                        <input type="hidden" class="control-effectiveness-q1" name="question1Answer" value="0" />
+                        <input type="hidden" class="control-effectiveness-q2" name="question2Answer" value="0" />
+                        <input type="hidden" class="control-effectiveness-q3" name="question3Answer" value="0" />
+                        <input type="hidden" class="control-effectiveness-q4" name="question4Answer" value="0" />
+                        <input type="hidden" class="control-effectiveness-limit" name="controlLimit" value="0" />
+
                         <div class="form-row ctr">
 
                             <div class="col-md-10">
@@ -1168,7 +1214,7 @@
                                                 </span>
                                             </span>
                                         </div>
-                                        <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" id="RiskHazard_Description" type="text" name="description"></textarea>
+                                        <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" id="description" type="text" name="description"></textarea>
                                         <div class="input-group-append" id="" data-repeater-delete="">
                                             <span class="input-group-text bg-transparent border-left-0">
                                                 <i class="fal fa-trash"></i>
@@ -1179,24 +1225,17 @@
                                 </div>
                             </div>
                             <div class="col-md-2">
-                                <div class="d-flex flex-wrap js-update-hdr-color radiobx">
-
-                                    <div class="col-md-2 custom-control custom-radio radio radiobtn cl1" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Weak (33%): The control is implemented but has significant deficiencies. It provides a minimal reduction in risk but is not reliable or consistent.">
-                                        <input type="radio" id="customRadio1" name="controlLimit" value="3" data-Id="@Model.RiskHazard.Id" class="custom-control-input ctrl">
-                                        <label class="custom-control-label" for="customRadio1"></label>
-                                    </div>
-
-                                    <div class="col-md-2 custom-control custom-radio radio radiobtn cl2" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Satisfactory (66%): The control is in place and functioning as intended most of the time. It reduces risk to a considerable extent but may have minor shortcomings.">
-                                        <input type="radio" id="customRadio2" name="controlLimit" value="2" data-Id="@Model.RiskHazard.Id" class="custom-control-input ctrl">
-                                        <label class="custom-control-label" for="customRadio2"></label>
-                                    </div>
-
-                                    <div class="col-md-2 custom-control custom-radio radio radiobtn cl3" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Strong (100%): The control is fully implemented, operates as designed, and consistently manages the risk effectively with no known deficiencies.">
-                                        <input type="radio" id="customRadio3" name="controlLimit" value="1" data-Id="@Model.RiskHazard.Id" class="custom-control-input ctrl">
-                                        <label class="custom-control-label" for="customRadio3"></label>
+                                @* Effectiveness Display (Clickable Badge) for NEW Controls *@
+                                <div class="d-flex align-items-center justify-content-center" style="height: 100%;">
+                                    @* Clickable Effectiveness Badge *@
+                                    <div class="effectivenessBadge evaluate-control-btn"
+                                         data-control-id="0"
+                                         data-is-mitigation="false">
+                                        <span class="badge badge-secondary" style="font-size: 0.85rem; padding: 0.4rem 0.6rem;">
+                                            Not Evaluated
+                                        </span>
                                     </div>
                                 </div>
-
                             </div>
 
 
@@ -1400,24 +1439,23 @@
                     ctrlCount += Model.RiskHazard.Mitigation.Count();
                     @foreach (var it in Model.RiskHazard.Mitigation)
                     {
-                        @* {
-                                                        if (it.ControlLimit == 3)
-                                                        {
-                                                            ctrlScore += 33;
-                                                        }
-                                                        else if (it.ControlLimit == 2)
-                                                        {
-                                                            ctrlScore += 66;
-
-                                                        }
-                                                        else if (it.ControlLimit == 1)
-                                                        {
-                                                            ctrlScore += 100;
-
-                                                        }
-                                                    } *@
+      
                         <div data-repeater-item="">
                             <input type="hidden" id="MitigationId" name="MitigationId" value="@it.Id" />
+
+                            @* Hidden fields for effectiveness data *@
+                            <input type="hidden" class="control-effectiveness-controlname" name="controlName" value="@it.ControlName" />
+                            <input type="hidden" class="control-effectiveness-category" name="controlCategory" value="@it.ControlCategory" />
+                            <input type="hidden" class="control-effectiveness-type" name="controlType" value="@it.ControlType" />
+                            <input type="hidden" class="control-effectiveness-frequency" name="controlFrequency" value="@it.ControlFrequency" />
+                            <input type="hidden" class="control-effectiveness-responsibility" name="responsibility" value="@it.Responsibility" />
+                            <input type="hidden" class="control-effectiveness-assessmentmode" name="assessmentMode" value="@it.AssessmentMode" />
+                            <input type="hidden" class="control-effectiveness-q1" name="question1Answer" value="@(it.Question1Answer ?? "0")" />
+                            <input type="hidden" class="control-effectiveness-q2" name="question2Answer" value="@(it.Question2Answer ?? "0")" />
+                            <input type="hidden" class="control-effectiveness-q3" name="question3Answer" value="@(it.Question3Answer ?? "0")" />
+                            <input type="hidden" class="control-effectiveness-q4" name="question4Answer" value="@(it.Question4Answer ?? "0")" />
+                            <input type="hidden" class="control-effectiveness-limit" name="controlLimit" value="@(it.ControlLimit ?? 0)" />
+
                             <div class="form-row">
                                 <div class="col-md-2 mb-3">
                                     <div class="form-group">
@@ -1446,27 +1484,41 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-md-2">
-                                    <div class="d-flex flex-wrap js-update-hdr-color radiobx">
+                                                                <div class="col-md-2">
+                                    @* Effectiveness Display (Clickable Badge) for Existing Mitigations *@
+                                    <div class="d-flex align-items-center justify-content-center" style="height: 100%;">
+                                        @* Clickable Effectiveness Badge *@
+                                        <div id="effectivenessBadge_@it.Id" class="effectivenessBadge evaluate-control-btn"
+                                             data-control-id="@it.Id"
+                                             data-is-mitigation="true">
+                                            @{
+                                                var mitigationRatingText = "";
+                                                var mitigationScore = 0;
+                                                var mitigationBadgeColor = "";
 
-                                        <div class="col-md-2 custom-control custom-radio radio radiobtn cl1" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Weak (33%): The control is implemented but has significant deficiencies. It provides a minimal reduction in risk but is not reliable or consistent.">
-                                            <input type="radio" id="customRadio4@(it.Id)" name="controlLimit" value="3" data-Id="@Model.RiskHazard.Id" class="custom-control-input ctrl" @Html.Raw(it.ControlLimit == 3 ? "checked=\"checked\"" : "")>
-                                            <label class="custom-control-label" for="customRadio4@(it.Id)"></label>
-                                        </div>
+                                                // 4-level system: 4=Strong, 3=Moderate, 2=Weak, 1=Ineffective
+                                                if (it.ControlLimit == 4) { mitigationRatingText = "Strong"; mitigationScore = 4; mitigationBadgeColor = "success"; }
+                                                else if (it.ControlLimit == 3) { mitigationRatingText = "Moderate"; mitigationScore = 3; mitigationBadgeColor = "warning"; }
+                                                else if (it.ControlLimit == 2) { mitigationRatingText = "Weak"; mitigationScore = 2; mitigationBadgeColor = "orange"; }
+                                                else if (it.ControlLimit == 1) { mitigationRatingText = "Ineffective"; mitigationScore = 1; mitigationBadgeColor = "danger"; }
 
-                                        <div class="col-md-2 custom-control custom-radio radio radiobtn cl2" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Satisfactory (67%): The control is in place and functioning as intended most of the time. It reduces risk to a considerable extent but may have minor shortcomings.">
-                                            <input type="radio" id="customRadio5@(it.Id)" name="controlLimit" value="2" data-Id="@Model.RiskHazard.Id" class="custom-control-input ctrl" @Html.Raw(it.ControlLimit == 2 ? "checked=\"checked\"" : "")>
-                                            <label class="custom-control-label" for="customRadio5@(it.Id)"></label>
-                                        </div>
-
-
-                                        <div class="col-md-2 custom-control custom-radio radio radiobtn cl3" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Strong (100%): The control is fully implemented, operates as designed, and consistently manages the risk effectively with no known deficiencies.">
-                                            <input type="radio" id="customRadio6@(it.Id)" name="controlLimit" value="1" data-Id="@Model.RiskHazard.Id" class="custom-control-input ctrl" @Html.Raw(it.ControlLimit == 1 ? "checked=\"checked\"" : "")>
-                                            <label class="custom-control-label" for="customRadio6@(it.Id)"></label>
+                                                if (!string.IsNullOrEmpty(mitigationRatingText))
+                                                {
+                                                    <span class="badge badge-@mitigationBadgeColor" style="font-size: 0.85rem; padding: 0.4rem 0.6rem;">
+                                                        @mitigationRatingText 
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge badge-secondary" style="font-size: 0.85rem; padding: 0.4rem 0.6rem;">
+                                                        Not Evaluated
+                                                    </span>
+                                                }
+                                            }
                                         </div>
                                     </div>
-
                                 </div>
+
 
 
 
@@ -1654,6 +1706,20 @@
                 {
                     <div data-repeater-item="">
                         <input type="hidden" id="MitigationId" name="MitigationId" value="" />
+
+                        @* Hidden fields for effectiveness data *@
+                        <input type="hidden" class="control-effectiveness-controlname" name="controlName" value="" />
+                        <input type="hidden" class="control-effectiveness-category" name="controlCategory" value="" />
+                        <input type="hidden" class="control-effectiveness-type" name="controlType" value="" />
+                        <input type="hidden" class="control-effectiveness-frequency" name="controlFrequency" value="" />
+                        <input type="hidden" class="control-effectiveness-responsibility" name="responsibility" value="" />
+                        <input type="hidden" class="control-effectiveness-assessmentmode" name="assessmentMode" value="" />
+                        <input type="hidden" class="control-effectiveness-q1" name="question1Answer" value="0" />
+                        <input type="hidden" class="control-effectiveness-q2" name="question2Answer" value="0" />
+                        <input type="hidden" class="control-effectiveness-q3" name="question3Answer" value="0" />
+                        <input type="hidden" class="control-effectiveness-q4" name="question4Answer" value="0" />
+                        <input type="hidden" class="control-effectiveness-limit" name="controlLimit" value="0" />
+
                         <div class="form-row">
                             <div class="col-md-2 mb-3">
                                 <div class="form-group">
@@ -1681,30 +1747,24 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-md-2">
-                                <div class="d-flex flex-wrap js-update-hdr-color radiobx">
-
-                                    <div class="col-md-2 custom-control custom-radio radio radiobtn cl1" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Weak (33%): The control is implemented but has significant deficiencies. It provides a minimal reduction in risk but is not reliable or consistent.">
-                                        <input type="radio" id="customRadio4" name="controlLimit" value="3" data-Id="@Model.RiskHazard.Id" class="custom-control-input ctrl" @*@Html.Raw(it.ControlLimit == 3 ? "checked=\"checked\"" : "")*@>
-                                        <label class="custom-control-label" for="customRadio4"></label>
-                                    </div>
-
-                                    <div class="col-md-2 custom-control custom-radio radio radiobtn cl2" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Satisfactory (67%): The control is in place and functioning as intended most of the time. It reduces risk to a considerable extent but may have minor shortcomings.">
-                                        <input type="radio" id="customRadio5" name="controlLimit" value="2" data-Id="@Model.RiskHazard.Id" class="custom-control-input ctrl" @*@Html.Raw(it.ControlLimit == 2 ? "checked=\"checked\"" : "")*@>
-                                        <label class="custom-control-label" for="customRadio5"></label>
-                                    </div>
-
-
-                                    <div class="col-md-2 custom-control custom-radio radio radiobtn cl3" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Strong (100%): The control is fully implemented, operates as designed, and consistently manages the risk effectively with no known deficiencies.">
-                                        <input type="radio" id="customRadio6" name="controlLimit" value="1" data-Id="@Model.RiskHazard.Id" class="custom-control-input ctrl" @*@Html.Raw(it.ControlLimit == 1 ? "checked=\"checked\"" : "")*@>
-                                        <label class="custom-control-label" for="customRadio6"></label>
+                                                        <div class="col-md-2">
+                                @* Effectiveness Display (Clickable Badge) for NEW Mitigations *@
+                                <div class="d-flex align-items-center justify-content-center" style="height: 100%;">
+                                    @* Clickable Effectiveness Badge *@
+                                    <div class="effectivenessBadge evaluate-control-btn"
+                                         data-control-id="0"
+                                         data-is-mitigation="true">
+                                        <span class="badge badge-secondary" style="font-size: 0.85rem; padding: 0.4rem 0.6rem;">
+                                            Not Evaluated
+                                        </span>
                                     </div>
                                 </div>
+                            </div>
+
 
                             </div>
 
                         </div>
-                    </div>
 
                     <script>
                             $('#kt_repeater_3').repeater({
@@ -1932,7 +1992,7 @@ else
                     </div>*@
                     <div class="col-md-12">
                         <div id="MCR" class="@(Model.RiskHazard.CurrentRiskRatingColor == null ? "" : "d-flex flex-wrap js-update-hdr-color")" @(Model.RiskHazard.CurrentRiskRatingColor == null ? "style=display:none" : "")>
-                            <a href="javascript:void(0);" class="border btn d-inline-block width-6 height-4 p-0 ml-1 mr-1  has-popover" id="RTa" @(Model.RiskHazard.RiskTypeId != null ? "" : "style=display:none")>
+                            <a href="javascript:void(0);" class="border btn d-inline-block height-4 p-0 ml-1 mr-1  has-popover" id="RTa" @(Model.RiskHazard.RiskTypeId != null ? "" : "style=display:none")>
                                 <img id="RTimg" src="~/Images/@(Model.RiskTypeTitle).png" width="40px" />
                             </a>
 
@@ -1954,13 +2014,73 @@ else
                             </a>
 
 
-                            <a href="javascript:void(0);" class="border btn d-inline-block width-6 height-4 p-0 ml-1" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Ineffective (0%): The control is non-existent or does not perform its intended function at all. No reduction in risk is achieved.
-            Weak (33%): The control is implemented but has significant deficiencies. It provides a minimal reduction in risk but is not reliable or consistent.
-            Satisfactory (67%): The control is in place and functioning as intended most of the time. It reduces risk to a considerable extent but may have minor shortcomings.
-            Strong (100%): The control is fully implemented, operates as designed, and consistently manages the risk effectively with no known deficiencies.">
-                                <p class="mt-2"><strong id="CT" style="font-weight:500;font-size:1.2em">@Model.RiskHazard.Progress %</strong></p>
+                            <a href="javascript:void(0);" id="ctDashboardBtn" class="effectivenessBadge btn d-inline-block height-4 p-0 ml-1" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Overall Control Effectiveness shows the weakest control rating among all existing and mitigation controls. Click to view detailed dashboard.
+            Strong (4): All controls are fully effective
+            Moderate (3): Weakest control is moderately effective
+            Weak (2): At least one control is weak
+            Ineffective (1): At least one control is ineffective">
+                                <p class="mt-2"><strong id="CT" style="font-weight:500;font-size:1.2em">
+                                    @{
+                                        var weakestScore = 5;
+                                        var hasControls = false;
+
+                                        // Check existing controls
+                                        if (Model.RiskHazard.Control != null && Model.RiskHazard.Control.Any())
+                                        {
+                                            foreach (var ctrl in Model.RiskHazard.Control)
+                                            {
+                                                if (ctrl.ControlLimit.HasValue && ctrl.ControlLimit.Value > 0)
+                                                {
+                                                    hasControls = true;
+                                                    if (ctrl.ControlLimit.Value < weakestScore)
+                                                    {
+                                                        weakestScore = ctrl.ControlLimit.Value;
+                                                    }
+                                                }
+                                            }
+                                        }
+
+                                        // Check mitigation controls
+                                        if (Model.RiskHazard.Mitigation != null && Model.RiskHazard.Mitigation.Any())
+                                        {
+                                            foreach (var mit in Model.RiskHazard.Mitigation)
+                                            {
+                                                if (mit.ControlLimit.HasValue && mit.ControlLimit.Value > 0)
+                                                {
+                                                    hasControls = true;
+                                                    if (mit.ControlLimit.Value < weakestScore)
+                                                    {
+                                                        weakestScore = mit.ControlLimit.Value;
+                                                    }
+                                                }
+                                            }
+                                        }
+
+                                        // Display weakest control
+                                        if (!hasControls || weakestScore == 5)
+                                        {
+                                            <span class="badge badge-secondary" style="font-size: 1.2rem; padding: 0.5rem 1rem;">Not Evaluated</span>
+                                        }
+                                        else if (weakestScore == 4)
+                                        {
+                                            <span class="badge" style="background-color: #28a745; color: white; font-size: 1.2rem; padding: 0.5rem 1rem;">Strong</span>
+                                        }
+                                        else if (weakestScore == 3)
+                                        {
+                                            <span class="badge" style="background-color: #ffc107; color: white; font-size: 1.2rem; padding: 0.5rem 1rem;">Moderate</span>
+                                        }
+                                        else if (weakestScore == 2)
+                                        {
+                                            <span class="badge" style="background-color: #fd7e14; color: white; font-size: 1.2rem; padding: 0.5rem 1rem;">Weak</span>
+                                        }
+                                        else if (weakestScore == 1)
+                                        {
+                                            <span class="badge" style="background-color: #dc3545; color: white; font-size: 1.2rem; padding: 0.5rem 1rem;">Ineffective</span>
+                                        }
+                                    }
+                                </strong></p>
                             </a>
-                            <a href="javascript:void(0);" class="border btn d-inline-block width-6 height-4 p-0 ml-1  has-popover" data-animation="true" data-toggle="popover" data-title='@L("OurRiskAppetiteAndTolerance") <a href="#"  data-toggle="modal" data-target="#default-example-modal-lg-center"><span class="fa-2x d-inline l-h-n ml-2 mr-2"></span></a>' data-html='true' data-trigger="focus" data-placement="auto" data-content="<div id='pop'>Loading...</div>" id="id">
+                            <a href="javascript:void(0);" class="border btn d-inline-block height-4 p-0 ml-1  has-popover" data-animation="true" data-toggle="popover" data-title='@L("OurRiskAppetiteAndTolerance") <a href="#"  data-toggle="modal" data-target="#default-example-modal-lg-center"><span class="fa-2x d-inline l-h-n ml-2 mr-2"></span></a>' data-html='true' data-trigger="focus" data-placement="auto" data-content="<div id='pop'>Loading...</div>" id="id">
                                 <img src="data:image/png;base64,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">
                             </a>
                             <a href="javascript:void(0);" id="AppetiteImg" class="border btn d-inline-block width-4 height-4 p-0 ml-1 open-appetite" title="Risk Mitigation Strategy">
@@ -2271,7 +2391,7 @@ else
                                     </div>
                                 </div>
                                 <div class="row mt-3">
-                                    <div class="col-md-2">
+                                    <div class="col-md-4">
                                         <div class="form-group">
                                             <label class="form-label" for="RiskHazard_BaseRiskRatingName">@L("CurrentRiskRatingName")</label>
                                             <input id="RiskHazard_BaseRiskRatingName" value="@Model.RiskHazard.BaseRiskRatingName" type="hidden" name="baseRiskRatingName" />
@@ -2403,6 +2523,25 @@ else
                                         </div>
 
                                         <style>
+
+                                            /* Blinking animation for Not Evaluated badges */
+                                            .effectivenessBadge .badge-secondary {
+                                                animation: blink-border 1.5s infinite;
+                                            }
+
+                                            @@keyframes blink-border {
+                                                0%, 100%
+
+                                            {
+                                                box-shadow: 0 0 0 0 rgba(108, 117, 125, 0.7);
+                                            }
+
+                                            50% {
+                                                box-shadow: 0 0 0 3px rgba(108, 117, 125, 0.7);
+                                            }
+
+                                            }
+
                                             .card-stack {
                                                 width: 100%;
                                                 max-width: 800px;
@@ -2584,7 +2723,15 @@ else
                                         </a>
                                     </div>
                                     <div class="col-md-2">
-                                        <div class="form-group">
+                                       
+                                    </div>
+                                    <div class="col-md-3">
+                                        
+                                    </div>
+
+
+                                    <div class="col-md-3">
+                                         <div class="form-group">
                                             <label class="form-label" for="RiskHazard_IsBaseRiskAcceptable">@L("IsResidualRiskAcceptable")</label>
                                             <div class="frame-wrap">
                                                 <div class="custom-control custom-radio custom-control-inline">
@@ -2598,18 +2745,12 @@ else
 
                                             </div>
                                         </div>
-                                    </div>
-                                    <div class="col-md-3 mt-4">
                                         <div class="form-group">
                                             <a href="javascript:void(0);" id="@Model.RiskHazard.Id" class="btn btn-secondary RiskApproved" title="Send for Approval">
 
                                                 <img src="/Images/need-assessment.png" style="width: 20px;">  Escalate (For high-value decisions)
                                             </a>
                                         </div>
-                                    </div>
-
-
-                                    <div class="col-md-3">
                                         <div class="form-group">
                                             <label class="form-label" for="RiskHazard_BaseRiskRatingName">@L("FollowUpDate")</label>
                                             <input class="form-control m-input date-picker" id="Risk_NextReviewDate" type="text" name="nextRiskDate" value="@Model.RiskHazard.NextRiskDate" />
@@ -2988,6 +3129,74 @@ else
                                 dropDownTreeInstance1.value = [selectedItem1.id];
                                 dropDownTreeInstance1.dataBind();
                             }
+                        });
+
+                        // EFFECTIVENESS EVALUATION - Modal Manager
+                        var _controlEffectivenessModal = new app.LeftModalManager({
+                            viewUrl: abp.appPath + 'App/RiskHazards/GetControlEffectivenessModal',
+                            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/RiskHazards/_ControlEffectivenessModal.js',
+                            modalClass: 'ControlEffectivenessModal'
+                        });
+
+                        // CONTROL EFFECTIVENESS DASHBOARD - Modal Manager
+                        var _controlEffectivenessDashboardModal = new app.ModalManager({
+                            viewUrl: abp.appPath + 'App/RiskHazards/GetControlEffectivenessDashboard',
+                            modalClass: 'ControlEffectivenessDashboardModal'
+                        });
+
+                        // Store row reference globally for save function
+                        var currentEffectivenessRow = null;
+
+                        // EFFECTIVENESS EVALUATION - Evaluate Button Handlers
+                        $(document).on('click', '.evaluate-control-btn', function (e) {
+                            debugger
+
+                            e.stopImmediatePropagation();
+                            var controlId = $(this).data('control-id');
+                            var isMitigation = $(this).data('is-mitigation');
+                            var row = $(this).closest('[data-repeater-item]');
+
+                            // Get description from textarea for new controls (controlId = 0)
+                            var $textarea = row.find('textarea[name="description"]');
+                            var description = '';
+
+                            if ($textarea.length > 0) {
+                                description = $textarea.val() || '';
+                                console.log('Found textarea:', $textarea);
+                                console.log('Description value:', description);
+                            } else {
+                                console.warn('Textarea not found in row');
+                                // Try alternative selectors
+                                $textarea = row.find('#description');
+                                if ($textarea.length > 0) {
+                                    description = $textarea.val() || '';
+                                    console.log('Found textarea by ID:', $textarea);
+                                    console.log('Description value:', description);
+                                }
+                            }
+
+                            // Store row reference for save function
+                            currentEffectivenessRow = row;
+
+                            // Open modal using ModalManager
+                            _controlEffectivenessModal.open({
+                                controlId: controlId,
+                                isMitigation: isMitigation,
+                                description: description
+                            });
+                        });
+
+                        // CONTROL EFFECTIVENESS DASHBOARD - Click Handler
+                        $(document).on('click', '#ctDashboardBtn', function (e) {
+                            e.stopImmediatePropagation();
+                            debugger;
+
+                            var riskId = @Model.RiskHazard.Id;
+
+                            // Open dashboard modal
+                            _controlEffectivenessDashboardModal.open({
+                                riskId: riskId
+                            });
                         });
 
                                           $(document).on("click",'#AppetiteImg', function() {
@@ -4878,7 +5087,7 @@ else
                         calculateTotal();
 
                         $(document).on("click", ".custom-control-input", function (e) {
-                                            if (this.checked && this.name != "clType" && this.name != "name" && this.name != "isPublish" && this.name != "isBaseRiskAcceptable" && this.name != "isResidualRiskAcceptable" && this.name != "isContigencyPlan" && this.name != "isLegelConcern" && this.name.indexOf("controlLimit") == -1) {
+                                            if (this.checked && this.name != "clType" && this.name != "name" && this.name != "isPublish" && this.name != "isBaseRiskAcceptable" && this.name != "isResidualRiskAcceptable" && this.name != "isContigencyPlan" && this.name != "isLegelConcern" && this.name != "assessmentMode" && this.name.indexOf("controlLimit") == -1) {
                                 e.stopImmediatePropagation();
                                 $("#hazardId").val($(this).attr("data-id"))
                                 var id = this.id;
@@ -4893,7 +5102,7 @@ else
                                         title: "Untitled",
                                         status: 1
                                     };
-                                                                                save($(this).attr("data-id"), taskObj);
+                                                                                save(taskObj);
 
 
                                 }
@@ -5807,11 +6016,13 @@ else
 
 
                         $(document).on('click', '.save-button', function (e) {
-                            e.stopImmediatePropagation();
+                            e.stopPropagation();
                             debugger;
+                            var id=  $(this).attr('id');
+                            if(id!="effectivenessControl"){
                             _riskChangeReason.close();
-                                                                               save($("#crid").val());
-
+                                                                               save();
+                        }
 
                         });
                         $(document).on("change", "#ChangeReason", function (e) {
@@ -5849,7 +6060,7 @@ else
                                 _riskChangeReason.open({ id: id });
                             }
                             else {
-                                                                                                       save(id);
+                                                                                                       save();
 
                             }
                         });
@@ -5918,7 +6129,7 @@ else
                             }
                         });
 
-                        function save(id, taskObj) {
+                        function save(taskObj) {
                             debugger;
                                                                             _$riskHazardInformationForm = $('form[name="RiskHazardInformationsForm"]');
                                                                             _$riskHazardInformationForm.validate();
@@ -5949,6 +6160,19 @@ else
                                 json["Description"] = riskHazard.Repeated[i].description || '';
                                 json["TaskAssigned"] = riskHazard.Repeated[i].taskAssigned == "True" ? true : false;
                                 json["ControlLimit"] = riskHazard.Repeated[i].controlLimit || '0';
+
+                                // Effectiveness fields from hidden inputs
+                                json["ControlName"] = riskHazard.Repeated[i].controlName || '';
+                                json["ControlCategory"] = riskHazard.Repeated[i].controlCategory || '';
+                                json["ControlType"] = riskHazard.Repeated[i].controlType || '';
+                                json["ControlFrequency"] = riskHazard.Repeated[i].controlFrequency || '';
+                                json["Responsibility"] = riskHazard.Repeated[i].responsibility || null;
+                                json["AssessmentMode"] = riskHazard.Repeated[i].assessmentMode || '';
+                                json["Question1Answer"] = riskHazard.Repeated[i].question1Answer || '0';
+                                json["Question2Answer"] = riskHazard.Repeated[i].question2Answer || '0';
+                                json["Question3Answer"] = riskHazard.Repeated[i].question3Answer || '0';
+                                json["Question4Answer"] = riskHazard.Repeated[i].question4Answer || '0';
+
                                 if (riskHazard.Repeated[i].description != "")
                                 Mitigation.push(json);
                             }
@@ -5958,6 +6182,19 @@ else
                                 json["Id"] = riskHazard.Repeated1[i].ControlId || '0';
                                 json["ControlLimit"] = riskHazard.Repeated1[i].controlLimit || '0';
                                 json["Description"] = riskHazard.Repeated1[i].description || '';
+
+                                // Effectiveness fields from hidden inputs
+                                json["ControlName"] = riskHazard.Repeated1[i].controlName || '';
+                                json["ControlCategory"] = riskHazard.Repeated1[i].controlCategory || '';
+                                json["ControlType"] = riskHazard.Repeated1[i].controlType || '';
+                                json["ControlFrequency"] = riskHazard.Repeated1[i].controlFrequency || '';
+                                json["Responsibility"] = riskHazard.Repeated1[i].responsibility || null;
+                                json["AssessmentMode"] = riskHazard.Repeated1[i].assessmentMode || '';
+                                json["Question1Answer"] = riskHazard.Repeated1[i].question1Answer || '0';
+                                json["Question2Answer"] = riskHazard.Repeated1[i].question2Answer || '0';
+                                json["Question3Answer"] = riskHazard.Repeated1[i].question3Answer || '0';
+                                json["Question4Answer"] = riskHazard.Repeated1[i].question4Answer || '0';
+
                                 if (riskHazard.Repeated1[i].description != "")
                                 Control.push(json);
                             }
@@ -6050,11 +6287,12 @@ else
                                      });
                                                        riskHazard.ELVList = ELVList;
 
-                             riskHazard.Progress = ($('#CT').text().slice(0, -1).trim() =="" ? "0" : $('#CT').text().slice(0, -1));
+                             riskHazard.FileExtension = $('#CT').text();
                                     var paln = "RiskHazard_ContigencyPlan";
                                                        riskHazard.ContigencyPlan = CKEDITOR.instances[paln].getData();
                                         var name = "RiskHazard_ExistingControls";
                                        riskHazard.ExistingControls = CKEDITOR.instances[name].getData();
+                                       var id=riskHazard.id;
                                   abp.ui.setBusy('#HazardTabContent');
                                     _riskHazardsService.update(
                                 riskHazard
@@ -6392,6 +6630,77 @@ else
 
 
                         $(document).off('focusin.modal');
+
+                        // ========================================================================
+                        // EXISTING CONTROL EFFECTIVENESS - Update weakest control display
+                        // ========================================================================
+
+                        /**
+                         * Update ExistingControl field with weakest control rating
+                         * Finds the minimum ControlLimit value from both existing controls and mitigations
+                         * Displays weakest rating text with colored background
+                         */
+                        window.updateExistingControl = function() {
+                            var weakestScore = 5; // Start with max + 1 to detect if any controls exist
+                            var hasControls = false;
+
+                            // Check all existing controls
+                            $('[data-repeater-list="Repeated1"] [data-repeater-item]').each(function() {
+                                var score = parseInt($(this).find('.control-effectiveness-limit').val());
+                                if (score > 0) { // Only count evaluated controls
+                                    hasControls = true;
+                                    if (score < weakestScore) {
+                                        weakestScore = score;
+                                    }
+                                }
+                            });
+
+                            // Check all mitigation controls
+                            $('#kt_repeater_3 [data-repeater-item]').each(function() {
+                                var score = parseInt($(this).find('.control-effectiveness-limit').val());
+                                if (score > 0) { // Only count evaluated controls
+                                    hasControls = true;
+                                    if (score < weakestScore) {
+                                        weakestScore = score;
+                                    }
+                                }
+                            });
+
+                            // Update display based on weakest control
+                            var displayHtml = '';
+                            if (!hasControls || weakestScore === 5) {
+                                // No controls evaluated
+                                displayHtml = '<span class="badge badge-secondary" style="font-size: 1.2rem; padding: 0.5rem 1rem;">Not Evaluated</span>';
+                            } else {
+                                // Map score to rating and color
+                                var ratingText = '';
+                                var bgColor = '';
+
+                                if (weakestScore === 4) {
+                                    ratingText = 'Strong';
+                                    bgColor = '#28a745'; // Green
+                                } else if (weakestScore === 3) {
+                                    ratingText = 'Moderate';
+                                    bgColor = '#ffc107'; // Yellow
+                                } else if (weakestScore === 2) {
+                                    ratingText = 'Weak';
+                                    bgColor = '#fd7e14'; // Orange
+                                } else if (weakestScore === 1) {
+                                    ratingText = 'Ineffective';
+                                    bgColor = '#dc3545'; // Red
+                                }
+
+                                displayHtml = '<span class="badge" style="background-color: ' + bgColor + '; color: white; font-size: 1.2rem; padding: 0.5rem 1rem;">' + ratingText + '</span>';
+                            }
+
+                            // Update the CT display (which we're repurposing for ExistingControl)
+                            $('#CT').html(displayHtml);
+                        }
+
+                        // Initialize on page load
+                        setTimeout(function() {
+                            window.updateExistingControl();
+                        }, 1000);
 
         </script>
 

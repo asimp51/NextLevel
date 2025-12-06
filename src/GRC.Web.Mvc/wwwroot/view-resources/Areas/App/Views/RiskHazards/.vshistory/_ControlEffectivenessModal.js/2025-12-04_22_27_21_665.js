@@ -1,0 +1,250 @@
+(function ($) {
+    app.modals.ControlEffectivenessModal = function () {
+        var _modalManager;
+        var effectivenessChart = null;
+        debugger
+        // Reference to parent window's currentEffectivenessRow
+        var getSourceRow = function() {
+            return window.currentEffectivenessRow;
+        };
+
+        this.init = function (modalManager) {
+            _modalManager = modalManager;
+
+            // Initialize the ApexChart
+            initializeChart();
+
+            // Bind assessment mode toggle
+            $('input[name="assessmentMode"]').on('change', function() {
+                var mode = $(this).val();
+                if (mode === 'quick') {
+                    $('#quickAssessmentSection').show();
+                    $('#advancedAssessmentSection').hide();
+                } else {
+                    $('#quickAssessmentSection').hide();
+                    $('#advancedAssessmentSection').show();
+                }
+            });
+
+            // Bind quick assessment radio buttons (traffic light)
+            $(document).on('change', '.quick-rating-radio', function() {
+                var score = parseInt($(this).val()); // 4,3,2,1
+
+                // Get rating info
+                const ratingInfo = mapScoreToRating(score);
+                const ratingText = ratingInfo.rating;
+                const color = ratingInfo.color;
+
+                // Get lighter background color based on selection
+                var bgColor = '#fff'; // default white
+                if (score === 4) bgColor = '#d4edda'; // light green
+                else if (score === 3) bgColor = '#fff3cd'; // light yellow
+                else if (score === 2) bgColor = '#ffe5d0'; // light orange
+                else if (score === 1) bgColor = '#f8d7da'; // light red
+
+                // Update traffic light background
+                $('.traffic-light').css('background-color', bgColor);
+
+                // Update display
+                $('#totalScore').text(score);
+                $('#effectivenessRating').text(ratingText);
+
+                // Update the ApexChart
+                updateChart(score, ratingText, color);
+
+                // Store for save
+                $('#controlEffectivenessModal').data('quickRating', score);
+            });
+
+            // Bind advanced assessment answer changes
+            $(document).on('change', '.control-eval-answer', function() {
+                updateScore();
+            });
+
+            // Initialize chart with existing rating if present
+            var currentRating = $('input[name="quickRating"]:checked').val();
+            if (currentRating) {
+                var score = parseInt(currentRating);
+                const ratingInfo = mapScoreToRating(score);
+
+                // Set background color
+                var bgColor = '#fff';
+                if (score === 4) bgColor = '#d4edda';
+                else if (score === 3) bgColor = '#fff3cd';
+                else if (score === 2) bgColor = '#ffe5d0';
+                else if (score === 1) bgColor = '#f8d7da';
+                $('.traffic-light').css('background-color', bgColor);
+
+                // Update display and chart
+                updateChart(score, ratingInfo.rating, ratingInfo.color);
+                $('#totalScore').text(score);
+                $('#effectivenessRating').text(ratingInfo.rating);
+                $('#controlEffectivenessModal').data('quickRating', score);
+            }
+        };
+
+        // Update score display and chart based on current answers
+        var updateScore = function() {
+            var totalScore = 0;
+
+            $('.control-eval-answer').each(function() {
+                totalScore += parseInt($(this).val());
+            });
+
+            $('#totalScore').text(totalScore);
+
+            // Use the 4-level mapping
+            const ratingInfo = mapScoreToRating(totalScore);
+            const rating = ratingInfo.rating;
+            const color = ratingInfo.color;
+
+            $('#effectivenessRating').text(rating);
+
+            // Update the ApexChart
+            updateChart(totalScore, rating, color);
+        };
+
+        // Map score (0-4) to rating text and color
+        var mapScoreToRating = function(score) {
+            if (score === 4) return { rating: 'Strong', color: '#28a745' };
+            else if (score === 3) return { rating: 'Moderate', color: '#ffc107' };
+            else if (score === 2) return { rating: 'Weak', color: '#fd7e14' };
+            else if (score === 1) return { rating: 'Ineffective', color: '#dc3545' };
+            else return { rating: 'Not Evaluated', color: '#6c757d' };
+        };
+
+        // Initialize ApexChart for effectiveness visualization
+        var initializeChart = function() {
+            var options = {
+                series: [0],
+                chart: {
+                    height: 250,
+                    type: 'radialBar',
+                },
+                plotOptions: {
+                    radialBar: {
+                        hollow: {
+                            size: '60%',
+                        },
+                        dataLabels: {
+                            name: {
+                                fontSize: '16px',
+                                color: '#6c757d',
+                                offsetY: -10
+                            },
+                            value: {
+                                fontSize: '28px',
+                                fontWeight: 'bold',
+                                color: '#dc3545',
+                                offsetY: 5,
+                                formatter: function(val) {
+                                    return Math.round(val) + '%';
+                                }
+                            }
+                        }
+                    }
+                },
+                fill: {
+                    colors: ['#dc3545']
+                },
+                stroke: {
+                    lineCap: 'round'
+                },
+                labels: ['Ineffective']
+            };
+
+            effectivenessChart = new ApexCharts(document.querySelector("#effectivenessChart"), options);
+            effectivenessChart.render();
+        };
+
+        // Update chart with new score
+        var updateChart = function(score, rating, color) {
+            if (effectivenessChart) {
+                var percentage = (score / 4) * 100;
+
+                effectivenessChart.updateOptions({
+                    series: [percentage],
+                    labels: [rating],
+                    fill: {
+                        colors: [color]
+                    },
+                    plotOptions: {
+                        radialBar: {
+                            dataLabels: {
+                                value: {
+                                    color: color
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        };
+
+        this.save = function () {
+            const controlId = $('#modalControlId').val();
+            const isMitigation = $('#modalIsMitigation').val() === 'true';
+            const assessmentMode = $('input[name="assessmentMode"]:checked').val();
+
+            let score;
+            if (assessmentMode === 'quick') {
+                score = $('#controlEffectivenessModal').data('quickRating');
+                if (!score) {
+                    abp.notify.warn('Please select a rating');
+                    return;
+                }
+            } else {
+                score = parseInt($('#totalScore').text());
+            }
+
+            // Get all form values
+            var controlName = $('#controlName').val();
+            var controlCategory = $('#controlCategory').val();
+            var controlType = $('#controlType').val();
+            var controlFrequency = $('#controlFrequency').val();
+
+            // Get responsibility from Syncfusion dropdown
+            var responsibilityTree = ej.base.getComponent(document.getElementById('responsibility'), 'dropdowntree');
+            var responsibilityValue = responsibilityTree ? responsibilityTree.value[0] : null;
+
+            // Get the source row from parent window
+            var row = getSourceRow();
+
+            if (!row) {
+                abp.notify.error('Error: Source row not found');
+                return;
+            }
+
+            // UPDATE HIDDEN FIELDS in the repeater row
+            row.find('.control-effectiveness-controlname').val(controlName);
+            row.find('.control-effectiveness-category').val(controlCategory);
+            row.find('.control-effectiveness-type').val(controlType);
+            row.find('.control-effectiveness-frequency').val(controlFrequency);
+            row.find('.control-effectiveness-responsibility').val(responsibilityValue);
+            row.find('.control-effectiveness-assessmentmode').val(assessmentMode);
+            row.find('.control-effectiveness-q1').val($('[data-question="1"]').val() || '0');
+            row.find('.control-effectiveness-q2').val($('[data-question="2"]').val() || '0');
+            row.find('.control-effectiveness-q3').val($('[data-question="3"]').val() || '0');
+            row.find('.control-effectiveness-q4').val($('[data-question="4"]').val() || '0');
+            row.find('.control-effectiveness-limit').val(score);
+
+            // UPDATE BADGE in UI
+            var badgeColor = score == 4 ? 'success' : score == 3 ? 'warning' : score == 2 ? 'orange' : 'danger';
+            var ratingText = score == 4 ? 'Strong' : score == 3 ? 'Moderate' : score == 2 ? 'Weak' : 'Ineffective';
+
+            var badgeHtml = '<span class="badge badge-' + badgeColor + '" style="font-size: 0.85rem; padding: 0.4rem 0.6rem;">' +
+                            ratingText + ' (' + score + '/4)</span>';
+
+            // Update badge (works for both ID-based and class-based badges)
+            if (controlId && controlId !== '0') {
+                row.find('#effectivenessBadge_' + controlId).html(badgeHtml);
+            } else {
+                row.find('.effectivenessBadge').html(badgeHtml);
+            }
+
+            // Close modal
+            _modalManager.close();
+            abp.notify.success('Effectiveness evaluation saved. Click Save button to persist changes.');
+        };
+    };
+})(jQuery);

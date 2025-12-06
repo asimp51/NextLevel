@@ -1744,6 +1744,7 @@
     <None Include="Areas\App\Views\RiskHazards\UpdateModal.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\ViewRiskHazard.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_BowTieModel.cshtml" />
+    <None Include="Areas\App\Views\RiskHazards\_ControlEffectivenessDashboard.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_ControlEffectivenessModal.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_ELVModal.cshtml" />

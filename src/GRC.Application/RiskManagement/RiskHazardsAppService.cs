@@ -10,6 +10,7 @@ using Abp.Organizations;
 using Abp.Runtime.Caching;
 using Abp.UI;
 using AutoMapper;
+using DocumentFormat.OpenXml.Office2010.Excel;
 using GRC.Authorization;
 using GRC.Authorization.Users;
 using GRC.Common;
@@ -218,7 +219,7 @@ namespace GRC.RiskManagement
                               .Include(c => c.RiskControls)
                               .Include(c => c.RiskHazardResponsibilties)
                               .Include(e => e.RiskTypeFk)
-                                  //     .Include(c => c.RiskPostMitigations)
+                           //   .Include(c => c.RiskPostMitigations)
                               where rh.Id == id
                               select new CreateOrEditRiskHazardDto
                               {
@@ -289,9 +290,9 @@ namespace GRC.RiskManagement
 								  ResidualMatrixConsequences = rh.ResidualMatrixConsequences,
 								  Control = ObjectMapper.Map<List<CreateOrEditRiskControlDto>>(rh.RiskControls),
 								  Mitigation = ObjectMapper.Map<List<CreateOrEditRiskMitigationDto>>(rh.RiskMitigations),
-								//  Cause = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c => c.Type == 1)),
-								  //Consequence = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c => c.Type == 2)),
-								 // PostMitigation = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c => c.Type == 3)),
+								//  Cause = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c => c.Type == 1)) ?? new List<CreateOrEditRiskPostMitigationDto>(),
+								  //Consequence = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c => c.Type == 2)) ?? new List<CreateOrEditRiskPostMitigationDto>(),
+								 // PostMitigation = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c => c.Type == 3)) ?? new List<CreateOrEditRiskPostMitigationDto>(),
 								  MemberedParticipant = rh.RiskHazardResponsibilties.Select(c => c.UserId).ToList(),
 								  ELVData=rh.ELVData,
 								  IsPublish=rh.IsPublish,
@@ -327,9 +328,92 @@ namespace GRC.RiskManagement
 		 
 		 public async Task<GetRiskHazardForEditOutput> GetRiskHazardForEdit(EntityDto input)
          {
-            var riskHazard = await _riskHazardRepository.FirstOrDefaultAsync(input.Id);
-           
-		    var output = new GetRiskHazardForEditOutput {RiskHazard = ObjectMapper.Map<CreateOrEditRiskHazardDto>(riskHazard)};
+            var riskHazard = (from rh in _riskHazardRepository.GetAll().Include(c => c.RiskMitigations)
+                             .Include(c => c.RiskControls)
+                             .Include(c => c.RiskHazardResponsibilties)
+                             .Include(e => e.RiskTypeFk)
+                                  //   .Include(c => c.RiskPostMitigations)
+                              where rh.Id == input.Id
+                              select new CreateOrEditRiskHazardDto
+                              {
+                                  Id = rh.Id,
+                                  Description = rh.Description,
+                                  RiskOwner = rh.RiskOwner,
+                                  //     IsLegelConcern = rh.IsLegelConcern,
+                                  ExistingControls = rh.ExistingControls,
+                                  BaseRiskRatingName = rh.BaseRiskRatingName,
+                                  BaseRiskRatingColor = rh.BaseRiskRatingColor,
+                                  BaseRiskMatrixToolId = rh.BaseRiskMatrixToolId,
+                                  BaseRiskConsequenceMaxCalculated = (int?)rh.BaseRiskConsequenceMaxCalculated ?? 0,
+                                  BaseRiskConsequenceMaxPercentage = (int?)rh.BaseRiskConsequenceMaxPercentage ?? 0,
+                                  BaseRiskConsequenceMinCalculated = (int?)rh.BaseRiskConsequenceMinCalculated ?? 0,
+                                  BaseRiskConsequenceMinPercentage = (int?)rh.BaseRiskConsequenceMinPercentage ?? 0,
+                                  BaseRiskELV = (int?)rh.BaseRiskELV ?? 0,
+                                  BaseRiskLikelihoodCalculated = (int?)rh.BaseRiskLikelihoodCalculated ?? 0,
+                                  BaseRiskLikelihoodPercentage = (int?)rh.BaseRiskLikelihoodPercentage ?? 0,
+                                  BaseRiskReductionFactor = (int?)rh.BaseRiskReductionFactor ?? 0,
+                                  ResidualRiskConsequenceMaxCalculated = (int?)rh.ResidualRiskConsequenceMaxCalculated ?? 0,
+                                  ResidualRiskConsequenceMaxPercentage = (int?)rh.ResidualRiskConsequenceMaxPercentage ?? 0,
+                                  ResidualRiskConsequenceMinCalculated = (int?)rh.ResidualRiskConsequenceMinCalculated ?? 0,
+                                  ResidualRiskConsequenceMinPercentage = (int?)rh.ResidualRiskConsequenceMinPercentage ?? 0,
+                                  ResidualRiskELV = (int?)rh.ResidualRiskELV ?? 0,
+                                  ResidualRiskReductionFactor = (int?)rh.ResidualRiskReductionFactor ?? 0,
+                                  ResidualRiskLikelihoodCalculated = (int?)rh.ResidualRiskLikelihoodCalculated ?? 0,
+                                  ResidualRiskLikelihoodPercentage = (int?)rh.ResidualRiskLikelihoodPercentage ?? 0,
+
+                                  CurrentRiskConsequenceMaxCalculated = (int?)rh.CurrentRiskConsequenceMaxCalculated ?? 0,
+                                  CurrentRiskConsequenceMaxPercentage = (int?)rh.CurrentRiskConsequenceMaxPercentage ?? 0,
+                                  CurrentRiskConsequenceMinCalculated = (int?)rh.CurrentRiskConsequenceMinCalculated ?? 0,
+                                  CurrentRiskConsequenceMinPercentage = (int?)rh.CurrentRiskConsequenceMinPercentage ?? 0,
+                                  CurrentRiskELV = (int?)rh.CurrentRiskELV ?? 0,
+                                  CurrentRiskReductionFactor = (int?)rh.CurrentRiskReductionFactor ?? 0,
+                                  CurrentRiskLikelihoodCalculated = (int?)rh.CurrentRiskLikelihoodCalculated ?? 0,
+                                  CurrentRiskLikelihoodPercentage = (int?)rh.CurrentRiskLikelihoodPercentage ?? 0,
+                                  CurrentRiskRatingName = rh.CurrentRiskRatingName,
+                                  CurrentRiskRatingColor = rh.CurrentRiskRatingColor,
+                                  CurrentRiskMatrixToolId = rh.CurrentRiskMatrixToolId,
+                                  IsBaseRiskAcceptable = rh.IsBaseRiskAcceptable,
+                                  IsContigencyPlan = rh.IsContigencyPlan,
+                                  FilePath = rh.FilePath,
+                                  NextRiskDate = rh.NextRiskDate ?? DateTime.Now,
+                                  ContigencyPlan = rh.ContigencyPlan,
+                                  ResidualRiskRatingName = rh.ResidualRiskRatingName,
+                                  ResidualRiskRatingColor = rh.ResidualRiskRatingColor,
+                                  ResidualRiskMatrixToolId = rh.ResidualRiskMatrixToolId,
+                                  IsResidualRiskAcceptable = rh.IsResidualRiskAcceptable,
+                                  RiskImpactId = rh.RiskImpactId,
+                                  RiskTypeId = rh.RiskTypeId,
+                                  Progress = rh.Progress,
+                                  BaseRiskChangeReasonId = rh.BaseRiskChangeReasonId,
+                                  ResidualRiskChangeReasonId = rh.ResidualRiskChangeReasonId,
+                                  RiskActivityId = rh.RiskActivityId,
+                                  NoOfControls = rh.NoOfControls,
+                                  BaseMatrixScore = rh.BaseMatrixScore,
+                                  CurrentMatrixScore = rh.CurrentMatrixScore,
+                                  LastModifierUserId = rh.LastModifierUserId,
+                                  LastModificationTime = rh.LastModificationTime,
+                                  CreationTime = rh.CreationTime,
+                                  CreatorUserId = rh.CreatorUserId,
+                                  ResidualMatrixScore = rh.ResidualMatrixScore,
+                                  BaseMatrixLikelihood = rh.BaseMatrixLikelihood,
+                                  BaseMatrixConsequences = rh.BaseMatrixConsequences,
+                                  CurrentMatrixLikelihood = rh.CurrentMatrixLikelihood,
+                                  CurrentMatrixConsequences = rh.CurrentMatrixConsequences,
+                                  ResidualMatrixLikelihood = rh.ResidualMatrixLikelihood,
+                                  ResidualMatrixConsequences = rh.ResidualMatrixConsequences,
+                                  Control = ObjectMapper.Map<List<CreateOrEditRiskControlDto>>(rh.RiskControls),
+                                  Mitigation = ObjectMapper.Map<List<CreateOrEditRiskMitigationDto>>(rh.RiskMitigations),
+                                  //  Cause = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c => c.Type == 1)) ?? new List<CreateOrEditRiskPostMitigationDto>(),
+                                  //Consequence = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c => c.Type == 2)) ?? new List<CreateOrEditRiskPostMitigationDto>(),
+                                  // PostMitigation = ObjectMapper.Map<List<CreateOrEditRiskPostMitigationDto>>(rh.RiskPostMitigations.Where(c => c.Type == 3)) ?? new List<CreateOrEditRiskPostMitigationDto>(),
+                                  MemberedParticipant = rh.RiskHazardResponsibilties.Select(c => c.UserId).ToList(),
+                                  ELVData = rh.ELVData,
+                                  IsPublish = rh.IsPublish,
+                                  RiskTypeTitle = rh.RiskTypeFk == null ? "" : rh.RiskTypeFk.Title
+
+                              }).FirstOrDefault();
+
+            var output = new GetRiskHazardForEditOutput {RiskHazard = ObjectMapper.Map<CreateOrEditRiskHazardDto>(riskHazard)};
 
 		    if (output.RiskHazard.RiskImpactId != null)
             {
@@ -640,17 +724,7 @@ namespace GRC.RiskManagement
 
                 }
             }
-			//var agendas = (from mp in _managementReviewAgendaRepository.GetAll()
-			//						 where mp.ManagementReviewId == id
-			//						 select mp).ToList();
-			//if (agendas != null)
-			//{
-			//	foreach (var itm in agendas)
-			//	{
-
-			//		await _managementReviewAgendaRepository.DeleteAsync(itm);
-			//	}
-			//}
+	
 			foreach (var itm in input.Mitigation)
 			{
 				itm.RiskHazardId = (int)input.Id; ;
@@ -718,7 +792,7 @@ namespace GRC.RiskManagement
             return new ControlEffectivenessDto
             {
                 ControlLimit = control.ControlLimit,
-                ControlName = control.ControlName,
+                ControlName = control.Description,
                 ControlCategory = control.ControlCategory,
                 ControlType = control.ControlType,
                 ControlFrequency = control.ControlFrequency,
@@ -740,7 +814,7 @@ namespace GRC.RiskManagement
             return new ControlEffectivenessDto
             {
                 ControlLimit = mitigation.ControlLimit,
-                ControlName = mitigation.ControlName,
+                ControlName = mitigation.Description,
                 ControlCategory = mitigation.ControlCategory,
                 ControlType = mitigation.ControlType,
                 ControlFrequency = mitigation.ControlFrequency,

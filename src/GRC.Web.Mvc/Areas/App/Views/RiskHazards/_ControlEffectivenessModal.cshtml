@@ -1,243 +1,290 @@
-@model GRC.Web.Areas.App.Models.RiskHazards.ControlEffectivenessModalViewModel
+@using GRC.Web.Areas.App.Models.RiskHazards
+@using Syncfusion.EJ2.Base
+@using Syncfusion.EJ2.DropDowns
+@model ControlEffectivenessModalViewModel
+@using System.Globalization
+@using GRC.Authorization;
+@using GRC.Web.Areas.App.Models.Common.Modals
 
-<div id="controlEffectivenessModal" class="modal fade" tabindex="-1" role="dialog">
-    <div class="modal-dialog modal-xl">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Control Effectiveness Evaluation</h5>
-                <button type="button" class="close" data-dismiss="modal">&times;</button>
-            </div>
-            <div class="modal-body">
-                <input type="hidden" id="modalControlId" value="@Model.ControlId" />
-                <input type="hidden" id="modalIsMitigation" value="@Model.IsMitigation.ToString().ToLower()" />
 
-                @* Assessment Mode Toggle *@
-                <div class="row mb-3">
-                    <div class="col-md-12">
-                        <div class="custom-control custom-radio custom-control-inline">
-                            <input type="radio" id="quickAssessmentMode" name="assessmentMode" class="custom-control-input" value="quick" checked>
-                            <label class="custom-control-label" for="quickAssessmentMode">
-                                <i class="fal fa-bolt text-warning"></i> Quick Assessment
-                            </label>
-                        </div>
-                        <div class="custom-control custom-radio custom-control-inline">
-                            <input type="radio" id="advancedAssessmentMode" name="assessmentMode" class="custom-control-input" value="advanced">
-                            <label class="custom-control-label" for="advancedAssessmentMode">
-                                <i class="fal fa-clipboard-list-check text-info"></i> Advanced Assessment
-                            </label>
-                        </div>
-                    </div>
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel("Control Effectiveness Evaluation"))
+
+<div class="modal-body" id="controlEffectivenessModal">
+    <div id="ProjectFileInformationsTab1">
+        <input type="hidden" id="modalControlId" value="@Model.ControlId" />
+        <input type="hidden" id="modalIsMitigation" value="@Model.IsMitigation.ToString().ToLower()" />
+
+        @* Assessment Mode Toggle *@
+        <div class="row mb-3">
+            <div class="col-md-12">
+                <div class="custom-control custom-radio custom-control-inline">
+                    <input type="radio" id="quickAssessmentMode" name="assessmentMode" class="custom-control-input" value="quick" checked>
+                    <label class="custom-control-label" for="quickAssessmentMode">
+                        <i class="fal fa-bolt text-warning"></i> Quick Assessment
+                    </label>
                 </div>
+                <div class="custom-control custom-radio custom-control-inline">
+                    <input type="radio" id="advancedAssessmentMode" name="assessmentMode" class="custom-control-input" value="advanced">
+                    <label class="custom-control-label" for="advancedAssessmentMode">
+                        <i class="fal fa-clipboard-list-check text-info"></i> Advanced Assessment
+                    </label>
+                </div>
+            </div>
+        </div>
 
-                <hr />
+        <hr />
 
-                @* Control Information *@
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label>Control Name</label>
-                            <input type="text" id="controlName" class="form-control" value="@Model.ControlName" />
-                        </div>
-                        <div class="form-group">
-                            <label>Control Category</label>
-                            <select id="controlCategory" class="form-control">
-                                @foreach (var item in Model.CategoryList)
-                                {
-                                    <option value="@item.Value" selected="@(item.Value == Model.ControlCategory)">@item.Text</option>
-                                }
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label>Control Type</label>
-                            <select id="controlType" class="form-control">
-                                @foreach (var item in Model.TypeList)
-                                {
-                                    <option value="@item.Value" selected="@(item.Value == Model.ControlType)">@item.Text</option>
-                                }
-                            </select>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label>Control Frequency</label>
-                            <select id="controlFrequency" class="form-control">
-                                @foreach (var item in Model.FrequencyList)
-                                {
-                                    <option value="@item.Value" selected="@(item.Value == Model.ControlFrequency)">@item.Text</option>
-                                }
-                            </select>
-                        </div>
-                        <div class="form-group">
+        @* Control Information *@
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form-group">
+                    <label>Control Name</label>
+                    <input type="text" id="controlName" class="form-control" value="@Model.ControlName" />
+                </div>
+               
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Control Type</label>
+                    <select id="controlType" class="form-control">
+                        @foreach (var item in Model.TypeList)
+                        {
+                            <option value="@item.Value" selected="@(item.Value == Model.ControlType)">@item.Text</option>
+                        }
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Control Frequency</label>
+                    <select id="controlFrequency" class="form-control">
+                        @foreach (var item in Model.FrequencyList)
+                        {
+                            <option value="@item.Value" selected="@(item.Value == Model.ControlFrequency)">@item.Text</option>
+                        }
+                    </select>
+                </div>
+                 <div class="form-group">
                             <label>Responsibility</label>
                             <ejs-dropdowntree name="responsibility" id="responsibility" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
                                               itemTemplate="${conditionalTemplate(data)}"
                                               valueTemplate="${valueTemplate(data)}">
-                                <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.Participant" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
+                                <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.UserList" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
                             </ejs-dropdowntree>
                            
                         </div>
-                        <div class="form-group">
-                            <div style="padding: 15px; background: #f8f9fa; border-radius: 8px; text-align: center;">
-                                <div style="font-size: 1.2em;">Effectiveness Score</div>
-                                <div style="font-size: 2em; font-weight: bold;">
-                                    <span id="totalScore">@(Model.ControlLimit ?? 0)</span>/4
-                                </div>
-                                <div style="font-size: 1.5em; margin-top: 10px;">
-                                    <span id="effectivenessRating">
-                                        @{
-                                            var rating = "Not Evaluated";
-                                            if (Model.ControlLimit == 4) rating = "Strong";
-                                            else if (Model.ControlLimit == 3) rating = "Moderate";
-                                            else if (Model.ControlLimit == 2) rating = "Weak";
-                                            else if (Model.ControlLimit == 1) rating = "Ineffective";
-                                        }
-                                        @rating
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <hr />
-
-                @* QUICK ASSESSMENT - Traffic Light *@
-                <div id="quickAssessmentSection">
-                    <h5 class="mb-3"><i class="fal fa-bolt text-warning"></i> Quick Self Assessment</h5>
-
-                    <style>
-                        .traffic-light {
-                            display: flex;
-                            gap: 12px;
-                            justify-content: center;
-                            padding: 12px;
-                            border: 3px solid #000;
-                            border-radius: 12px;
-                            background: #fff;
-                            width: fit-content;
-                            margin: 0 auto 20px;
-                        }
-
-                        .traffic-light-circle {
-                            width: 80px;
-                            height: 80px;
-                            border-radius: 50%;
-                            cursor: pointer;
-                            transition: all 0.3s;
-                            border: 4px solid transparent;
-                            display: flex;
-                            align-items: center;
-                            justify-content: center;
-                            flex-direction: column;
-                        }
-
-                            .traffic-light-circle:hover {
-                                transform: scale(1.1);
-                                box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-                            }
-
-                            .traffic-light-circle.active {
-                                border-color: #000;
-                                box-shadow: 0 0 20px rgba(0,0,0,0.5);
-                            }
-
-                        .traffic-light-inner {
-                            width: 60px;
-                            height: 60px;
-                            border-radius: 50%;
-                        }
-
-                        .traffic-light-label {
-                            font-size: 0.75rem;
-                            font-weight: bold;
-                            margin-top: 5px;
-                        }
-                    </style>
-
-                    <div class="traffic-light">
-                        <div class="traffic-light-circle quick-rating-btn @(Model.ControlLimit == 4 ? "active" : "")"
-                             data-rating="4" data-label="Strong" style="background: #d4edda;">
-                            <div class="traffic-light-inner" style="background: #28a745;"></div>
-                            <div class="traffic-light-label">Strong</div>
-                        </div>
-                        <div class="traffic-light-circle quick-rating-btn @(Model.ControlLimit == 3 ? "active" : "")"
-                             data-rating="3" data-label="Moderate" style="background: #fff3cd;">
-                            <div class="traffic-light-inner" style="background: #ffc107;"></div>
-                            <div class="traffic-light-label">Moderate</div>
-                        </div>
-                        <div class="traffic-light-circle quick-rating-btn @(Model.ControlLimit == 2 ? "active" : "")"
-                             data-rating="2" data-label="Weak" style="background: #ffe5d0;">
-                            <div class="traffic-light-inner" style="background: #fd7e14;"></div>
-                            <div class="traffic-light-label">Weak</div>
-                        </div>
-                        <div class="traffic-light-circle quick-rating-btn @(Model.ControlLimit == 1 ? "active" : "")"
-                             data-rating="1" data-label="Ineffective" style="background: #f8d7da;">
-                            <div class="traffic-light-inner" style="background: #dc3545;"></div>
-                            <div class="traffic-light-label">Ineffective</div>
-                        </div>
-                    </div>
-
-                    <div class="card">
-                        <div class="card-body">
-                            <ul class="list-unstyled mb-0">
-                                <li class="mb-2"><span class="badge badge-success">●</span> <strong>Strong (4):</strong> Works automatically every time</li>
-                                <li class="mb-2"><span class="badge badge-warning">●</span> <strong>Moderate (3):</strong> Works but needs human follow-up</li>
-                                <li class="mb-2" style="color: #fd7e14;"><span class="badge" style="background: #fd7e14;">●</span> <strong>Weak (2):</strong> Applied inconsistently</li>
-                                <li class="mb-0"><span class="badge badge-danger">●</span> <strong>Ineffective (1):</strong> Exists only on paper</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                @* ADVANCED ASSESSMENT - Questions *@
-                <div id="advancedAssessmentSection" style="display: none;">
-                    <h5 class="mb-3"><i class="fal fa-clipboard-list-check text-info"></i> Advanced Assessment</h5>
-
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label>1. Is it Consistently Applied?</label>
-                                <select class="form-control control-eval-answer" data-question="1">
-                                    <option value="0" selected="@(Model.Question1Answer == "0")">No - Inconsistent</option>
-                                    <option value="1" selected="@(Model.Question1Answer == "1")">Yes - Consistent</option>
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label>2. Is it Timely?</label>
-                                <select class="form-control control-eval-answer" data-question="2">
-                                    <option value="0" selected="@(Model.Question2Answer == "0")">No - Detects late</option>
-                                    <option value="1" selected="@(Model.Question2Answer == "1")">Yes - Prevents/Detects immediately</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label>3. Is it Objective & Evident?</label>
-                                <select class="form-control control-eval-answer" data-question="3">
-                                    <option value="0" selected="@(Model.Question3Answer == "0")">No - No evidence</option>
-                                    <option value="1" selected="@(Model.Question3Answer == "1")">Yes - Evidence available</option>
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label>4. Is it Owned & Verified?</label>
-                                <select class="form-control control-eval-answer" data-question="4">
-                                    <option value="0" selected="@(Model.Question4Answer == "0")">No - No owner</option>
-                                    <option value="1" selected="@(Model.Question4Answer == "1")">Yes - Clear owner</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div id="effectivenessChart"></div>
-                </div>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-primary" onclick="window.RiskHazardModule.ControlEffectiveness.saveControlEvaluation()">Save</button>
+                        <div class="col-md-6">
+                <div class="form-group">
+                    <label>Control Category</label>
+                    <select id="controlCategory" class="form-control">
+                        @foreach (var item in Model.CategoryList)
+                        {
+                            <option value="@item.Value" selected="@(item.Value == Model.ControlCategory)">@item.Text</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <div style="padding: 15px; background: #f8f9fa; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 1.2em;">Effectiveness Score</div>
+                        <div style="font-size: 2em; font-weight: bold;">
+                            <span id="totalScore">@(Model.ControlLimit ?? 0)</span>/4
+                        </div>
+                        <div style="font-size: 1.5em; margin-top: 10px;">
+                            <span id="effectivenessRating">
+                                @{
+                                    var rating = "Not Evaluated";
+                                    if (Model.ControlLimit == 4) rating = "Strong";
+                                    else if (Model.ControlLimit == 3) rating = "Moderate";
+                                    else if (Model.ControlLimit == 2) rating = "Weak";
+                                    else if (Model.ControlLimit == 1) rating = "Ineffective";
+                                }
+                                @rating
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                </div>
             </div>
         </div>
+
+        <hr />
+
+        @* QUICK ASSESSMENT - Traffic Light *@
+        <div id="quickAssessmentSection">
+            <h5 class="mb-3"><i class="fal fa-bolt text-warning"></i> Quick Self Assessment</h5>
+
+            <style>
+                .traffic-light {
+                    display: flex;
+                    gap: 12px;
+                    justify-content: center;
+                    align-items: center;
+                    padding: 12px;
+/*                     border: 3px solid #000;
+ */                    border-radius: 12px;
+                    background: #fff;
+                    width: fit-content;
+                    margin: 0 auto 20px;
+                    direction: ltr;
+                }
+
+                .radio-wrapper {
+                    position: relative;
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                }
+
+                .radio-wrapper input[type="radio"] {
+                    display: none;
+                }
+
+                .radio-wrapper label {
+                    display: inline-block;
+                    width: 60px;
+                    height: 60px;
+                    border-radius: 50%;
+                    box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.3), 0 4px 8px rgba(0, 0, 0, 0.2);
+                    cursor: pointer;
+                    transition: all 0.3s ease;
+                    opacity: 0.5;
+                    position: relative;
+                }
+
+                .radio-wrapper label.green {
+                    background: radial-gradient(circle at 30% 30%, #66ff66, #006600);
+                }
+
+                .radio-wrapper label.yellow {
+                    background: radial-gradient(circle at 30% 30%, #ffff66, #999900);
+                }
+
+                .radio-wrapper label.orange {
+                    background: radial-gradient(circle at 30% 30%, #ffaa66, #cc5500);
+                }
+
+                .radio-wrapper label.red {
+                    background: radial-gradient(circle at 30% 30%, #ff4d4d, #990000);
+                }
+
+                .radio-wrapper input[type="radio"]:checked + label {
+                    opacity: 1;
+                    transform: scale(1.1);
+                    box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.4), 0 6px 15px rgba(0, 0, 0, 0.4), 0 0 20px rgba(255, 255, 255, 0.5);
+                }
+
+                .radio-wrapper label:hover {
+                    opacity: 0.8;
+                    transform: scale(1.05);
+                }
+
+                .traffic-light-label {
+                    font-size: 0.85rem;
+                    font-weight: bold;
+                    margin-top: 8px;
+                    text-align: center;
+                    color: #333;
+                }
+            </style>
+
+            <div class="traffic-light">
+               
+             
+                <div class="radio-wrapper">
+                    <input type="radio" id="rating1" name="quickRating" value="1" class="quick-rating-radio" @(Model.ControlLimit == 1 ? "checked" : "") data-rating="1">
+                    <label for="rating1" class="red"></label>
+                    <div class="traffic-light-label">Ineffective</div>
+                </div>
+                <div class="radio-wrapper">
+                    <input type="radio" id="rating2" name="quickRating" value="2" class="quick-rating-radio" @(Model.ControlLimit == 2 ? "checked" : "") data-rating="2">
+                    <label for="rating2" class="orange"></label>
+                    <div class="traffic-light-label">Weak</div>
+                </div>
+                <div class="radio-wrapper">
+                    <input type="radio" id="rating3" name="quickRating" value="3" class="quick-rating-radio" @(Model.ControlLimit == 3 ? "checked" : "") data-rating="3">
+                    <label for="rating3" class="yellow"></label>
+                    <div class="traffic-light-label">Moderate</div>
+                </div>
+                <div class="radio-wrapper">
+                    <input type="radio" id="rating4" name="quickRating" value="4" class="quick-rating-radio" @(Model.ControlLimit == 4 ? "checked" : "") data-rating="4">
+                    <label for="rating4" class="green"></label>
+                    <div class="traffic-light-label">Strong</div>
+                </div>
+              
+
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2"><span class="badge1 badge-success">●</span> <strong>Strong (4):</strong> Works automatically every time</li>
+                        <li class="mb-2"><span class="badge1 badge-warning">●</span> <strong>Moderate (3):</strong> Works but needs human follow-up</li>
+                        <li class="mb-2" style="color: #fd7e14;"><span class="badge1" style="background: #fd7e14;">●</span> <strong>Weak (2):</strong> Applied inconsistently</li>
+                        <li class="mb-0"><span class="badge1 badge-danger">●</span> <strong>Ineffective (1):</strong> Exists only on paper</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        @* ADVANCED ASSESSMENT - Questions *@
+        <div id="advancedAssessmentSection" style="display: none;">
+            <h5 class="mb-3"><i class="fal fa-clipboard-list-check text-info"></i> Advanced Assessment</h5>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>1. Is it Consistently Applied?</label>
+                        <select class="form-control control-eval-answer" data-question="1">
+                            <option value="0" selected="@(Model.Question1Answer == "0")">No - Inconsistent</option>
+                            <option value="1" selected="@(Model.Question1Answer == "1")">Yes - Consistent</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>2. Is it Timely?</label>
+                        <select class="form-control control-eval-answer" data-question="2">
+                            <option value="0" selected="@(Model.Question2Answer == "0")">No - Detects late</option>
+                            <option value="1" selected="@(Model.Question2Answer == "1")">Yes - Prevents/Detects immediately</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>3. Is it Objective & Evident?</label>
+                        <select class="form-control control-eval-answer" data-question="3">
+                            <option value="0" selected="@(Model.Question3Answer == "0")">No - No evidence</option>
+                            <option value="1" selected="@(Model.Question3Answer == "1")">Yes - Evidence available</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>4. Is it Owned & Verified?</label>
+                        <select class="form-control control-eval-answer" data-question="4">
+                            <option value="0" selected="@(Model.Question4Answer == "0")">No - No owner</option>
+                            <option value="1" selected="@(Model.Question4Answer == "1")">Yes - Clear owner</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @* Effectiveness Chart - Visible in both Quick and Advanced modes *@
+        <div class="mt-4">
+            <div id="effectivenessChart"></div>
+        </div>
+</div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+    <button type="button" id="effectivenessControl" class="btn btn-primary save-button">Save</button>
     </div>
 </div>
+
+
+
+
+
+
+
 
 <script>
     $(document).ready(function () {
@@ -245,7 +292,7 @@
 
                              debugger;
                           
-                                                         var data = @Html.Raw(Json.Serialize(Model.Participant));
+                                                         var data = @Html.Raw(Json.Serialize(Model.UserList));
 
                              var dropDownTreeInstance1 = ej.base.getComponent(document.getElementById('responsibility'), 'dropdowntree');
 

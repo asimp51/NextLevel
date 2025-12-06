@@ -329,8 +329,7 @@ namespace GRC.Web.Areas.App.Controllers
 
         //}
 
-        [HttpGet]
-        public async Task<PartialViewResult> GetControlEffectivenessModal(int controlId, bool isMitigation)
+        public async Task<PartialViewResult> GetControlEffectivenessModal(int controlId, bool isMitigation, string description = null)
         {
             var viewModel = new ControlEffectivenessModalViewModel
             {
@@ -339,35 +338,51 @@ namespace GRC.Web.Areas.App.Controllers
             };
 
             // Get control/mitigation data from database
-            if (isMitigation)
+            if (controlId > 0)  // Existing control/mitigation
             {
-                var mitigation = await _riskHazardsAppService.GetMitigationForEffectiveness(controlId);
-                viewModel.ControlLimit = mitigation.ControlLimit;
-                viewModel.ControlName = mitigation.ControlName;
-                viewModel.ControlCategory = mitigation.ControlCategory ?? "physical";
-                viewModel.ControlType = mitigation.ControlType ?? "preventive";
-                viewModel.ControlFrequency = mitigation.ControlFrequency ?? "monthly";
-                viewModel.Responsibility = mitigation.Responsibility;
-                viewModel.AssessmentMode = mitigation.AssessmentMode ?? "quick";
-                viewModel.Question1Answer = mitigation.Question1Answer ?? "0";
-                viewModel.Question2Answer = mitigation.Question2Answer ?? "0";
-                viewModel.Question3Answer = mitigation.Question3Answer ?? "0";
-                viewModel.Question4Answer = mitigation.Question4Answer ?? "0";
+                if (isMitigation)
+                {
+                    var mitigation = await _riskHazardsAppService.GetMitigationForEffectiveness(controlId);
+                    viewModel.ControlLimit = mitigation.ControlLimit;
+                    viewModel.ControlName = mitigation.ControlName ?? description;  // Fallback to description if ControlName is null
+                    viewModel.ControlCategory = mitigation.ControlCategory ?? "physical";
+                    viewModel.ControlType = mitigation.ControlType ?? "preventive";
+                    viewModel.ControlFrequency = mitigation.ControlFrequency ?? "monthly";
+                    viewModel.Responsibility = mitigation.Responsibility;
+                    viewModel.AssessmentMode = mitigation.AssessmentMode ?? "quick";
+                    viewModel.Question1Answer = mitigation.Question1Answer ?? "0";
+                    viewModel.Question2Answer = mitigation.Question2Answer ?? "0";
+                    viewModel.Question3Answer = mitigation.Question3Answer ?? "0";
+                    viewModel.Question4Answer = mitigation.Question4Answer ?? "0";
+                }
+                else
+                {
+                    var control = await _riskHazardsAppService.GetControlForEffectiveness(controlId);
+                    viewModel.ControlLimit = control.ControlLimit;
+                    viewModel.ControlName = control.ControlName ?? description;  // Fallback to description if ControlName is null
+                    viewModel.ControlCategory = control.ControlCategory ?? "physical";
+                    viewModel.ControlType = control.ControlType ?? "preventive";
+                    viewModel.ControlFrequency = control.ControlFrequency ?? "monthly";
+                    viewModel.Responsibility = control.Responsibility;
+                    viewModel.AssessmentMode = control.AssessmentMode ?? "quick";
+                    viewModel.Question1Answer = control.Question1Answer ?? "0";
+                    viewModel.Question2Answer = control.Question2Answer ?? "0";
+                    viewModel.Question3Answer = control.Question3Answer ?? "0";
+                    viewModel.Question4Answer = control.Question4Answer ?? "0";
+                }
             }
-            else
+            else  // NEW control/mitigation (controlId = 0)
             {
-                var control = await _riskHazardsAppService.GetControlForEffectiveness(controlId);
-                viewModel.ControlLimit = control.ControlLimit;
-                viewModel.ControlName = control.ControlName;
-                viewModel.ControlCategory = control.ControlCategory ?? "physical";
-                viewModel.ControlType = control.ControlType ?? "preventive";
-                viewModel.ControlFrequency = control.ControlFrequency ?? "monthly";
-                viewModel.Responsibility = control.Responsibility;
-                viewModel.AssessmentMode = control.AssessmentMode ?? "quick";
-                viewModel.Question1Answer = control.Question1Answer ?? "0";
-                viewModel.Question2Answer = control.Question2Answer ?? "0";
-                viewModel.Question3Answer = control.Question3Answer ?? "0";
-                viewModel.Question4Answer = control.Question4Answer ?? "0";
+                // For new controls, use the description passed from frontend
+                viewModel.ControlName = description;
+                viewModel.ControlCategory = "physical";   // Default value
+                viewModel.ControlType = "preventive";     // Default value
+                viewModel.ControlFrequency = "monthly";   // Default value
+                viewModel.AssessmentMode = "quick";       // Default to Quick Assessment
+                viewModel.Question1Answer = "0";
+                viewModel.Question2Answer = "0";
+                viewModel.Question3Answer = "0";
+                viewModel.Question4Answer = "0";
             }
 
             // Get dropdown data
@@ -411,6 +426,112 @@ namespace GRC.Web.Areas.App.Controllers
         new SelectListItemDto { Value = "quarterly", Text = "Quarterly" },
         new SelectListItemDto { Value = "annually", Text = "Annually" }
     };
+        }
+
+        public async Task<PartialViewResult> GetControlEffectivenessDashboard(int riskId)
+        {
+            // Get all controls and mitigations for this risk
+            var risk = await _riskHazardsAppService.GetRiskHazardForEdit(new EntityDto { Id = riskId });
+
+            var viewModel = new ControlEffectivenessDashboardViewModel
+            {
+                RiskId = riskId,
+                Controls = new List<ControlEffectivenessItem>(),
+                WeakestRating = "Not Evaluated",
+                WeakestScore = 0
+            };
+
+            int weakestScore = 5;
+
+            // Add existing controls
+            if (risk.RiskHazard.Control != null && risk.RiskHazard.Control.Any())
+            {
+                foreach (var control in risk.RiskHazard.Control)
+                {
+                    if (control.ControlLimit.HasValue && control.ControlLimit.Value > 0)
+                    {
+                        var item = new ControlEffectivenessItem
+                        {
+                            Name = control.Description,
+                            Score = control.ControlLimit.Value,
+                            Rating = GetRatingText(control.ControlLimit.Value),
+                            RatingClass = GetRatingClass(control.ControlLimit.Value),
+                            Type = "Existing Control"
+                        };
+                        viewModel.Controls.Add(item);
+
+                        if (control.ControlLimit.Value < weakestScore)
+                        {
+                            weakestScore = control.ControlLimit.Value;
+                        }
+                    }
+                }
+            }
+
+            // Add mitigation controls
+            if (risk.RiskHazard.Mitigation != null && risk.RiskHazard.Mitigation.Any())
+            {
+                foreach (var mitigation in risk.RiskHazard.Mitigation)
+                {
+                    if (mitigation.ControlLimit.HasValue && mitigation.ControlLimit.Value > 0)
+                    {
+                        var item = new ControlEffectivenessItem
+                        {
+                            Name = mitigation.Description,
+                            Score = mitigation.ControlLimit.Value,
+                            Rating = GetRatingText(mitigation.ControlLimit.Value),
+                            RatingClass = GetRatingClass(mitigation.ControlLimit.Value),
+                            Type = "Mitigation"
+                        };
+                        viewModel.Controls.Add(item);
+
+                        if (mitigation.ControlLimit.Value < weakestScore)
+                        {
+                            weakestScore = mitigation.ControlLimit.Value;
+                        }
+                    }
+                }
+            }
+
+            // Set overall effectiveness
+            if (weakestScore <= 4)
+            {
+                viewModel.WeakestScore = weakestScore;
+                viewModel.WeakestRating = GetRatingText(weakestScore);
+                viewModel.WeakestRatingClass = GetRatingClass(weakestScore);
+            }
+
+            // Calculate distribution
+            viewModel.StrongCount = viewModel.Controls.Count(c => c.Score == 4);
+            viewModel.ModerateCount = viewModel.Controls.Count(c => c.Score == 3);
+            viewModel.WeakCount = viewModel.Controls.Count(c => c.Score == 2);
+            viewModel.IneffectiveCount = viewModel.Controls.Count(c => c.Score == 1);
+
+            return PartialView("_ControlEffectivenessDashboard", viewModel);
+        }
+
+        private string GetRatingText(int score)
+        {
+            switch (score)
+            {
+                case 4: return "Strong";
+                case 3: return "Moderate";
+                case 2: return "Weak";
+                case 1: return "Ineffective";
+                default: return "Not Evaluated";
+            }
+        }
+
+        private string GetRatingClass(int score)
+        {
+            switch (score)
+            {
+                case 4: return "strong";
+                case 3: return "moderate";
+                case 2: return "weak";
+                case 1: return "ineffective";
+                default: return "";
+            }
         }
 
 

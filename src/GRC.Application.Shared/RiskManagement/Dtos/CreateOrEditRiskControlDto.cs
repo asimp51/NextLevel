@@ -15,9 +15,23 @@ namespace GRC.RiskManagement.Dtos
 		
 		
 		public int? ControlLimit { get; set; }
-		
-		
-		 public int? RiskHazardId { get; set; }
+
+        // NEW: Control Details                                                                                                                                                                                    
+        public string ControlName { get; set; }
+        public string ControlCategory { get; set; }
+        public string ControlType { get; set; }
+        public string ControlFrequency { get; set; }
+        public string ControlResponsibility { get; set; }
+
+        // NEW: Assessment Data                                                                                                                                                                                    
+        public string AssessmentMode { get; set; }
+        public string Question1Answer { get; set; }
+        public string Question2Answer { get; set; }
+        public string Question3Answer { get; set; }
+        public string Question4Answer { get; set; }
+
+        public virtual long? Responsibility { get; set; }
+        public int? RiskHazardId { get; set; }
 		 
 		 
     }
