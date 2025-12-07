@@ -17440,6 +17440,9 @@ namespace GRC.Migrations
                     b.Property<string>("Name")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<long?>("OrganizationUnitId")
+                        .HasColumnType("bigint");
+
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 
@@ -17447,6 +17450,8 @@ namespace GRC.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("OrganizationUnitId");
 
                     b.HasIndex("TenantId");
 
@@ -21549,6 +21554,13 @@ namespace GRC.Migrations
                     b.HasOne("GRC.Authorization.Users.User", "UserFk")
                         .WithMany()
                         .HasForeignKey("UserId");
+                });
+
+            modelBuilder.Entity("GRC.RiskManagement.RiskMatrix", b =>
+                {
+                    b.HasOne("Abp.Organizations.OrganizationUnit", "OrganizationUnitFk")
+                        .WithMany()
+                        .HasForeignKey("OrganizationUnitId");
                 });
 
             modelBuilder.Entity("GRC.RiskManagement.RiskMitigation", b =>

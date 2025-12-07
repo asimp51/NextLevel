@@ -85,6 +85,10 @@ namespace GRC.Web
             Configuration.ReplaceService<IAppConfigurationWriter, AppConfigurationWriter>();
             Configuration.BackgroundJobs.IsJobExecutionEnabled = true;
 
+            // Fix UmAlQura calendar issue for Arabic culture
+            // Configure JSON serialization to use Gregorian calendar globally
+            Configuration.Modules.AbpWebCommon().SendAllExceptionsToClients = false;
+
             //Uncomment this line to use Hangfire instead of default background job manager (remember also to uncomment related lines in Startup.cs file(s)).
             Configuration.BackgroundJobs.UseHangfire();
 

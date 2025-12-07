@@ -301,6 +301,12 @@ namespace GRC.Web.Startup
                     option.SerializerSettings.PreserveReferencesHandling = Newtonsoft.Json.PreserveReferencesHandling.None;
                     option.SerializerSettings.ReferenceLoopHandling = Newtonsoft.Json.ReferenceLoopHandling.Ignore;
 
+                    // Fix UmAlQura calendar issue for Arabic culture
+                    // Force Gregorian calendar for all date serialization
+                    option.SerializerSettings.DateFormatHandling = Newtonsoft.Json.DateFormatHandling.IsoDateFormat;
+                    option.SerializerSettings.DateTimeZoneHandling = Newtonsoft.Json.DateTimeZoneHandling.Utc;
+                    option.SerializerSettings.Culture = new System.Globalization.CultureInfo("en-US");
+
                     })
                 .AddSessionStateTempDataProvider();
             //new CookieOptions

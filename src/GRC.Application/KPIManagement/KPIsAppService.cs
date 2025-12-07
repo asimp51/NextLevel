@@ -346,43 +346,49 @@ namespace GRC.KPIManagement
         public async Task<PagedResultDto<GetKPIForViewDto>> GetAllRisk(GetAllKPIsInput input)
         {
             // Base query with filtering
-            var query = from k in _kpiRepository.GetAll().AsNoTracking()
-                        join kr in _kpiRiskRepository.GetAll() on k.Id equals kr.KPIId
-                        where kr.RiskId == input.RiskId
-                        select k;
+            var filteredKPIs = (from k in _kpiRepository.GetAll()
+                               .AsNoTracking()
+                     .Include(e => e.OrganizationUnitFk)
+                     .Include(e => e.AssignedToFk)
+                     .Include(c => c.KPICategoryFk)
+                     .Include(e => e.KPIEntries)
+                                join kr in _kpiRiskRepository.GetAll() on k.Id equals kr.KPIId
+                                where kr.RiskId == input.RiskId
+                                select k).AsQueryable();
 
-            // Apply sorting and paging first for better performance
-            var sortedQuery = query.OrderBy(input.Sorting ?? "id asc");
-            var pagedQuery = sortedQuery.PageBy(input);
-
+            var pagedAndFilteredKPIs = filteredKPIs
+                .OrderBy(input.Sorting ?? "id asc")
+                .PageBy(input);
             // Single optimized query with all includes
-            var kpisWithDetails = await (from k in pagedQuery
-                                         join ou in _lookup_organizationUnitRepository.GetAll() on k.OrganizationUnitId equals ou.Id into ouGroup
-                                         from ou in ouGroup.DefaultIfEmpty()
-                                         join user in _lookup_userRepository.GetAll() on k.AssignedTo equals user.Id into userGroup
-                                         from user in userGroup.DefaultIfEmpty()
-                                         join creator in _lookup_userRepository.GetAll() on k.CreatorUserId equals creator.Id into creatorGroup
-                                         from creator in creatorGroup.DefaultIfEmpty()
-                                         join category in _kpiCategoryRepository.GetAll() on k.KPICategoryId equals category.Id into categoryGroup
-                                         from category in categoryGroup.DefaultIfEmpty()
-                                         select new
+            var kpisWithDetails =  from k in pagedAndFilteredKPIs
+                                   join o1 in _lookup_organizationUnitRepository.GetAll().AsNoTracking() on k.OrganizationUnitId equals o1.Id into j1
+                                             from s1 in j1.DefaultIfEmpty()
+                                             join o2 in _lookup_userRepository.GetAll().AsNoTracking() on k.AssignedTo equals o2.Id into j2
+                                             from s2 in j2.DefaultIfEmpty()
+                                             join o3 in _lookup_userRepository.GetAll().AsNoTracking() on k.CreatorUserId equals o3.Id into j3
+                                             from s3 in j3.DefaultIfEmpty()
+                                             join o4 in _kpiCategoryRepository.GetAll().AsNoTracking() on k.KPICategoryId equals o4.Id into j4
+                                             from s4 in j4.DefaultIfEmpty()
+
+                                             select new
                                          {
                                              KPI = k,
-                                             OrganizationUnitDisplayName = ou.DisplayName ?? "",
-                                             CategoryName = category.Name ?? "",
-                                             AssignedUserFullName = user.FullName ?? "",
-                                             CreatorName = creator.FullName ?? "",
-                                             // Load KPIEntries with ordering for later use
-                                             KPIEntries = k.KPIEntries
+                                             CategoryName = s4 == null || s4.Name == null ? "" : s4.Name.ToString(),
+                                             OrganizationUnitDisplayName = s1 == null || s1.DisplayName == null ? "" : s1.DisplayName.ToString(),
+                                             Fullname = s2 == null || s2.FullName == null ? "" : s2.FullName.ToString(),
+                                             CreatorName = s3 == null || s3.FullName == null ? "" : s3.FullName.ToString(),
+                                              KPIEntries = k.KPIEntries
                                                  .Where(e => e.DataValue.HasValue)
                                                  .OrderBy(e => e.EntryDate)
                                                  .ToList()
-                                         }).ToListAsync();
+                                             };
 
-            var totalCount = await query.CountAsync();
+            var totalCount = await kpisWithDetails.CountAsync();
+            var dbList = await kpisWithDetails.ToListAsync();
+
             var results = new List<GetKPIForViewDto>();
 
-            foreach (var item in kpisWithDetails)
+            foreach (var item in dbList)
             {
                 var kpi = item.KPI;
                 var entries = item.KPIEntries;
@@ -431,7 +437,7 @@ namespace GRC.KPIManagement
                     },
                     OrganizationUnitDisplayName = item.OrganizationUnitDisplayName,
                     CategoryName = item.CategoryName,
-                    FullName = item.AssignedUserFullName,
+                    FullName = item.Fullname,
                     ChartData = chartData,
                     SparklineData = sparklineData,
                     CurrentValue = currentValue,

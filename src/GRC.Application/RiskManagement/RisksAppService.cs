@@ -122,8 +122,8 @@ namespace GRC.RiskManagement
         .WhereIf(input.MaxRiskTypeFilter != null, e => e.RiskType <= input.MaxRiskTypeFilter)
         .WhereIf(input.MinRiskScopeFilter != null, e => e.RiskScope >= input.MinRiskScopeFilter)
         .WhereIf(input.MaxRiskScopeFilter != null, e => e.RiskScope <= input.MaxRiskScopeFilter)
-        .WhereIf(input.MinDueDateFilter != null, e => e.NextRiskDate >= input.MinDueDateFilter)
-        .WhereIf(input.MaxDueDateFilter != null, e => e.NextRiskDate <= input.MaxDueDateFilter)
+      //  .WhereIf(input.MinDueDateFilter != null, e => e.NextRiskDate >= input.MinDueDateFilter)
+       // .WhereIf(input.MaxDueDateFilter != null, e => e.NextRiskDate <= input.MaxDueDateFilter)
         .WhereIf(input.RiskAutoCodeFilter != null, e => e.Id == input.RiskAutoCodeFilter)
         .WhereIf(input.RiskAssessmentTypeFilter != null, e => e.RiskType == input.RiskAssessmentTypeFilter)
         .WhereIf(input.OrganizationUnitDisplayNameFilter1 != null, e => e.OrganizationUnitId == input.OrganizationUnitDisplayNameFilter1)
@@ -176,6 +176,7 @@ namespace GRC.RiskManagement
                                                             rh.IsResidualRiskAcceptable,
                                                             rh.NextRiskDate,
                                                             rh.Progress,
+                                                            rh.FileExtension,
                                                             rh.ResidualMatrixScore,
                                                             rh.ResidualRiskRatingColor,
                                                             rh.ResidualRiskRatingName,
@@ -304,8 +305,8 @@ namespace GRC.RiskManagement
       .WhereIf(input.MaxRiskTypeFilter != null, e => e.RiskType <= input.MaxRiskTypeFilter)
       .WhereIf(input.MinRiskScopeFilter != null, e => e.RiskScope >= input.MinRiskScopeFilter)
       .WhereIf(input.MaxRiskScopeFilter != null, e => e.RiskScope <= input.MaxRiskScopeFilter)
-      .WhereIf(input.MinDueDateFilter != null, e => e.NextRiskDate >= input.MinDueDateFilter)
-      .WhereIf(input.MaxDueDateFilter != null, e => e.NextRiskDate <= input.MaxDueDateFilter)
+   //   .WhereIf(input.MinDueDateFilter != null, e => e.NextRiskDate >= input.MinDueDateFilter)
+   //   .WhereIf(input.MaxDueDateFilter != null, e => e.NextRiskDate <= input.MaxDueDateFilter)
       .WhereIf(input.RiskAssessmentTypeFilter != null, e => e.RiskType == input.RiskAssessmentTypeFilter)
       .WhereIf(input.OrganizationUnitDisplayNameFilter1 != null, e => e.OrganizationUnitId == input.OrganizationUnitDisplayNameFilter1)
       .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter),e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter).AsNoTracking()
@@ -357,6 +358,7 @@ namespace GRC.RiskManagement
                                                          rh.IsResidualRiskAcceptable,
                                                          rh.NextRiskDate,
                                                          rh.Progress,
+                                                         rh.FileExtension,
                                                          rh.ResidualMatrixScore,
                                                          rh.ResidualRiskRatingColor,
                                                          rh.ResidualRiskRatingName,
@@ -927,6 +929,7 @@ namespace GRC.RiskManagement
                                     IsResidualRiskAcceptable = rh.IsResidualRiskAcceptable,
                                     NextRiskDate = rh.NextRiskDate,
                                     Progress = rh.Progress,
+                                    FileExtension = rh.FileExtension,
                                     ResidualMatrixScore = rh.ResidualMatrixScore,
                                     ResidualRiskRatingColor = rh.ResidualRiskRatingColor,
                                     ResidualRiskRatingName = rh.ResidualRiskRatingName,

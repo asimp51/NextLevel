@@ -1,0 +1,1362 @@
+﻿@using GRC.Web.Areas.App.Models.RiskActivities
+@using Abp.Timing
+@using Abp.Configuration
+@using Abp.Extensions
+@using System.Globalization
+@using GRC.Web.Areas.App.Views.Shared.Components.RiskRegister
+@using GRC.Web.Areas.App.Views.Shared.Components.AppTodo
+@using GRC.Features;
+@using GRC.Common.Dtos
+@model RiskActivityViewModel
+@{
+    bool IsView = ViewBag.IsView;
+    bool IsTree = ViewBag.IsTree;
+     string   RiskCode=     ViewBag.RiskCode ;
+
+    bool IsProcess = ViewBag.IsProcess;
+    bool IsContext = ViewBag.IsContext;
+
+    int? Id = ViewBag.Id;
+    var Heirarchy = ViewBag.Json;
+}
+@if (IsView)
+{
+    @if (Model.RiskActivities.Count() > 0)
+
+    {
+        int j = 0;
+        <table id="RiskList" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl">
+            <thead style="background-color: #cbc3c7f7">
+                <tr>
+                    <th>@L("Activity")</th>
+                    <th>@L("Hazard")</th>
+                     <th>@L("Controls")</th>
+                     <th>@L("InherentRiskRatingName")</th>
+                    <th>@L("CurrentRiskRatingName")</th>
+                    <th>@L("ResidualRiskRatingName")</th>
+                    <th>@L("Trend")</th>
+                    <th>@L("ControlEffectiveness")</th>
+                    <th>@L("OpenTask")</th>
+                     <th>@L("Summary")</th>
+
+                </tr>
+            </thead>
+            @foreach (var itm in Model.RiskActivities)
+            {
+                int i = 0;
+
+                @foreach (var itm1 in Model.RiskActivities[j].RiskHazards)
+                {
+                     var ctrlScore = 0;
+                                var TotalctrlScore = 0;
+                                var ctrlCount = 0;
+                    <tr id="@Model.RiskActivities[j].Id" data-title="@itm.Activity">
+                        @if (i == 0)
+                        {
+
+                            <td id="a@(j)" rowspan="@(Model.RiskActivities[j].RiskHazards.Count)">@itm.Activity</td>
+
+                        }
+
+                        <td id="h@(Model.RiskActivities[j].RiskHazards[i].Id)" data-rId="@itm1.Id">
+                        @itm1.Description 
+                        <span style="font-size: 1em; color: #f10909; display: none" id="RS@(Model.RiskActivities[j].RiskHazards[i].Id)">
+                            <i class="fas fa-flag"></i>
+                        </span>
+                                        </td>
+                    <td align="center" class="demo" data-rId="@itm1.Id">
+                            @if (itm1.RiskControls.Count() > 0)
+                            {
+                                <span class="badge1 border border-dark text-dark">@(itm1.RiskControls.Count() + itm1.RiskMitigations.Count())</span>
+                            }
+                            else
+                            {
+                          <span class="badge1 border border-danger text-danger">@itm1.RiskControls.Count()</span>
+
+                            }
+                        </td>
+                        <td id="i@(Model.RiskActivities[j].RiskHazards[i].Id)"><span class="color-d mr-2" style="background-color:@itm1.CurrentRiskRatingColor"></span>@itm1.CurrentRiskRatingName</td>
+
+                        <td id="i@(Model.RiskActivities[j].RiskHazards[i].Id)"><span class="color-d mr-2" style="background-color:@itm1.BaseRiskRatingColor"></span>@itm1.BaseRiskRatingName</td>
+                        @if (itm1.IsBaseRiskAcceptable == 1)
+                        {
+                            <td id="r@(Model.RiskActivities[j].RiskHazards[i].Id)"><span class="color-d mr-2" style="background-color:@itm1.BaseRiskRatingColor"></span>@itm1.BaseRiskRatingName</td>
+
+                        }
+                        else
+                        {
+                            <td id="r@(Model.RiskActivities[j].RiskHazards[i].Id)"><span class="color-d mr-2" style="background-color:@itm1.ResidualRiskRatingColor"></span>@itm1.ResidualRiskRatingName</td>
+
+                        }
+                        <td id="t@(Model.RiskActivities[j].RiskHazards[i].Id)">
+                            @if (itm1.BaseMatrixScore > itm1.ResidualMatrixScore && itm1.BaseRiskRatingColor != itm1.ResidualRiskRatingColor)
+                            {
+                                <i class="fal fa-arrow-alt-down"></i>
+
+                            }
+                            else if (itm1.BaseMatrixScore < itm1.ResidualMatrixScore && itm1.BaseRiskRatingColor != itm1.ResidualRiskRatingColor)
+                            {
+                                <i class="fal fa-arrow-alt-up"></i>
+                            }
+                            else
+                            {
+                                <i class="fal fa-arrow-alt-right"></i>
+                            }
+                        </td>
+                        <td id="c@(Model.RiskActivities[j].RiskHazards[i].Id)">
+              
+                           <div class="progress progress-md">
+                                <div class="progress-bar @(Model.RiskActivities[j].RiskHazards[i].Progress <= 33 ? "bg-danger" : (Model.RiskActivities[j].RiskHazards[i].Progress <= 66 && Model.RiskActivities[j].RiskHazards[i].Progress > 33) ? "bg-warning" :"bg-success")" role="progressbar" style="width:@Model.RiskActivities[j].RiskHazards[i].Progress%;" aria-valuenow="@Model.RiskActivities[j].RiskHazards[i].Progress" aria-valuemin="0" aria-valuemax="100">
+                                    @Model.RiskActivities[j].RiskHazards[i].Progress%
+                                </div>
+                            </div>
+                         </td>
+
+                        <td id="t@(Model.RiskActivities[j].RiskHazards[i].Id)">
+                            @await Component.InvokeAsync(typeof(AppTodoViewComponent), new { Hazard = Model.RiskActivities[j].RiskHazards[i].Id, IsRisk = true })
+
+
+                        </td>
+                          <td>
+                              @if (itm1.RiskControls.Count() > 0)
+                            {
+                                 @if (IsFeatureEnabled(AppFeatures.AIFeature))
+                                 {
+                            <a href="#" data-row="@j" id="@Model.RiskActivities[j].RiskHazards[i].Id" class="ml-3 badge1 border border-secondary text-secondary AIbutton"><i class="fas fa-book-reader"></i></a>
+                            }
+                            }
+                        </td>
+                    </tr>
+                    i = i + 1;
+                }
+
+
+
+                j = j + 1;
+
+            }
+        </table>
+    }
+
+
+}
+
+else if (IsTree)
+{
+    @using GRC.Web.Areas.App.Models.Common.Modals
+    @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel((RiskCode)))
+
+<div class="modal-body">
+        <div class="panel-hdr">
+            <h2>
+                @L("Risk") <span class="fw-300">@L("Correlation")</span>
+            </h2>
+            <div class="panel-toolbar">
+
+                <button id="download" class="btn btn-icon btn-md btn-outline-dark mr-1 shadow-0 waves-effect waves-themed">
+                    <i class="fal fa-download"></i>
+                </button>
+                <button id="print" class="btn btn-icon btn-md btn-outline-dark mr-1 shadow-0 waves-effect waves-themed">
+                    <i class="fal fa-print"></i>
+                </button>
+            </div>
+        </div>
+
+        
+    <div id="controlTree"></div>
+    <style>
+
+        /* .node circle {
+                fill: #fff;
+                stroke: steelblue;
+                stroke-width: 3px;
+            }
+
+            .node text {
+                font: 12px sans-serif;
+            }
+
+            .link {
+                fill: none;
+                stroke: #ccc;
+                stroke-width: 2px;
+            }
+
+            .container {
+                overflow: auto;
+            }
+
+            div.tooltip {
+                position: absolute;
+                text-align: center;
+                width: 100px;
+                height: 10px;
+                padding: 8px;
+                font: 10px sans-serif;
+                background: #ffff99;
+                border: solid 1px #aaa;
+                border-radius: 8px;
+                pointer-events: none;
+            }*/
+
+        .node {
+            cursor: pointer;
+        }
+
+            .node circle {
+                fill: #fff;
+                stroke: steelblue;
+                stroke-width: 1.5px;
+            }
+
+            .node text {
+                font: 10px sans-serif;
+            }
+
+        .link {
+            fill: none;
+            stroke: #ccc;
+            stroke-width: 1.5px;
+        }
+    </style>
+
+   
+    <script>
+        $('#download').click(function () {
+            html2canvas(document.querySelector("#controlTree")).then(canvas => {
+                var base64 = canvas.toDataURL('image/png');
+                var a = document.createElement('a');
+                // toDataURL defaults to png, so we need to request a jpeg, then convert for file download.
+                a.href = canvas.toDataURL("image/png").replace("image/png", "image/octet-stream");
+                a.download = 'Correlation.jpg';
+                a.click();
+            });
+        });
+
+                 var margin = { top: 40, right: 120, bottom: 40, left: 120 },
+                width = 1400 - margin.right - margin.left,
+                height = 1200 - margin.top - margin.bottom;
+
+            var i = 0,
+                duration = 750,
+                root;
+
+            var tree = d3.layout.tree()
+                .nodeSize([80, 250])
+                .size([height, width]);
+
+            var diagonal = d3.svg.diagonal()
+                .projection(function(d) { return [d.y, d.x]; });
+
+            var svg = d3.select("#controlTree").append("svg")
+                .attr("width", width + margin.right + margin.left)
+                .attr("height", height + margin.top + margin.bottom)
+                .call(d3.behavior.zoom().scaleExtent([0.5, 3]).on("zoom", zoom))
+                .append("g")
+                .attr("transform", "translate(" + margin.left + "," + margin.top + ")");
+
+            var treeGroup = svg.append("g");
+            var nodeMetrics = {};
+
+            function zoom() {
+                treeGroup.attr("transform", "translate(" + d3.event.translate + ")scale(" + d3.event.scale + ")");
+            }
+
+            function encodeSpecialChars(text) {
+                              var encoded = text.replace(/&/g, '')
+                 .replace(/</g, '')
+                 .replace(/>/g, '')
+                 .replace(/"/g, '')
+                 .replace(/'/g, '')
+                 .replace(/\*/g, '')  // Encode asterisk
+                 .replace(/:/g, '');  // Encode colon
+
+            return encoded;
+            }
+
+            function wrap(text, maxWidth) {
+                text.each(function() {
+                    var textEl = d3.select(this),
+                        node = d3.select(this.parentNode).datum(),
+                        content = node.name,
+                        words = content.split(/\s+/).reverse(),
+                        line = [],
+                        lineNumber = 0,
+                        tspan = textEl.text(null)
+                                      .append("tspan")
+                                      .attr("x", 0)
+                                      .attr("dy", "1.2em");
+
+                    var lineCount = 0;
+                    while (word = words.pop()) {
+                        line.push(word);
+                        tspan.text(line.join(" "));
+                        if (tspan.node().getComputedTextLength() > maxWidth) {
+                            line.pop();
+                            tspan.text(line.join(" "));
+                            line = [word];
+                            tspan = textEl.append("tspan")
+                                          .attr("x", 0)
+                                          .attr("dy", "1.2em")
+                                          .text(word);
+                            lineCount++;
+                        }
+                    }
+                    lineCount++;
+
+                    nodeMetrics[node.id] = {
+                        height: lineCount * 20 + 20,
+                        lineCount: lineCount
+                    };
+                });
+            }
+
+            function update(source) {
+                // Compute the new tree layout
+                var nodes = tree.nodes(root).reverse();
+                var links = tree.links(nodes);
+
+                // Normalize for fixed-depth
+                nodes.forEach(function(d) { d.y = d.depth * 250; });
+
+                // Update the nodes...
+                var node = treeGroup.selectAll("g.node")
+                    .data(nodes, function(d) { return d.id || (d.id = ++i); });
+
+                // Enter any new nodes at the parent's previous position
+                var nodeEnter = node.enter().append("g")
+                    .attr("class", "node")
+                    .attr("transform", function(d) {
+                        return "translate(" + source.y0 + "," + source.x0 + ")";
+                    })
+                    .on("click", click);
+
+                nodeEnter.append("circle")
+                    .attr("r", 8)
+                    .style("fill", function(d) {
+                        return d._children ? "#6baed6" : "#fff";
+                    })
+                    .style("stroke", "#3182bd");
+
+                // TEXT ELEMENT - Now handles special characters
+                nodeEnter.append("text")
+                    .attr("x", function(d) {
+                        return d.children || d._children ? -15 : 15;
+                    })
+                    .attr("text-anchor", function(d) {
+                        return d.children || d._children ? "end" : "start";
+                    })
+                    .style("font-size", "12px")
+                    .text(function(d) { return d.name; })
+                    .style("opacity", 1)
+                    .call(wrap, 180);
+
+                // Transition nodes to their new position
+                var nodeUpdate = node.transition()
+                    .duration(duration)
+                    .attr("transform", function(d) {
+                        return "translate(" + d.y + "," + d.x + ")";
+                    });
+
+                nodeUpdate.select("circle")
+                    .attr("r", 8)
+                    .style("fill", function(d) {
+                        return d._children ? "#6baed6" : "#fff";
+                    });
+
+                nodeUpdate.select("text")
+                    .style("opacity", 1);
+
+                // Transition exiting nodes to the parent's new position
+                var nodeExit = node.exit().transition()
+                    .duration(duration)
+                    .attr("transform", function(d) {
+                        return "translate(" + source.y + "," + source.x + ")";
+                    })
+                    .remove();
+
+                nodeExit.select("circle")
+                    .attr("r", 1e-6);
+
+                nodeExit.select("text")
+                    .style("opacity", 1e-6);
+
+                // Update the links...
+                var link = treeGroup.selectAll("path.link")
+                    .data(links, function(d) { return d.target.id; });
+
+                // Enter any new links at the parent's previous position
+                link.enter().insert("path", "g")
+                    .attr("class", "link")
+                    .attr("d", function(d) {
+                        var o = {x: source.x0, y: source.y0};
+                        return diagonal({source: o, target: o});
+                    });
+
+                // Transition links to their new position
+                link.transition()
+                    .duration(duration)
+                    .attr("d", diagonal);
+
+                // Transition exiting nodes to the parent's new position
+                link.exit().transition()
+                    .duration(duration)
+                    .attr("d", function(d) {
+                        var o = {x: source.x, y: source.y};
+                        return diagonal({source: o, target: o});
+                    })
+                    .remove();
+
+                // Stash the old positions for transition
+                nodes.forEach(function(d) {
+                    d.x0 = d.x;
+                    d.y0 = d.y;
+                });
+            }
+
+            function click(d) {
+                if (d.children) {
+                    d._children = d.children;
+                    d.children = null;
+                } else {
+                    d.children = d._children;
+                    d._children = null;
+                }
+                update(d);
+            }
+
+            // Initialize the tree
+            function initializeTree() {
+                root = @Html.Raw(Heirarchy);
+
+                         function encodeNodeNames(node) {
+                node.name = encodeSpecialChars(node.name);
+                if (node.children) {
+                    node.children.forEach(encodeNodeNames);
+                }
+                if (node._children) {
+                    node._children.forEach(encodeNodeNames);
+                }
+            }
+
+            encodeNodeNames(root);
+
+
+                root.x0 = height / 2;
+                root.y0 = 0;
+
+                function collapse(d) {
+                    if (d.children) {
+                        d._children = d.children;
+                        d._children.forEach(collapse);
+                        d.children = null;
+                    }
+                }
+
+                // Collapse all nodes except the root
+                if (root.children) {
+                    root.children.forEach(collapse);
+                }
+                update(root);
+            }
+
+            // Start the visualization
+            initializeTree();
+
+
+
+                ///// Start of rectangular/////////////
+
+        @*var margin = {
+            top: 20,
+            right: 120,
+            bottom: 20,
+            left: 120
+        },
+            width = 960 - margin.right - margin.left,
+            height = 100 - margin.top - margin.bottom;
+
+        var i = 0,
+            duration = 750,
+            rectW = 120,
+            rectH = 30;
+
+        var tree = d3.layout.tree().nodeSize([height, width]);
+
+        var diagonal = d3.svg.diagonal()
+            .projection(function (d) {
+                return [d.y, d.x];
+            });
+
+        var accountSvg = d3.select("#controlTree").append("svg")
+            .attr("width", width + margin.right + margin.left)
+            .attr("height", height + margin.top + margin.bottom)
+            .call(zm = d3.behavior.zoom().scaleExtent([0.5, 3]).on("zoom", redraw)).on("dblclick.zoom", null)
+            .append("g")
+            .attr("transform", "translate(" + margin.left + "," + margin.left + ")");
+
+
+        d3.json(@Html.Raw(Heirarchy), function (error, flare) {
+           // if (error) throw error;
+
+            root = @Html.Raw(Heirarchy);
+            root.x0 = height / 2;
+            root.y0 = 0;
+
+            function collapse(d) {
+                if (d.children) {
+                    d._children = d.children;
+                    d._children.forEach(collapse);
+                    d.children = null;
+                }
+            }
+
+            root.children.forEach(collapse);
+            update(root);
+        });
+
+        //necessary so that zoom knows where to zoom and unzoom from
+        zm.translate([250, 20]);
+
+        d3.select("body").style("height", "455");
+
+        function update(source) {
+
+            // Compute the new tree layout.
+            var nodes = tree.nodes(root).reverse(),
+                links = tree.links(nodes);
+
+            // Normalize for fixed-depth.
+            nodes.forEach(function (d) {
+                d.y = d.depth * 180;
+            });
+
+            // Update the nodes…
+            var node = accountSvg.selectAll("g.node")
+                .data(nodes, function (d) {
+                    return d.id || (d.id = ++i);
+                });
+
+            // Enter any new nodes at the parent's previous position.
+            var nodeEnter = node.enter().append("g")
+                .attr("class", "node")
+                .attr("transform", function (d) {
+                    return "translate(" + source.y0 + "," + source.x0 + ")";
+                })
+                .on("click", click);
+
+            nodeEnter.append("rect")
+                .attr("width", rectW)
+                .attr("height", rectH)
+                .attr("stroke", "black")
+                .attr("stroke-width", 1)
+                .style("fill", function (d) {
+                    return d._children ? "lightsteelblue" : "#fff";
+                });
+
+            nodeEnter.append("text")
+                .attr("x", rectW / 2)
+                .attr("y", rectH / 2)
+                .attr("dy", ".35em")
+                .attr("text-anchor", "middle")
+                .text(function (d) {
+                    return d.name;
+                });
+
+            // Transition nodes to their new position.
+            var nodeUpdate = node.transition()
+                .duration(duration)
+                .attr("transform", function (d) {
+                    return "translate(" + d.y + "," + d.x + ")";
+                });
+
+            nodeUpdate.select("rect")
+                .attr("width", rectW)
+                .attr("height", rectH)
+                .attr("stroke", "black")
+                .attr("stroke-width", 1)
+                .style("fill", function (d) {
+                    return d._children ? "lightsteelblue" : "#fff";
+                });
+
+            nodeUpdate.select("text")
+                .style("fill-opacity", 1)
+                .style("fill", '#404080');
+
+            // Transition exiting nodes to the parent's new position.
+            var nodeExit = node.exit().transition()
+                .duration(duration)
+                .attr("transform", function (d) {
+                    return "translate(" + source.y + "," + source.x + ")";
+                })
+                .remove();
+
+            nodeExit.select("rect")
+                .attr("width", rectW)
+                .attr("height", rectH)
+                .attr("stroke", "black")
+                .attr("stroke-width", 1);
+
+            nodeExit.select("text");
+
+            // Update the links…
+            var link = accountSvg.selectAll("path.link")
+                .data(links, function (d) {
+                    return d.target.id;
+                });
+
+            // Enter any new links at the parent's previous position.
+            link.enter().insert("path", "g")
+                .attr("class", "link")
+                //.attr("transform", function (d) {
+                //    return "translate(" + rectW + "," + rectH / 2 + ")";
+                //})
+                .attr("d", function (d) {
+                    var o = {
+                        x: source.x0,
+                        y: source.y0
+                    };
+                    return diagonal({
+                        source: o,
+                        target: o
+                    });
+                });
+
+            // Transition links to their new position.
+            link.transition()
+                .duration(duration)
+                .attr("d", function (d) {
+                    var s = {
+                        y: d.source.y + rectW,
+                        x: d.source.x + rectH / 2
+                    };
+                    var t = {
+                        x: d.target.x + rectH / 2,
+                        y: d.target.y
+                    };
+                    return diagonal({
+                        source: s,
+                        target: t
+                    })
+                });
+            //.attr("d", diagonal);
+
+            // Transition exiting nodes to the parent's new position.
+            link.exit().transition()
+                .duration(duration)
+                .attr("d", function (d) {
+                    var o = {
+                        x: source.x,
+                        y: source.y
+                    };
+                    return diagonal({
+                        source: o,
+                        target: o
+                    });
+                })
+                .remove();
+
+            // Stash the old positions for transition.
+            nodes.forEach(function (d) {
+                d.x0 = d.x;
+                d.y0 = d.y;
+            });
+        }
+
+        var doubleClickTime = 0;
+        var threshold = 200;
+        // Toggle children on click.
+        function click(d) {
+            var t0 = new Date();
+            if (t0 - doubleClickTime > threshold) {
+                setTimeout(function () {
+                    if (t0 - doubleClickTime > threshold) {
+
+                        if (d.children) {
+                            d._children = d.children;
+                            d.children = null;
+                        } else {
+                            d.children = d._children;
+                            d._children = null;
+                        }
+                        update(d);
+
+                    }
+                }, threshold);
+            }
+        }
+
+        // Redraw for zoom
+        function redraw() {
+            //console.log("here", d3.event.translate, d3.event.scale);
+            accountSvg.attr("transform",
+                "translate(" + d3.event.translate + ")" + " scale(" + d3.event.scale + ")");
+        }*@
+
+        ///// end of rectangular/////////////
+
+    @*var margin = {
+        top: 300,
+        right: 90,
+        bottom: 30,
+        left: 90
+    },
+        width = 960 - margin.left - margin.right,
+        height = 500 - margin.top - margin.bottom;
+
+    // append the svg object to the body of the page
+    // appends a 'group' element to 'svg'
+    // moves the 'group' element to the top left margin
+        var svg = d3.select("#controlTree").append("svg")
+        .attr("width", width + margin.right + margin.left)
+        .attr("height", height + margin.top + margin.bottom)
+        .append("g")
+        .attr("transform", "translate(" +
+            margin.left + "," + margin.top + ")");
+
+    var i = 0,
+        duration = 750,
+        root;
+
+    // declares a tree layout and assigns the size
+    var treemap = d3.tree().nodeSize([height, width]);
+
+    // Assigns parent, children, height, depth
+    root = d3.hierarchy(@Html.Raw(Heirarchy), function (d) {
+        return d.children;
+    });
+    root.x0 = height / 2;
+    root.y0 = 0;
+
+    // Collapse after the second level
+    root.children.forEach(collapse);
+
+    update(root);
+
+    // Collapse the node and all it's children
+    function collapse(d) {
+        if (d.children) {
+            d._children = d.children
+            d._children.forEach(collapse)
+            d.children = null
+        }
+    }
+
+    function update(source) {
+
+        // Assigns the x and y position for the nodes
+        var treeData = treemap(root);
+
+        // Compute the new tree layout.
+        var nodes = treeData.descendants(),
+            links = treeData.descendants().slice(1);
+
+        // Normalize for fixed-depth.
+        nodes.forEach(function (d) {
+            d.y = d.depth * 180
+        });
+
+        // ****************** Nodes section ***************************
+
+        // Update the nodes...
+        var node = svg.selectAll('g.node')
+            .data(nodes, function (d) {
+                return d.id || (d.id = ++i);
+            });
+
+        // Enter any new modes at the parent's previous position.
+        var nodeEnter = node.enter().append('g')
+            .attr('class', 'node')
+            .attr("transform", function (d) {
+                return "translate(" + source.y0 + "," + source.x0 + ")";
+            })
+            .on('click', click);
+
+        // Add Circle for the nodes
+        nodeEnter.append('circle')
+            .attr('class', 'node')
+            .attr('r', 1e-6)
+            .style("fill", function (d) {
+                return d._children ? "lightsteelblue" : "#fff";
+            });
+
+        // Add labels for the nodes
+        nodeEnter.append('text')
+            .attr("class", "label")
+            .attr("dy", ".35em")
+            .attr("x", function (d) {
+                return d.children || d._children ? -13 : 13;
+            })
+            .attr("text-anchor", function (d) {
+                return d.children || d._children ? "end" : "start";
+            })
+            .text(function (d) {
+                return d.data.name;
+            })
+            .style("fill", function (d) { return d.type; })
+            .call(wrap, 30)
+
+
+        nodeEnter.append('text')
+            .attr("dy", ".4em")
+            .attr("x", function (d) {
+                return d.children || d._children ? 4 : -4;
+            })
+            .attr("text-anchor", function (d) {
+                return d.children || d._children ? "end" : "start";
+            })
+            .text(function (d) {
+                var children = d.children || d._children;
+                return children ? children.length : null;
+            });
+
+        // UPDATE
+        var nodeUpdate = nodeEnter.merge(node);
+
+        // Transition to the proper position for the node
+        nodeUpdate.transition()
+            .duration(duration)
+            .attr("transform", function (d) {
+                return "translate(" + d.y + "," + d.x + ")";
+            });
+
+        // Update the node attributes and style
+        nodeUpdate.select('circle.node')
+            .attr('r', 10)
+            .style("fill", function (d) {
+                //console.log("parentID",d.aspid);
+                return d._children ? "lightsteelblue" : "#fff";
+            })
+            // if(d._parentid !== null){
+            // .style("fill", "blue")
+            // }
+            .attr('cursor', 'pointer');
+
+
+        // Remove any exiting nodes
+        var nodeExit = node.exit().transition()
+            .duration(duration)
+            .attr("transform", function (d) {
+                return "translate(" + source.y + "," + source.x + ")";
+            })
+            .remove();
+
+        // On exit reduce the node circles size to 0
+        nodeExit.select('circle')
+            .attr('r', 1e-6);
+
+        // On exit reduce the opacity of text labels
+        nodeExit.select('text')
+            .style('fill-opacity', 1e-6);
+
+        // ****************** links section ***************************
+
+        // Update the links...
+        var link = svg.selectAll('path.link')
+            .data(links, function (d) {
+                return d.id;
+            });
+
+        // Enter any new links at the parent's previous position.
+        var linkEnter = link.enter().insert('path', "g")
+            .attr("class", "link")
+            .attr('d', function (d) {
+                var o = {
+                    x: source.x0,
+                    y: source.y0
+                }
+                return diagonal(o, o)
+            });
+
+        // UPDATE
+        var linkUpdate = linkEnter.merge(link);
+
+        // Transition back to the parent element position
+        linkUpdate.transition()
+            .duration(duration)
+            .attr('d', function (d) {
+                return diagonal(d, d.parent)
+            });
+
+        // Remove any exiting links
+        var linkExit = link.exit().transition()
+            .duration(duration)
+            .attr('d', function (d) {
+                var o = {
+                    x: source.x,
+                    y: source.y
+                }
+                return diagonal(o, o)
+            })
+            .remove();
+
+        // Store the old positions for transition.
+        nodes.forEach(function (d) {
+            d.x0 = d.x;
+            d.y0 = d.y;
+        });
+
+        // Creates a curved (diagonal) path from parent to the child nodes
+        function diagonal(s, d) {
+
+            path = `M ${s.y} ${s.x}
+            C ${(s.y + d.y) / 2} ${s.x},
+              ${(s.y + d.y) / 2} ${d.x},
+              ${d.y} ${d.x}`
+
+            return path
+        }
+
+        function mousemove(d) {
+            div
+                .text("Info about " + d.name + ":" + d.info)
+                .style("left", (d3.event.pageX) + "px")
+                .style("top", (d3.event.pageY) + "px");
+        }
+
+        function mouseout() {
+            div.transition()
+                .duration(300)
+                .style("opacity", 1e-6);
+        }
+
+        // Toggle children on click.
+        function click(d) {
+            console.log('dataa---', d.data.parentid);
+            if (d.children) {
+                d._children = d.children;
+                d.children = null;
+            } else {
+                d.children = d._children;
+                d._children = null;
+            }
+            update(d);
+        }
+        function zoom() {
+            var scale = d3.event.scale,
+                translation = d3.event.translate,
+                tbound = -height * scale * 100,
+                bbound = height * scale,
+                lbound = (-width + margin.right) * scale,
+                rbound = (width - margin.bottom) * scale;
+            console.log("pre min/max" + translation);
+            // limit translation to thresholds
+            translation = [
+                Math.max(Math.min(translation[0], rbound),
+                    lbound),
+                Math.max(Math.min(translation[1], bbound),
+                    tbound)
+            ];
+            console.log("scale" + scale);
+            console.log("translation" + translation);
+
+            svg.attr("transform", "translate(" + translation + ")" +
+                " scale(" + scale + ")");
+        }
+    }
+
+    /* Word Wrap */
+    function wrap(text, width) {
+        text.each(function () {
+            var text = d3.select(this),
+                words = text.text().split(/\s+/).reverse(),
+                word,
+                line = [],
+                lineNumber = 1,
+                lineHeight = 1, // ems
+                x = text.attr("x"),
+                y = text.attr("y"),
+                dy = 0, //parseFloat(text.attr("dy")),
+                tspan = text.text(null)
+                    .append("tspan")
+                    .attr("x", x)
+                    .attr("y", y)
+                    .attr("dy", dy + "em");
+            while (word = words.pop()) {
+                line.push(word);
+                tspan.text(line.join(" "));
+                if (tspan.node().getComputedTextLength() >
+                    width) {
+                    line.pop();
+                    tspan.text(line.join(" "));
+                    line = [word];
+                    tspan = text.append("tspan")
+                        .attr("x", x)
+                        .attr("y", y)
+                        .attr("dy", lineNumber *
+                            lineHeight + dy + "em")
+                        .text(word);
+                }
+            }
+        });
+    }*@
+
+    </script>
+</div>
+
+    @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+
+}
+
+else if (IsProcess)
+{
+    <div id="kt_repeater_1">
+
+        <div data-repeater-list="Repeated" class="repeat">
+
+            <label class="form-label" for="MeetingAgenda_MeetingAgenda">@L("Activities")</label>
+
+            @if (Model.RiskActivities.Count() > 0)
+
+            {
+                int i = 1;
+                int j = 0;
+
+                @foreach (var itm in Model.RiskActivities)
+                {
+                    <div data-repeater-item="">
+                        <input id="riskTypeId" type="hidden" name="riskTypeId" value="@itm.RiskTypeId" />
+
+                        <div class="row">
+                            <div class="col-md-9 mb-3">
+                                <div class="form-group">
+                                    <div class="input-group">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
+                                                <span class="icon-stack fs-xxl">
+                                                    <i class="base-5 icon-stack-3x color-primary-500"></i>
+                                                    <span id="increment" name="increment" class="icon-stack-1x text-white">@i</span>
+                                                </span>
+                                            </span>
+                                        </div>
+                                        <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" placeholder="Enter the activity" id="activity" type="text" name="activity">@itm.Activity</textarea>
+
+                                        <div class="input-group-append" id=" " data-repeater-delete="">
+                                            <span class="input-group-text bg-transparent border-left-0">
+                                                <i class="fal fa-trash"></i>
+                                            </span>
+                                        </div>
+
+
+                                    </div>
+                                </div>
+                            </div>
+                            <!--<div class="col-md-3 mb-3">
+                            <div class="form-group">-->
+                            @*<label for="RiskActivity_ActiviyType">@L("ActiviyType")</label>*@
+                            <!--@Html.DropDownList("activiyType", new SelectList(Model.ActiviyTypeList, "Value", "Text", itm.ActiviyType.ToString()), @L("ActivityFrequency"), new { @class = "form-control" })
+
+                                </div>
+                            </div>-->
+
+
+
+                        </div>
+                    </div>
+
+                    i = i + 1;
+                    j = j + 1;
+
+                }
+            }
+            else
+            {
+                <div data-repeater-item="">
+                    <input id="riskTypeId" type="hidden" name="riskTypeId" />
+
+                    <div class="row">
+                        <div class="col-md-8 mb-3">
+                            <div class="form-group">
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
+                                            <span class="icon-stack fs-xxl">
+                                                <i class="base-5 icon-stack-3x color-primary-500"></i>
+                                                <span id="increment" name="increment" class="icon-stack-1x text-white">1</span>
+                                            </span>
+                                        </span>
+                                    </div>
+                                    <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" placeholder="Enter the activity" id="activity" type="text" name="activity"></textarea>
+
+                                    <div class="input-group-append" id=" " data-repeater-delete="">
+                                        <span class="input-group-text bg-transparent border-left-0">
+                                            <i class="fal fa-trash"></i>
+                                        </span>
+                                    </div>
+
+
+                                </div>
+                            </div>
+                        </div>
+
+
+
+
+                    </div>
+                </div>
+
+            }
+        </div>
+
+        <div class="row">
+            <div class="col-lg-4">
+                <div data-repeater-create="" class="deletebutton btn btn-sm btn-primary">
+                    <i class="la la-plus"></i>@L("AddActivity")
+                </div>
+            </div>
+        </div>
+
+    </div>
+}
+
+else if (IsContext)
+{
+    <div id="kt_repeater_1">
+
+        <div data-repeater-list="Repeated" class="repeat">
+
+            <label class="form-label" for="MeetingAgenda_MeetingAgenda">@L("Activities")</label>
+
+            @if (Model.RiskActivities.Count() > 0)
+
+            {
+                int i = 1;
+                int j = 0;
+
+                @foreach (var itm in Model.RiskActivities)
+                {
+                    <div data-repeater-item="">
+                                                                <input  id="riskTypeId" type="hidden" name="riskTypeId" value="@itm.RiskTypeId" />
+
+                        <div class="row">
+                            <div class="col-md-8 mb-3">
+                                <div class="form-group">
+                                    <div class="input-group">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
+                                                <span class="icon-stack fs-xxl">
+                                                    <i class="base-5 icon-stack-3x color-primary-500"></i>
+                                                    <span id="increment" name="increment" class="icon-stack-1x text-white">@i</span>
+                                                </span>
+                                            </span>
+                                        </div>
+                                        <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" placeholder="Enter the activity" id="activity" type="text" name="activity">@itm.Activity</textarea>
+                                     
+                                        <div class="input-group-append" id=" " data-repeater-delete="">
+                                            <span class="input-group-text bg-transparent border-left-0">
+                                                <i class="fal fa-trash"></i>
+                                            </span>
+                                        </div>
+                                      
+
+                                    </div>
+                                </div>
+                            </div>
+                            <!--<div class="col-md-2 mb-3">
+                            <div class="form-group">-->
+                            @*<label for="RiskActivity_ActiviyType">@L("ActiviyType")</label>*@
+                            <!--@Html.DropDownList("activiyType", new SelectList(Model.ActiviyTypeList, "Value", "Text", itm.ActiviyType.ToString()), @L("ActivityFrequency"), new { @class = "form-control" })
+
+                                </div>
+                            </div>-->
+
+
+
+                        </div>
+                    </div>
+
+                    i = i + 1;
+                    j = j + 1;
+
+                }
+            }
+            else
+            {
+                                    <div data-repeater-item="">
+                          <input  id="riskTypeId" type="hidden" name="riskTypeId"  />
+
+                        <div class="row">
+                            <div class="col-md-8 mb-3">
+                                <div class="form-group">
+                                    <div class="input-group">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
+                                                <span class="icon-stack fs-xxl">
+                                                    <i class="base-5 icon-stack-3x color-primary-500"></i>
+                                                    <span id="increment" name="increment" class="icon-stack-1x text-white">1</span>
+                                                </span>
+                                            </span>
+                                        </div>
+                                        <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" placeholder="Enter the activity" id="activity" type="text" name="activity"></textarea>
+                                     
+                                        <div class="input-group-append" id=" " data-repeater-delete="">
+                                            <span class="input-group-text bg-transparent border-left-0">
+                                                <i class="fal fa-trash"></i>
+                                            </span>
+                                        </div>
+                                      
+
+                                    </div>
+                                </div>
+                            </div>
+                           
+
+
+
+                        </div>
+                    </div>
+
+            }
+        </div>
+
+        <div class="row">
+            <div class="col-lg-4">
+                <div data-repeater-create="" class="deletebutton btn btn-sm btn-primary">
+                    <i class="la la-plus"></i>@L("AddActivity")
+                </div>
+            </div>
+        </div>
+
+    </div>
+}
+
+else
+{
+    <div id="kt_repeater_1">
+
+        <div data-repeater-list="Repeated" class="repeat">
+
+            <label class="form-label" for="MeetingAgenda_MeetingAgenda">@L("Activities")</label>
+
+            @if (Model.RiskActivities.Count() > 0)
+
+            {
+                int i = 1;
+                int j = 0;
+
+                @foreach (var itm in Model.RiskActivities)
+                {
+                    <div data-repeater-item="">
+                        <input type="hidden" id="ActivityId" name="ActivityId" value="@itm.Id" />
+                         <input  id="riskTypeId" type="hidden" name="riskTypeId" value="@itm.RiskTypeId"  />
+
+                        <div class="row">
+                            <div class="col-md-8 mb-3">
+                                <div class="form-group">
+                                    <div class="input-group">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
+                                                <span class="icon-stack fs-xxl">
+                                                    <i class="base-5 icon-stack-3x color-primary-500"></i>
+                                                    <span id="increment" name="increment" class="icon-stack-1x text-white">@i</span>
+                                                </span>
+                                            </span>
+                                        </div>
+                                        <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" placeholder="Enter the activity" id="activity" type="text" name="activity">@itm.Activity</textarea>
+                                       
+                                        <div class="input-group-append" id="@itm.Id" data-repeater-delete="">
+                                            <span class="input-group-text bg-transparent border-left-0">
+                                                <i class="fal fa-trash"></i>
+                                            </span>
+                                        </div>
+                                    
+
+                                    </div>
+                                </div>
+                            </div>
+                            <!--<div class="col-md-2 mb-3">
+                                <div class="form-group">-->
+                            @*<label for="RiskActivity_ActiviyType">@L("ActiviyType")</label>*@
+                            <!--@Html.DropDownList("activiyType", new SelectList(Model.ActiviyTypeList, "Value", "Text", itm.ActiviyType.ToString()), @L("ActivityFrequency"), new { @class = "form-control" })
+
+                                </div>
+                            </div>-->
+                            <div class="col-md-4">
+                                <a class="btn btn-outline-warning1 waves-effect waves-themed addhazard" href="javascript:void(0);" id="@itm.Id" rel="tooltip" data-title="@itm.Activity" data-type="@itm.RiskTypeId" title="" data-placement="bottom" data-original-title="Add Hazard">
+                                    <i class="fal fa-exclamation-triangle mr-1"></i> @(Model.RiskActivities[j].RiskHazards.Count > 0 ? L("EditHazard") : L("AddHazard"))
+                                    <span class="badge1 badge-pill badge-warning fw-400 l-h-n">
+                                        @Model.RiskActivities[j].RiskHazards.Count
+                                    </span>
+                                </a>
+                                @if(Model.RiskActivities[j].RiskHazards.Count > 0)
+                                {                                <a class="btn btn-outline-danger waves-effect waves-themed addrisk" href="javascript:void(0);" id="@itm.Id" rel="tooltip" data-title="@itm.Activity" title="" data-placement="bottom" data-original-title="Assess Risk">
+                                    <i class="fal fa-bomb mr-1"></i>@L("AssessRisk") @*@(Model.RiskActivities[i].RiskHazard.Count > 0 ? "Edit Risk" : "Add Risk")*@
+                                </a>
+                                @*<a class="ml-3 mt-3" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
+                                        <strong><i class="fal fa-trash-alt"></i></strong>
+                                    </a>*@
+                                }
+                            </div>
+
+
+
+                        </div>
+                    </div>
+
+                    i = i + 1;
+                    j = j + 1;
+
+                }
+            }
+            else
+            {
+                <div data-repeater-item="">
+                    <input type="hidden" id="ActivityId" name="ActivityId" />
+                  <input  id="riskTypeId" type="hidden" name="riskTypeId"   />
+
+                    <div class="row">
+                        <div class="col-md-8 mb-3">
+                            <div class="form-group">
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
+                                            <span class="icon-stack fs-xxl">
+                                                <i class="base-5 icon-stack-3x color-primary-500"></i>
+                                                <span id="increment" name="increment" class="icon-stack-1x text-white">1</span>
+                                            </span>
+                                        </span>
+                                    </div>
+                                    <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" placeholder="Enter the activity" id="activity" type="text" name="activity"></textarea>
+                                   
+                                    <div class="input-group-append" id=" " data-repeater-delete="">
+                                        <span class="input-group-text bg-transparent border-left-0">
+                                            <i class="fal fa-trash"></i>
+                                        </span>
+                                    </div>
+                                   
+
+                                </div>
+                            </div>
+                        </div>
+                        <!--<div class="col-md-2 mb-3">
+                            <div class="form-group">-->
+                        @*<label for="RiskActivity_ActiviyType">@L("ActiviyType")</label>*@
+                        <!--@Html.DropDownList("activiyType", new SelectList(Model.ActiviyTypeList, "Value", "Text"), @L("ActivityFrequency"), new { @class = "form-control" })
+
+                            </div>
+                        </div>-->
+                        @*<div class="col-md-1 mb-3">
+                                <div class="form-group">
+                                    <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
+                                        <strong><i class="fal fa-trash-alt"></i></strong>
+                                    </a>
+                                </div>
+                            </div>*@
+
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="row">
+            <div class="col-lg-4">
+                <div data-repeater-create="" class="deletebutton btn btn-sm btn-primary">
+                    <i class="la la-plus"></i>@L("AddActivity")
+                </div>
+            </div>
+           
+        </div>
+
+    </div>
+
+}

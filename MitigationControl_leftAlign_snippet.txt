@@ -1,0 +1,55 @@
+Replace line 78 section with:
+
+                                                                                                <!-- Effectiveness Badge (Clickable) -->
+                                                                                                <div class="d-flex align-items-center justify-content-start" style="height: 100%;">
+                                                                                                    @{
+                                                                                                        var controlId = it.Id ?? 0;
+                                                                                                        var badgeClass = "secondary";
+                                                                                                        var badgeText = "Not Evaluated";
+
+                                                                                                        if (it.ControlLimit.HasValue && it.ControlLimit.Value > 0)
+                                                                                                        {
+                                                                                                            switch(it.ControlLimit.Value)
+                                                                                                            {
+                                                                                                                case 4:
+                                                                                                                    badgeClass = "success";
+                                                                                                                    badgeText = "Strong";
+                                                                                                                    break;
+                                                                                                                case 3:
+                                                                                                                    badgeClass = "warning";
+                                                                                                                    badgeText = "Moderate";
+                                                                                                                    break;
+                                                                                                                case 2:
+                                                                                                                    badgeClass = "orange";
+                                                                                                                    badgeText = "Weak";
+                                                                                                                    break;
+                                                                                                                case 1:
+                                                                                                                    badgeClass = "danger";
+                                                                                                                    badgeText = "Ineffective";
+                                                                                                                    break;
+                                                                                                            }
+                                                                                                        }
+                                                                                                    }
+
+                                                                                                    <span class="badge badge-@badgeClass effectivenessBadge"
+                                                                                                          id="effectivenessBadge_@controlId"
+                                                                                                          data-control-id="@controlId"
+                                                                                                          data-is-mitigation="true"
+                                                                                                          style="font-size: 0.85rem; padding: 0.4rem 0.6rem; cursor: pointer;"
+                                                                                                          title="Click to evaluate effectiveness">
+                                                                                                        @badgeText
+                                                                                                    </span>
+                                                                                                </div>
+
+And replace line 166 section (empty template) with:
+
+                        <!-- Effectiveness Badge (Clickable) -->
+                        <div class="d-flex align-items-center justify-content-start" style="height: 100%;">
+                            <span class="badge badge-secondary effectivenessBadge"
+                                  data-control-id="0"
+                                  data-is-mitigation="true"
+                                  style="font-size: 0.85rem; padding: 0.4rem 0.6rem; cursor: pointer;"
+                                  title="Click to evaluate effectiveness">
+                                Not Evaluated
+                            </span>
+                        </div>

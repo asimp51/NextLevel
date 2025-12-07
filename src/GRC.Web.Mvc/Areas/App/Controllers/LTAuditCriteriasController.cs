@@ -76,6 +76,7 @@ namespace GRC.Web.Areas.App.Controllers
 			var viewModel = new CreateOrEditLTAuditCriteriaViewModel()
 			{
 				LTAuditCriteria = getLTAuditCriteriaForEditOutput.LTAuditCriteria,
+				LTAuditCriteriaLTAuditTypeList = await _ltAuditCriteriasAppService.GetAllLTAuditTypeForTableDropdown(),
 			};
 
 

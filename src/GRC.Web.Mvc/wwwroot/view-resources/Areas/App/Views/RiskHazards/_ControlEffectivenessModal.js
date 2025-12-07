@@ -233,14 +233,25 @@
             var badgeColor = score == 4 ? 'success' : score == 3 ? 'warning' : score == 2 ? 'orange' : 'danger';
             var ratingText = score == 4 ? 'Strong' : score == 3 ? 'Moderate' : score == 2 ? 'Weak' : 'Ineffective';
 
-            var badgeHtml = '<span class="badge badge-' + badgeColor + '" style="font-size: 0.85rem; padding: 0.4rem 0.6rem;">' +
-                            ratingText + '</span>';
-
-            // Update badge (works for both ID-based and class-based badges)
+            // Find the badge element
+            var badgeElement;
             if (controlId && controlId !== '0') {
-                row.find('#effectivenessBadge_' + controlId).html(badgeHtml);
+                badgeElement = row.find('#effectivenessBadge_' + controlId);
             } else {
-                row.find('.effectivenessBadge').html(badgeHtml);
+                badgeElement = row.find('.effectivenessBadge');
+            }
+
+            // Check if badge is a container div or the span itself
+            if (badgeElement.is('div')) {
+                // Default.cshtml structure: div.effectivenessBadge contains span.badge
+                var badgeHtml = '<span class="badge badge-' + badgeColor + '" style="font-size: 0.85rem; padding: 0.4rem 0.6rem;">' +
+                                ratingText + '</span>';
+                badgeElement.html(badgeHtml);
+            } else if (badgeElement.is('span')) {
+                // GetExistingControl/GetMitigationControl structure: span.badge.effectivenessBadge
+                badgeElement.removeClass('badge-secondary badge-success badge-warning badge-orange badge-danger')
+                            .addClass('badge-' + badgeColor)
+                            .text(ratingText);
             }
 
             // Update ExistingControl display with weakest control

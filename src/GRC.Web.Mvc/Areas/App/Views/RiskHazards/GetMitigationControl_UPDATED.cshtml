@@ -1,0 +1,308 @@
+@using System.Globalization
+@using GRC.Authorization
+@using GRC.RiskManagement.Dtos
+@using GRC.Web.Areas.App.Models.Common.Modals
+
+@using GRC.Web.Areas.App.Models.RiskHazards
+@using GRC.Web.Areas.App.Startup
+
+@model List<CreateOrEditRiskMitigationDto>
+@{
+    var Id = ViewBag.Id;
+}
+
+
+                                                            <div class="py-2" id="kt_repeater_3@(Id)">
+
+                                                                <div data-repeater-list="Repeated">
+
+                                                                    <label class="form-label" for="MeetingAgenda_MeetingAgenda">@L("MitigationControls")</label>
+
+                                                                    @if (Model.Count() > 0)
+
+                                                                    {
+                                                                        int k = 1;
+                                                                    @foreach (var it in Model)
+                                                                        {
+
+                                                                            <div data-repeater-item="">
+                    <input type="hidden" id="MitigationId" name="MitigationId" value="@it.Id" />
+                                                                                <div class="form-row">
+                                                                                    <div class="col-md-2 mb-3">
+                                                                                        <div class="form-group">
+
+                                @Html.DropDownList("controlId", new SelectList(ViewBag.MitigationControl, "Value", "Text", it.ControlId.ToString()), @L("SelectPlease"), new { @class = "form-control" })
+
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    <div class="col-md-8 mb-3">
+                                                                                        <div class="form-group">
+                                                                                            <div class="input-group">
+
+                                                                                                @*<label for="RiskActivity_ActiviyType">@L("ActiviyType")</label>*@
+                                                                                                <textarea rows="1" class="form-control" placeholder="" id="description" type="text" name="description">@it.Description</textarea>
+                                                                                                <div class="input-group-append">
+                                                                                                    <div data-repeater-delete="" id="" class="input-group-text bg-transparent border-left-0">
+                                                                                                        <i class="fal fa-trash"></i>
+                                                                                                    </div>
+                                                                                                    <div class="input-group-text S">
+                                                                                                        <div class="custom-control custom-checkbox">
+                                                                                                            <input type="checkbox" class="custom-control-input" id="checkmeout@(Id)@(k)" value="@Id" data-Id="@Id"   name="taskAssigned"/>
+                                                                                                            <label class="custom-control-label" for="checkmeout@(Id)@(k)">Add to task</label>
+                                                                                                        </div>
+                                                                                                    </div>
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                           <div class="col-md-2">
+                                                                                                <!-- Hidden fields for effectiveness data -->
+                                                                                                <input type="hidden" class="control-effectiveness-controlname" name="ControlName" value="@it.ControlName" />
+                                                                                                <input type="hidden" class="control-effectiveness-category" name="ControlCategory" value="@it.ControlCategory" />
+                                                                                                <input type="hidden" class="control-effectiveness-type" name="ControlType" value="@it.ControlType" />
+                                                                                                <input type="hidden" class="control-effectiveness-frequency" name="ControlFrequency" value="@it.ControlFrequency" />
+                                                                                                <input type="hidden" class="control-effectiveness-responsibility" name="ControlResponsibility" value="@it.ControlResponsibility" />
+                                                                                                <input type="hidden" class="control-effectiveness-assessmentmode" name="AssessmentMode" value="@it.AssessmentMode" />
+                                                                                                <input type="hidden" class="control-effectiveness-q1" name="Q1" value="@it.Q1" />
+                                                                                                <input type="hidden" class="control-effectiveness-q2" name="Q2" value="@it.Q2" />
+                                                                                                <input type="hidden" class="control-effectiveness-q3" name="Q3" value="@it.Q3" />
+                                                                                                <input type="hidden" class="control-effectiveness-q4" name="Q4" value="@it.Q4" />
+                                                                                                <input type="hidden" class="control-effectiveness-limit" name="ControlLimit" value="@it.ControlLimit" />
+
+                                                                                                <!-- Effectiveness Badge (Clickable) -->
+                                                                                                @{
+                                                                                                    var controlId = it.Id ?? 0;
+                                                                                                    var badgeClass = "secondary";
+                                                                                                    var badgeText = "Not Evaluated";
+
+                                                                                                    if (it.ControlLimit.HasValue && it.ControlLimit.Value > 0)
+                                                                                                    {
+                                                                                                        switch(it.ControlLimit.Value)
+                                                                                                        {
+                                                                                                            case 4:
+                                                                                                                badgeClass = "success";
+                                                                                                                badgeText = "Strong";
+                                                                                                                break;
+                                                                                                            case 3:
+                                                                                                                badgeClass = "warning";
+                                                                                                                badgeText = "Moderate";
+                                                                                                                break;
+                                                                                                            case 2:
+                                                                                                                badgeClass = "orange";
+                                                                                                                badgeText = "Weak";
+                                                                                                                break;
+                                                                                                            case 1:
+                                                                                                                badgeClass = "danger";
+                                                                                                                badgeText = "Ineffective";
+                                                                                                                break;
+                                                                                                        }
+                                                                                                    }
+                                                                                                }
+
+                                                                                                <span class="badge badge-@badgeClass effectivenessBadge"
+                                                                                                      id="effectivenessBadge_@controlId"
+                                                                                                      data-control-id="@controlId"
+                                                                                                      data-is-mitigation="true"
+                                                                                                      style="font-size: 0.85rem; padding: 0.4rem 0.6rem; cursor: pointer;"
+                                                                                                      title="Click to evaluate effectiveness">
+                                                                                                    @badgeText
+                                                                                                </span>
+                                                                                            </div>
+
+
+
+                                                                                </div>
+                                                                            </div>
+
+                                                                            k = k + 1;
+
+                                                                        }
+
+                                                                    }
+        else
+        {
+            <div data-repeater-item="">
+                <input type="hidden" id="MitigationId" name="MitigationId" value="" />
+                <div class="form-row">
+                    <div class="col-md-2 mb-3">
+                        <div class="form-group">
+
+                            @Html.DropDownList("controlId", new SelectList(ViewBag.MitigationControl, "Value", "Text", ""), @L("SelectPlease"), new { @class = "form-control" })
+
+                        </div>
+                    </div>
+                    <div class="col-md-8 mb-3">
+                        <div class="form-group">
+                            <div class="input-group">
+                                @*<label for="RiskActivity_ActiviyType">@L("ActiviyType")</label>*@
+                                <textarea rows="2" class="form-control" placeholder="" id="description" type="text" name="description"></textarea>
+                                <div class="input-group-append">
+                                    <div data-repeater-delete="" id="" class="input-group-text bg-transparent border-left-0">
+                                        <i class="fal fa-trash"></i>
+                                    </div>
+                                    <div class="input-group-text S">
+                                        <div class="custom-control custom-checkbox">
+                                            <input type="checkbox" class="custom-control-input" id="checkmeout@(Id)" data-Id="@Id" value="@Id" name="taskAssigned" />
+                                            <label class="custom-control-label" for="checkmeout@(Id)">Add to task</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <!-- Hidden fields for effectiveness data -->
+                        <input type="hidden" class="control-effectiveness-controlname" name="ControlName" value="" />
+                        <input type="hidden" class="control-effectiveness-category" name="ControlCategory" value="" />
+                        <input type="hidden" class="control-effectiveness-type" name="ControlType" value="" />
+                        <input type="hidden" class="control-effectiveness-frequency" name="ControlFrequency" value="" />
+                        <input type="hidden" class="control-effectiveness-responsibility" name="ControlResponsibility" value="" />
+                        <input type="hidden" class="control-effectiveness-assessmentmode" name="AssessmentMode" value="" />
+                        <input type="hidden" class="control-effectiveness-q1" name="Q1" value="0" />
+                        <input type="hidden" class="control-effectiveness-q2" name="Q2" value="0" />
+                        <input type="hidden" class="control-effectiveness-q3" name="Q3" value="0" />
+                        <input type="hidden" class="control-effectiveness-q4" name="Q4" value="0" />
+                        <input type="hidden" class="control-effectiveness-limit" name="ControlLimit" value="0" />
+
+                        <!-- Effectiveness Badge (Clickable) -->
+                        <span class="badge badge-secondary effectivenessBadge"
+                              data-control-id="0"
+                              data-is-mitigation="true"
+                              style="font-size: 0.85rem; padding: 0.4rem 0.6rem; cursor: pointer;"
+                              title="Click to evaluate effectiveness">
+                            Not Evaluated
+                        </span>
+                    </div>
+
+                </div>
+            </div>
+
+                                                                    }
+                                                                </div>
+
+                                                                <div class="row">
+                                                                    <div class="col-lg-4">
+                                                                        <div data-repeater-create="" class="deletebutton btn btn-sm btn-primary">
+                                                                            <i class="la la-plus"></i>@L("Addanothercontrol")
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+
+                                                            </div>
+
+<script>
+        $('[data-toggle="tooltip"]').tooltip()
+
+                                     $('#kt_repeater_3@(Id)').repeater({
+        initEmpty: false,
+
+        defaultValues: {
+            'text-input': 'foo'
+        },
+
+        show: function () {
+            $(this).find("div[id='ion'").hide();
+            debugger;
+            var repeaterItems = $('span[id="incrementH"]').length;
+            var el = $(this).prev().find(".S").children().children("input").attr("id");
+            el = Math.random();//parseInt(el);
+            $(this).find(".input-group-append").children().attr("id", "");
+
+            $(this).find(".custom-checkbox").find("input[class='custom-control-input'").attr('id', "checkmeout@(Id)" + el);
+            $(this).find(".custom-checkbox").find("label[class='custom-control-label'").attr('for', "checkmeout@(Id)" + el);
+            $(this).find(".custom-checkbox").find("input[class='custom-control-input'").prop('disabled', false);
+
+            // Dynamic ID assignment removed since we no longer use radio buttons
+
+            $(this).find(".input-group-append").attr("id", "");
+                $('[data-toggle="tooltip"]').tooltip()
+
+
+            $(this).slideDown();
+
+            // Call updateExistingControl to refresh CT display
+            if (typeof window.updateExistingControl === 'function') {
+                window.updateExistingControl();
+            }
+        },
+
+        hide: function (deleteElement) {
+            debugger
+            var params = @Id;
+            var id = $(this).find(".input-group-append").children()[0].id;
+            if (id != "") {
+                abp.message.confirm(
+                    '',
+                    app.localize('AreYouSure'),
+                    function (isConfirmed) {
+                        if (isConfirmed) {
+                            abp.ui.setBusy();
+
+                            _riskMitigationsService.delete({
+                                id: id
+                            }).done(function () {
+                                abp.ui.clearBusy();
+                                $(this).slideUp(deleteElement);
+                                abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                var repeaterItems = $(".repeat").find('span[id="incrementH"]').length;
+
+                                for (let i = 0; i < repeaterItems; i++) {
+                                    if ((parseInt(this.innerText) - 1) == i) {
+                                        //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                                    }
+                                    else if ((parseInt(this.innerText) - 1) < i) {
+                                        $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text("");
+                                        $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text(i);
+
+                                    }
+                                    else {
+                                        $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text("");
+                                        $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text(i + 1);
+
+                                    }
+                                    // $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text("");
+                                }
+
+                                // Call updateExistingControl after deletion
+                                if (typeof window.updateExistingControl === 'function') {
+                                    window.updateExistingControl();
+                                }
+                            });
+                        }
+                    }
+                );
+            }
+            else {
+                $(this).slideUp(deleteElement);
+                var repeaterItems = $(".repeat").find('span[id="incrementH"]').length;
+
+                for (let i = 0; i < repeaterItems; i++) {
+                    if ((parseInt(this.innerText) - 1) == i) {
+                        //   $(".repeat").find("span[name='Repeated[" + i + "][increment]'").text(i);
+
+                    }
+                    else if ((parseInt(this.innerText) - 1) < i) {
+                        $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text("");
+                        $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text(i);
+
+                    }
+                    else {
+                        $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text("");
+                        $(".repeat").find("span[name='Repeated1[" + i + "][incrementH]'").text(i + 1);
+
+                    }
+                }
+            }
+
+             deleteElement();
+
+            // Call updateExistingControl after deletion
+            if (typeof window.updateExistingControl === 'function') {
+                window.updateExistingControl();
+            }
+        }
+    });
+
+
+</script>

@@ -977,7 +977,7 @@
                                 </div>
                                 <div class="col-md-2">
                                      @* Effectiveness Display (Clickable Badge) *@
-                                     <div class="d-flex align-items-center justify-content-center" style="height: 100%;">
+                                     <div class="d-flex align-items-center justify-content-start" style="height: 100%;">
                                          @* Clickable Effectiveness Badge *@
                                          <div id="effectivenessBadge_@it.Id" class="effectivenessBadge evaluate-control-btn"
                                               data-control-id="@it.Id"
@@ -1226,7 +1226,7 @@
                             </div>
                             <div class="col-md-2">
                                 @* Effectiveness Display (Clickable Badge) for NEW Controls *@
-                                <div class="d-flex align-items-center justify-content-center" style="height: 100%;">
+                                <div class="d-flex align-items-center justify-content-start" style="height: 100%;">
                                     @* Clickable Effectiveness Badge *@
                                     <div class="effectivenessBadge evaluate-control-btn"
                                          data-control-id="0"
@@ -1255,60 +1255,36 @@
                                         var repeaterItems = $("div[data-repeater-item] > div.ctr").length;
 
                                         $(this).find("span[id='incrementH'").text(repeaterItems);
-                                        var el = $(this).find(".cl1").children("input").attr("id");
-                                        el = Math.random() * 100;//parseInt(el.slice(-1));
 
-                                        $(this).find("input*[id*='customRadio1']").attr('id', "customRadio1" + (el + repeaterItems));
-                                        $(this).find("label*[for*='customRadio1']").attr('for', "customRadio1" + (el + repeaterItems));
-                                        $(this).find("input*[id*='customRadio2']").attr('id', "customRadio2" + (el + repeaterItems));
-                                        $(this).find("label*[for*='customRadio2']").attr('for', "customRadio2" + (el + repeaterItems));
-                                        $(this).find("input*[id*='customRadio3']").attr('id', "customRadio3" + (el + repeaterItems));
-                                        $(this).find("label*[for*='customRadio3']").attr('for', "customRadio3" + (el + repeaterItems));
-                                        ////}
-                                        //debugger;
-                                        //if ($(this).find("a").length != 0) {
-                                        //    var id = $(this).find("a")[0].id;
-                                        //    $(this).find("a[id='" + id + "'").attr('id', "");
-                                        //    $(this).find("div[class='input-group-append'").attr('id', "");
+                                        // Clear all effectiveness hidden fields for new row
+                                        $(this).find('.control-effectiveness-controlname').val('');
+                                        $(this).find('.control-effectiveness-category').val('');
+                                        $(this).find('.control-effectiveness-type').val('');
+                                        $(this).find('.control-effectiveness-frequency').val('');
+                                        $(this).find('.control-effectiveness-responsibility').val('');
+                                        $(this).find('.control-effectiveness-assessmentmode').val('');
+                                        $(this).find('.control-effectiveness-q1').val('0');
+                                        $(this).find('.control-effectiveness-q2').val('0');
+                                        $(this).find('.control-effectiveness-q3').val('0');
+                                        $(this).find('.control-effectiveness-q4').val('0');
+                                        $(this).find('.control-effectiveness-limit').val('0');
 
-                                        //    $(this).find("div")[6].innerHTML = "";
+                                        // Reset badge to "Not Evaluated"
+                                        $(this).find('.effectivenessBadge').removeClass('badge-success badge-warning badge-orange badge-danger')
+                                                                           .addClass('badge-secondary')
+                                                                           .find('span').removeClass('badge-success badge-warning badge-orange badge-danger')
+                                                                                        .addClass('badge-secondary')
+                                                                                        .text('Not Evaluated');
 
-                                        //}
                                         $(this).find(".input-group-append").attr("id", "");
                                         $('[data-toggle="tooltip"]').tooltip()
 
-                                        //$(this).find(".canvas-preview")
                                         $(this).slideDown();
 
-                                        var ctlrscore = 0;
-                                        var Totalctlrscore = 0;
-                                        var dataId = @Model.RiskHazard.Id;
-                                        // var id = $("#" + dataId+":checked ")[0].id.substring(12);
-                                        debugger;
-                                        var rVal = ($("input[type=radio][data-id=" + dataId + "]").length / 3)
-                                        for (i = 0; i < rVal; i++) {
-
-                                            if ($(":checked[data-id=" + dataId + "]")[i] != undefined) {
-                                                if ($(":checked[data-id=" + dataId + "]")[i].value == 1) {
-                                                    ctlrscore += 100
-                                                }
-                                                else if ($(":checked[data-id=" + dataId + "]")[i].value == 2) {
-                                                    ctlrscore += 66
-                                                }
-                                                else if ($(":checked[data-id=" + dataId + "]")[i].value == 3) {
-                                                    ctlrscore += 33
-                                                }
-                                            }
-
+                                        // Update ExistingControl display after adding new row
+                                        if (typeof window.updateExistingControl === 'function') {
+                                            window.updateExistingControl();
                                         }
-                                        if (ctlrscore != 0) {
-                                            Totalctlrscore = parseInt((ctlrscore / rVal));
-                                        }
-                                        else {
-                                            Totalctlrscore = 0;
-
-                                        }
-                                        $("#CT" + dataId).text(Totalctlrscore + "%");
                                     },
 
                                     hide: function (deleteElement) {
@@ -1476,8 +1452,8 @@
                                                 </div>
                                                 <div class="input-group-text S">
                                                     <div class="custom-control custom-checkbox">
-                                                        <input type="checkbox" class="custom-control-input" id="checkmeout@(it.Id)" @Html.Raw(it.TaskAssigned == true ? "checked=\"checked\"" : "") data-Id="@Model.RiskHazard.Id" value="@it.TaskAssigned" @Html.Raw(it.TaskAssigned == true ? "disabled=\"disabled\"" : "") name="taskAssigned" />
-                                                        <label class="custom-control-label" for="checkmeout@(it.Id)">Add to task</label>
+                                                        <input type="checkbox" class="custom-control-input" id="checkmeout@(k)" @Html.Raw(it.TaskAssigned == true ? "checked=\"checked\"" : "") data-Id="@Model.RiskHazard.Id" value="@it.TaskAssigned" @Html.Raw(it.TaskAssigned == true ? "disabled=\"disabled\"" : "") name="taskAssigned" />
+                                                        <label class="custom-control-label" for="checkmeout@(k)">Add to task</label>
                                                     </div>
                                                 </div>
                                             </div>
@@ -1486,7 +1462,7 @@
                                 </div>
                                                                 <div class="col-md-2">
                                     @* Effectiveness Display (Clickable Badge) for Existing Mitigations *@
-                                    <div class="d-flex align-items-center justify-content-center" style="height: 100%;">
+                                    <div class="d-flex align-items-center justify-content-start" style="height: 100%;">
                                         @* Clickable Effectiveness Badge *@
                                         <div id="effectivenessBadge_@it.Id" class="effectivenessBadge evaluate-control-btn"
                                              data-control-id="@it.Id"
@@ -1549,56 +1525,35 @@
                                     $(this).find(".custom-checkbox").find("label[class='custom-control-label'").attr('for', "checkmeout" + el);
                                     $(this).find(".custom-checkbox").find("input[class='custom-control-input'").prop('disabled', false);
 
-                                    $(this).find("input*[id*='customRadio4']").attr('id', "customRadio4" + (el + repeaterItems));
-                                    $(this).find("label*[for*='customRadio4']").attr('for', "customRadio4" + (el + repeaterItems));
-                                    $(this).find("input*[id*='customRadio5']").attr('id', "customRadio5" + (el + repeaterItems));
-                                    $(this).find("label*[for*='customRadio5']").attr('for', "customRadio5" + (el + repeaterItems));
-                                    $(this).find("input*[id*='customRadio6']").attr('id', "customRadio6" + (el + repeaterItems));
-                                    $(this).find("label*[for*='customRadio6']").attr('for', "customRadio6" + (el + repeaterItems));
-                                    ////}
-                                    //debugger;
-                                    //if ($(this).find("a").length != 0) {
-                                    //    var id = $(this).find("a")[0].id;
-                                    //    $(this).find("a[id='" + id + "'").attr('id', "");
-                                    //    $(this).find("div[class='input-group-append'").attr('id', "");
+                                    // Clear all effectiveness hidden fields for new row
+                                    $(this).find('.control-effectiveness-controlname').val('');
+                                    $(this).find('.control-effectiveness-category').val('');
+                                    $(this).find('.control-effectiveness-type').val('');
+                                    $(this).find('.control-effectiveness-frequency').val('');
+                                    $(this).find('.control-effectiveness-responsibility').val('');
+                                    $(this).find('.control-effectiveness-assessmentmode').val('');
+                                    $(this).find('.control-effectiveness-q1').val('0');
+                                    $(this).find('.control-effectiveness-q2').val('0');
+                                    $(this).find('.control-effectiveness-q3').val('0');
+                                    $(this).find('.control-effectiveness-q4').val('0');
+                                    $(this).find('.control-effectiveness-limit').val('0');
 
-                                    //    $(this).find("div")[6].innerHTML = "";
+                                    // Reset badge to "Not Evaluated"
+                                    $(this).find('.effectivenessBadge').removeClass('badge-success badge-warning badge-orange badge-danger')
+                                                                       .addClass('badge-secondary')
+                                                                       .find('span').removeClass('badge-success badge-warning badge-orange badge-danger')
+                                                                                    .addClass('badge-secondary')
+                                                                                    .text('Not Evaluated');
 
-                                    //}
                                     $(this).find(".input-group-append").attr("id", "");
                                     $('[data-toggle="tooltip"]').tooltip()
 
-
                                     $(this).slideDown();
 
-                                    var ctlrscore = 0;
-                                    var Totalctlrscore = 0;
-                                    var dataId = @Model.RiskHazard.Id;
-                                    // var id = $("#" + dataId+":checked ")[0].id.substring(12);
-                                    debugger;
-                                    var rVal = ($("input[type=radio][data-id=" + dataId + "]").length / 3)
-                                    for (i = 0; i < rVal; i++) {
-
-                                        if ($(":checked[data-id=" + dataId + "]")[i] != undefined) {
-                                            if ($(":checked[data-id=" + dataId + "]")[i].value == 1) {
-                                                ctlrscore += 100
-                                            }
-                                            else if ($(":checked[data-id=" + dataId + "]")[i].value == 2) {
-                                                ctlrscore += 66
-                                            }
-                                            else if ($(":checked[data-id=" + dataId + "]")[i].value == 3) {
-                                                ctlrscore += 33
-                                            }
-                                        }
+                                    // Update ExistingControl display after adding new row
+                                    if (typeof window.updateExistingControl === 'function') {
+                                        window.updateExistingControl();
                                     }
-                                    if (ctlrscore != 0) {
-                                        Totalctlrscore = parseInt((ctlrscore / rVal));
-                                    }
-                                    else {
-                                        Totalctlrscore = 0;
-
-                                    }
-                                    $("#CT" + dataId).text(Totalctlrscore + "%");
                                 },
 
                                 hide: function (deleteElement) {
@@ -1749,7 +1704,7 @@
                             </div>
                                                         <div class="col-md-2">
                                 @* Effectiveness Display (Clickable Badge) for NEW Mitigations *@
-                                <div class="d-flex align-items-center justify-content-center" style="height: 100%;">
+                                <div class="d-flex align-items-center justify-content-start" style="height: 100%;">
                                     @* Clickable Effectiveness Badge *@
                                     <div class="effectivenessBadge evaluate-control-btn"
                                          data-control-id="0"
@@ -1786,56 +1741,35 @@
                                     $(this).find(".custom-checkbox").find("label[class='custom-control-label'").attr('for', "checkmeout" + el);
                                     $(this).find(".custom-checkbox").find("input[class='custom-control-input'").prop('disabled', false);
 
-                                    $(this).find("input*[id*='customRadio4']").attr('id', "customRadio4" + (el + repeaterItems));
-                                    $(this).find("label*[for*='customRadio4']").attr('for', "customRadio4" + (el + repeaterItems));
-                                    $(this).find("input*[id*='customRadio5']").attr('id', "customRadio5" + (el + repeaterItems));
-                                    $(this).find("label*[for*='customRadio5']").attr('for', "customRadio5" + (el + repeaterItems));
-                                    $(this).find("input*[id*='customRadio6']").attr('id', "customRadio6" + (el + repeaterItems));
-                                    $(this).find("label*[for*='customRadio6']").attr('for', "customRadio6" + (el + repeaterItems));
-                                    ////}
-                                    //debugger;
-                                    //if ($(this).find("a").length != 0) {
-                                    //    var id = $(this).find("a")[0].id;
-                                    //    $(this).find("a[id='" + id + "'").attr('id', "");
-                                    //    $(this).find("div[class='input-group-append'").attr('id', "");
+                                    // Clear all effectiveness hidden fields for new row
+                                    $(this).find('.control-effectiveness-controlname').val('');
+                                    $(this).find('.control-effectiveness-category').val('');
+                                    $(this).find('.control-effectiveness-type').val('');
+                                    $(this).find('.control-effectiveness-frequency').val('');
+                                    $(this).find('.control-effectiveness-responsibility').val('');
+                                    $(this).find('.control-effectiveness-assessmentmode').val('');
+                                    $(this).find('.control-effectiveness-q1').val('0');
+                                    $(this).find('.control-effectiveness-q2').val('0');
+                                    $(this).find('.control-effectiveness-q3').val('0');
+                                    $(this).find('.control-effectiveness-q4').val('0');
+                                    $(this).find('.control-effectiveness-limit').val('0');
 
-                                    //    $(this).find("div")[6].innerHTML = "";
+                                    // Reset badge to "Not Evaluated"
+                                    $(this).find('.effectivenessBadge').removeClass('badge-success badge-warning badge-orange badge-danger')
+                                                                       .addClass('badge-secondary')
+                                                                       .find('span').removeClass('badge-success badge-warning badge-orange badge-danger')
+                                                                                    .addClass('badge-secondary')
+                                                                                    .text('Not Evaluated');
 
-                                    //}
                                     $(this).find(".input-group-append").attr("id", "");
                                     $('[data-toggle="tooltip"]').tooltip()
 
-
                                     $(this).slideDown();
 
-                                    var ctlrscore = 0;
-                                    var Totalctlrscore = 0;
-                                    var dataId = @Model.RiskHazard.Id;
-                                    // var id = $("#" + dataId+":checked ")[0].id.substring(12);
-                                    debugger;
-                                    var rVal = ($("input[type=radio][data-id=" + dataId + "]").length / 3)
-                                    for (i = 0; i < rVal; i++) {
-
-                                        if ($(":checked[data-id=" + dataId + "]")[i] != undefined) {
-                                            if ($(":checked[data-id=" + dataId + "]")[i].value == 1) {
-                                                ctlrscore += 100
-                                            }
-                                            else if ($(":checked[data-id=" + dataId + "]")[i].value == 2) {
-                                                ctlrscore += 66
-                                            }
-                                            else if ($(":checked[data-id=" + dataId + "]")[i].value == 3) {
-                                                ctlrscore += 33
-                                            }
-                                        }
+                                    // Update ExistingControl display after adding new row
+                                    if (typeof window.updateExistingControl === 'function') {
+                                        window.updateExistingControl();
                                     }
-                                    if (ctlrscore != 0) {
-                                        Totalctlrscore = parseInt((ctlrscore / rVal));
-                                    }
-                                    else {
-                                        Totalctlrscore = 0;
-
-                                    }
-                                    $("#CT" + dataId).text(Totalctlrscore + "%");
                                 },
 
                                 hide: function (deleteElement) {
@@ -2014,12 +1948,12 @@ else
                             </a>
 
 
-                            <a href="javascript:void(0);" id="ctDashboardBtn" class="effectivenessBadge btn d-inline-block height-4 p-0 ml-1" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Overall Control Effectiveness shows the weakest control rating among all existing and mitigation controls. Click to view detailed dashboard.
+                            <a href="javascript:void(0);" id="ctDashboardBtn" class="effectivenessBadge btn d-inline-block p-0 mt-1 ml-1" data-toggle="tooltip" data-placement="auto" title="" data-original-title="Overall Control Effectiveness shows the weakest control rating among all existing and mitigation controls. Click to view detailed dashboard.
             Strong (4): All controls are fully effective
             Moderate (3): Weakest control is moderately effective
             Weak (2): At least one control is weak
             Ineffective (1): At least one control is ineffective">
-                                <p class="mt-2"><strong id="CT" style="font-weight:500;font-size:1.2em">
+                                <p class="mt-2"><strong id="CT" style="font-weight:500">
                                     @{
                                         var weakestScore = 5;
                                         var hasControls = false;
@@ -2059,23 +1993,23 @@ else
                                         // Display weakest control
                                         if (!hasControls || weakestScore == 5)
                                         {
-                                            <span class="badge badge-secondary" style="font-size: 1.2rem; padding: 0.5rem 1rem;">Not Evaluated</span>
+                                            <span class="badge badge-secondary" style="padding: .8rem 1rem;">Not Evaluated</span>
                                         }
                                         else if (weakestScore == 4)
                                         {
-                                            <span class="badge" style="background-color: #28a745; color: white; font-size: 1.2rem; padding: 0.5rem 1rem;">Strong</span>
+                                            <span class="badge" style="background-color: #28a745; color: white; padding: .8rem 1rem;">Strong</span>
                                         }
                                         else if (weakestScore == 3)
                                         {
-                                            <span class="badge" style="background-color: #ffc107; color: white; font-size: 1.2rem; padding: 0.5rem 1rem;">Moderate</span>
+                                            <span class="badge" style="background-color: #ffc107; color: white; padding: .8rem 1rem;">Moderate</span>
                                         }
                                         else if (weakestScore == 2)
                                         {
-                                            <span class="badge" style="background-color: #fd7e14; color: white; font-size: 1.2rem; padding: 0.5rem 1rem;">Weak</span>
+                                            <span class="badge" style="background-color: #fd7e14; color: white;  padding: .8rem 1rem;">Weak</span>
                                         }
                                         else if (weakestScore == 1)
                                         {
-                                            <span class="badge" style="background-color: #dc3545; color: white; font-size: 1.2rem; padding: 0.5rem 1rem;">Ineffective</span>
+                                            <span class="badge" style="background-color: #dc3545; color: white;  padding: .8rem 1rem;">Ineffective</span>
                                         }
                                     }
                                 </strong></p>
@@ -3191,8 +3125,8 @@ else
                             e.stopImmediatePropagation();
                             debugger;
 
-                            var riskId = @Model.RiskHazard.Id;
-
+                                       var riskId =  $("form[name=RiskHazardInformationsForm]").find("#id").val();
+            
                             // Open dashboard modal
                             _controlEffectivenessDashboardModal.open({
                                 riskId: riskId
@@ -4180,9 +4114,12 @@ else
 
                                         }
 
-                                        if (Metric[data].title == "Other") {
-                                            return row.kpi.metricName;
-                                        }
+                                        if (typeof Metric[data] === 'undefined') {
+                            return data;
+                        }
+                        else if (Metric[data].title == "Other") {
+                            return row.kpi.metricName;
+                        }
                                         return '<span class="' + Metric[data].class + '">' + Metric[data].title + '</span>';
                                     }
                                 },
@@ -6670,7 +6607,7 @@ else
                             var displayHtml = '';
                             if (!hasControls || weakestScore === 5) {
                                 // No controls evaluated
-                                displayHtml = '<span class="badge badge-secondary" style="font-size: 1.2rem; padding: 0.5rem 1rem;">Not Evaluated</span>';
+                                displayHtml = '<span class="badge badge-secondary" style="padding: 0.8rem 1rem;">Not Evaluated</span>';
                             } else {
                                 // Map score to rating and color
                                 var ratingText = '';
@@ -6690,7 +6627,7 @@ else
                                     bgColor = '#dc3545'; // Red
                                 }
 
-                                displayHtml = '<span class="badge" style="background-color: ' + bgColor + '; color: white; font-size: 1.2rem; padding: 0.5rem 1rem;">' + ratingText + '</span>';
+                                displayHtml = '<span class="badge" style="background-color: ' + bgColor + '; color: white;  padding: .8rem 1rem;">' + ratingText + '</span>';
                             }
 
                             // Update the CT display (which we're repurposing for ExistingControl)
