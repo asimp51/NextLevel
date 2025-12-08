@@ -1,36 +1,37 @@
 ﻿using Abp.AspNetZeroCore;
+using Abp.AutoMapper;
 using Abp.Configuration.Startup;
 using Abp.Dependency;
 using Abp.Modules;
+using Abp.MultiTenancy;
 using Abp.Reflection.Extensions;
+using Abp.Runtime.Caching.Redis;
 using Abp.Threading.BackgroundWorkers;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.Configuration;
+using Abp.Zero.Configuration;
 using Castle.MicroKernel.Registration;
-using GRC.Auditing;
-using GRC.Configuration;
-using GRC.EntityFrameworkCore;
-using GRC.MultiTenancy;
-using GRC.Web.Areas.App.Startup;
-using System.Reflection;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
-
-using Abp.AutoMapper;
-using DinkToPdf.Contracts;
-using GRC.Web.Areas.App.Controllers;
 using DevExpress.AspNetCore.Reporting.QueryBuilder;
 using DevExpress.AspNetCore.Reporting.ReportDesigner;
 using DevExpress.AspNetCore.Reporting.WebDocumentViewer;
-using GRC.Web.Areas.App;
-using GRC.Web.Areas.App.Services;
-using Abp.Runtime.Caching.Redis;
-using GRC.Common;
-using System;
+using DinkToPdf.Contracts;
+using GRC.Auditing;
 using GRC.Authorization.Users.Password;
 using GRC.BackgroundJob;
-using Abp.MultiTenancy;
-using Abp.Zero.Configuration;
+using GRC.Common;
+using GRC.Configuration;
+using GRC.EntityFrameworkCore;
+using GRC.MultiTenancy;
+using GRC.Web.Areas.App;
+using GRC.Web.Areas.App.Controllers;
+using GRC.Web.Areas.App.Services;
+using GRC.Web.Areas.App.Startup;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Configuration;
+using System;
+using System.Collections;
+using System.Globalization;
+using System.Reflection;
 
 namespace GRC.Web.Startup
 {
@@ -54,7 +55,8 @@ namespace GRC.Web.Startup
             Configuration.MultiTenancy.IgnoreFeatureCheckForHostUsers = true;
             Configuration.UnitOfWork.Timeout = TimeSpan.FromMinutes(2);
             Configuration.BackgroundJobs.IsJobExecutionEnabled = true;
-
+          //  CultureInfo.DefaultThreadCurrentCulture = new CultureInfo("en-US");
+          //  CultureInfo.DefaultThreadCurrentUICulture = new CultureInfo("en-US");
             //Configuration.Caching.UseRedis(options =>
             //{
             //    options.ConnectionString = _appConfiguration["RedisCache:ConnectionString"];
@@ -144,6 +146,22 @@ namespace GRC.Web.Startup
             if (!IocManager.Resolve<IMultiTenancyConfig>().IsEnabled)
             {
                 return;
+            }
+            // Override Arabic culture to use Gregorian calendar
+            var arabicCulture = CultureInfo.GetCultureInfo("ar");
+
+            // Create a custom culture provider
+            var gregorianArabicCulture = (CultureInfo)arabicCulture.Clone();
+            gregorianArabicCulture.DateTimeFormat.Calendar = new GregorianCalendar();
+
+            // Replace the culture in the CultureInfo cache
+            var cultureInfoField = typeof(CultureInfo).GetField("s_cachedCultures",
+                System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+
+            if (cultureInfoField != null)
+            {
+                var cachedCultures = cultureInfoField.GetValue(null) as Hashtable;
+                cachedCultures["ar"] = gregorianArabicCulture;
             }
 
             using (var scope = IocManager.CreateScope())

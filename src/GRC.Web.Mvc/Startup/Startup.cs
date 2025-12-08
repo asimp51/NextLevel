@@ -9,6 +9,7 @@ using Abp.AspNetZeroCore.Web.Authentication.JwtBearer;
 using Abp.Castle.Logging.Log4Net;
 using Abp.Dependency;
 using Abp.Hangfire;
+using Abp.Json;
 using Abp.PlugIns;
 using Abp.Reflection.Extensions;
 using Abp.Timing;
@@ -77,6 +78,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Hosting.Internal;
 using Microsoft.Extensions.Logging;
 using Microsoft.OpenApi.Models;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 using Owl.reCAPTCHA;
 using Stripe;
@@ -97,26 +99,14 @@ namespace GRC.Web.Startup
         private readonly IWebHostEnvironment _hostingEnvironment;
         public IFileProvider FileProvider { get; }
 
-        //public static string WebRootPath { get; private set; }
-
-        //public static string MapPath(string path, string basePath = null)
-        //{
-        //    if (string.IsNullOrEmpty(basePath))
-        //    {
-        //        basePath = WebRootPath;
-        //    }
-
-        //    path = path.Replace("~/", "").TrimStart('/').Replace('/', '\\');
-        //    return Path.Combine(basePath, path);
-        //}
+        
 
         public Startup(IWebHostEnvironment env)
         {
             _appConfiguration = env.GetAppConfiguration();
             _hostingEnvironment = env;
             FileProvider = _hostingEnvironment.WebRootFileProvider;
-
-            //      DashboardExportSettings.CompatibilityMode = DashboardExportCompatibilityMode.Restricted;
+          
 
         }
 
@@ -159,6 +149,8 @@ namespace GRC.Web.Startup
             //});
 
                 Clock.Provider = ClockProviders.Utc;
+         //   CultureInfo.DefaultThreadCurrentCulture = new CultureInfo("en-US");
+         //   CultureInfo.DefaultThreadCurrentUICulture = new CultureInfo("en-US");
             Syncfusion.Licensing.SyncfusionLicenseProvider.RegisterLicense(licenseKey: _appConfiguration["Syncfusion:LicenseKey"].ToString());
             var context = new CustomAssemblyLoadContext();
             context.LoadUnmanagedLibrary(Path.Combine(Directory.GetCurrentDirectory(), "libwkhtmltox.dll"));
@@ -248,36 +240,7 @@ namespace GRC.Web.Startup
                 options.ValueCountLimit = int.MaxValue;
 
             });
-            //  services.AddScoped<ReportStorageWebExtension, CustomReportStorageWebExtension>();
-            //services.ConfigureReportingServices(configurator => {
-            //    configurator.ConfigureReportDesigner(designerConfigurator => {
-            //        designerConfigurator.EnableCustomSql();
-            //    });
-            //});
-            //services.AddForgeOpenAI(options => {
-            //    options.AuthenticationInfo = _appConfiguration["OpenAI:ApiKey"]!;
-            //});
-
-            //services.Configure<CookiePolicyOptions>(options =>
-            //{
-            //    // This lambda determines whether user consent for non-essential 
-            //    // cookies is needed for a given request.
-            //    options.CheckConsentNeeded = context => false;
-            //    // requires using Microsoft.AspNetCore.Http;
-            //    options.MinimumSameSitePolicy = SameSiteMode.None;
-            //    options.Secure = CookieSecurePolicy.Always;
-            //});
-
-            //WordPress
-
-            //services.AddWordPress(options =>
-            //{
-            //    //// This lambda determines whether user consent for non-essential 
-            //    //// cookies is needed for a given request.
-            //    //options. = context => true;
-            //    //// requires using Microsoft.AspNetCore.Http;
-            //    //options.MinimumSameSitePolicy = SameSiteMode.None;
-            //});
+        
 
 
             // MVC
@@ -288,68 +251,48 @@ namespace GRC.Web.Startup
 //#if DEBUG
                 .AddRazorRuntimeCompilation()
 //#endif
-                //.AddJsonOptions(options =>
-                //{
-                //    // Use the default property (Pascal) casing.
-                //    options.JsonSerializerOptions.PropertyNamingPolicy = null;
+           
+                .AddNewtonsoftJson(options=> {
+                    options.SerializerSettings.PreserveReferencesHandling = Newtonsoft.Json.PreserveReferencesHandling.None;
+                    options.SerializerSettings.ReferenceLoopHandling = Newtonsoft.Json.ReferenceLoopHandling.Ignore;
+                    options.SerializerSettings.Culture = CultureInfo.InvariantCulture;
+                    options.SerializerSettings.DateFormatString = "dd/MM/yyyy HH:mm:ss";
 
-                //    // Configure a custom converter.
-                //    options.JsonSerializerOptions.Converters.Add(new MyCustomJsonConverter());
-                //})
-                
-                .AddNewtonsoftJson(option=> {
-                    option.SerializerSettings.PreserveReferencesHandling = Newtonsoft.Json.PreserveReferencesHandling.None;
-                    option.SerializerSettings.ReferenceLoopHandling = Newtonsoft.Json.ReferenceLoopHandling.Ignore;
+                    // Remove ABP's DateTime converter
+                    var abpConverter = options.SerializerSettings.Converters
+                        .FirstOrDefault(c => c.GetType().Name == "AbpDateTimeConverter");
 
-                    // Fix UmAlQura calendar issue for Arabic culture
-                    // Force Gregorian calendar for all date serialization
-                    option.SerializerSettings.DateFormatHandling = Newtonsoft.Json.DateFormatHandling.IsoDateFormat;
-                    option.SerializerSettings.DateTimeZoneHandling = Newtonsoft.Json.DateTimeZoneHandling.Utc;
-                    option.SerializerSettings.Culture = new System.Globalization.CultureInfo("en-US");
+                    if (abpConverter != null)
+                    {
+                        options.SerializerSettings.Converters.Remove(abpConverter);
+                    }
 
-                    })
+                    // Add custom converter that always uses Gregorian
+                    options.SerializerSettings.Converters.Add(new ForceGregorianDateTimeConverter());
+
+                })
                 .AddSessionStateTempDataProvider();
-            //new CookieOptions
-            //{
-            //    // Set the secure flag, which Chrome's changes will require for SameSite none.
-            //    // Note this will also require you to be running on HTTPS.
-            //    Secure = true,
+            services.Configure<RequestLocalizationOptions>(options =>
+            {
+                var enCulture = new CultureInfo("en-US");
+                var arGregorianCulture = CultureHelper.GetGregorianArabicCulture();
 
-            //    // Set the cookie to HTTP only which is good practice unless you really do need
-            //    // to access it client side in scripts.
-            //    HttpOnly = true,
+                options.DefaultRequestCulture = new RequestCulture(enCulture);
+                options.SupportedCultures = new List<CultureInfo> { enCulture, arGregorianCulture };
+                options.SupportedUICultures = new List<CultureInfo> { enCulture, arGregorianCulture };
 
-            //    // Add the SameSite attribute, this will emit the attribute with a value of none.
-            //    // To not emit the attribute at all set
-            //    // SameSite = (SameSiteMode)(-1)
-            //    SameSite = SameSiteMode.None
-            //};
+                options.RequestCultureProviders = new List<IRequestCultureProvider>
+            {
+                new QueryStringRequestCultureProvider(),
+                new CookieRequestCultureProvider(),
+                new AcceptLanguageHeaderRequestCultureProvider()
+            };
+            });
             services.AddMemoryCache();
             services.AddDataProtection();
              services.AddProgressiveWebApp();
 
-            //services.AddProgressiveWebApp(new PwaOptions
-            //{
-            //    RegisterServiceWorker = true,
-            //    CacheId = "Worker " + 1.5,
-            //    Strategy = ServiceWorkerStrategy.NetworkFirst,
-            ////    RoutesToPreCache = "/Home/Contact, /Home/About",
-            ////    OfflineRoute = "fallBack.html",
-            //});
-            //only for test site
-            //  services.AddSameSiteCookiePolicy();
 
-
-            //    new PwaOptions
-            //{
-            //    Strategy = ServiceWorkerStrategy.NetworkFirst
-
-            //});
-            //.UseCryptographicAlgorithms(new AuthenticatedEncryptionSettings()
-            //{
-            //    EncryptionAlgorithm = EncryptionAlgorithm.AES_256_GCM,
-            //    ValidationAlgorithm = ValidationAlgorithm.HMACSHA256
-            //});
             services.AddSession();
             if (bool.Parse(_appConfiguration["KestrelServer:IsEnabled"]))
             {
@@ -496,7 +439,7 @@ namespace GRC.Web.Startup
             //Initializes ABP framework.
             app.UseResponseCompression();
 
-
+           
             app.UseAbp(options =>
             {
                 options.UseAbpRequestLocalization = false; //used below: UseAbpRequestLocalization
@@ -518,11 +461,76 @@ namespace GRC.Web.Startup
             app.UseStaticFiles();
             app.UseCookiePolicy();
 
+            var defaultCulture = new CultureInfo("en-US");
+            CultureInfo.DefaultThreadCurrentCulture = defaultCulture;
+            CultureInfo.DefaultThreadCurrentUICulture = defaultCulture;
+
+            // Your existing code - MODIFIED
+            var supportedCultures = new[] { "en-US", "ar-SA", "en-GB" }; // both English & Arabic (Saudi)
+
+            var localizationOptions = new RequestLocalizationOptions()
+            {
+                DefaultRequestCulture = new RequestCulture("en-US"),
+                SupportedCultures = supportedCultures.Select(c =>
+                {
+                    var culture = new CultureInfo(c);
+
+                    // CRITICAL FIX: Force Gregorian calendar for ALL cultures
+                    if (culture.TwoLetterISOLanguageName == "ar" || culture.DateTimeFormat.Calendar is UmAlQuraCalendar)
+                    {
+                        // Clone to avoid modifying global instance
+                        var modifiedCulture = (CultureInfo)culture.Clone();
+
+                        // FORCE GREGORIAN CALENDAR
+                        modifiedCulture.DateTimeFormat.Calendar = new GregorianCalendar();
+
+                        // Set Arabic month names for Gregorian calendar
+                        modifiedCulture.DateTimeFormat.MonthNames = new[]
+                        {
+                    "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+                    "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر", ""
+                };
+
+                        modifiedCulture.DateTimeFormat.AbbreviatedMonthNames = new[]
+                        {
+                    "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+                    "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر", ""
+                };
+
+                        // Keep date format as dd/MM/yyyy
+                        modifiedCulture.DateTimeFormat.ShortDatePattern = "dd/MM/yyyy";
+                        modifiedCulture.DateTimeFormat.LongDatePattern = "dd MMMM yyyy";
+
+                        return modifiedCulture;
+                    }
+
+                    return culture;
+                }).ToList(),
+
+                // For UI cultures, use regular cultures
+                SupportedUICultures = supportedCultures.Select(c => new CultureInfo(c)).ToList()
+            };
+
             app.UseAbpRequestLocalization(opts =>
             {
                 opts.RequestCultureProviders.Insert(0, new MyRequestCultureProvider());
             });
-            // ELSA
+
+            // CRITICAL: Add middleware to force Gregorian calendar
+            app.Use(async (context, next) =>
+            {
+                // Get current culture
+                var currentCulture = CultureInfo.CurrentCulture;
+
+                // If it's Arabic, force Gregorian calendar
+                if (currentCulture.TwoLetterISOLanguageName == "ar")
+                {
+                    CultureInfo.CurrentCulture = CultureHelper.GetGregorianArabicCulture();
+                    CultureInfo.CurrentUICulture = CultureHelper.GetGregorianArabicCulture();
+                }
+
+                await next();
+            });            // ELSA
             //app.UseHttpActivities();
             var reportingLogger = loggerFactory.CreateLogger("DXReporting");
             DevExpress.XtraReports.Web.ClientControls.LoggerService.Initialize((exception, message) => {
@@ -545,14 +553,7 @@ namespace GRC.Web.Startup
                 app.UseJwtTokenMiddleware("IdentityBearer");
                 app.UseIdentityServer();
             }
-            var supportedCultures = new[] { "en-US", "ar-SA" }; // both English & Arabic (Saudi)
-
-            var localizationOptions = new RequestLocalizationOptions()
-            {
-                DefaultRequestCulture = new RequestCulture("en-US"),
-                SupportedCultures = supportedCultures.Select(c => new CultureInfo(c)).ToList(),
-                SupportedUICultures = supportedCultures.Select(c => new CultureInfo(c)).ToList()
-            };
+           
 
             // Add query string and cookie providers for switching languages easily
             localizationOptions.RequestCultureProviders.Insert(0, new QueryStringRequestCultureProvider());
@@ -641,68 +642,85 @@ namespace GRC.Web.Startup
             }
         }
 
+        // Custom JSON converter
+        public class ForceGregorianDateTimeConverter : JsonConverter
+        {
+            private static readonly CultureInfo GregorianCulture = new CultureInfo("en-US");
 
-        //private void ConfigureElsa(IServiceCollection services)
-        //{
-        //    services.AddElsa(elsa =>
-        //    {
-        //        elsa
-        //        .UseEntityFrameworkPersistence(ef =>
-        //            ef.UseSqlServer(_appConfiguration.GetConnectionString("Default"))
-        //        )
-        //        .AddConsoleActivities()
-        //        .AddHttpActivities(_appConfiguration.GetSection("Elsa").GetSection("Server").Bind)
-        //        .AddQuartzTemporalActivities()
-        //        .AddJavaScriptActivities()
-        //        .AddWorkflowsFrom<Startup>();
+            public override bool CanConvert(Type objectType)
+            {
+                return objectType == typeof(DateTime) || objectType == typeof(DateTime?);
+            }
 
-        //        elsa.UseAutoMapper(() => { });
-        //    }
-        //    );
+            public override object ReadJson(JsonReader reader, Type objectType, object existingValue, JsonSerializer serializer)
+            {
+                if (reader.Value == null)
+                    return objectType == typeof(DateTime?) ? (DateTime?)null : DateTime.MinValue;
 
-        //    // Elsa API endpoints.
-        //    services.AddElsaApiEndpoints();
-        //    services.Configure<ApiVersioningOptions>(options =>
-        //    {
-        //        options.UseApiBehavior = false;
-        //    });
+                return DateTime.Parse(reader.Value.ToString(), GregorianCulture);
+            }
 
-        //    services.Configure<RouteOptions>(options =>
-        //    {
-        //        options.LowercaseUrls = false;
-        //    });
+            public override void WriteJson(JsonWriter writer, object value, JsonSerializer serializer)
+            {
+                if (value == null)
+                {
+                    writer.WriteNull();
+                    return;
+                }
 
-        //    // For Elsa Dashboard.
-        //    services.AddRazorPages();
+                var dateTime = (DateTime)value;
+                writer.WriteValue(dateTime.ToString("dd/MM/yyyy HH:mm:ss", GregorianCulture));
+            }
+        }
+        private CultureInfo CreateArabicGregorianCulture()
+        {
+            var arabicCulture = new CultureInfo("ar");
+            var modifiedCulture = (CultureInfo)arabicCulture.Clone();
+            modifiedCulture.DateTimeFormat.Calendar = new GregorianCalendar();
+            return modifiedCulture;
+        }
+        // Create this helper class anywhere in your project
+        public static class CultureHelper
+        {
+            private static CultureInfo _gregorianArabicCulture;
 
-        //    // Remove ABP filter and add Elsa special filter
-        //    services.PostConfigure<MvcOptions>(options =>
-        //    {
-        //        ReplaceResultFilter(options);
-        //    });
-        //}
+            public static CultureInfo GetGregorianArabicCulture()
+            {
+                if (_gregorianArabicCulture != null)
+                    return _gregorianArabicCulture;
 
-        //private void ReplaceResultFilter(MvcOptions options)
-        //{
-        //    for (var index = options.Filters.Count - 1; index >= 0; --index)
-        //    {
-        //        if (options.Filters[index] is ServiceFilterAttribute &&
-        //            ((ServiceFilterAttribute)options.Filters[index]).ServiceType != typeof(AbpResultFilter))
-        //        {
-        //            continue;
-        //        }
+                // Create Arabic culture with Gregorian calendar
+                var arabicCulture = new CultureInfo("ar");
+                _gregorianArabicCulture = (CultureInfo)arabicCulture.Clone();
 
-        //        options.Filters.Insert(index, new ServiceFilterAttribute(typeof(ElsaResultFilter))
-        //        {
-        //            Order = 0
-        //        });
+                // Force Gregorian calendar
+                _gregorianArabicCulture.DateTimeFormat.Calendar = new GregorianCalendar();
 
-        //        options.Filters.RemoveAt(index + 1);
+                // Set Arabic month names for Gregorian calendar
+                _gregorianArabicCulture.DateTimeFormat.MonthNames = new[]
+                {
+            "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+            "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر", ""
+        };
 
-        //        break;
-        //    }
-        //}
+                _gregorianArabicCulture.DateTimeFormat.AbbreviatedMonthNames = new[]
+                {
+            "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+            "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر", ""
+        };
 
+                // Set AM/PM designators in Arabic
+                _gregorianArabicCulture.DateTimeFormat.AMDesignator = "ص";
+                _gregorianArabicCulture.DateTimeFormat.PMDesignator = "م";
+
+                // Set date format to dd/MM/yyyy (same as your English format)
+                _gregorianArabicCulture.DateTimeFormat.ShortDatePattern = "dd/MM/yyyy";
+                _gregorianArabicCulture.DateTimeFormat.LongDatePattern = "dd MMMM yyyy";
+                _gregorianArabicCulture.DateTimeFormat.FullDateTimePattern = "dd MMMM yyyy hh:mm:ss tt";
+
+                return _gregorianArabicCulture;
+            }
+        }
 
         private void ConfigureKestrel(IServiceCollection services)
         {
@@ -724,6 +742,7 @@ namespace GRC.Web.Startup
 
 
     }
+
 
 
     //public class ConnectionStringProvider : IDataSourceWizardConnectionStringsStorage

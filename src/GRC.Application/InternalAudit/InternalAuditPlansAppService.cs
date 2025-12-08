@@ -994,7 +994,7 @@ namespace GRC.InternalAudit
                 HasPrevious = item.HasPrevious != null ? Convert.ToBoolean(item.HasPrevious) : false,
                 HasNext = item.HasNext != null ? Convert.ToBoolean(item.HasNext) : false,
                 IsAnswered = item.IsAnswered != null ? Convert.ToBoolean(item.IsAnswered) : false,
-                ProgressPercent = item.ProgressPercent != null ? Convert.ToDecimal(item.ProgressPercent) : 0,
+                ProgressPercent = item.ProgressPercent != null ? Convert.ToInt32(item.ProgressPercent) : 0,
                 TotalAnswered = item.TotalAnswered != null ? Convert.ToInt32(item.TotalAnswered) : 0,
                 CompletionPercent = item.CompletionPercent != null ? Convert.ToDecimal(item.CompletionPercent) : 0
             };
