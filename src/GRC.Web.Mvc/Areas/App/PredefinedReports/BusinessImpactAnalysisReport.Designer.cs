@@ -30,6 +30,7 @@
         {
             this.components = new System.ComponentModel.Container();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(BusinessImpactAnalysisReport));
+            DevExpress.XtraReports.UI.XRSummary xrSummary1 = new DevExpress.XtraReports.UI.XRSummary();
             DevExpress.XtraPrinting.Shape.ShapeRectangle shapeRectangle1 = new DevExpress.XtraPrinting.Shape.ShapeRectangle();
             DevExpress.XtraPrinting.Shape.ShapeRectangle shapeRectangle2 = new DevExpress.XtraPrinting.Shape.ShapeRectangle();
             DevExpress.XtraPrinting.Shape.ShapeRectangle shapeRectangle3 = new DevExpress.XtraPrinting.Shape.ShapeRectangle();
@@ -222,9 +223,18 @@
             this.xrTableCell58 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrTableCell59 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrTableCell60 = new DevExpress.XtraReports.UI.XRTableCell();
-            this.DetailReport8 = new DevExpress.XtraReports.UI.DetailReportBand();
-            this.Detail9 = new DevExpress.XtraReports.UI.DetailBand();
+            this.DetailReport13 = new DevExpress.XtraReports.UI.DetailReportBand();
+            this.Detail14 = new DevExpress.XtraReports.UI.DetailBand();
+            this.xrLabel51 = new DevExpress.XtraReports.UI.XRLabel();
+            this.xrTable14 = new DevExpress.XtraReports.UI.XRTable();
+            this.xrTableRow18 = new DevExpress.XtraReports.UI.XRTableRow();
+            this.xrTableCell64 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrLabel50 = new DevExpress.XtraReports.UI.XRLabel();
+            this.DetailReport14 = new DevExpress.XtraReports.UI.DetailReportBand();
+            this.Detail15 = new DevExpress.XtraReports.UI.DetailBand();
+            this.xrTable15 = new DevExpress.XtraReports.UI.XRTable();
+            this.xrTableRow19 = new DevExpress.XtraReports.UI.XRTableRow();
+            this.xrTableCell65 = new DevExpress.XtraReports.UI.XRTableCell();
             this.DetailReport9 = new DevExpress.XtraReports.UI.DetailReportBand();
             this.Detail10 = new DevExpress.XtraReports.UI.DetailBand();
             this.xrLabel60 = new DevExpress.XtraReports.UI.XRLabel();
@@ -235,15 +245,6 @@
             this.DetailReport11 = new DevExpress.XtraReports.UI.DetailReportBand();
             this.Detail12 = new DevExpress.XtraReports.UI.DetailBand();
             this.xrCheckBox2 = new DevExpress.XtraReports.UI.XRCheckBox();
-            this.xrTable14 = new DevExpress.XtraReports.UI.XRTable();
-            this.xrTableRow18 = new DevExpress.XtraReports.UI.XRTableRow();
-            this.xrTableCell64 = new DevExpress.XtraReports.UI.XRTableCell();
-            this.xrLabel51 = new DevExpress.XtraReports.UI.XRLabel();
-            this.DetailReport12 = new DevExpress.XtraReports.UI.DetailReportBand();
-            this.Detail13 = new DevExpress.XtraReports.UI.DetailBand();
-            this.xrTable15 = new DevExpress.XtraReports.UI.XRTable();
-            this.xrTableRow19 = new DevExpress.XtraReports.UI.XRTableRow();
-            this.xrTableCell65 = new DevExpress.XtraReports.UI.XRTableCell();
             ((System.ComponentModel.ISupportInitialize)(this.xrTable3)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.objectDataSource2)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrTable2)).BeginInit();
@@ -973,7 +974,6 @@
             this.Detail4,
             this.GroupHeader1,
             this.DetailReport4,
-            this.DetailReport8,
             this.DetailReport9});
             this.DetailReport3.DataSource = this.objectDataSource2;
             this.DetailReport3.Level = 0;
@@ -989,7 +989,7 @@
             // xrLabel21
             // 
             this.xrLabel21.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[DepartmentWithBIProcesses].[OrganizationUnitId]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[DepartmentWithBIProcesses].[DepartmentName]")});
             this.xrLabel21.Font = new System.Drawing.Font("Calibri", 14F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.xrLabel21.LocationFloat = new DevExpress.Utils.PointFloat(13.7778F, 12.99994F);
             this.xrLabel21.Multiline = true;
@@ -1187,6 +1187,10 @@
             // 
             // xrTable7
             // 
+            this.xrTable7.BorderColor = System.Drawing.Color.Gainsboro;
+            this.xrTable7.Borders = ((DevExpress.XtraPrinting.BorderSide)((((DevExpress.XtraPrinting.BorderSide.Left | DevExpress.XtraPrinting.BorderSide.Top) 
+            | DevExpress.XtraPrinting.BorderSide.Right) 
+            | DevExpress.XtraPrinting.BorderSide.Bottom)));
             this.xrTable7.LocationFloat = new DevExpress.Utils.PointFloat(44.99999F, 377.2528F);
             this.xrTable7.Name = "xrTable7";
             this.xrTable7.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 96F);
@@ -1196,6 +1200,8 @@
             this.xrTableRow10,
             this.xrTableRow11});
             this.xrTable7.SizeF = new System.Drawing.SizeF(592.293F, 164.8148F);
+            this.xrTable7.StylePriority.UseBorderColor = false;
+            this.xrTable7.StylePriority.UseBorders = false;
             // 
             // xrTableRow8
             // 
@@ -1649,6 +1655,8 @@
             // 
             // xrLabel23
             // 
+            this.xrLabel23.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Process] +sumRecordNumber([Processes].[Id])")});
             this.xrLabel23.Font = new System.Drawing.Font("Calibri", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.xrLabel23.ForeColor = System.Drawing.Color.RoyalBlue;
             this.xrLabel23.LocationFloat = new DevExpress.Utils.PointFloat(28.77779F, 52.72193F);
@@ -1659,7 +1667,8 @@
             this.xrLabel23.StylePriority.UseFont = false;
             this.xrLabel23.StylePriority.UseForeColor = false;
             this.xrLabel23.StylePriority.UseTextAlignment = false;
-            this.xrLabel23.Text = "Process 1";
+            xrSummary1.Running = DevExpress.XtraReports.UI.SummaryRunning.Report;
+            this.xrLabel23.Summary = xrSummary1;
             this.xrLabel23.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleLeft;
             // 
             // xrLabel22
@@ -1694,12 +1703,18 @@
             // 
             // xrTable9
             // 
+            this.xrTable9.BorderColor = System.Drawing.Color.Gainsboro;
+            this.xrTable9.Borders = ((DevExpress.XtraPrinting.BorderSide)((((DevExpress.XtraPrinting.BorderSide.Left | DevExpress.XtraPrinting.BorderSide.Top) 
+            | DevExpress.XtraPrinting.BorderSide.Right) 
+            | DevExpress.XtraPrinting.BorderSide.Bottom)));
             this.xrTable9.LocationFloat = new DevExpress.Utils.PointFloat(44.99999F, 0F);
             this.xrTable9.Name = "xrTable9";
             this.xrTable9.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 96F);
             this.xrTable9.Rows.AddRange(new DevExpress.XtraReports.UI.XRTableRow[] {
             this.xrTableRow13});
             this.xrTable9.SizeF = new System.Drawing.SizeF(592.293F, 51.38889F);
+            this.xrTable9.StylePriority.UseBorderColor = false;
+            this.xrTable9.StylePriority.UseBorders = false;
             // 
             // xrTableRow13
             // 
@@ -1875,12 +1890,18 @@
             // 
             // xrTable11
             // 
+            this.xrTable11.BorderColor = System.Drawing.Color.Gainsboro;
+            this.xrTable11.Borders = ((DevExpress.XtraPrinting.BorderSide)((((DevExpress.XtraPrinting.BorderSide.Left | DevExpress.XtraPrinting.BorderSide.Top) 
+            | DevExpress.XtraPrinting.BorderSide.Right) 
+            | DevExpress.XtraPrinting.BorderSide.Bottom)));
             this.xrTable11.LocationFloat = new DevExpress.Utils.PointFloat(44.99999F, 0F);
             this.xrTable11.Name = "xrTable11";
             this.xrTable11.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 96F);
             this.xrTable11.Rows.AddRange(new DevExpress.XtraReports.UI.XRTableRow[] {
             this.xrTableRow15});
             this.xrTable11.SizeF = new System.Drawing.SizeF(594.1111F, 50.27771F);
+            this.xrTable11.StylePriority.UseBorderColor = false;
+            this.xrTable11.StylePriority.UseBorders = false;
             // 
             // xrTableRow15
             // 
@@ -1917,6 +1938,9 @@
             // 
             // GroupHeader4
             // 
+            this.GroupHeader4.Borders = ((DevExpress.XtraPrinting.BorderSide)((((DevExpress.XtraPrinting.BorderSide.Left | DevExpress.XtraPrinting.BorderSide.Top) 
+            | DevExpress.XtraPrinting.BorderSide.Right) 
+            | DevExpress.XtraPrinting.BorderSide.Bottom)));
             this.GroupHeader4.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
             this.xrLabel47,
             this.xrLabel48,
@@ -1924,6 +1948,7 @@
             this.xrTable10});
             this.GroupHeader4.HeightF = 142.2185F;
             this.GroupHeader4.Name = "GroupHeader4";
+            this.GroupHeader4.StylePriority.UseBorders = false;
             // 
             // xrLabel47
             // 
@@ -2028,7 +2053,8 @@
             // 
             this.DetailReport7.Bands.AddRange(new DevExpress.XtraReports.UI.Band[] {
             this.Detail8,
-            this.GroupHeader5});
+            this.GroupHeader5,
+            this.DetailReport13});
             this.DetailReport7.Level = 2;
             this.DetailReport7.Name = "DetailReport7";
             // 
@@ -2041,12 +2067,18 @@
             // 
             // xrTable13
             // 
+            this.xrTable13.BorderColor = System.Drawing.Color.Gainsboro;
+            this.xrTable13.Borders = ((DevExpress.XtraPrinting.BorderSide)((((DevExpress.XtraPrinting.BorderSide.Left | DevExpress.XtraPrinting.BorderSide.Top) 
+            | DevExpress.XtraPrinting.BorderSide.Right) 
+            | DevExpress.XtraPrinting.BorderSide.Bottom)));
             this.xrTable13.LocationFloat = new DevExpress.Utils.PointFloat(44.99999F, 0F);
             this.xrTable13.Name = "xrTable13";
             this.xrTable13.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 96F);
             this.xrTable13.Rows.AddRange(new DevExpress.XtraReports.UI.XRTableRow[] {
             this.xrTableRow17});
             this.xrTable13.SizeF = new System.Drawing.SizeF(594.5152F, 51.38889F);
+            this.xrTable13.StylePriority.UseBorderColor = false;
+            this.xrTable13.StylePriority.UseBorders = false;
             // 
             // xrTableRow17
             // 
@@ -2184,35 +2216,109 @@
             this.xrTableCell60.Text = "Dependency Level";
             this.xrTableCell60.Weight = 1.0000001112974939D;
             // 
-            // DetailReport8
+            // DetailReport13
             // 
-            this.DetailReport8.Bands.AddRange(new DevExpress.XtraReports.UI.Band[] {
-            this.Detail9,
-            this.DetailReport12});
-            this.DetailReport8.DataMember = "DepartmentWithBIProcesses.Processes.DynamicTables";
-            this.DetailReport8.DataSource = this.objectDataSource2;
-            this.DetailReport8.Level = 1;
-            this.DetailReport8.Name = "DetailReport8";
+            this.DetailReport13.Bands.AddRange(new DevExpress.XtraReports.UI.Band[] {
+            this.Detail14,
+            this.DetailReport14});
+            this.DetailReport13.DataMember = "DepartmentWithBIProcesses.Processes.DynamicTables";
+            this.DetailReport13.DataSource = this.objectDataSource2;
+            this.DetailReport13.Level = 0;
+            this.DetailReport13.Name = "DetailReport13";
             // 
-            // Detail9
+            // Detail14
             // 
-            this.Detail9.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
+            this.Detail14.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
             this.xrLabel51,
             this.xrTable14,
             this.xrLabel50});
-            this.Detail9.HeightF = 131.5386F;
-            this.Detail9.Name = "Detail9";
+            this.Detail14.HeightF = 129.9933F;
+            this.Detail14.Name = "Detail14";
+            // 
+            // xrLabel51
+            // 
+            this.xrLabel51.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[SectionName]")});
+            this.xrLabel51.LocationFloat = new DevExpress.Utils.PointFloat(45.00001F, 73.74335F);
+            this.xrLabel51.Multiline = true;
+            this.xrLabel51.Name = "xrLabel51";
+            this.xrLabel51.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
+            this.xrLabel51.SizeF = new System.Drawing.SizeF(339.5F, 23.00001F);
+            // 
+            // xrTable14
+            // 
+            this.xrTable14.LocationFloat = new DevExpress.Utils.PointFloat(45.00001F, 104.9934F);
+            this.xrTable14.Name = "xrTable14";
+            this.xrTable14.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 96F);
+            this.xrTable14.Rows.AddRange(new DevExpress.XtraReports.UI.XRTableRow[] {
+            this.xrTableRow18});
+            this.xrTable14.SizeF = new System.Drawing.SizeF(594.3889F, 25F);
+            // 
+            // xrTableRow18
+            // 
+            this.xrTableRow18.Cells.AddRange(new DevExpress.XtraReports.UI.XRTableCell[] {
+            this.xrTableCell64});
+            this.xrTableRow18.Name = "xrTableRow18";
+            this.xrTableRow18.Weight = 1D;
+            // 
+            // xrTableCell64
+            // 
+            this.xrTableCell64.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Headers]")});
+            this.xrTableCell64.Multiline = true;
+            this.xrTableCell64.Name = "xrTableCell64";
+            this.xrTableCell64.Weight = 1D;
             // 
             // xrLabel50
             // 
             this.xrLabel50.Font = new System.Drawing.Font("Calibri", 14F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.xrLabel50.LocationFloat = new DevExpress.Utils.PointFloat(44.72222F, 26.23257F);
+            this.xrLabel50.LocationFloat = new DevExpress.Utils.PointFloat(44.99999F, 24.68736F);
             this.xrLabel50.Multiline = true;
             this.xrLabel50.Name = "xrLabel50";
             this.xrLabel50.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
             this.xrLabel50.SizeF = new System.Drawing.SizeF(339.5F, 23F);
             this.xrLabel50.StylePriority.UseFont = false;
             this.xrLabel50.Text = "Resource";
+            // 
+            // DetailReport14
+            // 
+            this.DetailReport14.Bands.AddRange(new DevExpress.XtraReports.UI.Band[] {
+            this.Detail15});
+            this.DetailReport14.DataMember = "DepartmentWithBIProcesses.Processes.DynamicTables.Rows";
+            this.DetailReport14.DataSource = this.objectDataSource2;
+            this.DetailReport14.Level = 0;
+            this.DetailReport14.Name = "DetailReport14";
+            // 
+            // Detail15
+            // 
+            this.Detail15.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
+            this.xrTable15});
+            this.Detail15.HeightF = 25F;
+            this.Detail15.Name = "Detail15";
+            // 
+            // xrTable15
+            // 
+            this.xrTable15.LocationFloat = new DevExpress.Utils.PointFloat(42.62626F, 0F);
+            this.xrTable15.Name = "xrTable15";
+            this.xrTable15.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 96F);
+            this.xrTable15.Rows.AddRange(new DevExpress.XtraReports.UI.XRTableRow[] {
+            this.xrTableRow19});
+            this.xrTable15.SizeF = new System.Drawing.SizeF(594.3889F, 25F);
+            // 
+            // xrTableRow19
+            // 
+            this.xrTableRow19.Cells.AddRange(new DevExpress.XtraReports.UI.XRTableCell[] {
+            this.xrTableCell65});
+            this.xrTableRow19.Name = "xrTableRow19";
+            this.xrTableRow19.Weight = 1D;
+            // 
+            // xrTableCell65
+            // 
+            this.xrTableCell65.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Key]")});
+            this.xrTableCell65.Multiline = true;
+            this.xrTableCell65.Name = "xrTableCell65";
+            this.xrTableCell65.Weight = 1D;
             // 
             // DetailReport9
             // 
@@ -2221,7 +2327,7 @@
             this.DetailReport10});
             this.DetailReport9.DataMember = "DynamicJsonData.Panels";
             this.DetailReport9.DataSource = this.objectDataSource2;
-            this.DetailReport9.Level = 2;
+            this.DetailReport9.Level = 1;
             this.DetailReport9.Name = "DetailReport9";
             // 
             // Detail10
@@ -2287,6 +2393,8 @@
             this.Detail12});
             this.DetailReport11.DataMember = "DynamicJsonData.Panels.Inputs.Options";
             this.DetailReport11.DataSource = this.objectDataSource2;
+            this.DetailReport11.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Visible", "Iif([Options].[Checked]=true,true,false )")});
             this.DetailReport11.Level = 0;
             this.DetailReport11.Name = "DetailReport11";
             // 
@@ -2307,82 +2415,6 @@
             this.xrCheckBox2.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
             this.xrCheckBox2.SizeF = new System.Drawing.SizeF(143.9444F, 23F);
             this.xrCheckBox2.Text = "xrCheckBox2";
-            // 
-            // xrTable14
-            // 
-            this.xrTable14.LocationFloat = new DevExpress.Utils.PointFloat(44.72224F, 106.5386F);
-            this.xrTable14.Name = "xrTable14";
-            this.xrTable14.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 96F);
-            this.xrTable14.Rows.AddRange(new DevExpress.XtraReports.UI.XRTableRow[] {
-            this.xrTableRow18});
-            this.xrTable14.SizeF = new System.Drawing.SizeF(594.3889F, 25F);
-            // 
-            // xrTableRow18
-            // 
-            this.xrTableRow18.Cells.AddRange(new DevExpress.XtraReports.UI.XRTableCell[] {
-            this.xrTableCell64});
-            this.xrTableRow18.Name = "xrTableRow18";
-            this.xrTableRow18.Weight = 1D;
-            // 
-            // xrTableCell64
-            // 
-            this.xrTableCell64.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Headers]")});
-            this.xrTableCell64.Multiline = true;
-            this.xrTableCell64.Name = "xrTableCell64";
-            this.xrTableCell64.Weight = 1D;
-            // 
-            // xrLabel51
-            // 
-            this.xrLabel51.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[SectionName]")});
-            this.xrLabel51.LocationFloat = new DevExpress.Utils.PointFloat(44.72224F, 75.28856F);
-            this.xrLabel51.Multiline = true;
-            this.xrLabel51.Name = "xrLabel51";
-            this.xrLabel51.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 96F);
-            this.xrLabel51.SizeF = new System.Drawing.SizeF(339.5F, 23.00001F);
-            // 
-            // DetailReport12
-            // 
-            this.DetailReport12.Bands.AddRange(new DevExpress.XtraReports.UI.Band[] {
-            this.Detail13});
-            this.DetailReport12.DataMember = "DepartmentWithBIProcesses.Processes.DynamicTables.Rows";
-            this.DetailReport12.DataSource = this.objectDataSource2;
-            this.DetailReport12.Level = 0;
-            this.DetailReport12.Name = "DetailReport12";
-            // 
-            // Detail13
-            // 
-            this.Detail13.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
-            this.xrTable15});
-            this.Detail13.HeightF = 25F;
-            this.Detail13.MultiColumn.Layout = DevExpress.XtraPrinting.ColumnLayout.AcrossThenDown;
-            this.Detail13.MultiColumn.Mode = DevExpress.XtraReports.UI.MultiColumnMode.UseColumnWidth;
-            this.Detail13.Name = "Detail13";
-            // 
-            // xrTable15
-            // 
-            this.xrTable15.LocationFloat = new DevExpress.Utils.PointFloat(44.72224F, 0F);
-            this.xrTable15.Name = "xrTable15";
-            this.xrTable15.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 96F);
-            this.xrTable15.Rows.AddRange(new DevExpress.XtraReports.UI.XRTableRow[] {
-            this.xrTableRow19});
-            this.xrTable15.SizeF = new System.Drawing.SizeF(594.3889F, 25F);
-            // 
-            // xrTableRow19
-            // 
-            this.xrTableRow19.Cells.AddRange(new DevExpress.XtraReports.UI.XRTableCell[] {
-            this.xrTableCell65});
-            this.xrTableRow19.Name = "xrTableRow19";
-            this.xrTableRow19.Weight = 1D;
-            // 
-            // xrTableCell65
-            // 
-            this.xrTableCell65.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Value]")});
-            this.xrTableCell65.Multiline = true;
-            this.xrTableCell65.Name = "xrTableCell65";
-            this.xrTableCell65.Weight = 1D;
             // 
             // BusinessImpactAnalysisReport
             // 
@@ -2612,8 +2644,6 @@
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell61;
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell62;
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell63;
-        private DevExpress.XtraReports.UI.DetailReportBand DetailReport8;
-        private DevExpress.XtraReports.UI.DetailBand Detail9;
         private DevExpress.XtraReports.UI.XRLabel xrLabel50;
         private DevExpress.XtraReports.UI.DetailReportBand DetailReport9;
         private DevExpress.XtraReports.UI.DetailBand Detail10;
@@ -2628,11 +2658,13 @@
         private DevExpress.XtraReports.UI.XRTable xrTable14;
         private DevExpress.XtraReports.UI.XRTableRow xrTableRow18;
         private DevExpress.XtraReports.UI.XRLabel xrLabel51;
-        private DevExpress.XtraReports.UI.DetailReportBand DetailReport12;
-        private DevExpress.XtraReports.UI.DetailBand Detail13;
         private DevExpress.XtraReports.UI.XRTable xrTable15;
         private DevExpress.XtraReports.UI.XRTableRow xrTableRow19;
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell65;
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell64;
+        private DevExpress.XtraReports.UI.DetailReportBand DetailReport13;
+        private DevExpress.XtraReports.UI.DetailBand Detail14;
+        private DevExpress.XtraReports.UI.DetailReportBand DetailReport14;
+        private DevExpress.XtraReports.UI.DetailBand Detail15;
     }
 }

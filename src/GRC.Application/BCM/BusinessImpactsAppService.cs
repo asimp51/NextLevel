@@ -441,9 +441,13 @@ namespace GRC.BCM
         
         public async Task<List<BIProcessGroupDto>> GetAllDepartmentWithBIProcess(long[] Departments, int? type)
         {
+            var dep = await _organizationUnitRepository.GetAllListAsync();
             var data = (from rh in _biProcessRepository.GetAll()
                         join Bg in _biGeneralRepository.GetAll() on rh.Id equals Bg.BIProcessId into j1
                         from s1 in j1.DefaultIfEmpty()
+                        join dept in _organizationUnitRepository.GetAll()
+                        on rh.OrganizationUnitId equals dept.Id into j2
+                        from d in j2.DefaultIfEmpty()
                         where Departments.Contains((long)rh.OrganizationUnitId)
                         select new CreateOrEditBIProcessDto
                         {
@@ -451,6 +455,7 @@ namespace GRC.BCM
                             Title = rh.Title,
                             RTO = s1.RTO,
                             OrganizationUnitId = (int)rh.OrganizationUnitId,
+                            DepartmentName = d!= null ? d.DisplayName : null,
                             BIGenerals = s1 != null
                             ? new List<BIGeneralDto> {
                              new BIGeneralDto {
@@ -504,6 +509,7 @@ namespace GRC.BCM
                 .Select(g => new BIProcessGroupDto
                 {
                     OrganizationUnitId = g.Key,
+                    DepartmentName = g.First().DepartmentName,
                     Processes = g.ToList()
                 })
                 .ToList();

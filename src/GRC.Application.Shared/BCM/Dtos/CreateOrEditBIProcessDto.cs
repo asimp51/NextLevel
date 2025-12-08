@@ -52,6 +52,7 @@ namespace GRC.BCM.Dtos
         public RootDto ResourceRoot { get; set; }
         // Check resouece 
         public List<DynamicSectionTable> DynamicTables { get; set; }
+        public virtual string DepartmentName { get; set; }
 
     }
 

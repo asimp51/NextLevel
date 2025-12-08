@@ -241,7 +241,7 @@ namespace GRC.Web.Areas.App.Controllers
                 return Json(new { success = false, message = ex.Message });
             }
         }
-        public async Task<IActionResult> Report(int? id)
+        public async Task<IActionResult> BusinessImpactReport(int? id)
         {
             GetBusinessImpactForEditOutput getBusinessImpactForEditOutput;
             getBusinessImpactForEditOutput = await _businessImpactsAppService.GetBusinessImpactForEdit(new EntityDto { Id = (int)id });
@@ -249,7 +249,7 @@ namespace GRC.Web.Areas.App.Controllers
             long[] departemnt = getBusinessImpactForEditOutput.BusinessImpact.Teams != null ? getBusinessImpactForEditOutput.BusinessImpact.OrganizationUnits.Split(',').Select(item => { long.TryParse(item, out long id); return id; }).ToArray() : null;
             var biprocess =  await _businessImpactsAppService.GetAllDepartmentWithBIProcess(departemnt, null) ;
             var obj = JsonConvert.DeserializeObject<DynamicFormRoot>(getBusinessImpactForEditOutput.BusinessImpact.DynamicJson);
-
+            
            
 
             var teamDetails = await _bcPlansAppService.GetTeamDetails(Team);

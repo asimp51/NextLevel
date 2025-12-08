@@ -873,6 +873,7 @@
     <None Include="Areas\App\Views\BodyParts\Index.cshtml" />
     <None Include="Areas\App\Views\BodyParts\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\BodyParts\_ViewBodyPartModal.cshtml" />
+    <None Include="Areas\App\Views\BusinessImpacts\BusinessImpactReport.cshtml" />
     <None Include="Areas\App\Views\BusinessImpacts\Components\BusinessImpactDepartments\Default.cshtml" />
     <None Include="Areas\App\Views\BusinessImpacts\Components\BusinessImpactDepartments\zt0aubn0.5ws~" />
     <None Include="Areas\App\Views\BusinessImpacts\CreateOrEdit.cshtml" />

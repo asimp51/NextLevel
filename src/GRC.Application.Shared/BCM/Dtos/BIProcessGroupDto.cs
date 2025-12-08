@@ -8,6 +8,7 @@ namespace GRC.BCM.Dtos
     public class BIProcessGroupDto
     {
         public long? OrganizationUnitId { get; set; }
+        public virtual string DepartmentName { get; set; }
         public List<CreateOrEditBIProcessDto> Processes { get; set; }
 
     }

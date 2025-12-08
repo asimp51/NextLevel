@@ -1604,7 +1604,7 @@
             this.xrLabel52.BackColor = System.Drawing.Color.Black;
             this.xrLabel52.BorderColor = System.Drawing.Color.Transparent;
             this.xrLabel52.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "sumRecordNumber([IncidentId])\n")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "sumRecordNumber([IncidentId])")});
             this.xrLabel52.ForeColor = System.Drawing.Color.White;
             this.xrLabel52.Multiline = true;
             this.xrLabel52.Name = "xrLabel52";
