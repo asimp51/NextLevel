@@ -996,7 +996,7 @@ namespace GRC.InternalAudit
                 IsAnswered = item.IsAnswered != null ? Convert.ToBoolean(item.IsAnswered) : false,
                 ProgressPercent = item.ProgressPercent != null ? Convert.ToInt32(item.ProgressPercent) : 0,
                 TotalAnswered = item.TotalAnswered != null ? Convert.ToInt32(item.TotalAnswered) : 0,
-                CompletionPercent = item.CompletionPercent != null ? Convert.ToDecimal(item.CompletionPercent) : 0
+                CompletionPercent = item.CompletionPercent != null ? Convert.ToInt32(item.CompletionPercent) : 0
             };
         }
 
