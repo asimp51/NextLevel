@@ -42,6 +42,7 @@ namespace GRC.BCM.Dtos
         public int[] VendorsList { get; set; }
         public List<DependencyMatrix> DownstreamDependencies { get; set; } = new List<DependencyMatrix>();
         public List<DependencyMatrix> UpstreamDependencies { get; set; } = new List<DependencyMatrix>();
+        public List<ExternalDependencyMatrix> ExternalDependencies { get; set; } = new List<ExternalDependencyMatrix>();
         public List<PeopleSubcategory> PeopleSubcategories { get; set; }
         public List<PeopleCustomColumnHeader> PeopleCustomColumnHeaders { get; set; }
 

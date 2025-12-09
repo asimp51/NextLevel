@@ -549,6 +549,17 @@ namespace GRC.BCM
                     try { proc.UpstreamDependencies = JsonConvert.DeserializeObject<List<DependencyMatrix>>(usJson); }
                     catch { proc.UpstreamDependencies = new List<DependencyMatrix>(); }
                 }
+                // -------------------- External --------------------
+                string exJson = proc.ExternalDependenciesJson
+                              ?? proc.BIGenerals?.FirstOrDefault(bg =>
+                                     !string.IsNullOrWhiteSpace(bg.ExternalDependenciesJson))
+                                 ?.ExternalDependenciesJson;
+
+                if (!string.IsNullOrWhiteSpace(exJson))
+                {
+                    try { proc.ExternalDependencies = JsonConvert.DeserializeObject<List<ExternalDependencyMatrix>>(exJson); }
+                    catch { proc.ExternalDependencies = new List<ExternalDependencyMatrix>(); }
+                }
 
                 // -------------------- PEOPLE / RESOURCES JSON --------------------
                 //string rsJson = proc.ResourcesJson

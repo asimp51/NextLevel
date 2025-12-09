@@ -22,6 +22,14 @@ namespace GRC.BCM.Dtos
         public string DependencyLevelName { get; set; }
         public string Type { get; set; }
     }
+    public class ExternalDependencyMatrix
+    {
+        public int VendorId { get; set; }
+        public string VendorName { get; set; }
+        public string ServiceName { get; set; }
+        public int DependencyLevel { get; set; }       
+        public string Type { get; set; }
+    }
     // Root of People JSON
     public class PeopleJsonRoot
     {

@@ -263,7 +263,9 @@ namespace GRC.Web.Areas.App.Controllers
                 Teams = getBusinessImpactForEditOutput.BusinessImpact.Teams != null ? getBusinessImpactForEditOutput.BusinessImpact.Teams.Split(',').Select(item => { int.TryParse(item, out int id); return id; }).ToArray() : null,
                 BusinessImpactTblTeamMemberList = teamDetails,
                 DepartmentWithBIProcesses = biprocess,
-                DynamicJsonData = obj
+                DynamicJsonData = obj,
+                TenantId = AbpSession.TenantId,
+                UserId = (int?)AbpSession.UserId
             };
             var report = new BusinessImpactAnalysisReport();
             report.DataSource = new List<GetBusinessImpactViewReportDto> { viewModel };
