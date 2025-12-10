@@ -1141,6 +1141,10 @@ $(document).ready(function () {
 
     //initialize filter
     initApp.listFilter($('#js-contacts'), $('#js-filter-contacts'));
+    $('#report').click(function (e) {
+        debugger
+        window.open("/App/Objectives/Report/", '_blank');
 
+    });
 });
 

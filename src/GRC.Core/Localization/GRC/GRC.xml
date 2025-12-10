@@ -5498,6 +5498,33 @@
 	  <text name="Linkunlinkwithotherobjectives">Link / unlink with other objectives?</text>
 	  <text name="NoObjectiveislinked">No Objective is linked</text>
 	  <text name="Link/unlinkwithUNSustainableDevelopmentGoals(UNSDG)">Link / unlink with UN Sustainable Development Goals (UNSDG)?</text>
-	  <text name="Maxfilesizeis10MBperfile">Max file size is 10MB per file.</text>	
+	  <text name="Maxfilesizeis10MBperfile">Max file size is 10MB per file.</text>
+	  <text name="Obsolete">Obsolete</text>
+	  <text name="NextLevelisaskingyoutoapproveadocument">Next Level is asking you to approve a document</text>
+	  <text name="NextLevelisaskingyoutoapproveaMOC">Next Level is asking you to approve a MOC</text>
+	  <text name="AddFileOptional">Add File (Optional)</text>
+	  <text name="ZoomIn">Zoom In</text>
+	  <text name="ZoomOut">Zoom Out</text>
+	  <text name="DepartmentInformation">Department Information</text>
+	  <text name="StartAssessment">Start Assessment</text>
+	  <text name="AddCustomPanels">Add Custom Panels</text>
+	  <text name="AddInputElements">Add Input Elements</text>
+	  <text name="TextInput">Text Input</text>
+	  <text name="TextArea">Text Area</text>
+	  <text name="NumberInput">Number Input</text>
+	  <text name="DateInput">Date Input</text>
+	  <text name="RangeSlider">Range Slider</text>
+	  <text name="ColorPicker">Color Picker</text>
+	  <text name="Checkbox">Checkbox</text>
+	  <text name="RadioButton">RadioButton</text>
+	  <text name="CustomPanels">Custom Panels</text>
+	  <text name="AddNewPanel">Add New Panel</text>
+	  <text name="NopanelscreatedyetAddyourfirstpaneltogetstarted">No panels created yet. Add your first panel to get started.</text>
+	  <text name="CreateFirstPanel">Create First Panel</text>
+	  <text name="ConfigureOptions">Configure Options</text>
+	  <text name="AddOption">Add Option</text>
+	  <text name="SaveOptions">Save Options</text>
+	  <text name="BusinessContinuityDependenciesAnalysis">Business Continuity Dependencies Analysis</text>
+	  
   </texts>
 </localizationDictionary>

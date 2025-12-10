@@ -8717,8 +8717,8 @@
 				<text name="UniqueCompanies">شركات فريدة</text>
 				<text name="HighInterestCompanies">شركات ذات اهتمام عالي</text>
 				<text name="Companies">الشركات</text>
-	  <text name="UploadAuditPlan">تحميل خطة التدقيق</text>
-	  <text name="AllowedFileTypes">أنواع الملفات المسموح بها</text>
+	             <text name="UploadAuditPlan">تحميل خطة التدقيق</text>
+	             <text name="AllowedFileTypes">أنواع الملفات المسموح بها</text>
 				<text name="EmployeeCount">عدد الموظفين</text>
 				<text name="AllLevels">جميع المستويات</text>
 				<text name="LastVisitDate">تاريخ آخر زيارة</text>
@@ -8743,7 +8743,7 @@
 				<text name="TotalPlannedVisits">إجمالي الزيارات المخطط لها</text>
 				<text name="CurrentWeek">الأسبوع الحالي</text>
 				<text name="GeneratePlan">إنشاء خطة</text>
-				<text name="CreateNewPlan">إنشاء خطة جديدة</text>
+				<!--<text name="CreateNewPlan">إنشاء خطة جديدة</text>-->
 				<text name="NoCurrentWeekPlan">لم يتم العثور على خطة للأسبوع الحالي</text>
 				<text name="AllStatus">جميع الحالات</text>
 				<text name="Draft">مسودة</text>
@@ -8977,16 +8977,43 @@
 		<text name="PastLink">إذا لم يعمل الزر أعلاه، يرجى لصق هذا الرابط في متصفح الويب الخاص بك:</text>
 		<text name="Riskdetail">لعرض تفاصيل المخاطر، يرجى تسجيل الدخول إلى تطبيق نيكست ليفل من خلال الرابط التالي:</text>
 		<text name="RiskNotification">إشعار المخاطر</text>
-		<text name="AuditDueDateNotification">
-			عملية التدقيق بعنوان <b>"{0}"</b> التي كلفك بها "{1}" متأخرة الآن بمقدار "{2}" يوم. يرجى ملاحظة أن هذا كان تدقيقًا من نوع "{3}" وكان تاريخ استحقاقه "{4}". يرجى الإبلاغ عن أي مشكلة أو استفسار إلى الشخص الذي كلفك بالتدقيق.
-		</text>
+		<text name="AuditDueDateNotification">عملية التدقيق بعنوان <b>"{0}"</b> التي كلفك بها "{1}" متأخرة الآن بمقدار "{2}" يوم. يرجى ملاحظة أن هذا كان تدقيقًا من نوع "{3}" وكان تاريخ استحقاقه "{4}". يرجى الإبلاغ عن أي مشكلة أو استفسار إلى الشخص الذي كلفك بالتدقيق.</text>
 		<text name="AuditLogin">لعرض تفاصيل التدقيق، يرجى تسجيل الدخول إلى تطبيق نيكست ليفل من خلال الرابط التالي:</text>
 		<text name="AuditNotification">إشعار التدقيق</text>
 		<text name="ObjectiveNotification">إشعار الهدف</text>
 		<text name="documentManagementNotification">المستند <b>"{0}"</b> في انتظار مراجعتك وموافقتك الآن. نظرًا لأن إدارة هذا المستند متأخرة بشكل كبير بمقدار {1} يومًا من تاريخ إنشاء "{2}"، يُرجى اتخاذ الإجراء الفوري للمضي قدمًا في هذه العملية.</text>
 		<text name="DocumentManagementTitle">إشعار إدارة المستندات</text>
 		<text name="DocumentDetails">لعرض تفاصيل إدارة المستندات، يُرجى تسجيل الدخول إلى تطبيق NEXT LEVEL من خلال الرابط التالي:</text>
-
+	    <text name="Obsolete">غير صالح</text>
+		<text name="NextLevelisaskingyoutoapproveadocument">المستوى التالي يطلب منك الموافقة على مستند</text>
+        <text name="NextLevelisaskingyoutoapproveaMOC"> المستوى التالي يطلب منك الموافقة على إدارة التغيير (MOC)</text>
+		<text name="AddFileOptional">(أضف ملفاً (اختياري</text>
+	    <text name="ZoomIn">تكبير</text>
+	    <text name="ZoomOut">تصغير</text>
+	    <text name="Approve">موافقة</text>
+	    <text name="Reject">رفض</text>
+		<text name="PurposeandMethodology">الغرض والمنهجية</text>
+	    <text name="DepartmentInformation">معلومات القسم</text>
+        <text name="StartAssessment">بدء التقييم</text>
+		<text name="AddCustomPanels">إضافة لوحات مخصصة</text>
+		<text name="AddInputElements">إضافة عناصر إدخال</text>
+        <text name="TextInput">حقل نصي</text>
+        <text name="TextArea">منطقة نصية</text>
+        <text name="NumberInput">حقل رقمي</text>
+        <text name="DateInput">حقل تاريخ</text>
+        <text name="RangeSlider">شريط نطاق</text>
+		<text name="ColorPicker">أداة اختيار اللون</text>
+		<text name="Checkbox">مربع اختيار</text>
+        <text name="RadioButton">زر اختيار</text>
+        <text name="CustomPanels">لوحات مخصصة</text>
+		<text name="AddNewPanel">إضافة لوحة جديدة</text>
+		<text name="NopanelscreatedyetAddyourfirstpaneltogetstarted">لم يتم إنشاء أي لوحات بعد، أضف لوحتك الأولى للبدء.</text>
+        <text name="CreateFirstPanel">إنشاء اللوحة الأولى</text>
+		<text name="ConfigureOptions">تكوين الخيارات</text>
+        <text name="AddOption">إضافة خيار</text>
+        <text name="SaveOptions">حفظ الخيارات</text>
+        <text name="BusinessContinuityDependenciesAnalysis">تحليل تبعيات استمرارية الأعمال</text>
+        <text name="CreateNewPlan">إنشاء خطة جديدة</text>
 
 	</texts>
 </localizationDictionary>
