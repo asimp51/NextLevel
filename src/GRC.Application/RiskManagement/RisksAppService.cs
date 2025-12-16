@@ -1,44 +1,43 @@
-﻿using Abp.Organizations;
-					using System.Collections.Generic;
-
-
-using System;
-using System.Linq;
-using System.Linq.Dynamic.Core;
-using Abp.Linq.Extensions;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using Abp.Domain.Repositories;
-using GRC.RiskManagement.Exporting;
-using GRC.RiskManagement.Dtos;
-using GRC.Dto;
-using Abp.Application.Services.Dto;
-using GRC.Authorization;
-using Abp.Extensions;
+﻿using Abp.Application.Services.Dto;
 using Abp.Authorization;
-using Microsoft.EntityFrameworkCore;
-using GRC.StoreProcedure;
-using Microsoft.Data.SqlClient;
-using GRC.OrganizationContext;
-using GRC.OrganizationContext.Dtos;
-using GRC.Authorization.Users;
-using GRC.MRM.Dtos;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using GRC.Authorization.Users.Dto;
+using Abp.Domain.Repositories;
 using Abp.Domain.Uow;
-using System.ComponentModel;
-using GRC.Sessions.Dto;
-using GRC.Notifications;
-using GRC.MRM;
-using JetBrains.Annotations;
-using GRC.Organizations.Dto;
-using Newtonsoft.Json;
-using Microsoft.AspNetCore.Http;
+using Abp.Extensions;
+using Abp.Linq.Extensions;
+using Abp.Organizations;
+using Abp.UI;
+using GRC.Authorization;
+using GRC.Authorization.Users;
+using GRC.Authorization.Users.Dto;
 using GRC.Common;
 using GRC.Common.Dtos;
+using GRC.Dto;
 using GRC.Inspection;
+using GRC.MRM;
+using GRC.MRM.Dtos;
+using GRC.Notifications;
+using GRC.OrganizationContext;
+using GRC.OrganizationContext.Dtos;
+using GRC.Organizations.Dto;
+using GRC.RiskManagement.Dtos;
+using GRC.RiskManagement.Exporting;
+using GRC.Sessions.Dto;
+using GRC.StoreProcedure;
+using JetBrains.Annotations;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json;
+using System;
+					using System.Collections.Generic;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Globalization;
+using System.Linq;
+using System.Linq.Dynamic.Core;
+using System.Threading.Tasks;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
-using Abp.UI;
 
 namespace GRC.RiskManagement
 {
@@ -146,7 +145,7 @@ namespace GRC.RiskManagement
                                                     o.RiskScope,
                                                     o.DueDate,
                                                     o.NextRiskDate,
-                                                    o.CreationTime,
+                                                    CreationTime = o.CreationTime,
                                                     o.ApprovalId,
                                                     o.RiskMatrixToolId,
                                                     OrganizationUnitId = o.OrganizationUnitFk.Id,
@@ -230,6 +229,7 @@ namespace GRC.RiskManagement
                             IsResidualRiskAcceptable = h.Hazard.IsResidualRiskAcceptable,
                             NextRiskDate = h.Hazard.NextRiskDate,
                             Progress = h.Hazard.Progress,
+                            FileExtension= h.Hazard.FileExtension,
                             ResidualMatrixScore = h.Hazard.ResidualMatrixScore,
                             ResidualRiskRatingColor = h.Hazard.ResidualRiskRatingColor,
                             ResidualRiskRatingName = h.Hazard.ResidualRiskRatingName,
@@ -411,6 +411,7 @@ namespace GRC.RiskManagement
                             IsResidualRiskAcceptable = h.Hazard.IsResidualRiskAcceptable,
                             NextRiskDate = h.Hazard.NextRiskDate,
                             Progress = h.Hazard.Progress,
+                            FileExtension = h.Hazard.FileExtension,
                             ResidualMatrixScore = h.Hazard.ResidualMatrixScore,
                             ResidualRiskRatingColor = h.Hazard.ResidualRiskRatingColor,
                             ResidualRiskRatingName = h.Hazard.ResidualRiskRatingName,

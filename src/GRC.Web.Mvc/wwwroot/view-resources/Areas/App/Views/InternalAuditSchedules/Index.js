@@ -475,7 +475,7 @@
                     //                        }
                     //                        else {
                     //                            chklink = '<a class="dropdown-item checklistClause" href="#" id="' + (data.internalAuditPlan == null ? "" : data.internalAuditPlan.id) + '" data-id="' + data.internalAuditSchedule.id + '" >' + app.localize("ByClause") + ' <i class="btn btn-outline-danger btn-xs btn-icon waves-effect waves-themed fal fa-times ml-5"></i> </a>' +
-                    //                                '<a class="dropdown-item checklistProcess" href="#" id="' + (data.internalAuditPlan == null ? "" : data.internalAuditPlan.id) + '" data-id="' + data.internalAuditSchedule.id + '" >' + app.localize("ByProcess") + ' <i class="btn btn-outline-danger btn-xs btn-icon waves-effect waves-themed fal fa-times ml-5"></i></a>'
+                    //                                    '<a class="dropdown-item checklistProcess" href="#" id="' + (data.internalAuditPlan == null ? "" : data.internalAuditPlan.id) + '" data-id="' + data.internalAuditSchedule.id + '" >' + app.localize("ByProcess") + ' <i class="btn btn-outline-danger btn-xs btn-icon waves-effect waves-themed fal fa-times ml-5"></i></a>'
 
                     //                        }
                     //                        return `<div class="input-group-append">
@@ -1095,32 +1095,1123 @@
             }
         });
 
+        // Status Helper Functions
+        function calculateQuestionStatus(question) {
+            if (!question.Communications || question.Communications.length === 0) {
+                return "NotStarted";
+            }
 
+            // Get most recent communication
+            var recentComm = question.Communications.slice().sort((a, b) =>
+                new Date(b.SentDate) - new Date(a.SentDate))[0];
+
+            // Check for file attachments
+            var hasRecentFile = recentComm.IsFileAttached;
+            var hasFiles = question.Files && question.Files.length > 0;
+
+            if (hasFiles) {
+                // Check file approval status
+                var approvedFiles = question.Files.filter(f => f.ApprovalStatus === "Approved");
+                var rejectedFiles = question.Files.filter(f => f.ApprovalStatus === "Rejected");
+                var pendingFiles = question.Files.filter(f => f.ApprovalStatus === "Pending");
+
+                if (approvedFiles.length > 0) {
+                    return "Compliant";
+                }
+
+                if (rejectedFiles.length > 0) {
+                    return "NonCompliant";
+                }
+
+                if (pendingFiles.length > 0) {
+                    return "AwaitingReview";
+                }
+            }
+
+            // Check if there's a file in recent communication
+            if (hasRecentFile && recentComm.FileApprovalStatus) {
+                if (recentComm.FileApprovalStatus === "Approved") {
+                    return "Compliant";
+                } else if (recentComm.FileApprovalStatus === "Rejected") {
+                    return "NonCompliant";
+                } else {
+                    return "AwaitingReview";
+                }
+            }
+
+            // If communication exists but no files
+            if (question.Communications.length > 0 && !hasRecentFile) {
+                return "InDiscussion";
+            }
+
+            return question.CurrentStatus || "NotStarted";
+        }
+
+        function getStatusBadgeClass(status) {
+            switch (status) {
+                case 'NotStarted': return 'badge-secondary';
+                case 'AwaitingResponse': return 'badge-warning';
+                case 'InDiscussion': return 'badge-info';
+                case 'AwaitingReview': return 'badge-warning';
+                case 'Compliant': return 'badge-success';
+                case 'NonCompliant': return 'badge-danger';
+                case 'ResolvedCompliant': return 'badge-success';
+                case 'ResolvedNonCompliant': return 'badge-danger';
+                default: return 'badge-secondary';
+            }
+        }
+
+        function getStatusDisplayText(status) {
+            switch (status) {
+                case 'NotStarted': return 'Not Started';
+                case 'AwaitingResponse': return 'Awaiting Response';
+                case 'InDiscussion': return 'In Discussion';
+                case 'AwaitingReview': return 'Awaiting Review';
+                case 'Compliant': return 'Compliant';
+                case 'NonCompliant': return 'Non-Compliant';
+                case 'ResolvedCompliant': return 'Resolved (Compliant)';
+                case 'ResolvedNonCompliant': return 'Resolved (Non-Compliant)';
+                default: return status;
+            }
+        }
+
+        function updateQuestionStatus(question) {
+            var newStatus = calculateQuestionStatus(question);
+            question.CurrentStatus = newStatus;
+            return newStatus;
+        }
+
+        // Action Handlers
+        function startCommunication(questionGuid) {
+            abp.modal.open({
+                viewUrl: abp.appPath + 'Audit/StartCommunicationModal?questionGuid=' + questionGuid,
+                modalClass: 'modal-lg'
+            }).done(function () {
+                refreshQuestion(questionGuid);
+            });
+        }
+
+        function reviewFile(questionGuid, fileId) {
+            abp.modal.open({
+                viewUrl: abp.appPath + 'Audit/ReviewFileModal?questionGuid=' + questionGuid + '&fileId=' + fileId,
+                modalClass: 'modal-md'
+            }).done(function () {
+                refreshQuestion(questionGuid);
+            });
+        }
+
+        function resolveQuestion(questionGuid, resolutionType) {
+            var title = resolutionType === 'Accept' ? 'Accept Resolution' : 'Reject Resolution';
+            var message = resolutionType === 'Accept'
+                ? 'Are you sure you want to accept this as compliant?'
+                : 'Are you sure you want to reject this as non-compliant?';
+
+            abp.message.confirm(message, title, function (result) {
+                if (result) {
+                    abp.ajax({
+                        url: abp.appPath + 'api/services/app/Audit/ResolveQuestion',
+                        type: 'POST',
+                        data: JSON.stringify({
+                            QuestionGuid: questionGuid,
+                            ResolutionType: resolutionType,
+                            ResolvedBy: currentUserName
+                        })
+                    }).done(function (result) {
+                        abp.notify.success('Question resolved successfully');
+                        refreshQuestion(questionGuid);
+                    });
+                }
+            });
+        }
+
+        function approveFile(questionGuid, fileId) {
+            abp.ajax({
+                url: abp.appPath + 'api/services/app/Audit/ReviewFile',
+                type: 'POST',
+                data: JSON.stringify({
+                    QuestionGuid: questionGuid,
+                    FileId: fileId,
+                    ApprovalStatus: 'Approved',
+                    ReviewedBy: currentUserName
+                })
+            }).done(function (result) {
+                abp.notify.success('File approved');
+                refreshQuestion(questionGuid);
+            });
+        }
+
+        function rejectFile(questionGuid, fileId, reason) {
+            abp.message.prompt('Please provide reason for rejection:', 'Reject File', function (rejectionReason) {
+                if (rejectionReason) {
+                    abp.ajax({
+                        url: abp.appPath + 'api/services/app/Audit/ReviewFile',
+                        type: 'POST',
+                        data: JSON.stringify({
+                            QuestionGuid: questionGuid,
+                            FileId: fileId,
+                            ApprovalStatus: 'Rejected',
+                            ReviewedBy: currentUserName,
+                            RejectionReason: rejectionReason
+                        })
+                    }).done(function (result) {
+                        abp.notify.success('File rejected');
+                        refreshQuestion(questionGuid);
+                    });
+                }
+            });
+        }
+
+        function refreshQuestion(questionGuid) {
+            // Reload question data from server
+            abp.ajax({
+                url: abp.appPath + 'api/services/app/Audit/GetQuestion?guid=' + questionGuid,
+                type: 'GET'
+            }).done(function (result) {
+                // Update question in allQuestions array
+                var index = allQuestions.findIndex(q => q.QuestionGuid === questionGuid);
+                if (index !== -1) {
+                    allQuestions[index] = result.result;
+                    updateQuestionStatus(allQuestions[index]);
+
+                    // Refresh UI
+                    if (selectedQuestion && selectedQuestion.QuestionGuid === questionGuid) {
+                        loadQuestionThread(questionGuid);
+                    }
+
+                    // Refresh matrix and kanban
+                    populateComplianceMatrix();
+                    populateKanbanBoard();
+                }
+            });
+        }
+
+        // Update Conversation Panel with Status Actions
+        function updateConversationActions(question) {
+            var actionsHtml = '';
+            var status = question.CurrentStatus || calculateQuestionStatus(question);
+
+            switch (status) {
+                case 'NotStarted':
+                    actionsHtml = `
+                <button class="btn btn-success" onclick="startCommunication('${question.QuestionGuid}')">
+                    <i class="fas fa-comment"></i> Start Discussion
+                </button>`;
+                    break;
+
+                case 'InDiscussion':
+                    actionsHtml = `
+                <button class="btn btn-primary" onclick="startCommunication('${question.QuestionGuid}')">
+                    <i class="fas fa-reply"></i> Add Response
+                </button>
+                <button class="btn btn-success" onclick="resolveQuestion('${question.QuestionGuid}', 'Accept')">
+                    <i class="fas fa-check"></i> Accept
+                </button>
+                <button class="btn btn-danger" onclick="resolveQuestion('${question.QuestionGuid}', 'Reject')">
+                    <i class="fas fa-times"></i> Reject
+                </button>`;
+                    break;
+
+                case 'AwaitingReview':
+                    var pendingFile = question.Files?.find(f => f.ApprovalStatus === 'Pending') ||
+                        question.Communications?.flatMap(c => c.Attachments || [])
+                            .find(a => a?.ApprovalStatus === 'Pending');
+
+                    if (pendingFile) {
+                        actionsHtml = `
+                    <button class="btn btn-success" onclick="approveFile('${question.QuestionGuid}', '${pendingFile.Id}')">
+                        <i class="fas fa-check"></i> Approve File
+                    </button>
+                    <button class="btn btn-danger" onclick="rejectFile('${question.QuestionGuid}', '${pendingFile.Id}')">
+                        <i class="fas fa-times"></i> Reject File
+                    </button>`;
+                    }
+                    break;
+
+                case 'Compliant':
+                case 'NonCompliant':
+                    actionsHtml = `
+                <button class="btn btn-secondary" onclick="startCommunication('${question.QuestionGuid}')">
+                    <i class="fas fa-comment"></i> Add Note
+                </button>
+                <span class="badge ${getStatusBadgeClass(status)} ml-2">
+                    ${getStatusDisplayText(status)}
+                </span>`;
+                    break;
+
+                default:
+                    actionsHtml = `
+                <button class="btn btn-primary" onclick="startCommunication('${question.QuestionGuid}')">
+                    <i class="fas fa-reply"></i> Add Response
+                </button>`;
+            }
+
+            $('#conversation-actions').html(actionsHtml);
+        }
+
+        // ============================================
+        // ByAudit ViewComponent - New Tabs Integration
+        // ============================================
+        // Global variables for ByAudit tabs
+        window.byAuditCurrentPlan = null;
+        window.byAuditCurrentChecklistType = null;
+
+        // Chart instances storage
+        window.chartInstances = {
+            complianceChart: null,
+            departmentChart: null,
+            trendsChart: null
+        };
+
+        // Initialize tabs when ByAudit ViewComponent loads
+        // Call this from Default.cshtml: initByAuditTabs(@Model.AuditPlanId, @Model.ChecklistType)
+        window.initByAuditTabs = function (auditPlanId, checklistType) {
+            window.byAuditCurrentPlan = auditPlanId;
+            window.byAuditCurrentChecklistType = checklistType;
+
+            // Set up tab click events
+            $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+                var target = $(e.target).attr("href");
+
+                if (target === '#tab_direction-3') {
+                    loadConversationTimeline();
+                } else if (target === '#tab_direction-4') {
+                    loadComplianceMatrix();
+                } else if (target === '#tab_direction-5') {
+                    loadKanbanData();
+                } else if (target === '#tab_direction-6') {
+                    loadAuditAnalytics();
+                }
+            });
+        };
+
+        // ============================================
+        // Tab 3: Conversation Timeline
+        // ============================================
+        function loadConversationTimeline(questionGuid) {
+            if (!window.byAuditCurrentPlan || !window.byAuditCurrentChecklistType) {
+                abp.message.warn('No audit plan selected');
+                return;
+            }
+
+            abp.ui.setBusy($('#tab_direction-3'));
+
+            $.ajax({
+                url: abp.appPath + 'App/InternalAuditSchedules/GetConversationTimeline',
+                type: 'POST',
+                data: JSON.stringify({
+                    AuditPlanId: window.byAuditCurrentPlan,
+                    ChecklistType: window.byAuditCurrentChecklistType,
+                    ActiveQuestionGuid: questionGuid || null
+                }),
+                contentType: 'application/json',
+                success: function (result) {
+                    debugger;
+                    renderConversationTimeline(result.result);
+                },
+                error: function (error) {
+                    abp.message.error('Failed to load conversation timeline');
+                },
+                complete: function () {
+                    abp.ui.clearBusy($('#tab_direction-3'));
+                }
+            });
+        }
+
+        function renderConversationTimeline(data) {
+            var $checklistPanel = $('#tab_direction-3 .checklist-panel');
+            var $conversationPanel = $('#tab_direction-3 .conversation-panel');
+
+            // Check if there's any data
+            if (!data.departments || data.departments.length === 0) {
+                $checklistPanel.html('<div class="text-center" style="padding: 40px; color: #999;"><i class="fas fa-inbox fa-3x" style="opacity: 0.3;"></i><p style="margin-top: 10px;">No conversations started</p></div>');
+                $conversationPanel.html('<div class="text-center" style="padding: 40px; color: #999;"><i class="fas fa-comments fa-3x" style="opacity: 0.3;"></i><p style="margin-top: 10px;">Select a question to view conversation</p></div>');
+                return;
+            }
+
+            // Build checklist panel HTML
+            var checklistHtml = '';
+            $.each(data.departments, function (i, dept) {
+                checklistHtml += '<div class="department-section">';
+                checklistHtml += '  <div class="dept-header">';
+                checklistHtml += '    <span>' + htmlEncode(dept.departmentName) + '</span>';
+                checklistHtml += '    <span class="status-badge ' + dept.statusBadge + '">' + dept.pendingCount + ' pending</span>';
+                checklistHtml += '  </div>';
+
+                $.each(dept.processes, function (j, process) {
+                    checklistHtml += '<div class="process-item' + (process.isActive ? ' active' : '') + '">';
+                    checklistHtml += '  <i class="fas fa-folder"></i> ' + htmlEncode(process.processName);
+                    checklistHtml += '</div>';
+
+                    $.each(process.questions, function (k, question) {
+                        checklistHtml += '<div class="question-item' + (question.isActive ? ' active' : '') + '" ';
+                        checklistHtml += '     data-question-guid="' + question.questionGuid + '">';
+                        checklistHtml += '  <div class="status-indicator ' + question.statusClass + '"></div>';
+                        checklistHtml += '  ' + htmlEncode(question.questionText);
+                        checklistHtml += '</div>';
+                    });
+                });
+
+                checklistHtml += '</div>';
+            });
+
+            $checklistPanel.html(checklistHtml);
+
+            // Build conversation panel HTML
+            if (data.activeQuestion) {
+                var conversationHtml = '';
+                conversationHtml += '<div class="conversation-header">';
+                conversationHtml += '  <h3>' + htmlEncode(data.activeQuestion.questionText) + '</h3>';
+                conversationHtml += '  <div style="display: flex; gap: 15px; margin-top: 10px;">';
+                conversationHtml += '    <div class="status-badge ' + data.activeQuestion.statusBadge + '">' + data.activeQuestion.currentStatus + '</div>';
+                if (data.activeQuestion.assignedTo) {
+                    conversationHtml += '<div><i class="fas fa-user-tie"></i> Assigned to: ' + htmlEncode(data.activeQuestion.assignedTo) + '</div>';
+                }
+                if (data.activeQuestion.lastUpdated) {
+                    conversationHtml += '<div><i class="fas fa-clock"></i> Last updated: ' + formatDate(data.activeQuestion.lastUpdated) + '</div>';
+                }
+                conversationHtml += '  </div>';
+                conversationHtml += '</div>';
+
+                conversationHtml += '<div class="thread">';
+                $.each(data.activeQuestion.messages, function (i, msg) {
+                    conversationHtml += '<div class="message ' + msg.messageClass + '">';
+                    conversationHtml += '  <div class="message-header">';
+                    conversationHtml += '    <div class="message-sender ' + msg.senderClass + '">';
+                    conversationHtml += '      <i class="fas ' + (msg.senderRole === 'Auditor' ? 'fa-user-tie' : 'fa-user') + '"></i> ';
+                    conversationHtml += '      ' + msg.senderRole + ' (' + htmlEncode(msg.senderName) + ')';
+
+                    // Show recipient information if available
+                    if (msg.recipientName || msg.recipientDepartment) {
+                        conversationHtml += ' <i class="fas fa-arrow-right" style="margin: 0 5px; opacity: 0.6;"></i> ';
+                        conversationHtml += '<span style="font-weight: normal;">';
+                        if (msg.recipientName && msg.recipientDepartment) {
+                            conversationHtml += htmlEncode(msg.recipientName) + ' (' + htmlEncode(msg.recipientDepartment) + ')';
+                        } else if (msg.recipientName) {
+                            conversationHtml += htmlEncode(msg.recipientName);
+                        } else if (msg.recipientDepartment) {
+                            conversationHtml += htmlEncode(msg.recipientDepartment);
+                        }
+                        conversationHtml += '</span>';
+                    }
+
+                    conversationHtml += '    </div>';
+                    conversationHtml += '    <div class="message-time">' + msg.timeAgo + '</div>';
+                    conversationHtml += '  </div>';
+                    conversationHtml += '  <div class="message-content">';
+                    conversationHtml += '    <p>' + htmlEncode(msg.message) + '</p>';
+
+                    // Show attachments if any
+                    if (msg.attachments && msg.attachments.length > 0) {
+                        conversationHtml += '<div class="message-attachments" style="margin-top: 10px;">';
+                        $.each(msg.attachments, function (j, att) {
+                            conversationHtml += '<div class="evidence-attachment">';
+                            conversationHtml += '  <i class="fas ' + att.fileIcon + '"></i> ' + htmlEncode(att.fileName);
+                            conversationHtml += '</div>';
+                        });
+                        conversationHtml += '</div>';
+
+                        // Show approve/reject buttons based on permission flags from backend
+                        if (msg.canResolve || msg.canApproveEvidence || msg.canRejectEvidence) {
+                            conversationHtml += '<div class="message-actions" style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">';
+
+                            if (msg.canApproveEvidence) {
+                                conversationHtml += '  <button type="button" class="btn btn-sm btn-success" onclick="resolveQuestion(\'' + data.activeQuestion.questionGuid + '\', \'Compliant\', \'' + msg.chatGuid + '\')">';
+                                conversationHtml += '    <i class="fas fa-check"></i> Accept & Mark Compliant';
+                                conversationHtml += '  </button>';
+                            }
+
+                            if (msg.canRejectEvidence) {
+                                conversationHtml += '  <button type="button" class="btn btn-sm btn-danger ml-2" onclick="resolveQuestion(\'' + data.activeQuestion.questionGuid + '\', \'NonCompliant\', \'' + msg.chatGuid + '\')">';
+                                conversationHtml += '    <i class="fas fa-times"></i> Reject & Mark Non-Compliant';
+                                conversationHtml += '  </button>';
+                            }
+
+                            conversationHtml += '</div>';
+                        }
+                    }
+
+                    // Show action buttons based on permission flags
+                    var hasActions = msg.canReply || msg.canUploadEvidence;
+                    if (hasActions) {
+                        conversationHtml += '<div class="message-actions" style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">';
+
+                        if (msg.canReply) {
+                            conversationHtml += '  <button type="button" class="btn btn-sm btn-primary" onclick="showReplyModal(\'' + data.activeQuestion.questionGuid + '\')">';
+                            conversationHtml += '    <i class="fas fa-reply"></i> Reply';
+                            conversationHtml += '  </button>';
+                        }
+
+                        if (msg.canUploadEvidence) {
+                            conversationHtml += '  <button type="button" class="btn btn-sm btn-info ml-2" onclick="showUploadEvidenceModal(\'' + data.activeQuestion.questionGuid + '\')">';
+                            conversationHtml += '    <i class="fas fa-upload"></i> Upload Evidence';
+                            conversationHtml += '  </button>';
+                        }
+
+                        conversationHtml += '</div>';
+                    }
+
+                    conversationHtml += '  </div>';
+                    conversationHtml += '</div>';
+                });
+                conversationHtml += '</div>';
+
+                $conversationPanel.html(conversationHtml);
+            }
+
+            // Add event handlers for interactive elements
+            // Make question items clickable with active state management
+            $('#tab_direction-3 .question-item').off('click').on('click', function(e) {
+                e.stopPropagation();
+                // Remove active class from all questions
+                $('#tab_direction-3 .question-item').removeClass('active');
+                // Add active class to clicked question
+                $(this).addClass('active');
+
+                // Load conversation for this question
+                var questionGuid = $(this).data('question-guid');
+                if (questionGuid) {
+                    loadConversationTimeline(questionGuid);
+                }
+            });
+
+            // Make process items clickable with active state management
+            $('#tab_direction-3 .process-item').off('click').on('click', function(e) {
+                e.stopPropagation();
+                // Remove active class from all processes
+                $('#tab_direction-3 .process-item').removeClass('active');
+                // Add active class to clicked process
+                $(this).addClass('active');
+
+                // Toggle visibility of questions under this process
+                $(this).nextUntil('.process-item, .department-section').toggleClass('collapsed');
+            });
+        }
+
+        // Resolve question with Approve/Reject decision
+        window.resolveQuestion = function (questionGuid, resolution, chatGuid) {
+            var resolutionText = resolution === 'Compliant' ? 'ACCEPT and mark as COMPLIANT' : 'REJECT and mark as NON-COMPLIANT';
+
+            abp.message.confirm(
+                'Are you sure you want to ' + resolutionText + ' this question?',
+                'Confirm Resolution',
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        abp.ui.setBusy($('#tab_direction-3'));
+
+                        $.ajax({
+                            url: abp.appPath + 'App/InternalAuditSchedules/ResolveQuestion',
+                            type: 'POST',
+                            data: JSON.stringify({
+                                AuditPlanId: window.byAuditCurrentPlan,
+                                ChecklistType: window.byAuditCurrentChecklistType,
+                                QuestionGuid: questionGuid,
+                                Resolution: resolution,
+                                ChatGuid: chatGuid
+                            }),
+                            contentType: 'application/json',
+                            success: function (result) {
+                                abp.notify.success('Question resolved successfully as ' + resolution);
+
+                                // Refresh conversation timeline to show updated status
+                                loadConversationTimeline(questionGuid);
+
+                                // Refresh other tabs
+                                if (typeof loadKanbanData === 'function') {
+                                    loadKanbanData();
+                                }
+                                if (typeof loadComplianceMatrix === 'function') {
+                                    loadComplianceMatrix();
+                                }
+                            },
+                            error: function (error) {
+                                abp.message.error('Failed to resolve question: ' + (error.message || 'Unknown error'));
+                            },
+                            complete: function () {
+                                abp.ui.clearBusy($('#tab_direction-3'));
+                            }
+                        });
+                    }
+                }
+            );
+        };
+
+        // Show reply modal for conversation
+        window.showReplyModal = function (questionGuid) {
+            // TODO: Implement reply modal
+            // This would open a modal with:
+            // - Text area for reply message
+            // - Optional file upload for additional evidence
+            // - Submit button to post reply
+            abp.message.info('Reply modal - To be implemented');
+
+            // Placeholder implementation
+            abp.message.prompt(
+                'Enter your reply',
+                'Reply to Question',
+                function (input) {
+                    if (input && input.trim()) {
+                        // TODO: Call backend API to save reply
+                        abp.ui.setBusy($('#tab_direction-3'));
+
+                        $.ajax({
+                            url: abp.appPath + 'App/InternalAuditSchedules/AddReply',
+                            type: 'POST',
+                            data: JSON.stringify({
+                                AuditPlanId: window.byAuditCurrentPlan,
+                                ChecklistType: window.byAuditCurrentChecklistType,
+                                QuestionGuid: questionGuid,
+                                Message: input.trim()
+                            }),
+                            contentType: 'application/json',
+                            success: function (result) {
+                                abp.notify.success('Reply added successfully');
+                                loadConversationTimeline(questionGuid);
+                            },
+                            error: function (error) {
+                                abp.message.error('Failed to add reply: ' + (error.message || 'Unknown error'));
+                            },
+                            complete: function () {
+                                abp.ui.clearBusy($('#tab_direction-3'));
+                            }
+                        });
+                    }
+                }
+            );
+        };
+
+        // Show upload evidence modal for auditees
+        window.showUploadEvidenceModal = function (questionGuid) {
+            // TODO: Implement upload evidence modal
+            // This would open a modal with:
+            // - File upload component
+            // - Optional message/description field
+            // - Submit button to upload evidence
+            abp.message.info('Upload Evidence modal - To be implemented');
+
+            // For now, redirect to the existing communication modal or show a message
+            // The actual implementation would require:
+            // 1. A new modal view (_UploadEvidenceModal.cshtml)
+            // 2. A controller action to handle the modal
+            // 3. Backend API to save the evidence
+            // 4. Refresh the conversation timeline after upload
+        };
+
+        // ============================================
+        // Tab 4: Compliance Matrix
+        // ============================================
+        function loadComplianceMatrix() {
+            if (!window.byAuditCurrentPlan || !window.byAuditCurrentChecklistType) {
+                abp.message.warn('No audit plan selected');
+                return;
+            }
+
+            abp.ui.setBusy($('#tab_direction-4'));
+
+            $.ajax({
+                url: abp.appPath + 'App/InternalAuditSchedules/GetComplianceMatrix',
+                type: 'POST',
+                data: JSON.stringify({
+                    AuditPlanId: window.byAuditCurrentPlan,
+                    ChecklistType: window.byAuditCurrentChecklistType
+                }),
+                contentType: 'application/json',
+                success: function (result) {
+                    renderComplianceMatrix(result.result);
+                },
+                error: function (error) {
+                    abp.message.error('Failed to load compliance matrix');
+                },
+                complete: function () {
+                    abp.ui.clearBusy($('#tab_direction-4'));
+                }
+            });
+        }
+
+        function renderComplianceMatrix(data) {
+            // Update summary tiles
+            $('#tab_direction-4 .tile-questions .tile-number').text(data.summary.totalQuestions);
+            $('#tab_direction-4 .tile-compliant .tile-number').text(data.summary.compliantCount);
+            $('#tab_direction-4 .tile-compliant .tile-subtext').text(data.summary.compliantPercent + '% completion');
+            $('#tab_direction-4 .tile-noncompliant .tile-number').text(data.summary.nonCompliantCount);
+            $('#tab_direction-4 .tile-pending .tile-number').text(data.summary.pendingCount);
+
+            // Check if there's any data
+            if (!data.rows || data.rows.length === 0) {
+                $('#tab_direction-4 .matrix-table tbody').html('<tr><td colspan="8" class="text-center" style="padding: 40px; color: #999;"><i class="fas fa-table fa-3x" style="opacity: 0.3;"></i><p style="margin-top: 10px;">No compliance data available</p></td></tr>');
+                return;
+            }
+
+            // Build matrix table
+            var tableHtml = '';
+            $.each(data.rows, function (i, row) {
+                tableHtml += '<tr onclick="loadConversationTimeline(\'' + row.questionGuid + '\'); $(\'a[href=&quot;#tab_direction-3&quot;]\').tab(\'show\');" style="cursor: pointer;">';
+                tableHtml += '  <td>' + htmlEncode(row.department) + '</td>';
+                tableHtml += '  <td>' + htmlEncode(row.process) + '</td>';
+                tableHtml += '  <td>' + htmlEncode(row.questionText) + '</td>';
+                tableHtml += '  <td class="status-cell"><div class="status-badge ' + row.statusBadge + '">' + row.status + '</div></td>';
+                tableHtml += '  <td>' + (row.askedDate || '-') + '</td>';
+                tableHtml += '  <td>' + (row.lastResponseDate || '-') + '</td>';
+                tableHtml += '  <td>' + (row.evidenceProvided ? '<i class="fas fa-check" style="color: var(--success);"></i> Yes (' + row.evidenceCount + ' files)' : '<i class="fas fa-times" style="color: var(--gray);"></i> No') + '</td>';
+                tableHtml += '  <td>' + (row.isResolved ? '<i class="fas fa-check" style="color: var(--success);"></i>' : '<i class="fas fa-times" style="color: var(--gray);"></i>') + '</td>';
+                tableHtml += '</tr>';
+            });
+
+            $('#tab_direction-4 .matrix-table tbody').html(tableHtml);
+        }
+
+        // ============================================
+        // Tab 5: Kanban Board
+        // ============================================
+        function loadKanbanData() {
+            if (!window.byAuditCurrentPlan || !window.byAuditCurrentChecklistType) {
+                abp.message.warn('No audit plan selected');
+                return;
+            }
+
+            abp.ui.setBusy($('#tab_direction-5'));
+
+            $.ajax({
+                url: abp.appPath + 'App/InternalAuditSchedules/GetKanbanData',
+                type: 'POST',
+                data: JSON.stringify({
+                    AuditPlanId: window.byAuditCurrentPlan,
+                    ChecklistType: window.byAuditCurrentChecklistType
+                }),
+                contentType: 'application/json',
+                success: function (result) {
+                    renderKanbanBoard(result.result);
+                },
+                error: function (error) {
+                    abp.message.error('Failed to load kanban data');
+                },
+                complete: function () {
+                    abp.ui.clearBusy($('#tab_direction-5'));
+                }
+            });
+        }
+
+        function renderKanbanBoard(data) {
+            var $kanbanBoard = $('#tab_direction-5 .kanban-board');
+            $kanbanBoard.empty();
+
+            // Check if there's any data
+            if (!data.columns || data.columns.length === 0) {
+                $kanbanBoard.html('<div class="text-center" style="padding: 80px 40px; color: #999;"><i class="fas fa-columns fa-3x" style="opacity: 0.3;"></i><p style="margin-top: 20px; font-size: 16px;">No data found</p></div>');
+                return;
+            }
+
+            $.each(data.columns, function (i, column) {
+                var columnHtml = '';
+                columnHtml += '<div class="kanban-column">';
+                columnHtml += '  <div class="column-header">';
+                columnHtml += '    <span class="column-title">' + column.columnTitle + '</span>';
+                columnHtml += '    <span class="column-count">' + column.cardCount + '</span>';
+                columnHtml += '  </div>';
+                columnHtml += '  <div class="kanban-cards">';
+
+                // Determine border color based on column type
+                var borderColor = 'var(--gray)'; // Default
+                if (column.columnId === 'compliant') borderColor = 'var(--success)';
+                else if (column.columnId === 'non-compliant') borderColor = 'var(--danger)';
+                else if (column.columnId === 'in-discussion') borderColor = 'var(--warning)';
+
+                $.each(column.cards, function (j, card) {
+                    columnHtml += '<div class="kanban-card" onclick="loadConversationTimeline(\'' + card.questionGuid + '\'); $(\'a[href=&quot;#tab_direction-3&quot;]\').tab(\'show\');" style="cursor: pointer; border-left-color: ' + borderColor + ';">';
+                    columnHtml += '  <div class="card-id">' + card.questionId + ' - ' + htmlEncode(card.department) + '</div>';
+                    columnHtml += '  <div class="card-question">' + htmlEncode(card.questionText) + '</div>';
+                    columnHtml += '  <div class="card-footer">';
+                    columnHtml += '    <div style="font-size: 12px; color: #999;">' + htmlEncode(card.process) + '</div>';
+                    columnHtml += '    <div class="card-avatars"></div>';
+                    columnHtml += '  </div>';
+                    columnHtml += '</div>';
+                });
+
+                columnHtml += '  </div>';
+                columnHtml += '</div>';
+
+                $kanbanBoard.append(columnHtml);
+            });
+        }
+
+        // ============================================
+        // Tab 6: Analytics & Charts
+        // ============================================
+        function loadAuditAnalytics() {
+            if (!window.byAuditCurrentPlan || !window.byAuditCurrentChecklistType) {
+                abp.message.warn('No audit plan selected');
+                return;
+            }
+
+            abp.ui.setBusy($('#tab_direction-6'));
+
+            $.ajax({
+                url: abp.appPath + 'App/InternalAuditSchedules/GetAuditAnalytics',
+                type: 'POST',
+                data: JSON.stringify({
+                    AuditPlanId: window.byAuditCurrentPlan,
+                    ChecklistType: window.byAuditCurrentChecklistType
+                }),
+                contentType: 'application/json',
+                success: function (result) {
+                    renderAuditAnalytics(result.result);
+                },
+                error: function (error) {
+                    abp.message.error('Failed to load analytics');
+                },
+                complete: function () {
+                    abp.ui.clearBusy($('#tab_direction-6'));
+                }
+            });
+        }
+
+        function renderAuditAnalytics(data) {
+            // Check if there's any data
+            if (!data || (!data.complianceOverview && !data.metrics) ||
+                (data.metrics && data.metrics.length === 0)) {
+                $('#tab_direction-6').html('<div class="text-center" style="padding: 80px 40px; color: #999;"><i class="fas fa-chart-bar fa-3x" style="opacity: 0.3;"></i><p style="margin-top: 20px; font-size: 16px;">No analytics data available</p></div>');
+                return;
+            }
+
+            // Update metric cards
+            if (data.metrics && data.metrics.length >= 4) {
+                var $metrics = $('#tab_direction-6 .metrics-grid .metric-card');
+                $metrics.eq(0).find('.metric-value').text(data.metrics[0].metricValue);
+                $metrics.eq(0).find('.metric-trend').html('<span class="' + data.metrics[0].trendClass + '"><i class="fas fa-arrow-up"></i> ' + data.metrics[0].trendText + '</span>');
+
+                $metrics.eq(1).find('.metric-value').text(data.metrics[1].metricValue);
+                $metrics.eq(1).find('.metric-trend').html('<span class="' + data.metrics[1].trendClass + '">' + data.metrics[1].trendText + '</span>');
+
+                $metrics.eq(2).find('.metric-value').text(data.metrics[2].metricValue);
+                $metrics.eq(2).find('.metric-trend').html('<span class="' + data.metrics[2].trendClass + '"><i class="fas fa-arrow-down"></i> ' + data.metrics[2].trendText + '</span>');
+
+                $metrics.eq(3).find('.metric-value').text(data.metrics[3].metricValue);
+                $metrics.eq(3).find('.metric-trend').html('<span class="' + data.metrics[3].trendClass + '"><i class="fas fa-arrow-up"></i> ' + data.metrics[3].trendText + '</span>');
+            }
+
+            // Render charts using ApexCharts
+            if (typeof ApexCharts !== 'undefined') {
+                renderComplianceChart(data.complianceOverview);
+                renderDepartmentChart(data.departmentComparison);
+                renderTrendsChart(data.conversationTrends);
+            } else {
+                console.warn('ApexCharts not loaded. Charts will not be rendered.');
+            }
+        }
+
+        function renderComplianceChart(data) {
+            var chartElement = document.querySelector('#complianceChart');
+            if (!chartElement) return;
+
+            // Destroy existing chart instance
+            if (window.chartInstances.complianceChart) {
+                window.chartInstances.complianceChart.destroy();
+            }
+
+            var options = {
+                series: [data.compliant, data.nonCompliant, data.inDiscussion, data.notStarted],
+                chart: {
+                    type: 'donut',
+                    height: 300,
+                    animations: {
+                        enabled: true,
+                        speed: 800
+                    }
+                },
+                labels: ['Compliant', 'Non-Compliant', 'In Discussion', 'Not Started'],
+                colors: ['#27ae60', '#e74c3c', '#f39c12', '#95a5a6'],
+                legend: {
+                    position: 'bottom',
+                    horizontalAlign: 'center',
+                    fontSize: '12px'
+                },
+                plotOptions: {
+                    pie: {
+                        donut: {
+                            size: '65%',
+                            labels: {
+                                show: true,
+                                total: {
+                                    show: true,
+                                    label: 'Total',
+                                    fontSize: '16px',
+                                    fontWeight: 'bold'
+                                }
+                            }
+                        }
+                    }
+                },
+                responsive: [{
+                    breakpoint: 480,
+                    options: {
+                        chart: {
+                            width: 200,
+                            height: 250
+                        },
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }],
+                tooltip: {
+                    y: {
+                        formatter: function (value) {
+                            return value + ' questions';
+                        }
+                    }
+                }
+            };
+
+            window.chartInstances.complianceChart = new ApexCharts(chartElement, options);
+            window.chartInstances.complianceChart.render();
+        }
+
+        function renderDepartmentChart(data) {
+            var chartElement = document.querySelector('#departmentChart');
+            if (!chartElement) return;
+
+            // Destroy existing chart instance
+            if (window.chartInstances.departmentChart) {
+                window.chartInstances.departmentChart.destroy();
+            }
+
+            var categories = data.map(function (d) { return d.department; });
+            var compliantData = data.map(function (d) { return d.compliantCount; });
+            var nonCompliantData = data.map(function (d) { return d.nonCompliantCount; });
+            var pendingData = data.map(function (d) { return d.pendingCount; });
+
+            var options = {
+                series: [
+                    { name: 'Compliant', data: compliantData },
+                    { name: 'Non-Compliant', data: nonCompliantData },
+                    { name: 'Pending', data: pendingData }
+                ],
+                chart: {
+                    type: 'bar',
+                    height: 300,
+                    stacked: true,
+                    toolbar: {
+                        show: true,
+                        tools: {
+                            download: true,
+                            selection: true,
+                            zoom: true,
+                            zoomin: true,
+                            zoomout: true,
+                            pan: true,
+                            reset: true
+                        }
+                    },
+                    animations: {
+                        enabled: true,
+                        speed: 800
+                    }
+                },
+                colors: ['#27ae60', '#e74c3c', '#f39c12'],
+                plotOptions: {
+                    bar: {
+                        horizontal: false,
+                        columnWidth: '70%',
+                        borderRadius: 4,
+                        dataLabels: {
+                            position: 'top'
+                        }
+                    }
+                },
+                dataLabels: {
+                    enabled: false,
+                    offsetY: -20,
+                    style: {
+                        fontSize: '12px',
+                        colors: ["#304758"]
+                    }
+                },
+                stroke: {
+                    show: true,
+                    width: 2,
+                    colors: ['transparent']
+                },
+                xaxis: {
+                    categories: categories,
+                    labels: {
+                        rotate: -45,
+                        style: {
+                            fontSize: '12px'
+                        }
+                    }
+                },
+                yaxis: {
+                    title: {
+                        text: 'Number of Questions',
+                        style: {
+                            fontSize: '14px'
+                        }
+                    },
+                    labels: {
+                        formatter: function (val) {
+                            return Math.round(val);
+                        }
+                    }
+                },
+                fill: {
+                    opacity: 0.9
+                },
+                legend: {
+                    position: 'top',
+                    horizontalAlign: 'center'
+                },
+                tooltip: {
+                    y: {
+                        formatter: function (val) {
+                            return val + " questions";
+                        }
+                    }
+                }
+            };
+
+            window.chartInstances.departmentChart = new ApexCharts(chartElement, options);
+            window.chartInstances.departmentChart.render();
+        }
+
+        function renderTrendsChart(data) {
+            var chartElement = document.querySelector('#timelineChart');
+            if (!chartElement) return;
+
+            // Destroy existing chart instance
+            if (window.chartInstances.trendsChart) {
+                window.chartInstances.trendsChart.destroy();
+            }
+
+            var options = {
+                series: [{
+                    name: 'Messages',
+                    data: data.messageCounts
+                }],
+                chart: {
+                    type: 'area',
+                    height: 300,
+                    toolbar: {
+                        show: true,
+                        tools: {
+                            download: true,
+                            selection: false,
+                            zoom: true,
+                            zoomin: true,
+                            zoomout: true,
+                            pan: true,
+                            reset: true
+                        }
+                    },
+                    zoom: {
+                        enabled: true
+                    },
+                    animations: {
+                        enabled: true,
+                        speed: 800
+                    }
+                },
+                colors: ['#341F97'],
+                dataLabels: {
+                    enabled: false
+                },
+                stroke: {
+                    curve: 'smooth',
+                    width: 3
+                },
+                fill: {
+                    type: 'gradient',
+                    gradient: {
+                        shadeIntensity: 1,
+                        opacityFrom: 0.7,
+                        opacityTo: 0.2,
+                        stops: [0, 90, 100]
+                    }
+                },
+                xaxis: {
+                    categories: data.dates,
+                    type: 'datetime',
+                    labels: {
+                        format: 'dd MMM',
+                        style: {
+                            fontSize: '12px'
+                        }
+                    }
+                },
+                yaxis: {
+                    title: {
+                        text: 'Number of Messages',
+                        style: {
+                            fontSize: '14px'
+                        }
+                    },
+                    min: 0
+                },
+                tooltip: {
+                    x: {
+                        format: 'dd MMM yyyy'
+                    }
+                },
+                markers: {
+                    size: 5,
+                    hover: {
+                        size: 7
+                    }
+                }
+            };
+
+            window.chartInstances.trendsChart = new ApexCharts(chartElement, options);
+            window.chartInstances.trendsChart.render();
+        }
+
+        // Function to destroy all charts (call when leaving the tab)
+        window.destroyAllCharts = function () {
+            if (window.chartInstances.complianceChart) {
+                window.chartInstances.complianceChart.destroy();
+                window.chartInstances.complianceChart = null;
+            }
+            if (window.chartInstances.departmentChart) {
+                window.chartInstances.departmentChart.destroy();
+                window.chartInstances.departmentChart = null;
+            }
+            if (window.chartInstances.trendsChart) {
+                window.chartInstances.trendsChart.destroy();
+                window.chartInstances.trendsChart = null;
+            }
+        };
+
+        // ============================================
+        // Helper Functions
+        // ============================================
+        function htmlEncode(value) {
+            if (!value) return '';
+            return $('<div/>').text(value).html();
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return '';
+            var date = new Date(dateString);
+            return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+
+        // Contact view toggling (moved from duplicate section)
+        $('input[type=radio][name=contactview]').change(function () {
+            if (this.value == 'grid') {
+                $('#js-contacts .card').removeClassPrefix('mb-').addClass('mb-g');
+                $('#js-contacts .col-xl-12').removeClassPrefix('col-xl-').addClass('col-xl-4');
+                $('#js-contacts .js-expand-btn').addClass('d-none');
+                $('#js-contacts .card-body + .card-body').addClass('show');
+
+            }
+            else if (this.value == 'table') {
+                $('#js-contacts .card').removeClassPrefix('mb-').addClass('mb-1');
+                $('#js-contacts .col-xl-4').removeClassPrefix('col-xl-').addClass('col-xl-12');
+                $('#js-contacts .js-expand-btn').removeClass('d-none');
+                $('#js-contacts .card-body + .card-body').removeClass('show');
+            }
+        });
+
+        // Initialize filter (moved from duplicate section)
+        initApp.listFilter($('#js-contacts'), $('#js-filter-contacts'));
+
+        // END OF CODE
     });
 })();
-$(document).ready(function () {
-
-    $('input[type=radio][name=contactview]').change(function () {
-        if (this.value == 'grid') {
-            $('#js-contacts .card').removeClassPrefix('mb-').addClass('mb-g');
-            $('#js-contacts .col-xl-12').removeClassPrefix('col-xl-').addClass('col-xl-4');
-            $('#js-contacts .js-expand-btn').addClass('d-none');
-            $('#js-contacts .card-body + .card-body').addClass('show');
-
-        }
-        else if (this.value == 'table') {
-            $('#js-contacts .card').removeClassPrefix('mb-').addClass('mb-1');
-            $('#js-contacts .col-xl-4').removeClassPrefix('col-xl-').addClass('col-xl-12');
-            $('#js-contacts .js-expand-btn').removeClass('d-none');
-            $('#js-contacts .card-body + .card-body').removeClass('show');
-        }
-
-    });
-
-    //initialize filter
-    initApp.listFilter($('#js-contacts'), $('#js-filter-contacts'));
-
-
-
-
-});

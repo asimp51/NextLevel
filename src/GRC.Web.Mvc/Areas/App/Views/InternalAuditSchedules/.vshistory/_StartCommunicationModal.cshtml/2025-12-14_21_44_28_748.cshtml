@@ -1,0 +1,131 @@
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Authorization
+@using GRC.WorkManagement
+@using GRC.InternalAudit.Dtos
+@model StartCommunicationViewModel
+
+@{
+    var selectedQuestionGuids = Model.SelectedQuestionGuids ?? new List<string>();
+}
+
+<div class="modal-header">
+    <img height="50px" src="~/Images/connection.gif" alt="">
+    <h3 class="modal-title">
+        <span><b>@L("StartAuditCommunication")</b></span>
+    </h3>
+    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">x</button>
+</div>
+
+<input type="hidden" id="InternalAuditPlanChecklistId" value="@Model.InternalAuditPlanChecklistId" />
+<input type="hidden" id="SelectedQuestionGuids" value="@string.Join(",", selectedQuestionGuids)" />
+<input type="hidden" id="QuestionCount" value="@selectedQuestionGuids.Count" />
+
+<div class="modal-body">
+    <div class="alert alert-info">
+        <i class="fa fa-info-circle mr-2"></i>
+        <strong>@selectedQuestionGuids.Count</strong> @L("QuestionsSelected") - @L("CommunicationWillBeSentToSelectedUsers")
+    </div>
+
+    <div class="row">
+        <div class="col-lg-12">
+            <label for="UserIds">@L("SelectAuditees") *</label>
+            <ejs-dropdowntree showCheckBox="true"
+                             id="UserIds"
+                             width="100%"
+                             popupHeight="350px"
+                             AllowFiltering="true"
+                             cssClass="ddt-template"
+                             placeholder="@L("SelectAuditeeUsers")"
+                             headerTemplate="@Html.Raw("<div class=\"head\">" + L("AuditeeList") + "</div>")"
+                             itemTemplate="${conditionalTemplate(data)}"
+                             valueTemplate="${valueTemplate(data)}">
+                <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}"
+                                      dataSource="@ViewBag.UserList"
+                                      value="Id"
+                                      parentValue="ParentId"
+                                      text="Fullname"
+                                      hasChildren="HasTeam"
+                                      expanded="Expanded"
+                                      selectable="selectable">
+                </e-dropdowntree-fields>
+            </ejs-dropdowntree>
+        </div>
+    </div>
+
+    <div class="row mt-3">
+        <div class="col-lg-12">
+            <label for="Message">@L("Message") *</label>
+            <textarea placeholder="@L("TypeYourQuestionOrRequestHere")"
+                     class="form-control"
+                     name="Message"
+                     maxlength="500"
+                     rows="5"
+                     id="Message"
+                     required></textarea>
+            <small class="form-text text-muted">@L("ThisMessageWillBeSentToAllSelectedUsers")</small>
+        </div>
+    </div>
+
+    <div class="row mt-3">
+        <div class="col-lg-12">
+            <label for="Files">@L("AttachFiles") (@L("Optional"))</label>
+            <input type="file"
+                  id="Files"
+                  name="Files"
+                  class="form-control"
+                  multiple
+                  accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" />
+            <small class="form-text text-muted">@L("AttachEvidenceOrSupportingDocuments")</small>
+        </div>
+    </div>
+
+    @* Show selected questions *@
+    <div class="card mb-g mt-4">
+        <div class="card-header bg-primary-50">
+            <h5 class="mb-0">
+                <i class="fa fa-list mr-2"></i>@L("SelectedQuestions") (@selectedQuestionGuids.Count)
+            </h5>
+        </div>
+        <div class="card-body" style="max-height: 200px; overflow-y: auto;">
+            @if (Model.QuestionDetails != null && Model.QuestionDetails.Any())
+            {
+                <ul class="list-group">
+                    @foreach (var question in Model.QuestionDetails)
+                    {
+                        <li class="list-group-item">
+                            <i class="fa fa-check-circle text-success mr-2"></i>
+                            @question.QuestionText
+                        </li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <p class="text-muted">@L("NoQuestionsSelected")</p>
+            }
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    var data = @Html.Raw(Json.Serialize(ViewBag.UserList));
+
+    $(document).ready(function () {
+        var dropDownTreeInstance = ej.base.getComponent(document.getElementById('UserIds'), 'dropdowntree');
+
+        // Set character count for message
+        $('#Message').on('input', function() {
+            var maxLength = $(this).attr('maxlength');
+            var currentLength = $(this).val().length;
+            var remaining = maxLength - currentLength;
+
+            if (!$('#charCount').length) {
+                $(this).after('<small id="charCount" class="form-text text-muted"></small>');
+            }
+            $('#charCount').text(currentLength + ' / ' + maxLength + ' characters');
+        });
+    });
+</script>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithNotifyAndSend.cshtml")
+<ejs-scripts></ejs-scripts>

@@ -148,21 +148,21 @@ namespace GRC.Web.Startup
                 return;
             }
             // Override Arabic culture to use Gregorian calendar
-            var arabicCulture = CultureInfo.GetCultureInfo("ar");
+            //var arabicCulture = CultureInfo.GetCultureInfo("ar");
 
-            // Create a custom culture provider
-            var gregorianArabicCulture = (CultureInfo)arabicCulture.Clone();
-            gregorianArabicCulture.DateTimeFormat.Calendar = new GregorianCalendar();
+            //// Create a custom culture provider
+            //var gregorianArabicCulture = (CultureInfo)arabicCulture.Clone();
+            //gregorianArabicCulture.DateTimeFormat.Calendar = new GregorianCalendar();
 
-            // Replace the culture in the CultureInfo cache
-            var cultureInfoField = typeof(CultureInfo).GetField("s_cachedCultures",
-                System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+            //// Replace the culture in the CultureInfo cache
+            //var cultureInfoField = typeof(CultureInfo).GetField("s_cachedCultures",
+            //    System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
 
-            if (cultureInfoField != null)
-            {
-                var cachedCultures = cultureInfoField.GetValue(null) as Hashtable;
-                cachedCultures["ar"] = gregorianArabicCulture;
-            }
+            //if (cultureInfoField != null)
+            //{
+            //    var cachedCultures = cultureInfoField.GetValue(null) as Hashtable;
+            //    cachedCultures["ar"] = gregorianArabicCulture;
+            //}
 
             using (var scope = IocManager.CreateScope())
             {

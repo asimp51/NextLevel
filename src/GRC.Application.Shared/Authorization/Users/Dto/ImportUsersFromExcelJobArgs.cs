@@ -68,9 +68,20 @@ namespace GRC.Authorization.Users.Dto
         public long? OrganizationUnitId { get; set; }
         public UserIdentifier User { get; set; }
         public long? UserId { get; set; }
-
-
     }
-   
+
+    public class AuditCommunicationNotificationJobArgs
+    {
+        public int? TenantId { get; set; }
+        public int InternalAuditPlanChecklistId { get; set; }
+        public int AuditPlanId { get; set; }
+        public string AuditPlanName { get; set; }
+        public string QuestionGuid { get; set; }
+        public string QuestionText { get; set; }
+        public string ClauseOrProcess { get; set; }
+        public CommunicationDto CommunicationData { get; set; }
+        public long ReceiverId { get; set; }
+        public long SenderId { get; set; }
+    }
 
 }

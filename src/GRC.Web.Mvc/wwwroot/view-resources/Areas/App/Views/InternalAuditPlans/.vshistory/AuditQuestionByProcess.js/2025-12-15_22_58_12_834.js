@@ -1,0 +1,1191 @@
+(function () {
+    $(function () {
+        var _internalAuditSchedulesService = abp.services.app.internalAuditSchedules;
+        var _auditQuestionsService = abp.services.app.auditQuestions;
+        var _auditFindingsService = abp.services.app.auditFindings;
+
+        // Pagination state variables
+        var currentPage = 1;
+        var totalPages = 0;
+        var compliantPages = [];  // FindingId = 1 (Green)
+        var nonCompliantPages = [];  // FindingId = 2 (Red)
+        var notApplicablePages = [];  // FindingId = 4 (Blue)
+        var notAuditedPages = [];  // FindingId = 3 (Yellow)
+        var isLoadingAnsweredPages = false; // Flag to prevent concurrent AJAX calls
+        var isNavigating = false; // Flag to prevent concurrent navigation calls
+
+        // Process and Sub-clause tracking - initialized from hidden fields, kept in sync
+        var currentSubClauseId = 0;
+        var previousSubClauseId = 0;
+        var currentProcessId = 0;
+        var previousProcessId = 0;
+
+        // Initialize IDs from hidden fields on page load
+        $(document).ready(function () {
+            currentSubClauseId = parseInt($("#ChecklistSubClauseId").val()) || 0;
+            previousSubClauseId = parseInt($("#OldChecklistSubClauseId").val()) || 0;
+            currentProcessId = parseInt($("#OrganizationProcessId").val()) || 0;
+            previousProcessId = parseInt($("#OldOrganizationProcessId").val()) || 0;
+            console.log('✅ Process-based audit initialized:', { currentSubClauseId, previousSubClauseId, currentProcessId, previousProcessId });
+        });
+
+        var config = {
+            switchBarSimple: 'Basic',
+            switchBarReach: 'Full',
+            switchBarDefault: 'Basic',
+            toolbar: 'Basic',
+            extraPlugins: 'switchbar'
+        };
+
+        // ====================================================================
+        // TAB CLICK HANDLERS - Custom tab system
+        // ====================================================================
+        function initializeCustomTabs() {
+            console.log('Initializing custom tab system for Process-based audit...');
+
+            // Horizontal tabs (Process tabs)
+            $('.horizontal-nav .nav-link').on('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                e.stopImmediatePropagation();
+                
+                var $this = $(this);
+                var target = $this.data('tab-target');
+                var processId = $this.data('process-id');
+
+                console.log('Process tab clicked:', { target: target, processId: processId });
+
+                // Update active state
+                $('.horizontal-nav .nav-link').removeClass('active');
+                $this.addClass('active');
+
+                // Show target content
+                $('.horizontal-tab-content .tab-pane').removeClass('active');
+                $(target).addClass('active');
+
+                // Update hidden field for process ID and clear sub-clause ID to force reload
+                $('#OrganizationProcessId').val(processId);
+                $('#ChecklistSubClauseId').val(0);
+                currentProcessId = processId;
+                currentSubClauseId = 0;
+
+                // Auto-click the first vertical tab (sub-clause) in the new process
+                var $firstSubClause = $(target).find('.vertical-nav .nav-link').first();
+                if ($firstSubClause.length > 0) {
+                    console.log('Auto-clicking first sub-clause in new process');
+                    $firstSubClause.trigger('click');
+                }
+                
+                return false;
+            });
+
+            // Vertical tabs (Sub-clause/Department tabs)
+            $('.vertical-nav .nav-link').on('click', function (e) {
+                // IMPORTANT: Ignore clicks on risk icons - let event bubble to document handler
+                if ($(e.target).hasClass('risk-icon') || $(e.target).closest('.risk-icon').length > 0) {
+                    console.log('Risk icon clicked, ignoring tab handler and allowing event to bubble');
+                    return; // Just return without preventDefault/stopPropagation so event bubbles to document
+                }
+
+                e.preventDefault();
+                e.stopPropagation();
+                e.stopImmediatePropagation();
+
+                var $this = $(this);
+                var target = $this.data('tab-target');
+                var processId = $this.data('process-id');
+                var departmentId = $this.data('department-id');
+                var departmentName = $this.data('department-name');
+
+                console.log('Sub-clause tab clicked:', {
+                    target: target,
+                    processId: processId,
+                    departmentId: departmentId,
+                    departmentName: departmentName
+                });
+
+                // Update active state within this vertical nav
+                $this.closest('.vertical-nav').find('.nav-link').removeClass('active');
+                $this.addClass('active');
+
+                // Show target content within this vertical tab content area
+                $this.closest('.vertical-tabs-container').find('.vertical-tab-content .tab-pane').removeClass('active');
+                $(target).addClass('active');
+
+                // Update hidden fields
+                $('#ChecklistSubClauseId').val(departmentId);
+                $('#SubClauseText').val(departmentName);
+                $('#OrganizationProcessId').val(processId);
+                currentSubClauseId = departmentId;
+                currentProcessId = processId;
+
+                // Load questions for this sub-clause via AJAX
+                console.log('Loading questions for process:', processId, 'sub-clause:', departmentId);
+                loadFirstQuestion(processId, departmentId);
+                
+                return false;
+            });
+
+            console.log('Custom tabs initialized successfully');
+        }
+
+        // Helper function to load first question when tab is clicked
+        function loadFirstQuestion(processId, subClauseId) {
+            console.log('loadFirstQuestion called with:', { processId: processId, subClauseId: subClauseId });
+
+            // Update global state
+            currentProcessId = processId;
+            currentSubClauseId = subClauseId;
+            currentPage = 1;
+
+            // Call navigateToPage with page 1
+            navigateToPage(1);
+        }
+
+        // Initialize custom tabs
+        initializeCustomTabs();
+
+        // ====================================================================
+        // INITIAL PAGE LOAD - Load first question of first process/sub-clause
+        // ====================================================================
+        $(document).ready(function () {
+            console.log('Document ready - loading first question (Process-Based)');
+
+            setTimeout(function () {
+                var firstProcess = $('.horizontal-nav .nav-link.active').first();
+                if (firstProcess.length === 0) {
+                    firstProcess = $('.horizontal-nav .nav-link').first();
+                }
+
+                if (firstProcess.length > 0) {
+                    var processId = parseInt(firstProcess.data('process-id')) || 0;
+
+                    if (!processId) {
+                        console.error('CRITICAL: First process tab has invalid process-id:', firstProcess.data('process-id'));
+                        abp.message.error('Unable to load audit questions. Invalid process ID.');
+                        return;
+                    }
+
+                    var processTabId = firstProcess.data('tab-target');
+                    var firstSubClause = $(processTabId + ' .vertical-nav .nav-link').first();
+
+                    if (firstSubClause.length > 0) {
+                        var subClauseId = parseInt(firstSubClause.data('department-id')) || 0;
+                        console.log('First sub-clause:', { processId: processId, subClauseId: subClauseId });
+
+                        if (!subClauseId) {
+                            console.error('CRITICAL: First sub-clause has invalid department-id:', firstSubClause.data('department-id'));
+                            abp.message.error('Unable to load audit questions. Invalid sub-clause ID format.');
+                            return;
+                        }
+
+                        var planId = $("#InternalAuditPlanId").val();
+                        var planChecklistId = $("#InternalAuditPlanChecklistId1").val();
+                        var isViewMode = $("#isView").val() === "1";
+
+                        console.log('Loading first question for process/subClause:', { processId, subClauseId, planId, planChecklistId, isViewMode });
+
+                        $("#OldChecklistSubClauseId").val(0);
+                        $("#ChecklistSubClauseId").val(subClauseId);
+                        $("#OldOrganizationProcessId").val(0);
+                        $("#OrganizationProcessId").val(processId);
+
+                        previousSubClauseId = 0;
+                        currentSubClauseId = subClauseId;
+                        previousProcessId = 0;
+                        currentProcessId = processId;
+
+                        $("#SubClauseText").val(firstSubClause.text());
+
+                        console.log('Initial load - Current Process:', currentProcessId, 'SubClause:', currentSubClauseId, 'View Mode:', isViewMode);
+
+                        navigateToPage(1);
+                    } else {
+                        console.error('CRITICAL: No sub-clause tabs found under first process ID:', processId);
+                        abp.message.error('Unable to load audit questions. No sub-clauses found.');
+                    }
+                } else {
+                    console.error('CRITICAL: No process tabs found in DOM');
+                    abp.message.error('Unable to load audit questions. No processes found.');
+                }
+            }, 300);
+        });
+
+        // ====================================================================
+        // PROCESS RISK INDICATORS - Load risk icons for process tabs
+        // ====================================================================
+        function loadProcessRiskIndicators() {
+            var _internalAuditPlansService = abp.services.app.internalAuditPlans;
+
+            // Extract all sub-clause/activity names from vertical tabs
+            var activityNames = [];
+            $('.vertical-nav .nav-link').each(function() {
+                var activityName = $(this).data('department-name');
+                if (activityName) {
+                    activityNames.push(activityName);
+                }
+            });
+
+            if (activityNames.length === 0) {
+                console.log('No activity names found for risk checking');
+                return;
+            }
+
+            console.log('Checking risks for activities:', activityNames);
+
+            // AJAX call to get risk counts
+            // Note: Pass array directly, not wrapped in object
+            _internalAuditPlansService.getProcessRiskCounts(
+                activityNames  // Pass array directly as parameter
+            ).done(function(result) {
+                console.log('Risk counts received:', result);
+
+                // Add risk icons to matching tabs
+                result.forEach(function(item) {
+                    // Find the tab with matching activity name
+                    $('.vertical-nav .nav-link').each(function() {
+                        var $tab = $(this);
+                        var tabActivityName = $tab.data('department-name');
+
+                        if (tabActivityName === item.activityName && item.riskCount > 0) {
+                            // Add warning icon with count badge
+                            var iconHtml = ' <i class="fas fa-exclamation-triangle text-warning risk-icon" ' +
+                                         'data-activity-id="' + item.activityId + '" ' +
+                                         'data-activity-name="' + item.activityName + '" ' +
+                                         'style="cursor: pointer; margin-left: 5px;" ' +
+                                         'title="Click to view ' + item.riskCount + ' risk(s)"></i> ' +
+                                         '<span class="badge1 badge-warning">' + item.riskCount + '</span>';
+
+                            $tab.append(iconHtml);
+                        }
+                    });
+                });
+
+            }).fail(function() {
+                console.error('Failed to load process risk indicators');
+            });
+        }
+
+        // Click handler for risk icons
+        $(document).on('click', '.risk-icon', function (e) {
+            debugger
+            e.preventDefault();
+            e.stopPropagation();
+            e.stopImmediatePropagation();
+
+            var activityId = $(this).data('activity-id');
+            var activityName = $(this).data('activity-name');
+
+            console.log('Risk icon clicked:', { activityId: activityId, activityName: activityName });
+
+            // Open process risks modal
+            _openProcessRisksModal.open({ id: activityId, Activityname: activityName });
+
+        });
+        var _openProcessRisksModal = new app.FullScreenModalManager({
+            viewUrl: abp.appPath + 'App/RiskHazards/CreateOrEditModal',
+            //  scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/RiskHazards/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditRiskHazardModal'
+        });
+        //function openProcessRisksModal(activityId, activityName) {
+        //    // TODO: Implement modal opening
+        //    console.log('Opening risks modal for:', activityName, '(ID:', activityId, ')');
+        //    abp.message.info('Risk modal will be implemented next. Activity: ' + activityName);
+        //}
+
+        // Load risk indicators after page is fully loaded
+        $(document).ready(function() {
+            setTimeout(function() {
+                loadProcessRiskIndicators();
+            }, 500); // Small delay to ensure all tabs are rendered
+        });
+
+        // ====================================================================
+        // PAGINATION FUNCTIONS
+        // ====================================================================
+
+        function loadAnsweredPages(checklistSubClauseId, organizationProcessId, planId, internalAuditPlanChecklistId, callback) {
+            debugger;
+            console.log('loadAnsweredPages (Process) called with:', { checklistSubClauseId, organizationProcessId, planId, internalAuditPlanChecklistId, isLoadingAnsweredPages });
+
+            if (isLoadingAnsweredPages) {
+                console.warn('loadAnsweredPages - already loading, skipping duplicate call');
+                return;
+            }
+
+            if (!checklistSubClauseId || !organizationProcessId || !planId || !internalAuditPlanChecklistId) {
+                console.warn('loadAnsweredPages - missing required parameters, rendering pagination without answered status');
+                compliantPages = [];
+                nonCompliantPages = [];
+                notApplicablePages = [];
+                notAuditedPages = [];
+                renderPaginationControls();
+                if (callback) callback();
+                return;
+            }
+
+            isLoadingAnsweredPages = true;
+
+            $.ajax({
+                url: abp.appPath + "App/InternalAuditPlans/GetAnsweredQuestionsForProcess",
+                type: 'POST',
+                data: {
+                    checklistSubClauseId: checklistSubClauseId,
+                    organizationProcessId: organizationProcessId,
+                    planId: planId,
+                    internalAuditPlanChecklistId: internalAuditPlanChecklistId
+                },
+                success: function (data) {
+                    console.log('GetAnsweredQuestionsForProcess response:', data);
+                    console.log('Response type:', typeof data);
+
+                    if (data && typeof data === 'object') {
+                        if (Array.isArray(data.compliantPages)) {
+                            compliantPages = data.compliantPages;
+                        } else if (data.result && Array.isArray(data.result.compliantPages)) {
+                            compliantPages = data.result.compliantPages;
+                        } else {
+                            compliantPages = [];
+                        }
+
+                        if (Array.isArray(data.nonCompliantPages)) {
+                            nonCompliantPages = data.nonCompliantPages;
+                        } else if (data.result && Array.isArray(data.result.nonCompliantPages)) {
+                            nonCompliantPages = data.result.nonCompliantPages;
+                        } else {
+                            nonCompliantPages = [];
+                        }
+
+                        if (Array.isArray(data.notApplicablePages)) {
+                            notApplicablePages = data.notApplicablePages;
+                        } else if (data.result && Array.isArray(data.result.notApplicablePages)) {
+                            notApplicablePages = data.result.notApplicablePages;
+                        } else {
+                            notApplicablePages = [];
+                        }
+
+                        if (Array.isArray(data.notAuditedPages)) {
+                            notAuditedPages = data.notAuditedPages;
+                        } else if (data.result && Array.isArray(data.result.notAuditedPages)) {
+                            notAuditedPages = data.result.notAuditedPages;
+                        } else {
+                            notAuditedPages = [];
+                        }
+                    } else {
+                        console.warn('GetAnsweredQuestionsForProcess returned unexpected data format:', data);
+                        compliantPages = [];
+                        nonCompliantPages = [];
+                        notApplicablePages = [];
+                        notAuditedPages = [];
+                    }
+
+                    console.log('Compliant pages (Green):', compliantPages);
+                    console.log('Non-Compliant pages (Red):', nonCompliantPages);
+                    console.log('Not Applicable pages (Blue):', notApplicablePages);
+                    console.log('Not Audited pages (Yellow):', notAuditedPages);
+
+                    renderPaginationControls();
+                    if (callback) callback();
+
+                    isLoadingAnsweredPages = false;
+                },
+                error: function (xhr, status, error) {
+                    console.error('GetAnsweredQuestionsForProcess failed:', { xhr, status, error });
+                    compliantPages = [];
+                    nonCompliantPages = [];
+                    notApplicablePages = [];
+                    notAuditedPages = [];
+                    renderPaginationControls();
+                    if (callback) callback();
+
+                    isLoadingAnsweredPages = false;
+                }
+            });
+        }
+
+        function renderPaginationControls() {
+            debugger
+            console.log('renderPaginationControls (Process) called - currentPage:', currentPage, 'totalPages:', totalPages);
+            console.log('Using IDs from globals:', { currentProcessId: currentProcessId, currentSubClauseId: currentSubClauseId });
+
+            var paginationButtonsId = '#paginationButtons' + currentProcessId + '_' + currentSubClauseId;
+            console.log('Pagination container ID:', paginationButtonsId, 'exists:', $(paginationButtonsId).length);
+
+            var paginationHtml = '';
+
+            var hasPrevious = currentPage > 1;
+            if (hasPrevious) {
+                paginationHtml += '<button type="button" class="btn btn-default btn-pagination btn-nav-prev">';
+                paginationHtml += '<i class="fal fa-chevron-left"></i> Previous';
+                paginationHtml += '</button>';
+            } else {
+                paginationHtml += '<button type="button" class="btn btn-default btn-pagination" disabled>';
+                paginationHtml += '<i class="fal fa-chevron-left"></i> Previous';
+                paginationHtml += '</button>';
+            }
+
+            var startPage = Math.max(1, currentPage - 2);
+            var endPage = Math.min(totalPages, currentPage + 2);
+
+            console.log('Page range:', { startPage, endPage });
+
+            if (startPage > 1) {
+                paginationHtml += renderPageButton(1);
+                if (startPage > 2) {
+                    paginationHtml += '<span class="pagination-ellipsis">...</span>';
+                }
+            }
+
+            for (var i = startPage; i <= endPage; i++) {
+                paginationHtml += renderPageButton(i);
+            }
+
+            if (endPage < totalPages) {
+                if (endPage < totalPages - 1) {
+                    paginationHtml += '<span class="pagination-ellipsis">...</span>';
+                }
+                paginationHtml += renderPageButton(totalPages);
+            }
+
+            var hasNext = currentPage < totalPages;
+            if (hasNext) {
+                paginationHtml += '<button type="button" class="btn btn-default btn-pagination btn-nav-next">';
+                paginationHtml += 'Next <i class="fal fa-chevron-right"></i>';
+                paginationHtml += '</button>';
+            } else {
+                paginationHtml += '<button type="button" class="btn btn-default btn-pagination" disabled>';
+                paginationHtml += 'Next <i class="fal fa-chevron-right"></i>';
+                paginationHtml += '</button>';
+            }
+
+            console.log('Generated HTML length:', paginationHtml.length);
+            console.log('First 200 chars of HTML:', paginationHtml ? paginationHtml.substring(0, 200) : 'N/A');
+
+            if ($(paginationButtonsId).length > 0) {
+                $(paginationButtonsId).html(paginationHtml);
+                var currentHtml = $(paginationButtonsId).html();
+                console.log('After setting HTML, pagination content:', currentHtml ? currentHtml.substring(0, 200) : 'N/A');
+            } else {
+                console.error('Pagination container not found:', paginationButtonsId);
+            }
+        }
+
+        function renderPageButton(pageNum) {
+            debugger;
+            var isCurrentPage = (pageNum === currentPage);
+
+            var isCompliant = false;
+            var isNonCompliant = false;
+            var isNotApplicable = false;
+            var isNotAudited = false;
+
+            if (Array.isArray(compliantPages)) {
+                isCompliant = compliantPages.indexOf(pageNum) !== -1;
+            }
+
+            if (Array.isArray(nonCompliantPages)) {
+                isNonCompliant = nonCompliantPages.indexOf(pageNum) !== -1;
+            }
+
+            if (Array.isArray(notApplicablePages)) {
+                isNotApplicable = notApplicablePages.indexOf(pageNum) !== -1;
+            }
+
+            if (Array.isArray(notAuditedPages)) {
+                isNotAudited = notAuditedPages.indexOf(pageNum) !== -1;
+            }
+
+            var btnClass = 'btn-default';
+            var iconHtml = '';
+
+            if (isCurrentPage) {
+                btnClass = 'btn-primary active';
+            } else if (isCompliant) {
+                btnClass = 'btn-answered';
+                iconHtml = '<i class="fal fa-check page-check"></i>';
+            } else if (isNonCompliant) {
+                btnClass = 'btn-noncompliant';
+                iconHtml = '<i class="fal fa-times page-cross"></i>';
+            } else if (isNotApplicable) {
+                btnClass = 'btn-notapplicable';
+                iconHtml = '<i class="fal fa-info-circle page-info"></i>';
+            } else if (isNotAudited) {
+                btnClass = 'btn-notaudited';
+                iconHtml = '<i class="fal fa-exclamation-triangle page-warning"></i>';
+            }
+
+            return '<button type="button" class="btn ' + btnClass + ' btn-pagination btn-page-num" data-page="' + pageNum + '">' +
+                iconHtml + pageNum + '</button>';
+        }
+
+        function navigateToPage(pageNumber) {
+            debugger;
+
+            if (isNavigating) {
+                console.warn('navigateToPage - already navigating, skipping duplicate call');
+                return;
+            }
+
+            var subClauseId = parseInt($("#ChecklistSubClauseId").val()) || 0;
+            var processId = parseInt($("#OrganizationProcessId").val()) || 0;
+            var planId = $("#InternalAuditPlanId").val();
+            var internalAuditPlanChecklistId = $("#InternalAuditPlanChecklistId1").val();
+            var isViewMode = $("#isView").val() === "1";
+
+            console.log('=== navigateToPage (Process) called ===');
+            console.log('Page Number:', pageNumber);
+            console.log('OrganizationProcessId:', processId, '(from hidden field #OrganizationProcessId)');
+            console.log('ChecklistSubClauseId:', subClauseId, '(from hidden field #ChecklistSubClauseId)');
+            console.log('InternalAuditPlanId:', planId, '(from hidden field #InternalAuditPlanId)');
+            console.log('InternalAuditPlanChecklistId:', internalAuditPlanChecklistId, '(from #InternalAuditPlanChecklistId1)');
+            console.log('isView field value:', $("#isView").val());
+            console.log('isViewMode (computed):', isViewMode);
+
+            if (!subClauseId || !processId) {
+                console.error('❌ VALIDATION FAILED: subClauseId or processId is missing or 0');
+                console.error('Hidden field values:', {
+                    '#ChecklistSubClauseId': $("#ChecklistSubClauseId").val(),
+                    '#OrganizationProcessId': $("#OrganizationProcessId").val()
+                });
+                abp.message.error('Missing required fields for navigation: Process ID or SubClause ID missing');
+                return;
+            }
+
+            if (!isViewMode && (!planId || !internalAuditPlanChecklistId)) {
+                console.error('❌ VALIDATION FAILED: In EDIT mode but missing planId or internalAuditPlanChecklistId');
+                console.error('Current values:', { planId: planId, internalAuditPlanChecklistId: internalAuditPlanChecklistId, isViewMode: isViewMode });
+                abp.message.error('Missing required fields for navigation: planId or checklistId missing (edit mode)');
+                return;
+            }
+
+            console.log('✅ Validation passed - proceeding with navigation');
+
+            isNavigating = true;
+
+            var oldProcessId = parseInt($("#OldOrganizationProcessId").val()) || 0;
+            var oldSubClauseId = parseInt($("#OldChecklistSubClauseId").val()) || 0;
+
+            if (oldProcessId && oldSubClauseId) {
+                $("#" + oldProcessId + "Qpartial" + oldSubClauseId).empty();
+            }
+
+            abp.ui.setBusy();
+            $.ajax({
+                type: "POST",
+                url: abp.appPath + "App/InternalAuditPlans/AddEditQuestionByProcess",
+                dataType: "html",
+                async: true,
+                data: {
+                    "pageNumber": pageNumber,
+                    "checklistSubClauseId": subClauseId,
+                    "organizationProcessId": processId,
+                    "internalAuditPlanChecklistId": internalAuditPlanChecklistId || 0,
+                    "planId": planId || 0,
+                    "id": 0
+                },
+                success: function (data) {
+                    debugger
+                    console.log('AddEditQuestionByProcess success - received HTML length:', data.length);
+                    abp.ui.clearBusy();
+
+                    $("#" + processId + "Qpartial" + subClauseId).html(data);
+
+                    $("#" + processId + "Qpartial" + subClauseId).find('script').each(function () {
+                        try {
+                            eval($(this).text());
+                        } catch (e) {
+                            console.error('Error executing inline script:', e);
+                        }
+                    });
+
+                    setTimeout(function () {
+                        console.log('Initializing CKEditor after first load...');
+
+                        // Find form within the specific container (processId + subClauseId)
+                        var containerId = "#" + processId + "Qpartial" + subClauseId;
+                        var _$auditQuestionInformationForm = $(containerId).find('form.audit-question-form');
+
+                        console.log('Looking for form in container:', containerId, 'Found:', _$auditQuestionInformationForm.length);
+
+                        if (_$auditQuestionInformationForm.length > 0) {
+                            initializeCKEditor(processId, subClauseId, _$auditQuestionInformationForm);
+                        } else {
+                            console.warn('Form not found in container:', containerId);
+                        }
+                    }, 200);
+
+                    setTimeout(function () {
+                        isNavigating = false;
+                        console.log('Navigation lock released');
+                    }, 500);
+                },
+                error: function (xhr, status, error) {
+                    console.error('AddEditQuestionByProcess failed:', { xhr, status, error, responseText: xhr.responseText });
+                    abp.ui.clearBusy();
+                    abp.message.error('Failed to load question. Error: ' + error + ' - ' + xhr.status);
+
+                    isNavigating = false;
+                }
+            });
+        }
+
+        // ====================================================================
+        // CKEDITOR INITIALIZATION
+        // ====================================================================
+        function initializeCKEditor(processId, subClauseId, $form) {
+            console.log('CKEDITOR initialization starting for Process:', processId, 'SubClause:', subClauseId);
+
+            if (typeof CKEDITOR === 'undefined') {
+                console.error('CKEDITOR library not loaded!');
+                return;
+            }
+
+            var $descriptionField = $form.find('textarea#description');
+            console.log('Description field found:', $descriptionField.length, 'ID:', $descriptionField.attr('id'));
+
+            if ($descriptionField.length > 0) {
+                var descriptionId = $descriptionField.attr('id');
+
+                if (CKEDITOR.instances[descriptionId]) {
+                    console.log('Destroying existing CKEDITOR instance:', descriptionId);
+                    try {
+                        CKEDITOR.instances[descriptionId].destroy(true);
+                    } catch (e) {
+                        console.error('Error destroying CKEDITOR:', e);
+                    }
+                }
+
+                try {
+                    var isRTL = $('html').attr('dir') === 'rtl' ||
+                               $('html').attr('lang') === 'ar' ||
+                               $('html').attr('lang') === 'ar-SA';
+
+                    var editor = CKEDITOR.replace($descriptionField[0], {
+                        height: '100px',
+                        contentsLangDirection: isRTL ? 'rtl' : 'ltr'
+                    });
+                    console.log('CKEDITOR initialized successfully for:', descriptionId, 'Editor:', editor, 'Direction:', isRTL ? 'RTL' : 'LTR');
+                } catch (e) {
+                    console.error('Error initializing CKEDITOR:', e);
+                }
+            } else {
+                console.warn('Description textarea not found within form.');
+            }
+        }
+
+        // ====================================================================
+        // EVENT HANDLERS
+        // ====================================================================
+
+        $(document).on('auditQuestionByProcessPartialLoaded', function (event, paginationData) {
+            console.log('Event received - auditQuestionByProcessPartialLoaded:', paginationData);
+            debugger;
+
+            var isViewMode = paginationData.isView === "1";
+
+            currentPage = paginationData.currentPage;
+            totalPages = paginationData.totalPages;
+
+            console.log('Pagination state:', { currentPage: currentPage, totalPages: totalPages, currentProcessId: currentProcessId, currentSubClauseId: currentSubClauseId, isViewMode: isViewMode });
+
+            $("#CurrentPage").val(currentPage);
+            $("#TotalPages").val(totalPages);
+            $("#HasPrevious").val(paginationData.hasPrevious ? "1" : "0");
+            $("#HasNext").val(paginationData.hasNext ? "1" : "0");
+
+            var currentProcessIdFromField = paginationData.organizationProcessId;
+            var currentSubClauseIdFromField = paginationData.checklistSubClauseId;
+
+            console.log('IDs from paginationData:', { processId: currentProcessIdFromField, subClauseId: currentSubClauseIdFromField });
+
+            if (isViewMode) {
+                setTimeout(function() {
+                    $("#paginationLegend" + currentProcessIdFromField + "_" + currentSubClauseIdFromField).hide();
+
+                    compliantPages = [];
+                    nonCompliantPages = [];
+                    notApplicablePages = [];
+                    notAuditedPages = [];
+
+                    currentProcessId = currentProcessIdFromField;
+                    currentSubClauseId = currentSubClauseIdFromField;
+
+                    renderPaginationControls();
+                }, 100);
+
+                // Find form within the specific container (processId + subClauseId)
+                var containerId = "#" + currentProcessIdFromField + "Qpartial" + currentSubClauseIdFromField;
+                var _$auditQuestionInformationForm = $(containerId).find('form.audit-question-form');
+
+                console.log('View Mode - Looking for form in container:', containerId, 'Found:', _$auditQuestionInformationForm.length);
+
+                if (_$auditQuestionInformationForm.length > 0) {
+                    _$auditQuestionInformationForm.validate();
+                    initializeCKEditor(currentProcessIdFromField, currentSubClauseIdFromField, _$auditQuestionInformationForm);
+                    bindEventHandlers(paginationData.questionId, _$auditQuestionInformationForm);
+                }
+            } else {
+                var planId = $("#InternalAuditPlanId").val();
+                var internalAuditPlanChecklistId = $("#InternalAuditPlanChecklistId1").val();
+
+                console.log('Calling loadAnsweredPages with:', { currentProcessId: currentProcessIdFromField, currentSubClauseId: currentSubClauseIdFromField, planId: planId, internalAuditPlanChecklistId: internalAuditPlanChecklistId });
+
+                currentProcessId = currentProcessIdFromField;
+                currentSubClauseId = currentSubClauseIdFromField;
+
+                setTimeout(function() {
+                    debugger;
+                    loadAnsweredPages(currentSubClauseIdFromField, currentProcessIdFromField, planId, internalAuditPlanChecklistId, function () {
+                        console.log('Pagination rendered successfully');
+
+                        // Find form within the specific container (processId + subClauseId)
+                        var containerId = "#" + currentProcessIdFromField + "Qpartial" + currentSubClauseIdFromField;
+                        var _$auditQuestionInformationForm = $(containerId).find('form.audit-question-form');
+
+                        console.log('Edit Mode - Looking for form in container:', containerId, 'Found:', _$auditQuestionInformationForm.length);
+
+                        if (_$auditQuestionInformationForm.length > 0) {
+                            _$auditQuestionInformationForm.validate();
+
+                            initializeCKEditor(currentProcessIdFromField, currentSubClauseIdFromField, _$auditQuestionInformationForm);
+
+                            bindEventHandlers(paginationData.questionId, _$auditQuestionInformationForm);
+                        }
+                    });
+                }, 100);
+            }
+        });
+
+        $(document).on('click', '.btn-page-num', function (e) {
+            e.stopPropagation();
+            e.stopImmediatePropagation();
+            
+            var pageNumber = $(this).data('page');
+            navigateToPage(pageNumber);
+            
+            return false;
+        });
+
+        $(document).on('click', '.btn-nav-prev', function (e) {
+            e.stopPropagation();
+            e.stopImmediatePropagation();
+            
+            if (currentPage > 1) {
+                navigateToPage(currentPage - 1);
+            }
+            
+            return false;
+        });
+
+        $(document).on('click', '.btn-nav-next', function (e) {
+            e.stopPropagation();
+            e.stopImmediatePropagation();
+            
+            if (currentPage < totalPages) {
+                navigateToPage(currentPage + 1);
+            }
+            
+            return false;
+        });
+
+        $(document).on('click', '.OuterUl li', function (e) {
+            e.stopPropagation();
+            e.stopImmediatePropagation();
+            
+            if ($(e.target).closest('.InnerUl').length > 0) {
+                console.log('Click is inside InnerUl (sub-clause area), ignoring master process handler');
+                return false;
+            }
+
+            console.log('=== MASTER PROCESS CLICKED (Process-Based Handler) ===');
+            debugger;
+
+            var newProcessId = parseInt($(this).attr('id')) || 0;
+            console.log('Master Process ID:', newProcessId);
+
+            setTimeout(function () {
+                var firstSubClause = $("#InnerUl-" + newProcessId + " li").first();
+                $("#InnerUl-" + newProcessId).find('li.resp-tab-active').removeClass("resp-tab-active");
+                $("#InnerUl-" + newProcessId).css({ 'height': '500px', 'overflow-y': 'scroll' });
+
+                firstSubClause.addClass("resp-tab-active");
+
+                if (firstSubClause.length > 0) {
+                    var tabId = firstSubClause.attr('id');
+                    console.log('First sub-clause tab ID:', tabId);
+
+                    var ids = tabId.split("-");
+                    var newSubClauseId = parseInt(ids[2]) || 0;
+                    console.log('Parsed first sub-clause ID:', newSubClauseId);
+
+                    var currentProcessIdFromField = parseInt($("#OrganizationProcessId").val()) || 0;
+                    var currentSubClauseIdFromField = parseInt($("#ChecklistSubClauseId").val()) || 0;
+
+                    console.log('Current IDs from hidden fields:', {
+                        processId: currentProcessIdFromField,
+                        subClauseId: currentSubClauseIdFromField
+                    });
+
+                    if (newProcessId == currentProcessIdFromField && newSubClauseId == currentSubClauseIdFromField) {
+                        console.log('Same process+sub-clause already loaded, skipping');
+                        return false;
+                    }
+
+                    var planId = $("#InternalAuditPlanId").val();
+                    var planChecklistId = $("#InternalAuditPlanChecklistId1").val();
+                    var isViewMode = $("#isView").val() === "1";
+
+                    console.log('Master process navigation parameters:', {
+                        newProcessId: newProcessId,
+                        newSubClauseId: newSubClauseId,
+                        planId: planId,
+                        planChecklistId: planChecklistId,
+                        isViewMode: isViewMode
+                    });
+
+                    if (currentProcessIdFromField && currentSubClauseIdFromField) {
+                        console.log('Clearing old process+sub-clause content:', currentProcessIdFromField, currentSubClauseIdFromField);
+                        $("#" + currentProcessIdFromField + "Qpartial" + currentSubClauseIdFromField).empty();
+                        $("#paginationButtons" + currentProcessIdFromField + "_" + currentSubClauseIdFromField).empty();
+                    }
+
+                    $("#OldOrganizationProcessId").val(currentProcessIdFromField);
+                    $("#OrganizationProcessId").val(newProcessId);
+                    $("#OldChecklistSubClauseId").val(currentSubClauseIdFromField);
+                    $("#ChecklistSubClauseId").val(newSubClauseId);
+
+                    previousProcessId = currentProcessIdFromField;
+                    currentProcessId = newProcessId;
+                    previousSubClauseId = currentSubClauseIdFromField;
+                    currentSubClauseId = newSubClauseId;
+
+                    console.log('Updated hidden fields:', {
+                        OrganizationProcessId: newProcessId,
+                        ChecklistSubClauseId: newSubClauseId
+                    });
+                    console.log('Verify hidden field values:', {
+                        OrganizationProcessId: $("#OrganizationProcessId").val(),
+                        ChecklistSubClauseId: $("#ChecklistSubClauseId").val()
+                    });
+
+                    $("#SubClauseText").val(firstSubClause.text());
+
+                    console.log('Calling navigateToPage(1) from master process handler');
+                    navigateToPage(1);
+                }
+            }, 200);
+            
+            return false;
+        });
+
+        $(document).on('click touchstart', '.InnerUl li', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            e.stopImmediatePropagation();
+            debugger;
+
+            var tabId = $(this).attr('id');
+            console.log('=== SUB-CLAUSE TAB CLICKED (Process-Based) ===');
+            console.log('Tab ID:', tabId);
+
+            var ids = tabId.split("-");
+            console.log('Tab ID split by "-":', ids);
+
+            var newProcessId = parseInt(ids[0]) || 0;
+            var newSubClauseId = parseInt(ids[2]) || 0;
+
+            console.log('NEW IDs from tab:', { newProcessId: newProcessId, newSubClauseId: newSubClauseId });
+
+            if (!newProcessId || !newSubClauseId) {
+                console.error('CRITICAL: Invalid tab ID format. Cannot parse process/sub-clause IDs:', { tabId: tabId, ids: ids });
+                abp.message.error('Invalid sub-clause tab. Unable to load question.');
+                return false;
+            }
+
+            var currentProcessIdFromField = parseInt($("#OrganizationProcessId").val()) || 0;
+            var currentSubClauseIdFromField = parseInt($("#ChecklistSubClauseId").val()) || 0;
+
+            console.log('CURRENT IDs from hidden fields:', {
+                currentProcessIdFromField: currentProcessIdFromField,
+                currentSubClauseIdFromField: currentSubClauseIdFromField
+            });
+
+            if (newProcessId == currentProcessIdFromField && newSubClauseId == currentSubClauseIdFromField) {
+                console.log('Same process+sub-clause clicked, skipping reload');
+                return false;
+            }
+
+            console.log('Different sub-clause detected - proceeding with navigation');
+
+            var planId = $("#InternalAuditPlanId").val();
+            var planChecklistId = $("#InternalAuditPlanChecklistId1").val();
+            var isViewMode = $("#isView").val() === "1";
+
+            console.log('Switching from process', currentProcessId, 'subClause', currentSubClauseId, 'to process', newProcessId, 'subClause', newSubClauseId, 'View Mode:', isViewMode);
+
+            var oldProcessId = parseInt($("#OrganizationProcessId").val()) || 0;
+            var oldSubClauseId = parseInt($("#ChecklistSubClauseId").val()) || 0;
+            if (oldProcessId && oldSubClauseId) {
+                console.log('Clearing old process+sub-clause content:', oldProcessId, oldSubClauseId);
+                $("#" + oldProcessId + "Qpartial" + oldSubClauseId).empty();
+                $("#paginationButtons" + oldProcessId + "_" + oldSubClauseId).empty();
+            }
+
+            $("#OldOrganizationProcessId").val(currentProcessId);
+            $("#OrganizationProcessId").val(newProcessId);
+            $("#OldChecklistSubClauseId").val(currentSubClauseId);
+            $("#ChecklistSubClauseId").val(newSubClauseId);
+
+            previousProcessId = currentProcessId;
+            currentProcessId = newProcessId;
+            previousSubClauseId = currentSubClauseId;
+            currentSubClauseId = newSubClauseId;
+
+            console.log('Updated IDs - Old Process:', previousProcessId, 'Old SubClause:', previousSubClauseId, 'Current Process:', currentProcessId, 'Current SubClause:', currentSubClauseId);
+            $("#SubClauseText").val($(this).text());
+
+            $("#OrganizationProessId1").val(newProcessId);
+            $("#OrganizationProcessIdold").val(previousProcessId);
+
+            console.log('Calling navigateToPage(1) for process:', newProcessId, 'sub-clause:', newSubClauseId);
+            navigateToPage(1);
+            
+            return false;
+        });
+
+        // ====================================================================
+        // BIND EVENT HANDLERS FOR EACH QUESTION
+        // ====================================================================
+        function bindEventHandlers(questionId, _$auditQuestionInformationForm) {
+            var ChecklistSubClauseId = $("#ChecklistSubClauseId1").val();
+            var InternalAuditPlanChecklistId = $("#InternalAuditPlanChecklistId").val();
+            var OrganizationProcessId = $("#OrganizationProessId1").val();
+
+            window['save' + questionId] = function (id) {
+                if (!_$auditQuestionInformationForm.valid()) {
+                    return;
+                }
+
+                var $descriptionField = _$auditQuestionInformationForm.find('#description');
+                var descriptionId = $descriptionField.attr('id');
+                var editorInstance = CKEDITOR.instances[descriptionId];
+
+                if (!editorInstance) {
+                    console.error('CKEDITOR instance not found for:', descriptionId);
+                    abp.notify.error('Editor not initialized');
+                    return;
+                }
+
+                var messageLength = editorInstance.getData().replace(/<[^>]*>/gi, '').length;
+                if (!messageLength) {
+                    abp.notify.warn(app.localize('DescriptionIsRequired'));
+                    return;
+                }
+
+                $descriptionField.val(editorInstance.getData());
+                $("#InternalAuditPlanChecklistId").val($("#InternalAuditPlanChecklistId1").val())
+                var auditQuestion = _$auditQuestionInformationForm.serializeFormToObject();
+
+                abp.ui.setBusy();
+                _auditQuestionsService.createOrEdit(auditQuestion).done(function (data) {
+                    $("#Id").val(data);
+                    abp.notify.success(app.localize('SavedSuccessfully'));
+
+                    if (id == 2) {
+                        $("input[name='reportFinding']").prop("checked", true)
+                        $("input[name='reportFinding']").trigger('change')
+                    }
+
+                    console.log('Save successful - reloading current page:', currentPage);
+                    navigateToPage(currentPage);
+                }).always(function () {
+                    abp.ui.clearBusy();
+                });
+            };
+
+            $("input[name = 'findingId']").off('click').on('click', function (e) {
+                e.stopPropagation();
+                e.stopImmediatePropagation();
+
+                var isViewMode = $("#isView").val() === "1";
+                if (isViewMode) {
+                    console.log('View mode - preventing save on findingId change');
+                    e.preventDefault();
+                    return false;
+                }
+
+                var id = this.value;
+
+                var $descriptionField = _$auditQuestionInformationForm.find('#description');
+                var descriptionId = $descriptionField.attr('id');
+                var editorInstance = CKEDITOR.instances[descriptionId];
+
+                if (!editorInstance) {
+                    console.error('CKEDITOR instance not found for finding handler:', descriptionId);
+                    return false;
+                }
+
+                if (id == 1 || id == 2) {
+                    $("#isFinding").show();
+                    // ✅ Set reportFinding = true BEFORE saving (so it's included in the save)
+                    if (id == 2) {
+                        $("input[name='reportFinding']").prop("checked", true);
+                    }
+                    var messageLength = editorInstance.getData().replace(/<[^>]*>/gi, '').length;
+                    if (!messageLength) {
+                        editorInstance.setData($(this).data("label"));
+                    }
+                } else {
+                    $("#isFinding").hide();
+                    // Set reportFinding = false when not Compliant or Non-Compliant
+                    $("input[name='reportFinding']").prop("checked", false);
+                    var messageLength = editorInstance.getData().replace(/<[^>]*>/gi, '').length;
+                    if (!messageLength) {
+                        editorInstance.setData($(this).data("label"));
+                    }
+                }
+
+                window['save' + questionId](id);
+
+                return false;
+            });
+
+            $("button[name = 'isfinish']").off('click').on('click', function (e) {
+                e.stopPropagation();
+                e.stopImmediatePropagation();
+                
+                var Id = this.id;
+                abp.ui.setBusy();
+                $.ajax({
+                    type: "POST",
+                    url: abp.appPath + "App/InternalAuditPlans/IsFinish",
+                    dataType: "html",
+                    data: {
+                        "AuditTypeId": $("#InternalAuditPlanId").val(),
+                        "IsProcess": true,
+                    },
+                    success: function (data) {
+                        debugger;
+                        abp.ui.clearBusy();
+                        var obj = JSON.parse(data);
+                        total = (parseInt(obj.result.clq) - parseInt(obj.result.aq));
+                        abp.message.confirm(
+                            '',
+                            app.localize('AreYouSureToFinish') + " " + total + " " + app.localize('outof') + " " + obj.result.clq + " " + app.localize('questionsarenotanswered'),
+                            function (isConfirmed) {
+                                if (isConfirmed) {
+                                    _internalAuditSchedulesService.createOrEdit({
+                                        id: Id,
+                                        status: 6
+                                    }).done(function (data) {
+                                        abp.ui.clearBusy();
+                                        window.location = "/App/InternalAuditSchedules/";
+                                    })
+                                }
+                            }
+                        );
+                    }
+                });
+                
+                return false;
+            });
+
+            var _createOrEditModal = new app.ModalManager({
+                viewUrl: abp.appPath + 'App/AuditFindings/CreateOrEditModal',
+                scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AuditFindings/_CreateOrEditModal.js',
+                modalClass: 'CreateOrEditAuditFindingModal'
+            });
+
+            $(document).off('change', "input[name='reportFinding']").on('change', "input[name='reportFinding']", function (event, state) {
+                debugger;
+                event.stopPropagation();
+                event.stopImmediatePropagation();
+
+                var planId = $("#InternalAuditPlanId").val()
+                var id = $("#Id").val()
+                var qId = $("#QuestionId").val()
+                var SubClauseText = $("#SubClauseText").val()
+                var AuditScheduleId = $("#AuditScheduleId").val()
+                var ChecklistType = $("#ChecklistType").val()
+                var OrganizationProcessId = $("#OrganizationProessId1").val()
+                var InternalAuditChecklistId = $("#InternalAuditPlanChecklistId").val()
+
+                var questionGuid = $("#QuestionGuid").val() || "";
+                var isJsonBased = questionGuid != "";
+
+                if (id != "" || isJsonBased) {
+                    if (event.target.checked) {
+                        _createOrEditModal.open({
+                            planid: planId,
+                            InternalAuditChecklistId: InternalAuditChecklistId,
+                            qId: qId,
+                            SubClauseText: SubClauseText,
+                            AuditScheduleId: AuditScheduleId,
+                            ChecklistType: ChecklistType,
+                            OrganizationProcessId: OrganizationProcessId,
+                            questionGuid: questionGuid
+                        });
+                    } else {
+                        var id = $("#QuestionId").val();
+                        deleteAuditFinding(id);
+                    }
+                } else {
+                    $("input[name='reportFinding']").prop("checked", false)
+                }
+                
+                return false;
+            });
+
+            function deleteAuditFinding(auditFinding) {
+                abp.message.confirm(
+                    '',
+                    app.localize('AreYouSure'),
+                    function (isConfirmed) {
+                        if (isConfirmed) {
+                            _auditFindingsService.delete({
+                                id: auditFinding
+                            }).done(function () {
+                                abp.notify.success(app.localize('SuccessfullyDeleted'));
+                            });
+                        } else {
+                            $("input[name='reportFinding']").prop("checked", true)
+                        }
+                    }
+                );
+            }
+
+            $(".findingview").off('click').on('click', function (e) {
+                e.stopPropagation();
+                e.stopImmediatePropagation();
+                
+                debugger;
+                var planId = $("#InternalAuditPlanId").val()
+                var qId = $("#QuestionId").val()
+                var SubClauseText = $("#SubClauseText").val()
+                var AuditScheduleId = $("#AuditScheduleId").val()
+                var ChecklistType = $("#ChecklistType").val()
+                var OrganizationProcessId = $("#OrganizationProessId1").val()
+                var InternalAuditChecklistId = $("#InternalAuditPlanChecklistId").val()
+                var questionGuid = $("#QuestionGuid").val() || "";
+
+                _createOrEditModal.open({ id: this.id, InternalAuditChecklistId: InternalAuditChecklistId, planid: planId, qId: qId, SubClauseText: SubClauseText, AuditScheduleId: AuditScheduleId, ChecklistType: ChecklistType, OrganizationProcessId: OrganizationProcessId, questionGuid: questionGuid, Isview: true });
+                
+                return false;
+            });
+        }
+
+        var _createOrEditComment = new app.RightModalManager({
+            viewUrl: abp.appPath + 'App/InternalAuditSchedules/UpdateCommentVC',
+            modalClass: 'EditKeyResult'
+        });
+        $(document).on('click', '.plancomments', function (e) {
+            e.stopPropagation();
+            e.stopImmediatePropagation();
+            
+            var id = this.id;
+            _createOrEditComment.open({ MasterRecordId: id });
+            
+            return false;
+        });
+    });
+})();

@@ -1,14 +1,23 @@
+using Abp;
 using Abp.Application.Services;
 using Abp.Authorization;
+using Abp.BackgroundJobs;
 using Abp.Domain.Repositories;
+using Abp.Localization;
+using Abp.Notifications;
+using Abp.RealTime;
 using Abp.Timing;
 using Abp.UI;
 using GRC.Authorization;
 using GRC.Authorization.Users;
+using GRC.Authorization.Users.Dto;
+using GRC.Chat;
 using GRC.FileStorage;
 using GRC.InternalAudit;
 using GRC.InternalAudit.Dtos;
+using GRC.Notifications;
 using GRC.QMS.App.InternalAudit;
+using GRC.WorkManagement.Dtos;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
@@ -28,17 +37,35 @@ namespace GRC.QMS.InternalAudit.Question
     public class AuditQuestionJsonAppService : GRCAppServiceBase, IApplicationService
     {
         private readonly IRepository<InternalAuditPlanChecklist> _internalAuditPlanChecklistRepository;
+        private readonly IRepository<InternalAuditPlan> _internalAuditPlanRepository;
         private readonly IBlobMethods _blobMethods;
         private readonly UserManager _userManager;
+        private readonly IBackgroundJobManager _backgroundJobManager;
+        private readonly IOnlineClientManager _onlineClientManager;
+        private readonly IChatCommunicator _chatCommunicator;
+        private readonly IAppNotifier _appNotifier;
+        private readonly IRepository<InternalAuditSchedule> _internalAuditScheduleRepository;
 
         public AuditQuestionJsonAppService(
             IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository,
+            IRepository<InternalAuditPlan> internalAuditPlanRepository,
             IBlobMethods blobMethods,
-            UserManager userManager)
+            UserManager userManager,
+            IRepository<InternalAuditSchedule> internalAuditScheduleRepository,
+            IBackgroundJobManager backgroundJobManager,
+            IOnlineClientManager onlineClientManager,
+            IChatCommunicator chatCommunicator,
+            IAppNotifier appNotifier)
         {
             _internalAuditPlanChecklistRepository = internalAuditPlanChecklistRepository;
+            _internalAuditPlanRepository = internalAuditPlanRepository;
             _blobMethods = blobMethods;
+            _internalAuditScheduleRepository = internalAuditScheduleRepository;
             _userManager = userManager;
+            _backgroundJobManager = backgroundJobManager;
+            _onlineClientManager = onlineClientManager;
+            _chatCommunicator = chatCommunicator;
+            _appNotifier = appNotifier;
         }
 
         #region File Upload Methods
@@ -47,7 +74,7 @@ namespace GRC.QMS.InternalAudit.Question
         /// Upload file to question level
         /// Path: Auditplan/{planId}/Question/{questionGuid}/{fileName}
         /// </summary>
-        public async Task<QuestionFileDto> UploadQuestionFile(UploadQuestionFileInput input)
+        public async Task<CommunicationFileDto> UploadQuestionFile(UploadQuestionFileInput input)
         {
             // Validate
             if (input.File == null || input.File.Length == 0)
@@ -86,7 +113,7 @@ namespace GRC.QMS.InternalAudit.Question
                 var blob = await _blobMethods.UploadFromByteArray(fileBytes, blobPath, input.File.ContentType, metaData, "no-cache");
 
                 // Create file DTO
-                var fileDto = new QuestionFileDto
+                var fileDto = new CommunicationFileDto
                 {
                     FileGuid = Guid.NewGuid().ToString(),
                     FilePath = blob.Uri.ToString(),
@@ -305,7 +332,7 @@ namespace GRC.QMS.InternalAudit.Question
         // These methods will be implemented in the next part to handle adding/removing files from JSON structure
         // They need to handle both clause-based (Type=1) and process-based (Type=2) structures
 
-        private async Task AddFileToQuestionInJson(int checklistId, string questionGuid, QuestionFileDto file, int checklistType)
+        private async Task AddFileToQuestionInJson(int checklistId, string questionGuid, CommunicationFileDto file, int checklistType)
         {
             var planChecklist = await _internalAuditPlanChecklistRepository.GetAsync(checklistId);
             bool updated = false;
@@ -321,7 +348,7 @@ namespace GRC.QMS.InternalAudit.Question
             }
             else if (checklistType == 2) // Process-based
             {
-                var processes = JsonConvert.DeserializeObject<List<OrganizationPDto>>(planChecklist.JsonData);
+                var processes = JsonConvert.DeserializeObject<List<DepartmentDto>>(planChecklist.JsonData);
                 updated = AddFileToQuestionInProcessStructure(processes, questionGuid, file);
                 if (updated)
                 {
@@ -335,7 +362,7 @@ namespace GRC.QMS.InternalAudit.Question
             }
         }
 
-        private bool AddFileToQuestionInClauseStructure(List<MastersDto> masters, string questionGuid, QuestionFileDto file)
+        private bool AddFileToQuestionInClauseStructure(List<MastersDto> masters, string questionGuid, CommunicationFileDto file)
         {
             foreach (var master in masters)
             {
@@ -348,7 +375,7 @@ namespace GRC.QMS.InternalAudit.Question
                     {
                         if (question.Files == null)
                         {
-                            question.Files = new List<QuestionFileDto>();
+                            question.Files = new List<CommunicationFileDto>();
                         }
                         question.Files.Add(file);
                         return true;
@@ -358,7 +385,7 @@ namespace GRC.QMS.InternalAudit.Question
             return false;
         }
 
-        private bool AddFileToQuestionInProcessStructure(List<OrganizationPDto> processes, string questionGuid, QuestionFileDto file)
+        private bool AddFileToQuestionInProcessStructure(List<DepartmentDto> processes, string questionGuid, CommunicationFileDto file)
         {
             foreach (var process in processes)
             {
@@ -371,7 +398,7 @@ namespace GRC.QMS.InternalAudit.Question
                     {
                         if (question.Files == null)
                         {
-                            question.Files = new List<QuestionFileDto>();
+                            question.Files = new List<CommunicationFileDto>();
                         }
                         question.Files.Add(file);
                         return true;
@@ -397,7 +424,7 @@ namespace GRC.QMS.InternalAudit.Question
             }
             else if (checklistType == 2) // Process-based
             {
-                var processes = JsonConvert.DeserializeObject<List<OrganizationPDto>>(planChecklist.JsonData);
+                var processes = JsonConvert.DeserializeObject<List<DepartmentDto>>(planChecklist.JsonData);
                 updated = RemoveFileFromQuestionInProcessStructure(processes, questionGuid, fileGuid);
                 if (updated)
                 {
@@ -434,7 +461,7 @@ namespace GRC.QMS.InternalAudit.Question
             return false;
         }
 
-        private bool RemoveFileFromQuestionInProcessStructure(List<OrganizationPDto> processes, string questionGuid, string fileGuid)
+        private bool RemoveFileFromQuestionInProcessStructure(List<DepartmentDto> processes, string questionGuid, string fileGuid)
         {
             foreach (var process in processes)
             {
@@ -475,7 +502,7 @@ namespace GRC.QMS.InternalAudit.Question
             }
             else if (checklistType == 2) // Process-based
             {
-                var processes = JsonConvert.DeserializeObject<List<OrganizationPDto>>(planChecklist.JsonData);
+                var processes = JsonConvert.DeserializeObject<List<DepartmentDto>>(planChecklist.JsonData);
                 updated = AddFileToFindingInProcessStructure(processes, questionGuid, findingGuid, file);
                 if (updated)
                 {
@@ -516,7 +543,7 @@ namespace GRC.QMS.InternalAudit.Question
             return false;
         }
 
-        private bool AddFileToFindingInProcessStructure(List<OrganizationPDto> processes, string questionGuid, string findingGuid, FindingFileDto file)
+        private bool AddFileToFindingInProcessStructure(List<DepartmentDto> processes, string questionGuid, string findingGuid, FindingFileDto file)
         {
             foreach (var process in processes)
             {
@@ -559,7 +586,7 @@ namespace GRC.QMS.InternalAudit.Question
             }
             else if (checklistType == 2) // Process-based
             {
-                var processes = JsonConvert.DeserializeObject<List<OrganizationPDto>>(planChecklist.JsonData);
+                var processes = JsonConvert.DeserializeObject<List<DepartmentDto>>(planChecklist.JsonData);
                 updated = RemoveFileFromFindingInProcessStructure(processes, questionGuid, findingGuid, fileGuid);
                 if (updated)
                 {
@@ -600,7 +627,7 @@ namespace GRC.QMS.InternalAudit.Question
             return false;
         }
 
-        private bool RemoveFileFromFindingInProcessStructure(List<OrganizationPDto> processes, string questionGuid, string findingGuid, string fileGuid)
+        private bool RemoveFileFromFindingInProcessStructure(List<DepartmentDto> processes, string questionGuid, string findingGuid, string fileGuid)
         {
             foreach (var process in processes)
             {
@@ -643,7 +670,7 @@ namespace GRC.QMS.InternalAudit.Question
             }
             else if (checklistType == 2) // Process-based
             {
-                var processes = JsonConvert.DeserializeObject<List<OrganizationPDto>>(planChecklist.JsonData);
+                var processes = JsonConvert.DeserializeObject<List<DepartmentDto>>(planChecklist.JsonData);
                 updated = AddFileToCommunicationInProcessStructure(processes, questionGuid, chatGuid, file);
                 if (updated)
                 {
@@ -684,7 +711,7 @@ namespace GRC.QMS.InternalAudit.Question
             return false;
         }
 
-        private bool AddFileToCommunicationInProcessStructure(List<OrganizationPDto> processes, string questionGuid, string chatGuid, CommunicationFileDto file)
+        private bool AddFileToCommunicationInProcessStructure(List<DepartmentDto> processes, string questionGuid, string chatGuid, CommunicationFileDto file)
         {
             foreach (var process in processes)
             {
@@ -727,7 +754,7 @@ namespace GRC.QMS.InternalAudit.Question
             }
             else if (checklistType == 2) // Process-based
             {
-                var processes = JsonConvert.DeserializeObject<List<OrganizationPDto>>(planChecklist.JsonData);
+                var processes = JsonConvert.DeserializeObject<List<DepartmentDto>>(planChecklist.JsonData);
                 updated = RemoveFileFromCommunicationInProcessStructure(processes, questionGuid, chatGuid, fileGuid);
                 if (updated)
                 {
@@ -768,7 +795,7 @@ namespace GRC.QMS.InternalAudit.Question
             return false;
         }
 
-        private bool RemoveFileFromCommunicationInProcessStructure(List<OrganizationPDto> processes, string questionGuid, string chatGuid, string fileGuid)
+        private bool RemoveFileFromCommunicationInProcessStructure(List<DepartmentDto> processes, string questionGuid, string chatGuid, string fileGuid)
         {
             foreach (var process in processes)
             {
@@ -878,7 +905,7 @@ namespace GRC.QMS.InternalAudit.Question
             }
             else if (planChecklist.Type == 2) // Process-based
             {
-                var processes = JsonConvert.DeserializeObject<List<OrganizationPDto>>(planChecklist.JsonData);
+                var processes = JsonConvert.DeserializeObject<List<DepartmentDto>>(planChecklist.JsonData);
                 updated = UpdateFindingInProcessStructure(processes, input);
                 if (updated)
                 {
@@ -913,7 +940,7 @@ namespace GRC.QMS.InternalAudit.Question
             }
             else if (planChecklist.Type == 2)
             {
-                var processes = JsonConvert.DeserializeObject<List<OrganizationPDto>>(planChecklist.JsonData);
+                var processes = JsonConvert.DeserializeObject<List<DepartmentDto>>(planChecklist.JsonData);
                 finding = FindFindingInProcessStructure(processes, input.QuestionGuid, input.FindingGuid);
             }
 
@@ -940,7 +967,7 @@ namespace GRC.QMS.InternalAudit.Question
             }
             else if (planChecklist.Type == 2)
             {
-                var processes = JsonConvert.DeserializeObject<List<OrganizationPDto>>(planChecklist.JsonData);
+                var processes = JsonConvert.DeserializeObject<List<DepartmentDto>>(planChecklist.JsonData);
                 updated = RemoveFindingFromProcessStructure(processes, input.QuestionGuid, input.FindingGuid);
                 if (updated)
                 {
@@ -973,7 +1000,7 @@ namespace GRC.QMS.InternalAudit.Question
             }
             else if (planChecklist.Type == 2)
             {
-                var processes = JsonConvert.DeserializeObject<List<OrganizationPDto>>(planChecklist.JsonData);
+                var processes = JsonConvert.DeserializeObject<List<DepartmentDto>>(planChecklist.JsonData);
                 findings = GetFindingsFromProcessStructure(processes, input.QuestionGuid);
             }
 
@@ -1003,7 +1030,7 @@ namespace GRC.QMS.InternalAudit.Question
             }
             else if (checklistType == 2)
             {
-                var processes = JsonConvert.DeserializeObject<List<OrganizationPDto>>(planChecklist.JsonData);
+                var processes = JsonConvert.DeserializeObject<List<DepartmentDto>>(planChecklist.JsonData);
                 updated = AddFindingInProcessStructure(processes, questionGuid, finding);
                 if (updated)
                 {
@@ -1040,7 +1067,7 @@ namespace GRC.QMS.InternalAudit.Question
             return false;
         }
 
-        private bool AddFindingInProcessStructure(List<OrganizationPDto> processes, string questionGuid, AuditFindingDataDto finding)
+        private bool AddFindingInProcessStructure(List<DepartmentDto> processes, string questionGuid, AuditFindingDataDto finding)
         {
             foreach (var process in processes)
             {
@@ -1095,7 +1122,7 @@ namespace GRC.QMS.InternalAudit.Question
             return false;
         }
 
-        private bool UpdateFindingInProcessStructure(List<OrganizationPDto> processes, UpdateFindingInJsonInput input)
+        private bool UpdateFindingInProcessStructure(List<DepartmentDto> processes, UpdateFindingInJsonInput input)
         {
             foreach (var process in processes)
             {
@@ -1145,7 +1172,7 @@ namespace GRC.QMS.InternalAudit.Question
             return null;
         }
 
-        private AuditFindingDataDto FindFindingInProcessStructure(List<OrganizationPDto> processes, string questionGuid, string findingGuid)
+        private AuditFindingDataDto FindFindingInProcessStructure(List<DepartmentDto> processes, string questionGuid, string findingGuid)
         {
             foreach (var process in processes)
             {
@@ -1186,7 +1213,7 @@ namespace GRC.QMS.InternalAudit.Question
             return false;
         }
 
-        private bool RemoveFindingFromProcessStructure(List<OrganizationPDto> processes, string questionGuid, string findingGuid)
+        private bool RemoveFindingFromProcessStructure(List<DepartmentDto> processes, string questionGuid, string findingGuid)
         {
             foreach (var process in processes)
             {
@@ -1227,7 +1254,7 @@ namespace GRC.QMS.InternalAudit.Question
             return new List<AuditFindingDataDto>();
         }
 
-        private List<AuditFindingDataDto> GetFindingsFromProcessStructure(List<OrganizationPDto> processes, string questionGuid)
+        private List<AuditFindingDataDto> GetFindingsFromProcessStructure(List<DepartmentDto> processes, string questionGuid)
         {
             foreach (var process in processes)
             {
@@ -1309,6 +1336,17 @@ namespace GRC.QMS.InternalAudit.Question
             // Add to JSON
             await AddCommunicationToJson(input.InternalAuditPlanChecklistId, input.QuestionGuid, communication, planChecklist.Type ?? 1);
 
+            // ✅ Send Email & Notification
+            if (input.ReceiverId.HasValue)
+            {
+                await SendCommunicationNotificationAsync(
+                    planChecklist,
+                    input.QuestionGuid,
+                    communication,
+                    input.ReceiverId.Value
+                );
+            }
+
             return communication;
         }
 
@@ -1337,7 +1375,7 @@ namespace GRC.QMS.InternalAudit.Question
             }
             else if (planChecklist.Type == 2) // Process-based
             {
-                var processes = JsonConvert.DeserializeObject<List<OrganizationPDto>>(planChecklist.JsonData);
+                var processes = JsonConvert.DeserializeObject<List<DepartmentDto>>(planChecklist.JsonData);
                 updated = EditCommunicationInProcessStructure(processes, input.QuestionGuid, input.ChatGuid, input.Message);
                 if (updated)
                 {
@@ -1372,7 +1410,7 @@ namespace GRC.QMS.InternalAudit.Question
             }
             else if (planChecklist.Type == 2)
             {
-                var processes = JsonConvert.DeserializeObject<List<OrganizationPDto>>(planChecklist.JsonData);
+                var processes = JsonConvert.DeserializeObject<List<DepartmentDto>>(planChecklist.JsonData);
                 communication = FindCommunicationInProcessStructure(processes, input.QuestionGuid, input.ChatGuid);
             }
 
@@ -1399,7 +1437,7 @@ namespace GRC.QMS.InternalAudit.Question
             }
             else if (planChecklist.Type == 2)
             {
-                var processes = JsonConvert.DeserializeObject<List<OrganizationPDto>>(planChecklist.JsonData);
+                var processes = JsonConvert.DeserializeObject<List<DepartmentDto>>(planChecklist.JsonData);
                 updated = RemoveCommunicationFromProcessStructure(processes, input.QuestionGuid, input.ChatGuid);
                 if (updated)
                 {
@@ -1437,7 +1475,7 @@ namespace GRC.QMS.InternalAudit.Question
             }
             else if (planChecklist.Type == 2)
             {
-                var processes = JsonConvert.DeserializeObject<List<OrganizationPDto>>(planChecklist.JsonData);
+                var processes = JsonConvert.DeserializeObject<List<DepartmentDto>>(planChecklist.JsonData);
                 updated = MarkCommunicationAsReadInProcessStructure(processes, input.QuestionGuid, input.ChatGuid);
                 if (updated)
                 {
@@ -1474,7 +1512,7 @@ namespace GRC.QMS.InternalAudit.Question
             }
             else if (planChecklist.Type == 2)
             {
-                var processes = JsonConvert.DeserializeObject<List<OrganizationPDto>>(planChecklist.JsonData);
+                var processes = JsonConvert.DeserializeObject<List<DepartmentDto>>(planChecklist.JsonData);
                 updated = SetCommunicationApprovalInProcessStructure(processes, input.QuestionGuid, input.ChatGuid, true, false);
                 if (updated)
                 {
@@ -1511,7 +1549,7 @@ namespace GRC.QMS.InternalAudit.Question
             }
             else if (planChecklist.Type == 2)
             {
-                var processes = JsonConvert.DeserializeObject<List<OrganizationPDto>>(planChecklist.JsonData);
+                var processes = JsonConvert.DeserializeObject<List<DepartmentDto>>(planChecklist.JsonData);
                 updated = SetCommunicationApprovalInProcessStructure(processes, input.QuestionGuid, input.ChatGuid, false, true);
                 if (updated)
                 {
@@ -1544,7 +1582,7 @@ namespace GRC.QMS.InternalAudit.Question
             }
             else if (planChecklist.Type == 2)
             {
-                var processes = JsonConvert.DeserializeObject<List<OrganizationPDto>>(planChecklist.JsonData);
+                var processes = JsonConvert.DeserializeObject<List<DepartmentDto>>(planChecklist.JsonData);
                 communications = GetCommunicationsFromProcessStructure(processes, input.QuestionGuid);
             }
 
@@ -1574,7 +1612,7 @@ namespace GRC.QMS.InternalAudit.Question
             }
             else if (checklistType == 2)
             {
-                var processes = JsonConvert.DeserializeObject<List<OrganizationPDto>>(planChecklist.JsonData);
+                var processes = JsonConvert.DeserializeObject<List<DepartmentDto>>(planChecklist.JsonData);
                 updated = AddCommunicationInProcessStructure(processes, questionGuid, communication);
                 if (updated)
                 {
@@ -1611,15 +1649,15 @@ namespace GRC.QMS.InternalAudit.Question
             return false;
         }
 
-        private bool AddCommunicationInProcessStructure(List<OrganizationPDto> processes, string questionGuid, CommunicationDto communication)
+        private bool AddCommunicationInProcessStructure(List<DepartmentDto> departments, string questionGuid, CommunicationDto communication)
         {
-            foreach (var process in processes)
+            foreach (var department in departments)
             {
-                if (process.SubClause == null) continue;
-                foreach (var subClause in process.SubClause)
+                if (department.Processes == null) continue;
+                foreach (var process in department.Processes)
                 {
-                    if (subClause.Questions == null) continue;
-                    var question = subClause.Questions.FirstOrDefault(q => q.QuestionGuid == questionGuid);
+                    if (process.Questions == null) continue;
+                    var question = process.Questions.FirstOrDefault(q => q.QuestionGuid == questionGuid);
                     if (question != null)
                     {
                         if (question.Communications == null)
@@ -1659,7 +1697,7 @@ namespace GRC.QMS.InternalAudit.Question
             return false;
         }
 
-        private bool EditCommunicationInProcessStructure(List<OrganizationPDto> processes, string questionGuid, string chatGuid, string message)
+        private bool EditCommunicationInProcessStructure(List<DepartmentDto> processes, string questionGuid, string chatGuid, string message)
         {
             foreach (var process in processes)
             {
@@ -1702,7 +1740,7 @@ namespace GRC.QMS.InternalAudit.Question
             return null;
         }
 
-        private CommunicationDto FindCommunicationInProcessStructure(List<OrganizationPDto> processes, string questionGuid, string chatGuid)
+        private CommunicationDto FindCommunicationInProcessStructure(List<DepartmentDto> processes, string questionGuid, string chatGuid)
         {
             foreach (var process in processes)
             {
@@ -1743,7 +1781,7 @@ namespace GRC.QMS.InternalAudit.Question
             return false;
         }
 
-        private bool RemoveCommunicationFromProcessStructure(List<OrganizationPDto> processes, string questionGuid, string chatGuid)
+        private bool RemoveCommunicationFromProcessStructure(List<DepartmentDto> processes, string questionGuid, string chatGuid)
         {
             foreach (var process in processes)
             {
@@ -1789,7 +1827,7 @@ namespace GRC.QMS.InternalAudit.Question
             return false;
         }
 
-        private bool MarkCommunicationAsReadInProcessStructure(List<OrganizationPDto> processes, string questionGuid, string chatGuid)
+        private bool MarkCommunicationAsReadInProcessStructure(List<DepartmentDto> processes, string questionGuid, string chatGuid)
         {
             foreach (var process in processes)
             {
@@ -1836,7 +1874,7 @@ namespace GRC.QMS.InternalAudit.Question
             return false;
         }
 
-        private bool SetCommunicationApprovalInProcessStructure(List<OrganizationPDto> processes, string questionGuid, string chatGuid, bool isApproved, bool isRejected)
+        private bool SetCommunicationApprovalInProcessStructure(List<DepartmentDto> processes, string questionGuid, string chatGuid, bool isApproved, bool isRejected)
         {
             foreach (var process in processes)
             {
@@ -1878,7 +1916,7 @@ namespace GRC.QMS.InternalAudit.Question
             return new List<CommunicationDto>();
         }
 
-        private List<CommunicationDto> GetCommunicationsFromProcessStructure(List<OrganizationPDto> processes, string questionGuid)
+        private List<CommunicationDto> GetCommunicationsFromProcessStructure(List<DepartmentDto> processes, string questionGuid)
         {
             foreach (var process in processes)
             {
@@ -1894,6 +1932,110 @@ namespace GRC.QMS.InternalAudit.Question
                 }
             }
             return new List<CommunicationDto>();
+        }
+
+        /// <summary>
+        /// Send email and real-time notification for new audit communication
+        /// </summary>
+        private async Task SendCommunicationNotificationAsync(
+            InternalAuditPlanChecklist planChecklist,
+            string questionGuid,
+            CommunicationDto communication,
+            long receiverId)
+        {
+            // Get audit plan
+            var auditPlan = await _internalAuditPlanRepository.GetAsync(planChecklist.InternalAuditPlanId.Value);
+            var auditCode = await _internalAuditScheduleRepository.GetAsync(auditPlan.InternalAuditScheduleId);
+
+            // Get sender and receiver user identifiers
+            var sender = new UserIdentifier(AbpSession.TenantId, AbpSession.UserId.Value);
+            var receiver = new UserIdentifier(AbpSession.TenantId, receiverId);
+
+            // Get question details for the email
+            string questionText = "";
+            string clauseOrProcess = "";
+
+            if (planChecklist.Type == 1) // Clause-based
+            {
+                var masters = JsonConvert.DeserializeObject<List<MastersDto>>(planChecklist.JsonData);
+                foreach (var master in masters)
+                {
+                    if (master.Clauses == null) continue;
+                    foreach (var clause in master.Clauses)
+                    {
+                        if (clause.Questions == null) continue;
+                        var question = clause.Questions.FirstOrDefault(q => q.QuestionGuid == questionGuid);
+                        if (question != null)
+                        {
+                            questionText = question.Question ?? "";
+                            clauseOrProcess = $"{master.MasterName} > {clause.ClauseName}";
+                            break;
+                        }
+                    }
+                    if (!string.IsNullOrEmpty(questionText)) break;
+                }
+            }
+            else if (planChecklist.Type == 2) // Process-based
+            {
+                var departments = JsonConvert.DeserializeObject<List<DepartmentDto>>(planChecklist.JsonData);
+                foreach (var dept in departments)
+                {
+                    if (dept.SubClause == null) continue;
+                    foreach (var subClause in dept.SubClause)
+                    {
+                        if (subClause.Questions == null) continue;
+                        var question = subClause.Questions.FirstOrDefault(q => q.QuestionGuid == questionGuid);
+                        if (question != null)
+                        {
+                            questionText = question.Question ?? "";
+                            clauseOrProcess = $"{dept.DisplayName} > {subClause.ClauseName}";
+                            break;
+                        }
+                    }
+                    if (!string.IsNullOrEmpty(questionText)) break;
+                }
+            }
+
+            // Send real-time notification via SignalR
+            await _appNotifier.SendMessageAsync(
+                receiver,
+// With this line:
+new LocalizableString("NewAuditCommunication", GRCConsts.LocalizationSourceName),
+                new Dictionary<string, object>
+                {
+                    { "AuditCode", auditCode.AutoCode },
+                    { "SenderName", communication.SenderName },
+                    { "Message", (communication.Message?.Length > 50 ? communication.Message.Substring(0, 47) + "..." : communication.Message) ?? "" }
+                },
+                NotificationSeverity.Info
+            );
+
+            // Update online users count
+            var clients = _onlineClientManager.GetAllByUserId(receiver);
+            if (clients.Any())
+            {
+                await _chatCommunicator.UpdateApproverCount(clients, new ApprovalDetails
+                {
+                    Message = $"New audit communication: {communication.Message?.Substring(0, Math.Min(50, communication.Message?.Length ?? 0))}...",
+                    UserId = receiverId
+                });
+            }
+
+            // Send email notification via background job
+            await _backgroundJobManager.EnqueueAsync<AuditCommunicationNotificationJob, AuditCommunicationNotificationJobArgs>(
+                new AuditCommunicationNotificationJobArgs
+                {
+                    TenantId = AbpSession.TenantId,
+                    InternalAuditPlanChecklistId = planChecklist.Id,
+                    AuditPlanId = auditPlan.Id,
+                    AuditPlanName = auditCode.AutoCode,
+                    QuestionGuid = questionGuid,
+                    QuestionText = questionText,
+                    ClauseOrProcess = clauseOrProcess,
+                    CommunicationData = communication,
+                    ReceiverId = receiverId,
+                    SenderId = AbpSession.UserId.Value
+                });
         }
 
         #endregion

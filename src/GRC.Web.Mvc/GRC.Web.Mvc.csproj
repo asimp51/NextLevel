@@ -1361,6 +1361,7 @@
     <None Include="Areas\App\Views\InternalAuditSchedules\_CreateOrEditByAudit.cshtml" />
     <None Include="Areas\App\Views\InternalAuditSchedules\_GetCollabration.cshtml" />
     <None Include="Areas\App\Views\InternalAuditSchedules\_GetReport.cshtml" />
+    <None Include="Areas\App\Views\InternalAuditSchedules\_StartCommunicationModal.cshtml" />
     <None Include="Areas\App\Views\InternalIssueImpacts\Index.cshtml" />
     <None Include="Areas\App\Views\InternalIssueImpacts\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\InternalIssueImpacts\_ViewInternalIssueImpactModal.cshtml" />

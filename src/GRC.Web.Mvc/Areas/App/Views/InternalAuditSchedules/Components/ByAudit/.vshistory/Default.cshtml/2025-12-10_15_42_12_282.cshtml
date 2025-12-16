@@ -1,0 +1,2382 @@
+﻿@using ChartJSCore.Models;
+@using Newtonsoft.Json;
+
+@{
+    var f1 = ViewBag.C;
+    var f2 = ViewBag.N;
+    bool IsList = ViewBag.IsList;
+    var ByAuditData = ViewBag.AuditCountField == null ? null : JsonConvert.DeserializeObject(ViewBag.AuditCountField);
+    var AuditCount = ViewBag.AuditCount == null ? null : JsonConvert.DeserializeObject(ViewBag.AuditCount);
+    var Checklist = ViewBag.Checklist;
+    var ChecklistType = ViewBag.ChecklistType;
+    var Team = ViewBag.Auditor;
+
+}
+@if (IsList)
+{
+    <style>
+
+          :root {
+            --primary: #341F97;
+            --primary-light: #4d36c7;
+            --primary-lighter: #6751d4;
+            --primary-dark: #2a1979;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #34495e;
+            --gray: #95a5a6;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--light);
+        }
+        
+        .header h1 {
+            color: var(--primary);
+            font-weight: 600;
+        }
+        
+        .audit-info {
+            background: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            display: flex;
+            gap: 20px;
+        }
+        
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .info-label {
+            font-size: 12px;
+            color: var(--gray);
+            margin-bottom: 4px;
+        }
+        
+        .info-value {
+            font-weight: 600;
+            font-size: 16px;
+        }
+        
+        /* Dashboard Tabs */
+        .dashboard-tabs {
+            display: flex;
+            background: white;
+            border-radius: 8px 8px 0 0;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .tab {
+            padding: 15px 25px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .tab:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .tab.active {
+            color: var(--primary);
+            border-bottom: 3px solid var(--primary);
+            background-color: #f8f9fa;
+        }
+        
+        /* Dashboard Content */
+        .dashboard-content {
+            background: white;
+            border-radius: 0 0 8px 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            overflow: hidden;
+            min-height: 600px;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 0;
+            height: 100%;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* Concept 1: Audit Conversation Timeline */
+        .timeline-layout {
+            display: flex;
+            height: 680px;
+        }
+        
+        .checklist-panel {
+            width: 35%;
+            border-right: 1px solid #eee;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        
+        .conversation-panel {
+            width: 65%;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .department-section {
+            margin-bottom: 25px;
+        }
+        
+        .dept-header {
+            background-color: #f8f9fa;
+            padding: 12px 15px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: var(--primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .process-item {
+            padding: 10px 15px;
+            margin-bottom: 8px;
+            background-color: white;
+            border-left: 4px solid var(--gray);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .process-item:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .process-item.active {
+            border-left-color: var(--primary);
+            background-color: #f0edfd;
+        }
+        
+        .question-item {
+            padding: 8px 8px 8px 25px;
+            margin: 5px 0;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+        
+        .question-item:hover {
+            background-color: #f5f3ff;
+        }
+        
+        .question-item.active {
+            background-color: #f0edfd;
+            font-weight: 500;
+        }
+        
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+        
+        .status-compliant {
+            background-color: var(--success);
+        }
+        
+        .status-noncompliant {
+            background-color: var(--danger);
+        }
+        
+        .status-pending {
+            background-color: var(--warning);
+        }
+        
+        .status-notstarted {
+            background-color: var(--gray);
+        }
+        
+        /* Conversation Thread */
+        .conversation-header {
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 20px;
+        }
+        
+        .conversation-header h3 {
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+        
+        .thread {
+            max-height: 500px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        .message {
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            max-width: 85%;
+        }
+        
+        .auditor-message {
+            background-color: #f0edfd;
+            border-left: 4px solid var(--primary);
+            margin-right: auto;
+        }
+        
+        .auditee-message {
+            background-color: #f0f7f0;
+            border-left: 4px solid var(--success);
+            margin-left: auto;
+        }
+        
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        .message-sender {
+            font-weight: 600;
+        }
+        
+        .auditor-sender {
+            color: var(--primary);
+        }
+        
+        .auditee-sender {
+            color: var(--success);
+        }
+        
+        .message-time {
+            color: var(--gray);
+        }
+        
+        .evidence-attachment {
+            display: inline-flex;
+            align-items: center;
+            background: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+        
+        .evidence-attachment i {
+            margin-right: 8px;
+            color: var(--primary);
+        }
+        
+        /* Concept 2: Compliance Matrix */
+        .matrix-container {
+            padding: 20px;
+        }
+        
+        .matrix-summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .summary-tile {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            text-align: center;
+            border-top: 5px solid var(--gray);
+        }
+        
+        .tile-questions {
+            border-top-color: var(--primary);
+        }
+        
+        .tile-compliant {
+            border-top-color: var(--success);
+        }
+        
+        .tile-noncompliant {
+            border-top-color: var(--danger);
+        }
+        
+        .tile-pending {
+            border-top-color: var(--warning);
+        }
+        
+        .tile-number {
+            font-size: 32px;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+        
+        .matrix-grid {
+            overflow-x: auto;
+        }
+        
+        .matrix-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        
+        .matrix-table th {
+            background-color: var(--primary);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 500;
+        }
+        
+        .matrix-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .matrix-table tr:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .status-cell {
+            text-align: center;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        
+        .badge-compliant {
+            background-color: #d5f4e6;
+            color: var(--success);
+        }
+        
+        .badge-noncompliant {
+            background-color: #fde8e8;
+            color: var(--danger);
+        }
+        
+        .badge-pending {
+            background-color: #fef5e7;
+            color: var(--warning);
+        }
+        
+        /* Concept 3: Kanban Board */
+        .kanban-container {
+            padding: 20px;
+            overflow-x: auto;
+            height: 680px;
+        }
+        
+        .kanban-board {
+            display: flex;
+            gap: 20px;
+            min-width: 1200px;
+            height: 100%;
+        }
+        
+        .kanban-column {
+            flex: 1;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            min-width: 250px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .column-header {
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #ddd;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .column-title {
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .column-count {
+            background: white;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+        
+        .kanban-cards {
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+        
+        .kanban-card {
+            background: white;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: all 0.2s;
+            border-left: 4px solid var(--gray);
+        }
+        
+        .kanban-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 10px rgba(0,0,0,0.08);
+        }
+        
+        .card-id {
+            font-size: 12px;
+            color: var(--gray);
+            margin-bottom: 5px;
+        }
+        
+        .card-question {
+            font-weight: 500;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+        
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            font-size: 13px;
+        }
+        
+        .card-avatars {
+            display: flex;
+        }
+        
+        .avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background-color: #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+            margin-right: -8px;
+            border: 2px solid white;
+        }
+        
+        .avatar-auditor {
+            background-color: #f0edfd;
+            color: var(--primary);
+        }
+        
+        .avatar-auditee {
+            background-color: #d5f4e6;
+            color: var(--success);
+        }
+        
+        /* Charts Tab */
+        .charts-container {
+            padding: 20px;
+        }
+        
+        .charts-header {
+            margin-bottom: 25px;
+        }
+        
+        .charts-header h2 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .chart-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border-top: 4px solid var(--primary);
+        }
+        
+        .chart-card h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .chart-card h3 i {
+            color: var(--primary-light);
+        }
+        
+        .chart-container {
+            height: 300px;
+            width: 100%;
+        }
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .metric-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+            text-align: center;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .metric-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 10px 0;
+        }
+        
+        .metric-label {
+            font-size: 14px;
+            color: var(--gray);
+        }
+        
+        .metric-trend {
+            font-size: 12px;
+            margin-top: 5px;
+        }
+        
+        .trend-up {
+            color: var(--success);
+        }
+        
+        .trend-down {
+            color: var(--danger);
+        }
+        
+        /* Responsive */
+        @@media (max-width: 1200px) {
+            .timeline-layout {
+                flex-direction: column;
+                height: auto;
+            }
+            
+            .checklist-panel, .conversation-panel {
+                width: 100%;
+            }
+            
+            .checklist-panel {
+                max-height: 300px;
+                border-right: none;
+                border-bottom: 1px solid #eee;
+            }
+            
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .metrics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @@media (max-width: 768px) {
+            .matrix-summary, .metrics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .audit-info {
+                width: 100%;
+                flex-wrap: wrap;
+            }
+            
+            .dashboard-tabs {
+                flex-wrap: wrap;
+            }
+            
+            .tab {
+                flex: 1;
+                min-width: 120px;
+                text-align: center;
+                padding: 12px 10px;
+            }
+        }
+
+        .tree-container {
+            max-height: 500px;
+            overflow-y: scroll;
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+            padding: 10px;
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+
+
+            .tree-container .jstree-node {
+                min-height: 30px;
+                height: auto !important;
+            }
+
+                .tree-container .jstree-node > .jstree-anchor {
+                    height: auto !important;
+                    white-space: normal !important; /* Allow text to wrap */
+                    text-align: left !important; /* Ensure left alignment */
+                    word-wrap: break-word !important; /* Break long words if needed */
+                    overflow-wrap: break-word !important; /* Modern alternative */
+                    width: 100% !important; /* Ensure full width for proper wrapping */
+                }
+
+            .tree-container .jstree-wholerow {
+                height: auto !important;
+            }
+
+            /* Additional rule for the text inside the anchor */
+            .tree-container .jstree-anchor > .jstree-themeicon,
+            .tree-container .jstree-anchor > .jstree-checkbox {
+                vertical-align: top !important; /* Align icons with top of text */
+            }
+
+            .tree-container .jstree-anchor {
+                display: inline-flex !important;
+                align-items: flex-start !important; /* Align items to top */
+            }
+
+        .card-header {
+            font-weight: bold;
+        }
+
+        .clause-header {
+            background-color: #0d6efd !important;
+        }
+
+        .department-header {
+            background-color: #198754 !important;
+        }
+
+        .summary-card {
+            margin-top: 20px;
+        }
+
+        .jstree-icon {
+            color: #6c757d;
+        }
+
+        .jstree-clicked {
+            background: #e7f4ff !important;
+            box-shadow: inset 0 0 1px #ccc;
+        }
+    </style>
+
+    if(ByAuditData == null)
+    {
+        <ul class="nav nav-tabs" role="tablist">
+            <li class="nav-item">
+                <a class="nav-link active" data-toggle="tab" href="#tab_direction-1" role="tab">
+                    <i class="fal fa-area-chart text-success"></i>
+                    <span class="hidden-sm-down ml-1">Dashboard</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-toggle="tab" href="#tab_direction-2" role="tab">
+                    <i class="fal fa-check-square text-primary"></i>
+                    <span class="hidden-sm-down ml-1">Audit Communication</span>
+                </a>
+            </li>
+             <li class="nav-item">
+                <a class="nav-link" data-toggle="tab" href="#tab_direction-3" role="tab">
+                    <i class="fas fa-comments text-primary"></i>
+                    <span class="hidden-sm-down ml-1">Conversation Timeline</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-toggle="tab" href="#tab_direction-4" role="tab">
+                    <i class="fas fa-table text-primary"></i>
+                    <span class="hidden-sm-down ml-1">Compliance Matrix</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-toggle="tab" href="#tab_direction-5" role="tab">
+                    <i class="fas fa-columns text-primary"></i>
+                    <span class="hidden-sm-down ml-1">Kanban Board</span>
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" data-toggle="tab" href="#tab_direction-6" role="tab">
+                    <i class="fas fa-chart-line text-primary"></i>
+                    <span class="hidden-sm-down ml-1">Analytics & Charts</span>
+                </a>
+            </li>
+           
+        </ul>
+        <div class="tab-content p-3">
+            <div class="tab-pane fade active show" id="tab_direction-1" role="tabpanel">
+                <div class="row ml-6 mt-5">
+                    <h6 class="ui-sortable-handle ml-3">@L("OverallCompliance")</h6>
+
+                    <div class="col-2 col-xl-2 d-sm-flex align-items-center">
+                        <div class="p-2 mr-1 bg-fusion-200 rounded">
+                            <span class="peity-bar" data-peity="{&quot;fill&quot;: [&quot;#fff&quot;], &quot;width&quot;: 20, &quot;height&quot;: 20 }" style="display: none;">3,4,3,5</span><svg class="peity" height="20" width="20"><rect data-value="3" fill="#fff" x="0.54" y="10.8" width="4.32" height="16.2"></rect><rect data-value="4" fill="#fff" x="5.94" y="5.399999999999999" width="4.319999999999999" height="21.6"></rect><rect data-value="3" fill="#fff" x="11.34" y="10.8" width="4.32" height="16.2"></rect><rect data-value="5" fill="#fff" x="16.740000000000002" y="0" width="4.319999999999997" height="27"></rect></svg>
+                        </div>
+                        <div>
+                            <label class="fs-sm mb-0">Compliant</label>
+                            <h4 class="font-weight-bold mb-0">0 %</h4>
+                        </div>
+                    </div>
+                    <div class="col-2 col-xl-2 d-sm-flex align-items-center">
+                        <div class="p-2 mr-1 bg-fusion-200 rounded">
+                            <span class="peity-bar" data-peity="{&quot;fill&quot;: [&quot;#fff&quot;], &quot;width&quot;: 20, &quot;height&quot;: 20 }" style="display: none;">3,4,5,8</span><svg class="peity" height="20" width="20"><rect data-value="3" fill="#fff" x="0.54" y="16.875" width="4.32" height="10.125"></rect><rect data-value="4" fill="#fff" x="5.94" y="13.5" width="4.319999999999999" height="13.5"></rect><rect data-value="5" fill="#fff" x="11.34" y="10.125" width="4.32" height="16.875"></rect><rect data-value="8" fill="#fff" x="16.740000000000002" y="0" width="4.319999999999997" height="27"></rect></svg>
+                        </div>
+                        <div>
+                            <label class="fs-sm mb-0" style="white-space:nowrap">Non Compliant</label>
+                            <h4 class="font-weight-bold mb-0">0 %</h4>
+                        </div>
+                    </div>
+                    <div class="col-8 col-xl-10 align-items-center mt-3">
+                        <div id="panel-5" class="" role="widget">
+                            <div class="" role="heading">
+                                <h6 class="ui-sortable-handle ml-1">@L("AuditTeam")</h6>
+                            </div>
+
+
+                            <div class="mb-g">
+                                <div class="row row-grid no-gutters">
+                                    @foreach (var itm in Team)
+                                    {
+                                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + @itm.Id + "&profilePictureId=" + @itm.ProfilePictureId;
+
+                                        <div class="col-2">
+                                            <a href="javascript:void(0);" class="text-center p-3 d-flex flex-column hover-highlight">
+                                                <span class="profile-image rounded-circle d-block m-auto" style="background-image: url('@profilePicture'); background-size: cover;"></span>
+                                                <span class="d-block text-truncate text-muted fs-xs mt-1">@itm.FullName</span>
+                                            </a>
+                                        </div>
+                                    }
+
+
+
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            <div class="tab-pane fade" id="tab_direction-2" role="tabpanel">
+
+                @if (Checklist != null)
+                {
+                    <div class="card">
+                        <div class="card-header bg-white">
+                            <h5 class="mb-0">
+                                <i class="fa fa-check-circle me-2"></i>
+                                @(ChecklistType == "clause" ? "Clause Checklist" : "Process Checklist")
+                            </h5>
+                            <div class="action-buttons" style="float:inline-end">
+                                <button type="button" id="select-all-btn" class="btn btn-outline-primary btn-sm">
+                                    <i class="fa fa-check-square mr-1"></i>Select All
+                                </button>
+                                <button type="button" id="deselect-all-btn" class="btn btn-outline-secondary btn-sm">
+                                    <i class="fa fa-square mr-1"></i>Deselect All
+                                </button>
+                                <button type="button" id="get-selected-btn" class="btn btn-success btn-sm">
+                                    <i class="fa fa-list mr-1"></i>Start Communication
+                                </button>
+                                <span class="float-end text-muted">
+                                    <span id="selected-count">0</span> questions selected
+                                </span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="tree-container">
+                                <div id="checklist-tree"></div>
+                            </div>
+              
+                        </div>
+                    </div>
+
+                    <script>
+                        $(document).ready(function() {
+                            initializeChecklistTree();
+                        });
+
+                        function initializeChecklistTree() {
+                            var treeData = [];
+                            var checklistType = '@ChecklistType';
+
+                            @if (ChecklistType == "clause")
+                            {
+                                    <text>
+                                    @foreach (var clause in Checklist.Clauses)
+                                    {
+                                            <text>
+                                            var clauseNode = {
+                                                id: '@clause.Id',
+                                                text: '@Html.Raw(clause.MainClause)',
+                                                children: []
+                                            };
+
+                                            @foreach (var subClause in clause.SubClauses)
+                                            {
+                                                    <text>
+                                                    var subClauseNode = {
+                                                        id: '@subClause.Id',
+                                                        text: '@Html.Raw(subClause.SubClauseText)',
+                                                        children: []
+                                                    };
+
+                                                    @foreach (var question in subClause.Questions)
+                                                    {
+                                                            @if (question.IsClauseSelected)
+                                                            {
+                                                                    <text>
+                                                                    subClauseNode.children.push({
+                                                                        id: '@question.Id',
+                                                                        text: '@Html.Raw(question.QuestionText)',
+                                                                        type: 'question',
+                                                                        questionGuid: '@question.Id',
+                                                                        state: {
+                                                                            selected: false
+                                                                        }
+                                                                    });
+                                                                    </text>
+                                                            }
+                                                    }
+
+                                                    // Only add subclause if it has at least one selected question
+                                                    if (subClauseNode.children.length > 0) {
+                                                        clauseNode.children.push(subClauseNode);
+                                                    }
+                                                    </text>
+                                            }
+
+                                            // Only add clause if it has at least one subclause with selected questions
+                                            if (clauseNode.children.length > 0) {
+                                                treeData.push(clauseNode);
+                                            }
+                                            </text>
+                                    }
+                                    </text>
+                            }
+                            else
+                            {
+                                    <text>
+                                    @foreach (var department in Checklist.Departments)
+                                    {
+                                            <text>
+                                            var departmentNode = {
+                                                id: 'dept-@department.DepartmentId',
+                                                text: '@department.DepartmentName',
+                                                children: []
+                                            };
+
+                                            @foreach (var process in department.Processes)
+                                            {
+                                                    <text>
+                                                    var processNode = {
+                                                        id: 'process-@process.ProcessId',
+                                                        text: '@process.ProcessName',
+                                                        children: []
+                                                    };
+
+                                                    @foreach (var question in process.Questions)
+                                                    {
+                                                            <text>
+                                                            processNode.children.push({
+                                                                id: '@question.Id',
+                                                                text: '@Html.Raw(question.QuestionText)',
+                                                                type: 'question',
+                                                                questionGuid: '@question.Id',
+                                                                state: {
+                                                                    selected: false
+                                                                }
+                                                            });
+                                                            </text>
+                                                    }
+
+                                                    departmentNode.children.push(processNode);
+                                                    </text>
+                                            }
+
+                                            treeData.push(departmentNode);
+                                            </text>
+                                    }
+                                    </text>
+                            }
+
+                            $('#checklist-tree').jstree({
+                                'core': {
+                                    'data': treeData,
+                                    'themes': {
+                                        'responsive': false,
+                                        'variant': 'large'
+                                    }
+                                },
+                                'types': {
+                                    'default': {
+                                        'icon': 'fa fa-folder text-warning'
+                                    },
+                                    'question': {
+                                        'icon': 'fa fa-question-circle text-info'
+                                    }
+                                },
+                                'checkbox': {
+                                    'keep_selected_style': false,
+                                    'three_state': true,  // Enable three-state for parent-child relationship
+                                    'cascade': 'up+down'  // Cascade selection both up and down
+                                },
+                                'plugins': ['checkbox', 'types']
+                            });
+
+                            // Custom event handler for checkbox selection
+                            $('#checklist-tree').on('select_node.jstree', function (e, data) {
+                                // Get all descendants of the selected node
+                                var descendants = data.instance.get_node(data.node, true).children_d.filter(function (d) {
+                                    return d !== data.node.id;
+                                });
+
+                                // Select all descendants
+                                data.instance.select_node(descendants);
+                            }).on('deselect_node.jstree', function (e, data) {
+                                // Get all descendants of the deselected node
+                                var descendants = data.instance.get_node(data.node, true).children_d.filter(function (d) {
+                                    return d !== data.node.id;
+                                });
+
+                                // Deselect all descendants
+                                data.instance.deselect_node(descendants);
+                            });
+
+                            // Event handler for checkbox changes (for getting selected nodes)
+                            $('#checklist-tree').on('changed.jstree', function(e, data) {
+                                updateSelectedCount();
+                            });
+
+                            $('#select-all-btn').click(function() {
+                                $('#checklist-tree').jstree().check_all();
+                            });
+
+                            $('#deselect-all-btn').click(function() {
+                                $('#checklist-tree').jstree().uncheck_all();
+                            });
+
+                            $('#get-selected-btn').click(function() {
+                                getSelectedQuestions();
+                            });
+
+                            // Initial count
+                            updateSelectedCount();
+                        }
+
+                        function updateSelectedCount() {
+                            var selectedNodes = $('#checklist-tree').jstree().get_selected(true);
+                            var questionCount = selectedNodes.filter(function(node) {
+                                return node.original && node.original.type === 'question';
+                            }).length;
+
+                            $('#selected-count').text(questionCount);
+                        }
+
+                        function getSelectedQuestions() {
+                            var selectedNodes = $('#checklist-tree').jstree().get_selected(true);
+                            var allQuestionIds = [];
+                            var questionDetails = [];
+
+                            selectedNodes.forEach(function(node) {
+                                if (node.original && node.original.type === 'question') {
+                                    allQuestionIds.push(node.id);
+                                    questionDetails.push({
+                                        id: node.id,
+                                        text: node.text,
+                                        questionGuid: node.original.questionGuid
+                                    });
+                                }
+                            });
+
+                            if (allQuestionIds.length === 0) {
+                                abp.message.warn('No questions selected');
+                                return;
+                            }
+
+                            console.log('All Selected Question IDs:', allQuestionIds);
+                            console.log('Selected Questions Details:', questionDetails);
+
+                            // Show count of selected questions
+                            abp.message.info('Selected ' + allQuestionIds.length + ' questions. Check console for details.');
+
+                            // You can process the selected questions here
+                            // For example: send to server, display in modal, etc.
+
+                            // If you want to get ALL selected IDs (including parent nodes):
+                            var allSelectedIds = $('#checklist-tree').jstree().get_selected();
+                            console.log('All Selected IDs (including parents):', allSelectedIds);
+                        }
+                    </script>
+                }
+                else
+                {
+                    <div class="alert alert-warning">
+                        <i class="fa fa-exclamation-triangle me-2"></i>
+                        No checklist data available.
+                    </div>
+                }
+           
+            </div>
+
+            <div class="tab-pane fade" id="tab_direction-3" role="tabpanel">
+                <div class="timeline-layout">
+                    <!-- Checklist Panel -->
+                    <div class="checklist-panel">
+                        <div class="department-section">
+                            <div class="dept-header">
+                                <span>Procurement Department</span>
+                                <span class="status-badge badge-pending">2 pending</span>
+                            </div>
+
+                            <div class="process-item active">
+                                <i class="fas fa-folder-open"></i> Purchase Process
+                            </div>
+
+                            <div class="question-item active">
+                                <div class="status-indicator status-pending"></div>
+                                Has the organization determined the external and internal issues...?
+                            </div>
+                            <div class="question-item">
+                                <div class="status-indicator status-compliant"></div>
+                                Has the organization determined and provided the resources...?
+                            </div>
+                            <div class="question-item">
+                                <div class="status-indicator status-pending"></div>
+                                Does the organization determine the requirements for the products and services?
+                            </div>
+
+                            <div class="process-item">
+                                <i class="fas fa-folder"></i> Supplier Review Process
+                            </div>
+
+                            <div class="process-item">
+                                <i class="fas fa-folder"></i> PO Issuance Process
+                            </div>
+                        </div>
+
+                        <div class="department-section">
+                            <div class="dept-header">
+                                <span>Quality Department</span>
+                                <span class="status-badge badge-compliant">All compliant</span>
+                            </div>
+                            <div class="process-item">
+                                <i class="fas fa-folder"></i> Review Process
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Conversation Panel -->
+                    <div class="conversation-panel">
+                        <div class="conversation-header">
+                            <h3>Q3: Has the organization determined the external and internal issues relevant to the Purpose & strategic direction of its QMS?</h3>
+                            <div style="display: flex; gap: 15px; margin-top: 10px;">
+                                <div class="status-badge badge-pending">In Discussion</div>
+                                <div><i class="fas fa-user-tie"></i> Assigned to: John Doe (Auditee)</div>
+                                <div><i class="fas fa-clock"></i> Last updated: Today, 10:45 AM</div>
+                            </div>
+                        </div>
+
+                        <div class="thread">
+                            <!-- Auditor Message -->
+                            <div class="message auditor-message">
+                                <div class="message-header">
+                                    <div class="message-sender auditor-sender">
+                                        <i class="fas fa-user-tie"></i> Auditor (Jane Smith)
+                                    </div>
+                                    <div class="message-time">Nov 28, 10:30 AM</div>
+                                </div>
+                                <div class="message-content">
+                                    <p>Can you please provide evidence that the organization has documented the determination of external and internal issues relevant to the QMS? This should include any SWOT analysis, PESTLE analysis, or similar documentation.</p>
+                                </div>
+                            </div>
+
+                            <!-- Auditee Message -->
+                            <div class="message auditee-message">
+                                <div class="message-header">
+                                    <div class="message-sender auditee-sender">
+                                        <i class="fas fa-user"></i> Auditee (John Doe)
+                                    </div>
+                                    <div class="message-time">Nov 28, 2:15 PM</div>
+                                </div>
+                                <div class="message-content">
+                                    <p>We have conducted a PESTLE analysis in Q2 2023. Here is the summary document:</p>
+                                    <div class="evidence-attachment">
+                                        <i class="fas fa-file-pdf"></i> PESTLE_Analysis_Q2_2023.pdf
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Auditor Follow-up -->
+                            <div class="message auditor-message">
+                                <div class="message-header">
+                                    <div class="message-sender auditor-sender">
+                                        <i class="fas fa-user-tie"></i> Auditor (Jane Smith)
+                                    </div>
+                                    <div class="message-time">Today, 9:15 AM</div>
+                                </div>
+                                <div class="message-content">
+                                    <p>Thank you for the document. I can see the PESTLE analysis covers external issues. Can you also provide documentation showing how internal issues (like organizational culture, resources, etc.) were determined and considered?</p>
+                                </div>
+                            </div>
+
+                            <!-- Auditee Response -->
+                            <div class="message auditee-message">
+                                <div class="message-header">
+                                    <div class="message-sender auditee-sender">
+                                        <i class="fas fa-user"></i> Auditee (John Doe)
+                                    </div>
+                                    <div class="message-time">Today, 10:45 AM</div>
+                                </div>
+                                <div class="message-content">
+                                    <p>Internal issues were documented during our strategic planning session. Here are the meeting minutes and the internal factors matrix:</p>
+                                    <div class="evidence-attachment">
+                                        <i class="fas fa-file-word"></i> Strategic_Planning_Minutes_Oct_2023.docx
+                                    </div>
+                                    <div class="evidence-attachment">
+                                        <i class="fas fa-file-excel"></i> Internal_Factors_Matrix.xlsx
+                                    </div>
+                                    <p style="margin-top: 10px;">These documents show how we identified and evaluated internal issues affecting our QMS.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 20px; padding-top: 15px; border-top: 1px solid #eee;">
+                            <div style="display: flex; gap: 10px;">
+                                <button style="padding: 10px 20px; background-color: var(--success); color: white; border: none; border-radius: 6px; cursor: pointer;">
+                                    <i class="fas fa-check"></i> Mark Compliant
+                                </button>
+                                <button style="padding: 10px 20px; background-color: var(--danger); color: white; border: none; border-radius: 6px; cursor: pointer;">
+                                    <i class="fas fa-times"></i> Mark Non-Compliant
+                                </button>
+                                <button style="padding: 10px 20px; background-color: #f8f9fa; border: 1px solid #ddd; border-radius: 6px; cursor: pointer;">
+                                    <i class="fas fa-comment"></i> Add Follow-up
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="tab_direction-4" role="tabpanel">
+                <div class="matrix-container">
+                    <div class="matrix-summary">
+                        <div class="summary-tile tile-questions">
+                            <div class="tile-label">Total Questions</div>
+                            <div class="tile-number">24</div>
+                            <div class="tile-subtext">Across 5 processes</div>
+                        </div>
+                        <div class="summary-tile tile-compliant">
+                            <div class="tile-label">Compliant</div>
+                            <div class="tile-number">14</div>
+                            <div class="tile-subtext">58% completion</div>
+                        </div>
+                        <div class="summary-tile tile-noncompliant">
+                            <div class="tile-label">Non-Compliant</div>
+                            <div class="tile-number">3</div>
+                            <div class="tile-subtext">Requires action</div>
+                        </div>
+                        <div class="summary-tile tile-pending">
+                            <div class="tile-label">Pending/In Discussion</div>
+                            <div class="tile-number">7</div>
+                            <div class="tile-subtext">Awaiting response</div>
+                        </div>
+                    </div>
+
+                    <div class="matrix-grid">
+                        <table class="matrix-table">
+                            <thead>
+                                <tr>
+                                    <th>Department</th>
+                                    <th>Process</th>
+                                    <th>Question</th>
+                                    <th>Status</th>
+                                    <th>Asked</th>
+                                    <th>Last Response</th>
+                                    <th>Evidence Provided</th>
+                                    <th>Resolved</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr onclick="switchTab(1)">
+                                    <td>Procurement</td>
+                                    <td>Purchase</td>
+                                    <td>Has the organization determined the external and internal issues...?</td>
+                                    <td class="status-cell">
+                                        <div class="status-badge badge-pending">In Discussion</div>
+                                    </td>
+                                    <td>Nov 28</td>
+                                    <td>Today</td>
+                                    <td><i class="fas fa-check" style="color: var(--success);"></i> Yes (3 files)</td>
+                                    <td><i class="fas fa-times" style="color: var(--gray);"></i></td>
+                                </tr>
+                                <tr>
+                                    <td>Procurement</td>
+                                    <td>Purchase</td>
+                                    <td>Has the organization determined and provided the resources...?</td>
+                                    <td class="status-cell">
+                                        <div class="status-badge badge-compliant">Compliant</div>
+                                    </td>
+                                    <td>Nov 25</td>
+                                    <td>Nov 27</td>
+                                    <td><i class="fas fa-check" style="color: var(--success);"></i> Yes (2 files)</td>
+                                    <td><i class="fas fa-check" style="color: var(--success);"></i> Nov 28</td>
+                                </tr>
+                                <tr>
+                                    <td>Procurement</td>
+                                    <td>Purchase</td>
+                                    <td>Does the organization determine the requirements for the products and services?</td>
+                                    <td class="status-cell">
+                                        <div class="status-badge badge-pending">Awaiting Response</div>
+                                    </td>
+                                    <td>Nov 29</td>
+                                    <td>-</td>
+                                    <td><i class="fas fa-times" style="color: var(--gray);"></i> No</td>
+                                    <td><i class="fas fa-times" style="color: var(--gray);"></i></td>
+                                </tr>
+                                <tr>
+                                    <td>Procurement</td>
+                                    <td>Supplier Review</td>
+                                    <td>Does the organization obtain customer feedback relating to products and services?</td>
+                                    <td class="status-cell">
+                                        <div class="status-badge badge-noncompliant">Non-Compliant</div>
+                                    </td>
+                                    <td>Nov 20</td>
+                                    <td>Nov 25</td>
+                                    <td><i class="fas fa-check" style="color: var(--success);"></i> Yes (1 file)</td>
+                                    <td><i class="fas fa-check" style="color: var(--danger);"></i> Nov 26</td>
+                                </tr>
+                                <tr>
+                                    <td>Quality</td>
+                                    <td>Review</td>
+                                    <td>Does the organization figure out what needs to be monitored and select methods?</td>
+                                    <td class="status-cell">
+                                        <div class="status-badge badge-compliant">Compliant</div>
+                                    </td>
+                                    <td>Nov 22</td>
+                                    <td>Nov 23</td>
+                                    <td><i class="fas fa-check" style="color: var(--success);"></i> Yes (4 files)</td>
+                                    <td><i class="fas fa-check" style="color: var(--success);"></i> Nov 24</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div style="margin-top: 25px; font-size: 14px; color: var(--gray);">
+                        <i class="fas fa-info-circle"></i> Click on any row to view the detailed conversation thread.
+                    </div>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="tab_direction-5" role="tabpanel">
+                <div class="kanban-container">
+                    <div class="kanban-board">
+                        <!-- Column 1: To Answer -->
+                        <div class="kanban-column">
+                            <div class="column-header">
+                                <div class="column-title">To Answer</div>
+                                <div class="column-count">4</div>
+                            </div>
+                            <div class="kanban-cards">
+                                <div class="kanban-card" onclick="switchTab(1)">
+                                    <div class="card-id">Q3-PUR-012</div>
+                                    <div class="card-question">Does the organization determine the requirements for the products and services?</div>
+                                    <div class="card-footer">
+                                        <div class="card-avatars">
+                                            <div class="avatar avatar-auditor">JS</div>
+                                        </div>
+                                        <div>Asked: Nov 29</div>
+                                    </div>
+                                </div>
+
+                                <div class="kanban-card">
+                                    <div class="card-id">Q5-SUP-003</div>
+                                    <div class="card-question">How are suppliers evaluated and approved?</div>
+                                    <div class="card-footer">
+                                        <div class="card-avatars">
+                                            <div class="avatar avatar-auditor">JS</div>
+                                        </div>
+                                        <div>Asked: Today</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Column 2: In Discussion -->
+                        <div class="kanban-column">
+                            <div class="column-header">
+                                <div class="column-title">In Discussion</div>
+                                <div class="column-count">3</div>
+                            </div>
+                            <div class="kanban-cards">
+                                <div class="kanban-card" style="border-left-color: var(--warning);" onclick="switchTab(1)">
+                                    <div class="card-id">Q1-PUR-001</div>
+                                    <div class="card-question">Has the organization determined the external and internal issues relevant to the Purpose & strategic direction of its QMS?</div>
+                                    <div class="card-footer">
+                                        <div class="card-avatars">
+                                            <div class="avatar avatar-auditor">JS</div>
+                                            <div class="avatar avatar-auditee">JD</div>
+                                        </div>
+                                        <div>Updated: 10:45 AM</div>
+                                    </div>
+                                </div>
+
+                                <div class="kanban-card" style="border-left-color: var(--warning);">
+                                    <div class="card-id">Q7-PUR-018</div>
+                                    <div class="card-question">How are purchase orders verified before issuance?</div>
+                                    <div class="card-footer">
+                                        <div class="card-avatars">
+                                            <div class="avatar avatar-auditor">JS</div>
+                                            <div class="avatar avatar-auditee">JD</div>
+                                        </div>
+                                        <div>Updated: Nov 30</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Column 3: Awaiting Evidence -->
+                        <div class="kanban-column">
+                            <div class="column-header">
+                                <div class="column-title">Awaiting Evidence</div>
+                                <div class="column-count">2</div>
+                            </div>
+                            <div class="kanban-cards">
+                                <div class="kanban-card" style="border-left-color: var(--secondary);">
+                                    <div class="card-id">Q4-SUP-008</div>
+                                    <div class="card-question">What criteria are used for supplier performance monitoring?</div>
+                                    <div class="card-footer">
+                                        <div class="card-avatars">
+                                            <div class="avatar avatar-auditor">JS</div>
+                                        </div>
+                                        <div>Reminder sent: Today</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Column 4: Resolved (Compliant) -->
+                        <div class="kanban-column">
+                            <div class="column-header">
+                                <div class="column-title">Compliant</div>
+                                <div class="column-count">14</div>
+                            </div>
+                            <div class="kanban-cards">
+                                <div class="kanban-card" style="border-left-color: var(--success);">
+                                    <div class="card-id">Q2-PUR-005</div>
+                                    <div class="card-question">Has the organization determined and provided the resources needed for the QMS?</div>
+                                    <div class="card-footer">
+                                        <div class="card-avatars">
+                                            <div class="avatar avatar-auditor">JS</div>
+                                            <div class="avatar avatar-auditee">JD</div>
+                                        </div>
+                                        <div>Resolved: Nov 28</div>
+                                    </div>
+                                </div>
+
+                                <div class="kanban-card" style="border-left-color: var(--success);">
+                                    <div class="card-id">Q6-QLT-002</div>
+                                    <div class="card-question">Does the organization figure out what needs to be monitored and select methods?</div>
+                                    <div class="card-footer">
+                                        <div class="card-avatars">
+                                            <div class="avatar avatar-auditor">JS</div>
+                                            <div class="avatar avatar-auditee">MR</div>
+                                        </div>
+                                        <div>Resolved: Nov 24</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Column 5: Resolved (Non-Compliant) -->
+                        <div class="kanban-column">
+                            <div class="column-header">
+                                <div class="column-title">Non-Compliant</div>
+                                <div class="column-count">3</div>
+                            </div>
+                            <div class="kanban-cards">
+                                <div class="kanban-card" style="border-left-color: var(--danger);">
+                                    <div class="card-id">Q8-SUP-011</div>
+                                    <div class="card-question">Does the organization obtain customer feedback relating to products and services including customer complaint?</div>
+                                    <div class="card-footer">
+                                        <div class="card-avatars">
+                                            <div class="avatar avatar-auditor">JS</div>
+                                            <div class="avatar avatar-auditee">JD</div>
+                                        </div>
+                                        <div>Resolved: Nov 26</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 20px; font-size: 14px; color: var(--gray);">
+                        <i class="fas fa-info-circle"></i> Drag cards between columns or click to view details. This view helps visualize workflow progress.
+                    </div>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="tab_direction-6" role="tabpanel">
+                <div class="charts-container">
+                    <div class="charts-header">
+                        <h2>Audit Analytics Dashboard</h2>
+                        <p style="color: var(--gray);">Visual insights into audit performance, compliance trends, and conversation metrics</p>
+                    </div>
+
+                    <!-- Charts Grid -->
+                    <div class="charts-grid">
+                        <div class="chart-card">
+                            <h3><i class="fas fa-chart-pie"></i> Compliance Distribution</h3>
+                            <div id="complianceChart" class="chart-container"></div>
+                        </div>
+
+                        <div class="chart-card">
+                            <h3><i class="fas fa-chart-line"></i> Resolution Timeline</h3>
+                            <div id="timelineChart" class="chart-container"></div>
+                        </div>
+
+                        <div class="chart-card">
+                            <h3><i class="fas fa-chart-bar"></i> Department Performance</h3>
+                            <div id="departmentChart" class="chart-container"></div>
+                        </div>
+
+                        <div class="chart-card">
+                            <h3><i class="fas fa-exchange-alt"></i> Response Time Analysis</h3>
+                            <div id="responseChart" class="chart-container"></div>
+                        </div>
+                    </div>
+
+                    <!-- Metrics Grid -->
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <i class="fas fa-clock" style="color: var(--primary); font-size: 20px;"></i>
+                            <div class="metric-value">2.4</div>
+                            <div class="metric-label">Avg. Response Time (Days)</div>
+                            <div class="metric-trend trend-down">↓ 0.5 days from last audit</div>
+                        </div>
+
+                        <div class="metric-card">
+                            <i class="fas fa-comments" style="color: var(--primary); font-size: 20px;"></i>
+                            <div class="metric-value">3.2</div>
+                            <div class="metric-label">Avg. Exchanges per Question</div>
+                            <div class="metric-trend trend-up">↑ 0.8 from last audit</div>
+                        </div>
+
+                        <div class="metric-card">
+                            <i class="fas fa-file-upload" style="color: var(--primary); font-size: 20px;"></i>
+                            <div class="metric-value">47</div>
+                            <div class="metric-label">Evidence Files Submitted</div>
+                            <div class="metric-trend trend-up">↑ 12 from last audit</div>
+                        </div>
+
+                        <div class="metric-card">
+                            <i class="fas fa-calendar-check" style="color: var(--primary); font-size: 20px;"></i>
+                            <div class="metric-value">68%</div>
+                            <div class="metric-label">On-Time Completion</div>
+                            <div class="metric-trend trend-down">↓ 5% from last audit</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+     
+    }
+    else
+    {
+
+        <ul class="nav nav-tabs" role="tablist">
+            <li class="nav-item">
+                <a class="nav-link active" data-toggle="tab" href="#tab_direction-1" role="tab">
+                    <i class="fal fa-area-chart text-success"></i>
+                    <span class="hidden-sm-down ml-1">Dashboard</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-toggle="tab" href="#tab_direction-2" role="tab">
+                    <i class="fal fa-check-square text-primary"></i>
+                    <span class="hidden-sm-down ml-1">Audit Communication</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-toggle="tab" href="#tab_direction-3" role="tab">
+                    <i class="fas fa-comments text-primary"></i>
+                    <span class="hidden-sm-down ml-1">Conversation Timeline</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-toggle="tab" href="#tab_direction-4" role="tab">
+                    <i class="fas fa-table text-primary"></i>
+                    <span class="hidden-sm-down ml-1">Compliance Matrix</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-toggle="tab" href="#tab_direction-5" role="tab">
+                    <i class="fas fa-columns text-primary"></i>
+                    <span class="hidden-sm-down ml-1">Kanban Board</span>
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" data-toggle="tab" href="#tab_direction-6" role="tab">
+                    <i class="fas fa-chart-line text-primary"></i>
+                    <span class="hidden-sm-down ml-1">Analytics & Charts</span>
+                </a>
+            </li>
+        </ul>
+        <div class="tab-content p-3">
+            <div class="tab-pane fade active show" id="tab_direction-1" role="tabpanel">
+                <div class="row ml-6 mt-5">
+                    <h6 class="ui-sortable-handle ml-3">@L("OverallCompliance")</h6>
+
+                    <div class="col-2 col-xl-1 d-sm-flex align-items-center">
+                        <div class="p-2 mr-1 bg-success-300 rounded">
+                            <span class="peity-bar" data-peity="{&quot;fill&quot;: [&quot;#fff&quot;], &quot;width&quot;: 20, &quot;height&quot;: 20 }" style="display: none;">3,4,3,5</span><svg class="peity" height="20" width="20"><rect data-value="3" fill="#fff" x="0.54" y="10.8" width="4.32" height="16.2"></rect><rect data-value="4" fill="#fff" x="5.94" y="5.399999999999999" width="4.319999999999999" height="21.6"></rect><rect data-value="3" fill="#fff" x="11.34" y="10.8" width="4.32" height="16.2"></rect><rect data-value="5" fill="#fff" x="16.740000000000002" y="0" width="4.319999999999997" height="27"></rect></svg>
+                        </div>
+                        <div>
+                            <label class="fs-sm mb-0">Compliant</label>
+                            <h4 class="font-weight-bold mb-0">@f1 %</h4>
+                        </div>
+                    </div>
+                    <div class="col-2 col-xl-1 d-sm-flex align-items-center">
+                        <div class="p-2 mr-1 bg-danger-200 rounded">
+                            <span class="peity-bar" data-peity="{&quot;fill&quot;: [&quot;#fff&quot;], &quot;width&quot;: 20, &quot;height&quot;: 20 }" style="display: none;">3,4,5,8</span><svg class="peity" height="20" width="20"><rect data-value="3" fill="#fff" x="0.54" y="16.875" width="4.32" height="10.125"></rect><rect data-value="4" fill="#fff" x="5.94" y="13.5" width="4.319999999999999" height="13.5"></rect><rect data-value="5" fill="#fff" x="11.34" y="10.125" width="4.32" height="16.875"></rect><rect data-value="8" fill="#fff" x="16.740000000000002" y="0" width="4.319999999999997" height="27"></rect></svg>
+                        </div>
+                        <div>
+                            <label class="fs-sm mb-0" style="white-space:nowrap">Non Compliant</label>
+                            <h4 class="font-weight-bold mb-0">@f2 %</h4>
+                        </div>
+                    </div>
+                    <div class="col-8 col-xl-10 align-items-center mt-3">
+                        <div id="panel-5" class="" role="widget">
+                            <div class="" role="heading">
+                                <h6 class="ui-sortable-handle ml-1">@L("AuditTeam")</h6>
+                            </div>
+
+
+                            <div class="mb-g">
+                                <div class="row row-grid no-gutters">
+                                    @foreach (var itm in Team)
+                                    {
+                                        var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + @itm.Id + "&profilePictureId=" + @itm.ProfilePictureId;
+
+                                        <div class="col-2">
+                                            <a href="javascript:void(0);" class="text-center p-3 d-flex flex-column hover-highlight">
+                                                <span class="profile-image rounded-circle d-block m-auto" style="background-image: url('@profilePicture'); background-size: cover;"></span>
+                                                <span class="d-block text-truncate text-muted fs-xs mt-1">@itm.FullName</span>
+                                            </a>
+                                        </div>
+                                    }
+
+
+
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            <div class="tab-pane fade" id="tab_direction-2" role="tabpanel">
+                @if (Checklist != null)
+                {
+                    <div class="card">
+                        <div class="card-header bg-white">
+                            <h5 class="mb-0">
+                                <i class="fa fa-check-circle me-2"></i>
+                                @(ChecklistType == "clause" ? "Clause Checklist" : "Process Checklist")
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="tree-container">
+                                <div id="checklist-tree"></div>
+                            </div>
+                            <div class="action-buttons" style="float:inline-end">
+                                <button type="button" id="select-all-btn" class="btn btn-outline-primary btn-sm">
+                                    <i class="fa fa-check-square mr-1"></i>Select All
+                                </button>
+                                <button type="button" id="deselect-all-btn" class="btn btn-outline-secondary btn-sm">
+                                    <i class="fa fa-square mr-1"></i>Deselect All
+                                </button>
+                                <button type="button" id="get-selected-btn" class="btn btn-success btn-sm">
+                                    <i class="fa fa-list mr-1"></i>Start Communication
+                                </button>
+                                <span class="float-end text-muted">
+                                    <span id="selected-count">0</span> questions selected
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <script>
+                        $(document).ready(function() {
+                            initializeChecklistTree();
+                        });
+
+                        function initializeChecklistTree() {
+                            var treeData = [];
+                            var checklistType = '@ChecklistType';
+
+                                                    @if (ChecklistType == "clause")
+                        {
+                                    <text>
+                                    @foreach (var clause in Checklist.Clauses)
+                                    {
+                                                <text>
+                                                var clauseNode = {
+                                                    id: '@clause.Id',
+                                                    text: '@Html.Raw(clause.MainClause)',
+                                                    children: []
+                                                };
+
+                                                @foreach (var subClause in clause.SubClauses)
+                                                {
+                                                            <text>
+                                                            var subClauseNode = {
+                                                                id: '@subClause.Id',
+                                                                text: '@Html.Raw(subClause.SubClauseText)',
+                                                                children: []
+                                                            };
+
+                                                            @foreach (var question in subClause.Questions)
+                                                            {
+                                                                        @if (question.IsClauseSelected)
+                                                                        {
+                                                                                    <text>
+                                                                                    subClauseNode.children.push({
+                                                                                        id: '@question.Id',
+                                                                                        text: '@Html.Raw(question.QuestionText)',
+                                                                                        type: 'question',
+                                                                                        questionGuid: '@question.Id',
+
+                                                                                    });
+                                                                                    </text>
+                                                                        }
+                                                            }
+
+                                                            // Only add subclause if it has at least one selected question
+                                                            if (subClauseNode.children.length > 0) {
+                                                                clauseNode.children.push(subClauseNode);
+                                                            }
+                                                            </text>
+                                                }
+
+                                                // Only add clause if it has at least one subclause with selected questions
+                                                if (clauseNode.children.length > 0) {
+                                                    treeData.push(clauseNode);
+                                                }
+                                                </text>
+                                    }
+                                    </text>
+                        }
+                            else
+                            {
+                                        <text>
+                                        @foreach (var department in Checklist.Departments)
+                                        {
+                                                    <text>
+                                                    var departmentNode = {
+                                                        id: 'dept-@department.DepartmentId',
+                                                        text: '@department.DepartmentName',
+                                                        children: []
+                                                    };
+
+                                                    @foreach (var process in department.Processes)
+                                                    {
+                                                                <text>
+                                                                var processNode = {
+                                                                    id: 'process-@process.ProcessId',
+                                                                    text: '@process.ProcessName',
+                                                                    children: []
+                                                                };
+
+                                                                @foreach (var question in process.Questions)
+                                                                {
+                                                                            <text>
+                                                                            processNode.children.push({
+                                                                                id: '@question.Id',
+                                                                                text: '@Html.Raw(question.QuestionText)',
+                                                                                type: 'question',
+                                                                                questionGuid: '@question.Id',
+                                                                                state: {
+                                                                                    selected: false
+                                                                                }
+                                                                            });
+                                                                            </text>
+                                                                }
+
+                                                                departmentNode.children.push(processNode);
+                                                                </text>
+                                                    }
+
+                                                    treeData.push(departmentNode);
+                                                    </text>
+                                        }
+                                        </text>
+                            }
+
+                            $('#checklist-tree').jstree({
+                                'core': {
+                                    'data': treeData,
+                                    'themes': {
+                                        'responsive': false,
+                                        'variant': 'large'
+                                    }
+                                },
+                                'types': {
+                                    'default': {
+                                        'icon': 'fa fa-folder text-warning'
+                                    },
+                                    'question': {
+                                        'icon': 'fa fa-question-circle text-info'
+                                    }
+                                },
+                                'checkbox': {
+                                    'keep_selected_style': false,
+                                    'three_state': false,
+                                    'cascade': ''
+                                },
+                                'plugins': ['checkbox', 'types']
+                            });
+
+                            // Event handlers
+                            $('#checklist-tree').on('changed.jstree', function(e, data) {
+                                updateSelectedCount();
+                            });
+
+                            $('#select-all-btn').click(function() {
+                                $('#checklist-tree').jstree().check_all();
+                            });
+
+                            $('#deselect-all-btn').click(function() {
+                                $('#checklist-tree').jstree().uncheck_all();
+                            });
+
+                            $('#get-selected-btn').click(function() {
+                                getSelectedQuestions();
+                            });
+
+                            // Initial count
+                            updateSelectedCount();
+                        }
+
+                        function updateSelectedCount() {
+                            var selectedNodes = $('#checklist-tree').jstree().get_checked(true);
+                            var questionCount = selectedNodes.filter(function(node) {
+                                return node.original && node.original.type === 'question';
+                            }).length;
+
+                            $('#selected-count').text(questionCount);
+                        }
+
+                        function getSelectedQuestions() {
+                            var selectedNodes = $('#checklist-tree').jstree().get_checked(true);
+                            var questions = [];
+
+                            selectedNodes.forEach(function(node) {
+                                if (node.original && node.original.type === 'question') {
+                                    questions.push({
+                                        id: node.id,
+                                        text: node.text,
+                                        questionGuid: node.original.questionGuid
+                                    });
+                                }
+                            });
+
+                            if (questions.length === 0) {
+                                abp.message.warn('No questions selected');
+                                return;
+                            }
+
+                            console.log('Selected Questions:', questions);
+                            abp.message.info('Selected ' + questions.length + ' questions. Check console for details.');
+
+                            // You can process the selected questions here
+                            // For example: send to server, display in modal, etc.
+                        }
+                    </script>
+                }
+                else
+                {
+                    <div class="alert alert-warning">
+                        <i class="fa fa-exclamation-triangle me-2"></i>
+                        No checklist data available.
+                    </div>
+                }
+            </div>
+
+            <div class="tab-pane fade" id="tab_direction-3" role="tabpanel">
+                <div class="timeline-layout">
+                    <!-- Checklist Panel -->
+                    <div class="checklist-panel">
+                        <div class="department-section">
+                            <div class="dept-header">
+                                <span>Procurement Department</span>
+                                <span class="status-badge badge-pending">2 pending</span>
+                            </div>
+
+                            <div class="process-item active">
+                                <i class="fas fa-folder-open"></i> Purchase Process
+                            </div>
+
+                            <div class="question-item active">
+                                <div class="status-indicator status-pending"></div>
+                                Has the organization determined the external and internal issues...?
+                            </div>
+                            <div class="question-item">
+                                <div class="status-indicator status-compliant"></div>
+                                Has the organization determined and provided the resources...?
+                            </div>
+                            <div class="question-item">
+                                <div class="status-indicator status-pending"></div>
+                                Does the organization determine the requirements for the products and services?
+                            </div>
+
+                            <div class="process-item">
+                                <i class="fas fa-folder"></i> Supplier Review Process
+                            </div>
+
+                            <div class="process-item">
+                                <i class="fas fa-folder"></i> PO Issuance Process
+                            </div>
+                        </div>
+
+                        <div class="department-section">
+                            <div class="dept-header">
+                                <span>Quality Department</span>
+                                <span class="status-badge badge-compliant">All compliant</span>
+                            </div>
+                            <div class="process-item">
+                                <i class="fas fa-folder"></i> Review Process
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Conversation Panel -->
+                    <div class="conversation-panel">
+                        <div class="conversation-header">
+                            <h3>Q3: Has the organization determined the external and internal issues relevant to the Purpose & strategic direction of its QMS?</h3>
+                            <div style="display: flex; gap: 15px; margin-top: 10px;">
+                                <div class="status-badge badge-pending">In Discussion</div>
+                                <div><i class="fas fa-user-tie"></i> Assigned to: John Doe (Auditee)</div>
+                                <div><i class="fas fa-clock"></i> Last updated: Today, 10:45 AM</div>
+                            </div>
+                        </div>
+
+                        <div class="thread">
+                            <!-- Auditor Message -->
+                            <div class="message auditor-message">
+                                <div class="message-header">
+                                    <div class="message-sender auditor-sender">
+                                        <i class="fas fa-user-tie"></i> Auditor (Jane Smith)
+                                    </div>
+                                    <div class="message-time">Nov 28, 10:30 AM</div>
+                                </div>
+                                <div class="message-content">
+                                    <p>Can you please provide evidence that the organization has documented the determination of external and internal issues relevant to the QMS? This should include any SWOT analysis, PESTLE analysis, or similar documentation.</p>
+                                </div>
+                            </div>
+
+                            <!-- Auditee Message -->
+                            <div class="message auditee-message">
+                                <div class="message-header">
+                                    <div class="message-sender auditee-sender">
+                                        <i class="fas fa-user"></i> Auditee (John Doe)
+                                    </div>
+                                    <div class="message-time">Nov 28, 2:15 PM</div>
+                                </div>
+                                <div class="message-content">
+                                    <p>We have conducted a PESTLE analysis in Q2 2023. Here is the summary document:</p>
+                                    <div class="evidence-attachment">
+                                        <i class="fas fa-file-pdf"></i> PESTLE_Analysis_Q2_2023.pdf
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Auditor Follow-up -->
+                            <div class="message auditor-message">
+                                <div class="message-header">
+                                    <div class="message-sender auditor-sender">
+                                        <i class="fas fa-user-tie"></i> Auditor (Jane Smith)
+                                    </div>
+                                    <div class="message-time">Today, 9:15 AM</div>
+                                </div>
+                                <div class="message-content">
+                                    <p>Thank you for the document. I can see the PESTLE analysis covers external issues. Can you also provide documentation showing how internal issues (like organizational culture, resources, etc.) were determined and considered?</p>
+                                </div>
+                            </div>
+
+                            <!-- Auditee Response -->
+                            <div class="message auditee-message">
+                                <div class="message-header">
+                                    <div class="message-sender auditee-sender">
+                                        <i class="fas fa-user"></i> Auditee (John Doe)
+                                    </div>
+                                    <div class="message-time">Today, 10:45 AM</div>
+                                </div>
+                                <div class="message-content">
+                                    <p>Internal issues were documented during our strategic planning session. Here are the meeting minutes and the internal factors matrix:</p>
+                                    <div class="evidence-attachment">
+                                        <i class="fas fa-file-word"></i> Strategic_Planning_Minutes_Oct_2023.docx
+                                    </div>
+                                    <div class="evidence-attachment">
+                                        <i class="fas fa-file-excel"></i> Internal_Factors_Matrix.xlsx
+                                    </div>
+                                    <p style="margin-top: 10px;">These documents show how we identified and evaluated internal issues affecting our QMS.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 20px; padding-top: 15px; border-top: 1px solid #eee;">
+                            <div style="display: flex; gap: 10px;">
+                                <button style="padding: 10px 20px; background-color: var(--success); color: white; border: none; border-radius: 6px; cursor: pointer;">
+                                    <i class="fas fa-check"></i> Mark Compliant
+                                </button>
+                                <button style="padding: 10px 20px; background-color: var(--danger); color: white; border: none; border-radius: 6px; cursor: pointer;">
+                                    <i class="fas fa-times"></i> Mark Non-Compliant
+                                </button>
+                                <button style="padding: 10px 20px; background-color: #f8f9fa; border: 1px solid #ddd; border-radius: 6px; cursor: pointer;">
+                                    <i class="fas fa-comment"></i> Add Follow-up
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="tab_direction-4" role="tabpanel">
+                <div class="matrix-container">
+                    <div class="matrix-summary">
+                        <div class="summary-tile tile-questions">
+                            <div class="tile-label">Total Questions</div>
+                            <div class="tile-number">24</div>
+                            <div class="tile-subtext">Across 5 processes</div>
+                        </div>
+                        <div class="summary-tile tile-compliant">
+                            <div class="tile-label">Compliant</div>
+                            <div class="tile-number">14</div>
+                            <div class="tile-subtext">58% completion</div>
+                        </div>
+                        <div class="summary-tile tile-noncompliant">
+                            <div class="tile-label">Non-Compliant</div>
+                            <div class="tile-number">3</div>
+                            <div class="tile-subtext">Requires action</div>
+                        </div>
+                        <div class="summary-tile tile-pending">
+                            <div class="tile-label">Pending/In Discussion</div>
+                            <div class="tile-number">7</div>
+                            <div class="tile-subtext">Awaiting response</div>
+                        </div>
+                    </div>
+
+                    <div class="matrix-grid">
+                        <table class="matrix-table">
+                            <thead>
+                                <tr>
+                                    <th>Department</th>
+                                    <th>Process</th>
+                                    <th>Question</th>
+                                    <th>Status</th>
+                                    <th>Asked</th>
+                                    <th>Last Response</th>
+                                    <th>Evidence Provided</th>
+                                    <th>Resolved</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr onclick="switchTab(1)">
+                                    <td>Procurement</td>
+                                    <td>Purchase</td>
+                                    <td>Has the organization determined the external and internal issues...?</td>
+                                    <td class="status-cell">
+                                        <div class="status-badge badge-pending">In Discussion</div>
+                                    </td>
+                                    <td>Nov 28</td>
+                                    <td>Today</td>
+                                    <td><i class="fas fa-check" style="color: var(--success);"></i> Yes (3 files)</td>
+                                    <td><i class="fas fa-times" style="color: var(--gray);"></i></td>
+                                </tr>
+                                <tr>
+                                    <td>Procurement</td>
+                                    <td>Purchase</td>
+                                    <td>Has the organization determined and provided the resources...?</td>
+                                    <td class="status-cell">
+                                        <div class="status-badge badge-compliant">Compliant</div>
+                                    </td>
+                                    <td>Nov 25</td>
+                                    <td>Nov 27</td>
+                                    <td><i class="fas fa-check" style="color: var(--success);"></i> Yes (2 files)</td>
+                                    <td><i class="fas fa-check" style="color: var(--success);"></i> Nov 28</td>
+                                </tr>
+                                <tr>
+                                    <td>Procurement</td>
+                                    <td>Purchase</td>
+                                    <td>Does the organization determine the requirements for the products and services?</td>
+                                    <td class="status-cell">
+                                        <div class="status-badge badge-pending">Awaiting Response</div>
+                                    </td>
+                                    <td>Nov 29</td>
+                                    <td>-</td>
+                                    <td><i class="fas fa-times" style="color: var(--gray);"></i> No</td>
+                                    <td><i class="fas fa-times" style="color: var(--gray);"></i></td>
+                                </tr>
+                                <tr>
+                                    <td>Procurement</td>
+                                    <td>Supplier Review</td>
+                                    <td>Does the organization obtain customer feedback relating to products and services?</td>
+                                    <td class="status-cell">
+                                        <div class="status-badge badge-noncompliant">Non-Compliant</div>
+                                    </td>
+                                    <td>Nov 20</td>
+                                    <td>Nov 25</td>
+                                    <td><i class="fas fa-check" style="color: var(--success);"></i> Yes (1 file)</td>
+                                    <td><i class="fas fa-check" style="color: var(--danger);"></i> Nov 26</td>
+                                </tr>
+                                <tr>
+                                    <td>Quality</td>
+                                    <td>Review</td>
+                                    <td>Does the organization figure out what needs to be monitored and select methods?</td>
+                                    <td class="status-cell">
+                                        <div class="status-badge badge-compliant">Compliant</div>
+                                    </td>
+                                    <td>Nov 22</td>
+                                    <td>Nov 23</td>
+                                    <td><i class="fas fa-check" style="color: var(--success);"></i> Yes (4 files)</td>
+                                    <td><i class="fas fa-check" style="color: var(--success);"></i> Nov 24</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div style="margin-top: 25px; font-size: 14px; color: var(--gray);">
+                        <i class="fas fa-info-circle"></i> Click on any row to view the detailed conversation thread.
+                    </div>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="tab_direction-5" role="tabpanel">
+                <div class="kanban-container">
+                    <div class="kanban-board">
+                        <!-- Column 1: To Answer -->
+                        <div class="kanban-column">
+                            <div class="column-header">
+                                <div class="column-title">To Answer</div>
+                                <div class="column-count">4</div>
+                            </div>
+                            <div class="kanban-cards">
+                                <div class="kanban-card" onclick="switchTab(1)">
+                                    <div class="card-id">Q3-PUR-012</div>
+                                    <div class="card-question">Does the organization determine the requirements for the products and services?</div>
+                                    <div class="card-footer">
+                                        <div class="card-avatars">
+                                            <div class="avatar avatar-auditor">JS</div>
+                                        </div>
+                                        <div>Asked: Nov 29</div>
+                                    </div>
+                                </div>
+
+                                <div class="kanban-card">
+                                    <div class="card-id">Q5-SUP-003</div>
+                                    <div class="card-question">How are suppliers evaluated and approved?</div>
+                                    <div class="card-footer">
+                                        <div class="card-avatars">
+                                            <div class="avatar avatar-auditor">JS</div>
+                                        </div>
+                                        <div>Asked: Today</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Column 2: In Discussion -->
+                        <div class="kanban-column">
+                            <div class="column-header">
+                                <div class="column-title">In Discussion</div>
+                                <div class="column-count">3</div>
+                            </div>
+                            <div class="kanban-cards">
+                                <div class="kanban-card" style="border-left-color: var(--warning);" onclick="switchTab(1)">
+                                    <div class="card-id">Q1-PUR-001</div>
+                                    <div class="card-question">Has the organization determined the external and internal issues relevant to the Purpose & strategic direction of its QMS?</div>
+                                    <div class="card-footer">
+                                        <div class="card-avatars">
+                                            <div class="avatar avatar-auditor">JS</div>
+                                            <div class="avatar avatar-auditee">JD</div>
+                                        </div>
+                                        <div>Updated: 10:45 AM</div>
+                                    </div>
+                                </div>
+
+                                <div class="kanban-card" style="border-left-color: var(--warning);">
+                                    <div class="card-id">Q7-PUR-018</div>
+                                    <div class="card-question">How are purchase orders verified before issuance?</div>
+                                    <div class="card-footer">
+                                        <div class="card-avatars">
+                                            <div class="avatar avatar-auditor">JS</div>
+                                            <div class="avatar avatar-auditee">JD</div>
+                                        </div>
+                                        <div>Updated: Nov 30</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Column 3: Awaiting Evidence -->
+                        <div class="kanban-column">
+                            <div class="column-header">
+                                <div class="column-title">Awaiting Evidence</div>
+                                <div class="column-count">2</div>
+                            </div>
+                            <div class="kanban-cards">
+                                <div class="kanban-card" style="border-left-color: var(--secondary);">
+                                    <div class="card-id">Q4-SUP-008</div>
+                                    <div class="card-question">What criteria are used for supplier performance monitoring?</div>
+                                    <div class="card-footer">
+                                        <div class="card-avatars">
+                                            <div class="avatar avatar-auditor">JS</div>
+                                        </div>
+                                        <div>Reminder sent: Today</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Column 4: Resolved (Compliant) -->
+                        <div class="kanban-column">
+                            <div class="column-header">
+                                <div class="column-title">Compliant</div>
+                                <div class="column-count">14</div>
+                            </div>
+                            <div class="kanban-cards">
+                                <div class="kanban-card" style="border-left-color: var(--success);">
+                                    <div class="card-id">Q2-PUR-005</div>
+                                    <div class="card-question">Has the organization determined and provided the resources needed for the QMS?</div>
+                                    <div class="card-footer">
+                                        <div class="card-avatars">
+                                            <div class="avatar avatar-auditor">JS</div>
+                                            <div class="avatar avatar-auditee">JD</div>
+                                        </div>
+                                        <div>Resolved: Nov 28</div>
+                                    </div>
+                                </div>
+
+                                <div class="kanban-card" style="border-left-color: var(--success);">
+                                    <div class="card-id">Q6-QLT-002</div>
+                                    <div class="card-question">Does the organization figure out what needs to be monitored and select methods?</div>
+                                    <div class="card-footer">
+                                        <div class="card-avatars">
+                                            <div class="avatar avatar-auditor">JS</div>
+                                            <div class="avatar avatar-auditee">MR</div>
+                                        </div>
+                                        <div>Resolved: Nov 24</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Column 5: Resolved (Non-Compliant) -->
+                        <div class="kanban-column">
+                            <div class="column-header">
+                                <div class="column-title">Non-Compliant</div>
+                                <div class="column-count">3</div>
+                            </div>
+                            <div class="kanban-cards">
+                                <div class="kanban-card" style="border-left-color: var(--danger);">
+                                    <div class="card-id">Q8-SUP-011</div>
+                                    <div class="card-question">Does the organization obtain customer feedback relating to products and services including customer complaint?</div>
+                                    <div class="card-footer">
+                                        <div class="card-avatars">
+                                            <div class="avatar avatar-auditor">JS</div>
+                                            <div class="avatar avatar-auditee">JD</div>
+                                        </div>
+                                        <div>Resolved: Nov 26</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 20px; font-size: 14px; color: var(--gray);">
+                        <i class="fas fa-info-circle"></i> Drag cards between columns or click to view details. This view helps visualize workflow progress.
+                    </div>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="tab_direction-6" role="tabpanel">
+                <div class="charts-container">
+                    <div class="charts-header">
+                        <h2>Audit Analytics Dashboard</h2>
+                        <p style="color: var(--gray);">Visual insights into audit performance, compliance trends, and conversation metrics</p>
+                    </div>
+
+                    <!-- Charts Grid -->
+                    <div class="charts-grid">
+                        <div class="chart-card">
+                            <h3><i class="fas fa-chart-pie"></i> Compliance Distribution</h3>
+                            <div id="complianceChart" class="chart-container"></div>
+                        </div>
+
+                        <div class="chart-card">
+                            <h3><i class="fas fa-chart-line"></i> Resolution Timeline</h3>
+                            <div id="timelineChart" class="chart-container"></div>
+                        </div>
+
+                        <div class="chart-card">
+                            <h3><i class="fas fa-chart-bar"></i> Department Performance</h3>
+                            <div id="departmentChart" class="chart-container"></div>
+                        </div>
+
+                        <div class="chart-card">
+                            <h3><i class="fas fa-exchange-alt"></i> Response Time Analysis</h3>
+                            <div id="responseChart" class="chart-container"></div>
+                        </div>
+                    </div>
+
+                    <!-- Metrics Grid -->
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <i class="fas fa-clock" style="color: var(--primary); font-size: 20px;"></i>
+                            <div class="metric-value">2.4</div>
+                            <div class="metric-label">Avg. Response Time (Days)</div>
+                            <div class="metric-trend trend-down">↓ 0.5 days from last audit</div>
+                        </div>
+
+                        <div class="metric-card">
+                            <i class="fas fa-comments" style="color: var(--primary); font-size: 20px;"></i>
+                            <div class="metric-value">3.2</div>
+                            <div class="metric-label">Avg. Exchanges per Question</div>
+                            <div class="metric-trend trend-up">↑ 0.8 from last audit</div>
+                        </div>
+
+                        <div class="metric-card">
+                            <i class="fas fa-file-upload" style="color: var(--primary); font-size: 20px;"></i>
+                            <div class="metric-value">47</div>
+                            <div class="metric-label">Evidence Files Submitted</div>
+                            <div class="metric-trend trend-up">↑ 12 from last audit</div>
+                        </div>
+
+                        <div class="metric-card">
+                            <i class="fas fa-calendar-check" style="color: var(--primary); font-size: 20px;"></i>
+                            <div class="metric-value">68%</div>
+                            <div class="metric-label">On-Time Completion</div>
+                            <div class="metric-trend trend-down">↓ 5% from last audit</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+   
+
+    }
+}
+else
+{
+    <div class="row">
+        <div class="col-lg-12">
+
+
+            <div id="pieChart"></div>
+
+        </div>
+
+    </div>
+    <script type="text/javascript">
+       var options41 = {
+          series: @Html.Raw(AuditCount),
+          chart: {
+          height: 350,
+          type: 'pie',
+        },
+         title: {
+          text: "Overall Compliance"
+        },
+        labels: @Html.Raw(ByAuditData),
+        responsive: [{
+         breakpoint: 400,
+          options: {
+            chart: {
+              width: 300
+            },
+            legend: {
+              position: 'right'
+            }
+          }
+        }]
+        };
+
+        var chart41 = new ApexCharts(document.querySelector("#pieChart"), options41);
+        chart41.render();
+            function drawChart1() {
+
+              
+
+        }
+        $(window).resize(function () {
+            drawChart1();
+
+
+        });
+        $(document).on('shown.bs.modal', function (e) {
+            drawChart1();
+        });
+
+    </script>
+}

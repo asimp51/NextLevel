@@ -58,7 +58,7 @@
         });
 
         $(document).on('click focus', '#RiskList td .AIbutton', function (e) {
-            r;
+           
             //   abp.ui.setBusy();
             var id = this.id;
             var rowId = this.dataset.row;
@@ -67,7 +67,7 @@
             var inherent = $("#i" + id).text();
             var residual = $("#r" + id).text();
             var trend = $("#t" + id + "> i").attr("class");
-            var control = $("#c" + id + "> div:nth-child(1)").text();
+            var control =  $("#c" + id + " span").text();;
             var task = $("#t" + id + "> span").text();
 
             _viewRiskSummaryModal.open({ Activity: activity, Hazard: hazard, Rating: residual });
@@ -86,7 +86,7 @@
         function startEventSource(activity, hazard, inherent, residual, trend, control, task) {
             var source = new EventSource(abp.appPath + "App/Risks/GetSummary?Activity=" + activity + "&Hazard=" + hazard + "&Inherent=" + inherent + "&Residual=" + residual + "&Trend=" + trend + "&Control=" + control + "&Task=" + task);
             source.onmessage = function (event) {
-                r;
+                
                 if (event.data == "lengthC" || event.data == 'lengthC' || event.data == "stopC" || event.data == 'stopC') {
                     source.close(); // stop retry  
                 }
@@ -569,21 +569,20 @@
                     var effectivenessText = '';
                     var effectivenessClass = '';
 
-                    // 4-level system: 4=Strong, 3=Moderate, 2=Weak, 1=Ineffective, 0=Not Evaluated
-                    switch (parseInt(effectiveness)) {
-                        case 4:
+                    switch (effectiveness) {
+                        case 'Strong':
                             effectivenessText = 'Strong';
                             effectivenessClass = 'badge-success';
                             break;
-                        case 3:
+                        case 'Moderate':
                             effectivenessText = 'Moderate';
                             effectivenessClass = 'badge-warning';
                             break;
-                        case 2:
+                        case 'Weak':
                             effectivenessText = 'Weak';
                             effectivenessClass = 'badge-orange';
                             break;
-                        case 1:
+                        case 'Ineffective':
                             effectivenessText = 'Ineffective';
                             effectivenessClass = 'badge-danger';
                             break;
@@ -591,7 +590,6 @@
                             effectivenessText = 'Not Evaluated';
                             effectivenessClass = 'badge-secondary';
                     }
-
                     $row.append($("<td/>", {
                         id: "c" + hazard.id
                     }).html('<span class="badge1 ' + effectivenessClass + '" style="white-space: nowrap; padding: 0.4rem 0.6rem;">' + effectivenessText + '</span>'));

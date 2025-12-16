@@ -31,6 +31,6 @@ public List<AuditFindingOrganizationUnitLookupTableDto> AuditFindingOrganization
         public List<AuditFindingOrganizationUnitLookupTableDto> Department { get; set; }
 
         public List<AuditFindingOrganizationUnitLookupTableDto> AuditCriteria { get; set; }
-        public bool IsEditMode => AuditFinding.Id.HasValue;
+        public bool IsEditMode => AuditFinding.Id.HasValue || !string.IsNullOrEmpty(AuditFinding.FindingGuid);
     }
 }

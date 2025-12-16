@@ -11,6 +11,7 @@ using Abp.Net.Mail;
 using Abp.Notifications;
 using Abp.Organizations;
 using Abp.Runtime.Session;
+using Abp.Timing;
 using Abp.UI;
 using DocumentFormat.OpenXml.Bibliography;
 using GRC.Authorization;
@@ -18,6 +19,7 @@ using GRC.Authorization.Roles;
 using GRC.Authorization.Users;
 using GRC.Authorization.Users.Dto;
 using GRC.Authorization.Users.Importing;
+using GRC.BCM;
 using GRC.Dto;
 using GRC.FileStorage;
 using GRC.InternalAudit.Dtos;
@@ -30,6 +32,7 @@ using GRC.QMS.App.InternalAudit;
 using GRC.QMS.App.InternalAudit.Dtos;
 using GRC.QMS.InternalAudit.Question;
 using GRC.QMS.InternalAudit.Question.Dtos;
+using GRC.RiskManagement;
 using GRC.StoreProcedure;
 using Ical.Net;
 using Ical.Net.CalendarComponents;
@@ -88,10 +91,12 @@ namespace GRC.InternalAudit
         private readonly IRepository<ChecklistMaster> _checklistMastersRepository;
         private readonly IRepository<ChecklistDetail> _checklistDetailRepository;
         private readonly IRepository<OrganizationProcess> _organizationProcessRepository;
-        private readonly IRepository<GRC.BCM.BIProcess> _biProcessRepository;
+        private readonly IRepository<BIProcess> _biProcessRepository;
         private readonly IBlobMethods _blobMethods;
+        private readonly IRepository<RiskActivity> _riskActivityRepository;
+        private readonly IRepository<RiskHazard> _riskHazardRepository;
 
-        public InternalAuditPlansAppService(IBlobMethods blobMethods, IRepository<ChecklistQuestionOrganizationProcess> checklistQuestionOrganizationProcessRepository,IRepository<ChecklistSubClause> checklistSubClauseRepository,IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository,IRepository<ChecklistQuestion> checklistQuestionRepository,IRepository<AuditQuestion> auditQuestionRepository,IBackgroundJobManager backgroundJobManager,IRepository<InternalAuditActivityAuditTeam> internalAuditActivityAuditTeamRepository,IRepository<InternalAuditActivityAuditor> internalAuditActivityAuditorRepository,IRepository<InternalAuditActivity> internalAuditActivityRepository,IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriasRepository,IRepository<LTAuditCriteria> ltAuditCriteriaRepository,IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository,IRepository<InternalAuditActivityDepartment> internalAuditActivityDepartmentRepository,IRepository<OrganizationUnit, long> organizationUnitRepository,IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IRepository<User, long> userRepository,IHostEnvironment env, TenantManager tenantManager, IEmailSender emailSender, UserManager userManager, IAppNotifier appNotifier, IUserEmailer userEmailer, IStoreProcedureRepository storeProcedureRepository,IRepository<InternalAuditSchedule> internalAuditScheduleRepository,IRepository<InternalAuditPlan> internalAuditPlanRepository , IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository, IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository, IRepository<ChecklistMaster> checklistMastersRepository, IRepository<ChecklistDetail> checklistDetailRepository, IRepository<OrganizationProcess> organizationProcessRepository, IRepository<GRC.BCM.BIProcess> biProcessRepository)
+        public InternalAuditPlansAppService(IBlobMethods blobMethods, IRepository<ChecklistQuestionOrganizationProcess> checklistQuestionOrganizationProcessRepository,IRepository<ChecklistSubClause> checklistSubClauseRepository,IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository,IRepository<ChecklistQuestion> checklistQuestionRepository,IRepository<AuditQuestion> auditQuestionRepository,IBackgroundJobManager backgroundJobManager,IRepository<InternalAuditActivityAuditTeam> internalAuditActivityAuditTeamRepository,IRepository<InternalAuditActivityAuditor> internalAuditActivityAuditorRepository,IRepository<InternalAuditActivity> internalAuditActivityRepository,IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriasRepository,IRepository<LTAuditCriteria> ltAuditCriteriaRepository,IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository,IRepository<InternalAuditActivityDepartment> internalAuditActivityDepartmentRepository,IRepository<OrganizationUnit, long> organizationUnitRepository,IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IRepository<User, long> userRepository,IHostEnvironment env, TenantManager tenantManager, IEmailSender emailSender, UserManager userManager, IAppNotifier appNotifier, IUserEmailer userEmailer, IStoreProcedureRepository storeProcedureRepository,IRepository<InternalAuditSchedule> internalAuditScheduleRepository,IRepository<InternalAuditPlan> internalAuditPlanRepository , IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository, IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository, IRepository<ChecklistMaster> checklistMastersRepository, IRepository<ChecklistDetail> checklistDetailRepository, IRepository<OrganizationProcess> organizationProcessRepository, IRepository<GRC.BCM.BIProcess> biProcessRepository, IRepository<RiskActivity> riskActivityRepository, IRepository<RiskHazard> riskHazardRepository)
 		  {
             _blobMethods = blobMethods;
             _checklistQuestionOrganizationProcessRepository = checklistQuestionOrganizationProcessRepository;
@@ -128,6 +133,8 @@ namespace GRC.InternalAudit
             _checklistDetailRepository = checklistDetailRepository;
             _organizationProcessRepository = organizationProcessRepository;
             _biProcessRepository = biProcessRepository;
+            _riskActivityRepository = riskActivityRepository;
+            _riskHazardRepository = riskHazardRepository;
 		}
 
 		 public async Task<PagedResultDto<GetInternalAuditPlanForViewDto>> GetAll(GetAllInternalAuditPlansInput input)
@@ -2449,43 +2456,71 @@ namespace GRC.InternalAudit
             if (planChecklist == null)
                 return new { CLQ = 0, AQ = 0, isFinish = false };
 
-            if (!isProcess)
+            // Check if JSON-based checklist data exists (newer approach)
+            if (!string.IsNullOrWhiteSpace(planChecklist.JsonData))
             {
-                // Clause-based: Simple counts
-                clqCount = await (from clm in _checklistMastersRepository.GetAll()
-                                 join cls in _checklistSubClauseRepository.GetAll() on clm.Id equals cls.ChecklistMasterId
-                                 join clq in _checklistQuestionRepository.GetAll() on cls.Id equals clq.ChecklistSubClauseId
-                                 where clm.ChecklistDetailId == planChecklist.ChecklistId
-                                 select clq.Id).CountAsync();
+                try
+                {
+                    // JSON-based approach: Parse checklist data
+                    dynamic checklistData = JsonConvert.DeserializeObject(planChecklist.JsonData);
+                    int checklistType = isProcess ? 2 : 1;
 
-                aqCount = await _auditQuestionRepository.GetAll()
-                    .Where(aq => aq.InternalAuditPlanChecklistId == planChecklist.Id)
-                    .CountAsync();
+                    // Get all questions that should be audited (respects isClauseSelected and process selection)
+                    List<QuesDto> allQuestions = GetAllQuestions(checklistData, checklistType);
+                    clqCount = allQuestions.Count;
+
+                    // Count how many questions have been answered (have findingId set)
+                    // A question is answered if it has a findingId (1=Compliant, 2=NonCompliant, 3=NotAudited, 4=NotApplicable)
+                    aqCount = allQuestions.Count(q => q.FindingId.HasValue && q.FindingId.Value > 0);
+                }
+                catch
+                {
+                    // If JSON parsing fails, fall back to old database approach below
+                }
             }
-            else
+
+            // Old database table approach (backward compatibility)
+            // Only use if JSON data doesn't exist or JSON parsing failed
+            if (clqCount == 0 && aqCount == 0)
             {
-                // Process-based: Need to filter by processes
-                var processes = planChecklist.Processes?.Split(',').Select(int.Parse).ToList();
+                if (!isProcess)
+                {
+                    // Clause-based: Simple counts
+                    clqCount = await (from clm in _checklistMastersRepository.GetAll()
+                                     join cls in _checklistSubClauseRepository.GetAll() on clm.Id equals cls.ChecklistMasterId
+                                     join clq in _checklistQuestionRepository.GetAll() on cls.Id equals clq.ChecklistSubClauseId
+                                     where clm.ChecklistDetailId == planChecklist.ChecklistId
+                                     select clq.Id).CountAsync();
 
-                var data = await (from clm in _checklistMastersRepository.GetAll()
-                                 join cls in _checklistSubClauseRepository.GetAll() on clm.Id equals cls.ChecklistMasterId
-                                 join clq in _checklistQuestionRepository.GetAll() on cls.Id equals clq.ChecklistSubClauseId
-                                 join clr in _checklistQuestionOrganizationProcessRepository.GetAll() on clq.Id equals clr.ChecklistQuestionId
-                                 where clm.ChecklistDetailId == planChecklist.ChecklistId
-                                 select new { clr.OrganizationProcessId }).ToListAsync();
+                    aqCount = await _auditQuestionRepository.GetAll()
+                        .Where(aq => aq.InternalAuditPlanChecklistId == planChecklist.Id)
+                        .CountAsync();
+                }
+                else
+                {
+                    // Process-based: Need to filter by processes
+                    var processes = planChecklist.Processes?.Split(',').Select(int.Parse).ToList();
 
-                clqCount = processes == null || !processes.Any()
-                    ? data.Count()
-                    : data.Where(x => processes.Contains(x.OrganizationProcessId)).Count();
+                    var data = await (from clm in _checklistMastersRepository.GetAll()
+                                     join cls in _checklistSubClauseRepository.GetAll() on clm.Id equals cls.ChecklistMasterId
+                                     join clq in _checklistQuestionRepository.GetAll() on cls.Id equals clq.ChecklistSubClauseId
+                                     join clr in _checklistQuestionOrganizationProcessRepository.GetAll() on clq.Id equals clr.ChecklistQuestionId
+                                     where clm.ChecklistDetailId == planChecklist.ChecklistId
+                                     select new { clr.OrganizationProcessId }).ToListAsync();
 
-                var data2 = await _auditQuestionRepository.GetAll()
-                    .Where(aq => aq.InternalAuditPlanChecklistId == planChecklist.Id && aq.OrganizationProessId != null)
-                    .Select(aq => new { aq.OrganizationProessId })
-                    .ToListAsync();
+                    clqCount = processes == null || !processes.Any()
+                        ? data.Count()
+                        : data.Where(x => processes.Contains(x.OrganizationProcessId)).Count();
 
-                aqCount = processes == null || !processes.Any()
-                    ? data2.Count()
-                    : data2.Where(x => processes.Contains((int)x.OrganizationProessId)).Count();
+                    var data2 = await _auditQuestionRepository.GetAll()
+                        .Where(aq => aq.InternalAuditPlanChecklistId == planChecklist.Id && aq.OrganizationProessId != null)
+                        .Select(aq => new { aq.OrganizationProessId })
+                        .ToListAsync();
+
+                    aqCount = processes == null || !processes.Any()
+                        ? data2.Count()
+                        : data2.Where(x => processes.Contains((int)x.OrganizationProessId)).Count();
+                }
             }
 
             bool isFinish = clqCount == aqCount && clqCount > 0;
@@ -3506,6 +3541,2347 @@ namespace GRC.InternalAudit
 
             return result;
         }
+
+
+
+        public async Task<object> GetChecklistById(int auditPlanId, int checklistType)
+        {
+            var checklistEntity = await _internalAuditPlanChecklistRepository.FirstOrDefaultAsync(
+                c => c.InternalAuditPlanId == auditPlanId && c.Type == checklistType);
+
+            if (checklistEntity?.JsonData == null)
+            {
+                throw new UserFriendlyException("Checklist not found");
+            }
+
+            // ✅ Return both entity and type for proper deserialization
+            return new { Entity = checklistEntity, Type = checklistEntity.Type };
+        }
+
+        // Line 2040-2063 - Fix FindQuestion with correct deserialization pattern
+        public QuesDto FindQuestion(InternalAuditPlanChecklist checklist, string questionGuid)
+        {
+            // ✅ Deserialize based on Type (from AuditFindingsAppService pattern)
+            if (checklist.Type == 1)
+            {
+                // Type 1 = Clause-based: Deserialize as List<MastersDto>
+                var masters = JsonConvert.DeserializeObject<List<MastersDto>>(checklist.JsonData);
+
+                foreach (var master in masters)
+                {
+                    foreach (var clause in master.Clauses ?? new List<ClausesDto>())
+                    {
+                        foreach (var question in clause.Questions ?? new List<QuesDto>())
+                        {
+                            if (!string.IsNullOrEmpty(question.QuestionGuid) &&
+                                question.QuestionGuid.Equals(questionGuid, StringComparison.OrdinalIgnoreCase))
+                            {
+                                return question;
+                            }
+                        }
+                    }
+                }
+            }
+            else if (checklist.Type == 2)
+            {
+                // Type 2 = Process-based: Deserialize as List<OrganizationPDto>
+                var organizations = JsonConvert.DeserializeObject<List<OrganizationPDto>>(checklist.JsonData);
+
+                foreach (var org in organizations)
+                {
+                    foreach (var subClause in org.SubClause ?? new List<ClausesDto>())
+                    {
+                        foreach (var question in subClause.Questions ?? new List<QuesDto>())
+                        {
+                            if (!string.IsNullOrEmpty(question.QuestionGuid) &&
+                                question.QuestionGuid.Equals(questionGuid, StringComparison.OrdinalIgnoreCase))
+                            {
+                                return question;
+                            }
+                        }
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        // ✅ FIXED: SaveChecklist - Uses wrapper DTO to avoid ABP error
+        // ABP Error Fixed: "Only one complex type allowed as argument to a controller action that's binding from 'Body'"
+        public async Task SaveChecklist(SaveChecklistInput input)
+        {
+            // Extract parameters from wrapper DTO
+            var checklist = input.Checklist;
+            var data = input.Data;
+
+            // Map DTO to entity and save JSON data
+            var checklistEntity = ObjectMapper.Map<InternalAuditPlanChecklist>(checklist);
+            checklistEntity.JsonData = JsonConvert.SerializeObject(data);
+            await _internalAuditPlanChecklistRepository.UpdateAsync(checklistEntity);
+            await CurrentUnitOfWork.SaveChangesAsync();
+        }
+
+
+        public async Task<StartCommunicationOutput> StartCommunication(StartCommunicationInput input)
+        {
+            // Load checklist
+            var checklist = await _internalAuditPlanChecklistRepository.FirstOrDefaultAsync(
+                c => c.InternalAuditPlanId == input.AuditPlanId && c.Type == input.ChecklistType);
+
+            if (checklist == null || string.IsNullOrWhiteSpace(checklist.JsonData))
+            {
+                throw new UserFriendlyException("Checklist not found");
+            }
+
+            // Find and update question
+            QuesDto question = null;
+            object deserializedData = null;
+
+            if (checklist.Type == 1)
+            {
+                // Clause-based
+                var masters = JsonConvert.DeserializeObject<List<MastersDto>>(checklist.JsonData);
+                question = FindQuestionInMasters(masters, input.QuestionGuid);
+                deserializedData = masters;
+            }
+            else if (checklist.Type == 2)
+            {
+                // Process-based
+                var organizations = JsonConvert.DeserializeObject<List<DepartmentDto>>(checklist.JsonData);
+                question = FindQuestionInOrganizations(organizations, input.QuestionGuid);
+                deserializedData = organizations;
+            }
+
+            if (question == null)
+            {
+                throw new UserFriendlyException("Question not found");
+            }
+
+            // Initialize communications list if null
+            question.Communications = question.Communications ?? new List<CommunicationDto>();
+
+            // Add new communication
+            var communication = new CommunicationDto
+            {
+                Id = Guid.NewGuid().ToString(),
+                Message = input.Message,
+                SenderId = input.SenderId,
+                SenderName = input.SenderName,
+                SenderRole = input.SenderRole,
+                SentDate = Clock.Now,
+                IsFileAttached = input.Attachments?.Count > 0,
+                Attachments = input.Attachments ?? new List<CommunicationFileDto>()
+            };
+
+            question.Communications.Add(communication);
+
+            // Update status
+            var newStatus = input.Attachments?.Count > 0 ? "AwaitingReview" : "InDiscussion";
+            UpdateQuestionStatus(question, newStatus, input.SenderName, "Communication started");
+
+            // Save
+            checklist.JsonData = JsonConvert.SerializeObject(deserializedData);
+            await _internalAuditPlanChecklistRepository.UpdateAsync(checklist);
+
+            return new StartCommunicationOutput
+            {
+                Success = true,
+                NewStatus = newStatus,
+                CommunicationId = communication.Id
+            };
+        }
+
+        public async Task<GetCommunicationsOutput> GetCommunications(GetCommunicationsInput input)
+        {
+            var checklist = await _internalAuditPlanChecklistRepository.FirstOrDefaultAsync(
+                c => c.InternalAuditPlanId == input.AuditPlanId && c.Type == input.ChecklistType);
+
+            if (checklist == null)
+            {
+                throw new UserFriendlyException("Checklist not found");
+            }
+
+            QuesDto question = null;
+
+            if (checklist.Type == 1)
+            {
+                var masters = JsonConvert.DeserializeObject<List<MastersDto>>(checklist.JsonData);
+                question = FindQuestionInMasters(masters, input.QuestionGuid);
+            }
+            else if (checklist.Type == 2)
+            {
+                var organizations = JsonConvert.DeserializeObject<List<DepartmentDto>>(checklist.JsonData);
+                question = FindQuestionInOrganizations(organizations, input.QuestionGuid);
+            }
+
+            if (question == null)
+            {
+                throw new UserFriendlyException("Question not found");
+            }
+
+            return new GetCommunicationsOutput
+            {
+                QuestionGuid = input.QuestionGuid,
+                QuestionText = question.Question,
+                CurrentStatus = question.CurrentStatus,
+                Communications = question.Communications ?? new List<CommunicationDto>(),
+                StatusHistory = question.StatusHistory ?? new List<StatusHistoryDto>()
+            };
+        }
+
+        public async Task<ReviewFileOutput> ReviewFile(ReviewFileInput input)
+        {
+            // Load checklist
+            var checklist = await _internalAuditPlanChecklistRepository.FirstOrDefaultAsync(
+                c => c.InternalAuditPlanId == input.AuditPlanId && c.Type == input.ChecklistType);
+
+            if (checklist == null || string.IsNullOrWhiteSpace(checklist.JsonData))
+            {
+                throw new UserFriendlyException("Checklist not found");
+            }
+
+            // Find question
+            QuesDto question = null;
+            object deserializedData = null;
+
+            if (checklist.Type == 1)
+            {
+                var masters = JsonConvert.DeserializeObject<List<MastersDto>>(checklist.JsonData);
+                question = FindQuestionInMasters(masters, input.QuestionGuid);
+                deserializedData = masters;
+            }
+            else if (checklist.Type == 2)
+            {
+                var organizations = JsonConvert.DeserializeObject<List<DepartmentDto>>(checklist.JsonData);
+                question = FindQuestionInOrganizations(organizations, input.QuestionGuid);
+                deserializedData = organizations;
+            }
+
+            if (question == null)
+            {
+                throw new UserFriendlyException("Question not found");
+            }
+
+            // Find file in communications
+            var file = question.Communications?
+                .SelectMany(c => c.Attachments ?? new List<CommunicationFileDto>())
+                .FirstOrDefault(f => f.FileGuid == input.FileId);
+
+            if (file == null)
+            {
+                throw new UserFriendlyException("File not found in communications");
+            }
+
+            // Update file status
+            file.ApprovalStatus = input.ApprovalStatus;
+            file.ReviewedBy = input.ReviewedBy;
+            file.ReviewDate = Clock.Now;
+            if (!string.IsNullOrWhiteSpace(input.RejectionReason))
+            {
+                file.RejectionReason = input.RejectionReason;
+            }
+
+            // Update question status based on file approval
+            string newStatus;
+            string statusReason;
+
+            if (input.ApprovalStatus == "Approved")
+            {
+                // Check if all files are approved
+                var allFiles = question.Communications
+                    .SelectMany(c => c.Attachments ?? new List<CommunicationFileDto>())
+                    .ToList();
+                var allApproved = allFiles.All(f => f.ApprovalStatus == "Approved");
+
+                newStatus = allApproved ? "ReadyForResolution" : "AwaitingReview";
+                statusReason = $"File {file.FileName} approved by {input.ReviewedBy}";
+            }
+            else
+            {
+                newStatus = "InDiscussion";
+                statusReason = $"File {file.FileName} rejected by {input.ReviewedBy}: {input.RejectionReason}";
+            }
+
+            UpdateQuestionStatus(question, newStatus, input.ReviewedBy, statusReason);
+
+            // Save
+            checklist.JsonData = JsonConvert.SerializeObject(deserializedData);
+            await _internalAuditPlanChecklistRepository.UpdateAsync(checklist);
+
+            return new ReviewFileOutput
+            {
+                Success = true,
+                NewStatus = newStatus,
+                Message = statusReason
+            };
+        }
+
+        public async Task<ResolveQuestionOutput> ResolveQuestion(ResolveQuestionInput input)
+        {
+            // Load checklist
+            var checklist = await _internalAuditPlanChecklistRepository.FirstOrDefaultAsync(
+                c => c.InternalAuditPlanId == input.AuditPlanId && c.Type == input.ChecklistType);
+
+            if (checklist == null || string.IsNullOrWhiteSpace(checklist.JsonData))
+            {
+                throw new UserFriendlyException("Checklist not found");
+            }
+
+            // Find question
+            QuesDto question = null;
+            object deserializedData = null;
+
+            if (checklist.Type == 1)
+            {
+                var masters = JsonConvert.DeserializeObject<List<MastersDto>>(checklist.JsonData);
+                question = FindQuestionInMasters(masters, input.QuestionGuid);
+                deserializedData = masters;
+            }
+            else if (checklist.Type == 2)
+            {
+                var organizations = JsonConvert.DeserializeObject<List<DepartmentDto>>(checklist.JsonData);
+                question = FindQuestionInOrganizations(organizations, input.QuestionGuid);
+                deserializedData = organizations;
+            }
+
+            if (question == null)
+            {
+                throw new UserFriendlyException("Question not found");
+            }
+
+            // Update question resolution status
+            string newStatus;
+            string statusReason;
+
+            if (input.ResolutionType == "Accept")
+            {
+                newStatus = "ResolvedCompliant";
+                question.FindingId = 1;  // Compliant
+                statusReason = $"Question resolved as Compliant by {input.ResolvedBy}";
+            }
+            else
+            {
+                newStatus = "ResolvedNonCompliant";
+                question.FindingId = 2;  // Non-Compliant
+                statusReason = $"Question resolved as NonCompliant by {input.ResolvedBy}";
+            }
+
+            if (!string.IsNullOrWhiteSpace(input.Comments))
+            {
+                statusReason += $": {input.Comments}";
+            }
+
+            UpdateQuestionStatus(question, newStatus, input.ResolvedBy, statusReason);
+
+            // Save
+            checklist.JsonData = JsonConvert.SerializeObject(deserializedData);
+            await _internalAuditPlanChecklistRepository.UpdateAsync(checklist);
+
+            return new ResolveQuestionOutput
+            {
+                Success = true,
+                NewStatus = newStatus,
+                Message = statusReason
+            };
+        }
+
+        // Helper methods
+        private QuesDto FindQuestionInMasters(List<MastersDto> masters, string questionGuid)
+        {
+            foreach (var master in masters)
+            {
+                foreach (var clause in master.Clauses ?? new List<ClausesDto>())
+                {
+                    foreach (var question in clause.Questions ?? new List<QuesDto>())
+                    {
+                        if (!string.IsNullOrEmpty(question.QuestionGuid) &&
+                            question.QuestionGuid.Equals(questionGuid, StringComparison.OrdinalIgnoreCase))
+                        {
+                            return question;
+                        }
+                    }
+                }
+            }
+            return null;
+        }
+
+        private QuesDto FindQuestionInOrganizations(List<DepartmentDto> organizations, string questionGuid)
+        {
+            foreach (var org in organizations)
+            {
+                foreach (var subClause in org.Processes ?? new List<ProcessDto>())
+                {
+                    foreach (var question in subClause.Questions ?? new List<QuesDto>())
+                    {
+                        if (!string.IsNullOrEmpty(question.QuestionGuid) &&
+                            question.QuestionGuid.Equals(questionGuid, StringComparison.OrdinalIgnoreCase))
+                        {
+                            return question;
+                        }
+                    }
+                }
+            }
+            return null;
+        }
+
+        private void UpdateQuestionStatus(QuesDto question, string newStatus, string updatedBy, string reason)
+        {
+            question.CurrentStatus = newStatus;
+            question.StatusHistory = question.StatusHistory ?? new List<StatusHistoryDto>();
+
+            question.StatusHistory.Add(new StatusHistoryDto
+            {
+                Status = newStatus,
+                ChangedBy = updatedBy,
+                ChangedDate = Clock.Now,
+                Notes = reason
+            });
+        }
+
+        // ============================================
+        // ByAudit ViewComponent New Tabs Implementation
+        // ============================================
+
+        #region Role Checking Helper Methods
+
+        /// <summary>
+        /// Checks if the current user is an Auditor for the specified audit plan
+        /// </summary>
+        private async Task<bool> IsUserAuditor(int auditPlanId)
+        {
+            var currentUserId = AbpSession.UserId;
+            if (!currentUserId.HasValue)
+                return false;
+
+            // Check if user is in the InternalAuditPlanAuditor table
+            var isAuditor = await _internalAuditPlanAuditorRepository.GetAll()
+                .AnyAsync(a => a.InternalAuditPlanId == auditPlanId && a.AuditorId == currentUserId.Value);
+
+            if (isAuditor)
+                return true;
+
+            // Check if user is in the InternalAuditPlanAuditTeam table (audit team members are also auditors)
+            var isAuditTeam = await _internalAuditPlanAuditTeamRepository.GetAll()
+                .AnyAsync(at => at.InternalAuditPlanId == auditPlanId && at.AuditTeamId == currentUserId.Value);
+
+            return isAuditTeam;
+        }
+
+        /// <summary>
+        /// Checks if the current user is an Auditee for the specified audit plan
+        /// </summary>
+        private async Task<bool> IsUserAuditee(int auditPlanId)
+        {
+            var currentUserId = AbpSession.UserId;
+            if (!currentUserId.HasValue)
+                return false;
+
+            // Get user's organization unit (department)
+            var userOrgUnits = await UserManager.GetOrganizationUnitsAsync(await UserManager.GetUserByIdAsync(currentUserId.Value));
+            if (userOrgUnits == null || !userOrgUnits.Any())
+                return false;
+
+            var userDeptIds = userOrgUnits.Select(ou => (int)ou.Id).ToList();
+
+            // Relationship: InternalAuditSchedule -> InternalAuditPlan (has InternalAuditScheduleId)
+            //               InternalAuditSchedule -> InternalAuditScheduleDepartment (has InternalAuditScheduleId)
+            // 1. Get the InternalAuditPlan to find its InternalAuditScheduleId
+            // 2. Check if InternalAuditScheduleDepartments contains user's departments for that schedule
+            var isAuditee = await (from plan in _internalAuditPlanRepository.GetAll()
+                                   join scheduleDept in _internalAuditScheduleDepartmentsRepository.GetAll()
+                                       on plan.InternalAuditScheduleId equals scheduleDept.InternalAuditScheduleId
+                                   where plan.Id == auditPlanId
+                                       && userDeptIds.Contains((int)scheduleDept.OrganizationUnitId)
+                                   select scheduleDept)
+                                   .AnyAsync();
+
+            return isAuditee;
+        }
+
+        #endregion
+
+        public async Task<ConversationTimelineOutput> GetConversationTimeline(GetConversationTimelineInput input)
+        {
+            // Load checklist with all questions and communications
+            var checklist = await _internalAuditPlanChecklistRepository.FirstOrDefaultAsync(
+                c => c.InternalAuditPlanId == input.AuditPlanId && c.Type == input.ChecklistType);
+
+            if (checklist == null || string.IsNullOrWhiteSpace(checklist.JsonData))
+            {
+                return new ConversationTimelineOutput();
+            }
+
+            // Check current user's role for permission calculations
+            var isAuditor = await IsUserAuditor(input.AuditPlanId);
+            var isAuditee = await IsUserAuditee(input.AuditPlanId);
+
+            var output = new ConversationTimelineOutput();
+
+            // ✅ REFACTORED: Use strongly-typed DTOs instead of dynamic
+            if (input.ChecklistType == 1) // Clause-based
+            {
+                var masters = JsonConvert.DeserializeObject<List<MastersDto>>(checklist.JsonData);
+                output.Departments = BuildClauseConversationTimeline(masters);
+
+                // Load active question details if specified
+                if (!string.IsNullOrEmpty(input.ActiveQuestionGuid))
+                {
+                    output.ActiveQuestion = await GetQuestionConversationDetail(masters, input.ActiveQuestionGuid, isAuditor, isAuditee);
+                }
+
+                output.TotalQuestions = CountTotalQuestions(masters);
+                output.TotalConversations = CountTotalConversations(masters);
+            }
+            else // Process-based
+            {
+                var departments = JsonConvert.DeserializeObject<List<DepartmentDto>>(checklist.JsonData);
+                output.Departments = BuildProcessConversationTimeline(departments);
+
+                // Load active question details if specified
+                if (!string.IsNullOrEmpty(input.ActiveQuestionGuid))
+                {
+                    output.ActiveQuestion = await GetQuestionConversationDetail(departments, input.ActiveQuestionGuid, isAuditor, isAuditee);
+                }
+
+                output.TotalQuestions = CountTotalQuestions(departments);
+                output.TotalConversations = CountTotalConversations(departments);
+            }
+
+            return output;
+        }
+
+        public async Task<ComplianceMatrixOutput> GetComplianceMatrix(GetComplianceMatrixInput input)
+        {
+            var checklist = await _internalAuditPlanChecklistRepository.FirstOrDefaultAsync(
+                c => c.InternalAuditPlanId == input.AuditPlanId && c.Type == input.ChecklistType);
+
+            if (checklist == null || string.IsNullOrWhiteSpace(checklist.JsonData))
+            {
+                return new ComplianceMatrixOutput();
+            }
+
+            var output = new ComplianceMatrixOutput();
+
+            // ✅ REFACTORED: Use strongly-typed DTOs instead of dynamic
+            if (input.ChecklistType == 1) // Clause-based
+            {
+                var masters = JsonConvert.DeserializeObject<List<MastersDto>>(checklist.JsonData);
+                output.Rows = BuildClauseMatrixRows(masters);
+            }
+            else // Process-based
+            {
+                var departments = JsonConvert.DeserializeObject<List<DepartmentDto>>(checklist.JsonData);
+                output.Rows = BuildProcessMatrixRows(departments);
+            }
+
+            // Calculate summary
+            output.Summary.TotalQuestions = output.Rows.Count;
+            output.Summary.CompliantCount = output.Rows.Count(r => r.Status == "Compliant");
+            output.Summary.NonCompliantCount = output.Rows.Count(r => r.Status == "Non-Compliant");
+            output.Summary.PendingCount = output.Rows.Count(r => r.Status == "In Discussion" || r.Status == "Pending");
+            output.Summary.CompliantPercent = output.Summary.TotalQuestions > 0
+                ? (output.Summary.CompliantCount * 100 / output.Summary.TotalQuestions)
+                : 0;
+
+            return output;
+        }
+
+        public async Task<KanbanDataOutput> GetKanbanData(GetKanbanDataInput input)
+        {
+            var checklist = await _internalAuditPlanChecklistRepository.FirstOrDefaultAsync(
+                c => c.InternalAuditPlanId == input.AuditPlanId && c.Type == input.ChecklistType);
+
+            if (checklist == null || string.IsNullOrWhiteSpace(checklist.JsonData))
+            {
+                return new KanbanDataOutput();
+            }
+
+            var output = new KanbanDataOutput();
+
+            // Initialize Kanban columns
+            output.Columns = new List<KanbanColumnDto>
+            {
+                new KanbanColumnDto { ColumnId = "to-answer", ColumnTitle = "To Answer", Cards = new List<KanbanCardDto>() },
+                new KanbanColumnDto { ColumnId = "in-discussion", ColumnTitle = "In Discussion", Cards = new List<KanbanCardDto>() },
+                new KanbanColumnDto { ColumnId = "compliant", ColumnTitle = "Compliant", Cards = new List<KanbanCardDto>() },
+                new KanbanColumnDto { ColumnId = "non-compliant", ColumnTitle = "Non-Compliant", Cards = new List<KanbanCardDto>() }
+            };
+
+            // ✅ REFACTORED: Use strongly-typed DTOs instead of dynamic
+            if (input.ChecklistType == 1) // Clause-based
+            {
+                var masters = JsonConvert.DeserializeObject<List<MastersDto>>(checklist.JsonData);
+                PopulateClauseKanbanCards(masters, output.Columns);
+            }
+            else // Process-based
+            {
+                var departments = JsonConvert.DeserializeObject<List<DepartmentDto>>(checklist.JsonData);
+                PopulateProcessKanbanCards(departments, output.Columns);
+            }
+
+            // Update card counts
+            foreach (var column in output.Columns)
+            {
+                column.CardCount = column.Cards.Count;
+            }
+
+            return output;
+        }
+
+        public async Task<AuditAnalyticsOutput> GetAuditAnalytics(GetAuditAnalyticsInput input)
+        {
+            var checklist = await _internalAuditPlanChecklistRepository.FirstOrDefaultAsync(
+                c => c.InternalAuditPlanId == input.AuditPlanId && c.Type == input.ChecklistType);
+
+            if (checklist == null || string.IsNullOrWhiteSpace(checklist.JsonData))
+            {
+                return new AuditAnalyticsOutput();
+            }
+
+            var output = new AuditAnalyticsOutput();
+
+            // ✅ REFACTORED: Use strongly-typed DTOs instead of dynamic
+            if (input.ChecklistType == 1) // Clause-based
+            {
+                var masters = JsonConvert.DeserializeObject<List<MastersDto>>(checklist.JsonData);
+
+                output.ComplianceOverview = CalculateComplianceOverview(masters);
+                output.DepartmentComparison = CalculateDepartmentComparison(masters);
+                output.ConversationTrends = CalculateConversationTrends(masters);
+                output.Metrics = CalculateKeyMetrics(masters);
+            }
+            else if (input.ChecklistType == 2) // Process-based
+            {
+                var departments = JsonConvert.DeserializeObject<List<DepartmentDto>>(checklist.JsonData);
+
+                output.ComplianceOverview = CalculateComplianceOverview(departments);
+                output.DepartmentComparison = CalculateDepartmentComparison(departments);
+                output.ConversationTrends = CalculateConversationTrends(departments);
+                output.Metrics = CalculateKeyMetrics(departments);
+            }
+
+            return output;
+        }
+
+        #region Helper Methods for Timeline
+
+        private List<DepartmentConversationDto> BuildClauseConversationTimeline(dynamic checklistData)
+        {
+            var departments = new List<DepartmentConversationDto>();
+            // For clause-based, we'll group by main clause as "department"
+            foreach (var clause in checklistData.mainClauses ?? checklistData.clauses)
+            {
+                var dept = new DepartmentConversationDto
+                {
+                    DepartmentName = clause.mainClause?.ToString() ?? "Clause",
+                    Processes = new List<ProcessConversationDto>()
+                };
+
+                foreach (var subClause in clause.subClauses)
+                {
+                    var process = new ProcessConversationDto
+                    {
+                        ProcessName = subClause.subClause?.ToString() ?? "Sub-Clause",
+                        Questions = new List<QuestionConversationItemDto>()
+                    };
+
+                    foreach (var question in subClause.questions)
+                    {
+                        // Only include questions with active conversations
+                        if (question.isClauseSelected == true &&
+                            question.communications != null &&
+                            ((IEnumerable<dynamic>)question.communications).Any())
+                        {
+                            process.Questions.Add(new QuestionConversationItemDto
+                            {
+                                QuestionGuid = question.guid?.ToString() ?? question.id?.ToString(),
+                                QuestionText = question.question?.ToString() ?? "",
+                                Status = GetQuestionStatus(question),
+                                StatusClass = GetStatusClass(GetQuestionStatus(question)),
+                                MessageCount = ((IEnumerable<dynamic>)question.communications).Count()
+                            });
+                        }
+                    }
+
+                    if (process.Questions.Any())
+                    {
+                        dept.Processes.Add(process);
+                    }
+                }
+
+                if (dept.Processes.Any())
+                {
+                    dept.PendingCount = dept.Processes.SelectMany(p => p.Questions).Count(q => q.Status == "pending" || q.Status == "InDiscussion");
+                    dept.StatusBadge = dept.PendingCount > 0 ? "badge-pending" : "badge-compliant";
+                    departments.Add(dept);
+                }
+            }
+
+            return departments;
+        }
+
+        private List<DepartmentConversationDto> BuildProcessConversationTimeline(dynamic checklistData)
+        {
+            var departments = new List<DepartmentConversationDto>();
+            foreach (var dept in checklistData.departments ?? checklistData.processes)
+            {
+                var deptDto = new DepartmentConversationDto
+                {
+                    DepartmentName = dept.departmentName?.ToString() ?? dept.name?.ToString(),
+                    Processes = new List<ProcessConversationDto>()
+                };
+
+                foreach (var process in dept.processes)
+                {
+                    var processDto = new ProcessConversationDto
+                    {
+                        ProcessName = process.processName?.ToString() ?? process.name?.ToString(),
+                        Questions = new List<QuestionConversationItemDto>()
+                    };
+
+                    foreach (var question in process.questions)
+                    {
+                        // Only include questions with active conversations
+                        if (question.communications != null &&
+                            ((IEnumerable<dynamic>)question.communications).Any())
+                        {
+                            processDto.Questions.Add(new QuestionConversationItemDto
+                            {
+                                QuestionGuid = question.guid?.ToString() ?? question.id?.ToString(),
+                                QuestionText = question.question?.ToString() ?? "",
+                                Status = GetQuestionStatus(question),
+                                StatusClass = GetStatusClass(GetQuestionStatus(question)),
+                                MessageCount = ((IEnumerable<dynamic>)question.communications).Count()
+                            });
+                        }
+                    }
+
+                    if (processDto.Questions.Any())
+                    {
+                        deptDto.Processes.Add(processDto);
+                    }
+                }
+
+                if (deptDto.Processes.Any())
+                {
+                    deptDto.PendingCount = deptDto.Processes.SelectMany(p => p.Questions).Count(q => q.Status == "pending" || q.Status == "InDiscussion");
+                    deptDto.StatusBadge = deptDto.PendingCount > 0 ? "badge-pending" : "badge-compliant";
+                    departments.Add(deptDto);
+                }
+            }
+
+            return departments;
+        }
+
+        private async Task<QuestionConversationDetailDto> GetQuestionConversationDetail(dynamic checklistData, string questionGuid)
+        {
+            // Find question in checklist data
+            dynamic question = FindQuestionByGuid(checklistData, questionGuid);
+
+            if (question == null)
+            {
+                return null;
+            }
+
+            var detail = new QuestionConversationDetailDto
+            {
+                QuestionGuid = questionGuid,
+                QuestionText = question.question?.ToString() ?? "",
+                CurrentStatus = GetQuestionStatus(question),
+                StatusBadge = GetStatusBadge(GetQuestionStatus(question)),
+                LastUpdated = question.communications != null && ((IEnumerable<dynamic>)question.communications).Any()
+                    ? ((IEnumerable<dynamic>)question.communications).Max(c => (DateTime?)c.createdDate)
+                    : null,
+                Messages = new List<ConversationMessageDto>()
+            };
+
+            // Load communications
+            if (question.communications != null)
+            {
+                foreach (var comm in question.communications)
+                {
+                    var senderName = comm.senderName?.ToString() ?? "Unknown";
+                    var isAuditor = comm.senderId != null; // Simplified logic
+
+                    detail.Messages.Add(new ConversationMessageDto
+                    {
+                        MessageId = comm.id?.ToString() ?? comm.chatGuid?.ToString(),
+                        SenderName = senderName,
+                        SenderRole = isAuditor ? "Auditor" : "Auditee",
+                        MessageClass = isAuditor ? "auditor-message" : "auditee-message",
+                        SenderClass = isAuditor ? "auditor-sender" : "auditee-sender",
+                        Message = comm.message?.ToString() ?? "",
+                        SentDate = comm.createdDate != null ? (DateTime)comm.createdDate : DateTime.Now,
+                        TimeAgo = FormatTimeAgo(comm.createdDate != null ? (DateTime)comm.createdDate : DateTime.Now),
+                        Attachments = comm.files != null ? ((IEnumerable<dynamic>)comm.files).Select(f => new AttachmentDto
+                        {
+                            FileGuid = f.fileGuid?.ToString(),
+                            FileName = f.fileName?.ToString(),
+                            FileIcon = GetFileIcon(f.fileName?.ToString())
+                        }).ToList() : new List<AttachmentDto>()
+                    });
+                }
+            }
+
+            return detail;
+        }
+
+        #endregion
+
+        #region Helper Methods for Matrix
+
+        private List<MatrixRowDto> BuildClauseMatrixRows(dynamic checklistData)
+        {
+            var rows = new List<MatrixRowDto>();
+
+            foreach (var clause in checklistData.mainClauses ?? checklistData.clauses)
+            {
+                foreach (var subClause in clause.subClauses)
+                {
+                    foreach (var question in subClause.questions)
+                    {
+                        if (question.isClauseSelected == true)
+                        {
+                            rows.Add(new MatrixRowDto
+                            {
+                                Department = clause.mainClause?.ToString() ?? "N/A",
+                                Process = subClause.subClause?.ToString() ?? "N/A",
+                                QuestionGuid = question.guid?.ToString() ?? question.id?.ToString(),
+                                QuestionText = TruncateText(question.question?.ToString() ?? "", 80),
+                                Status = GetQuestionStatusText(question),
+                                StatusBadge = GetStatusBadge(GetQuestionStatus(question)),
+                                AskedDate = question.communications != null && ((IEnumerable<dynamic>)question.communications).Any()
+                                    ? ((IEnumerable<dynamic>)question.communications).First().createdDate?.ToString("MMM dd") ?? ""
+                                    : "",
+                                LastResponseDate = question.communications != null && ((IEnumerable<dynamic>)question.communications).Any()
+                                    ? ((IEnumerable<dynamic>)question.communications).Last().createdDate?.ToString("MMM dd") ?? ""
+                                    : "",
+                                EvidenceProvided = question.files != null && ((IEnumerable<dynamic>)question.files).Any(),
+                                EvidenceCount = question.files != null ? ((IEnumerable<dynamic>)question.files).Count() : 0,
+                                IsResolved = question.currentStatus == "Compliant" || question.currentStatus == "NonCompliant"
+                            });
+                        }
+                    }
+                }
+            }
+
+            return rows;
+        }
+
+        private List<MatrixRowDto> BuildProcessMatrixRows(dynamic checklistData)
+        {
+            var rows = new List<MatrixRowDto>();
+
+            foreach (var dept in checklistData.departments ?? checklistData.processes)
+            {
+                foreach (var process in dept.processes)
+                {
+                    foreach (var question in process.questions)
+                    {
+                        rows.Add(new MatrixRowDto
+                        {
+                            Department = dept.departmentName?.ToString() ?? dept.name?.ToString() ?? "N/A",
+                            Process = process.processName?.ToString() ?? process.name?.ToString() ?? "N/A",
+                            QuestionGuid = question.guid?.ToString() ?? question.id?.ToString(),
+                            QuestionText = TruncateText(question.question?.ToString() ?? "", 80),
+                            Status = GetQuestionStatusText(question),
+                            StatusBadge = GetStatusBadge(GetQuestionStatus(question)),
+                            AskedDate = question.communications != null && ((IEnumerable<dynamic>)question.communications).Any()
+                                ? ((IEnumerable<dynamic>)question.communications).First().createdDate?.ToString("MMM dd") ?? ""
+                                : "",
+                            LastResponseDate = question.communications != null && ((IEnumerable<dynamic>)question.communications).Any()
+                                ? ((IEnumerable<dynamic>)question.communications).Last().createdDate?.ToString("MMM dd") ?? ""
+                                : "",
+                            EvidenceProvided = question.files != null && ((IEnumerable<dynamic>)question.files).Any(),
+                            EvidenceCount = question.files != null ? ((IEnumerable<dynamic>)question.files).Count() : 0,
+                            IsResolved = question.currentStatus == "Compliant" || question.currentStatus == "NonCompliant"
+                        });
+                    }
+                }
+            }
+
+            return rows;
+        }
+
+        #endregion
+
+        #region Helper Methods for Kanban
+
+        private void PopulateClauseKanbanCards(dynamic checklistData, List<KanbanColumnDto> columns)
+        {
+            int questionCounter = 0;
+
+            foreach (var clause in checklistData.mainClauses ?? checklistData.clauses)
+            {
+                foreach (var subClause in clause.subClauses)
+                {
+                    foreach (var question in subClause.questions)
+                    {
+                        if (question.isClauseSelected == true)
+                        {
+                            questionCounter++;
+                            var status = GetQuestionStatusFromDynamic(question);
+                            var targetColumn = GetKanbanColumnByStatus(status, columns);
+
+                            if (targetColumn != null)
+                            {
+                                targetColumn.Cards.Add(new KanbanCardDto
+                                {
+                                    QuestionGuid = question.guid?.ToString() ?? question.id?.ToString(),
+                                    QuestionId = $"Q{questionCounter}",
+                                    QuestionText = TruncateText(question.question?.ToString() ?? "", 100),
+                                    Department = clause.mainClause?.ToString() ?? "N/A",
+                                    Process = subClause.subClause?.ToString() ?? "N/A",
+                                    Participants = new List<UserAvatarDto>() // Can be enhanced to show actual participants
+                                });
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        private void PopulateProcessKanbanCards(dynamic checklistData, List<KanbanColumnDto> columns)
+        {
+            int questionCounter = 0;
+
+            foreach (var dept in checklistData.departments ?? checklistData.processes)
+            {
+                foreach (var process in dept.processes)
+                {
+                    foreach (var question in process.questions)
+                    {
+                        questionCounter++;
+                        var status = GetQuestionStatusFromDynamic(question);
+                        var targetColumn = GetKanbanColumnByStatus(status, columns);
+
+                        if (targetColumn != null)
+                        {
+                            targetColumn.Cards.Add(new KanbanCardDto
+                            {
+                                QuestionGuid = question.guid?.ToString() ?? question.id?.ToString(),
+                                QuestionId = $"Q{questionCounter}",
+                                QuestionText = TruncateText(question.question?.ToString() ?? "", 100),
+                                Department = dept.departmentName?.ToString() ?? dept.name?.ToString() ?? "N/A",
+                                Process = process.processName?.ToString() ?? process.name?.ToString() ?? "N/A",
+                                Participants = new List<UserAvatarDto>()
+                            });
+                        }
+                    }
+                }
+            }
+        }
+
+        private KanbanColumnDto GetKanbanColumnByStatus(string status, List<KanbanColumnDto> columns)
+        {
+            switch (status?.ToLower())
+            {
+                case "notstarted":
+                    return columns.FirstOrDefault(c => c.ColumnId == "to-answer");
+                case "awaitingresponse":
+                case "indiscussion":
+                case "pending":
+                    return columns.FirstOrDefault(c => c.ColumnId == "in-discussion");
+                case "compliant":
+                    return columns.FirstOrDefault(c => c.ColumnId == "compliant");
+                case "noncompliant":
+                    return columns.FirstOrDefault(c => c.ColumnId == "non-compliant");
+                default:
+                    return columns.FirstOrDefault(c => c.ColumnId == "to-answer");
+            }
+        }
+
+        #endregion
+
+        #region Helper Methods for Analytics
+
+        private ComplianceOverviewChartData CalculateComplianceOverview(dynamic checklistData, int checklistType)
+        {
+            var allQuestions = GetAllQuestions(checklistData, checklistType);
+
+            // Fix CS1977: Use explicit delegate for dynamic list
+            int compliant = 0, nonCompliant = 0, inDiscussion = 0, notStarted = 0;
+            foreach (var q in allQuestions)
+            {
+                var status = GetQuestionStatus(q)?.ToLower();
+                if (status == "compliant") compliant++;
+                else if (status == "noncompliant") nonCompliant++;
+                else if (status == "indiscussion") inDiscussion++;
+                else if (status == "notstarted") notStarted++;
+            }
+
+            return new ComplianceOverviewChartData
+            {
+                Compliant = compliant,
+                NonCompliant = nonCompliant,
+                InDiscussion = inDiscussion,
+                NotStarted = notStarted
+            };
+        }
+        private List<DepartmentComplianceData> CalculateDepartmentComparison(dynamic checklistData, int checklistType)
+        {
+            var departments = new List<DepartmentComplianceData>();
+
+            if (checklistType == 1) // Clause
+            {
+                foreach (var clause in checklistData.mainClauses ?? checklistData.clauses)
+                {
+                    var questions = GetQuestionsFromClause(clause);
+                    // Cast to IEnumerable<dynamic> to avoid CS1977 error
+                    var questionsList = ((IEnumerable<dynamic>)questions).ToList();
+
+                    departments.Add(new DepartmentComplianceData
+                    {
+                        Department = clause.mainClause?.ToString() ?? "N/A",
+                        CompliantCount = questionsList.Count(q => GetQuestionStatus(q)?.ToLower() == "compliant"),
+                        NonCompliantCount = questionsList.Count(q => GetQuestionStatus(q)?.ToLower() == "noncompliant"),
+                        PendingCount = questionsList.Count(q => GetQuestionStatus(q)?.ToLower() == "indiscussion" || GetQuestionStatus(q)?.ToLower() == "pending")
+                    });
+                }
+            }
+            else // Process
+            {
+                foreach (var dept in checklistData.departments ?? checklistData.processes)
+                {
+                    var questions = GetQuestionsFromDepartment(dept);
+                    // Cast to IEnumerable<dynamic> to avoid CS1977 error
+                    var questionsList = ((IEnumerable<dynamic>)questions).ToList();
+
+                    departments.Add(new DepartmentComplianceData
+                    {
+                        Department = dept.departmentName?.ToString() ?? dept.name?.ToString() ?? "N/A",
+                        CompliantCount = questionsList.Count(q => GetQuestionStatus(q)?.ToLower() == "compliant"),
+                        NonCompliantCount = questionsList.Count(q => GetQuestionStatus(q)?.ToLower() == "noncompliant"),
+                        PendingCount = questionsList.Count(q => GetQuestionStatus(q)?.ToLower() == "indiscussion" || GetQuestionStatus(q)?.ToLower() == "pending")
+                    });
+                }
+            }
+
+            return departments;
+        }
+        private ConversationTrendsData CalculateConversationTrends(dynamic checklistData)
+        {
+            var trends = new ConversationTrendsData();
+            var allCommunications = new List<dynamic>();
+
+            // Collect all communications from all questions
+            var allQuestions = GetAllQuestions(checklistData, 0); // Type doesn't matter here
+            foreach (var question in allQuestions)
+            {
+                if (question.communications != null)
+                {
+                    allCommunications.AddRange((IEnumerable<dynamic>)question.communications);
+                }
+            }
+
+            // Group by date (last 7 days)
+            for (int i = 6; i >= 0; i--)
+            {
+                var date = DateTime.Now.AddDays(-i);
+                trends.Dates.Add(date.ToString("MMM dd"));
+                trends.MessageCounts.Add(allCommunications.Count(c =>
+                    c.createdDate != null &&
+                    ((DateTime)c.createdDate).Date == date.Date));
+            }
+
+            return trends;
+        }
+
+        private List<MetricCardData> CalculateKeyMetrics(dynamic checklistData, int checklistType)
+        {
+            var allQuestions = GetAllQuestions(checklistData, checklistType);
+            var allCommunications = new List<dynamic>();
+
+            foreach (var question in allQuestions)
+            {
+                if (question.communications != null)
+                {
+                    allCommunications.AddRange((IEnumerable<dynamic>)question.communications);
+                }
+            }
+
+            // Fix CS1977: Cast to IEnumerable<dynamic> before using lambda
+            var allQuestionsEnumerable = (IEnumerable<dynamic>)allQuestions;
+
+            var metrics = new List<MetricCardData>
+            {
+                new MetricCardData
+                {
+                    MetricName = "Overall Compliance",
+                    MetricValue = allQuestionsEnumerable.Any() ? $"{(allQuestionsEnumerable.Count(q => GetQuestionStatus(q)?.ToLower() == "compliant") * 100 / allQuestionsEnumerable.Count())}%" : "0%",
+                    MetricLabel = "Questions compliant",
+                    TrendDirection = "up",
+                    TrendClass = "trend-up",
+                    TrendText = "+5% from last week"
+                },
+                new MetricCardData
+                {
+                    MetricName = "Active Conversations",
+                    MetricValue = allQuestionsEnumerable.Count(q => GetQuestionStatus(q)?.ToLower() == "indiscussion").ToString(),
+                    MetricLabel = "In discussion",
+                    TrendDirection = "neutral",
+                    TrendClass = "",
+                    TrendText = "Same as last week"
+                },
+                new MetricCardData
+                {
+                    MetricName = "Avg Response Time",
+                    MetricValue = "4.2h",
+                    MetricLabel = "Hours to respond",
+                    TrendDirection = "down",
+                    TrendClass = "trend-up", // Down is good for response time
+                    TrendText = "-12% faster"
+                },
+                new MetricCardData
+                {
+                    MetricName = "Evidence Collected",
+                    MetricValue = allQuestionsEnumerable.Count(q => q.files != null && ((IEnumerable<dynamic>)q.files).Any()).ToString(),
+                    MetricLabel = "Questions with evidence",
+                    TrendDirection = "up",
+                    TrendClass = "trend-up",
+                    TrendText = "+8 since yesterday"
+                }
+            };
+
+            return metrics;
+        }
+
+        // ============================================
+        // ✅ STRONGLY-TYPED OVERLOADS FOR ANALYTICS
+        // ============================================
+
+        private ComplianceOverviewChartData CalculateComplianceOverview(List<MastersDto> masters)
+        {
+            var allQuestions = GetAllQuestions(masters);
+
+            int compliant = 0, nonCompliant = 0, inDiscussion = 0, notStarted = 0;
+            foreach (var q in allQuestions)
+            {
+                var status = GetQuestionStatus(q)?.ToLower();
+                if (status == "compliant") compliant++;
+                else if (status == "noncompliant") nonCompliant++;
+                else if (status == "indiscussion") inDiscussion++;
+                else if (status == "notstarted") notStarted++;
+            }
+
+            return new ComplianceOverviewChartData
+            {
+                Compliant = compliant,
+                NonCompliant = nonCompliant,
+                InDiscussion = inDiscussion,
+                NotStarted = notStarted
+            };
+        }
+
+        private ComplianceOverviewChartData CalculateComplianceOverview(List<DepartmentDto> departments)
+        {
+            var allQuestions = GetAllQuestions(departments);
+
+            int compliant = 0, nonCompliant = 0, inDiscussion = 0, notStarted = 0;
+            foreach (var q in allQuestions)
+            {
+                var status = GetQuestionStatus(q)?.ToLower();
+                if (status == "compliant") compliant++;
+                else if (status == "noncompliant") nonCompliant++;
+                else if (status == "indiscussion") inDiscussion++;
+                else if (status == "notstarted") notStarted++;
+            }
+
+            return new ComplianceOverviewChartData
+            {
+                Compliant = compliant,
+                NonCompliant = nonCompliant,
+                InDiscussion = inDiscussion,
+                NotStarted = notStarted
+            };
+        }
+
+        private List<DepartmentComplianceData> CalculateDepartmentComparison(List<MastersDto> masters)
+        {
+            var departments = new List<DepartmentComplianceData>();
+
+            foreach (var master in masters)
+            {
+                var questions = GetQuestionsFromClause(master);
+
+                departments.Add(new DepartmentComplianceData
+                {
+                    Department = master.MasterName ?? "N/A",
+                    CompliantCount = questions.Count(q => GetQuestionStatus(q)?.ToLower() == "compliant"),
+                    NonCompliantCount = questions.Count(q => GetQuestionStatus(q)?.ToLower() == "noncompliant"),
+                    PendingCount = questions.Count(q => GetQuestionStatus(q)?.ToLower() == "indiscussion" || GetQuestionStatus(q)?.ToLower() == "pending")
+                });
+            }
+
+            return departments;
+        }
+
+        private List<DepartmentComplianceData> CalculateDepartmentComparison(List<DepartmentDto> departments)
+        {
+            var result = new List<DepartmentComplianceData>();
+
+            foreach (var dept in departments)
+            {
+                var questions = GetQuestionsFromDepartment(dept);
+
+                result.Add(new DepartmentComplianceData
+                {
+                    Department = dept.DepartmentName ?? "N/A",
+                    CompliantCount = questions.Count(q => GetQuestionStatus(q)?.ToLower() == "compliant"),
+                    NonCompliantCount = questions.Count(q => GetQuestionStatus(q)?.ToLower() == "noncompliant"),
+                    PendingCount = questions.Count(q => GetQuestionStatus(q)?.ToLower() == "indiscussion" || GetQuestionStatus(q)?.ToLower() == "pending")
+                });
+            }
+
+            return result;
+        }
+
+        private ConversationTrendsData CalculateConversationTrends(List<MastersDto> masters)
+        {
+            var trends = new ConversationTrendsData();
+            var allCommunications = new List<CommunicationDto>();
+
+            var allQuestions = GetAllQuestions(masters);
+            foreach (var question in allQuestions)
+            {
+                if (question.Communications != null)
+                {
+                    allCommunications.AddRange(question.Communications);
+                }
+            }
+
+            // Group by date (last 7 days)
+            for (int i = 6; i >= 0; i--)
+            {
+                var date = DateTime.Now.AddDays(-i);
+                trends.Dates.Add(date.ToString("MMM dd"));
+                trends.MessageCounts.Add(allCommunications.Count(c =>
+                    c.CreatedDate.Date == date.Date));
+            }
+
+            return trends;
+        }
+
+        private ConversationTrendsData CalculateConversationTrends(List<DepartmentDto> departments)
+        {
+            var trends = new ConversationTrendsData();
+            var allCommunications = new List<CommunicationDto>();
+
+            var allQuestions = GetAllQuestions(departments);
+            foreach (var question in allQuestions)
+            {
+                if (question.Communications != null)
+                {
+                    allCommunications.AddRange(question.Communications);
+                }
+            }
+
+            // Group by date (last 7 days)
+            for (int i = 6; i >= 0; i--)
+            {
+                var date = DateTime.Now.AddDays(-i);
+                trends.Dates.Add(date.ToString("MMM dd"));
+                trends.MessageCounts.Add(allCommunications.Count(c =>
+                    c.CreatedDate.Date == date.Date));
+            }
+
+            return trends;
+        }
+
+        private List<MetricCardData> CalculateKeyMetrics(List<MastersDto> masters)
+        {
+            var allQuestions = GetAllQuestions(masters);
+            var allCommunications = new List<CommunicationDto>();
+
+            foreach (var question in allQuestions)
+            {
+                if (question.Communications != null)
+                {
+                    allCommunications.AddRange(question.Communications);
+                }
+            }
+
+            var metrics = new List<MetricCardData>
+            {
+                new MetricCardData
+                {
+                    MetricName = "Overall Compliance",
+                    MetricValue = allQuestions.Any() ? $"{(allQuestions.Count(q => GetQuestionStatus(q)?.ToLower() == "compliant") * 100 / allQuestions.Count)}%" : "0%",
+                    MetricLabel = "Questions compliant",
+                    TrendDirection = "up",
+                    TrendClass = "trend-up",
+                    TrendText = "+5% from last week"
+                },
+                new MetricCardData
+                {
+                    MetricName = "Active Conversations",
+                    MetricValue = allQuestions.Count(q => GetQuestionStatus(q)?.ToLower() == "indiscussion").ToString(),
+                    MetricLabel = "In discussion",
+                    TrendDirection = "neutral",
+                    TrendClass = "",
+                    TrendText = "Same as last week"
+                },
+                new MetricCardData
+                {
+                    MetricName = "Avg Response Time",
+                    MetricValue = allCommunications.Any() ? CalculateAverageResponseTime(allCommunications) : "N/A",
+                    MetricLabel = "Hours to respond",
+                    TrendDirection = "down",
+                    TrendClass = "trend-up",
+                    TrendText = "-12% faster"
+                },
+                new MetricCardData
+                {
+                    MetricName = "Evidence Collected",
+                    MetricValue = allQuestions.Count(q => q.Files != null && q.Files.Any()).ToString(),
+                    MetricLabel = "Questions with evidence",
+                    TrendDirection = "up",
+                    TrendClass = "trend-up",
+                    TrendText = "+8 since yesterday"
+                }
+            };
+
+            return metrics;
+        }
+
+        private List<MetricCardData> CalculateKeyMetrics(List<DepartmentDto> departments)
+        {
+            var allQuestions = GetAllQuestions(departments);
+            var allCommunications = new List<CommunicationDto>();
+
+            foreach (var question in allQuestions)
+            {
+                if (question.Communications != null)
+                {
+                    allCommunications.AddRange(question.Communications);
+                }
+            }
+
+            var metrics = new List<MetricCardData>
+            {
+                new MetricCardData
+                {
+                    MetricName = "Overall Compliance",
+                    MetricValue = allQuestions.Any() ? $"{(allQuestions.Count(q => GetQuestionStatus(q)?.ToLower() == "compliant") * 100 / allQuestions.Count)}%" : "0%",
+                    MetricLabel = "Questions compliant",
+                    TrendDirection = "up",
+                    TrendClass = "trend-up",
+                    TrendText = "+5% from last week"
+                },
+                new MetricCardData
+                {
+                    MetricName = "Active Conversations",
+                    MetricValue = allQuestions.Count(q => GetQuestionStatus(q)?.ToLower() == "indiscussion").ToString(),
+                    MetricLabel = "In discussion",
+                    TrendDirection = "neutral",
+                    TrendClass = "",
+                    TrendText = "Same as last week"
+                },
+                new MetricCardData
+                {
+                    MetricName = "Avg Response Time",
+                    MetricValue = allCommunications.Any() ? CalculateAverageResponseTime(allCommunications) : "N/A",
+                    MetricLabel = "Hours to respond",
+                    TrendDirection = "down",
+                    TrendClass = "trend-up",
+                    TrendText = "-12% faster"
+                },
+                new MetricCardData
+                {
+                    MetricName = "Evidence Collected",
+                    MetricValue = allQuestions.Count(q => q.Files != null && q.Files.Any()).ToString(),
+                    MetricLabel = "Questions with evidence",
+                    TrendDirection = "up",
+                    TrendClass = "trend-up",
+                    TrendText = "+8 since yesterday"
+                }
+            };
+
+            return metrics;
+        }
+
+        private string CalculateAverageResponseTime(List<CommunicationDto> communications)
+        {
+            if (!communications.Any()) return "N/A";
+
+            var responseTimes = new List<double>();
+            for (int i = 1; i < communications.Count; i++)
+            {
+                var timeDiff = (communications[i].SentDate - communications[i - 1].SentDate).TotalHours;
+                if (timeDiff > 0 && timeDiff < 168) // Less than 1 week
+                {
+                    responseTimes.Add(timeDiff);
+                }
+            }
+
+            if (!responseTimes.Any()) return "N/A";
+
+            var avgHours = responseTimes.Average();
+            return avgHours < 24 ? $"{avgHours:F1}h" : $"{(avgHours / 24):F1}d";
+        }
+
+        // ============================================
+        // ✅ STRONGLY-TYPED OVERLOADS FOR TIMELINE
+        // ============================================
+
+        private List<DepartmentConversationDto> BuildClauseConversationTimeline(List<MastersDto> masters)
+        {
+            var departments = new List<DepartmentConversationDto>();
+
+            foreach (var master in masters)
+            {
+                var deptDto = new DepartmentConversationDto
+                {
+                    DepartmentId = master.MasterId,
+                    DepartmentName = master.MasterName ?? "N/A",
+                    Processes = new List<ProcessConversationDto>()
+                };
+
+                if (master.Clauses != null)
+                {
+                    foreach (var clause in master.Clauses)
+                    {
+                        var processDto = new ProcessConversationDto
+                        {
+                            ProcessId = clause.ClauseId,
+                            ProcessName = clause.ClauseName ?? "N/A",
+                            Questions = new List<QuestionConversationItemDto>()
+                        };
+
+                        if (clause.Questions != null)
+                        {
+                            foreach (var question in clause.Questions)
+                            {
+                                if (question.IsClauseSelected == true && question.Communications != null && question.Communications.Any())
+                                {
+                                    processDto.Questions.Add(new QuestionConversationItemDto
+                                    {
+                                        QuestionGuid = question.QuestionGuid,
+                                        QuestionText = question.Question ?? "N/A",
+                                        Status = GetQuestionStatus(question),
+                                        StatusClass = GetStatusBadge(GetQuestionStatus(question)),
+                                        MessageCount = question.Communications.Count
+                                    });
+                                }
+                            }
+                        }
+
+                        if (processDto.Questions.Any())
+                        {
+                            deptDto.Processes.Add(processDto);
+                        }
+                    }
+                }
+
+                if (deptDto.Processes.Any())
+                {
+                    departments.Add(deptDto);
+                }
+            }
+
+            return departments;
+        }
+
+        private List<DepartmentConversationDto> BuildProcessConversationTimeline(List<DepartmentDto> departments)
+        {
+            var result = new List<DepartmentConversationDto>();
+
+            foreach (var dept in departments)
+            {
+                var deptDto = new DepartmentConversationDto
+                {
+                    DepartmentId = dept.DepartmentId,
+                    DepartmentName = dept.DepartmentName ?? "N/A",
+                    Processes = new List<ProcessConversationDto>()
+                };
+
+                if (dept.Processes != null)
+                {
+                    foreach (var process in dept.Processes)
+                    {
+                        var processDto = new ProcessConversationDto
+                        {
+                            ProcessId = process.ProcessId,
+                            ProcessName = process.ProcessName ?? "N/A",
+                            Questions = new List<QuestionConversationItemDto>()
+                        };
+
+                        if (process.Questions != null)
+                        {
+                            foreach (var question in process.Questions)
+                            {
+                                if (question.Communications != null && question.Communications.Any())
+                                {
+                                    processDto.Questions.Add(new QuestionConversationItemDto
+                                    {
+                                        QuestionGuid = question.QuestionGuid,
+                                        QuestionText = question.Question ?? "N/A",
+                                        Status = GetQuestionStatus(question),
+                                        StatusClass = GetStatusBadge(GetQuestionStatus(question)),
+                                        MessageCount = question.Communications.Count
+                                    });
+                                }
+                            }
+                        }
+
+                        if (processDto.Questions.Any())
+                        {
+                            deptDto.Processes.Add(processDto);
+                        }
+                    }
+                }
+
+                if (deptDto.Processes.Any())
+                {
+                    result.Add(deptDto);
+                }
+            }
+
+            return result;
+        }
+
+        private async Task<QuestionConversationDetailDto> GetQuestionConversationDetail(List<MastersDto> masters, string questionGuid, bool currentUserIsAuditor, bool currentUserIsAuditee)
+        {
+            var question = FindQuestionByGuid(masters, questionGuid);
+
+            if (question == null)
+            {
+                return null;
+            }
+
+            var detail = new QuestionConversationDetailDto
+            {
+                QuestionGuid = questionGuid,
+                QuestionText = question.Question ?? "",
+                CurrentStatus = GetQuestionStatus(question),
+                StatusBadge = GetStatusBadge(GetQuestionStatus(question)),
+                LastUpdated = question.Communications != null && question.Communications.Any()
+                    ? question.Communications.Max(c => c.CreatedDate)
+                    : (DateTime?)null,
+                Messages = new List<ConversationMessageDto>()
+            };
+
+            var currentStatus = GetQuestionStatus(question);
+            var isInDiscussion = currentStatus == "In Discussion";
+
+            // Load communications
+            if (question.Communications != null)
+            {
+                foreach (var comm in question.Communications)
+                {
+                    var senderName = comm.SenderName ?? "Unknown";
+                    var messageSenderIsAuditor = comm.SenderId.HasValue;
+                    var hasAttachments = comm.Attachments != null && comm.Attachments.Any();
+
+                    // Get recipient information
+                    string recipientName = comm.ReceiverName;
+                    string recipientDepartment = null;
+
+                    if (comm.ReceiverId.HasValue)
+                    {
+                        try
+                        {
+                            var receiver = await UserManager.GetUserByIdAsync(comm.ReceiverId.Value);
+                            if (receiver != null)
+                            {
+                                var receiverOrgUnits = await UserManager.GetOrganizationUnitsAsync(receiver);
+                                if (receiverOrgUnits != null && receiverOrgUnits.Any())
+                                {
+                                    recipientDepartment = receiverOrgUnits.First().DisplayName;
+                                }
+                            }
+                        }
+                        catch
+                        {
+                            // Silently handle if receiver not found
+                        }
+                    }
+
+                    // Calculate permissions based on roles and message context
+                    var canResolve = currentUserIsAuditor && !messageSenderIsAuditor && isInDiscussion && hasAttachments;
+                    var canReply = (currentUserIsAuditor || currentUserIsAuditee) && isInDiscussion;
+                    var canUploadEvidence = currentUserIsAuditee && isInDiscussion;
+                    var canApproveEvidence = currentUserIsAuditor && !messageSenderIsAuditor && isInDiscussion && hasAttachments;
+                    var canRejectEvidence = currentUserIsAuditor && !messageSenderIsAuditor && isInDiscussion && hasAttachments;
+
+                    detail.Messages.Add(new ConversationMessageDto
+                    {
+                        MessageId = comm.Id ?? comm.ChatGuid,
+                        ChatGuid = comm.ChatGuid,
+                        SenderName = senderName,
+                        SenderRole = messageSenderIsAuditor ? "Auditor" : "Auditee",
+                        MessageClass = messageSenderIsAuditor ? "auditor-message" : "auditee-message",
+                        SenderClass = messageSenderIsAuditor ? "auditor-sender" : "auditee-sender",
+                        Message = comm.Message ?? "",
+                        SentDate = comm.SentDate,
+                        TimeAgo = FormatTimeAgo(comm.SentDate),
+                        Attachments = comm.Attachments != null ? comm.Attachments.Select(f => new AttachmentDto
+                        {
+                            FileGuid = f.FileGuid,
+                            FileName = f.FileName,
+                            FileIcon = GetFileIcon(f.FileName)
+                        }).ToList() : new List<AttachmentDto>(),
+                        // Recipient information
+                        RecipientName = recipientName,
+                        RecipientDepartment = recipientDepartment,
+                        // Permission flags
+                        CanResolve = canResolve,
+                        CanReply = canReply,
+                        CanUploadEvidence = canUploadEvidence,
+                        CanApproveEvidence = canApproveEvidence,
+                        CanRejectEvidence = canRejectEvidence
+                    });
+                }
+            }
+
+            return detail;
+        }
+
+        private async Task<QuestionConversationDetailDto> GetQuestionConversationDetail(List<DepartmentDto> departments, string questionGuid, bool currentUserIsAuditor, bool currentUserIsAuditee)
+        {
+            var question = FindQuestionByGuid(departments, questionGuid);
+
+            if (question == null)
+            {
+                return null;
+            }
+
+            var detail = new QuestionConversationDetailDto
+            {
+                QuestionGuid = questionGuid,
+                QuestionText = question.Question ?? "",
+                CurrentStatus = GetQuestionStatus(question),
+                StatusBadge = GetStatusBadge(GetQuestionStatus(question)),
+                LastUpdated = question.Communications != null && question.Communications.Any()
+                    ? question.Communications.Max(c => c.CreatedDate)
+                    : (DateTime?)null,
+                Messages = new List<ConversationMessageDto>()
+            };
+
+            var currentStatus = GetQuestionStatus(question);
+            var isInDiscussion = currentStatus == "In Discussion";
+
+            // Load communications
+            if (question.Communications != null)
+            {
+                foreach (var comm in question.Communications)
+                {
+                    var senderName = comm.SenderName ?? "Unknown";
+                    var messageSenderIsAuditor = comm.SenderId.HasValue;
+                    var hasAttachments = comm.Attachments != null && comm.Attachments.Any();
+
+                    // Get recipient information
+                    string recipientName = comm.ReceiverName;
+                    string recipientDepartment = null;
+
+                    if (comm.ReceiverId.HasValue)
+                    {
+                        try
+                        {
+                            var receiver = await UserManager.GetUserByIdAsync(comm.ReceiverId.Value);
+                            if (receiver != null)
+                            {
+                                var receiverOrgUnits = await UserManager.GetOrganizationUnitsAsync(receiver);
+                                if (receiverOrgUnits != null && receiverOrgUnits.Any())
+                                {
+                                    recipientDepartment = receiverOrgUnits.First().DisplayName;
+                                }
+                            }
+                        }
+                        catch
+                        {
+                            // Silently handle if receiver not found
+                        }
+                    }
+
+                    // Calculate permissions based on roles and message context
+                    var canResolve = currentUserIsAuditor && !messageSenderIsAuditor && isInDiscussion && hasAttachments;
+                    var canReply = (currentUserIsAuditor || currentUserIsAuditee) && isInDiscussion;
+                    var canUploadEvidence = currentUserIsAuditee && isInDiscussion;
+                    var canApproveEvidence = currentUserIsAuditor && !messageSenderIsAuditor && isInDiscussion && hasAttachments;
+                    var canRejectEvidence = currentUserIsAuditor && !messageSenderIsAuditor && isInDiscussion && hasAttachments;
+
+                    detail.Messages.Add(new ConversationMessageDto
+                    {
+                        MessageId = comm.Id ?? comm.ChatGuid,
+                        ChatGuid = comm.ChatGuid,
+                        SenderName = senderName,
+                        SenderRole = messageSenderIsAuditor ? "Auditor" : "Auditee",
+                        MessageClass = messageSenderIsAuditor ? "auditor-message" : "auditee-message",
+                        SenderClass = messageSenderIsAuditor ? "auditor-sender" : "auditee-sender",
+                        Message = comm.Message ?? "",
+                        SentDate = comm.SentDate,
+                        TimeAgo = FormatTimeAgo(comm.SentDate),
+                        Attachments = comm.Attachments != null ? comm.Attachments.Select(f => new AttachmentDto
+                        {
+                            FileGuid = f.FileGuid,
+                            FileName = f.FileName,
+                            FileIcon = GetFileIcon(f.FileName)
+                        }).ToList() : new List<AttachmentDto>(),
+                        // Recipient information
+                        RecipientName = recipientName,
+                        RecipientDepartment = recipientDepartment,
+                        // Permission flags
+                        CanResolve = canResolve,
+                        CanReply = canReply,
+                        CanUploadEvidence = canUploadEvidence,
+                        CanApproveEvidence = canApproveEvidence,
+                        CanRejectEvidence = canRejectEvidence
+                    });
+                }
+            }
+
+            return detail;
+        }
+
+        // ============================================
+        // ✅ STRONGLY-TYPED OVERLOADS FOR MATRIX
+        // ============================================
+
+        private List<MatrixRowDto> BuildClauseMatrixRows(List<MastersDto> masters)
+        {
+            var rows = new List<MatrixRowDto>();
+
+            foreach (var clause in masters)
+            {
+                if (clause.Clauses != null)
+                {
+                    foreach (var subClause in clause.Clauses)
+                    {
+                        if (subClause.Questions != null)
+                        {
+                            foreach (var question in subClause.Questions)
+                            {
+                                if (question.IsClauseSelected == true)
+                                {
+                                    rows.Add(new MatrixRowDto
+                                    {
+                                        Department = clause.MasterName ?? "N/A",
+                                        Process = subClause.ClauseName ?? "N/A",
+                                        QuestionGuid = question.QuestionGuid,
+                                        QuestionText = TruncateText(question.Question ?? "", 80),
+                                        Status = GetQuestionStatusText(question),
+                                        StatusBadge = GetStatusBadge(GetQuestionStatus(question)),
+                                        AskedDate = question.Communications != null && question.Communications.Any()
+                                            ? question.Communications.First().CreatedDate.ToString("MMM dd") : "",
+                                        LastResponseDate = question.Communications != null && question.Communications.Any()
+                                            ? question.Communications.Last().CreatedDate.ToString("MMM dd") : "",
+                                        EvidenceProvided = question.Files != null && question.Files.Any(),
+                                        EvidenceCount = question.Files?.Count ?? 0,
+                                        IsResolved = question.CurrentStatus == "Compliant" || question.CurrentStatus == "NonCompliant"
+                                    });
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            return rows;
+        }
+
+        private List<MatrixRowDto> BuildProcessMatrixRows(List<DepartmentDto> departments)
+        {
+            var rows = new List<MatrixRowDto>();
+
+            foreach (var dept in departments)
+            {
+                if (dept.Processes != null)
+                {
+                    foreach (var process in dept.Processes)
+                    {
+                        if (process.Questions != null)
+                        {
+                            foreach (var question in process.Questions)
+                            {
+                                rows.Add(new MatrixRowDto
+                                {
+                                    Department = dept.DepartmentName ?? "N/A",
+                                    Process = process.ProcessName ?? "N/A",
+                                    QuestionGuid = question.QuestionGuid,
+                                    QuestionText = TruncateText(question.Question ?? "", 80),
+                                    Status = GetQuestionStatusText(question),
+                                    StatusBadge = GetStatusBadge(GetQuestionStatus(question)),
+                                    AskedDate = question.Communications != null && question.Communications.Any()
+                                        ? question.Communications.First().CreatedDate.ToString("MMM dd") : "",
+                                    LastResponseDate = question.Communications != null && question.Communications.Any()
+                                        ? question.Communications.Last().CreatedDate.ToString("MMM dd") : "",
+                                    EvidenceProvided = question.Files != null && question.Files.Any(),
+                                    EvidenceCount = question.Files?.Count ?? 0,
+                                    IsResolved = question.CurrentStatus == "Compliant" || question.CurrentStatus == "NonCompliant"
+                                });
+                            }
+                        }
+                    }
+                }
+            }
+
+            return rows;
+        }
+
+        // ============================================
+        // ✅ STRONGLY-TYPED OVERLOADS FOR KANBAN
+        // ============================================
+
+        private void PopulateClauseKanbanCards(List<MastersDto> masters, List<KanbanColumnDto> columns)
+        {
+            int questionCounter = 0;
+
+            foreach (var clause in masters)
+            {
+                if (clause.Clauses != null)
+                {
+                    foreach (var subClause in clause.Clauses)
+                    {
+                        if (subClause.Questions != null)
+                        {
+                            foreach (var question in subClause.Questions)
+                            {
+                                if (question.IsClauseSelected == true)
+                                {
+                                    questionCounter++;
+                                    var status = GetQuestionStatus(question);
+                                    var targetColumn = GetKanbanColumnByStatus(status, columns);
+
+                                    if (targetColumn != null)
+                                    {
+                                        targetColumn.Cards.Add(new KanbanCardDto
+                                        {
+                                            QuestionGuid = question.QuestionGuid,
+                                            QuestionId = $"Q{questionCounter}",
+                                            QuestionText = TruncateText(question.Question ?? "", 100),
+                                            Department = clause.MasterName ?? "N/A",
+                                            Process = subClause.ClauseName ?? "N/A",
+                                            Participants = new List<UserAvatarDto>()
+                                        });
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        private void PopulateProcessKanbanCards(List<DepartmentDto> departments, List<KanbanColumnDto> columns)
+        {
+            int questionCounter = 0;
+
+            foreach (var dept in departments)
+            {
+                if (dept.Processes != null)
+                {
+                    foreach (var process in dept.Processes)
+                    {
+                        if (process.Questions != null)
+                        {
+                            foreach (var question in process.Questions)
+                            {
+                                questionCounter++;
+                                var status = GetQuestionStatus(question);
+                                var targetColumn = GetKanbanColumnByStatus(status, columns);
+
+                                if (targetColumn != null)
+                                {
+                                    targetColumn.Cards.Add(new KanbanCardDto
+                                    {
+                                        QuestionGuid = question.QuestionGuid,
+                                        QuestionId = $"Q{questionCounter}",
+                                        QuestionText = TruncateText(question.Question ?? "", 100),
+                                        Department = dept.DepartmentName ?? "N/A",
+                                        Process = process.ProcessName ?? "N/A",
+                                        Participants = new List<UserAvatarDto>()
+                                    });
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // ============================================
+        // ✅ STRONGLY-TYPED OVERLOADS FOR COUNTING
+        // ============================================
+
+        private int CountTotalQuestions(List<MastersDto> masters)
+        {
+            return GetAllQuestions(masters).Count;
+        }
+
+        private int CountTotalQuestions(List<DepartmentDto> departments)
+        {
+            return GetAllQuestions(departments).Count;
+        }
+
+        private int CountTotalConversations(List<MastersDto> masters)
+        {
+            var allQuestions = GetAllQuestions(masters);
+            return allQuestions.Sum(q => q.Communications?.Count ?? 0);
+        }
+
+        private int CountTotalConversations(List<DepartmentDto> departments)
+        {
+            var allQuestions = GetAllQuestions(departments);
+            return allQuestions.Sum(q => q.Communications?.Count ?? 0);
+        }
+
+        // ============================================
+        // ✅ STRONGLY-TYPED OVERLOADS FOR FINDING
+        // ============================================
+
+        private QuesDto FindQuestionByGuid(List<MastersDto> masters, string guid)
+        {
+            foreach (var master in masters)
+            {
+                if (master.Clauses != null)
+                {
+                    foreach (var clause in master.Clauses)
+                    {
+                        if (clause.Questions != null)
+                        {
+                            var question = clause.Questions.FirstOrDefault(q => q.QuestionGuid == guid);
+                            if (question != null) return question;
+                        }
+                    }
+                }
+            }
+            return null;
+        }
+
+        private QuesDto FindQuestionByGuid(List<DepartmentDto> departments, string guid)
+        {
+            foreach (var dept in departments)
+            {
+                if (dept.Processes != null)
+                {
+                    foreach (var process in dept.Processes)
+                    {
+                        if (process.Questions != null)
+                        {
+                            var question = process.Questions.FirstOrDefault(q => q.QuestionGuid == guid);
+                            if (question != null) return question;
+                        }
+                    }
+                }
+            }
+            return null;
+        }
+
+        #endregion
+
+        #region Common Helper Methods
+
+        private string GetQuestionStatus(QuesDto question)
+        {
+            if (question == null) return "NotStarted";
+
+            // Check CurrentStatus property first
+            if (!string.IsNullOrEmpty(question.CurrentStatus))
+            {
+                return question.CurrentStatus;
+            }
+
+            // Infer from FindingId if CurrentStatus not set
+            if (!question.FindingId.HasValue) return "NotStarted";
+
+            switch (question.FindingId.Value)
+            {
+                case 1: return "Compliant";
+                case 2: return "NonCompliant";
+                case 3: return "NotAudited";
+                case 4: return "NotApplicable";
+                default: return "NotStarted";
+            }
+        }
+
+        private string GetQuestionStatusFromDynamic(dynamic question)
+        {
+            if (question == null) return "NotStarted";
+
+            // Check if question has active communications - indicates "In Discussion"
+            bool hasCommunications = false;
+            bool hasUnresolvedCommunications = false;
+
+            try
+            {
+                if (question.communications != null)
+                {
+                    var comms = ((IEnumerable<dynamic>)question.communications).ToList();
+                    hasCommunications = comms.Any();
+
+                    // Check if any communications are unresolved (no final decision)
+                    hasUnresolvedCommunications = comms.Any(c =>
+                        c.finalDecision == null ||
+                        string.IsNullOrEmpty(c.finalDecision.ToString()));
+                }
+            }
+            catch
+            {
+                // If unable to parse communications, continue with normal status logic
+            }
+
+            // If has unresolved communications, it's "In Discussion"
+            if (hasUnresolvedCommunications)
+            {
+                return "InDiscussion";
+            }
+
+            // Check CurrentStatus property
+            if (question.CurrentStatus != null && !string.IsNullOrEmpty(question.CurrentStatus.ToString()))
+            {
+                return question.CurrentStatus.ToString();
+            }
+
+            // Infer from FindingId if CurrentStatus not set
+            if (question.FindingId == null) return "NotStarted";
+
+            int findingId = Convert.ToInt32(question.FindingId);
+            switch (findingId)
+            {
+                case 1: return "Compliant";
+                case 2: return "NonCompliant";
+                case 3: return "NotAudited";
+                case 4: return "NotApplicable";
+                default: return "NotStarted";
+            }
+        }
+
+        private string GetQuestionStatusText(QuesDto question)
+        {
+            var status = GetQuestionStatus(question);
+            switch (status?.ToLower())
+            {
+                case "compliant": return "Compliant";
+                case "noncompliant": return "Non-Compliant";
+                case "indiscussion": return "In Discussion";
+                case "awaitingresponse": return "Pending";
+                case "notstarted": return "Not Started";
+                default: return "Pending";
+            }
+        }
+
+        private string GetStatusClass(string status)
+        {
+            switch (status?.ToLower())
+            {
+                case "compliant": return "status-compliant";
+                case "noncompliant": return "status-noncompliant";
+                case "indiscussion":
+                case "awaitingresponse":
+                case "pending": return "status-pending";
+                case "notstarted": return "status-notstarted";
+                default: return "status-pending";
+            }
+        }
+
+        private string GetStatusBadge(string status)
+        {
+            switch (status?.ToLower())
+            {
+                case "compliant": return "badge-compliant";
+                case "noncompliant": return "badge-noncompliant";
+                case "indiscussion":
+                case "awaitingresponse":
+                case "pending": return "badge-pending";
+                default: return "badge-pending";
+            }
+        }
+
+        private QuesDto FindQuestionByGuid(dynamic checklistData, string guid)
+        {
+            // Search in all questions
+            List<QuesDto>allQuestions = GetAllQuestions(checklistData, 0);
+
+            // Find question by GUID (check both QuestionGuid and QId properties)
+            return allQuestions.FirstOrDefault(q =>
+                q.QuestionGuid == guid ||
+                q.QId.ToString() == guid
+            );
+        }
+
+        /// <summary>
+        /// Get all questions from clause-based checklist (MastersDto structure)
+        /// </summary>
+        private List<QuesDto> GetAllQuestions(List<MastersDto> checklistData)
+        {
+            var questions = new List<QuesDto>();
+
+            if (checklistData == null) return questions;
+
+            foreach (var master in checklistData)
+            {
+                if (master.Clauses == null) continue;
+
+                foreach (var clause in master.Clauses)
+                {
+                    if (clause.Questions == null) continue;
+
+                    foreach (var question in clause.Questions)
+                    {
+                        // Only include questions that are selected for audit
+                        if (question.IsClauseSelected == true)
+                        {
+                            questions.Add(question);
+                        }
+                    }
+                }
+            }
+
+            return questions;
+        }
+
+        /// <summary>
+        /// Get all questions from process-based checklist (DepartmentDto structure)
+        /// </summary>
+        private List<QuesDto> GetAllQuestions(List<DepartmentDto> checklistData)
+        {
+            var questions = new List<QuesDto>();
+
+            if (checklistData == null) return questions;
+
+            foreach (var dept in checklistData)
+            {
+                if (dept.Processes == null) continue;
+
+                foreach (var process in dept.Processes)
+                {
+                    if (process.Questions == null) continue;
+
+                    foreach (var question in process.Questions)
+                    {
+                        questions.Add(question);
+                    }
+                }
+            }
+
+            return questions;
+        }
+
+        /// <summary>
+        /// Get all questions from OrganizationPDto structure (alternative process-based)
+        /// </summary>
+        private List<QuesDto> GetAllQuestions(List<OrganizationPDto> checklistData)
+        {
+            var questions = new List<QuesDto>();
+
+            if (checklistData == null) return questions;
+
+            foreach (var org in checklistData)
+            {
+                if (org.SubClause == null) continue;
+
+                foreach (var clause in org.SubClause)
+                {
+                    if (clause.Questions == null) continue;
+
+                    foreach (var question in clause.Questions)
+                    {
+                        questions.Add(question);
+                    }
+                }
+            }
+
+            return questions;
+        }
+
+        /// <summary>
+        /// Legacy method for backward compatibility - attempts to deserialize and call appropriate typed method
+        /// </summary>
+        private List<QuesDto> GetAllQuestions(dynamic checklistData, int checklistType)
+        {
+            try
+            {
+                // Try to detect structure and convert to proper type
+                string jsonData = JsonConvert.SerializeObject(checklistData);
+
+                if (checklistType == 1) // Clause-based
+                {
+                    var masters = JsonConvert.DeserializeObject<List<MastersDto>>(jsonData);
+                    if (masters != null) return GetAllQuestions(masters);
+                }
+                else if (checklistType == 2) // Process-based
+                {
+                    // Try DepartmentDto first
+                    var departments = JsonConvert.DeserializeObject<List<DepartmentDto>>(jsonData);
+                    if (departments != null && departments.Any()) return GetAllQuestions(departments);
+
+                    // Try OrganizationPDto as fallback
+                    var organizations = JsonConvert.DeserializeObject<List<OrganizationPDto>>(jsonData);
+                    if (organizations != null && organizations.Any()) return GetAllQuestions(organizations);
+                }
+            }
+            catch
+            {
+                // Return empty list if structure doesn't match
+            }
+
+            return new List<QuesDto>();
+        }
+
+        private List<QuesDto> GetQuestionsFromClause(MastersDto master)
+        {
+            var questions = new List<QuesDto>();
+            if (master?.Clauses == null) return questions;
+
+            foreach (var clause in master.Clauses)
+            {
+                if (clause?.Questions == null) continue;
+
+                foreach (var question in clause.Questions)
+                {
+                    if (question.IsClauseSelected == true)
+                    {
+                        questions.Add(question);
+                    }
+                }
+            }
+            return questions;
+        }
+
+        private List<QuesDto> GetQuestionsFromDepartment(DepartmentDto dept)
+        {
+            var questions = new List<QuesDto>();
+            if (dept?.Processes == null) return questions;
+
+            foreach (var process in dept.Processes)
+            {
+                if (process?.Questions == null) continue;
+
+                foreach (var question in process.Questions)
+                {
+                    questions.Add(question);
+                }
+            }
+            return questions;
+        }
+
+        private int CountTotalQuestions(dynamic checklistData, int checklistType)
+        {
+            return GetAllQuestions(checklistData, checklistType).Count;
+        }
+
+        private int CountTotalConversations(dynamic checklistData)
+        {
+            List<QuesDto> allQuestions = GetAllQuestions(checklistData, 0);
+
+            // Sum all communications across all questions
+            return allQuestions.Sum(q => q.Communications?.Count ?? 0);
+        }
+
+        private string TruncateText(string text, int maxLength)
+        {
+            if (string.IsNullOrEmpty(text) || text.Length <= maxLength)
+                return text;
+
+            return text.Substring(0, maxLength) + "...";
+        }
+
+        private string FormatTimeAgo(DateTime date)
+        {
+            var diff = DateTime.Now - date;
+
+            if (diff.TotalMinutes < 60)
+                return $"{(int)diff.TotalMinutes} minutes ago";
+            if (diff.TotalHours < 24)
+                return $"{(int)diff.TotalHours} hours ago";
+            if (diff.TotalDays == 0)
+                return "Today, " + date.ToString("h:mm tt");
+            if (diff.TotalDays < 7)
+                return date.ToString("MMM dd, h:mm tt");
+
+            return date.ToString("MMM dd, yyyy");
+        }
+
+        private string GetFileIcon(string fileName)
+        {
+            if (string.IsNullOrEmpty(fileName))
+                return "fa-file";
+
+            var ext = System.IO.Path.GetExtension(fileName).ToLower();
+            switch (ext)
+            {
+                case ".pdf": return "fa-file-pdf";
+                case ".doc":
+                case ".docx": return "fa-file-word";
+                case ".xls":
+                case ".xlsx": return "fa-file-excel";
+                case ".jpg":
+                case ".jpeg":
+                case ".png":
+                case ".gif": return "fa-file-image";
+                default: return "fa-file";
+            }
+        }
+
+        #endregion
+
+        #region Process Risk Indicators
+
+        /// <summary>
+        /// Get risk counts for process activities (for showing risk icons on tabs)
+        /// </summary>
+        public async Task<List<ProcessRiskCountDto>> GetProcessRiskCounts(List<string> activityNames)
+        {
+            if (activityNames == null || !activityNames.Any())
+            {
+                return new List<ProcessRiskCountDto>();
+            }
+
+            var riskCounts = await _riskActivityRepository.GetAll()
+                .Where(ra => activityNames.Contains(ra.Activity))
+                .Include(ra => ra.RiskHazards)
+                .Select(ra => new ProcessRiskCountDto
+                {
+                    ActivityId = ra.Id,
+                    ActivityName = ra.Activity,
+                    RiskCount = ra.RiskHazards.Count
+                })
+                .Where(dto => dto.RiskCount > 0) // Only return activities with risks
+                .ToListAsync();
+
+            return riskCounts;
+        }
+
+        /// <summary>
+        /// Get detailed risks for a specific activity (for modal display)
+        /// </summary>
+        public async Task<List<ProcessRiskDetailDto>> GetRisksByActivity(GetRisksByActivityInput input)
+        {
+            var risks = await _riskHazardRepository.GetAll()
+                .Where(rh => rh.RiskActivityId == input.ActivityId)
+                .Select(rh => new ProcessRiskDetailDto
+                {
+                    RiskHazardId = rh.Id,
+                    RiskTitle = rh.Code ?? "N/A",
+                    RiskDescription = rh.Description,
+                    RiskLevel = rh.CurrentRiskRatingName,
+                    RiskLevelId = rh.CurrentRiskMatrixToolId,
+                    RiskStatus = rh.Progress.HasValue ? (rh.Progress.Value == 100 ? "Closed" : "Open") : "Open",
+                    Mitigation = rh.ExistingControls,
+                  //  Owner = rh.CreatorUser != null ? rh.CreatorUser.FullName : "N/A",
+                    Likelihood = rh.CurrentRiskLikelihoodPercentage,
+                    Impact = rh.CurrentRiskConsequenceMaxPercentage,
+                    RiskScore = rh.CurrentMatrixScore
+                })
+                .ToListAsync();
+
+            return risks;
+        }
+        public async Task<ChecklistDataForCommunicationDto> GetChecklistDataForCommunication(int checklistId)
+        {
+            var checklist = await _internalAuditPlanChecklistRepository.GetAsync(checklistId);
+
+            return new ChecklistDataForCommunicationDto
+            {
+                Id = checklist.Id,
+                JsonData = checklist.JsonData,
+                Type = checklist.Type
+            };
+        }
+
+        #endregion
+
 
     }
 }

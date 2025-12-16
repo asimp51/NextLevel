@@ -13,63 +13,63 @@ namespace GRC.Web.Startup
         public static void Main(string[] args)
         {
             CurrentDirectoryHelpers.SetCurrentDirectory();
-            SetGregorianCalendarGlobally();
+         //   SetGregorianCalendarGlobally();
 
             CreateWebHostBuilder(args).Build().Run();
         }
 
-        private static void SetGregorianCalendarGlobally()
-        {
-            try
-            {
-                // Get the Arabic culture
-                var arabicCulture = CultureInfo.GetCultureInfo("ar");
+        //private static void SetGregorianCalendarGlobally()
+        //{
+        //    try
+        //    {
+        //        // Get the Arabic culture
+        //        var arabicCulture = CultureInfo.GetCultureInfo("ar");
 
-                // Create a modified version with Gregorian calendar
-                var gregorianArabicCulture = (CultureInfo)arabicCulture.Clone();
-                gregorianArabicCulture.DateTimeFormat.Calendar = new GregorianCalendar();
+        //        // Create a modified version with Gregorian calendar
+        //        var gregorianArabicCulture = (CultureInfo)arabicCulture.Clone();
+        //        gregorianArabicCulture.DateTimeFormat.Calendar = new GregorianCalendar();
 
-                // Replace the culture in the internal cache using reflection
-                var cultureTableField = typeof(CultureInfo).GetField("s_cachedCultures",
-                    System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+        //        // Replace the culture in the internal cache using reflection
+        //        var cultureTableField = typeof(CultureInfo).GetField("s_cachedCultures",
+        //            System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
 
-                if (cultureTableField != null)
-                {
-                    var cachedCultures = cultureTableField.GetValue(null) as Hashtable;
-                    if (cachedCultures != null)
-                    {
-                        cachedCultures["ar"] = gregorianArabicCulture;
-                        cachedCultures["ar-SA"] = gregorianArabicCulture;
-                        cachedCultures["ar-AE"] = gregorianArabicCulture;
-                        cachedCultures["ar-BH"] = gregorianArabicCulture;
-                        cachedCultures["ar-DZ"] = gregorianArabicCulture;
-                        cachedCultures["ar-EG"] = gregorianArabicCulture;
-                        cachedCultures["ar-IQ"] = gregorianArabicCulture;
-                        cachedCultures["ar-JO"] = gregorianArabicCulture;
-                        cachedCultures["ar-KW"] = gregorianArabicCulture;
-                        cachedCultures["ar-LB"] = gregorianArabicCulture;
-                        cachedCultures["ar-LY"] = gregorianArabicCulture;
-                        cachedCultures["ar-MA"] = gregorianArabicCulture;
-                        cachedCultures["ar-OM"] = gregorianArabicCulture;
-                        cachedCultures["ar-QA"] = gregorianArabicCulture;
-                        cachedCultures["ar-SY"] = gregorianArabicCulture;
-                        cachedCultures["ar-TN"] = gregorianArabicCulture;
-                        cachedCultures["ar-YE"] = gregorianArabicCulture;
-                    }
-                }
+        //        if (cultureTableField != null)
+        //        {
+        //            var cachedCultures = cultureTableField.GetValue(null) as Hashtable;
+        //            if (cachedCultures != null)
+        //            {
+        //                cachedCultures["ar"] = gregorianArabicCulture;
+        //                cachedCultures["ar-SA"] = gregorianArabicCulture;
+        //                cachedCultures["ar-AE"] = gregorianArabicCulture;
+        //                cachedCultures["ar-BH"] = gregorianArabicCulture;
+        //                cachedCultures["ar-DZ"] = gregorianArabicCulture;
+        //                cachedCultures["ar-EG"] = gregorianArabicCulture;
+        //                cachedCultures["ar-IQ"] = gregorianArabicCulture;
+        //                cachedCultures["ar-JO"] = gregorianArabicCulture;
+        //                cachedCultures["ar-KW"] = gregorianArabicCulture;
+        //                cachedCultures["ar-LB"] = gregorianArabicCulture;
+        //                cachedCultures["ar-LY"] = gregorianArabicCulture;
+        //                cachedCultures["ar-MA"] = gregorianArabicCulture;
+        //                cachedCultures["ar-OM"] = gregorianArabicCulture;
+        //                cachedCultures["ar-QA"] = gregorianArabicCulture;
+        //                cachedCultures["ar-SY"] = gregorianArabicCulture;
+        //                cachedCultures["ar-TN"] = gregorianArabicCulture;
+        //                cachedCultures["ar-YE"] = gregorianArabicCulture;
+        //            }
+        //        }
 
-                // Also set current culture
-                CultureInfo.CurrentCulture = gregorianArabicCulture;
-                CultureInfo.CurrentUICulture = gregorianArabicCulture;
-                CultureInfo.DefaultThreadCurrentCulture = gregorianArabicCulture;
-                CultureInfo.DefaultThreadCurrentUICulture = gregorianArabicCulture;
-            }
-            catch (Exception ex)
-            {
-                // Log error but continue
-                Console.WriteLine($"Warning: Could not set Gregorian calendar globally: {ex.Message}");
-            }
-        }
+        //        // Also set current culture
+        //        CultureInfo.CurrentCulture = gregorianArabicCulture;
+        //        CultureInfo.CurrentUICulture = gregorianArabicCulture;
+        //        CultureInfo.DefaultThreadCurrentCulture = gregorianArabicCulture;
+        //        CultureInfo.DefaultThreadCurrentUICulture = gregorianArabicCulture;
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        // Log error but continue
+        //        Console.WriteLine($"Warning: Could not set Gregorian calendar globally: {ex.Message}");
+        //    }
+        //}
 
         public static IWebHostBuilder CreateWebHostBuilder(string[] args)
         {

@@ -325,8 +325,8 @@
                 <div class="col-12 col-lg-12 m-auto">
                     @if ((Model.AuditQuestion?.QuestionId != 0 && Model.AuditQuestion?.QuestionId != null) || Model.QuestionId != 0 || !string.IsNullOrEmpty(Model.QuestionGuid))
                     {
-
-                        <form class="form-validation" name="AuditQuestionInformationsForm@(Model.QuestionId)" role="form" novalidate>
+                        @* Use static form name - form is selected by container context (subClauseId) *@
+                        <form class="form-validation audit-question-form" name="AuditQuestionInformationsForm" role="form" novalidate>
                         <input type="hidden" name="id" id="Id" value="@Model.AuditQuestion?.Id" />
                         <input type="hidden" name="questionId" id="QuestionId" value="@Model.QuestionId" />
                         <input type="hidden" name="checklistSubClauseId" id="ChecklistSubClauseId1" value="@Model.ChecklistSubClauseId" />

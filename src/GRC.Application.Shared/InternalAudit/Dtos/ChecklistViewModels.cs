@@ -1,5 +1,7 @@
 using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
+using GRC.QMS.App.InternalAudit.Dtos; // For InternalAuditPlanChecklistDto
 
 namespace GRC.InternalAudit.Dtos
 {
@@ -59,7 +61,7 @@ namespace GRC.InternalAudit.Dtos
 
         // NEW: Multiple files at question level (for JSON-based checklists)
         [JsonProperty("files", NullValueHandling = NullValueHandling.Ignore)]
-        public List<QuestionFileDto> Files { get; set; }
+        public List<CommunicationFileDto> Files { get; set; }
 
         // NEW: Communication thread at question level (for JSON-based checklists)
         [JsonProperty("communications", NullValueHandling = NullValueHandling.Ignore)]
@@ -77,8 +79,50 @@ namespace GRC.InternalAudit.Dtos
         [JsonProperty("isClauseSelected", NullValueHandling = NullValueHandling.Ignore)]
         public bool? IsClauseSelected { get; set; }
 
+        // Status Properties
+        [JsonProperty("currentStatus")]
+        public string CurrentStatus { get; set; } // "NotStarted", "AwaitingResponse", "InDiscussion", "Compliant", "NonCompliant", "Resolved"
+
+        [JsonProperty("statusHistory", NullValueHandling = NullValueHandling.Ignore)]
+        public List<StatusHistoryDto> StatusHistory { get; set; }
+
+        // Resolution
+        [JsonProperty("resolvedBy", NullValueHandling = NullValueHandling.Ignore)]
+        public string ResolvedBy { get; set; }
+
+        [JsonProperty("resolvedDate", NullValueHandling = NullValueHandling.Ignore)]
+        public DateTime? ResolvedDate { get; set; }
+
+        [JsonProperty("resolutionType", NullValueHandling = NullValueHandling.Ignore)]
+        public string ResolutionType { get; set; } // "Accepted", "Rejected"
+
      
+
+        public QuesDto()
+        {
+            Communications = new List<CommunicationDto>();
+            Files = new List<CommunicationFileDto>();
+            StatusHistory = new List<StatusHistoryDto>();
+        }
+
+
     }
+
+    public class StatusHistoryDto
+    {
+        [JsonProperty("status")]
+        public string Status { get; set; }
+
+        [JsonProperty("changedBy")]
+        public string ChangedBy { get; set; }
+
+        [JsonProperty("changedDate")]
+        public DateTime ChangedDate { get; set; }
+
+        [JsonProperty("notes", NullValueHandling = NullValueHandling.Ignore)]
+        public string Notes { get; set; }
+    }
+
 
     // Embedded audit finding data for JSON storage
     // Matches the AuditFinding entity structure
@@ -115,6 +159,25 @@ namespace GRC.InternalAudit.Dtos
 
         // NEW: Multiple files at finding level
         public List<FindingFileDto> Files { get; set; }
+      
+
+
+
+        public string FilePath { get; set; }
+
+
+
+
+        public int? InternalAuditPlanId { get; set; }
+        public int? InternalAuditChecklistId { get; set; }
+
+
+
+        public int? OrganizationProcessId { get; set; }
+
+        public long? OrganizationUnitId { get; set; }
+
+        public int? isReportRefresh { get; set; }
     }
 
     public class OrganizationPDto
@@ -202,34 +265,133 @@ namespace GRC.InternalAudit.Dtos
     // Communication/Chat DTO for question-level discussions
     public class CommunicationDto
     {
+        [JsonProperty("chatGuid")]
         public string ChatGuid { get; set; }
-        public long SenderId { get; set; }
-        public string SenderName { get; set; }
+
+        [JsonProperty("receiverId")]
         public long? ReceiverId { get; set; } // Nullable - can be broadcast message
+        [JsonProperty("receiverName")]
         public string ReceiverName { get; set; }
-        public string Message { get; set; }
+        [JsonProperty("isRead")]
         public bool IsRead { get; set; }
+        [JsonProperty("isApproved")]
         public bool? IsApproved { get; set; }
+        [JsonProperty("isRejected")]
         public bool? IsRejected { get; set; }
+        [JsonProperty("createdDate")]
         public System.DateTime CreatedDate { get; set; }
+        [JsonProperty("isEdited")]
         public bool IsEdited { get; set; }
+        [JsonProperty("editedDate")]
         public System.DateTime? EditedDate { get; set; }
 
         // Files attached to this communication
+        [JsonProperty("files", NullValueHandling = NullValueHandling.Ignore)]
         public List<CommunicationFileDto> Files { get; set; }
+        [JsonProperty("id")]
+        public string Id { get; set; }
+
+        [JsonProperty("message")]
+        public string Message { get; set; }
+
+        [JsonProperty("senderId")]
+        public long? SenderId { get; set; }
+
+        [JsonProperty("senderName")]
+        public string SenderName { get; set; }
+
+        [JsonProperty("senderRole")]
+        public string SenderRole { get; set; } // "Auditor", "Auditee", "Reviewer"
+
+        [JsonProperty("sentDate")]
+        public DateTime SentDate { get; set; }
+
+        [JsonProperty("isFileAttached")]
+        public bool IsFileAttached { get; set; }
+
+        [JsonProperty("fileApprovalStatus", NullValueHandling = NullValueHandling.Ignore)]
+        public string FileApprovalStatus { get; set; } // "Pending", "Approved", "Rejected"
+
+        [JsonProperty("fileReviewDate", NullValueHandling = NullValueHandling.Ignore)]
+        public DateTime? FileReviewDate { get; set; }
+
+        [JsonProperty("fileReviewedBy", NullValueHandling = NullValueHandling.Ignore)]
+        public string FileReviewedBy { get; set; }
+
+        [JsonProperty("attachments", NullValueHandling = NullValueHandling.Ignore)]
+        public List<CommunicationFileDto> Attachments { get; set; }
+
+               public CommunicationDto()
+        {
+            Attachments = new List<CommunicationFileDto>();
+        }
+
     }
 
     // File DTO for communication files
     public class CommunicationFileDto
     {
+        [JsonProperty("id")]
+        public string Id { get; set; }
+
+        [JsonProperty("fileGuid")]
         public string FileGuid { get; set; }
-        public string FilePath { get; set; } // Blob path: Auditplan/{planId}/Question/{questionGuid}/Communication/{chatGuid}/{fileName}
+
+        [JsonProperty("fileName")]
         public string FileName { get; set; }
+
+        [JsonProperty("filePath")]
+        public string FilePath { get; set; } // Blob path: Auditplan/{planId}/Question/{questionGuid}/Communication/{chatGuid}/{fileName}
+
+        [JsonProperty("fileExtension")]
         public string FileExtension { get; set; }
+
+        [JsonProperty("fileType")]
+        public string FileType { get; set; }
+
+        [JsonProperty("contentType")]
         public string ContentType { get; set; }
+
+        [JsonProperty("fileSize")]
         public int? FileSize { get; set; }
-        public System.DateTime? UploadedDate { get; set; }
+
+        [JsonProperty("uploadDate")]
+        public DateTime? UploadedDate { get; set; }
+
+        [JsonProperty("uploadedBy")]
         public long? UploadedBy { get; set; }
+
+        [JsonProperty("uploadedByName")]
         public string UploadedByName { get; set; }
+
+        [JsonProperty("approvalStatus")]
+        public string ApprovalStatus { get; set; } // "Pending", "Approved", "Rejected"
+
+        [JsonProperty("reviewedBy", NullValueHandling = NullValueHandling.Ignore)]
+        public string ReviewedBy { get; set; }
+
+        [JsonProperty("reviewDate", NullValueHandling = NullValueHandling.Ignore)]
+        public DateTime? ReviewDate { get; set; }
+
+        [JsonProperty("rejectionReason", NullValueHandling = NullValueHandling.Ignore)]
+        public string RejectionReason { get; set; }
+    }
+
+    /// <summary>
+    /// Wrapper DTO for SaveChecklist API method
+    /// Fixes ABP error: "Only one complex type allowed as argument to a controller action"
+    /// </summary>
+    public class SaveChecklistInput
+    {
+        /// <summary>
+        /// The checklist entity data (Id, InternalAuditPlanId, ChecklistId, Type)
+        /// </summary>
+        public InternalAuditPlanChecklistDto Checklist { get; set; }
+
+        /// <summary>
+        /// The JSON data object containing clauses, questions, and communications
+        /// This can be ChecklistData (clause-based) or ProcessChecklistData (process-based)
+        /// </summary>
+        public object Data { get; set; }
     }
 }

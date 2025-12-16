@@ -201,26 +201,8 @@ namespace GRC.InternalAudit.Dtos
         public string FindingGuid { get; set; }
     }
 
-    // ============================================
-    // Get Communications Input
-    // ============================================
-
-    /// <summary>
-    /// Input for getting all communications for a question
-    /// </summary>
-    public class GetCommunicationsInput
-    {
-        public int InternalAuditPlanChecklistId { get; set; }
-        public string QuestionGuid { get; set; }
-    }
-
-    /// <summary>
-    /// Output for getting communications
-    /// </summary>
-    public class GetCommunicationsOutput
-    {
-        public List<CommunicationDto> Communications { get; set; }
-    }
+   
+   
 
     // ============================================
     // Get Findings Input
@@ -242,4 +224,110 @@ namespace GRC.InternalAudit.Dtos
     {
         public List<AuditFindingDataDto> Findings { get; set; }
     }
+
+    // ============================================
+    // Get Communications Input
+    // ============================================
+
+  
+
+
+   
+    public class StartCommunicationInput
+    {
+        public int AuditPlanId { get; set; }
+        public int ChecklistType { get; set; }  // 1 = Clause, 2 = Process
+        public string QuestionGuid { get; set; }
+        public string Message { get; set; }
+        public long SenderId { get; set; }
+        public string SenderName { get; set; }
+        public string SenderRole { get; set; }  // "Auditor" or "Auditee"
+        public List<CommunicationFileDto> Attachments { get; set; }
+    }
+
+    public class StartCommunicationOutput
+    {
+        public bool Success { get; set; }
+        public string NewStatus { get; set; }
+        public string CommunicationId { get; set; }
+    }
+    /// <summary>
+    /// Input for getting all communications for a question
+    /// </summary>
+
+    public class GetCommunicationsInput
+    {
+        public int AuditPlanId { get; set; }
+        public int ChecklistType { get; set; }
+        public string QuestionGuid { get; set; }
+        public int InternalAuditPlanChecklistId { get; set; }
+    }
+    /// <summary>
+    /// Output for getting communications
+    /// </summary>
+
+    public class GetCommunicationsOutput
+    {
+        public string QuestionGuid { get; set; }
+        public string QuestionText { get; set; }
+        public string CurrentStatus { get; set; }
+        public List<CommunicationDto> Communications { get; set; }
+        public List<StatusHistoryDto> StatusHistory { get; set; }
+    }
+
+    // ============================================
+    // Review File Input/Output
+    // ============================================
+
+    /// <summary>
+    /// Input for reviewing uploaded files in communication
+    /// </summary>
+    public class ReviewFileInput
+    {
+        public int AuditPlanId { get; set; }
+        public int ChecklistType { get; set; }
+        public string QuestionGuid { get; set; }
+        public string FileId { get; set; }
+        public string ApprovalStatus { get; set; }  // "Approved" or "Rejected"
+        public string ReviewedBy { get; set; }
+        public string RejectionReason { get; set; }
+    }
+
+    /// <summary>
+    /// Output after file review
+    /// </summary>
+    public class ReviewFileOutput
+    {
+        public bool Success { get; set; }
+        public string NewStatus { get; set; }
+        public string Message { get; set; }
+    }
+
+    // ============================================
+    // Resolve Question Input/Output
+    // ============================================
+
+    /// <summary>
+    /// Input for resolving a question (marking as Compliant/NonCompliant)
+    /// </summary>
+    public class ResolveQuestionInput
+    {
+        public int AuditPlanId { get; set; }
+        public int ChecklistType { get; set; }
+        public string QuestionGuid { get; set; }
+        public string ResolutionType { get; set; }  // "Accept" = ResolvedCompliant, "Reject" = ResolvedNonCompliant
+        public string ResolvedBy { get; set; }
+        public string Comments { get; set; }
+    }
+
+    /// <summary>
+    /// Output after question resolution
+    /// </summary>
+    public class ResolveQuestionOutput
+    {
+        public bool Success { get; set; }
+        public string NewStatus { get; set; }
+        public string Message { get; set; }
+    }
+
 }

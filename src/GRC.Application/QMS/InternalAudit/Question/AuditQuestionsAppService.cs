@@ -144,12 +144,12 @@ namespace GRC.QMS.InternalAudit.Question
 
             if (isClauseBased)
             {
-                // Parse as clause-based structure (List<Clause>)
-                var clauses = JsonConvert.DeserializeObject<List<GRC.InternalAudit.InternalAuditPlansAppService.Clause>>(planChecklist.JsonData);
-                updated = UpdateQuestionInClauseStructure(clauses, input);
+                // Parse as clause-based structure (List<MastersDto>) - Uses QuesDto which preserves Finding object
+                var masters = JsonConvert.DeserializeObject<List<GRC.InternalAudit.Dtos.MastersDto>>(planChecklist.JsonData);
+                updated = UpdateQuestionInClauseStructure(masters, input);
                 if (updated)
                 {
-                    planChecklist.JsonData = JsonConvert.SerializeObject(clauses);
+                    planChecklist.JsonData = JsonConvert.SerializeObject(masters);
                 }
             }
             else if (isProcessBased)
@@ -177,22 +177,24 @@ namespace GRC.QMS.InternalAudit.Question
         }
 
         /// <summary>
-        /// Updates a question in clause-based JSON structure
+        /// Updates a question in clause-based JSON structure (MastersDto -> ClausesDto -> QuesDto)
+        /// Uses QuesDto which preserves Finding object and all other properties
         /// </summary>
-        private bool UpdateQuestionInClauseStructure(List<GRC.InternalAudit.InternalAuditPlansAppService.Clause> clauses, CreateOrEditAuditQuestionDto1 input)
+        private bool UpdateQuestionInClauseStructure(List<GRC.InternalAudit.Dtos.MastersDto> masters, CreateOrEditAuditQuestionDto1 input)
         {
-            foreach (var clause in clauses)
+            foreach (var master in masters)
             {
-                if (clause.SubClauses == null) continue;
+                if (master.Clauses == null) continue;
 
-                foreach (var subClause in clause.SubClauses)
+                foreach (var clause in master.Clauses)
                 {
-                    if (subClause.Questions == null) continue;
+                    if (clause.Questions == null) continue;
 
-                    var question = subClause.Questions.FirstOrDefault(q => q.Id == input.QuestionGuid);
+                    var question = clause.Questions.FirstOrDefault(q => q.QuestionGuid == input.QuestionGuid);
                     if (question != null)
                     {
                         // Update the audit answer data
+                        // QuesDto has Finding property, so it will be preserved during serialization
                         question.FindingId = input.FindingId;
                         question.Description = input.Description;
                         question.FilePath = input.FilePath;
@@ -205,7 +207,8 @@ namespace GRC.QMS.InternalAudit.Question
         }
 
         /// <summary>
-        /// Updates a question in department/process-based JSON structure
+        /// Updates a question in department/process-based JSON structure (DepartmentDto -> ProcessDto -> QuesDto)
+        /// Uses QuesDto which preserves Finding object and all other properties
         /// </summary>
         private bool UpdateQuestionInDepartmentStructure(List<GRC.InternalAudit.InternalAuditPlansAppService.DepartmentDto> departments, CreateOrEditAuditQuestionDto1 input)
         {
@@ -221,6 +224,7 @@ namespace GRC.QMS.InternalAudit.Question
                     if (question != null)
                     {
                         // Update the audit answer data
+                        // QuesDto has Finding property, so it will be preserved during serialization
                         question.FindingId = input.FindingId;
                         question.Description = input.Description;
                         question.FilePath = input.FilePath;

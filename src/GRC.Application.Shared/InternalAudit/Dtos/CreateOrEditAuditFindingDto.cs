@@ -9,8 +9,9 @@ namespace GRC.InternalAudit.Dtos
 {
     public class CreateOrEditAuditFindingDto : EntityDto<int?>
     {
+        public string FindingGuid { get; set; } // Unique ID for the finding
 
-		public int? Standard { get; set; }
+        public int? Standard { get; set; }
 
         public virtual string NCStatement { get; set; }
 

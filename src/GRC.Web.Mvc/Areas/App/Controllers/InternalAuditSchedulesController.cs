@@ -11,6 +11,7 @@ using GRC.Authorization;
 using GRC.Authorization.Roles;
 using GRC.Authorization.Users;
 using GRC.BCM.Dtos;
+using GRC.DocumentControl.Dtos;
 using GRC.InternalAudit;
 using GRC.InternalAudit.Dtos;
 using GRC.LookUps;
@@ -64,7 +65,9 @@ namespace GRC.Web.Areas.App.Controllers
 
 		//}
 		private readonly IRisksAppService _risksAppService;
-		private readonly IInternalAuditSchedulesAppService _internalAuditSchedulesAppService;
+        private readonly IInternalAuditPlansAppService _internalAuditPlansAppService;
+
+        private readonly IInternalAuditSchedulesAppService _internalAuditSchedulesAppService;
 		private readonly IRepository<OrganizationUnit, long> _organizationUnitRepository;
 		private readonly IRepository<InternalAuditScheduleDepartments> _internalAuditScheduleDepartmentsRepository;
 		private readonly IRepository<LTAuditCriteria> _ltAuditCriteriaRepository;
@@ -75,10 +78,11 @@ namespace GRC.Web.Areas.App.Controllers
 		private readonly IRepository<Role> _roleRepository;
 		private readonly IManagementReviewsAppService _managementReviewsAppService;
 
-		public InternalAuditSchedulesController(IRepository<Role> roleRepository, IRepository<UserRole, long> userRoleRepository, IRepository<User, long> userRepository, IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriaRepository, IInternalAuditSchedulesAppService internalAuditSchedulesAppService, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentRepository, IRepository<LTAuditCriteria> ltAuditCriteriaRepository, IRepository<LTAuditType, int> lookup_ltAuditTypeRepository, IRisksAppService risksAppService, IManagementReviewsAppService managementReviewsAppService)
+		public InternalAuditSchedulesController(IInternalAuditPlansAppService internalAuditPlansAppService,IRepository<Role> roleRepository, IRepository<UserRole, long> userRoleRepository, IRepository<User, long> userRepository, IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriaRepository, IInternalAuditSchedulesAppService internalAuditSchedulesAppService, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentRepository, IRepository<LTAuditCriteria> ltAuditCriteriaRepository, IRepository<LTAuditType, int> lookup_ltAuditTypeRepository, IRisksAppService risksAppService, IManagementReviewsAppService managementReviewsAppService)
 		{
 			_internalAuditSchedulesAppService = internalAuditSchedulesAppService;
-			_organizationUnitRepository = organizationUnitRepository;
+			_internalAuditPlansAppService = internalAuditPlansAppService;
+            _organizationUnitRepository = organizationUnitRepository;
 			_internalAuditScheduleDepartmentsRepository = internalAuditScheduleDepartmentRepository;
 			_ltAuditCriteriaRepository = ltAuditCriteriaRepository;
 			_lookup_ltAuditTypeRepository = lookup_ltAuditTypeRepository;
@@ -649,29 +653,29 @@ namespace GRC.Web.Areas.App.Controllers
 		}
 		public async Task<ActionResult> ArabicReport(int? Culture)
 		{
-			
+
 			var report = new CheckTestReport();
 			if (Culture != null)
 			{
-                //Thread.CurrentThread.CurrentUICulture = new CultureInfo("en-US");
-                //Thread.CurrentThread.CurrentCulture = new CultureInfo("en-US");
-                var sd = new CheckArbicDto
-                {
+				//Thread.CurrentThread.CurrentUICulture = new CultureInfo("en-US");
+				//Thread.CurrentThread.CurrentCulture = new CultureInfo("en-US");
+				var sd = new CheckArbicDto
+				{
 					araDisplay = "Abccccdsdfsdfsdf",
 					araDisplayName = "English Language",
 					araName = "Khusdfsdfsdfsdfsd"
 				};
-                report.DataSource = new List<CheckArbicDto> { sd };
-    //            report.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.No;
-    //            report.RightToLeftLayout = DevExpress.XtraReports.UI.RightToLeftLayout.No;
+				report.DataSource = new List<CheckArbicDto> { sd };
+				//            report.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.No;
+				//            report.RightToLeftLayout = DevExpress.XtraReports.UI.RightToLeftLayout.No;
 				//report.ApplyLocalization(Thread.CurrentThread.CurrentUICulture);
-    //            report.ApplyLocalization(Thread.CurrentThread.CurrentCulture);
-                //   report.FindControl.OfType<DevExpress.XtraReports.UI.XRLabel>().ToList().ForEach(label =>
-                //{
-                //	label.Font = new System.Drawing.Font("Arial", 10); // Set your desired font here
-                //});
-                return View(report);
-            }
+				//            report.ApplyLocalization(Thread.CurrentThread.CurrentCulture);
+				//   report.FindControl.OfType<DevExpress.XtraReports.UI.XRLabel>().ToList().ForEach(label =>
+				//{
+				//	label.Font = new System.Drawing.Font("Arial", 10); // Set your desired font here
+				//});
+				return View(report);
+			}
 			else
 			{
 				//var culture = new CultureInfo("ar-SA");
@@ -688,18 +692,182 @@ namespace GRC.Web.Areas.App.Controllers
 				//string arabicDate = now.ToString("dd MMMM yyyy هـ", culture); // Example: ١٤ جمادى الأولى ١٤٤٧ هـ
 
 				var arabic = new CheckArbicDto
-                {
+				{
 					araDisplay = "أهّل استدعى ثم لكل, ثمّة الأحمر الفرنسي كل نفس",
 					araDisplayName = "عرض الاختبار",
-					araName = "الثانية والكوري والفرنسي, ذات العالمي الأوضاع كل" 
-                };
-                report.DataSource = new List<CheckArbicDto> { arabic };
+					araName = "الثانية والكوري والفرنسي, ذات العالمي الأوضاع كل"
+				};
+				report.DataSource = new List<CheckArbicDto> { arabic };
 				report.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
 				report.RightToLeftLayout = DevExpress.XtraReports.UI.RightToLeftLayout.Yes;
-				report.ApplyLocalization(Thread.CurrentThread.CurrentUICulture);			
+				report.ApplyLocalization(Thread.CurrentThread.CurrentUICulture);
 				return View(report);
-            }
-			
+			}
+		}
+			[HttpPost]
+			public async Task<PartialViewResult> StartCommunicationModal(int internalAuditPlanChecklistId, string selectedQuestionGuids)
+			{
+				// Get the checklist data using AppService (not repository directly)
+				var checklist = await _internalAuditPlansAppService.GetChecklistDataForCommunication(internalAuditPlanChecklistId);
+				var questionGuidsList = selectedQuestionGuids.Split(',').Where(g => !string.IsNullOrEmpty(g)).ToList();
+
+            // Get user list with department hierarchy for EJS DropdownTree
+            var userList = await _internalAuditSchedulesAppService.UserListWithDepartment();
+            ViewBag.UserList = userList;
+
+				// Parse JSON to get question details
+				List<QuestionDetailDto> questionDetails = new List<QuestionDetailDto>();
+
+				if (!string.IsNullOrEmpty(checklist.JsonData))
+				{
+					try
+					{
+						if (checklist.Type == 1) // Clause-based
+						{
+							var masters = JsonConvert.DeserializeObject<List<MastersDto>>(checklist.JsonData);
+							foreach (var questionGuid in questionGuidsList)
+							{
+								foreach (var master in masters)
+								{
+									if (master.Clauses == null) continue;
+
+									foreach (var clause in master.Clauses)
+									{
+										if (clause.Questions == null) continue;
+
+										var question = clause.Questions.FirstOrDefault(q => q.QuestionGuid == questionGuid);
+										if (question != null)
+										{
+											questionDetails.Add(new QuestionDetailDto
+											{
+												QuestionGuid = questionGuid,
+												QuestionText = question.Question,
+												ClauseOrProcess = clause.ClauseName
+											});
+											break;
+										}
+									}
+								}
+							}
+						}
+						else if (checklist.Type == 2) // Process-based
+						{
+							var departments = JsonConvert.DeserializeObject<List<InternalAudit.InternalAuditPlansAppService.DepartmentDto>>(checklist.JsonData);
+							foreach (var questionGuid in questionGuidsList)
+							{
+								foreach (var dept in departments)
+								{
+									if (dept.Processes == null) continue;
+
+									foreach (var process in dept.Processes)
+									{
+										if (process.Questions == null) continue;
+
+										var question = process.Questions.FirstOrDefault(q => q.QuestionGuid == questionGuid);
+										if (question != null)
+										{
+											questionDetails.Add(new QuestionDetailDto
+											{
+												QuestionGuid = questionGuid,
+												QuestionText = question.Question,
+												ClauseOrProcess = process.ProcessName
+											});
+											break;
+										}
+									}
+								}
+							}
+						}
+					}
+					catch (Exception ex)
+					{
+						// Log error but continue
+						Logger.Error("Error parsing checklist JSON for Start Communication modal", ex);
+					}
+				}
+
+				var viewModel = new StartCommunicationViewModel
+				{
+					InternalAuditPlanChecklistId = internalAuditPlanChecklistId,
+					SelectedQuestionGuids = questionGuidsList,
+					QuestionDetails = questionDetails
+				};
+
+				return PartialView("_StartCommunicationModal", viewModel);
+			}
+
+			//private async Task<List<DocumentManagementUserLookupTableDto>> GetUserListWithDepartment()
+			//{
+			//	// Get all active users with their departments
+			//	var users = await _userRepository.GetAll()
+			//		.Where(u => u.IsActive)
+			//		.Select(u => new
+			//		{
+			//			u.Id,
+			//			u.Name,
+			//			u.Surname,
+			//			u.EmailAddress,
+			//			DepartmentId = u.OrganizationUnits.FirstOrDefault().OrganizationUnitId
+			//		})
+			//		.ToListAsync();
+
+			//	var userList = new List<DocumentManagementUserLookupTableDto>();
+
+			//	foreach (var user in users)
+			//	{
+			//		userList.Add(new DocumentManagementUserLookupTableDto
+			//		{
+			//			Id = user.Id.ToString(),
+			//			UserId = user.Id.ToString(),
+			//			Fullname = $"{user.Name} {user.Surname}",
+			//			DisplayName = $"{user.Name} {user.Surname}",
+			//			ParentId = user.DepartmentId?.ToString(),
+			//			HasTeam = false,
+			//			Expanded = false,
+			//			Selectable = "selectable"
+			//		});
+			//	}
+
+			//	return userList;
+			//}
+
+        // ============================================
+        // ByAudit Tab AJAX Endpoints
+        // ============================================
+
+        [HttpPost]
+        public async Task<JsonResult> GetConversationTimeline([FromBody] GetConversationTimelineInput input)
+        {
+            var result = await _internalAuditPlansAppService.GetConversationTimeline(input);
+            return Json(result);
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> GetComplianceMatrix([FromBody] GetComplianceMatrixInput input)
+        {
+            var result = await _internalAuditPlansAppService.GetComplianceMatrix(input);
+            return Json(result);
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> GetKanbanData([FromBody] GetKanbanDataInput input)
+        {
+            var result = await _internalAuditPlansAppService.GetKanbanData(input);
+            return Json(result);
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> GetAuditAnalytics([FromBody] GetAuditAnalyticsInput input)
+        {
+            var result = await _internalAuditPlansAppService.GetAuditAnalytics(input);
+            return Json(result);
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> ResolveQuestion([FromBody] ResolveQuestionInput input)
+        {
+            await _internalAuditPlansAppService.ResolveQuestion(input);
+            return Json(new { success = true });
         }
 	}
 }

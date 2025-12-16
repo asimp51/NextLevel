@@ -1,0 +1,319 @@
+﻿@using GRC.Features;
+
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.AuditFindings
+@model CreateOrEditAuditFindingModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("ReportFinding")))
+
+<style>
+    .cke_bottom {
+        display: none !important
+    }
+
+    .cke_top {
+        display: none !important
+    }
+
+    .text-wrap {
+        position: relative;
+        /*   background-color: #eee;
+       padding: 2em;*/
+    }
+    /* .code-example .copy-icon {
+        align-self: center;
+        cursor: pointer;
+        margin-top: -0.1rem;
+        -webkit-mask-image: url(/static/media/clippy.92fffda….svg);
+        mask-image: url(/static/media/clippy.92fffda….svg);
+    } */
+  /*   textarea {
+        min-width: 20vw;
+        max-width: 80vw;
+        min-height: 200px;
+        max-height: 80vh;
+        padding: 0.8em 1em;
+        font-size: 1em; */
+    }
+
+        textarea::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        textarea::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        textarea::-webkit-scrollbar-thumb {
+            background: #888;
+        }
+
+            textarea::-webkit-scrollbar-thumb:hover {
+                background: #555;
+            }
+
+    .clipboard.icon {
+        position: absolute;
+        top: .3em;
+        right: 1.8em;
+        margin-top: 4px;
+        margin-left: 4px;
+        width: 11px;
+        height: 13px;
+        border: solid 1px #333333;
+        border-top: none;
+        border-radius: 1px;
+        cursor: pointer;
+    }
+
+        .clipboard.icon:before {
+            top: -1px;
+            left: 2px;
+            width: 5px;
+            height: 1px;
+            border: solid 1px #333333;
+            border-radius: 1px;
+        }
+
+        .clipboard.icon:after {
+            width: 3px;
+            height: 1px;
+            background-color: #333333;
+            box-shadow: 8px 0 0 0 #333333;
+        }
+
+    .icon:before, .icon:after {
+        content: '';
+        position: absolute;
+        display: block;
+    }
+</style>
+<div class="modal-body" id="controlEffectivenessModal">
+
+   
+    <div class="row">
+        <div class="col-lg-12">
+
+            <form name="AuditFindingInformationsForm" id="AuditFindingInformationsForm" role="form" novalidate class="form-validation" enctype="multipart/form-data" method="post" action="~/App/AuditFindings/UploadFile">
+
+                            @if (Model.IsEditMode)
+                            {
+                                <input type="hidden" name="id" id="id" value="@Model.AuditFinding.Id" />
+                            }
+
+                            <input type="hidden" id="isReportRefresh" name="isReportRefresh" value="@Model.isReportRefresh" />
+                            <input type="hidden" id="OrganizationProcessId" name="organizationProcessId" value="@Model.AuditFinding.OrganizationProcessId" />
+
+                            <input type="hidden" id="checklistQuestionId" name="checklistQuestionId" value="@Model.AuditFinding.ChecklistQuestionId" />
+                            <input type="hidden" id="internalAuditPlanId" name="internalAuditPlanId" value="@Model.AuditFinding.InternalAuditPlanId" />
+                <input type="hidden" id="internalAuditChecklistId" name="internalAuditChecklistId" value="@Model.AuditFinding.InternalAuditChecklistId" />
+                @* Hidden field for QuestionGuid - used for JSON-based checklist findings *@
+                <input type="hidden" id="QuestionGuid" name="questionGuid" value="@ViewBag.QuestionGuid" />
+
+
+
+
+
+                            <div class="form-row">
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label" for="organizationUnitId">@L("Department")</label>
+                        @Html.DropDownList("organizationUnitId", new SelectList(Model.Department, "Id", "DisplayName", (Model.IsEditMode ? Model.AuditFinding.OrganizationUnitId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control" })
+
+                    </div>
+                                <div class="col-md-4 mb-3">
+                        <label class="form-label" for="AuditFinding_Standard">@L("StandardCriteria")</label>
+                                    @Html.DropDownList("standard", new SelectList(Model.AuditCriteria, "Id", "DisplayName", (Model.IsEditMode ? Model.AuditFinding.Standard.ToString() : "")), @L("SelectPlease"), new { @class = "form-control" })
+                                </div>
+                                <div class="col-md-4 mb-3">
+
+                        <label class="form-label" for="AuditFinding_Evidence">@L("ClauseOrProcessReference")</label>
+                                    <input class="form-control" id="AuditFinding_Evidence" value="@Model.AuditFinding.Evidence" type="text" name="evidence"/>
+
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="col-md-12 mb-3">
+                        <label class="form-label" for="AuditFinding_Requirement">@L("RequirementStatement")</label>
+                                    <textarea class="form-control" id="AuditFinding_Requirement" value="@Model.AuditFinding.Requirement" type="text" name="requirement">@Model.AuditFinding.Requirement</textarea>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="col-md-12 mb-3">
+
+                        <label class="form-label" for="AuditFinding_Finding">@L("ObservedNonConformity")</label>
+                                    <textarea class="form-control" id="AuditFinding_Finding" value="@Model.AuditFinding.Finding" type="text" name="finding">@Model.AuditFinding.Finding</textarea>
+
+                                </div>
+                            </div>
+
+                           
+
+
+                <div class="form-row">
+                    <div class="col-md-8 mb-3">
+
+                        <label class="form-label" for="AuditFinding_NCStatement">@L("NCStatement")</label>
+                        @if (IsFeatureEnabled(AppFeatures.AIFeature))
+                        {
+                            <div class="AIbutton btn btn-sm  btn-pills waves-effect waves-themed">
+                                <span><img height="50px" src="/Images/robot2.gif"></span> <b><u> Generate Comprehensive NC Statement</u></b>
+                            </div>
+                        }
+                        <textarea class="form-control" id="nCStatement" value="@Model.AuditFinding.NCStatement" type="text" name="nCStatement">@Model.AuditFinding.NCStatement</textarea>
+
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group mt-4">
+                            <label class="form-label" for="AuditFinding_Classification">@L("Classification")</label>
+                            @Html.DropDownList("classification", new SelectList(Model.AuditFinding.ClassificationList, "Value", "Text", (Model.IsEditMode ? Model.AuditFinding.Classification.ToString() : "")), @L("SelectPlease"), new { @class = "form-control mt-3" })
+
+
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="AuditFinding_FilePath">@L("AttachEvidence")</label>
+                            <div class="dropzone needsclick" id="myDropzone3">
+                                <div class="dz-message needsclick">
+                                    <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
+                                    <span class="text-uppercase">Drop files here or click to upload.</span>
+                                    <br>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+                      
+
+
+
+
+                            <div class="form-row">
+                                <div class="col-md-12">
+                        @if (Model.IsEditMode)
+                        {
+
+
+
+                            <div class="col-md-12">
+                                <table id="FileHistoryVersion" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
+                                    <thead>
+                                        <tr>
+                                            <th>@L("FileName")</th>
+
+                                            <th>@L("Actions")</th>
+
+                                        </tr>
+                                    </thead>
+                                    <tbody class="fw-bold text-gray-600">
+                                        @if (Model.MyFiles.Count > 0)
+                                        {
+                                            @foreach (var itm in Model.MyFiles)
+                                            {
+                                                <tr>
+                                                    <td>
+
+                                                        @if (itm.FileExtension == ".docx")
+                                                        {
+
+                                                            <span><img width="20px" src="/images/docx.png" />@itm.FileName</span>
+
+                                                        }
+                                                        else if (itm.FileExtension == ".xlsx")
+                                                        {
+                                                            <span><img width="20px" src="/images/xlsx.png" />@itm.FileName</span>
+
+                                                        }
+                                                        else if (itm.FileExtension == ".pptx")
+                                                        {
+
+                                                            <span><img width="20px" src="/images/pptx.png" />@itm.FileName</span>
+
+                                                        }
+                                                        else if (itm.FileExtension == ".pdf")
+                                                        {
+
+                                                            <span><img width="20px" src="/images/pdf.png" />@itm.FileName</span>
+
+                                                        }
+                                                        else
+                                                        {
+
+                                                            <span><img width="20px" src="@itm.URL" />@itm.FileName</span>
+
+                                                        }
+
+                                                    </td>
+
+
+                                                    <td>
+                                                        <a href="@Url.Action("ViewFile", "AuditFindings", new { url =@itm.URL  ,ext =@itm.FileExtension })" target="_blank" title="@itm.FileName" class="download mr-2"><i class="fas fa-eye"></i></a>
+
+                                                        <a href="#" id="@itm.URL" class="delFile"><i class="fas fa-trash-alt"></i></a>
+
+                                                    </td>
+                                                    <!--end::Actions-->
+                                                </tr>
+
+                                            }
+
+                                        }
+                                        else
+                                        {
+                                            <tr><td colspan="4" style="text-align:center">No record found</td></tr>
+                                        }
+                                    </tbody>
+
+                                </table>
+
+                            </div>
+                        }
+                                </div>
+                            </div>
+
+
+                        </form>
+                   
+        </div>
+    </div>
+
+</div>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-sm btn-secondary close-button" data-dismiss="modal">@L("Cancel")</button>
+    <button type="button" class="btn btn-sm btn-success save-button"><i class="fa fa-save"></i> @L("Save")</button>
+</div>
+<script>
+     $('#controlEffectivenessModal').slimScroll(
+              {
+                  position: 'right',
+                  height: '500px',
+                  railVisible: true,
+                  alwaysVisible: false,
+                  //    start:'bottom'
+              });
+           var editor =CKEDITOR.replace("nCStatement", {removePlugins: 'toolbar', height: 350 });
+
+       document.getElementById('copyToClipboard-a').addEventListener('click', function() {
+      debugger
+      editor.focus();
+    editor.once( 'selectionChange', function() {
+        editor.execCommand( 'copy' );
+    });
+    editor.execCommand( 'selectAll' );
+      // var text = CKEDITOR.instances.nCStatement.getData();
+      // text.select();
+      // document.execCommand('copy');
+    //   const button = document.querySelector("button");
+    // const evtSource = new EventSource("sse.php");
+
+    // button.onclick = () => {
+    //   console.log("Connection closed");
+    //   evtSource.close();
+    // };
+
+       
+
+    })
+</script>

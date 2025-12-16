@@ -7,6 +7,7 @@ using Abp.Domain.Uow;
 using Abp.Extensions;
 using Abp.Organizations;
 using Abp.UI;
+using Abp.Web.Models;
 using ChartJSCore.Models;
 using DocumentFormat.OpenXml.Bibliography;
 using GRC.Authorization;
@@ -22,13 +23,13 @@ using GRC.QMS.App.InternalAudit;
 using GRC.QMS.App.InternalAudit.Dtos;
 using GRC.QMS.InternalAudit.Question;
 using GRC.QMS.InternalAudit.Question.Dtos;
-using Microsoft.AspNetCore.Http;
 using GRC.Web.Areas.App.Models.AuditQuestions;
 using GRC.Web.Areas.App.Models.ChecklistDetails;
 using GRC.Web.Areas.App.Models.InternalAuditPlans;
 using GRC.Web.Areas.App.Models.InternalAuditSchedules;
 using GRC.Web.Controllers;
 using GRC.Web.Session;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.CodeAnalysis;
@@ -43,6 +44,7 @@ using System.Linq;
 using System.Linq.Dynamic.Core;
 using System.Threading;
 using System.Threading.Tasks;
+using static GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.ByAudit.ByAuditViewComponent;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -1775,6 +1777,270 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
         #endregion
+
+
+        public static string CalculateCurrentStatus(QuesDto question)
+        {
+            // Rule 1: No communications = NotStarted
+            if (question.Communications == null || question.Communications.Count == 0)
+            {
+                return "NotStarted";
+            }
+
+            // Rule 2: Check if there's a file in recent communication
+            var recentCommunication = question.Communications
+                .OrderByDescending(c => c.SentDate)
+                .FirstOrDefault();
+
+            var hasRecentFile = recentCommunication?.IsFileAttached == true;
+            var hasApprovedFile = question.Files?.Any(f => f.ApprovalStatus == "Approved") == true;
+            var hasRejectedFile = question.Files?.Any(f => f.ApprovalStatus == "Rejected") == true;
+
+            // Rule 3: If file exists and approved = Compliant
+            if (hasApprovedFile)
+            {
+                return "Compliant";
+            }
+
+            // Rule 4: If file exists and rejected = NonCompliant
+            if (hasRejectedFile)
+            {
+                return "NonCompliant";
+            }
+
+            // Rule 5: If file attached but not reviewed = AwaitingReview
+            if (hasRecentFile)
+            {
+                var recentFile = question.Communications
+                    .SelectMany(c => c.Attachments)
+                    .Where(a => a != null)
+                    .OrderByDescending(a => a.UploadedDate)
+                    .FirstOrDefault();
+
+                if (recentFile?.ApprovalStatus == "Pending")
+                {
+                    return "AwaitingReview";
+                }
+            }
+
+            // Rule 6: If communications exist but no file = InDiscussion
+            if (question.Communications.Count > 0 && !hasRecentFile)
+            {
+                return "InDiscussion";
+            }
+
+            // Rule 7: If resolved
+            if (!string.IsNullOrEmpty(question.ResolutionType))
+            {
+                return question.ResolutionType == "Accepted" ? "ResolvedCompliant" : "ResolvedNonCompliant";
+            }
+
+            return "NotStarted";
+        }
+
+        public static void UpdateStatus(QuesDto question, string newStatus, string changedBy, string notes = null)
+        {
+            // Add to history
+            question.StatusHistory.Add(new StatusHistoryDto
+            {
+                Status = newStatus,
+                ChangedBy = changedBy,
+                ChangedDate = DateTime.Now,
+                Notes = notes
+            });
+
+            // Update current status
+            question.CurrentStatus = newStatus;
+
+            // Handle specific status changes
+            switch (newStatus)
+            {
+                case "Compliant":
+                    question.ResolutionType = "Accepted";
+                    question.ResolvedBy = changedBy;
+                    question.ResolvedDate = DateTime.Now;
+                    break;
+
+                case "NonCompliant":
+                    question.ResolutionType = "Rejected";
+                    question.ResolvedBy = changedBy;
+                    question.ResolvedDate = DateTime.Now;
+                    break;
+
+                case "Resolved":
+                    question.ResolvedBy = changedBy;
+                    question.ResolvedDate = DateTime.Now;
+                    break;
+            }
+        }
+
+        public static void ReviewFile(QuesDto question, string fileId, string approvalStatus,
+            string reviewedBy, string rejectionReason = null)
+        {
+            // Find the file in communications
+            foreach (var comm in question.Communications)
+            {
+                var file = comm.Attachments?.FirstOrDefault(f => f.Id == fileId);
+                if (file != null)
+                {
+                    file.ApprovalStatus = approvalStatus;
+                    file.ReviewedBy = reviewedBy;
+                    file.ReviewDate = DateTime.Now;
+                    file.RejectionReason = approvalStatus == "Rejected" ? rejectionReason : null;
+
+                    // Update communication
+                    comm.FileApprovalStatus = approvalStatus;
+                    comm.FileReviewDate = DateTime.Now;
+                    comm.FileReviewedBy = reviewedBy;
+
+                    // Update question status
+                    var newStatus = approvalStatus == "Approved" ? "Compliant" : "NonCompliant";
+                    UpdateStatus(question, newStatus, reviewedBy,
+                        $"File {approvalStatus.ToLower()}: {file.FileName}");
+
+                    break;
+                }
+            }
+        }
+
+
+      
+       
+
+        // ============================================
+        // Audit Communication Controller Methods
+        // ============================================
+
+        /// <summary>
+        /// GET: Modal for starting communication on selected questions
+        /// </summary>
+        [HttpGet]
+        public async Task<PartialViewResult> StartCommunicationModal(string questionGuids)
+        {
+            // Parse question GUIDs
+            var guids = questionGuids?.Split(',').ToList() ?? new List<string>();
+
+            ViewBag.QuestionGuids = guids;
+            ViewBag.CurrentUserId = AbpSession.UserId;
+            ViewBag.CurrentUserName = $"{_userManager.GetUserById((long)AbpSession.UserId).Name} {_userManager.GetUserById((long)AbpSession.UserId).Surname}";
+
+            return PartialView("_StartCommunicationModal");
+        }
+
+        /// <summary>
+        /// POST: Start communication on a question
+        /// </summary>
+        [HttpPost]
+        public async Task<JsonResult> StartCommunication([FromBody] StartCommunicationInput input)
+        {
+            try
+            {
+                var result = await _internalAuditPlansAppService.StartCommunication(input);
+                return Json(new AjaxResponse(result));
+            }
+            catch (Exception ex)
+            {
+                Logger.Error("Error starting communication", ex);
+                return Json(new AjaxResponse(new ErrorInfo("Error starting communication: " + ex.Message)));
+            }
+        }
+
+        /// <summary>
+        /// GET: Get communication thread for a question
+        /// </summary>
+        [HttpGet]
+        public async Task<JsonResult> GetCommunications(int auditPlanId, int checklistType, string questionGuid)
+        {
+            try
+            {
+                var input = new GetCommunicationsInput
+                {
+                    AuditPlanId = auditPlanId,
+                    ChecklistType = checklistType,
+                    QuestionGuid = questionGuid
+                };
+
+                var result = await _internalAuditPlansAppService.GetCommunications(input);
+                return Json(new AjaxResponse(result));
+            }
+            catch (Exception ex)
+            {
+                Logger.Error("Error getting communications", ex);
+                return Json(new AjaxResponse(new ErrorInfo("Error getting communications: " + ex.Message)));
+            }
+        }
+
+        /// <summary>
+        /// POST: Review and approve/reject file attachment
+        /// </summary>
+        [HttpPost]
+        public async Task<JsonResult> ReviewFile([FromBody] ReviewFileInput input)
+        {
+            try
+            {
+                var result = await _internalAuditPlansAppService.ReviewFile(input);
+                return Json(new AjaxResponse(result));
+            }
+            catch (Exception ex)
+            {
+                Logger.Error("Error reviewing file", ex);
+                return Json(new AjaxResponse(new ErrorInfo("Error reviewing file: " + ex.Message)));
+            }
+        }
+
+        /// <summary>
+        /// POST: Resolve question as Compliant or NonCompliant
+        /// </summary>
+        [HttpPost]
+        public async Task<JsonResult> ResolveQuestion([FromBody] ResolveQuestionInput input)
+        {
+            try
+            {
+                var result = await _internalAuditPlansAppService.ResolveQuestion(input);
+                return Json(new AjaxResponse(result));
+            }
+            catch (Exception ex)
+            {
+                Logger.Error("Error resolving question", ex);
+                return Json(new AjaxResponse(new ErrorInfo("Error resolving question: " + ex.Message)));
+            }
+        }
+
+
+
+
+        // Request Models
+        public class StartCommunicationRequest
+        {
+            public int AuditPlanId { get; set; }
+            public int ChecklistType { get; set; }
+            public string QuestionGuid { get; set; }
+            public string Message { get; set; }
+            public int SenderId { get; set; }
+            public string SenderName { get; set; }
+            public string SenderRole { get; set; }
+            public List<CommunicationFileDto> Attachments { get; set; }
+        }
+
+        public class FileReviewRequest
+        {
+            public int AuditPlanId { get; set; }
+            public string ChecklistType { get; set; }
+            public string QuestionGuid { get; set; }
+            public string FileId { get; set; }
+            public string ApprovalStatus { get; set; } // "Approved" or "Rejected"
+            public string ReviewedBy { get; set; }
+            public string RejectionReason { get; set; }
+        }
+
+        public class ResolveQuestionRequest
+        {
+            public int AuditPlanId { get; set; }
+            public string ChecklistType { get; set; }
+            public string QuestionGuid { get; set; }
+            public string ResolutionType { get; set; } // "Accept" or "Reject"
+            public string ResolvedBy { get; set; }
+        }
     }
 
 }

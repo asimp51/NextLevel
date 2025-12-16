@@ -62,28 +62,53 @@ namespace GRC.InternalAudit
 
 		 public async Task<PagedResultDto<GetAuditFindingForViewDto>> GetAll(GetAllAuditFindingsInput input)
          {
+            List<GetAuditFindingForViewDto> allFindings = new List<GetAuditFindingForViewDto>();
+            int totalCount = 0;
 
-			var filteredAuditFindings = _auditFindingRepository.GetAll()
-						.Include(e => e.ChecklistQuestionFk)
-						.Include(e => e.OrganizationProcessFk)
-						.Include(e => e.OrganizationUnitFk)
-						.Include(e => e.LTAuditCriteriaFk)
-						//		.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Requirement.Contains(input.Filter) || e.Finding.Contains(input.Filter) || e.Evidence.Contains(input.Filter) || e.FilePath.Contains(input.Filter))
-						//		.WhereIf(input.MinStandardFilter != null, e => e.Standard >= input.MinStandardFilter)
-						//		.WhereIf(input.MaxStandardFilter != null, e => e.Standard <= input.MaxStandardFilter)
-						//		.WhereIf(!string.IsNullOrWhiteSpace(input.RequirementFilter),  e => e.Requirement == input.RequirementFilter)
-						//		.WhereIf(!string.IsNullOrWhiteSpace(input.FindingFilter),  e => e.Finding == input.FindingFilter)
-						//		.WhereIf(!string.IsNullOrWhiteSpace(input.EvidenceFilter),  e => e.Evidence == input.EvidenceFilter)
-						//		.WhereIf(!string.IsNullOrWhiteSpace(input.FilePathFilter),  e => e.FilePath == input.FilePathFilter)
-						//		.WhereIf(input.MinClassificationFilter != null, e => e.Classification >= input.MinClassificationFilter)
-						//		.WhereIf(input.MaxClassificationFilter != null, e => e.Classification <= input.MaxClassificationFilter)
-						.WhereIf(input.MinInternalAuditPlanIdFilter != null, e => e.InternalAuditPlanId == input.MinInternalAuditPlanIdFilter);
-					//	.WhereIf(input.MaxInternalAuditPlanIdFilter != null, e => e.InternalAuditPlanId <= input.MaxInternalAuditPlanIdFilter)
-				//		.WhereIf(!string.IsNullOrWhiteSpace(input.ChecklistQuestionQuestionFilter), e => e.ChecklistQuestionFk != null && e.ChecklistQuestionFk.Question == input.ChecklistQuestionQuestionFilter)
-						//.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationProcessOrganizationProcessNameFilter), e => e.OrganizationProcessFk != null && e.OrganizationProcessFk.OrganizationProcessName == input.OrganizationProcessOrganizationProcessNameFilter)
-						//.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter);
+            // Check if this is a JSON-based checklist
+            var planChecklist = input.MinInternalAuditPlanIdFilter != null
+                ? await _internalAuditPlanChecklistRepository.GetAll()
+                    .FirstOrDefaultAsync(x => x.InternalAuditPlanId == input.MinInternalAuditPlanIdFilter)
+                : null;
 
-			var pagedAndFilteredAuditFindings = filteredAuditFindings
+            bool hasJsonData = planChecklist != null && !string.IsNullOrWhiteSpace(planChecklist.JsonData);
+
+            // Get JSON-based findings if available
+            if (hasJsonData)
+            {
+                try
+                {
+                    var jsonFindings = await GetFindingsFromJson(planChecklist, input.MinInternalAuditPlanIdFilter.Value);
+                    allFindings.AddRange(jsonFindings);
+                }
+                catch
+                {
+                    // If JSON parsing fails, continue to database findings
+                }
+            }
+
+            // Get database-based findings (always include for backward compatibility)
+            var filteredAuditFindings = _auditFindingRepository.GetAll()
+                        .Include(e => e.ChecklistQuestionFk)
+                        .Include(e => e.OrganizationProcessFk)
+                        .Include(e => e.OrganizationUnitFk)
+                        .Include(e => e.LTAuditCriteriaFk)
+                        //		.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false  || e.Requirement.Contains(input.Filter) || e.Finding.Contains(input.Filter) || e.Evidence.Contains(input.Filter) || e.FilePath.Contains(input.Filter))
+                        //		.WhereIf(input.MinStandardFilter != null, e => e.Standard >= input.MinStandardFilter)
+                        //		.WhereIf(input.MaxStandardFilter != null, e => e.Standard <= input.MaxStandardFilter)
+                        //		.WhereIf(!string.IsNullOrWhiteSpace(input.RequirementFilter),  e => e.Requirement == input.RequirementFilter)
+                        //		.WhereIf(!string.IsNullOrWhiteSpace(input.FindingFilter),  e => e.Finding == input.FindingFilter)
+                        //		.WhereIf(!string.IsNullOrWhiteSpace(input.EvidenceFilter),  e => e.Evidence == input.EvidenceFilter)
+                        //		.WhereIf(!string.IsNullOrWhiteSpace(input.FilePathFilter),  e => e.FilePath == input.FilePathFilter)
+                        //		.WhereIf(input.MinClassificationFilter != null, e => e.Classification >= input.MinClassificationFilter)
+                        //		.WhereIf(input.MaxClassificationFilter != null, e => e.Classification <= input.MaxClassificationFilter)
+                        .WhereIf(input.MinInternalAuditPlanIdFilter != null, e => e.InternalAuditPlanId == input.MinInternalAuditPlanIdFilter);
+                    //	.WhereIf(input.MaxInternalAuditPlanIdFilter != null, e => e.InternalAuditPlanId <= input.MaxInternalAuditPlanIdFilter)
+                //		.WhereIf(!string.IsNullOrWhiteSpace(input.ChecklistQuestionQuestionFilter), e => e.ChecklistQuestionFk != null && e.ChecklistQuestionFk.Question == input.ChecklistQuestionQuestionFilter)
+                        //.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationProcessOrganizationProcessNameFilter), e => e.OrganizationProcessFk != null && e.OrganizationProcessFk.OrganizationProcessName == input.OrganizationProcessOrganizationProcessNameFilter)
+                        //.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter);
+
+            var pagedAndFilteredAuditFindings = filteredAuditFindings
                 .OrderBy(input.Sorting ?? "id asc")
                 .PageBy(input);
 
@@ -127,14 +152,22 @@ namespace GRC.InternalAudit
             }).ToList();
 
             // Wait for all tasks to complete and gather results
-            var auditFindings = await Task.WhenAll(tasks);
+            var dbFindings = await Task.WhenAll(tasks);
+            allFindings.AddRange(dbFindings);
 
+            // Calculate total count from both sources
+            var dbCount = await filteredAuditFindings.CountAsync();
+            totalCount = allFindings.Count; // Total from JSON + Database
 
-            var totalCount = await filteredAuditFindings.CountAsync();
+            // Apply pagination manually to combined results
+            var pagedFindings = allFindings
+                .Skip(input.SkipCount)
+                .Take(input.MaxResultCount)
+                .ToList();
 
             return new PagedResultDto<GetAuditFindingForViewDto>(
                 totalCount,
-                 auditFindings.ToList()
+                pagedFindings
             );
          }
 		 
@@ -371,7 +404,6 @@ namespace GRC.InternalAudit
             // Step 2: Find the question with this QuestionGuid based on checklist type
             AuditFindingDataDto findingData = null;
             QuesDto foundQuestion = null;
-            string requirement = "";
 
             // Type 1 = Clause-based (List<MastersDto>), Type 2 = Process-based (List<OrganizationPDto>)
             if (checklist.Type == 1)
@@ -396,7 +428,6 @@ namespace GRC.InternalAudit
                                 // Found the question!
                                 foundQuestion = question;
                                 findingData = question.Finding;
-                                requirement = clause.ClauseName;
                                 break;
                             }
                         }
@@ -408,17 +439,17 @@ namespace GRC.InternalAudit
             else if (checklist.Type == 2)
             {
                 // Process-based: Deserialize as List<OrganizationPDto>
-                var processes = JsonConvert.DeserializeObject<List<OrganizationPDto>>(checklist.JsonData);
+                var departments = JsonConvert.DeserializeObject<List<DepartmentDto>>(checklist.JsonData);
 
-                foreach (var process in processes)
+                foreach (var dept in departments)
                 {
-                    if (process.SubClause == null) continue;
+                    if (dept.Processes == null) continue;
 
-                    foreach (var subClause in process.SubClause)
+                    foreach (var process in dept.Processes)
                     {
-                        if (subClause.Questions == null) continue;
+                        if (dept.Processes == null) continue;
 
-                        foreach (var question in subClause.Questions)
+                        foreach (var question in process.Questions)
                         {
                             // ✅ Compare by QuestionGuid
                             if (!string.IsNullOrEmpty(question.QuestionGuid) &&
@@ -427,7 +458,6 @@ namespace GRC.InternalAudit
                                 // Found the question!
                                 foundQuestion = question;
                                 findingData = question.Finding;
-                                requirement = subClause.ClauseName;
                                 break;
                             }
                         }
@@ -452,10 +482,12 @@ namespace GRC.InternalAudit
                 AuditFinding = new CreateOrEditAuditFindingDto
                 {
                     Id = null, // JSON findings don't have database ID
+                    FindingGuid = findingData.FindingGuid,
                     Standard = findingData.Standard,
-                    Requirement = !string.IsNullOrEmpty(findingData.Requirement) ? findingData.Requirement : requirement,
+                    Requirement = findingData.Requirement,
                     NCStatement = findingData.NCStatement,  // ✅ NCStatement from JSON
                     Finding = findingData.Finding,
+                    OrganizationUnitId = findingData.OrganizationUnitId,
                     Evidence = findingData.Evidence,
                     Classification = findingData.Classification,
                     InternalAuditPlanId = planId,
@@ -506,25 +538,33 @@ namespace GRC.InternalAudit
                             if (!string.IsNullOrEmpty(question.QuestionGuid) &&
                                 question.QuestionGuid.Equals(questionGuid, StringComparison.OrdinalIgnoreCase))
                             {
-                                // Update finding in JSON
-                                question.Finding = new AuditFindingDataDto
+                                // Update finding in JSON - preserves existing properties
+                                if (question.Finding == null)
                                 {
-                                    FindingGuid = question.Finding?.FindingGuid ?? Guid.NewGuid().ToString(),
-                                    Standard = input.Standard,
-                                    Requirement = input.Requirement,
-                                    NCStatement = input.NCStatement,  // ✅ Save NCStatement to JSON
-                                    Finding = input.Finding,
-                                    Evidence = input.Evidence,
-                                    Classification = input.Classification,
-                                    StatusId = (int?)Status.ModuleStatusNames.Finding.Open,
-                                    StatusName = "Open",
-                                    CreatedDate = question.Finding?.CreatedDate ?? Clock.Now,
-                                    CreatedUserId = AbpSession.UserId,
-                                    CreatedByName = UserManager.GetUserById((long)AbpSession.UserId).FullName,
-                                    LastModifiedDate = Clock.Now,
-                                    LastModifiedUserId = AbpSession.UserId,
-                                    LastModifiedByName = UserManager.GetUserById((long)AbpSession.UserId).FullName
-                                };
+                                    // Create new finding object
+                                    question.Finding = new AuditFindingDataDto
+                                    {
+                                        FindingGuid = Guid.NewGuid().ToString(),
+                                        CreatedDate = Clock.Now,
+                                        CreatedUserId = AbpSession.UserId,
+                                        CreatedByName = UserManager.GetUserById((long)AbpSession.UserId).FullName
+                                    };
+                                }
+
+                                // Update individual properties (preserves any other properties not listed here)
+                                question.Finding.Standard = input.Standard;
+                                question.Finding.Requirement = input.Requirement;
+                                question.Finding.NCStatement = input.NCStatement;
+                                question.Finding.Finding = input.Finding;
+                                question.Finding.Evidence = input.Evidence;
+                                question.Finding.OrganizationUnitId = input.OrganizationUnitId;
+                                question.Finding.Classification = input.Classification;
+                                question.Finding.StatusId = (int?)Status.ModuleStatusNames.Finding.Open;
+                                question.Finding.StatusName = "Open";
+                                question.Finding.LastModifiedDate = Clock.Now;
+                                question.Finding.LastModifiedUserId = AbpSession.UserId;
+                                question.Finding.LastModifiedByName = UserManager.GetUserById((long)AbpSession.UserId).FullName;
+
                                 question.ReportFinding = true;
                                 question.FindingId = 2;  // Non-Compliant
                                 found = true;
@@ -547,41 +587,49 @@ namespace GRC.InternalAudit
             else if (checklist.Type == 2)
             {
                 // Process-based: Deserialize as List<OrganizationPDto>
-                var processes = JsonConvert.DeserializeObject<List<OrganizationPDto>>(checklist.JsonData);
+                var departments = JsonConvert.DeserializeObject<List<DepartmentDto>>(checklist.JsonData);
 
-                foreach (var process in processes)
+                foreach (var dept in departments)
                 {
-                    if (process.SubClause == null) continue;
+                    if (dept.Processes == null) continue;
 
-                    foreach (var subClause in process.SubClause)
+                    foreach (var process in dept.Processes)
                     {
-                        if (subClause.Questions == null) continue;
+                        if (process.Questions == null) continue;
 
-                        foreach (var question in subClause.Questions)
+                        foreach (var question in process.Questions)
                         {
                             // ✅ Compare by QuestionGuid
                             if (!string.IsNullOrEmpty(question.QuestionGuid) &&
                                 question.QuestionGuid.Equals(questionGuid, StringComparison.OrdinalIgnoreCase))
                             {
-                                // Update finding in JSON
-                                question.Finding = new AuditFindingDataDto
+                                // Update finding in JSON - preserves existing properties
+                                if (question.Finding == null)
                                 {
-                                    FindingGuid = question.Finding?.FindingGuid ?? Guid.NewGuid().ToString(),
-                                    Standard = input.Standard,
-                                    Requirement = input.Requirement,
-                                    NCStatement = input.NCStatement,  // ✅ Save NCStatement to JSON
-                                    Finding = input.Finding,
-                                    Evidence = input.Evidence,
-                                    Classification = input.Classification,
-                                    StatusId = (int?)Status.ModuleStatusNames.Finding.Open,
-                                    StatusName = "Open",
-                                    CreatedDate = question.Finding?.CreatedDate ?? Clock.Now,
-                                    CreatedUserId = AbpSession.UserId,
-                                    CreatedByName = UserManager.GetUserById((long)AbpSession.UserId).FullName,
-                                    LastModifiedDate = Clock.Now,
-                                    LastModifiedUserId = AbpSession.UserId,
-                                    LastModifiedByName = UserManager.GetUserById((long)AbpSession.UserId).FullName
-                                };
+                                    // Create new finding object
+                                    question.Finding = new AuditFindingDataDto
+                                    {
+                                        FindingGuid = Guid.NewGuid().ToString(),
+                                        CreatedDate = Clock.Now,
+                                        CreatedUserId = AbpSession.UserId,
+                                        CreatedByName = UserManager.GetUserById((long)AbpSession.UserId).FullName
+                                    };
+                                }
+
+                                // Update individual properties (preserves any other properties not listed here)
+                                question.Finding.Standard = input.Standard;
+                                question.Finding.Requirement = input.Requirement;
+                                question.Finding.NCStatement = input.NCStatement;
+                                question.Finding.Finding = input.Finding;
+                                question.Finding.Evidence = input.Evidence;
+                                question.Finding.OrganizationUnitId = input.OrganizationUnitId;
+                                question.Finding.Classification = input.Classification;
+                                question.Finding.StatusId = (int?)Status.ModuleStatusNames.Finding.Open;
+                                question.Finding.StatusName = "Open";
+                                question.Finding.LastModifiedDate = Clock.Now;
+                                question.Finding.LastModifiedUserId = AbpSession.UserId;
+                                question.Finding.LastModifiedByName = UserManager.GetUserById((long)AbpSession.UserId).FullName;
+
                                 question.ReportFinding = true;
                                 question.FindingId = 2;  // Non-Compliant
                                 found = true;
@@ -599,7 +647,7 @@ namespace GRC.InternalAudit
                 }
 
                 // Serialize back and save
-                checklist.JsonData = JsonConvert.SerializeObject(processes);
+                checklist.JsonData = JsonConvert.SerializeObject(departments);
             }
             else
             {
@@ -825,6 +873,145 @@ namespace GRC.InternalAudit
 						DisplayName = organizationUnit == null || organizationUnit.DisplayName == null ? "" : organizationUnit.DisplayName.ToString()
 					}).ToListAsync();
 			}
-							
+
+        /// <summary>
+        /// Extract audit findings from JSON-based checklist data
+        /// </summary>
+        private async Task<List<GetAuditFindingForViewDto>> GetFindingsFromJson(InternalAuditPlanChecklist planChecklist, int auditPlanId)
+        {
+            var findings = new List<GetAuditFindingForViewDto>();
+
+            try
+            {
+                // Parse JSON data
+                dynamic checklistData = Newtonsoft.Json.JsonConvert.DeserializeObject(planChecklist.JsonData);
+
+                // Determine checklist type from data structure
+                bool isClauseBased = checklistData.mainClauses != null || checklistData.clauses != null;
+                bool isProcessBased = checklistData.departments != null || checklistData.processes != null;
+
+                if (isClauseBased)
+                {
+                    // Clause-based checklist
+                    var mainClauses = checklistData.mainClauses ?? checklistData.clauses;
+                    if (mainClauses != null)
+                    {
+                        foreach (var mainClause in mainClauses)
+                        {
+                            string mainClauseName = mainClause.mainClause?.ToString() ?? mainClause.clause?.ToString() ?? "";
+                            int? standardId = mainClause.id != null ? Convert.ToInt32(mainClause.id) : (int?)null;
+
+                            foreach (var subClause in mainClause.subClauses)
+                            {
+                                string subClauseName = subClause.subClause?.ToString() ?? subClause.subClauseName?.ToString() ?? "";
+
+                                foreach (var question in subClause.questions)
+                                {
+                                    // Only include questions that have findings to report
+                                    bool reportFinding = question.reportFinding != null && Convert.ToBoolean(question.reportFinding);
+                                    int? findingId = question.findingId != null ? Convert.ToInt32(question.findingId) : (int?)null;
+                                    int? classification = question.classification != null ? Convert.ToInt32(question.classification) : (int?)null;
+
+                                    // Include if marked for reporting OR has non-compliant finding
+                                    if (reportFinding || (findingId != null && findingId == 2))
+                                    {
+                                        string questionText = question.question?.ToString() ?? "";
+                                        string requirement = subClauseName; // Sub-clause is the requirement
+                                        string ncStatement = question.ncStatement?.ToString() ?? "";
+                                        string evidence = question.evidence?.ToString() ?? "";
+                                        string findingText = question.finding?.ToString() ?? "";
+                                        int? auditFindingId = question.auditFindingId != null ? Convert.ToInt32(question.auditFindingId) : (int?)null;
+
+                                        findings.Add(new GetAuditFindingForViewDto
+                                        {
+                                            AuditFinding = new AuditFindingDto
+                                            {
+                                                Standard = standardId,
+                                                Requirement = requirement,
+                                                NCStatement = ncStatement,
+                                                Finding = findingText,
+                                                Evidence = evidence,
+                                                Classification = classification,
+                                                InternalAuditPlanId = auditPlanId,
+                                                Id = auditFindingId ?? 0
+                                            },
+                                            ChecklistQuestionQuestion = questionText,
+                                            AuditCriteriaName = mainClauseName
+                                        });
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                else if (isProcessBased)
+                {
+                    // Process-based checklist
+                    var departments = checklistData.departments ?? checklistData.processes;
+                    if (departments != null)
+                    {
+                        foreach (var dept in departments)
+                        {
+                            string deptName = dept.departmentName?.ToString() ?? dept.name?.ToString() ?? "";
+                            int? deptId = dept.departmentId != null ? Convert.ToInt32(dept.departmentId) :
+                                         dept.id != null ? Convert.ToInt32(dept.id) : (int?)null;
+
+                            foreach (var process in dept.processes)
+                            {
+                                string processName = process.processName?.ToString() ?? process.name?.ToString() ?? "";
+                                int? processId = process.processId != null ? Convert.ToInt32(process.processId) :
+                                                process.id != null ? Convert.ToInt32(process.id) : (int?)null;
+
+                                foreach (var question in process.questions)
+                                {
+                                    // Only include questions that have findings to report
+                                    bool reportFinding = question.reportFinding != null && Convert.ToBoolean(question.reportFinding);
+                                    int? findingId = question.findingId != null ? Convert.ToInt32(question.findingId) : (int?)null;
+                                    int? classification = question.classification != null ? Convert.ToInt32(question.classification) : (int?)null;
+
+                                    // Include if marked for reporting OR has non-compliant finding
+                                    if (reportFinding || (findingId != null && findingId == 2))
+                                    {
+                                        string questionText = question.question?.ToString() ?? "";
+                                        string requirement = question.requirement?.ToString() ?? processName;
+                                        string ncStatement = question.ncStatement?.ToString() ?? "";
+                                        string evidence = question.evidence?.ToString() ?? "";
+                                        string findingText = question.finding?.ToString() ?? "";
+                                        int? auditFindingId = question.auditFindingId != null ? Convert.ToInt32(question.auditFindingId) : (int?)null;
+
+                                        findings.Add(new GetAuditFindingForViewDto
+                                        {
+                                            AuditFinding = new AuditFindingDto
+                                            {
+                                                Requirement = requirement,
+                                                NCStatement = ncStatement,
+                                                Finding = findingText,
+                                                Evidence = evidence,
+                                                Classification = classification,
+                                                InternalAuditPlanId = auditPlanId,
+                                                OrganizationProcessId = processId,
+                                                OrganizationUnitId = deptId,
+                                                Id = auditFindingId ?? 0
+                                            },
+                                            ChecklistQuestionQuestion = questionText,
+                                            OrganizationProcessOrganizationProcessName = processName,
+                                            OrganizationUnitDisplayName = deptName
+                                        });
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                // Return empty list if JSON parsing fails
+                return new List<GetAuditFindingForViewDto>();
+            }
+
+            return findings;
+        }
+
     }
 }

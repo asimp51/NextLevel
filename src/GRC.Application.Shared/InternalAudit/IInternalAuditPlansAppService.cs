@@ -107,6 +107,74 @@ namespace GRC.InternalAudit
         /// Supports both JSON-based and table-based checklists
         /// </summary>
         Task<GetChecklistByProcessOutput> GetInternalAuditPlanChecklistByProcessData(GetChecklistByProcessInput input);
+        Task<object> GetChecklistById(int auditPlanId, int checklistType);
+        Task SaveChecklist(SaveChecklistInput input);
 
+        // ============================================
+        // Audit Communication Methods
+        // ============================================
+
+        /// <summary>
+        /// Start a new communication thread on an audit question
+        /// </summary>
+        Task<StartCommunicationOutput> StartCommunication(StartCommunicationInput input);
+
+        /// <summary>
+        /// Get all communications for a specific question
+        /// </summary>
+        Task<GetCommunicationsOutput> GetCommunications(GetCommunicationsInput input);
+
+        /// <summary>
+        /// Review and approve/reject file attachments in communication
+        /// </summary>
+        Task<ReviewFileOutput> ReviewFile(ReviewFileInput input);
+
+        /// <summary>
+        /// Resolve question as Compliant or NonCompliant
+        /// </summary>
+        Task<ResolveQuestionOutput> ResolveQuestion(ResolveQuestionInput input);
+
+        // ============================================
+        // ByAudit ViewComponent New Tabs Methods
+        // ============================================
+
+        /// <summary>
+        /// Get conversation timeline data for Tab 3
+        /// Shows department/process hierarchy with conversation threads
+        /// </summary>
+        Task<ConversationTimelineOutput> GetConversationTimeline(GetConversationTimelineInput input);
+
+        /// <summary>
+        /// Get compliance matrix data for Tab 4
+        /// Shows summary statistics and detailed matrix table
+        /// </summary>
+        Task<ComplianceMatrixOutput> GetComplianceMatrix(GetComplianceMatrixInput input);
+
+        /// <summary>
+        /// Get kanban board data for Tab 5
+        /// Shows questions organized by status columns
+        /// </summary>
+        Task<KanbanDataOutput> GetKanbanData(GetKanbanDataInput input);
+
+        /// <summary>
+        /// Get analytics and charts data for Tab 6
+        /// Provides data for visualization
+        /// </summary>
+        Task<AuditAnalyticsOutput> GetAuditAnalytics(GetAuditAnalyticsInput input);
+
+        /// <summary>
+        /// Get risk counts for process activities (for showing risk icons on tabs)
+        /// </summary>
+        Task<List<ProcessRiskCountDto>> GetProcessRiskCounts(List<string> activityNames);
+
+        /// <summary>
+        /// Get detailed risks for a specific activity (for modal display)
+        /// </summary>
+        Task<List<ProcessRiskDetailDto>> GetRisksByActivity(GetRisksByActivityInput input);
+
+        /// <summary>
+        /// Get checklist data for communication modal (lightweight - only JsonData and Type)
+        /// </summary>
+        Task<ChecklistDataForCommunicationDto> GetChecklistDataForCommunication(int checklistId);
     }
 }

@@ -590,6 +590,24 @@
                         }
                     });
 
+                    // IMPORTANT: Initialize CKEditor immediately after content is loaded
+                    // This fixes the issue where CKEditor doesn't work on first question load
+                    setTimeout(function () {
+                        console.log('Initializing CKEditor after first load...');
+
+                        // Find form within the specific container (subClauseId)
+                        var containerId = "#Qpartial" + ckId;
+                        var _$auditQuestionInformationForm = $(containerId).find('form.audit-question-form');
+
+                        console.log('Looking for form in container:', containerId, 'Found:', _$auditQuestionInformationForm.length);
+
+                        if (_$auditQuestionInformationForm.length > 0) {
+                            initializeCKEditor(ckId, _$auditQuestionInformationForm);
+                        } else {
+                            console.warn('Form not found in container:', containerId);
+                        }
+                    }, 200);
+
                     // Release navigation lock after a short delay to prevent rapid re-triggering
                     setTimeout(function () {
                         isNavigating = false;
@@ -700,14 +718,16 @@
                 notAuditedPages = [];
                 renderPaginationControls();
 
-                // Initialize form validation and CKEDITOR
-                var questionId = paginationData.questionId;
-                var _$auditQuestionInformationForm = $('form[name="AuditQuestionInformationsForm' + questionId + '"]');
+                // Find form within the specific container (subClauseId)
+                var containerId = "#Qpartial" + currentSubClauseId;
+                var _$auditQuestionInformationForm = $(containerId).find('form.audit-question-form');
+
+                console.log('View Mode - Looking for form in container:', containerId, 'Found:', _$auditQuestionInformationForm.length);
 
                 if (_$auditQuestionInformationForm.length > 0) {
                     _$auditQuestionInformationForm.validate();
                     initializeCKEditor(currentSubClauseId, _$auditQuestionInformationForm);
-                    bindEventHandlers(questionId, _$auditQuestionInformationForm);
+                    bindEventHandlers(paginationData.questionId, _$auditQuestionInformationForm);
                 }
             } else {
                 // Edit mode - load answered pages and render with color-coding
@@ -721,9 +741,12 @@
                 debugger;
                 loadAnsweredPages(currentSubClauseIdFromField, planId, internalAuditPlanChecklistId, function () {
                     console.log('Pagination rendered successfully');
-                    // Initialize form validation after pagination is rendered
-                    var questionId = paginationData.questionId;
-                    var _$auditQuestionInformationForm = $('form[name="AuditQuestionInformationsForm' + questionId + '"]');
+
+                    // Find form within the specific container (subClauseId)
+                    var containerId = "#Qpartial" + currentSubClauseId;
+                    var _$auditQuestionInformationForm = $(containerId).find('form.audit-question-form');
+
+                    console.log('Edit Mode - Looking for form in container:', containerId, 'Found:', _$auditQuestionInformationForm.length);
 
                     if (_$auditQuestionInformationForm.length > 0) {
                         _$auditQuestionInformationForm.validate();
@@ -732,7 +755,7 @@
                         initializeCKEditor(currentSubClauseId, _$auditQuestionInformationForm);
 
                         // Bind event handlers
-                        bindEventHandlers(questionId, _$auditQuestionInformationForm);
+                        bindEventHandlers(paginationData.questionId, _$auditQuestionInformationForm);
                     }
                 });
             }
@@ -833,10 +856,7 @@
                     $("#Id").val(data);
                     abp.notify.success(app.localize('SavedSuccessfully'));
 
-                    if (id == 2) {
-                        $("input[name='reportFinding']").prop("checked", true)
-                        $("input[name='reportFinding']").trigger('change')
-                    }
+                    // reportFinding is now set BEFORE save (in findingId change handler), so no need to set it here
 
                     //  abp.event.trigger('app.ChecklistProgress', { ChecklistSubClauseId: ChecklistSubClauseId, InternalAuditPlanChecklistId: InternalAuditPlanChecklistId, isProcess: false, isOverall: false });
                     //  abp.event.trigger('app.AuditQuestionProfile', { Id: data, ChecklistSubClauseId: ChecklistSubClauseId, InternalAuditPlanChecklistId: InternalAuditPlanChecklistId, isProcess: false, isOverall: false });
@@ -861,7 +881,7 @@
                     e.preventDefault();
                     return false;
                 }
-
+                debugger
                 var id = this.value;
 
                 // Find CKEDITOR instance scoped to this form
@@ -876,13 +896,22 @@
 
                 if (id == 1 || id == 2) {
                     $("#isFinding").show();
+                    // ✅ Set reportFinding = true BEFORE saving (so it's included in the save)
+                    if (id == 2) {
+                        $("input[name='reportFinding']").prop("checked", true);
+                    }
                     var messageLength = editorInstance.getData().replace(/<[^>]*>/gi, '').length;
                     if (!messageLength) {
-                        editorInstance.setData($("input[name='findingId']:checked").data("label"));
+                        editorInstance.setData($(this).data("label"));
                     }
                 } else {
                     $("#isFinding").hide();
-                    editorInstance.setData($("input[name='findingId']:checked").data("label"));
+                    // Set reportFinding = false when not Compliant or Non-Compliant
+                    $("input[name='reportFinding']").prop("checked", false);
+                    var messageLength = editorInstance.getData().replace(/<[^>]*>/gi, '').length;
+                    if (!messageLength) {
+                        editorInstance.setData($(this).data("label"));
+                    }
                 }
 
                 window['save' + questionId](id);

@@ -1720,9 +1720,15 @@
     <text name="AuditFinding">Audit finding</text>
     <text name="GRC.InternalAudit.AuditFinding">AuditFinding</text>
     <text name="Standard">Standard</text>
+	      <text name="StandardCriteria">Standard/ Criteria</text>
+
     <text name="InternalAndExternalIssues">Internal And External Issues</text>
+    <text name="ObservedNonConformity">Observed Non-Conformity</text>
+    <text name="ClauseOrProcessReference">Clause/ Process Reference</text>
 
     <text name="Requirement">Requirement</text>
+	      <text name="RequirementStatement">Requirement Statement(Legal,Organizational,Customer,Standard)</text>
+
     <text name="Finding">Finding</text>
 
     <text name="Evidence">Evidence</text>
@@ -2088,7 +2094,7 @@
     <text name="ShowAll">Show All</text>
     <text name="AIPriorityPrompt">I have a list of tasks with varying priorities and due dates. I need your help to prioritize them effectively. The criteria for prioritization are as follows: tasks should be sorted first by their level of priority (high to low) and then within each priority level by the nearest due dates. Please prioritize the following tasks based on these criteria: Task Description Priority Due Date</text>
     <text name="AIActionPlanPrompt">Create an action plan list of 8 (Titles only no description and format should be 1-Title,2-Title and so on) for the following task</text>
-    <text name="AIRiskManagementSummaryPrompt">Write a brief Management Summary (maximum 5-6 lines) along with some recommendations about the following risk:</text>
+    <text name="AIRiskManagementSummaryPrompt">Write a brief Management Summary (maximum 5-6 lines) along with 2 to 3 recommendations about the following risk considering its inherent and Residual risk values along with overall controls effectiveness and its trends.The summary should be simple and easy to understand:</text>
     <text name="RiskConcern">Risk Concern</text>
     <text name="BaseRiskRating">Base Risk Rating</text>
     <text name="ResidualRiskRating">Residual Risk Rating</text>
@@ -5498,6 +5504,26 @@
 	  <text name="Linkunlinkwithotherobjectives">Link / unlink with other objectives?</text>
 	  <text name="NoObjectiveislinked">No Objective is linked</text>
 	  <text name="Link/unlinkwithUNSustainableDevelopmentGoals(UNSDG)">Link / unlink with UN Sustainable Development Goals (UNSDG)?</text>
-	  <text name="Maxfilesizeis10MBperfile">Max file size is 10MB per file.</text>	
+	  <text name="Maxfilesizeis10MBperfile">Max file size is 10MB per file.</text>
+
+	  <!-- Start Communication Modal -->
+	  <text name="StartAuditCommunication">Start Audit Communication</text>
+	  <text name="QuestionsSelected">question(s) selected</text>
+	  <text name="CommunicationWillBeSentToSelectedUsers">Communication will be sent to all selected users via email and notification</text>
+	  <text name="SelectAuditees">Select Auditee(s)</text>
+	  <text name="SelectAuditeeUsers">Select auditee users to communicate with</text>
+	  <text name="AuditeeList">Auditee List</text>
+	  <text name="TypeYourQuestionOrRequestHere">Type your question or request here...</text>
+	  <text name="ThisMessageWillBeSentToAllSelectedUsers">This message will be sent to all selected users for each selected question</text>
+	  <text name="AttachFiles">Attach Files</text>
+	  <text name="AttachEvidenceOrSupportingDocuments">Attach evidence or supporting documents (PDF, Word, Excel, Images)</text>
+	  <text name="SelectedQuestions">Selected Questions</text>
+	  <text name="NoQuestionsSelected">No questions selected</text>
+	  <text name="PleaseSelectAtLeastOneUser">Please select at least one user</text>
+	  <text name="PleaseEnterMessage">Please enter a message</text>
+	  <text name="SendCommunicationConfirmMessage">You are about to send communication for {0} question(s) to {1} user(s). Continue?</text>
+	  <text name="CommunicationsSentSuccessfully">{0} communication(s) sent successfully</text>
+	  <text name="ErrorSendingCommunications">Error sending communications. Please try again.</text>
+	  <text name="NewAuditCommunication">New Audit Communication</text>
   </texts>
 </localizationDictionary>

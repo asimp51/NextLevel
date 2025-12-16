@@ -634,11 +634,39 @@ namespace GRC.InternalAudit
         }
     };
 
-            // Fetch and process data based on type  
-            var parameters = new SqlParameter[] { new SqlParameter("@PlanId", auditPlanId) };
-            var data2 = type == 1
-                ? await _storeProcedureRepository.GetStoreProcedureService("AuditReportByClause", parameters)
-                : await _storeProcedureRepository.GetStoreProcedureService("AuditReportByProcess", parameters);
+            // Fetch and process data based on type
+            // Try JSON-based approach first (newer), fallback to stored procedures (legacy)
+            List<dynamic> data2 = new List<dynamic>();
+            bool useJsonData = false;
+
+            // Check if JSON-based checklist exists
+            var planChecklist = await _internalAuditPlanChecklistRepository.GetAll()
+                .FirstOrDefaultAsync(x => x.InternalAuditPlanId == auditPlanId);
+
+            if (planChecklist != null && !string.IsNullOrWhiteSpace(planChecklist.JsonData))
+            {
+                try
+                {
+                    // JSON-based approach: Parse checklist data and build report data
+                    dynamic checklistData = Newtonsoft.Json.JsonConvert.DeserializeObject(planChecklist.JsonData);
+                    data2 = await BuildAuditReportDataFromJson(checklistData, auditPlanId, type);
+                    useJsonData = true;
+                }
+                catch
+                {
+                    // If JSON parsing fails, fall back to stored procedures below
+                    useJsonData = false;
+                }
+            }
+
+            // Fallback to stored procedures if JSON data doesn't exist or failed
+            if (!useJsonData || data2.Count == 0)
+            {
+                var parameters = new SqlParameter[] { new SqlParameter("@PlanId", auditPlanId) };
+                data2 = type == 1
+                    ? await _storeProcedureRepository.GetStoreProcedureService("AuditReportByClause", parameters)
+                    : await _storeProcedureRepository.GetStoreProcedureService("AuditReportByProcess", parameters);
+            }
 
             var data26 = data2.GroupBy(c => new { c.Name, c.Id }).ToList();
             var data21 = new List<double?>();
@@ -1669,6 +1697,113 @@ namespace GRC.InternalAudit
                 AuditLocation = sourceAudit.AuditLocation,
                 AuditPurpose = sourceAudit.AuditPurpose
             };
+        }
+
+        /// <summary>
+        /// Build audit report data from JSON checklist (same structure as stored procedures return)
+        /// </summary>
+        private async Task<List<dynamic>> BuildAuditReportDataFromJson(dynamic checklistData, int auditPlanId, int type)
+        {
+            var reportData = new List<dynamic>();
+
+            try
+            {
+                // Type 1 = Clause-based, Type 2 = Process-based
+                if (type == 1) // Clause-based
+                {
+                    // Parse main clauses and sub-clauses
+                    var mainClauses = checklistData.mainClauses ?? checklistData.clauses;
+                    if (mainClauses == null) return reportData;
+
+                    foreach (var mainClause in mainClauses)
+                    {
+                        string mainClauseName = mainClause.mainClause?.ToString() ?? mainClause.clause?.ToString() ?? "";
+                        int mainClauseId = Convert.ToInt32(mainClause.id ?? mainClause.mainClauseId ?? 0);
+
+                        foreach (var subClause in mainClause.subClauses)
+                        {
+                            string subClauseName = subClause.subClause?.ToString() ?? subClause.subClauseName?.ToString() ?? "";
+                            int subClauseId = Convert.ToInt32(subClause.id ?? subClause.subClauseId ?? 0);
+
+                            foreach (var question in subClause.questions)
+                            {
+                                // Only include selected questions
+                                if (question.isClauseSelected == true)
+                                {
+                                    string questionText = question.question?.ToString() ?? "";
+                                    string questionGuid = question.guid?.ToString() ?? question.id?.ToString() ?? "";
+                                    int? findingId = question.findingId != null ? Convert.ToInt32(question.findingId) : (int?)null;
+                                    int creatorUserId = question.creatorUserId != null ? Convert.ToInt32(question.creatorUserId) : 0;
+                                    int? auditFindingIdValue = question.auditFindingId != null ? Convert.ToInt32(question.auditFindingId) : (int?)null;
+
+                                    reportData.Add(new
+                                    {
+                                        Name = mainClauseName,
+                                        Id = mainClauseId,
+                                        SubName = subClauseName,
+                                        SubId = subClauseId,
+                                        Question = questionText,
+                                        Description = questionText,
+                                        QuestionId = questionGuid,
+                                        QCreator = creatorUserId,
+                                        auditfindingId = auditFindingIdValue,
+                                        finding = findingId,
+                                        Count = 1
+                                    });
+                                }
+                            }
+                        }
+                    }
+                }
+                else // Type 2 = Process-based
+                {
+                    var departments = checklistData.departments ?? checklistData.processes;
+                    if (departments == null) return reportData;
+
+                    foreach (var dept in departments)
+                    {
+                        string deptName = dept.departmentName?.ToString() ?? dept.name?.ToString() ?? "";
+                        int deptId = Convert.ToInt32(dept.departmentId ?? dept.id ?? 0);
+
+                        foreach (var process in dept.processes)
+                        {
+                            string processName = process.processName?.ToString() ?? process.name?.ToString() ?? "";
+                            int processId = Convert.ToInt32(process.processId ?? process.id ?? 0);
+
+                            foreach (var question in process.questions)
+                            {
+                                string questionText = question.question?.ToString() ?? "";
+                                string questionGuid = question.guid?.ToString() ?? question.id?.ToString() ?? "";
+                                int? findingId = question.findingId != null ? Convert.ToInt32(question.findingId) : (int?)null;
+                                int creatorUserId = question.creatorUserId != null ? Convert.ToInt32(question.creatorUserId) : 0;
+                                int? auditFindingIdValue = question.auditFindingId != null ? Convert.ToInt32(question.auditFindingId) : (int?)null;
+
+                                reportData.Add(new
+                                {
+                                    Name = deptName,
+                                    Id = deptId,
+                                    SubName = processName,
+                                    SubId = processId,
+                                    Question = questionText,
+                                    Description = questionText,
+                                    QuestionId = questionGuid,
+                                    QCreator = creatorUserId,
+                                    auditfindingId = auditFindingIdValue,
+                                    finding = findingId,
+                                    Count = 1
+                                });
+                            }
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                // Return empty list if JSON parsing fails
+                return new List<dynamic>();
+            }
+
+            return reportData;
         }
 
         #endregion

@@ -238,6 +238,7 @@ namespace GRC.RiskManagement.Dtos
 
         public string FilePath { get; set; }
 
+        public virtual string FileExtension { get; set; }
 
         public string ContigencyPlan { get; set; }
 
