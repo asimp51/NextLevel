@@ -53,10 +53,13 @@
                        {
                         <div class="col-md-4">
                                     <a class="btn btn-outline-danger waves-effect waves-themed addrisk" href="javascript:void(0);" id="@itm.Id" data-ImpactId="@Model.BusinessImpactId" rel="tooltip" data-title="@itm.DisplayName" title="" data-placement="bottom" data-original-title="Department Info">
-                                   @*  <i class="fal fa-bomb mr-1"></i> *@ Department Information
+                                        @*  <i class="fal fa-bomb mr-1"></i> *@    @L("DepartmentInformation")
                                 </a>
                                     <a class="btn btn-outline-warning1 waves-effect waves-themed addhazard" href="javascript:void(0);" id="@itm.Id" data-ImpactId="@Model.BusinessImpactId" rel="tooltip" data-title="@itm.DisplayName" title="" data-placement="bottom" data-original-title="Add Process">
-                               @*  <i class="fal fa-exclamation-triangle mr-1"></i> *@Start Assessment@*  @(Model.BIDepartments[j].BIProcesses.Count > 0 ? L("EditProcess") : L("AddProcess")) *@
+                               @*  <i class="fal fa-exclamation-triangle mr-1"></i> *@ 
+                                               @L("StartAssessment")
+                               
+                               @*  @(Model.BIDepartments[j].BIProcesses.Count > 0 ? L("EditProcess") : L("AddProcess")) *@
                                     @*    <span class="badge1 badge-pill badge-warning fw-400 l-h-n">
                                    @Model.BIDepartments[j].BIProcesses.Count
                                 </span>*@ 

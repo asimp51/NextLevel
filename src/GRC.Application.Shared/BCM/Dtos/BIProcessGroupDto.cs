@@ -8,6 +8,7 @@ namespace GRC.BCM.Dtos
     public class BIProcessGroupDto
     {
         public long? OrganizationUnitId { get; set; }
+        public virtual string DepartmentName { get; set; }
         public List<CreateOrEditBIProcessDto> Processes { get; set; }
 
     }
@@ -19,6 +20,14 @@ namespace GRC.BCM.Dtos
         public string DepartmentName { get; set; }
         public int DependencyLevel { get; set; }
         public string DependencyLevelName { get; set; }
+        public string Type { get; set; }
+    }
+    public class ExternalDependencyMatrix
+    {
+        public int VendorId { get; set; }
+        public string VendorName { get; set; }
+        public string ServiceName { get; set; }
+        public int DependencyLevel { get; set; }       
         public string Type { get; set; }
     }
     // Root of People JSON
