@@ -53,7 +53,7 @@
                         @*                         <div class="col-md-1 mt-3"><img width="35px" src="/Images/sector.png"></div>
  *@                        <div class="col-md-6 mb-2">
                             <div class="form-group">
-                                <label class="form-label" for="objectiveLevelId">Sector</label>
+                                <label class="form-label" for="objectiveLevelId">@L("Sector")</label>
 
                                 @Html.DropDownList("sector", new SelectList(Model.SectorsList, "Id", "DisplayName", Model.ContextOfOrganization.Sector.ToString()), new { @class = "form-control" })
 
@@ -63,7 +63,7 @@
                         </div>
                         <div class="col-md-6 mb-2">
                             <div class="form-group">
-                                <label class="form-label" for="objectiveLevelId">Company Size</label>
+                                <label class="form-label" for="objectiveLevelId">@L("CompanySize")</label>
 
                                 @Html.DropDownList("CompanySize", new SelectList(Model.CompanySize, "Value", "Text", Model.ContextOfOrganization.CompanySize.ToString()), new { @class = "form-control" })
 
@@ -77,7 +77,7 @@
                         @*                         <div class="col-md-1 mt-3"><img width="35px" src="/Images/list-to-do.png"></div>
  *@                        <div class="col-md-12 mb-2">
                             <div class="form-group">
-                                <label class="form-label" for="objectiveLevelId">Activity Scope</label>
+                                <label class="form-label" for="objectiveLevelId">@L("ActivityScope")</label>
 
                                 <textarea rows="3" class="form-control" id="Scope" name="Scope">@Model.ContextOfOrganization.Scope</textarea>
                             </div>
@@ -89,7 +89,7 @@
                         @*                         <div class="col-md-1 mt-3"><img width="35px" src="/Images/mechanic.png"></div>
  *@                        <div class="col-md-12 mb-2">
                             <div class="form-group">
-                                <label class="form-label" for="objectiveLevelId">Products & Services</label>
+                                <label class="form-label" for="objectiveLevelId">@L("ProductsServices")</label>
 
                                 <textarea rows="3" class="form-control" id="Products" name="Products">@Model.ContextOfOrganization.Products</textarea>
                             </div>
@@ -106,7 +106,7 @@
                         @*                         <div class="col-md-1 mt-3"><img width="35px" src="/Images/location-pin.png"></div>
  *@                        <div class="col-md-3 mb-2">
                             <div class="form-group">
-                                <label class="form-label" for="objectiveLevelId">Main Address</label>
+                                <label class="form-label" for="objectiveLevelId">@L("MainAddress")</label>
 
                                 @Html.DropDownList("CountryId", new SelectList(Model.Countries, "Value", "Text", Model.ContextOfOrganization.CountryId.ToString()), new { @class = "form-control" })
 
@@ -448,7 +448,7 @@
                                                 <div class="row">
                                                     <div class="col-md-12 mb-1">
                                                         <div class="form-group">
-                                                            <label class="form-label" for="objectiveLevelId">Standard</label>
+                                                            <label class="form-label" for="objectiveLevelId">@L("Standard")</label>
 
                                                             <input class="form-control" id="Name" name="Name" placeholder="Name" type="text" value="@itm.Name" />
 

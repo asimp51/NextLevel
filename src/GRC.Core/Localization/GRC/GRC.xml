@@ -5525,6 +5525,15 @@
 	  <text name="AddOption">Add Option</text>
 	  <text name="SaveOptions">Save Options</text>
 	  <text name="BusinessContinuityDependenciesAnalysis">Business Continuity Dependencies Analysis</text>
-	  
+	  <text name="Sector">Sector</text>
+      <text name="CompanySize">Company Size</text>
+      <text name="ActivityScope">Activity Scope</text>
+	  <text name="ProductsServices">Products &#38; Services</text>
+      <text name="MainAddress">Main Address</text>
+	  <text name=""></text>
+      <text name=""></text>
+      <text name=""></text>
+      <text name=""></text>
+      <text name=""></text>
   </texts>
 </localizationDictionary>
