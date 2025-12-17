@@ -600,11 +600,11 @@
                                 </div>
                             </div>
                         <div class="col-md-4">
-                            <label for="typeOfChangeId" class="form-label required">Type of Change</label>
+                                <label for="typeOfChangeId" class="form-label required">@L("TypeofChange")</label>
                             @Html.DropDownList("typeOfChangeId", new SelectList(Model.ManagementOfChangeTypeOfChangeList, "Id", "DisplayName", Model.ManagementOfChange?.TypeOfChangeId), @L("SelectATypeOfChange"), new { @class = "form-control", @required = "required" })
                         </div>
                         <div class="col-md-4">
-                            <label for="changePriority" class="form-label required">Change Priority</label>
+                                <label for="changePriority" class="form-label required">@L("ChangePriority")</label>
                             @Html.DropDownList("changePriority", Model.ChangePriorityList, new { @class = "form-control", @required = "required" })
                         </div>
                     </div>
@@ -613,7 +613,7 @@
                     
                     <div class="row mb-3">
                         <div class="col-md-6">
-                            <label for="changeDuration" class="form-label required">Expected Duration of Change</label>
+                                <label for="changeDuration" class="form-label required">@L("ExpectedDurationofChange")</label>
                             @Html.DropDownList("changeDuration", new SelectList(new List<object> {
                                 new { Value = "Permanent", Text = "Permanent" },
                                 new { Value = "Temporary", Text = "Temporary" }
@@ -668,7 +668,7 @@
                             @Html.DropDownList("mocCategoryId", new SelectList(Model.ManagementOfChangeMOCCategoryList, "Id", "DisplayName", ""), "Select MOC Category", new { @class = "form-control", @id = "mocCategoryId" })
                         </div>
                         <div class="col-md-6">
-                            <label for="mocSubCategoryId" class="form-label"> Sub-Category</label>
+                                <label for="mocSubCategoryId" class="form-label">@L("SubCategory")</label>
                             @Html.DropDownList("mocSubCategoryId", new SelectList(Model.ManagementOfChangeMOCSubCategoryList, "Id", "DisplayName", ""), "Select MOC Category first", new { @class = "form-control", @multiple = "multiple", @id = "mocSubCategoryId", @disabled = "disabled" })
                         </div>
                     </div>
@@ -691,11 +691,11 @@
                                     </div>
                                     <div class="row">
                                         <div class="col-md-6">
-                                            <label class="form-label">Category</label>
+                                                <label class="form-label">@L("Category")</label>
                                             @Html.DropDownList("impact-category-" + item.CategoryId, new SelectList(Model.ManagementOfChangeMOCCategoryList, "Id", "DisplayName", item.CategoryId), "Select MOC Category", new { @class = "form-control impact-category", name = "impactItems[].categoryId", data_categoryid = item.CategoryId })
                                         </div>
                                         <div class="col-md-6">
-                                            <label class="form-label">Sub-category</label>
+                                                <label class="form-label">@L(SubCategory)</label>
                                             @Html.DropDownList("impact-subcategory-" + item.SubCategoryId, new SelectList(Model.ManagementOfChangeMOCSubCategoryList, "Id", "DisplayName", item.SubCategoryId), "Select MOC Sub-Category", new { @class = "form-control impact-subcategory", name = "impactItems[].subCategoryId", data_categoryid = item.CategoryId, data_selectedsubcat = item.SubCategoryId })
                                         </div>
                                     </div>
@@ -730,7 +730,7 @@
                     
                     <div class="row mb-3">
                         <div class="col-md-6">
-                            <label class="form-label required">Is a formal study required?</label>
+                                <label class="form-label required">@L("Isaformalstudyrequired")</label>
                             <div class="form-check">
                                 <input class="form-check-input" type="radio" name="formal-study" id="study-yes" value="yes">
                                     <label class="form-check-label" for="study-yes">@L("Yes")</label>

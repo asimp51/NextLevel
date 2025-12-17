@@ -5525,5 +5525,17 @@
 	  <text name="CommunicationsSentSuccessfully">{0} communication(s) sent successfully</text>
 	  <text name="ErrorSendingCommunications">Error sending communications. Please try again.</text>
 	  <text name="NewAuditCommunication">New Audit Communication</text>
+	  <text name="CompanySize">Company Size</text>
+	  <text name="ActivityScope">Activity Scope</text>
+	  <text name="TypeofChange">Type of Change</text>
+	  <text name="ChangePriority">Change Priority</text>
+	  <text name="ExpectedDurationofChange">Expected Duration of Change</text>
+	  <text name="SubCategory">Sub-Category</text>
+	  <text name="">AddImpactItems</text>
+	  <text name="Isaformalstudyrequired">Is a formal study required?</text>
+	  <text name=""></text>
+	  <text name=""></text>
+	  <text name=""></text>
+	  
   </texts>
 </localizationDictionary>
