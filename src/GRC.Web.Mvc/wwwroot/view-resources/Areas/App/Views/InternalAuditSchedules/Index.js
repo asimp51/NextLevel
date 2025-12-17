@@ -1547,6 +1547,13 @@
                             conversationHtml += '  </button>';
                         }
 
+                        // Add Follow-up button (available to both auditor and auditee)
+                        if (msg.canReply) {
+                            conversationHtml += '  <button type="button" class="btn btn-sm btn-warning ml-2" onclick="showAddFollowUpModal(\'' + data.activeQuestion.questionGuid + '\')">';
+                            conversationHtml += '    <i class="fas fa-plus-circle"></i> Add Follow-up';
+                            conversationHtml += '  </button>';
+                        }
+
                         conversationHtml += '</div>';
                     }
 
@@ -1696,6 +1703,42 @@
             // 4. Refresh the conversation timeline after upload
         };
 
+        // Show add follow-up modal for creating follow-up questions/notes
+        window.showAddFollowUpModal = function (questionGuid) {
+            // Add follow-up question or note to the conversation
+            abp.message.prompt(
+                'Enter your follow-up question or note',
+                'Add Follow-up',
+                function (input) {
+                    if (input && input.trim()) {
+                        abp.ui.setBusy($('#tab_direction-3'));
+
+                        $.ajax({
+                            url: abp.appPath + 'App/InternalAuditSchedules/AddFollowUp',
+                            type: 'POST',
+                            data: JSON.stringify({
+                                AuditPlanId: window.byAuditCurrentPlan,
+                                ChecklistType: window.byAuditCurrentChecklistType,
+                                QuestionGuid: questionGuid,
+                                Message: input.trim()
+                            }),
+                            contentType: 'application/json',
+                            success: function (result) {
+                                abp.notify.success('Follow-up added successfully');
+                                loadConversationTimeline(questionGuid);
+                            },
+                            error: function (error) {
+                                abp.message.error('Failed to add follow-up: ' + (error.message || 'Unknown error'));
+                            },
+                            complete: function () {
+                                abp.ui.clearBusy($('#tab_direction-3'));
+                            }
+                        });
+                    }
+                }
+            );
+        };
+
         // ============================================
         // Tab 4: Compliance Matrix
         // ============================================
@@ -1730,10 +1773,13 @@
         function renderComplianceMatrix(data) {
             // Update summary tiles
             $('#tab_direction-4 .tile-questions .tile-number').text(data.summary.totalQuestions);
+            $('#tab_direction-4 .tile-questions .tile-subtext').text(data.summary.processCount + ' process' + (data.summary.processCount !== 1 ? 'es' : ''));
             $('#tab_direction-4 .tile-compliant .tile-number').text(data.summary.compliantCount);
             $('#tab_direction-4 .tile-compliant .tile-subtext').text(data.summary.compliantPercent + '% completion');
             $('#tab_direction-4 .tile-noncompliant .tile-number').text(data.summary.nonCompliantCount);
+            $('#tab_direction-4 .tile-noncompliant .tile-subtext').text('Requires attention');
             $('#tab_direction-4 .tile-pending .tile-number').text(data.summary.pendingCount);
+            $('#tab_direction-4 .tile-pending .tile-subtext').text('Awaiting response');
 
             // Check if there's any data
             if (!data.rows || data.rows.length === 0) {
