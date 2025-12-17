@@ -5533,9 +5533,9 @@
 	  <text name="SubCategory">Sub-Category</text>
 	  <text name="">AddImpactItems</text>
 	  <text name="Isaformalstudyrequired">Is a formal study required?</text>
-	  <text name=""></text>
-	  <text name=""></text>
-	  <text name=""></text>
+	  <text name="AdditionalNotesMD">AdditionalNotesMD</text>
+	  <text name="Attachments">Attachments</text>
+	  
 	  
   </texts>
 </localizationDictionary>

@@ -9091,7 +9091,7 @@
 		<text name="MOCImplementation">تنفيذ MOC</text>
 		<text name="MOCTasks">مهام MOC</text>
 		<text name="DocumentsVault">خزنة المستندات</text>
-		<text name="MOCCode">معرّف MOC</text>
+		
 		<text name="TypeofChange">نوع التغيير</text>
 		<text name="ChangePriority">أولوية التغيير</text>
 		<text name="ExpectedDurationofChange">المدة المتوقعة للتغيير</text>
@@ -9103,7 +9103,7 @@
 		<text name="ReasonforChange">سبب التغيير</text>
 		<text name="ExpectedBenefitsofChange">الفوائد المتوقعة من التغيير</text>
 		<text name="ImpactAssessment">تقييم الأثر</text>
-		<text name="SubCategory">الفئة الفرعية</text>
+		
 		<text name="AddImpactItems">إضافة عناصر التأثير</text>
 		<text name="ImpactLevel">مستوى التأثير</text>
 		<text name="NoImpact">بدون تأثير</text>
@@ -9115,7 +9115,42 @@
 		<text name="StudyDetails">تفاصيل الدراسة</text>
 		<text name="RiskAssessmentSummary">ملخص تقييم المخاطر</text>
 		<text name="ImplementationPlan">خطة التنفيذ</text>
-
+		<text name="ResourcesRequired">الموارد المطلوبة</text>
+		<text name="CommunicationPlan">خطة الاتصال</text>
+		<text name="Isformaltrainingrequired">هل التدريب الرسمي مطلوب؟</text>
+		<text name="TrainingDescription">وصف التدريب</text>
+		<text name="EstimatedDuration">المدة المقدرة</text>
+		<text name="TrainingType">نوع التدريب</text>
+		<text name="Inhouse">داخلي</text>
+		<text name="OJT">تدريب أثناء العمل</text>
+		<text name="Classroom">صف دراسي</text>
+		<text name="ApproxNumberofTrainees">عدد المتدربين التقريبي</text>
+		
+		<text name="AdditionalNotesMD">ملاحظات إضافية</text>
+		<text name="RemoveTraining">حذف التدريب</text>
+		<text name="AddAnotherTraining">إضافة تدريب آخر</text>
+		<text name="DocumentationUpdatesRequired">تحديثات المستندات المطلوبة</text>
+		<text name="EstimatedCostofChange">التكلفة المقدرة للتغيير</text>
+		<text name="ItemDescription">وصف البند</text>
+		<text name="ApproxCost">التكلفة التقريبية</text>
+		<text name="RemoveItem">إزالة البند</text>
+		<text name="AddCostItem">إضافة بند تكلفة</text>
+		<text name="Dragdropfileshereorclicktobrowse">اسحب الملفات هنا أو انقر للتصفح</text>
+		<text name="Attachments">المرفقات</text>
+		<text name="MOCInitiatorInformation">معلومات مُبادر تغيير الإدارة (MOC)</text>
+		<text name="NotesforReviewersApprovers">ملاحظات للمراجعين / الموافقين</text>
+		
+		<text name="ImplementationDetails">تفاصيل التنفيذ</text>
+		<text name="ActualImplementationStartDate">تاريخ بدء التنفيذ الفعلي</text>
+		<text name="CurrentImplementationStatus">حالة التنفيذ الحالية</text>
+		<text name="NotStarted">لم يبدأ بعد</text>
+		<text name="ImplementationNotes">ملاحظات التنفيذ</text>
+		<text name="PostEvaluationVerificationMethods">طرق التقييم / التحقق بعد التنفيذ</text>
+		<text name="PostEvaluationVerificationResults">نتائج التقييم / التحقق بعد التنفيذ</text>
+		<text name="VerifiedBy">تم التحقق بواسطة</text>
+		<text name="ActualClosingDate">تاريخ الإغلاق الفعلي</text>
+		<text name="MOCTaskManagement">إدارة مهام تغيير الإدارة (MOC)</text>
+		<text name="ClickAssignTasktocreatethefirsttaskforthisMOC">انقر على "تعيين مهمة" لإنشاء المهمة الأولى لهذا التغيير (MOC).</text>
 
 
 	</texts>
