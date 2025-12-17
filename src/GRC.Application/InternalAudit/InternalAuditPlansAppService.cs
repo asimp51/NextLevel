@@ -4082,6 +4082,8 @@ namespace GRC.InternalAudit
             output.Summary.CompliantPercent = output.Summary.TotalQuestions > 0
                 ? (output.Summary.CompliantCount * 100 / output.Summary.TotalQuestions)
                 : 0;
+            output.Summary.ProcessCount = output.Rows.Where(r => !string.IsNullOrEmpty(r.Process))
+                .Select(r => r.Process).Distinct().Count();
 
             return output;
         }

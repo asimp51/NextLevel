@@ -143,6 +143,7 @@ namespace GRC.InternalAudit.Dtos
         public int NonCompliantCount { get; set; }
         public int PendingCount { get; set; }
         public int CompliantPercent { get; set; }
+        public int ProcessCount { get; set; } // Number of unique processes
     }
 
     public class MatrixRowDto

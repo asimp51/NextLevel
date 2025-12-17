@@ -67,7 +67,7 @@
                     var input = {
                         internalAuditPlanChecklistId: parseInt(checklistId),
                         questionGuid: questionGuid,
-                        receiverId: parseInt(userId),
+                        receiverId: parseInt(userId.split("-").pop()),
                         message: message,
                         files: files // File handling to be implemented
                     };

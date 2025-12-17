@@ -6076,7 +6076,6 @@
 			<text name="EditLocation">تحرير الموقع</text>
 			<text name="DeleteLocation">حذف الموقع</text>
 			<text name="Locations">المواقع</text>
-			<text name="Sector">القطاع</text>
 			<text name="GRC.Common.Sector">القطاع</text>
 			<text name="SectorsHeaderInfo">معلومات رأس القطاعات</text>
 			<text name="CreateNewSector">إنشاء قطاع جديد</text>
