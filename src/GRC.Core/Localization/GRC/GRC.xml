@@ -5530,10 +5530,8 @@
 	  <text name="TypeofChange">Type of Change</text>
 	  <text name="ChangePriority">Change Priority</text>
 	  <text name="ExpectedDurationofChange">Expected Duration of Change</text>
-	  <text name="SubCategory">Sub-Category</text>
-	  <text name="">AddImpactItems</text>
+	  
 	  <text name="Isaformalstudyrequired">Is a formal study required?</text>
-	  <text name="AdditionalNotesMD">AdditionalNotesMD</text>
 	  <text name="Attachments">Attachments</text>
 	  
 	  

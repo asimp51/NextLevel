@@ -6876,7 +6876,7 @@
 			<text name="DeleteInjuryNature">حذف طبيعة الإصابة</text>
 			<text name="EventSubCategory">فئة فرعية للحدث</text>
 			<text name="GRC.Inspection.EventSubCategory">فئة فرعية للحدث</text>
-			<text name="SubCategory">فئة فرعية</text>
+			
 			<text name="EventId">الحدث</text>
 			<text name="EventSubCategoriesHeaderInfo">معلومات رأس الفئات الفرعية للأحداث</text>
 			<text name="CreateNewEventSubCategory">إنشاء فئة فرعية جديدة للحدث</text>
