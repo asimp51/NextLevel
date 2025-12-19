@@ -12,8 +12,8 @@
 @section Scripts
 {
     <script abp-src="/view-resources/Areas/App/Views/Risks/Index.js" asp-append-version="true"></script>
-    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
-
+@*     <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+ *@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/nestable2/1.6.0/jquery.nestable.min.js"></script>
     <script src="/lib/ultimate-export/libs/FileSaver/FileSaver.min.js"></script>
     <script src="/lib/ultimate-export/libs/js-xlsx/xlsx.core.min.js"></script>
@@ -632,3 +632,89 @@
         </div>
       </div>
     </div>*@
+
+@* <script type="text/javascript">
+            document.addEventListener('DOMContentLoaded', function() {
+    let chart21 = null;
+
+    function loadRiskChart() {
+        debugger;
+        abp.ui.setBusy();
+
+        $.ajax({
+            type: "POST",
+            url: abp.appPath + 'App/Risks/GetStatsVC',
+            dataType: "html",
+            success: function (data) {
+
+                // 1️⃣ Insert HTML
+                $("#js_pill_border_icon-14").html(data);
+
+                // 2️⃣ Wait for DOM to exist
+                requestAnimationFrame(function () {
+
+                    const el = document.querySelector("#chart21");
+
+                    if (!el) {
+                        console.error("chart21 container not found");
+                        return;
+                    }
+
+                    // 3️⃣ Destroy previous chart
+                    if (chart21) {
+                        chart21.destroy();
+                        chart21 = null;
+                    }
+
+                    // 4️⃣ Create ApexChart
+                    chart21 = new ApexCharts(el, {
+                        series: [2, 3, 466, 171, 78],
+                        chart: {
+                            type: 'pie',
+                            height: 350
+                        },
+                        title: {
+                            text: "Risk By Department Count"
+                        },
+                        labels: [
+                            "Accounts and Finance",
+                            "Admin and HR",
+                            "IT and Network",
+                            "Maintenance",
+                            "Production"
+                        ],
+                        legend: {
+                            position: 'bottom'
+                        },
+                        responsive: [{
+                            breakpoint: 480,
+                            options: {
+                                chart: { height: 300 },
+                                legend: { position: 'bottom' }
+                            }
+                        }]
+                    });
+
+                    chart21.render();
+                    abp.ui.clearBusy();
+                });
+            },
+            error: function () {
+                abp.ui.clearBusy();
+                abp.notify.error("Failed to load chart");
+            }
+        });
+    }
+
+    // Load chart when tab is opened
+    $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+        debugger;
+        if ($(e.target).attr("href") === "#js_pill_border_icon-14") {
+                 debugger;
+            loadRiskChart();
+        }
+    });
+                                                                      
+
+});
+</script> *@

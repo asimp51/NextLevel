@@ -9151,6 +9151,7 @@
 		<text name="ActualClosingDate">تاريخ الإغلاق الفعلي</text>
 		<text name="MOCTaskManagement">إدارة مهام تغيير الإدارة (MOC)</text>
 		<text name="ClickAssignTasktocreatethefirsttaskforthisMOC">انقر على "تعيين مهمة" لإنشاء المهمة الأولى لهذا التغيير (MOC).</text>
+		<text name="Notasksassignedyet">لم يتم تعيين أي مهام بعد</text>
 
 
 	</texts>
