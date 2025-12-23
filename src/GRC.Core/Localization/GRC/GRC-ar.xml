@@ -4838,7 +4838,7 @@
 			<text name="HideAdvancedFilters">إخفاء الفلاتر المتقدمة</text>
 			<text name="AuditLogDetail">تفاصيل سجل التدقيق</text>
 			<text name="Parameters">المعلمات</text>
-			<text name="DateRange">نطاق التاريخ</text>
+			
 			<text name="ActionInformations">معلومات العمل</text>
 			<text name="Today">اليوم</text>
 			<text name="Yesterday">اليوم السابق</text>
@@ -4908,7 +4908,7 @@
 			<text name="Source">مصدر</text>
 			<text name="BaseLanguage">اللغة الأساسية</text>
 			<text name="TargetLanguage">اللغة الهدف</text>
-			<text name="Previous">السابق</text>
+			
 			<text name="LanguageDeleteWarningMessage">هل أنت متأكد من حذف اللغة {0}</text>
 			<text name="CanNotEditOrDeleteDefaultLanguages">لا يمكن تعديل أو حذف اللغات الافتراضية. يمكنك فقط تعديل أو حذف اللغات التي قمت بإضافتها. ولكن يمكنك تغيير نصوص جميع اللغات</text>
 			<text name="LookingForMpaVersion"> البحث عن موقع متعدد الصفحات</text>
@@ -5322,7 +5322,7 @@
 			<text name="Tax/VatNo">ضريبة / رقم ضريبة القيمة المضافة </text>
 			<text name="Invoice">فاتورة</text>
 			<text name="TotalAmount">المبلغ الإجمالي</text>
-			<text name="Print">طباعة</text>
+			
 			<text name="ShowInvoice">عرض الفاتورة</text>
 			<text name="InvoiceInformation">معلومات الفاتورة</text>
 			<text name="InvoiceNo">رقم الفاتورة</text>
@@ -5727,11 +5727,8 @@
 			<text name="MOCCategories">فئات التغيير الإداري</text>
 			<text name="ERMAssessment">تقييم إدارة المخاطر المؤسسية</text>
 			<text name="GRC.RiskManagement.ERMAssessment">تقييم إدارة المخاطر المؤسسية</text>
-			<text name="Team">فريق</text>
-			<text name="Immature">غير ناضج</text>
+			
 			<text name="Optimised">محسن</text>
-			<text name="Managed">مُدار</text>
-			<text name="Performed">مُنجز</text>
 			<text name="Aware">واعي</text>
 			<text name="ERMAssessmentsHeaderInfo">معلومات رأس تقييمات إدارة المخاطر المؤسسية</text>
 			<text name="CreateNewERMAssessment">إنشاء تقييم جديد لإدارة المخاطر المؤسسية</text>
@@ -6058,7 +6055,7 @@
 			<text name="DocumentsTraining">تدريب الوثائق</text>
 			<text name="ReportingTo">يرفع إلى</text>
 			<text name="OtherManagers">مدير(ين) آخرين</text>
-			<text name="ERMCapabilityAssessment">تقييم قدرة إدارة المخاطر المؤسسية</text>
+			
 			<text name="RiskSimulator">محاكي المخاطر</text>
 			<text name="CreateNewTraining">إنشاء تدريب جديد</text>
 			<text name="EditTraining">تحرير التدريب</text>
@@ -6382,7 +6379,7 @@
 			<text name="Importance">الأهمية</text>
 			<text name="Predecessors">المهام السابقة</text>
 			<text name="Assignee">المكلف</text>
-			<text name="Share">مشاركة</text>
+			
 			<text name="LinkedTrainings">التدريبات المرتبطة</text>
 			<text name="ShareWith">مشاركة مع</text>
 			<text name="AddAssignee">تعيين إلى (المسؤولية الرئيسية)</text>
@@ -9215,6 +9212,121 @@
 		<text name="ManagementTeam">فريق الإدارة</text>
 		<text name="ThinkProxUSA">Think Prox LLC، الولايات المتحدة الأمريكية</text>
 		<text name="Analytics">التحليلات</text>
+		<text name="EvaluatetrackandimproveyourorganizationsEnterpriseRiskManagementmaturitywithactionableinsights">قيّم وتابع وحسّن نضج إدارة المخاطر المؤسسية في مؤسستك من خلال رؤى قابلة للتنفيذ</text>
+		<text name="ERMMaturityDashboard">لوحة متابعة نضج إدارة المخاطر المؤسسية</text>
+		<text name="ERMMaturityAssessmentReport">تقرير تقييم نضج إدارة المخاطر المؤسسية</text>
+		<text name="GeneratedOn">تم الإنشاء في:</text>
+		<text name="CurrentMaturityLevel">مستوى النضج الحالي</text>
+		<text name="ERMMaturity">نضج إدارة المخاطر المؤسسية</text>
+		<text name="Value14">١٤</text>
+		<text name="OutOf20">/٢٠</text>
+		<text name="ManagedDefined">مُدار (مُعرَّف)</text>
+		<text name="Silver">فضي</text>
+		<text name="Top25">أفضل 25%</text>
+		<text name="ImprovementPriorities">أولويات التحسين</text>
+		<text name="StrategicAlignment">المواءمة الاستراتيجية</text>
+		<text name="CurrentScore">الحالي: 3/5</text>
+		<text name="TargetScore">المستهدف: 4/5</text>
+		<text name="HighPriority">أولوية عالية</text>
+		<text name="TechnologyUse">استخدام التكنولوجيا</text>
+		<text name="CurrentScoreTech">الحالي: 4/5</text>
+		<text name="TargetScoreTech">المستهدف: 5/5</text>
+		<text name="MediumPriority">أولوية متوسطة</text>
+		<text name="MaturityProgress">تقدم النضج</text>
+		<text name="CharacteristicScores">درجات الخصائص</text>
+		<text name="ActionItems">عناصر العمل</text>
+		<text name="ImplementERMSoftware">تنفيذ برنامج إدارة المخاطر المؤسسية</text>
+		<text name="AddNewTask">إضافة مهمة جديدة</text>
+		<text name="RecentAssessments">التقييمات الأخيرة</text>
+		<text name="Q32023Assessment">تقييم الربع الثالث 2023</text>
+		<text name="ERMTeam">فريق إدارة المخاطر المؤسسية</text>
+		<text name="RecommendedNextSteps">الخطوات التالية الموصى بها</text>
+		<text name="NewERMCapabilityAssessment">تقييم قدرة إدارة المخاطر المؤسسية الجديد</text>
+		<text name="AssessmentName">اسم التقييم</text>
+		<text name="ConductedByTeam">(تم إجراؤه بواسطة (الفريق</text>
+		<text name="AssessmentDate">تاريخ التقييم</text>
+		<text name="MaturityAssessment">تقييم النضج</text>
+		<text name="Clickonthestatementthatbestdescribesyourorganization">انقر على البيان الذي يصف أفضل حالة حالية لمؤسستك لكل خاصية:</text>
+		<text name="KeyCharacteristics">الخصائص الرئيسية</text>
+		<text name="RiskCulture">ثقافة المخاطر</text>
+		<text name="ReactiveApproachNoRiskAwareness">نهج تفاعلي، بدون وعي بالمخاطر</text>
+		<text name="BasicAwarenessAmongLeadership">وعي أساسي بين القيادة</text>
+		<text name="RiskDiscussionsInSomeDepartments">مناقشات المخاطر في بعض الأقسام</text>
+		<text name="OrganizationWideRiskAwareness">الوعي بالمخاطر على مستوى المؤسسة</text>
+		<text name="RiskAwareDecisionMakingAtAllLevels">اتخاذ قرارات واعية بالمخاطر على جميع المستويات</text>
+		<text name="NoFormalProcesses">لا توجد عمليات رسمية</text>
+		<text name="AdHocRiskAssessments">تقييمات المخاطر العشوائية</text>
+		<text name="StandardizedButSiloedProcesses">عمليات موحدة لكنها معزولة</text>
+		<text name="EnterpriseWideIntegratedProcesses">عمليات متكاملة على مستوى المؤسسة</text>
+		<text name="ContinuousProcessOptimization">التحسين المستمر للعمليات</text>
+		<text name="ManualSpreadsheetsOrNoTools">جداول بيانات يدوية أو بدون أدوات</text>
+		<text name="BasicRiskRegisters">سجلات المخاطر الأساسية</text>
+		<text name="DepartmentalRiskTools">أدوات إدارة المخاطر على مستوى الأقسام</text>
+		<text name="IntegratedERMPlatform">منصة إدارة المخاطر المؤسسية المتكاملة</text>
+		<text name="AdvancedAnalyticsAndAutomation">التحليلات المتقدمة والأتمتة</text>
+		<text name="Noconnectiontostrategy">لا يوجد ارتباط بالاستراتيجية</text>
+		<text name="Recognizedasimportantbutnotlinked">معترف به كمهم ولكن غير مرتبط</text>
+		<text name="Somestrategicriskidentification">تحديد بعض المخاطر الاستراتيجية</text>
+		<text name="RiskInformedStrategicPlanning">التخطيط الاستراتيجي المستند إلى المخاطر</text>
+		<text name="RiskDrivesCompetitiveAdvantage">المخاطر تعزز الميزة التنافسية</text>
+		<text name="ERMObservations">تضمين أي ملاحظات حول التحديات أو النجاحات أو المبادرات المحددة التي تؤثر على نضج إدارة المخاطر المؤسسية</text>
+		<text name="CalculateScore">احسب الدرجة</text>
+		<text name="AssessmentResults">نتائج التقييم</text>
+		<text name="OverallERMMaturityScore">درجة النضج الكلية لإدارة المخاطر المؤسسية الخاصة بك هي:</text>
+		<text name="OutOf20a">من أصل 20</text>
+		<text name="CharacteristicScoresLabel">درجات الخصائص:</text>
+		<text name="ProcessMaturitys">نضج العملية</text>
+		<text name="RecommendationsForImprovement">التوصيات للتحسين:</text>
+		<text name="AddActionItem">إضافة عنصر عمل</text>
+		<text name="SaveAssessment">حفظ التقييم</text>
+		<text name="GeneratePDFReport">إنشاء تقرير PDF</text>
+		<text name="AssessmentHistory">تاريخ التقييم</text>
+		<text name="MaturityLevel">مستوى النضج</text>
+		<text name="ApplyFilters">تطبيق الفلاتر</text>
+		<text name="ExportData">تصدير البيانات</text>
+		<text name="BenchmarkComparison">مقارنة المعايير المرجعية</text>
+		<text name="IndustryBenchmark">المعيار المرجعي للصناعة</text>
+		<text name="CompareMaturityAgainstPeers">قارن نضجك مع أقران الصناعة (يتم عرض قطاع الخدمات المالية)</text>
+		<text name="BenchmarkInfo">معلومات المعيار المرجعي</text>
+		<text name="BenchmarkDataInfo">البيانات مستندة إلى 127 مؤسسة في قطاع الخدمات المالية ذات حجم وتعقيد مشابه.</text>
+		<text name="YourOrganization">مؤسستك</text>
+		<text name="Score14OutOf20">الدرجة: 14/20</text>
+		<text name="SeventyFifthPercentile">الدرجة المئوية 75</text>
+		<text name="Score12OutOf20">الدرجة: 12/20</text>
+		<text name="IndustryAverage">متوسط الصناعة</text>
+		<text name="FiftiethPercentile">الدرجة المئوية 50</text>
+		<text name="Score17PlusOutOf20">الدرجة: 17+/20</text>
+		<text name="NinetiethPercentile">الدرجة المئوية 90</text>
+		<text name="CharacteristicComparison">مقارنة الخصائص</text>
+		<text name="DetailedCharacteristicComparison">مقارنة مفصلة لدرجات خصائصك مقابل المعايير المرجعية للصناعة</text>
+		<text name="BenchmarkSettings">إعدادات المعيار المرجعي</text>
+		<text name="SaveCustomBenchmark">حفظ المعيار المرجعي المخصص</text>
+		<text name="ImprovementOpportunities">فرص التحسين</text>
+		<text name="BelowIndustryAverageOpportunities">المجالات التي تكون فيها درجاتك أقل من متوسط الصناعة تمثل أكبر فرص للتحسين</text>
+		<text name="ScoreBelowIndustryAverage">درجتك 3/5 أقل من متوسط الصناعة البالغ 3.8/5. ضع في اعتبارك دمج اعتبارات المخاطر في جلسات التخطيط الاستراتيجي.</text>
+		<text name="TwoToThreeMonths">2-3 أشهر</text>
+		<text name="LeadershipTeam">فريق القيادة</text>
+		<text name="ScoreAboveAverage">درجتك 4/5 أعلى من المتوسط، ولكن يحقق أفضل المؤدين 5/5 باستخدام التحليلات المتقدمة والأتمتة.</text>
+		<text name="ThreeToSixMonths">3-6 أشهر</text>
+		<text name="ITAndERMTeams">فرق تقنية المعلومات وإدارة المخاطر المؤسسية</text>
+		<text name="ShareAssessment">مشاركة التقييم</text>
+		<text name="ChooseShareMethod">اختر كيفية رغبتك في مشاركة هذا التقييم:</text>
+		<text name="CopyLink">نسخ الرابط</text>
+		<text name="Twitter">تويتر</text>
+		<text name="LinkedIn">لينكدإن</text>
+		<text name="BenchmarkPercentiles">النسب المئوية للمعايير المرجعية</text>
+		<text name="RiskCultureTraining">التدريب على ثقافة المخاطر</text>
+		<text name="QQ22023Assessment">Q2 2023 تقييم</text>
+		<text name="Benchmark">المعيار المرجعي</text>
+		<text name="NewAssessment">تقييم جديد</text>
+		<text name="LinkUnlinkWithOtherObjectives">ربط / إلغاء الربط مع أهداف أخرى؟</text>
+		<text name="Link/unlinkwithUNSustainableDevelopmentGoals(UNSDG)">ربط / إلغاء الربط مع أهداف التنمية المستدامة للأمم المتحدة (UNSDG)؟</text>
+		<text name="MasterVision">الرؤية</text>
+		<text name="MasterMission">المهمة</text>
+		<text name="MasterValues">القيم</text>
+
+
+
 
 	</texts>
 </localizationDictionary>

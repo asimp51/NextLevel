@@ -5439,7 +5439,7 @@
 	  <text name="CompletedonOct152023byERMTeam">Completed on Oct 15, 2023 by ERM Team</text>
 	  <text name="Q22023Assessment">Q2 2023 Assessment</text>
 	  <text name="CompletedonJul102023byERMTeam">Completed on Jul 10, 2023 by ERM Team</text>
-	  <text name="MaturityProgress">Maturity Progress</text>
+	  
 	  <text name="CharacteristicScores">Characteristic Scores</text>
 	  <text name="NewERMCapabilityAssessment">New ERM Capability Assessment</text>
 	  <text name="AssessmentName">Assessment Name</text>
@@ -5469,7 +5469,7 @@
 	  <text name="Somestrategicriskidentification">Some strategic risk identification</text>
 	  <text name="Riskinformedstrategicplanning">Risk-informed strategic planning</text>
 	  <text name="Riskdrivescompetitiveadvantage">Risk drives competitive advantage</text>
-	  <text name="TechnologyUse">Technology Use</text>
+	
 	  <text name="StrategicAlignment">Strategic Alignment</text>
 	  <text name="ProcessMaturitys">Process Maturity</text>
 	  <text name="CalculateScore">Calculate Score</text>
@@ -5589,7 +5589,78 @@
 	  <text name="ISO31000Commitment">Our dedication to the principles of ISO 31000 ensures that we remain at the forefront of risk management practices, providing our clients with the peace of mind they deserve. As the business landscape continues to evolve, you can trust us to navigate risk with precision, safeguarding your data and your organization's future.</text>
 	  <text name="ManagementTeam">Management Team</text>
 	  <text name="ThinkProxUSA">Think Prox LLC, USA</text>
-	  
+	  <text name="EvaluatetrackandimproveyourorganizationsEnterpriseRiskManagementmaturitywithactionableinsights">Evaluate, track, and improve your organization's Enterprise Risk Management maturity with actionable insights</text>
+	  <text name="ERMMaturityAssessmentReport">ERM Maturity Assessment Report</text>
+	  <text name="GeneratedOn">Generated on:</text>
+	  <text name="CurrentMaturityLevel">Current Maturity Level</text>
+	  <text name="ERMMaturity">ERM Maturity</text>
+	  <text name="Value14">14</text>
+	  <text name="OutOf20">/20</text>
+	  <text name="ManagedDefined">Managed (Defined)</text>
+	  <text name="Silver">Silver</text>
+	  <text name="Top25">Top 25%</text>
+	  <text name="ImprovementPriorities">Improvement Priorities</text>
+	  <text name="CurrentScore">Current: 3/5</text>
+	  <text name="TargetScore">Target: 4/5</text>
+	  <text name="HighPriority">High Priority</text>
+	  <text name="TechnologyUse">Technology Use</text>
+	  <text name="CurrentScoreTech">Current: 4/5</text>
+	  <text name="TargetScoreTech">Target: 5/5</text>
+	  <text name="MediumPriority">Medium Priority</text>
+	  <text name="MaturityProgress">Maturity Progress</text>
+	  <!--<text name="CharacteristicScores">Characteristic Scores</text>-->
+	  <text name="ActionItems">Action Items</text>
+	  <text name="ImplementERMSoftware">Implement ERM software</text>
+	  <text name="AddNewTask">Add New Task</text>
+	  <text name="RecentAssessments">Recent Assessments</text>
+	  <text name="RecommendedNextSteps">Recommended Next Steps</text>
+	  <text name="AssessmentDate">Assessment Date</text>
+	  <text name="ERMObservations">Include any observations about challenges, successes, or specific initiatives affecting ERM maturity</text>
+	  <text name="OverallERMMaturityScore">Your overall ERM maturity score is:</text>
+	  <text name="OutOf20a">out of 20</text>
+	 
+	  <text name="RecommendationsForImprovement">Recommendations for Improvement:</text>
+	  <text name="AddActionItem">Add Action Item</text>
+	  <text name="GeneratePDFReport">Generate PDF Report</text>
+	  <text name="MaturityLevel">Maturity Level</text>
+	  <text name="ApplyFilters">Apply Filters</text>
+	  <text name="ExportData">Export Data</text>
+	  <text name="BenchmarkComparison">Benchmark Comparison</text>
+	  <text name="IndustryBenchmark">Industry Benchmark</text>
+	  <text name="CompareMaturityAgainstPeers">Compare your maturity against industry peers (Financial Services sector shown)</text>
+	  <text name="BenchmarkInfo">Benchmark Info</text>
+	  <text name="BenchmarkDataInfo">Data based on 127 organizations in the Financial Services sector with similar size and complexity.</text>
+	  <text name="YourOrganization">Your Organization</text>
+	  <text name="Score14OutOf20">Score: 14/20</text>
+	  <text name="SeventyFifthPercentile">75th Percentile</text>
+	  <text name="Score12OutOf20">Score: 12/20</text>
+	  <text name="IndustryAverage">Industry Average</text>
+	  <text name="FiftiethPercentile">50th Percentile</text>
+	  <text name="Score17PlusOutOf20">Score: 17+/20</text>
+	  <text name="NinetiethPercentile">90th Percentile</text>
+	  <text name="CharacteristicComparison">Characteristic Comparison</text>
+	  <text name="DetailedCharacteristicComparison">Detailed comparison of your characteristic scores against industry benchmarks</text>
+	  <text name="BenchmarkSettings">Benchmark Settings</text>
+	  <text name="SaveCustomBenchmark">Save Custom Benchmark</text>
+	  <text name="ImprovementOpportunities">Improvement Opportunities</text>
+	  <text name="BelowIndustryAverageOpportunities">Areas where your scores are below industry average represent the greatest improvement opportunities</text>
+	  <text name="ScoreBelowIndustryAverage">Your score of 3/5 is below the industry average of 3.8/5. Consider integrating risk considerations into strategic planning sessions.</text>
+	  <text name="TwoToThreeMonths">2-3 months</text>
+	  <text name="LeadershipTeam">Leadership Team</text>
+	  <text name="ScoreAboveAverage">Your score of 4/5 is above average, but top performers achieve 5/5 with advanced analytics and automation.</text>
+	  <text name="ThreeToSixMonths">3-6 months</text>
+	  <text name="ITAndERMTeams">IT &#38; ERM Teams</text>
+	  <text name="ShareAssessment">Share Assessment</text>
+	  <text name="ChooseShareMethod">Choose how you'd like to share this assessment:</text>
+	  <text name="CopyLink">Copy Link</text>
+	  <text name="Twitter">Twitter</text>
+	  <text name="LinkedIn">LinkedIn</text>
+	  <text name="BenchmarkPercentiles">Benchmark Percentiles</text>
+	  <text name="RiskCultureTraining">Risk culture training</text>
+	  <text name="QQ22023Assessment">Q2 2023 تقييم</text>
+	  <text name="Benchmark">Benchmark</text>
+
+
 
 
   </texts>

@@ -1100,8 +1100,8 @@
 </style>
 <div class="subheader">
     <h1 class="subheader-title">
-        <i class="fas fa-shield-alt"></i> ERM Capability Assessment
-        <small>Evaluate, track, and improve your organization's Enterprise Risk Management maturity with actionable insights</small>
+        <i class="fas fa-shield-alt"></i> @L("ERMCapabilityAssessment")
+        <small>@L("EvaluatetrackandimproveyourorganizationsEnterpriseRiskManagementmaturitywithactionableinsights")</small>
     </h1>
 </div>
 
@@ -1109,142 +1109,142 @@
     <div class="col-lg-12">
         <div class="container">
             <ul class="nav nav-tabs" role="tablist">
-                <li class="nav-item"><a class="nav-link active" onclick="openTab('dashboard')" data-toggle="tab" href="#dashboard" role="tab"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
-                <li class="nav-item"><a class="nav-link" onclick="openTab('new-assessment')" data-toggle="tab" href="#new-assessment" role="tab"><i class="fas fa-plus-circle"></i> New Assessment</a></li>
-                <li class="nav-item"><a class="nav-link" onclick="openTab('history')" data-toggle="tab" href="#history" role="tab"><i class="fas fa-history"></i> History</a></li>
-                <li class="nav-item"><a class="nav-link" onclick="openTab('benchmark')" data-toggle="tab" href="#benchmark" role="tab"><i class="fas fa-chart-bar"></i> Benchmark</a></li>
+                <li class="nav-item"><a class="nav-link active" onclick="openTab('dashboard')" data-toggle="tab" href="#dashboard" role="tab"><i class="fas fa-tachometer-alt"></i> @L("Dashboard")</a></li>
+                <li class="nav-item"><a class="nav-link" onclick="openTab('new-assessment')" data-toggle="tab" href="#new-assessment" role="tab"><i class="fas fa-plus-circle"></i> @L("NewAssessment")</a></li>
+                <li class="nav-item"><a class="nav-link" onclick="openTab('history')" data-toggle="tab" href="#history" role="tab"><i class="fas fa-history"></i> @L("History")</a></li>
+                <li class="nav-item"><a class="nav-link" onclick="openTab('benchmark')" data-toggle="tab" href="#benchmark" role="tab"><i class="fas fa-chart-bar"></i> @L("Benchmark")</a></li>
             </ul>
 
             <div class="tab-content p-3">
                 <div class="tab-pane fade show active" id="dashboard" role="tabpanel">
                     <div class="no-print" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                        <h2><i class="fas fa-tachometer-alt"></i> ERM Maturity Dashboard</h2>
+                        <h2><i class="fas fa-tachometer-alt"></i> @L("ERMMaturityDashboard")</h2>
                         <div>
                             <a class="btn btn-outline-primary" onclick="window.print()">
-                                <i class="fas fa-print"></i> Print
+                                <i class="fas fa-print"></i> @L("Print")
                             </a>
                             <a class="btn btn-outline-primary" onclick="openShareModal()" style="margin-left: 10px;">
-                                <i class="fas fa-share-alt"></i> Share
+                                <i class="fas fa-share-alt"></i> @L("Share")
                             </a>
                         </div>
                     </div>
 
                     <div class="print-only">
-                        <h2 style="text-align: center; margin-bottom: 10px;">ERM Maturity Assessment Report</h2>
-                        <p style="text-align: center; color: var(--dark-gray); margin-bottom: 20px;">Generated on: <span id="print-date"></span></p>
+                        <h2 style="text-align: center; margin-bottom: 10px;">@L("ERMMaturityAssessmentReport")</h2>
+                        <p style="text-align: center; color: var(--dark-gray); margin-bottom: 20px;">@L("GeneratedOn") <span id="print-date"></span></p>
                     </div>
 
                     <div class="dashboard">
                         <div class="dashboard-card">
-                            <h3><i class="fas fa-star"></i> Current Maturity Level</h3>
+                            <h3><i class="fas fa-star"></i>@L("CurrentMaturityLevel") </h3>
                             <div class="progress-container">
                                 <div class="progress-info">
-                                    <span>ERM Maturity</span>
-                                    <span><span id="current-score">14</span>/20</span>
+                                    <span>@L("ERMMaturity")</span>
+                                    <span><span id="current-score">@L("Value14")</span>@L("OutOf20")</span>
                                 </div>
                                 <div class="progress-bar">
                                     <div class="progress-fill" id="progress-fill" style="width: 70%"></div>
                                 </div>
                             </div>
                             <div style="text-align: center; margin-top: 15px;">
-                                <span id="current-level" class="level-managed">Managed (Defined)</span>
+                                <span id="current-level" class="level-managed">@L("ManagedDefined")</span>
                                 <div style="margin-top: 10px;">
-                                    <span class="gamification-badge badge-silver"><i class="fas fa-award"></i> Silver</span>
-                                    <span class="gamification-badge"><i class="fas fa-trophy"></i> Top 25%</span>
+                                    <span class="gamification-badge badge-silver"><i class="fas fa-award"></i>@L("Silver")</span>
+                                    <span class="gamification-badge"><i class="fas fa-trophy"></i> @L("Top25")</span>
                                 </div>
                             </div>
                         </div>
 
                         <div class="dashboard-card">
-                            <h3><i class="fas fa-bullseye"></i> Improvement Priorities</h3>
+                            <h3><i class="fas fa-bullseye"></i> @L("ImprovementPriorities")</h3>
                             <ul class="assessment-list">
                                 <li class="assessment-item">
                                     <div>
-                                        <h4>Strategic Alignment</h4>
+                                        <h4>@L("StrategicAlignment")</h4>
                                         <div class="assessment-meta">
-                                            <span>Current: 3/5</span>
-                                            <span>Target: 4/5</span>
+                                            <span>@L("CurrentScore")</span>
+                                            <span>@L("TargetScore")</span>
                                         </div>
                                     </div>
-                                    <span class="priority priority-high">High Priority</span>
+                                    <span class="priority priority-high">@L("HighPriority")</span>
                                 </li>
                                 <li class="assessment-item">
                                     <div>
-                                        <h4>Technology Use</h4>
+                                        <h4>@L("TechnologyUse")</h4>
                                         <div class="assessment-meta">
-                                            <span>Current: 4/5</span>
-                                            <span>Target: 5/5</span>
+                                            <span>@L("CurrentScoreTech")</span>
+                                            <span>@L("TargetScoreTech")</span>
                                         </div>
                                     </div>
-                                    <span class="priority priority-medium">Medium Priority</span>
+                                    <span class="priority priority-medium">@L("MediumPriority")</span>
                                 </li>
                             </ul>
                         </div>
 
                         <div class="dashboard-card card-large">
-                            <h3><i class="fas fa-chart-line"></i> Maturity Progress</h3>
+                            <h3><i class="fas fa-chart-line"></i> @L("MaturityProgress")</h3>
                             <div class="progress-chart" style="height: 300px;">
                                 <canvas id="maturity-trend-chart"></canvas>
                             </div>
                         </div>
 
                         <div class="dashboard-card card-large">
-                            <h3><i class="fas fa-chart-pie"></i> Characteristic Scores</h3>
+                            <h3><i class="fas fa-chart-pie"></i> @L("CharacteristicScores")</h3>
                             <div class="progress-chart" style="height: 300px;">
                                 <canvas id="characteristic-chart"></canvas>
                             </div>
                         </div>
 
                         <div class="dashboard-card">
-                            <h3><i class="fas fa-tasks"></i> Action Items</h3>
+                            <h3><i class="fas fa-tasks"></i> @L("ActionItems")</h3>
                             <ul class="assessment-list" id="action-items-list">
                                 <li class="assessment-item">
                                     <div>
-                                        <h4>Implement ERM software</h4>
+                                        <h4>@L("ImplementERMSoftware")</h4>
                                         <div class="assessment-meta">Due: Jun 15, 2023</div>
                                     </div>
-                                    <span class="badge badge-warning">In Progress</span>
+                                    <span class="badge badge-warning">@L("InProgress")</span>
                                 </li>
                                 <li class="assessment-item">
                                     <div>
-                                        <h4>Risk culture training</h4>
+                                        <h4>@L("RiskCultureTraining")</h4>
                                         <div class="assessment-meta">Due: May 30, 2023</div>
                                     </div>
-                                    <span class="badge badge-success">Completed</span>
+                                    <span class="badge badge-success">@L("Completed")</span>
                                 </li>
                             </ul>
                             <a class="action-link-outline" style="width: 100%; text-align: center; margin-top: 10px;" onclick="openTab('new-assessment')">
-                                <i class="fas fa-plus"></i> Add New Task
+                                <i class="fas fa-plus"></i> @L("AddNewTask")
                             </a>
                         </div>
 
                         <div class="dashboard-card">
-                            <h3><i class="fas fa-clock"></i> Recent Assessments</h3>
+                            <h3><i class="fas fa-clock"></i> @L("RecentAssessments")</h3>
                             <ul class="assessment-list" id="recent-assessments">
                                 <li class="assessment-item" onclick="loadAssessment('1')">
                                     <div>
-                                        <h4>Q3 2023 Assessment</h4>
+                                        <h4>@L("Q32023Assessment")</h4>
                                         <div class="assessment-meta">
                                             <span><i class="far fa-calendar-alt"></i> Oct 15, 2023</span>
-                                            <span><i class="far fa-user"></i> ERM Team</span>
+                                            <span><i class="far fa-user"></i> @L("ERMTeam")</span>
                                         </div>
                                     </div>
                                     <div class="assessment-score">
                                         <span class="score-badge">14/20</span>
-                                        <small>Managed</small>
+                                        <small>@L("Managed")</small>
                                     </div>
                                 </li>
                                 <li class="assessment-item" onclick="loadAssessment('2')">
                                     <div>
-                                        <h4>Q2 2023 Assessment</h4>
+                                        <h4> @L("QQ22023Assessment")</h4>
                                         <div class="assessment-meta">
                                             <span><i class="far fa-calendar-alt"></i> Jul 10, 2023</span>
-                                            <span><i class="far fa-user"></i> ERM Team</span>
+                                            <span><i class="far fa-user"></i>@L("ERMTeam")</span>
                                         </div>
                                     </div>
                                     <div class="assessment-score">
                                         <span class="score-badge">11/20</span>
-                                        <small>Performed</small>
+                                        <small>@L("Performed")</small>
                                     </div>
                                 </li>
                             </ul>
@@ -1252,7 +1252,7 @@
                     </div>
 
                     <div class="recommendations">
-                        <h3><i class="fas fa-lightbulb"></i> Recommended Next Steps</h3>
+                        <h3><i class="fas fa-lightbulb"></i> @L("RecommendedNextSteps")</h3>
                         <div class="recommendations-grid" id="recommendations-container">
                             <!-- Recommendations will be dynamically inserted here -->
                         </div>
@@ -1261,17 +1261,17 @@
 
 
                 <div class="tab-pane fade" id="new-assessment" role="tabpanel">
-                    <h2><i class="fas fa-plus-circle"></i> New ERM Capability Assessment</h2>
+                    <h2><i class="fas fa-plus-circle"></i> @L("NewERMCapabilityAssessment")</h2>
 
                     <form id="assessment-form" class="assessment-form">
                         <div class="form-grid">
                             <div class="form-group">
-                                <label for="assessment-name">Assessment Name</label>
+                                <label for="assessment-name">@L("AssessmentName")</label>
                                 <input type="text" id="assessment-name" class="form-control" required placeholder="e.g., Q4 2023 ERM Assessment">
                             </div>
 
                             <div class="form-group">
-                                <label for="company">Company</label>
+                                <label for="company">@L("Company")</label>
                                 <select id="company" class="form-control" required>
                                     <option value="">Select Company</option>
                                     <option value="acme">Acme Corporation</option>
@@ -1282,7 +1282,7 @@
                             </div>
 
                             <div class="form-group">
-                                <label for="assessment-team">Conducted By (Team)</label>
+                                <label for="assessment-team">@L("ConductedByTeam")</label>
                                 <select id="assessment-team" class="form-control" required>
                                     <option value="">Select Team</option>
                                     <option value="erm">ERM Team</option>
@@ -1293,91 +1293,91 @@
                             </div>
 
                             <div class="form-group">
-                                <label for="assessment-date">Assessment Date</label>
+                                <label for="assessment-date">@L("AssessmentDate")</label>
                                 <input type="date" id="assessment-date" class="form-control" required>
                             </div>
                         </div>
 
-                        <h3><i class="fas fa-chart-bar"></i> Maturity Assessment</h3>
-                        <p>Click on the statement that best describes your organization's current state for each characteristic:</p>
+                        <h3><i class="fas fa-chart-bar"></i> @L("MaturityAssessment")</h3>
+                        <p>@L("Clickonthestatementthatbestdescribesyourorganization")</p>
 
                         <table class="maturity-matrix">
                             <thead>
                                 <tr>
-                                    <th>Key Characteristics</th>
-                                    <th>Immature<br>(1)</th>
-                                    <th>Aware<br>(2)</th>
-                                    <th>Performed<br>(3)</th>
-                                    <th>Managed<br>(4)</th>
-                                    <th>Optimized<br>(5)</th>
+                                    <th>@L("KeyCharacteristics")</th>
+                                    <th>@L("Immature")<br>(1)</th>
+                                    <th>@L("Aware")<br>(2)</th>
+                                    <th>@L("Performed")<br>(3)</th>
+                                    <th>@L("Managed")<br>(4)</th>
+                                    <th>@L("Optimized")<br>(5)</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr>
-                                    <td class="characteristic-header">Risk Culture</td>
-                                    <td class="maturity-cell immature-cell" data-char="risk-culture" data-level="1" onclick="selectCell(this)">Reactive approach, no risk awareness</td>
-                                    <td class="maturity-cell aware-cell" data-char="risk-culture" data-level="2" onclick="selectCell(this)">Basic awareness among leadership</td>
-                                    <td class="maturity-cell performed-cell" data-char="risk-culture" data-level="3" onclick="selectCell(this)">Risk discussions in some departments</td>
-                                    <td class="maturity-cell managed-cell" data-char="risk-culture" data-level="4" onclick="selectCell(this)">Organization-wide risk awareness</td>
-                                    <td class="maturity-cell optimized-cell" data-char="risk-culture" data-level="5" onclick="selectCell(this)">Risk-aware decision-making at all levels</td>
+                                    <td class="characteristic-header">@L("RiskCulture")</td>
+                                    <td class="maturity-cell immature-cell" data-char="risk-culture" data-level="1" onclick="selectCell(this)">@L("ReactiveApproachNoRiskAwareness")</td>
+                                    <td class="maturity-cell aware-cell" data-char="risk-culture" data-level="2" onclick="selectCell(this)">@L("BasicAwarenessAmongLeadership")</td>
+                                    <td class="maturity-cell performed-cell" data-char="risk-culture" data-level="3" onclick="selectCell(this)">@L("RiskDiscussionsInSomeDepartments")</td>
+                                    <td class="maturity-cell managed-cell" data-char="risk-culture" data-level="4" onclick="selectCell(this)">@L("OrganizationWideRiskAwareness")</td>
+                                    <td class="maturity-cell optimized-cell" data-char="risk-culture" data-level="5" onclick="selectCell(this)">@L("RiskAwareDecisionMakingAtAllLevels")</td>
                                 </tr>
                                 <tr>
-                                    <td class="characteristic-header">Process Maturity</td>
-                                    <td class="maturity-cell immature-cell" data-char="process-maturity" data-level="1" onclick="selectCell(this)">No formal processes</td>
-                                    <td class="maturity-cell aware-cell" data-char="process-maturity" data-level="2" onclick="selectCell(this)">Ad hoc risk assessments</td>
-                                    <td class="maturity-cell performed-cell" data-char="process-maturity" data-level="3" onclick="selectCell(this)">Standardized but siloed processes</td>
-                                    <td class="maturity-cell managed-cell" data-char="process-maturity" data-level="4" onclick="selectCell(this)">Enterprise-wide integrated processes</td>
-                                    <td class="maturity-cell optimized-cell" data-char="process-maturity" data-level="5" onclick="selectCell(this)">Continuous process optimization</td>
+                                    <td class="characteristic-header">@L("ProcessMaturitys")</td>
+                                    <td class="maturity-cell immature-cell" data-char="process-maturity" data-level="1" onclick="selectCell(this)">@L("NoFormalProcesses")</td>
+                                    <td class="maturity-cell aware-cell" data-char="process-maturity" data-level="2" onclick="selectCell(this)">@L("AdHocRiskAssessments")</td>
+                                    <td class="maturity-cell performed-cell" data-char="process-maturity" data-level="3" onclick="selectCell(this)">@L("StandardizedButSiloedProcesses")</td>
+                                    <td class="maturity-cell managed-cell" data-char="process-maturity" data-level="4" onclick="selectCell(this)">@L("EnterpriseWideIntegratedProcesses")</td>
+                                    <td class="maturity-cell optimized-cell" data-char="process-maturity" data-level="5" onclick="selectCell(this)">@L("ContinuousProcessOptimization")</td>
                                 </tr>
                                 <tr>
-                                    <td class="characteristic-header">Technology Use</td>
-                                    <td class="maturity-cell immature-cell" data-char="technology-use" data-level="1" onclick="selectCell(this)">Manual spreadsheets or no tools</td>
-                                    <td class="maturity-cell aware-cell" data-char="technology-use" data-level="2" onclick="selectCell(this)">Basic risk registers</td>
-                                    <td class="maturity-cell performed-cell" data-char="technology-use" data-level="3" onclick="selectCell(this)">Departmental risk tools</td>
-                                    <td class="maturity-cell managed-cell" data-char="technology-use" data-level="4" onclick="selectCell(this)">Integrated ERM platform</td>
-                                    <td class="maturity-cell optimized-cell" data-char="technology-use" data-level="5" onclick="selectCell(this)">Advanced analytics and automation</td>
+                                    <td class="characteristic-header">@L("TechnologyUse")</td>
+                                    <td class="maturity-cell immature-cell" data-char="technology-use" data-level="1" onclick="selectCell(this)">@L("ManualSpreadsheetsOrNoTools")</td>
+                                    <td class="maturity-cell aware-cell" data-char="technology-use" data-level="2" onclick="selectCell(this)">@L("BasicRiskRegisters")</td>
+                                    <td class="maturity-cell performed-cell" data-char="technology-use" data-level="3" onclick="selectCell(this)">@L("DepartmentalRiskTools")</td>
+                                    <td class="maturity-cell managed-cell" data-char="technology-use" data-level="4" onclick="selectCell(this)">@L("IntegratedERMPlatform")</td>
+                                    <td class="maturity-cell optimized-cell" data-char="technology-use" data-level="5" onclick="selectCell(this)">@L("AdvancedAnalyticsAndAutomation")</td>
                                 </tr>
                                 <tr>
-                                    <td class="characteristic-header">Strategic Alignment</td>
-                                    <td class="maturity-cell immature-cell" data-char="strategic-alignment" data-level="1" onclick="selectCell(this)">No connection to strategy</td>
-                                    <td class="maturity-cell aware-cell" data-char="strategic-alignment" data-level="2" onclick="selectCell(this)">Recognized as important but not linked</td>
-                                    <td class="maturity-cell performed-cell" data-char="strategic-alignment" data-level="3" onclick="selectCell(this)">Some strategic risk identification</td>
-                                    <td class="maturity-cell managed-cell" data-char="strategic-alignment" data-level="4" onclick="selectCell(this)">Risk-informed strategic planning</td>
-                                    <td class="maturity-cell optimized-cell" data-char="strategic-alignment" data-level="5" onclick="selectCell(this)">Risk drives competitive advantage</td>
+                                    <td class="characteristic-header">@L("StrategicAlignment")</td>
+                                    <td class="maturity-cell immature-cell" data-char="strategic-alignment" data-level="1" onclick="selectCell(this)">@L("Noconnectiontostrategy")</td>
+                                    <td class="maturity-cell aware-cell" data-char="strategic-alignment" data-level="2" onclick="selectCell(this)">@L("Recognizedasimportantbutnotlinked")</td>
+                                    <td class="maturity-cell performed-cell" data-char="strategic-alignment" data-level="3" onclick="selectCell(this)">@L("Somestrategicriskidentification")</td>
+                                    <td class="maturity-cell managed-cell" data-char="strategic-alignment" data-level="4" onclick="selectCell(this)">@L("RiskInformedStrategicPlanning")</td>
+                                    <td class="maturity-cell optimized-cell" data-char="strategic-alignment" data-level="5" onclick="selectCell(this)">@L("RiskDrivesCompetitiveAdvantage")</td>
                                 </tr>
                             </tbody>
                         </table>
 
                         <div class="form-group">
-                            <label for="assessment-notes">Additional Notes <span class="tooltip"><i class="fas fa-info-circle"></i><span class="tooltip-text">Include any observations about challenges, successes, or specific initiatives affecting ERM maturity</span></span></label>
+                            <label for="assessment-notes">@L("AdditionalNotesMD") <span class="tooltip"><i class="fas fa-info-circle"></i><span class="tooltip-text">@L("ERMObservations")</span></span></label>
                             <textarea id="assessment-notes" class="form-control" placeholder="Add any additional comments or observations about your ERM capability..."></textarea>
                         </div>
 
                         <div class="action-buttons">
                             <a class="btn btn-primary" href="#" onclick="calculateScore()">
-                                <i class="fas fa-calculator"></i> Calculate Score
+                                <i class="fas fa-calculator"></i> @L("CalculateScore")
                             </a>
                             <a class="btn btn-secondary" onclick="resetForm()">
-                                <i class="fas fa-redo"></i> Reset
+                                <i class="fas fa-redo"></i> @L("Reset")
                             </a>
                         </div>
 
                         <div id="results-section" class="results-summary" style="display: none;">
-                            <h3><i class="fas fa-poll"></i> Assessment Results</h3>
+                            <h3><i class="fas fa-poll"></i> @L("AssessmentResults")</h3>
 
                             <div class="overall-score-card">
-                                <div>Your overall ERM maturity score is:</div>
+                                <div>@L("OverallERMMaturityScore")</div>
                                 <div class="score-value" id="score-value">0</div>
-                                <div class="score-max">out of 20</div>
+                                <div class="score-max">@L("OutOf20a")</div>
                                 <div style="margin-top: 15px;">
-                                    Maturity Level: <strong id="level-text">Not assessed</strong>
+                                    Maturity Level: <strong id="level-text">@L("Notassessed")</strong>
                                 </div>
                             </div>
 
-                            <h4><i class="fas fa-chart-pie"></i> Characteristic Scores:</h4>
+                            <h4><i class="fas fa-chart-pie"></i> @L("CharacteristicScoresLabel")</h4>
                             <div class="characteristic-scores">
                                 <div class="characteristic-card">
-                                    <h4>Risk Culture <span class="characteristic-score-value" id="risk-culture-score">0</span>/5</h4>
+                                    <h4>@L("RiskCulture") <span class="characteristic-score-value" id="risk-culture-score">0</span>/5</h4>
                                     <div class="slider-container">
                                         <input type="range" min="1" max="5" value="0" class="slider" id="risk-culture-slider" disabled>
                                         <div class="slider-labels">
@@ -1391,7 +1391,7 @@
                                     <div id="risk-culture-feedback" style="margin-top: 10px; font-size: 0.9rem;"></div>
                                 </div>
                                 <div class="characteristic-card">
-                                    <h4>Process Maturity <span class="characteristic-score-value" id="process-maturity-score">0</span>/5</h4>
+                                    <h4>@L("ProcessMaturitys") <span class="characteristic-score-value" id="process-maturity-score">0</span>/5</h4>
                                     <div class="slider-container">
                                         <input type="range" min="1" max="5" value="0" class="slider" id="process-maturity-slider" disabled>
                                         <div class="slider-labels">
@@ -1405,7 +1405,7 @@
                                     <div id="process-maturity-feedback" style="margin-top: 10px; font-size: 0.9rem;"></div>
                                 </div>
                                 <div class="characteristic-card">
-                                    <h4>Technology Use <span class="characteristic-score-value" id="technology-use-score">0</span>/5</h4>
+                                    <h4>@L("TechnologyUse") <span class="characteristic-score-value" id="technology-use-score">0</span>/5</h4>
                                     <div class="slider-container">
                                         <input type="range" min="1" max="5" value="0" class="slider" id="technology-use-slider" disabled>
                                         <div class="slider-labels">
@@ -1419,7 +1419,7 @@
                                     <div id="technology-use-feedback" style="margin-top: 10px; font-size: 0.9rem;"></div>
                                 </div>
                                 <div class="characteristic-card">
-                                    <h4>Strategic Alignment <span class="characteristic-score-value" id="strategic-alignment-score">0</span>/5</h4>
+                                    <h4>@L("StrategicAlignment") <span class="characteristic-score-value" id="strategic-alignment-score">0</span>/5</h4>
                                     <div class="slider-container">
                                         <input type="range" min="1" max="5" value="0" class="slider" id="strategic-alignment-slider" disabled>
                                         <div class="slider-labels">
@@ -1435,32 +1435,32 @@
                             </div>
 
                             <div class="recommendations">
-                                <h4><i class="fas fa-lightbulb"></i> Recommendations for Improvement:</h4>
+                                <h4><i class="fas fa-lightbulb"></i> @L("RecommendationsForImprovement")</h4>
                                 <div class="recommendations-grid" id="results-recommendations">
                                     <!-- Recommendations will be dynamically inserted here -->
                                 </div>
                             </div>
 
                             <div class="form-group">
-                                <label for="new-task">Add Action Item</label>
+                                <label for="new-task">@L("AddActionItem")</label>
                                 <div style="display: flex; gap: 10px;">
                                     <input type="text" id="new-task" class="form-control" placeholder="Enter task description">
                                     <input type="date" id="task-due-date" class="form-control">
                                     <a class="action-link" onclick="addTask()">
-                                        <i class="fas fa-plus"></i> Add
+                                        <i class="fas fa-plus"></i> @L("Add")
                                     </a>
                                 </div>
                             </div>
 
                             <div class="action-buttons">
                                 <a class="btn btn-primary" href="#" onclick="saveAssessment()">
-                                    <i class="fas fa-save"></i> Save Assessment
+                                    <i class="fas fa-save"></i> @L("SaveAssessment")
                                 </a>
                                 <a class="btn btn-outline-primary" onclick="generateReport()">
-                                    <i class="fas fa-file-pdf"></i> Generate PDF Report
+                                    <i class="fas fa-file-pdf"></i> @L("GeneratePDFReport")
                                 </a>
                                 <a class="btn btn-outline-primary" href="#" onclick="window.print()">
-                                    <i class="fas fa-print"></i> Print
+                                    <i class="fas fa-print"></i> @L("Print")
                                 </a>
                             </div>
                         </div>
@@ -1470,17 +1470,17 @@
 
                 <div class="tab-pane fade" id="history" role="tabpanel">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                        <h2><i class="fas fa-history"></i> Assessment History</h2>
+                        <h2><i class="fas fa-history"></i> @L("AssessmentHistory")</h2>
                         <div>
                             <a class="btn btn-outline-primary" onclick="window.print()">
-                                <i class="fas fa-print"></i> Print
+                                <i class="fas fa-print"></i> @L("Print")
                             </a>
                         </div>
                     </div>
 
                     <div class="history-filters">
                         <div class="form-group" style="flex-grow: 1;">
-                            <label for="date-filter">Date Range</label>
+                            <label for="date-filter">@L("DateRange")</label>
                             <select id="date-filter" class="form-control">
                                 <option value="all">All Assessments</option>
                                 <option value="last-year">Last 12 Months</option>
@@ -1491,7 +1491,7 @@
                         </div>
 
                         <div class="form-group" style="flex-grow: 1;">
-                            <label for="company-filter">Company</label>
+                            <label for="company-filter">@L("Company")</label>
                             <select id="company-filter" class="form-control">
                                 <option value="all">All Companies</option>
                                 <option value="acme">Acme Corporation</option>
@@ -1502,7 +1502,7 @@
                         </div>
 
                         <div class="form-group" style="flex-grow: 1;">
-                            <label for="team-filter">Team</label>
+                            <label for="team-filter">@L("Team")</label>
                             <select id="team-filter" class="form-control">
                                 <option value="all">All Teams</option>
                                 <option value="erm">ERM Team</option>
@@ -1512,7 +1512,7 @@
                         </div>
 
                         <div class="form-group" style="flex-grow: 1;">
-                            <label for="maturity-filter">Maturity Level</label>
+                            <label for="maturity-filter">@L("MaturityLevel")</label>
                             <select id="maturity-filter" class="form-control">
                                 <option value="all">All Levels</option>
                                 <option value="immature">Immature</option>
@@ -1525,7 +1525,7 @@
 
                         <div class="form-group" style="align-self: flex-end;">
                             <a class="action-link" onclick="applyFilters()">
-                                <i class="fas fa-filter"></i> Apply Filters
+                                <i class="fas fa-filter"></i> @L("ApplyFilters")
                             </a>
                         </div>
                     </div>
@@ -1533,13 +1533,13 @@
                     <table class="history-table">
                         <thead>
                             <tr>
-                                <th>Assessment Name</th>
-                                <th>Date</th>
-                                <th>Company</th>
-                                <th>Team</th>
-                                <th>Score</th>
-                                <th>Level</th>
-                                <th>Actions</th>
+                                <th>@L("AssessmentName")</th>
+                                <th>@L("Date")</th>
+                                <th>@L("Company")</th>
+                                <th>@L("Team")</th>
+                                <th>@L("Score")</th>
+                                <th>@L("Level")</th>
+                                <th>@L("Actions")</th>
                             </tr>
                         </thead>
                         <tbody id="assessment-history">
@@ -1550,12 +1550,12 @@
                     <div style="display: flex; justify-content: space-between; margin-top: 20px;">
                         <div>
                             <a class="action-link-secondary">
-                                <i class="fas fa-download"></i> Export Data
+                                <i class="fas fa-download"></i> @L("ExportData")
                             </a>
                         </div>
                         <div style="display: flex; gap: 10px;">
                             <a class="action-link-outline">
-                                <i class="fas fa-chevron-left"></i> Previous
+                                <i class="fas fa-chevron-left"></i> @L("Previous")
                             </a>
                             <a class="action-link-outline">
                                 Next <i class="fas fa-chevron-right"></i>
@@ -1567,50 +1567,50 @@
 
                 <div class="tab-pane fade" id="benchmark" role="tabpanel">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                        <h2><i class="fas fa-chart-bar"></i> Benchmark Comparison</h2>
+                        <h2><i class="fas fa-chart-bar"></i> @L("BenchmarkComparison")</h2>
                         <div>
                             <a class="action-link-outline" onclick="window.print()">
-                                <i class="fas fa-print"></i> Print
+                                <i class="fas fa-print"></i> @L("Print")
                             </a>
                         </div>
                     </div>
 
                     <div class="dashboard">
                         <div class="dashboard-card card-large">
-                            <h3><i class="fas fa-industry"></i> Industry Benchmark</h3>
-                            <p style="margin-bottom: 15px;">Compare your maturity against industry peers (Financial Services sector shown)</p>
+                            <h3><i class="fas fa-industry"></i> @L("IndustryBenchmark")</h3>
+                            <p style="margin-bottom: 15px;">@L("CompareMaturityAgainstPeers")</p>
                             <div class="progress-chart" style="height: 350px;">
                                 <canvas id="benchmark-chart"></canvas>
                             </div>
                         </div>
 
                         <div class="dashboard-card">
-                            <h3><i class="fas fa-info-circle"></i> Benchmark Info</h3>
-                            <p style="margin-bottom: 15px;">Data based on 127 organizations in the Financial Services sector with similar size and complexity.</p>
+                            <h3><i class="fas fa-info-circle"></i> @L("BenchmarkInfo")</h3>
+                            <p style="margin-bottom: 15px;">@L("BenchmarkDataInfo")</p>
 
                             <div style="margin-top: 20px;">
-                                <h4>Benchmark Percentiles</h4>
+                                <h4>@L("BenchmarkPercentiles")</h4>
                                 <ul class="assessment-list" style="margin-top: 10px;">
                                     <li class="assessment-item">
                                         <div>
-                                            <h4>Your Organization</h4>
-                                            <div class="assessment-meta">Score: 14/20</div>
+                                            <h4>@L("YourOrganization")</h4>
+                                            <div class="assessment-meta">@L("Score14OutOf20")</div>
                                         </div>
-                                        <span class="badge badge-primary">75th Percentile</span>
+                                        <span class="badge badge-primary">@L("SeventyFifthPercentile")</span>
                                     </li>
                                     <li class="assessment-item">
                                         <div>
-                                            <h4>Industry Average</h4>
-                                            <div class="assessment-meta">Score: 12/20</div>
+                                            <h4>@L("IndustryAverage")</h4>
+                                            <div class="assessment-meta">@L("Score12OutOf20")</div>
                                         </div>
-                                        <span class="badge badge-primary">50th Percentile</span>
+                                        <span class="badge badge-primary">@L("FiftiethPercentile")</span>
                                     </li>
                                     <li class="assessment-item">
                                         <div>
                                             <h4>Top Performers</h4>
-                                            <div class="assessment-meta">Score: 17+/20</div>
+                                            <div class="assessment-meta">@L("Score17PlusOutOf20")</div>
                                         </div>
-                                        <span class="badge badge-primary">90th Percentile</span>
+                                        <span class="badge badge-primary">@L("NinetiethPercentile")</span>
                                     </li>
                                 </ul>
                             </div>
@@ -1618,17 +1618,17 @@
                     </div>
 
                     <div class="comparison-chart">
-                        <h3><i class="fas fa-project-diagram"></i> Characteristic Comparison</h3>
-                        <p style="margin-bottom: 15px;">Detailed comparison of your characteristic scores against industry benchmarks</p>
+                        <h3><i class="fas fa-project-diagram"></i> @L("CharacteristicComparison")</h3>
+                        <p style="margin-bottom: 15px;">@L("DetailedCharacteristicComparison")</p>
                         <div class="progress-chart" style="height: 350px;">
                             <canvas id="characteristic-comparison-chart"></canvas>
                         </div>
                     </div>
 
                     <div class="dashboard-card">
-                        <h3><i class="fas fa-cog"></i> Benchmark Settings</h3>
+                        <h3><i class="fas fa-cog"></i> @L("BenchmarkSettings")</h3>
                         <div class="form-group">
-                            <label for="industry-select">Industry</label>
+                            <label for="industry-select">@L("Industry")</label>
                             <select id="industry-select" class="form-control">
                                 <option value="financial">Financial Services</option>
                                 <option value="healthcare">Healthcare</option>
@@ -1642,47 +1642,47 @@
                             <h4>Enter Custom Benchmark Data</h4>
                             <div class="form-grid">
                                 <div class="form-group">
-                                    <label for="bench-risk-culture">Risk Culture</label>
+                                    <label for="bench-risk-culture">@L("RiskCulture")</label>
                                     <input type="number" id="bench-risk-culture" class="form-control" min="1" max="5" step="0.1" placeholder="1-5">
                                 </div>
                                 <div class="form-group">
-                                    <label for="bench-process-maturity">Process Maturity</label>
+                                    <label for="bench-process-maturity">@L("ProcessMaturitys")</label>
                                     <input type="number" id="bench-process-maturity" class="form-control" min="1" max="5" step="0.1" placeholder="1-5">
                                 </div>
                                 <div class="form-group">
-                                    <label for="bench-technology-use">Technology Use</label>
+                                    <label for="bench-technology-use">@L("TechnologyUse")</label>
                                     <input type="number" id="bench-technology-use" class="form-control" min="1" max="5" step="0.1" placeholder="1-5">
                                 </div>
                                 <div class="form-group">
-                                    <label for="bench-strategic-alignment">Strategic Alignment</label>
+                                    <label for="bench-strategic-alignment">@L("StrategicAlignment")</label>
                                     <input type="number" id="bench-strategic-alignment" class="form-control" min="1" max="5" step="0.1" placeholder="1-5">
                                 </div>
                             </div>
                             <a class="action-link" onclick="updateCustomBenchmark()" style="margin-top: 10px;">
-                                <i class="fas fa-save"></i> Save Custom Benchmark
+                                <i class="fas fa-save"></i> @L("SaveCustomBenchmark")
                             </a>
                         </div>
                     </div>
 
                     <div class="dashboard-card" style="margin-top: 20px;">
-                        <h3><i class="fas fa-bullseye"></i> Improvement Opportunities</h3>
-                        <p style="margin-bottom: 15px;">Areas where your scores are below industry average represent the greatest improvement opportunities</p>
+                        <h3><i class="fas fa-bullseye"></i> @L("ImprovementOpportunities")</h3>
+                        <p style="margin-bottom: 15px;">@L("BelowIndustryAverageOpportunities")</p>
 
                         <div class="recommendations-grid" style="margin-top: 20px;">
                             <div class="recommendation-card">
-                                <h5><i class="fas fa-arrow-up"></i> Strategic Alignment</h5>
-                                <p>Your score of 3/5 is below the industry average of 3.8/5. Consider integrating risk considerations into strategic planning sessions.</p>
+                                <h5><i class="fas fa-arrow-up"></i> @L("StrategicAlignment")</h5>
+                                <p>@L("ScoreBelowIndustryAverage")</p>
                                 <div class="assessment-meta" style="margin-top: 10px;">
-                                    <span class="badge badge-primary"><i class="fas fa-clock"></i> 2-3 months</span>
-                                    <span class="badge badge-primary"><i class="fas fa-users"></i> Leadership Team</span>
+                                    <span class="badge badge-primary"><i class="fas fa-clock"></i> @L("TwoToThreeMonths")</span>
+                                    <span class="badge badge-primary"><i class="fas fa-users"></i> @L("LeadershipTeam")</span>
                                 </div>
                             </div>
                             <div class="recommendation-card">
-                                <h5><i class="fas fa-arrow-up"></i> Technology Use</h5>
-                                <p>Your score of 4/5 is above average, but top performers achieve 5/5 with advanced analytics and automation.</p>
+                                <h5><i class="fas fa-arrow-up"></i> @L("TechnologyUse")</h5>
+                                <p>@L("ScoreAboveAverage")</p>
                                 <div class="assessment-meta" style="margin-top: 10px;">
-                                    <span class="badge badge-primary"><i class="fas fa-clock"></i> 3-6 months</span>
-                                    <span class="badge badge-primary"><i class="fas fa-users"></i> IT & ERM Teams</span>
+                                    <span class="badge badge-primary"><i class="fas fa-clock"></i> @L("ThreeToSixMonths")</span>
+                                    <span class="badge badge-primary"><i class="fas fa-users"></i> @L("ITAndERMTeams")</span>
                                 </div>
                             </div>
                         </div>
@@ -1696,13 +1696,13 @@
         <div id="share-modal" class="modal">
             <div class="modal-content">
                 <span class="close-modal" onclick="closeShareModal()">&times;</span>
-                <h3><i class="fas fa-share-alt"></i> Share Assessment</h3>
-                <p>Choose how you'd like to share this assessment:</p>
+                <h3><i class="fas fa-share-alt"></i> @L("ShareAssessment")</h3>
+                <p>@L("ChooseShareMethod")</p>
 
                 <div class="share-options">
                     <div class="share-option share-email" onclick="shareViaEmail()">
                         <i class="fas fa-envelope"></i>
-                        <span>Email</span>
+                        <span>@L("Email")</span>
                     </div>
                     <div class="share-option share-pdf" onclick="generateReport()">
                         <i class="fas fa-file-pdf"></i>
@@ -1710,15 +1710,15 @@
                     </div>
                     <div class="share-option share-link" onclick="copyShareLink()">
                         <i class="fas fa-link"></i>
-                        <span>Copy Link</span>
+                        <span>@L("CopyLink")</span>
                     </div>
                     <div class="share-option share-twitter" onclick="shareViaTwitter()">
                         <i class="fab fa-twitter"></i>
-                        <span>Twitter</span>
+                        <span>@L("Twitter")</span>
                     </div>
                     <div class="share-option share-linkedin" onclick="shareViaLinkedIn()">
                         <i class="fab fa-linkedin"></i>
-                        <span>LinkedIn</span>
+                        <span>@L("LinkedIn")</span>
                     </div>
                 </div>
             </div>
