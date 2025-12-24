@@ -4061,6 +4061,7 @@ namespace GRC.InternalAudit
             }
 
             var output = new ComplianceMatrixOutput();
+            output.ChecklistType = input.ChecklistType;
 
             // ✅ REFACTORED: Use strongly-typed DTOs instead of dynamic
             if (input.ChecklistType == 1) // Clause-based

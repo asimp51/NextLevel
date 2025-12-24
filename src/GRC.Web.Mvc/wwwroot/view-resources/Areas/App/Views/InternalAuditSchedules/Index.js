@@ -1432,15 +1432,19 @@
             var checklistHtml = '';
             $.each(data.departments, function (i, dept) {
                 checklistHtml += '<div class="department-section">';
-                checklistHtml += '  <div class="dept-header">';
+                checklistHtml += '  <div class="dept-header" data-dept-index="' + i + '">';
+                checklistHtml += '    <i class="fas fa-chevron-down collapse-icon" style="cursor: pointer; margin-right: 8px;"></i>';
                 checklistHtml += '    <span>' + htmlEncode(dept.departmentName) + '</span>';
                 checklistHtml += '    <span class="status-badge ' + dept.statusBadge + '">' + dept.pendingCount + ' pending</span>';
                 checklistHtml += '  </div>';
+                checklistHtml += '  <div class="dept-processes" data-dept-index="' + i + '">';
 
                 $.each(dept.processes, function (j, process) {
-                    checklistHtml += '<div class="process-item' + (process.isActive ? ' active' : '') + '">';
+                    checklistHtml += '<div class="process-item' + (process.isActive ? ' active' : '') + '" data-dept-index="' + i + '" data-process-index="' + j + '">';
+                    checklistHtml += '  <i class="fas fa-chevron-down collapse-icon" style="cursor: pointer; margin-right: 8px;"></i>';
                     checklistHtml += '  <i class="fas fa-folder"></i> ' + htmlEncode(process.processName);
                     checklistHtml += '</div>';
+                    checklistHtml += '<div class="process-questions" data-dept-index="' + i + '" data-process-index="' + j + '">';
 
                     $.each(process.questions, function (k, question) {
                         checklistHtml += '<div class="question-item' + (question.isActive ? ' active' : '') + '" ';
@@ -1449,8 +1453,11 @@
                         checklistHtml += '  ' + htmlEncode(question.questionText);
                         checklistHtml += '</div>';
                     });
+
+                    checklistHtml += '</div>'; // Close process-questions
                 });
 
+                checklistHtml += '  </div>'; // Close dept-processes
                 checklistHtml += '</div>';
             });
 
@@ -1583,14 +1590,50 @@
 
             // Make process items clickable with active state management
             $('#tab_direction-3 .process-item').off('click').on('click', function(e) {
+                // Don't trigger if clicking on collapse icon
+                if ($(e.target).hasClass('collapse-icon')) {
+                    return;
+                }
                 e.stopPropagation();
                 // Remove active class from all processes
                 $('#tab_direction-3 .process-item').removeClass('active');
                 // Add active class to clicked process
                 $(this).addClass('active');
+            });
 
-                // Toggle visibility of questions under this process
-                $(this).nextUntil('.process-item, .department-section').toggleClass('collapsed');
+            // Add collapse/expand handlers for department headers
+            $('#tab_direction-3 .dept-header .collapse-icon').off('click').on('click', function(e) {
+                e.stopPropagation();
+                var deptIndex = $(this).closest('.dept-header').data('dept-index');
+                var $processes = $('.dept-processes[data-dept-index="' + deptIndex + '"]');
+                var $icon = $(this);
+
+                // Toggle collapse/expand
+                if ($processes.is(':visible')) {
+                    $processes.slideUp(200);
+                    $icon.removeClass('fa-chevron-down').addClass('fa-chevron-right');
+                } else {
+                    $processes.slideDown(200);
+                    $icon.removeClass('fa-chevron-right').addClass('fa-chevron-down');
+                }
+            });
+
+            // Add collapse/expand handlers for process items
+            $('#tab_direction-3 .process-item .collapse-icon').off('click').on('click', function(e) {
+                e.stopPropagation();
+                var deptIndex = $(this).closest('.process-item').data('dept-index');
+                var processIndex = $(this).closest('.process-item').data('process-index');
+                var $questions = $('.process-questions[data-dept-index="' + deptIndex + '"][data-process-index="' + processIndex + '"]');
+                var $icon = $(this);
+
+                // Toggle collapse/expand
+                if ($questions.is(':visible')) {
+                    $questions.slideUp(200);
+                    $icon.removeClass('fa-chevron-down').addClass('fa-chevron-right');
+                } else {
+                    $questions.slideDown(200);
+                    $icon.removeClass('fa-chevron-right').addClass('fa-chevron-down');
+                }
             });
         }
 
@@ -1773,7 +1816,16 @@
         function renderComplianceMatrix(data) {
             // Update summary tiles
             $('#tab_direction-4 .tile-questions .tile-number').text(data.summary.totalQuestions);
-            $('#tab_direction-4 .tile-questions .tile-subtext').text(data.summary.processCount + ' process' + (data.summary.processCount !== 1 ? 'es' : ''));
+
+            // Show different text based on checklist type
+            if (data.checklistType === 1) {
+                // Clause-based: Show "X sub-clauses"
+                $('#tab_direction-4 .tile-questions .tile-subtext').text(data.summary.processCount + ' sub-clause' + (data.summary.processCount !== 1 ? 's' : ''));
+            } else {
+                // Process-based: Show "X processes"
+                $('#tab_direction-4 .tile-questions .tile-subtext').text(data.summary.processCount + ' process' + (data.summary.processCount !== 1 ? 'es' : ''));
+            }
+
             $('#tab_direction-4 .tile-compliant .tile-number').text(data.summary.compliantCount);
             $('#tab_direction-4 .tile-compliant .tile-subtext').text(data.summary.compliantPercent + '% completion');
             $('#tab_direction-4 .tile-noncompliant .tile-number').text(data.summary.nonCompliantCount);

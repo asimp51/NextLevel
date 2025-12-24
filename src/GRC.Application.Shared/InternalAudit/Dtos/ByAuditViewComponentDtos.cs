@@ -128,6 +128,7 @@ namespace GRC.InternalAudit.Dtos
     {
         public MatrixSummaryDto Summary { get; set; }
         public List<MatrixRowDto> Rows { get; set; }
+        public int ChecklistType { get; set; } // 1 = Clause-based, 2 = Process-based
 
         public ComplianceMatrixOutput()
         {

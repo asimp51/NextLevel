@@ -96,7 +96,24 @@ namespace GRC.InternalAudit.Dtos
         [JsonProperty("resolutionType", NullValueHandling = NullValueHandling.Ignore)]
         public string ResolutionType { get; set; } // "Accepted", "Rejected"
 
-     
+        // Audit Trail Fields
+        [JsonProperty("createdBy", NullValueHandling = NullValueHandling.Ignore)]
+        public long? CreatedBy { get; set; } // User ID who created/answered this question
+
+        [JsonProperty("createdByName", NullValueHandling = NullValueHandling.Ignore)]
+        public string CreatedByName { get; set; } // User name for display
+
+        [JsonProperty("createdOn", NullValueHandling = NullValueHandling.Ignore)]
+        public DateTime? CreatedOn { get; set; } // When the question was answered
+
+        [JsonProperty("lastModifiedBy", NullValueHandling = NullValueHandling.Ignore)]
+        public long? LastModifiedBy { get; set; } // User ID who last modified
+
+        [JsonProperty("lastModifiedByName", NullValueHandling = NullValueHandling.Ignore)]
+        public string LastModifiedByName { get; set; } // User name for display
+
+        [JsonProperty("lastModifiedOn", NullValueHandling = NullValueHandling.Ignore)]
+        public DateTime? LastModifiedOn { get; set; } // Last modification date
 
         public QuesDto()
         {

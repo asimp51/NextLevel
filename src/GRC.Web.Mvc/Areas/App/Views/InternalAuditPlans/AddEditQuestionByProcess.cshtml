@@ -476,21 +476,25 @@
             <!-- Audit Question Profile - Inline (replaced ViewComponent for performance) -->
             <div class="panel-content py-2 rounded-bottom border-faded border-left-0 border-right-0 border-bottom-0 text-muted d-flex">
                 <span class="mr-2">
-                    @L("CreatedBy") :
+                    @L("CreatedBy"):
                 </span>
-                @if (Model.AuditQuestion?.CreatorUserId != null)
+                @if (Model.AuditQuestion?.CreatedBy != null)
                 {
-                    var creatorProfilePicture = "/Profile/GetProfilePictureByUser?userId=" + Model.AuditQuestion?.CreatorUserId;
+                    var creatorProfilePicture = "/Profile/GetProfilePictureByUser?userId=" + Model.AuditQuestion.CreatedBy;
                     <img src="@creatorProfilePicture" alt="creator" class="profile-image-sm rounded-circle" />
+                    <span class="ml-2">@Model.AuditQuestion.CreatedByName</span>
+                    <span class="ml-2 text-muted">@Model.AuditQuestion.CreatedOn?.ToString("dd MMM yyyy HH:mm")</span>
                 }
 
                 <span class="ml-auto mr-2">
-                    @L("LastModifiedBy")
+                    @L("LastModifiedBy"):
                 </span>
-                @if (Model.AuditQuestion?.LastModifierUserId != null)
+                @if (Model.AuditQuestion?.LastModifiedBy != null)
                 {
-                    var modifierProfilePicture = "/Profile/GetProfilePictureByUser?userId=" + Model.AuditQuestion?.LastModifierUserId;
+                    var modifierProfilePicture = "/Profile/GetProfilePictureByUser?userId=" + Model.AuditQuestion.LastModifiedBy;
                     <img src="@modifierProfilePicture" alt="modifier" class="profile-image-sm rounded-circle" />
+                    <span class="ml-2">@Model.AuditQuestion.LastModifiedByName</span>
+                    <span class="ml-2 text-muted">@Model.AuditQuestion.LastModifiedOn?.ToString("dd MMM yyyy HH:mm")</span>
                 }
             </div>
         </div>

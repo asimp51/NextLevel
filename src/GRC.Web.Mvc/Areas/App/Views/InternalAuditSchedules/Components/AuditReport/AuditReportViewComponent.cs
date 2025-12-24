@@ -23,6 +23,8 @@ using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using GRC.StoreProcedure;
 using Microsoft.Data.SqlClient;
 using Org.BouncyCastle.Bcpg;
+using GRC.Inspection.Dtos;
+using Newtonsoft.Json;
 
 namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
 {
@@ -88,34 +90,53 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
             ViewBag.IsReport = IsReport;
             ViewBag.auditPlanId = auditPlanId;
 
-            // 1. Execute all repository calls in parallel
+            // 1. Check if checklist is JSON-based first to determine data loading strategy
+            var checklistCheck = await _internalAuditPlanChecklistRepository.FirstOrDefaultAsync(c => c.InternalAuditPlanId == auditPlanId);
+            bool isJsonBasedChecklist = checklistCheck != null && !string.IsNullOrWhiteSpace(checklistCheck.JsonData);
+
+            // Execute all repository calls in parallel
             var allSchedulesTask = _internalAuditScheduleRepository.GetAllListAsync();
             var allPlansTask = _internalAuditPlanRepository.GetAllListAsync();
-            var allFindingsTask = _auditFindingRepository.GetAllListAsync();
             var allChecklistQuestionsTask = _lookup_checklistQuestionRepository.GetAllListAsync();
             var allOrgProcessesTask = _lookup_organizationProcessRepository.GetAllListAsync();
             var allOrgUnitsTask = _organizationUnitRepository.GetAllListAsync();
             var allAuditCriteriaTask = _ltAuditCriteriaRepository.GetAllListAsync();
 
+            // Only load findings from database if NOT JSON-based (for backward compatibility)
+            Task<List<AuditFinding>> allFindingsTask = null;
+            if (!isJsonBasedChecklist)
+            {
+                allFindingsTask = _auditFindingRepository.GetAllListAsync();
+            }
+
             // Wait for all tasks to complete
-            await Task.WhenAll(
+            var tasksToWait = new List<Task>
+            {
                 allSchedulesTask,
                 allPlansTask,
-                allFindingsTask,
                 allChecklistQuestionsTask,
                 allOrgProcessesTask,
                 allOrgUnitsTask,
                 allAuditCriteriaTask
-            );
+            };
+
+            if (allFindingsTask != null)
+            {
+                tasksToWait.Add(allFindingsTask);
+            }
+
+            await Task.WhenAll(tasksToWait);
 
             // Get the results from each task
             var allSchedules = allSchedulesTask.Result;
             var allPlans = allPlansTask.Result;
-            var allFindings = allFindingsTask.Result;
             var allChecklistQuestions = allChecklistQuestionsTask.Result;
             var allOrgProcesses = allOrgProcessesTask.Result;
             var allOrgUnits = allOrgUnitsTask.Result;
             var allAuditCriteria = allAuditCriteriaTask.Result;
+
+            // For JSON-based, findings will be built from JSON later
+            var allFindings = allFindingsTask?.Result ?? new List<AuditFinding>();
 
             // 2. Optimize the main query with filtered data
             var plan = allPlans.FirstOrDefault(p => p.Id == auditPlanId);
@@ -254,14 +275,31 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
             // 5. Optimize report data processing
             var Ar = new List<AuditReport>();
 
-            var parameters = new SqlParameter[] {
-        new SqlParameter("@PlanId", auditPlanId)
-    };
+            // Initialize default values to prevent null reference errors
+            ViewBag.C = 0;
+            ViewBag.MainClause = new List<string>();
+            ViewBag.MainClausePer = new List<double?>();
 
-            var storedProcedureName = Type == 1 ? "AuditReportByClause" : "AuditReportByProcess";
-            var data2 = await _storeProcedureRepository.GetStoreProcedureService(storedProcedureName, parameters);
+            // Check if checklist is JSON-based
+            var checklist = await _internalAuditPlanChecklistRepository.FirstOrDefaultAsync(c => c.InternalAuditPlanId == auditPlanId && c.Type == Type);
+            bool isJsonBased = checklist != null && !string.IsNullOrWhiteSpace(checklist.JsonData);
 
-            if (data2.Any())
+            if (isJsonBased)
+            {
+                // JSON-based report generation - findings come from JSON, not database
+                Ar = await BuildReportFromJson(checklist, Type, auditPlanId, allChecklistQuestions, allOrgProcesses, allOrgUnits, allAuditCriteria);
+            }
+            else
+            {
+                // Old method: Use stored procedure for backward compatibility
+                var parameters = new SqlParameter[] {
+                    new SqlParameter("@PlanId", auditPlanId)
+                };
+
+                var storedProcedureName = Type == 1 ? "AuditReportByClause" : "AuditReportByProcess";
+                var data2 = await _storeProcedureRepository.GetStoreProcedureService(storedProcedureName, parameters);
+
+                if (data2.Any())
             {
                 // Process data in memory more efficiently
                 var groupedData = data2.GroupBy(c => new { c.Name, c.Id }).ToList();
@@ -360,10 +398,372 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
 
                     Ar.Add(auditReport);
                 }
-            }
+                }
+            } // Close else block for old method
 
             ViewData["Data"] = Ar;
             return View();
+        }
+
+        /// <summary>
+        /// Build report data from JSON-based checklist
+        /// </summary>
+        private async Task<List<AuditReport>> BuildReportFromJson(
+            InternalAuditPlanChecklist checklist,
+            int type,
+            int auditPlanId,
+            List<ChecklistQuestion> allChecklistQuestions,
+            List<OrganizationProcess> allOrgProcesses,
+            List<OrganizationUnit> allOrgUnits,
+            List<LTAuditCriteria> allAuditCriteria)
+        {
+            var reportList = new List<AuditReport>();
+            var findingsList = new List<GetAuditFindingForViewDto>();
+
+            // Create lookup dictionaries
+            var checklistQuestionDict = allChecklistQuestions.ToDictionary(x => x.Id);
+            var orgProcessDict = allOrgProcesses.ToDictionary(x => x.Id);
+            var orgUnitDict = allOrgUnits.ToDictionary(x => x.Id);
+            var auditCriteriaDict = allAuditCriteria.ToDictionary(x => x.Id);
+
+            if (type == 1) // Clause-based
+            {
+                var masters = JsonConvert.DeserializeObject<List<MastersDto>>(checklist.JsonData);
+                reportList = BuildClauseBasedReport(masters, out findingsList, auditPlanId, checklistQuestionDict, orgUnitDict, auditCriteriaDict);
+                CalculateClauseBasedSummary(masters);
+            }
+            else // Process-based (type == 2)
+            {
+                var departments = JsonConvert.DeserializeObject<List<DepartmentDto>>(checklist.JsonData);
+                reportList = BuildProcessBasedReport(departments, out findingsList, auditPlanId, checklistQuestionDict, orgProcessDict, orgUnitDict, auditCriteriaDict);
+                CalculateProcessBasedSummary(departments);
+            }
+
+            // Set findings from JSON
+            ViewBag.findings = findingsList;
+
+            // Calculate finding counts
+            ViewBag.findingCount1 = findingsList.Count(f => f.AuditFinding.Classification == 1); // Major
+            ViewBag.findingCount2 = findingsList.Count(f => f.AuditFinding.Classification == 2); // Minor
+            ViewBag.findingCount3 = findingsList.Count(f => f.AuditFinding.Classification == 3); // Observation
+            ViewBag.findingCount4 = findingsList.Count(f => f.AuditFinding.Classification == 4); // OFI
+
+            return reportList;
+        }
+
+        /// <summary>
+        /// Build clause-based report from JSON
+        /// </summary>
+        private List<AuditReport> BuildClauseBasedReport(
+            List<MastersDto> masters,
+            out List<GetAuditFindingForViewDto> findingsList,
+            int auditPlanId,
+            Dictionary<int, ChecklistQuestion> checklistQuestionDict,
+            Dictionary<long, OrganizationUnit> orgUnitDict,
+            Dictionary<int, LTAuditCriteria> auditCriteriaDict)
+        {
+            var reportList = new List<AuditReport>();
+            findingsList = new List<GetAuditFindingForViewDto>();
+
+            foreach (var master in masters)
+            {
+                var auditReport = new AuditReport
+                {
+                    MasterTitle = master.MasterName,
+                    Id = master.MasterId,
+                    SubClasue = new List<SubClasue>()
+                };
+
+                foreach (var subClause in master.Clauses)
+                {
+                    var questions = new List<Percentage>();
+                    int subCompliantCount = 0;
+                    int subNonCompliantCount = 0;
+                    int subTotalCount = 0;
+
+                    foreach (var question in subClause.Questions)
+                    {
+                        // Get finding status from JSON
+                        int findingStatus = question.FindingId ?? 0;
+
+                        questions.Add(new Percentage
+                        {
+                            Question = question.Question,
+                            Description = question.Description ?? "",
+                            QuestionId = question.QId,
+                            Compliant = findingStatus,
+                            AuditfindingId = (int)question.FindingId // JSON-based doesn't use database ID
+                        });
+
+                        // Build finding DTO from JSON if it's a non-compliant
+                        if (findingStatus == 2 && (question.Finding != null || (question.Findings != null && question.Findings.Any()))) // Non-Compliant with finding data
+                        {
+                            var checklistQuestion = checklistQuestionDict.GetValueOrDefault(question.QId);
+
+                            // Use Findings list if available (new way), otherwise use Finding object (backward compatibility)
+                            var findingsToProcess = question.Findings != null && question.Findings.Any()
+                                ? question.Findings
+                                : (question.Finding != null ? new List<AuditFindingDataDto> { question.Finding } : new List<AuditFindingDataDto>());
+
+                            foreach (var findingData in findingsToProcess)
+                            {
+                                var orgUnit = findingData.OrganizationUnitId.HasValue
+                                    ? orgUnitDict.GetValueOrDefault(findingData.OrganizationUnitId.Value)
+                                    : null;
+
+                                findingsList.Add(new GetAuditFindingForViewDto
+                                {
+                                    AuditFinding = new AuditFindingDto
+                                    {
+                                        Standard = findingData.Standard,
+                                        Requirement = findingData.Requirement ?? "",
+                                        NCStatement = findingData.NCStatement ?? "",
+                                        Finding = findingData.Finding ?? question.Description ?? "",
+                                        Evidence = findingData.Evidence ?? "",
+                                        FilePath = findingData.FilePath ?? question.FilePath ?? "",
+                                        Classification = findingData.Classification ?? 2, // Default to Minor if not specified
+                                        InternalAuditPlanId = auditPlanId,
+                                        ChecklistQuestionId = question.QId,
+                                        OrganizationUnitId = findingData.OrganizationUnitId ?? 0,
+                                        Id = 0 // JSON-based doesn't use database ID
+                                    },
+                                    ChecklistQuestionQuestion = checklistQuestion?.Question ?? question.Question,
+                                    OrganizationUnitDisplayName = orgUnit?.DisplayName ?? "",
+                                    AuditCriteriaName = findingData.Standard.HasValue && auditCriteriaDict.ContainsKey(findingData.Standard.Value)
+                                        ? auditCriteriaDict[findingData.Standard.Value].AuditCriteriaName
+                                        : "",
+                                    MyFiles = new List<IncidentFileDto>() // Files handled separately
+                                });
+                            }
+                        }
+
+                        // Count compliant/non-compliant only (1 and 2)
+                        if (findingStatus == 1 || findingStatus == 2)
+                        {
+                            subTotalCount++;
+                            if (findingStatus == 1) subCompliantCount++;
+                            if (findingStatus == 2) subNonCompliantCount++;
+                        }
+                    }
+
+                    if (subTotalCount > 0)
+                    {
+                        auditReport.SubClasue.Add(new SubClasue
+                        {
+                            Description = subClause.ClauseName,
+                            SId = subClause.ClauseId,
+                            Question = questions,
+                            CPercentage = (subCompliantCount * 100) / subTotalCount,
+                            NPercentage = (subNonCompliantCount * 100) / subTotalCount
+                        });
+                    }
+                }
+
+                reportList.Add(auditReport);
+            }
+
+            return reportList;
+        }
+
+        /// <summary>
+        /// Build process-based report from JSON
+        /// </summary>
+        private List<AuditReport> BuildProcessBasedReport(
+            List<DepartmentDto> departments,
+            out List<GetAuditFindingForViewDto> findingsList,
+            int auditPlanId,
+            Dictionary<int, ChecklistQuestion> checklistQuestionDict,
+            Dictionary<int, OrganizationProcess> orgProcessDict,
+            Dictionary<long, OrganizationUnit> orgUnitDict,
+            Dictionary<int, LTAuditCriteria> auditCriteriaDict)
+        {
+            var reportList = new List<AuditReport>();
+            findingsList = new List<GetAuditFindingForViewDto>();
+
+            foreach (var department in departments)
+            {
+                foreach (var process in department.Processes)
+                {
+                    var auditReport = new AuditReport
+                    {
+                        MasterTitle = $"{department.DepartmentName} - {process.ProcessName}",
+                        Id = process.ProcessId,
+                        SubClasue = new List<SubClasue>()
+                    };
+
+                    var questions = new List<Percentage>();
+                    int processCompliantCount = 0;
+                    int processNonCompliantCount = 0;
+                    int processTotalCount = 0;
+
+                    foreach (var question in process.Questions)
+                    {
+                        int findingStatus = question.FindingId ?? 0;
+
+                        questions.Add(new Percentage
+                        {
+                            Question = question.Question,
+                            Description = question.Description ?? "",
+                            QuestionId = question.QId,
+                            Compliant = findingStatus,
+                            AuditfindingId = 0 // JSON-based doesn't use database ID
+                        });
+
+                        // Build finding DTO from JSON if it's a non-compliant
+                        if (findingStatus == 2 && (question.Finding != null || (question.Findings != null && question.Findings.Any())))
+                        {
+                            var checklistQuestion = checklistQuestionDict.GetValueOrDefault(question.QId);
+
+                            // Use Findings list if available (new way), otherwise use Finding object (backward compatibility)
+                            var findingsToProcess = question.Findings != null && question.Findings.Any()
+                                ? question.Findings
+                                : (question.Finding != null ? new List<AuditFindingDataDto> { question.Finding } : new List<AuditFindingDataDto>());
+
+                            foreach (var findingData in findingsToProcess)
+                            {
+                                findingsList.Add(new GetAuditFindingForViewDto
+                                {
+                                    AuditFinding = new AuditFindingDto
+                                    {
+                                        Standard = findingData.Standard,
+                                        Requirement = findingData.Requirement ?? "",
+                                        NCStatement = findingData.NCStatement ?? "",
+                                        Finding = findingData.Finding ?? question.Description ?? "",
+                                        Evidence = findingData.Evidence ?? "",
+                                        FilePath = findingData.FilePath ?? "",
+                                        Classification = findingData.Classification ?? 2,
+                                        InternalAuditPlanId = auditPlanId,
+                                        ChecklistQuestionId = question.QId,
+                                        OrganizationProcessId = process.ProcessId,
+                                        OrganizationUnitId = department.DepartmentId,
+                                        Id = 0
+                                    },
+                                    ChecklistQuestionQuestion = checklistQuestion?.Question ?? question.Question,
+                                    OrganizationProcessOrganizationProcessName = process.ProcessName,
+                                    OrganizationUnitDisplayName = department.DepartmentName,
+                                    AuditCriteriaName = findingData.Standard.HasValue && auditCriteriaDict.ContainsKey(findingData.Standard.Value)
+                                        ? auditCriteriaDict[findingData.Standard.Value].AuditCriteriaName
+                                        : "",
+                                    MyFiles = new List<IncidentFileDto>()
+                                });
+                            }
+                        }
+
+                        if (findingStatus == 1 || findingStatus == 2)
+                        {
+                            processTotalCount++;
+                            if (findingStatus == 1) processCompliantCount++;
+                            if (findingStatus == 2) processNonCompliantCount++;
+                        }
+                    }
+
+                    // Create ONE SubClasue entry for all questions in this process
+                    if (processTotalCount > 0)
+                    {
+                        auditReport.SubClasue.Add(new SubClasue
+                        {
+                            Description = process.ProcessName,
+                            SId = process.ProcessId,
+                            Question = questions,
+                            CPercentage = (processCompliantCount * 100) / processTotalCount,
+                            NPercentage = (processNonCompliantCount * 100) / processTotalCount
+                        });
+                    }
+
+                    if (auditReport.SubClasue.Any())
+                    {
+                        reportList.Add(auditReport);
+                    }
+                }
+            }
+
+            return reportList;
+        }
+
+        /// <summary>
+        /// Calculate summary statistics for clause-based report
+        /// </summary>
+        private void CalculateClauseBasedSummary(List<MastersDto> masters)
+        {
+            var mainClauseNames = new List<string>();
+            var mainClausePercentages = new List<double?>();
+            int overallCompliant = 0;
+            int overallTotal = 0;
+
+            foreach (var master in masters)
+            {
+                mainClauseNames.Add(master.MasterName);
+
+                int clauseCompliant = 0;
+                int clauseTotal = 0;
+
+                foreach (var subClause in master.Clauses)
+                {
+                    foreach (var question in subClause.Questions)
+                    {
+                        int findingStatus = question.FindingId ?? 0;
+                        if (findingStatus == 1 || findingStatus == 2)
+                        {
+                            clauseTotal++;
+                            overallTotal++;
+                            if (findingStatus == 1)
+                            {
+                                clauseCompliant++;
+                                overallCompliant++;
+                            }
+                        }
+                    }
+                }
+
+                mainClausePercentages.Add(clauseTotal > 0 ? (clauseCompliant * 100.0) / clauseTotal : 0);
+            }
+
+            ViewBag.MainClause = mainClauseNames;
+            ViewBag.MainClausePer = mainClausePercentages;
+            ViewBag.C = overallTotal > 0 ? (overallCompliant * 100) / overallTotal : 0;
+        }
+
+        /// <summary>
+        /// Calculate summary statistics for process-based report
+        /// </summary>
+        private void CalculateProcessBasedSummary(List<DepartmentDto> departments)
+        {
+            var processNames = new List<string>();
+            var processPercentages = new List<double?>();
+            int overallCompliant = 0;
+            int overallTotal = 0;
+
+            foreach (var department in departments)
+            {
+                foreach (var process in department.Processes)
+                {
+                    processNames.Add($"{department.DepartmentName} - {process.ProcessName}");
+
+                    int processCompliant = 0;
+                    int processTotal = 0;
+
+                    foreach (var question in process.Questions)
+                    {
+                        int findingStatus = question.FindingId ?? 0;
+                        if (findingStatus == 1 || findingStatus == 2)
+                        {
+                            processTotal++;
+                            overallTotal++;
+                            if (findingStatus == 1)
+                            {
+                                processCompliant++;
+                                overallCompliant++;
+                            }
+                        }
+                    }
+
+                    processPercentages.Add(processTotal > 0 ? (processCompliant * 100.0) / processTotal : 0);
+                }
+            }
+
+            ViewBag.MainClause = processNames;
+            ViewBag.MainClausePer = processPercentages;
+            ViewBag.C = overallTotal > 0 ? (overallCompliant * 100) / overallTotal : 0;
         }
         public class Percentage
         {

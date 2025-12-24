@@ -4662,9 +4662,14 @@ a.badge-success.focus,a.badge-success:focus{
     color:#fff;
     background-color:#2196f3
 }
-a.badge-info:focus,a.badge-info:hover{
-    color:#fff;
-    background-color:#0c7cd5
+.badge-orange{
+    background-color: #fd7e14;
+    color: white;
+    padding: .8rem 1rem;
+}
+    a .badge-info:focus, a.badge-info:hover {
+    color: #fff;
+    background-color: #0c7cd5
 }
 a.badge-info.focus,a.badge-info:focus{
     outline:0;

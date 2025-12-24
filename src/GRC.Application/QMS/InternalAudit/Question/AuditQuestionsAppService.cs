@@ -1,23 +1,24 @@
 ﻿
 
-using System;
-using System.Linq;
-using System.Linq.Dynamic.Core;
-using Abp.Linq.Extensions;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using Abp.Domain.Repositories;
-using GRC.QMS.InternalAudit.Question.Dtos;
-using GRC.Dto;
 using Abp.Application.Services.Dto;
-using GRC.Authorization;
-using Abp.Extensions;
 using Abp.Authorization;
-using Microsoft.EntityFrameworkCore;
+using Abp.Domain.Repositories;
+using Abp.Extensions;
+using Abp.Linq.Extensions;
+using Abp.Timing;
+using GRC.Authorization;
+using GRC.Dto;
 using GRC.InternalAudit;
 using GRC.InternalAudit.Dtos;
-using Newtonsoft.Json;
 using GRC.QMS.App.InternalAudit;
+using GRC.QMS.InternalAudit.Question.Dtos;
+using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Linq.Dynamic.Core;
+using System.Threading.Tasks;
 
 namespace GRC.QMS.InternalAudit.Question
 {
@@ -199,6 +200,11 @@ namespace GRC.QMS.InternalAudit.Question
                         question.Description = input.Description;
                         question.FilePath = input.FilePath;
                         question.ReportFinding = input.ReportFinding;
+                        question.CreatedBy = AbpSession.UserId;
+                        question.CreatedOn = Clock.Now;
+                        question.LastModifiedBy = AbpSession.UserId;
+                        question.LastModifiedOn = Clock.Now;
+
                         return true;
                     }
                 }
@@ -229,6 +235,11 @@ namespace GRC.QMS.InternalAudit.Question
                         question.Description = input.Description;
                         question.FilePath = input.FilePath;
                         question.ReportFinding = input.ReportFinding;
+                        question.CreatedBy = AbpSession.UserId;
+                        question.CreatedOn = Clock.Now;
+                        question.LastModifiedBy = AbpSession.UserId;
+                        question.LastModifiedOn = Clock.Now;
+
                         return true;
                     }
                 }
