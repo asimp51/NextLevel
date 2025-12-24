@@ -5503,7 +5503,6 @@
 	  <text name="AvailableBudget">Available Budget</text>
 	  <text name="Linkunlinkwithotherobjectives">Link / unlink with other objectives?</text>
 	  <text name="NoObjectiveislinked">No Objective is linked</text>
-	  <text name="Link/unlinkwithUNSustainableDevelopmentGoals(UNSDG)">Link / unlink with UN Sustainable Development Goals (UNSDG)?</text>
 	  <text name="Maxfilesizeis10MBperfile">Max file size is 10MB per file.</text>
 
 	  <!-- Start Communication Modal -->
@@ -5659,6 +5658,42 @@
 	  <text name="RiskCultureTraining">Risk culture training</text>
 	  <text name="QQ22023Assessment">Q2 2023 تقييم</text>
 	  <text name="Benchmark">Benchmark</text>
+	  <text name="KPIReportBuilder">KPI Report Builder</text>
+	  <text name="SelectReportType">Select Report Type</text>
+	  <text name="SummaryReport">Summary Report</text>
+	  <text name="TrendAnalysis">Trend Analysis</text>
+	  <text name="KPIComparison">KPI Comparison</text>
+	  <text name="PerformanceReport">Performance Report</text>
+	  <text name="DetailedData">Detailed Data</text>
+	  <!--<text name="SelectKPIs">Select KPIs</text>-->
+	  <text name="SelectMultipleKPIs">Select multiple KPIs for comparison reports</text>
+	  <text name="OrSelectPredefinedPeriod">Or select predefined period below</text>
+	  <text name="QuickDateRange">Quick Date Range</text>
+	  <text name="CustomDatePicker">Custom (use date picker above)</text>
+	  <text name="ThisQuarter">This Quarter</text>
+	  <text name="ThisYear">This Year</text>
+	  <text name="ThisWeek">This Week</text>
+	  <text name="LastWeek">Last Week</text>
+	  <text name="LastYear">Last Year</text>
+	  <text name="Last90Days">Last 90 Days</text>
+	  <text name="GroupBy">Group By</text>
+	  <text name="DepartmentOrganizationUnit">Department/Organization Unit</text>
+	  <text name="KpiCategory">KPI Category</text>
+	  <text name="AllCategories">All Categories</text>
+	  <text name="IncludeVisualizations">Include Visualizations</text>
+	  <text name="ChartsAndGraphs">Charts &#38; Graphs</text>
+	  <text name="DataTables">Data Tables</text>
+	  <text name="TargetLines">Target Lines</text>
+	  <text name="RAGStatus">RAG Status</text>
+	  <text name="ReportPreview">Report Preview</text>
+	  <text name="GeneratingReport">Generating your report...</text>
+	  <text name="PleaseWaitCompileData">Please wait while we compile the data</text>
+	  <text name="NoReportGenerated">No Report Generated</text>
+	  <text name="ConfigureReportOptions">Configure your report options above and click "Generate Report"</text>
+	  <text name="SavedReportTemplates">Saved Report Templates</text>
+	  <text name="NoSavedTemplates">No saved templates yet. Configure and save a report to create a template.</text>
+	  <text name="GenerateKPI">Generate KPI</text>
+	  <text name="ThereIsNothing">There is nothing</text>
 
 
 

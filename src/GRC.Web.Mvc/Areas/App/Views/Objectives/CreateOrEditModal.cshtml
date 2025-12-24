@@ -390,7 +390,7 @@
                     <div class="custom-control custom-checkbox">
 
                         <input type="checkbox" class="custom-control-input" id="isLinkedToObjective" name="isLinkedToObjective" value="true" @Html.Raw(Model.Objective.IsLinkedToObjective ? "checked=\"checked\"" : "")>
-                            <label class="custom-control-label" for="isLinkedToObjective">@L("Linkunlinkwithotherobjectives")</label>
+                            <label class="custom-control-label" for="isLinkedToObjective">@L("LinkUnlinkWithOtherObjectives")</label>
                     </div>
                 </div>
                 <div class="col-md-6" id="linkedObj">
@@ -409,7 +409,7 @@
                     <div class="custom-control custom-checkbox">
 
                         <input type="checkbox" class="custom-control-input" id="isLinkedToUN" name="isLinkedToUN" value="true" @Html.Raw(Model.Objective.IsLinkedToUN ? "checked=\"checked\"" : "")>
-                            <label class="custom-control-label" for="isLinkedToUN">@L("Link/unlinkwithUNSustainableDevelopmentGoals(UNSDG)")</label>
+                            <label class="custom-control-label" for="isLinkedToUN">@L("LinkunlinkwithUNSustainableDevelopmentGoalsUNSDG")</label>
                     </div>
                 </div>
                 <div class="col-md-8" id="UNlinkedObj"  @Html.Raw(Model.Objective.IsLinkedToUN ? "" : "style=display:none")>
@@ -1027,12 +1027,12 @@
 
             <div class="row detail-card1">
                 <div class="col-md-1 "><img width="40px" src="/Images/link.png"></div>
-
+                <!--khubaib-->
             <div class="col-md-5 mt-3">
                 <div class="custom-control custom-checkbox">
 
                     <input type="checkbox" class="custom-control-input" id="isLinkedToObjective" name="isLinkedToObjective" value="true" @Html.Raw(Model.Objective.IsLinkedToObjective  ? "checked=\"checked\"" : "")>
-                        <label class="custom-control-label" for="isLinkedToObjective">@L("Linkunlinkwithotherobjectives")</label>
+                        <label class="custom-control-label" for="isLinkedToObjective">@L("LinkUnlinkWithOtherObjectives")</label>
                 </div>
             </div>
             <div class="col-md-6" id="linkedObj">
