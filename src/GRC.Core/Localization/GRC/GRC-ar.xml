@@ -4370,7 +4370,7 @@
 
 				<text name="ExcelOperations">عمليات Excel</text>
 				<text name="ImportFromExcel">استيراد من Excel</text>
-				<text name="ExportToExcel">تصدير إلى Excel</text>
+				
 				<text name="ImportToExcelSampleFileDownloadInfo">{0} لتنزيل نموذج ملف الاستيراد.</text>
 				<text name="ImportUsersProcessStart">بدأت عملية استيراد المستخدمين.</text>
 				<text name="ImportUsersUploadFailed">فشلت عملية استيراد المستخدمين.</text>
@@ -4777,7 +4777,7 @@
 			<text name="EmailConfirmationRequiredForLogin">مطلوب تأكيد البريد الإلكتروني لتسجيل الدخول </text>
 			<text name="{0}UserCannotBeDeleted">لا يمكن حذف المستخدم {0}.</text>
 			<text name="TenantNameCanNotBeEmpty">اسم العميل لا يمكن أن يكون فارغا</text>
-			<text name="ExportToExcel">تصدير إلى إكسل - Excel</text>
+			
 			<text name="ChangeProfilePicture">تغيير الصورة الشخصية</text>
 			<text name="TenantName_Regex_Description">يجب أن يكون اسم العميل على الأقل حرفين ويبدأ بحرف ومن ثم : حرف أو رقم أو شرطه أو شرطه سفلية.</text>
 			<text name="ProfilePicture_Change_Info">يمكنك إختيار ملف JPG/JPEG/PNG وبحد أقصى للحجم {0} كيلوبايت  </text>
@@ -5369,7 +5369,7 @@
 			<text name="NewNotifications">إشعارات جديدة</text>
 			<text name="Subscriptions">الاشتراكات</text>
 			<text name="UiCustomization_DefaultHiddenAside">الجانب مخفي افتراضيا</text>
-			<text name="LoadWithThreeDot">جار التحميل...</text>
+			
 			<text name="NoInternetConnection">أنت غير متصل حاليا بالإنترنت</text>
 			<text name="Warning">تحذير</text>
 			<text name="RequestTimedOut">انتهت مهلة طلبك، الرجاء إعادة المحاولة لاحقا.</text>
@@ -6190,7 +6190,7 @@
 			<text name="Category">الفئة</text>
 			<text name="LinkKPI/KRI">ربط مؤشر الأداء الرئيسي / مؤشر المخاطر الرئيسي</text>
 			<text name="NoKpiSelected">لم يتم اختيار مؤشر أداء</text>
-			<text name="SelectKPIs">اختيار مؤشرات الأداء</text>
+			
 			<text name="KPIFrequency">متى سيتم إدخال مؤشر الأداء هذا؟</text>
 			<text name="Direction">الاتجاه</text>
 			<text name="Perspective">المنظور</text>
@@ -7754,7 +7754,7 @@
 			<text name="To">إلى</text>
 			<text name="ToDate">إلى تاريخ</text>
 			<text name="Customtimeline">الجدول الزمني المخصص</text>
-			<text name="Quarterly">ربع سنوي</text>
+			
 			<text name="NotIsQuarterly">ليس ربع سنوي</text>
 			<text name="IsTeam">هو فريق</text>
 			<text name="NotIsTeam">ليس فريق</text>
@@ -8593,15 +8593,15 @@
 			<text name="DocumentedInformation">إدارة المستندات</text>
 
 			<text name="Manuals">الدلائل</text>
-			<text name="DraftDocuments">المستندات المسودة</text>
-			<text name="MasterDocumentsList">قائمة المستندات الرئيسية</text>
+			
+			
 			<text name="MasterTemplateList">أرشيف المستندات</text>
 
 			<text name="Analytics">التحليلات</text>
-			<text name="EmailReport">تقرير البريد الإلكتروني</text>
+			
 			<text name="NoPlanFound">لم يتم العثور على خطة تدقيق</text>
 
-			<text name="GenerateReport">إنشاء تقرير</text>
+			
 
 			<text name="AddImage">إضافة صورة</text>
 
@@ -8717,7 +8717,7 @@
 			<text name="AIUserPrompt_ContingencyPlan">أنشئ خطة طوارئ مفصلة للخطر "{0}" في النشاط "{1}". قم بهيكلة ردك مع: 1) الإجراءات الفورية، 2) خطة التواصل، 3) متطلبات الموارد، 4) خطوات التعافي.</text>
 
 			<!-- RiskVC UI Messages -->
-			<text name="NoDataAvailable">لا توجد بيانات متاحة</text>
+			
 			<text name="AddNew">إضافة جديد</text>
 			<text name="Remove">إزالة</text>
 			<text name="AISuggestions">اقتراحات الذكاء الاصطناعي</text>
@@ -8773,7 +8773,7 @@
 	          <text name="Objectivetitled">
 		         الهدف بعنوان <b>"{0}"</b> الذي كلفك به "{1}" متأخر الآن بمقدار "{2}" يوم. يرجى ملاحظة أن هذا كان هدف "{3}" بتاريخ استحقاق "{4}". لم يتم إكماله خلال المدة المحددة — يرجى مراجعته وإكماله في أقرب وقت ممكن. يرجى الإبلاغ عن أي مشكلة أو استفسار إلى مُكلِّف الهدف.
 	         </text>
-	        
+		    <text name="NoDataAvailable">لا توجد بيانات متاحة</text>
 	        <text name="ObjectiveDetails">لعرض تفاصيل الهدف، يُرجى تسجيل الدخول إلى تطبيق نكست ليفل من خلال الرابط التالي:</text>
 		    <text name="OverDueTaskNotification">تم تجاوز الموعد النهائي للمهمة بعنوان <b>"{0}"</b> التي عيَّنها لك "{1}" منذ "{2}" يومًا. يرجى ملاحظة أن هذه كانت مهمة من نوع "{3}" بتاريخ استحقاق "{4}". يرجى الإبلاغ عن أي مشكلة أو استفسار إلى مكلّف المهمة.</text>
 		    <text name="TaskNotification">إشعار بالمهمة المتأخرة</text>
@@ -9215,7 +9215,7 @@
 		<text name="EvaluatetrackandimproveyourorganizationsEnterpriseRiskManagementmaturitywithactionableinsights">قيّم وتابع وحسّن نضج إدارة المخاطر المؤسسية في مؤسستك من خلال رؤى قابلة للتنفيذ</text>
 		<text name="ERMMaturityDashboard">لوحة متابعة نضج إدارة المخاطر المؤسسية</text>
 		<text name="ERMMaturityAssessmentReport">تقرير تقييم نضج إدارة المخاطر المؤسسية</text>
-		<text name="GeneratedOn">تم الإنشاء في:</text>
+		
 		<text name="CurrentMaturityLevel">مستوى النضج الحالي</text>
 		<text name="ERMMaturity">نضج إدارة المخاطر المؤسسية</text>
 		<text name="Value14">١٤</text>
@@ -9320,13 +9320,54 @@
 		<text name="Benchmark">المعيار المرجعي</text>
 		<text name="NewAssessment">تقييم جديد</text>
 		<text name="LinkUnlinkWithOtherObjectives">ربط / إلغاء الربط مع أهداف أخرى؟</text>
-		<text name="Link/unlinkwithUNSustainableDevelopmentGoals(UNSDG)">ربط / إلغاء الربط مع أهداف التنمية المستدامة للأمم المتحدة (UNSDG)؟</text>
+		<text name="LinkunlinkwithUNSustainableDevelopmentGoalsUNSDG">ربط / إلغاء الربط مع أهداف التنمية المستدامة للأمم المتحدة (UNSDG)؟</text>
 		<text name="MasterVision">الرؤية</text>
 		<text name="MasterMission">المهمة</text>
 		<text name="MasterValues">القيم</text>
-
-
-
-
+		<text name="StrategicPillarsGoals">الركائز الاستراتيجية والأهداف</text>
+		<text name="Norecordfound">لا توجد سجلات</text>
+		<text name="KPIReportBuilder">منشئ تقارير مؤشرات الأداء الرئيسية</text>
+		<text name="SelectReportType">اختر نوع التقرير</text>
+		<text name="SummaryReport">تقرير ملخص</text>
+		<text name="TrendAnalysis">تحليل الاتجاهات</text>
+		<text name="KPIComparison">مقارنة مؤشرات الأداء الرئيسية</text>
+		<text name="PerformanceReport">تقرير الأداء</text>
+		<text name="DetailedData">البيانات التفصيلية</text>
+		<text name="SelectMultipleKPIs">اختر عدة مؤشرات أداء رئيسية لتقارير المقارنة</text>
+		<text name="OrSelectPredefinedPeriod">أو اختر الفترة المحددة مسبقًا أدناه</text>
+		<text name="QuickDateRange">نطاق تاريخ سريع</text>
+		<text name="CustomDatePicker">مخصص (استخدم محدد التاريخ أعلاه)</text>
+		<text name="ThisQuarter">هذا الربع</text>
+		<text name="LastQuarter">الربع السابق</text>
+		<text name="ThisYear">هذا العام</text>
+		<text name="ThisWeek">هذا الأسبوع</text>
+		<text name="LastWeek">الأسبوع الماضي</text>
+		<text name="LastYear">العام الماضي</text>
+		<text name="Last90Days">آخر 90 يومًا</text>
+		<text name="GroupBy">تجميع حسب</text>
+		<text name="DepartmentOrganizationUnit">القسم / وحدة التنظيم</text>
+		<text name="KpiCategory">فئة مؤشرات الأداء الرئيسية</text>
+		<text name="AllCategories">جميع الفئات</text>
+		<text name="IncludeVisualizations">تضمين التصورات</text>
+		<text name="ChartsAndGraphs">الرسوم البيانية والمخططات</text>
+		<text name="DataTables">جداول البيانات</text>
+		<text name="TargetLines">خطوط الأهداف</text>
+		<text name="RAGStatus">حالة RAG</text>
+		<text name="GenerateReport">إنشاء تقرير</text>
+		<text name="ExportToPDF">تصدير إلى PDF</text>
+		<text name="ExportToExcel">تصدير إلى إكسل - Excel</text>
+		<text name="EmailReport">تقرير البريد الإلكتروني</text>
+		<text name="ReportPreview">معاينة التقرير</text>
+		<text name="GeneratingReport">جارٍ إنشاء تقريرك...</text>
+		<text name="PleaseWaitCompileData">يرجى الانتظار أثناء تجميع البيانات</text>
+		<text name="NoReportGenerated">لم يتم إنشاء أي تقرير</text>
+		<text name="ConfigureReportOptions">قم بتكوين خيارات التقرير أعلاه ثم انقر على "إنشاء التقرير"</text>
+		<text name="GeneratedOn">تم الإنشاء في:</text>
+		<text name="SavedReportTemplates">قوالب التقارير المحفوظة</text>
+		<text name="NoSavedTemplates">لا توجد قوالب محفوظة بعد. قم بتكوين التقرير وحفظه لإنشاء قالب.</text>
+		<text name="GenerateKPI">إنشاء مؤشرات الأداء الرئيسية</text>
+		<text name="ThereIsNothing">لا يوجد شيء</text>
+		<text name="DraftDocuments">المستندات المسودة</text>
+		<text name="MasterDocumentsList">قائمة المستندات الرئيسية</text>
 	</texts>
 </localizationDictionary>

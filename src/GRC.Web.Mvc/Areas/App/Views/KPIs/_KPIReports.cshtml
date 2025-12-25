@@ -7,7 +7,7 @@
     <div class="panel panel-default mb-4" data-panel-color data-panel-sortable data-panel-collapsed data-panel-fullscreen data-panel-close data-panel-locked data-panel-refresh data-panel-reset>
         <div class="panel-hdr bg-primary-600 text-white">
             <h2 class="panel-title">
-                <i class="fal fa-chart-bar mr-2"></i>KPI Report Builder
+                <i class="fal fa-chart-bar mr-2"></i>@L("KPIReportBuilder")
             </h2>
           @*   <div class="panel-toolbar">
                 <button class="btn btn-panel" data-action="panel-collapse" data-toggle="tooltip" title="Collapse"><i class="fal fa-minus"></i></button>
@@ -19,22 +19,22 @@
                 <div class="row">
                     @* Report Type Selection *@
                     <div class="col-md-12 mb-3">
-                        <h5 class="text-primary"><i class="fal fa-file-chart-line mr-2 mb-2"></i>Select Report Type</h5>
+                        <h5 class="text-primary"><i class="fal fa-file-chart-line mr-2 mb-2"></i>@L("SelectReportType")</h5>
                         <div class="btn-group btn-group-toggle" data-toggle="buttons">
                             <label class="btn btn-outline-primary active">
-                                <input type="radio" name="reportType" value="summary" checked> Summary Report
+                                <input type="radio" name="reportType" value="summary" checked> @L("SummaryReport")
                             </label>
                             <label class="btn btn-outline-primary">
-                                <input type="radio" name="reportType" value="trend"> Trend Analysis
+                                <input type="radio" name="reportType" value="trend"> @L("TrendAnalysis")
                             </label>
                             <label class="btn btn-outline-primary">
-                                <input type="radio" name="reportType" value="comparison"> KPI Comparison
+                                <input type="radio" name="reportType" value="comparison"> @L("KPIComparison")
                             </label>
                             <label class="btn btn-outline-primary">
-                                <input type="radio" name="reportType" value="performance"> Performance Report
+                                <input type="radio" name="reportType" value="performance"> @L("PerformanceReport")
                             </label>
                             <label class="btn btn-outline-primary">
-                                <input type="radio" name="reportType" value="detailed"> Detailed Data
+                                <input type="radio" name="reportType" value="detailed"> @L("DetailedData")
                             </label>
                         </div>
                     </div>
@@ -47,13 +47,13 @@
                     <div class="col-md-6">
                         <div class="form-group">
                             <label class="form-label font-weight-bold">
-                                <i class="fal fa-tachometer-alt mr-1"></i>Select KPIs
+                                <i class="fal fa-tachometer-alt mr-1"></i> @L("SelectKPIs")
                                 <span class="text-danger">*</span>
                             </label>
                             <select id="ReportKPISelector" class="form-control" multiple="multiple" data-placeholder="Select one or more KPIs">
                                 @* Will be populated dynamically *@
                             </select>
-                            <small class="form-text text-muted">Select multiple KPIs for comparison reports</small>
+                            <small class="form-text text-muted">@L("SelectMultipleKPIs")</small>
                         </div>
                     </div>
 
@@ -61,7 +61,7 @@
                     <div class="col-md-6">
                         <div class="form-group">
                             <label class="form-label font-weight-bold">
-                                <i class="fal fa-calendar-alt mr-1"></i>Date Range
+                                <i class="fal fa-calendar-alt mr-1"></i>@L("DateRange")
                                 <span class="text-danger">*</span>
                             </label>
                             <div class="input-group">
@@ -72,7 +72,7 @@
                                     </button>
                                 </div>
                             </div>
-                            <small class="form-text text-muted">Or select predefined period below</small>
+                            <small class="form-text text-muted">@L("OrSelectPredefinedPeriod")</small>
                         </div>
                     </div>
                 </div>
@@ -82,24 +82,24 @@
                     <div class="col-md-6">
                         <div class="form-group">
                             <label class="form-label font-weight-bold">
-                                <i class="fal fa-clock mr-1"></i>Quick Date Range
+                                <i class="fal fa-clock mr-1"></i>@L("QuickDateRange")
                             </label>
                             <select id="QuickDateRange" class="form-control">
-                                <option value="">Custom (use date picker above)</option>
-                                <option value="today">Today</option>
-                                <option value="yesterday">Yesterday</option>
-                                <option value="thisWeek">This Week</option>
-                                <option value="lastWeek">Last Week</option>
-                                <option value="thisMonth" selected>This Month</option>
-                                <option value="lastMonth">Last Month</option>
-                                <option value="thisQuarter">This Quarter</option>
-                                <option value="lastQuarter">Last Quarter</option>
-                                <option value="thisYear">This Year</option>
-                                <option value="lastYear">Last Year</option>
-                                <option value="last7Days">Last 7 Days</option>
-                                <option value="last30Days">Last 30 Days</option>
-                                <option value="last90Days">Last 90 Days</option>
-                                <option value="last12Months">Last 12 Months</option>
+                                <option value="">@L("CustomDatePicker")</option>
+                                <option value="today">@L("Today")</option>
+                                <option value="yesterday">@L("Yesterday")</option>
+                                <option value="thisWeek">@L("ThisWeek")</option>
+                                <option value="lastWeek">@L("LastWeek")</option>
+                                <option value="thisMonth" selected>@L("ThisMonth")</option>
+                                <option value="lastMonth">@L("LastMonth")</option>
+                                <option value="thisQuarter">@L("ThisQuarter")</option>
+                                <option value="lastQuarter">@L("LastQuarter")</option>
+                                <option value="thisYear">@L("ThisYear")</option>
+                                <option value="lastYear">@L("LastYear")</option>
+                                <option value="last7Days">@L("Last7Days")</option>
+                                <option value="last30Days">@L("Last30Days")</option>
+                                <option value="last90Days">@L("Last90Days")</option>
+                                <option value="last12Months">@L("Last12Months")</option>
                             </select>
                         </div>
                     </div>
@@ -108,14 +108,14 @@
                     <div class="col-md-6">
                         <div class="form-group">
                             <label class="form-label font-weight-bold">
-                                <i class="fal fa-layer-group mr-1"></i>Group By
+                                <i class="fal fa-layer-group mr-1"></i>@L("GroupBy")
                             </label>
                             <select id="ReportFrequency" class="form-control">
-                                <option value="Daily">Daily</option>
-                                <option value="Weekly">Weekly</option>
-                                <option value="Monthly" selected>Monthly</option>
-                                <option value="Quarterly">Quarterly</option>
-                                <option value="Yearly">Yearly</option>
+                                <option value="Daily">@L("Daily")</option>
+                                <option value="Weekly">@L("Weekly")</option>
+                                <option value="Monthly" selected>@L("Monthly")</option>
+                                <option value="Quarterly">@L("Quarterly")</option>
+                                <option value="Yearly">@L("Yearly")</option>
                             </select>
                         </div>
                     </div>
@@ -126,7 +126,7 @@
                     <div class="col-md-6">
                         <div class="form-group">
                             <label class="form-label font-weight-bold">
-                                <i class="fal fa-sitemap mr-1"></i>Department/Organization Unit
+                                <i class="fal fa-sitemap mr-1"></i>@L("DepartmentOrganizationUnit")
                             </label>
                             <select id="ReportDepartment" class="form-control">
                                 <option value="">All Departments</option>
@@ -139,10 +139,10 @@
                     <div class="col-md-6">
                         <div class="form-group">
                             <label class="form-label font-weight-bold">
-                                <i class="fal fa-tags mr-1"></i>KPI Category
+                                <i class="fal fa-tags mr-1"></i>@L("KpiCategory")
                             </label>
                             <select id="ReportCategory" class="form-control">
-                                <option value="">All Categories</option>
+                                <option value="">@L("AllCategories")</option>
                                 @* Will be populated dynamically *@
                             </select>
                         </div>
@@ -153,23 +153,23 @@
                     @* Visualization Options *@
                     <div class="col-md-12">
                         <label class="form-label font-weight-bold">
-                            <i class="fal fa-chart-line mr-1"></i>Include Visualizations
+                            <i class="fal fa-chart-line mr-1"></i>@L("IncludeVisualizations")
                         </label>
                         <div class="custom-control custom-checkbox custom-control-inline">
                             <input type="checkbox" class="custom-control-input" id="IncludeCharts" checked>
-                            <label class="custom-control-label" for="IncludeCharts">Charts & Graphs</label>
+                            <label class="custom-control-label" for="IncludeCharts">@L("ChartsAndGraphs")</label>
                         </div>
                         <div class="custom-control custom-checkbox custom-control-inline">
                             <input type="checkbox" class="custom-control-input" id="IncludeTables" checked>
-                            <label class="custom-control-label" for="IncludeTables">Data Tables</label>
+                            <label class="custom-control-label" for="IncludeTables">@L("DataTables")</label>
                         </div>
                         <div class="custom-control custom-checkbox custom-control-inline">
                             <input type="checkbox" class="custom-control-input" id="IncludeTargets" checked>
-                            <label class="custom-control-label" for="IncludeTargets">Target Lines</label>
+                            <label class="custom-control-label" for="IncludeTargets">@L("TargetLines")</label>
                         </div>
                         <div class="custom-control custom-checkbox custom-control-inline">
                             <input type="checkbox" class="custom-control-input" id="IncludeRAG">
-                            <label class="custom-control-label" for="IncludeRAG">RAG Status</label>
+                            <label class="custom-control-label" for="IncludeRAG">@L("RAGStatus")</label>
                         </div>
                     </div>
                 </div>
@@ -180,16 +180,16 @@
                 <div class="row">
                     <div class="col-md-12 text-center">
                         <button type="button" id="GenerateReportBtn" class="btn btn-primary btn-sm waves-effect waves-themed">
-                            <i class="fal fa-play-circle mr-2"></i>Generate Report
+                            <i class="fal fa-play-circle mr-2"></i> @L("GenerateReport")
                         </button>
                         <button type="button" id="ExportReportPDFBtn" class="btn btn-danger btn-sm ml-2 waves-effect waves-themed">
-                            <i class="fal fa-file-pdf mr-2"></i>Export to PDF
+                            <i class="fal fa-file-pdf mr-2"></i>@L("ExportToPDF")
                         </button>
                         <button type="button" id="ExportReportExcelBtn" class="btn btn-success btn-sm ml-2 waves-effect waves-themed">
-                            <i class="fal fa-file-excel mr-2"></i>Export to Excel
+                            <i class="fal fa-file-excel mr-2"></i>@L("ExportToExcel")
                         </button>
                         <button type="button" id="EmailReportBtn" class="btn btn-secondary btn-sm ml-2 waves-effect waves-themed">
-                            <i class="fal fa-envelope mr-2"></i>Email Report
+                            <i class="fal fa-envelope mr-2"></i> @L("EmailReport")
                         </button>
                     </div>
                 </div>
@@ -202,7 +202,7 @@
     <div class="panel panel-default" data-panel-color data-panel-sortable data-panel-collapsed data-panel-fullscreen data-panel-close data-panel-locked data-panel-refresh data-panel-reset>
         <div class="panel-hdr bg-success-600 text-white">
             <h2 class="panel-title">
-                <i class="fal fa-file-chart-column mr-2"></i>Report Preview
+                <i class="fal fa-file-chart-column mr-2"></i> @L("ReportPreview")
             </h2>
            @*  <div class="panel-toolbar">
                 <button class="btn btn-panel" data-action="panel-fullscreen" data-toggle="tooltip" title="Fullscreen"><i class="fal fa-expand"></i></button>
@@ -215,15 +215,15 @@
                 @* Loading State *@
                 <div id="ReportLoadingState" class="text-center p-5" style="display:none;">
                     <i class="fal fa-spinner fa-spin fa-3x text-primary mb-3"></i>
-                    <h4 class="text-muted">Generating your report...</h4>
-                    <p class="text-muted">Please wait while we compile the data</p>
+                    <h4 class="text-muted">@L("GeneratingReport")</h4>
+                    <p class="text-muted">@L("PleaseWaitCompileData")</p>
                 </div>
 
                 @* Empty State *@
                 <div id="ReportEmptyState" class="text-center p-5">
                     <i class="fal fa-file-chart-line fa-5x text-muted mb-3"></i>
-                    <h3 class="text-muted">No Report Generated</h3>
-                    <p class="text-muted">Configure your report options above and click "Generate Report"</p>
+                    <h3 class="text-muted">@L("NoReportGenerated")</h3>
+                    <p class="text-muted">@L("ConfigureReportOptions")</p>
                 </div>
 
                 @* Report Content Container *@
@@ -233,8 +233,8 @@
                     <div id="ReportHeader" class="mb-4 p-4 bg-light border-left border-primary border-4">
                         <div class="row">
                             <div class="col-md-8">
-                                <h2 id="ReportTitle" class="mb-1">KPI Report</h2>
-                                <p id="ReportSubtitle" class="text-muted mb-0">Generated on <span id="ReportDate"></span></p>
+                                <h2 id="ReportTitle" class="mb-1">@L("KPIReport")</h2>
+                                <p id="ReportSubtitle" class="text-muted mb-0">@L("GeneratedOn") <span id="ReportDate"></span></p>
                             </div>
                             <div class="col-md-4 text-right">
                                 <span id="ReportBadge" class="badge badge-primary badge-pill p-2">
@@ -269,7 +269,7 @@
     <div class="panel panel-default mt-4" data-panel-color data-panel-sortable data-panel-collapsed data-panel-fullscreen data-panel-close data-panel-locked data-panel-refresh data-panel-reset>
         <div class="panel-hdr bg-info-600 text-white">
             <h2 class="panel-title">
-                <i class="fal fa-bookmark mr-2"></i>Saved Report Templates
+                <i class="fal fa-bookmark mr-2"></i>@L("SavedReportTemplates")
             </h2>
             @* <div class="panel-toolbar">
                 <button id="SaveCurrentReportBtn" class="btn btn-sm btn-light waves-effect waves-themed" data-toggle="tooltip" title="Save Current Configuration">
@@ -281,7 +281,7 @@
             <div class="panel-content">
                 <div id="SavedReportsContainer">
                     <p class="text-muted text-center p-3">
-                        <i class="fal fa-inbox mr-2"></i>No saved templates yet. Configure and save a report to create a template.
+                        <i class="fal fa-inbox mr-2"></i> @L("NoSavedTemplates")
                     </p>
                 </div>
             </div>
