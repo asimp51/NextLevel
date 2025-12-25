@@ -478,23 +478,21 @@
                 <span class="mr-2">
                     @L("CreatedBy"):
                 </span>
-                @if (Model.AuditQuestion?.CreatedBy != null)
+                @if (Model.AuditQuestion?.CreatorUserId != null)
                 {
-                    var creatorProfilePicture = "/Profile/GetProfilePictureByUser?userId=" + Model.AuditQuestion.CreatedBy;
+                    var creatorProfilePicture = "/Profile/GetProfilePictureByUser?userId=" + Model.AuditQuestion.CreatorUserId;
                     <img src="@creatorProfilePicture" alt="creator" class="profile-image-sm rounded-circle" />
-                    <span class="ml-2">@Model.AuditQuestion.CreatedByName</span>
-                    <span class="ml-2 text-muted">@Model.AuditQuestion.CreatedOn?.ToString("dd MMM yyyy HH:mm")</span>
+                    <span class="ml-2 text-muted">@Model.AuditQuestion.CreationTime.ToString("dd MMM yyyy HH:mm")</span>
                 }
 
                 <span class="ml-auto mr-2">
                     @L("LastModifiedBy"):
                 </span>
-                @if (Model.AuditQuestion?.LastModifiedBy != null)
+                @if (Model.AuditQuestion?.LastModifierUserId != null)
                 {
-                    var modifierProfilePicture = "/Profile/GetProfilePictureByUser?userId=" + Model.AuditQuestion.LastModifiedBy;
+                    var modifierProfilePicture = "/Profile/GetProfilePictureByUser?userId=" + Model.AuditQuestion.LastModifierUserId;
                     <img src="@modifierProfilePicture" alt="modifier" class="profile-image-sm rounded-circle" />
-                    <span class="ml-2">@Model.AuditQuestion.LastModifiedByName</span>
-                    <span class="ml-2 text-muted">@Model.AuditQuestion.LastModifiedOn?.ToString("dd MMM yyyy HH:mm")</span>
+                    <span class="ml-2 text-muted">@Model.AuditQuestion.LastModificationTime?.ToString("dd MMM yyyy HH:mm")</span>
                 }
             </div>
         </div>

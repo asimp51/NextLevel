@@ -229,13 +229,13 @@ namespace GRC.InternalAudit
 
             try
             {
-                // JSON is now just an array of Clauses (no wrapper object)
-                var clauses = Newtonsoft.Json.JsonConvert.DeserializeObject<List<Clause>>(jsonData);
+                // JSON is now just an array of Masters (MastersDto contains QuesDto with audit trail)
+                var masters = Newtonsoft.Json.JsonConvert.DeserializeObject<List<GRC.InternalAudit.Dtos.MastersDto>>(jsonData);
 
                 // Single pass to find question and count answers
                 // Use GUID if provided, otherwise fall back to numeric index
                 var (currentQuestion, totalQuestions, answeredCount, foundSubClauseGuid) =
-                    FindClauseQuestionAndCountAnswers(clauses, subClauseId, pageNumber, subClauseGuid);
+                    FindClauseQuestionAndCountAnswers(masters, subClauseId, pageNumber, subClauseGuid);
 
                 if (currentQuestion == null)
                     return output;
@@ -243,15 +243,15 @@ namespace GRC.InternalAudit
                 output.ChecklistQuestion = new CreateOrEditChecklistQuestionDto
                 {
                     Id = pageNumber,
-                    Question = currentQuestion.QuestionText,
+                    Question = currentQuestion.Question,
                     ChecklistSubClauseId = subClauseId,
                     IsClauseQuestion = true
                 };
 
                 // Use guid if available, fallback to numeric id as string if guid is null/empty
-                string questionGuid = !string.IsNullOrEmpty(currentQuestion.Id)
-                    ? currentQuestion.Id
-                    : currentQuestion.NumericId?.ToString() ?? "";
+                string questionGuid = !string.IsNullOrEmpty(currentQuestion.QuestionGuid)
+                    ? currentQuestion.QuestionGuid
+                    : currentQuestion.QId.ToString() ?? "";
 
                 output.AuditQuestion = new CreateOrEditAuditQuestionDto
                 {
@@ -261,7 +261,12 @@ namespace GRC.InternalAudit
                     FindingId = currentQuestion.FindingId,
                     Description = currentQuestion.Description,
                     FilePath = currentQuestion.FilePath,
-                    ReportFinding = currentQuestion.ReportFinding
+                    ReportFinding = currentQuestion.ReportFinding,
+                    // Map audit trail from JSON
+                    CreatorUserId = currentQuestion.CreatedBy,
+                    CreationTime = currentQuestion.CreatedOn ?? DateTime.MinValue,
+                    LastModifierUserId = currentQuestion.LastModifiedBy,
+                    LastModificationTime = currentQuestion.LastModifiedOn
                 };
 
                 // Set pagination and progress info
@@ -278,21 +283,25 @@ namespace GRC.InternalAudit
             return output;
         }
 
-        private (Question currentQuestion, int totalQuestions, int answeredCount, string subClauseGuid)
-            FindClauseQuestionAndCountAnswers(List<Clause> clauses, int subClauseId, int pageNumber, string targetSubClauseGuid = null)
+        private (GRC.InternalAudit.Dtos.QuesDto currentQuestion, int totalQuestions, int answeredCount, string subClauseGuid)
+            FindClauseQuestionAndCountAnswers(List<GRC.InternalAudit.Dtos.MastersDto> masters, int subClauseId, int pageNumber, string targetSubClauseGuid = null)
         {
-            Question currentQuestion = null;
+            GRC.InternalAudit.Dtos.QuesDto currentQuestion = null;
             int totalQuestions = 0;
             int answeredCount = 0;
             string subClauseGuid = null;
             int currentSubClauseIndex = 0;
 
             // First, find the target subclause and question
-            foreach (var clause in clauses)
+            foreach (var master in masters)
             {
-                foreach (var subClause in clause.SubClauses)
+                if (master.Clauses == null) continue;
+
+                foreach (var clause in master.Clauses)
                 {
-                    var selectedQuestions = subClause.Questions.Where(q => q.IsClauseSelected).ToList();
+                    if (clause.Questions == null) continue;
+
+                    var selectedQuestions = clause.Questions.Where(q => q.IsClauseSelected == true).ToList();
 
                     if (!selectedQuestions.Any())
                         continue;
@@ -301,13 +310,13 @@ namespace GRC.InternalAudit
 
                     // Match by GUID if provided (for JSON-based), otherwise by numeric index (for backward compatibility)
                     bool isMatch = !string.IsNullOrEmpty(targetSubClauseGuid)
-                        ? subClause.Id == targetSubClauseGuid
+                        ? clause.ClauseGuid == targetSubClauseGuid
                         : currentSubClauseIndex == subClauseId;
 
                     if (isMatch)
                     {
                         totalQuestions = selectedQuestions.Count;
-                        subClauseGuid = subClause.Id;
+                        subClauseGuid = clause.ClauseGuid;
 
                         if (pageNumber > 0 && pageNumber <= totalQuestions)
                         {
@@ -608,6 +617,12 @@ namespace GRC.InternalAudit
                 string filePath = currentQuestion.FilePath;
                 bool reportFinding = currentQuestion.ReportFinding;
 
+                // Extract audit trail data
+                long? createdBy = currentQuestion.CreatedBy;
+                DateTime? createdOn = currentQuestion.CreatedOn;
+                long? lastModifiedBy = currentQuestion.LastModifiedBy;
+                DateTime? lastModifiedOn = currentQuestion.LastModifiedOn;
+
                 // Build output
                 output.ChecklistQuestion = new CreateOrEditChecklistQuestionDto
                 {
@@ -626,7 +641,12 @@ namespace GRC.InternalAudit
                     FindingId = findingId,
                     Description = description,
                     FilePath = filePath,
-                    ReportFinding = reportFinding
+                    ReportFinding = reportFinding,
+                    // Map audit trail from JSON
+                    CreatorUserId = createdBy,
+                    CreationTime = createdOn ?? DateTime.MinValue,
+                    LastModifierUserId = lastModifiedBy,
+                    LastModificationTime = lastModifiedOn
                 };
 
                 // Set pagination and progress info

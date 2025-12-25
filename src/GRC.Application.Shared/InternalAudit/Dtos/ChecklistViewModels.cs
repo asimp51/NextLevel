@@ -96,7 +96,7 @@ namespace GRC.InternalAudit.Dtos
         [JsonProperty("resolutionType", NullValueHandling = NullValueHandling.Ignore)]
         public string ResolutionType { get; set; } // "Accepted", "Rejected"
 
-        // Audit Trail Fields
+        // Audit Trail Fields (for JSON-based checklists - question level tracking)
         [JsonProperty("createdBy", NullValueHandling = NullValueHandling.Ignore)]
         public long? CreatedBy { get; set; } // User ID who created/answered this question
 

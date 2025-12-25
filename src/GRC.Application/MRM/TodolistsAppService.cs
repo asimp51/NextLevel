@@ -1497,9 +1497,9 @@ namespace GRC.MRM
                     await _projectFileRepository.UpdateAsync(documentManagement);
 
                     var pfw = await _projectFileWorkflowRepository.FirstOrDefaultAsync(c => c.ProjectFileId == documentManagement.Id && c.UserId == AbpSession.UserId);
-                    pfw.Usability = input.Usability;
-                    pfw.Purpose = input.Purpose;
-                    pfw.Practicality = input.Practicality;
+                    pfw.Usability = input.Usability ?? 0;
+                    pfw.Purpose = input.Purpose ?? 0;
+                    pfw.Practicality = input.Practicality ?? 0;
                     await _projectFileWorkflowRepository.UpdateAsync(pfw);
                 }
             }
