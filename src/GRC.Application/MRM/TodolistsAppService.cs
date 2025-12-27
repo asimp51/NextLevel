@@ -1425,7 +1425,7 @@ namespace GRC.MRM
         {
             var todolist = await _todolistRepository.FirstOrDefaultAsync((int)input.Id);
 
-            if (input.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.Checklist)
+            if (todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.Checklist)
             {
                 var user = await UserManager.GetUserByIdAsync(todolist.CreatorUserId.Value);
 
