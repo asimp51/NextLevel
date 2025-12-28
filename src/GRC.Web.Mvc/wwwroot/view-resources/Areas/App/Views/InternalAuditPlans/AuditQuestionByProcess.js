@@ -253,6 +253,10 @@
                         var tabActivityName = $tab.data('department-name');
 
                         if (tabActivityName === item.activityName && item.riskCount > 0) {
+                            // Get department data from tab
+                            var tabDepartmentId = $tab.data('department-id');
+                            var tabDepartmentName = $tab.data('department-name');
+
                             // Add warning icon with count badge and dependency icon
                             var iconHtml = ' <i class="fas fa-exclamation-triangle text-danger risk-icon" ' +
                                          'data-activity-id="' + item.activityId + '" ' +
@@ -260,9 +264,9 @@
                                          'style="cursor: pointer; margin-left: 5px;" ' +
                                          'title="Click to view ' + item.riskCount + ' risk(s)"></i> ' +
                                 '<span class="badge1 border border-dark text-dark" style="float: inline-end;">' + item.riskCount + '</span>' +
-                                ' <i class="fas fa-project-diagram text-primary dependency-icon" ' +
-                                'data-activity-id="' + item.activityId + '" ' +
-                                'data-activity-name="' + item.activityName + '" ' +
+                                ' <i class="fas fa-link text-primary dependency-icon" ' +
+                                'data-department-id="' + tabDepartmentId + '" ' +
+                                'data-department-name="' + tabDepartmentName + '" ' +
                                 'title="View dependencies" style="cursor: pointer; margin-left: 5px;"></i>';
 
                             $tab.append(iconHtml);
@@ -297,15 +301,22 @@
             e.preventDefault();
             e.stopPropagation();
             e.stopImmediatePropagation();
+            var processId = $(this).data('department-id');
+            var processName = $(this).data('department-name');
 
-            var activityId = $(this).data('activity-id');
-            var activityName = $(this).data('activity-name');
+            console.log('Dependency icon clicked:', { activityId: processId, activityName: processName });
+            _ViewDependencyModal.open({ processId, processName });
 
-            console.log('Dependency icon clicked:', { activityId: activityId, activityName: activityName });
-
+          
             // TODO: Implement dependency modal/functionality here
-            abp.message.info('Dependency functionality - Activity: ' + activityName);
+         //   abp.message.info('Dependency functionality - Department: ' + departmentName);
 
+        });
+
+        var _ViewDependencyModal = new app.XLModalManager({
+            viewUrl: abp.appPath + 'App/BIProcesses/ViewDependencyModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/BIProcesses/_ViewBIProcessModal.js',
+            modalClass: 'ViewBIProcessModal'
         });
         var _openProcessRisksModal = new app.FullScreenModalManager({
             viewUrl: abp.appPath + 'App/RiskHazards/CreateOrEditModal',

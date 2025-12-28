@@ -60,16 +60,16 @@
                     }
                     .dependency-title {
                         color: #333;
-                    //    text-align: center;
+                        text-align: center;
                         margin-bottom: 15px;
                     }
                     .info-panel {
-                      //  margin: 15px auto;
-                    //    padding: 10px;
+                        margin: 15px auto;
+                        padding: 10px;
                         background: #e8f4f8;
                         border-radius: 5px;
                         max-width: 600px;
-                    //    text-align: center;
+                        text-align: center;
                         margin-bottom: 20px;
                     }
                     .node {
@@ -114,7 +114,7 @@
                         border-radius: 5px;
                         background-color: #fff;
                         max-width: 400px;
-                     //   margin-left: auto;
+                        margin-left: auto;
                         margin-right: auto;
                     }
                     .legend-item {
@@ -150,7 +150,7 @@
                         background-color: #9467bd;
                     }
                     .legend-line::after {
-                        content: "â†’";
+                        content: "→";
                         position: absolute;
                         right: -12px;
                         top: -8px;
@@ -184,8 +184,8 @@
 
                     <div class="info-panel">
                         <strong>How to read:</strong>
-                        <span style="color: #1f77b4">Blue arrows (â†’)</span> show UPSTREAM dependencies.
-                        <span style="color: #d62728">Red arrows (â†’)</span> show DOWNSTREAM dependencies.
+                        <span style="color: #1f77b4">Blue arrows (→)</span> show UPSTREAM dependencies.
+                        <span style="color: #d62728">Red arrows (→)</span> show DOWNSTREAM dependencies.
                         <span style="color: #9467bd">Purple dashed arrows</span> show external supplier relationships.
                     </div>
 
