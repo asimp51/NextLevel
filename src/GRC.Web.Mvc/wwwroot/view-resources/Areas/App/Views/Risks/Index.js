@@ -35,6 +35,7 @@
         });
         var _viewDashboard = new app.FullScreenModalManager({
             viewUrl: abp.appPath + 'App/Risks/Dashbaord',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Risks/_RiskDashboardModal.js',
             modalClass: 'ViewDashboard'
         });
 
@@ -48,7 +49,7 @@
             modalClass: 'SendEmailModal'
         });
         abp.event.on('app.SendEmail', function () {
-            debugger
+            r
             _sendEmailModal.open();
         });
         $(document).on('click', '.rpt', function () {
@@ -57,7 +58,7 @@
         });
 
         $(document).on('click focus', '#RiskList td .AIbutton', function (e) {
-            debugger;
+
             //   abp.ui.setBusy();
             var id = this.id;
             var rowId = this.dataset.row;
@@ -66,7 +67,7 @@
             var inherent = $("#i" + id).text();
             var residual = $("#r" + id).text();
             var trend = $("#t" + id + "> i").attr("class");
-            var control = $("#c" + id + "> div:nth-child(1)").text();
+            var control = $("#c" + id + " span").text();;
             var task = $("#t" + id + "> span").text();
 
             _viewRiskSummaryModal.open({ Activity: activity, Hazard: hazard, Rating: residual });
@@ -85,7 +86,7 @@
         function startEventSource(activity, hazard, inherent, residual, trend, control, task) {
             var source = new EventSource(abp.appPath + "App/Risks/GetSummary?Activity=" + activity + "&Hazard=" + hazard + "&Inherent=" + inherent + "&Residual=" + residual + "&Trend=" + trend + "&Control=" + control + "&Task=" + task);
             source.onmessage = function (event) {
-                debugger;
+
                 if (event.data == "lengthC" || event.data == 'lengthC' || event.data == "stopC" || event.data == 'stopC') {
                     source.close(); // stop retry  
                 }
@@ -149,97 +150,9 @@
             "fnCreatedRow": function (nRow, aData, iDataIndex) {
                 $(nRow).attr('id', "Ri" + aData.risk.id);
             },
-            //dom:
-            //    /*	--- Layout Structure 
-            //        --- Options
-            //        l	-	length changing input control
-            //        f	-	filtering input
-            //        t	-	The table!
-            //        i	-	Table information summary
-            //        p	-	pagination control
-            //        r	-	processing display element
-            //        B	-	buttons
-            //        R	-	ColReorder
-            //        S	-	Select
 
-            //        --- Markup
-            //        < and >				- div element
-            //        <"class" and >		- div with a class
-            //        <"#id" and >		- div with an ID
-            //        <"#id.class" and >	- div with an ID and a class
-
-            //        --- Further reading
-            //        https://datatables.net/reference/option/dom
-            //        --------------------------------------
-            //     */
-            //    "<'row mb-3'<'col-sm-12 col-md-6 d-flex align-items-center justify-content-start'f><'col-sm-12 col-md-6 d-flex align-items-center justify-content-end'B>>" +
-            //    "<'row'<'col-sm-12'tr>>" +
-            //    "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
-            //buttons: [
-            //    //{
-            //    //    text: app.localize('CreateNewDocument'),
-            //    //    titleAttr: app.localize('CreateNewDocument'),
-            //    //    className: 'btn btn-success btn-sm mr-1 create'
-            //    //},
-            //    {
-            //        extend: 'colvis',
-            //        text: 'Column Visibility',
-            //        titleAttr: 'Col visibility',
-            //        className: 'btn-outline-default'
-            //    },
-            //    {
-            //        extend: 'pdfHtml5',
-            //        text: 'PDF',
-            //        titleAttr: 'Generate PDF',
-            //        className: 'btn-outline-danger btn-sm mr-1'
-            //    },
-            //    {
-            //        extend: 'excelHtml5',
-            //        text: 'Excel',
-            //        titleAttr: 'Generate Excel',
-            //        className: 'btn-outline-success btn-sm mr-1'
-            //    },
-            //    //{
-            //    //    extend: 'csvHtml5',
-            //    //    text: 'CSV',
-            //    //    titleAttr: 'Generate CSV',
-            //    //    className: 'btn-outline-primary btn-sm mr-1'
-            //    //},
-            //    //{
-            //    //    extend: 'copyHtml5',
-            //    //    text: 'Copy',
-            //    //    titleAttr: 'Copy to clipboard',
-            //    //    className: 'btn-outline-primary btn-sm mr-1'
-            //    //},
-            //    {
-            //        extend: 'print',
-            //        text: 'Print',
-            //        titleAttr: 'Print Table',
-            //        className: 'btn-outline-primary btn-sm'
-            //    }
-
-            //],
             columnDefs: [
-                //                {
-                //                    targets: 5,
-                //                    title: 'Actions',
-                //                    orderable: false,
-                //                    render: function (data, type, full, meta) {
 
-                //                        return `
-                //                            <div class='d-flex'>
-                //                            <a href='javascript:void(0);' class='btn btn-sm  btn-icon btn-inline-block mr-1 deletedata' title='Delete Record' data-id="${full.risk.id}">
-                //                                 <i class=\"fal fa-trash\"></i>
-                //                             </a>
-                //                            <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' href='/App/Risks/CreateOrEdit/${full.risk.id}' title='Go to Risk'>
-                //                                 <i class=\"fal fa-edit\"></i>
-                //                            </a>
-                //<a class="btn btn-sm btn-icon btn-inline-block mr-1 rpt" href="#"  id="${full.risk.id}"   title="Print"><span><i class="fal fa-print"></i></span></a>
-
-                //                        </div>`;
-
-                //                    }
-                //                },
 
                 {
                     // width: 120,
@@ -269,7 +182,7 @@
                             {
                                 text: app.localize('Report'),
                                 action: function (data) {
-                                    debugger
+
                                     window.open("/App/Risks/Report/" + data.record.risk.id, '_blank');
 
                                     //   _viewRiskModal.open({ Id: data.record.risk.id });
@@ -288,7 +201,7 @@
                             {
                                 text: app.localize('HeatMap'),
                                 action: function (data) {
-                                    debugger;
+                                    ;
                                     _viewHeatMapModal.open({ RiskId: data.record.risk.id, RiskCode: data.record.risk.autoCode, RiskMatrixToolId: data.record.risk.riskMatrixToolId });
 
                                 },
@@ -304,15 +217,23 @@
                                 },
                                 iconStyle: "fas fa-file-alt pr-2"
                             },
+                            //{
+                            //    text: app.localize('Dashboard'),
+                            //    //visible: function () {
+                            //    //    return _permissions.delete;
+                            //    //},
+                            //    action: function (data) {
+                            //        _viewDashboard.open({ Id: data.record.risk.id });
+                            //    },
+                            //    iconStyle: "fas fa-window-restore pr-2"
+                            //},
                             {
-                                text: app.localize('Dashboard'),
-                                //visible: function () {
-                                //    return _permissions.delete;
-                                //},
+                                text: 'Risk Detail Dashboard',
                                 action: function (data) {
                                     _viewDashboard.open({ Id: data.record.risk.id });
+                                    //  window.location.href = '/App/Risks/RiskDetailDashboard?id=' + data.record.risk.id;
                                 },
-                                iconStyle: "fas fa-window-restore pr-2"
+                                iconStyle: "fas fa-chart-line pr-2"
                             },
                             {
                                 text: app.localize('Delete'),
@@ -506,7 +427,7 @@
         });
 
         $('#searchRisk').click(function () {
-            debugger;
+            ;
             dataTable.ajax.reload();
         });
 
@@ -537,13 +458,13 @@
         });
 
         function format(rowData) {
-            debugger;
+            ;
             var id = rowData.risk.id;
 
             $("#riskMatrixToolId").val(rowData.risk.riskMatrixToolId);
             $("#MasterRecordId").val(id);
             var record;
-            debugger
+
             var div = $('<div/>')
                 .addClass('loading')
                 .text('Loading...');
@@ -586,9 +507,9 @@
                     $row.append($("<td/>", {
                         id: "h" + hazard.id,
                         "data-rId": hazard.id
-                    }).html(hazard.description + ' <span style="font-size: 1em; color: #f10909; display: none" id="RS' + hazard.id + '"><i class="fas fa-flag"></i></span>'));
+                    }).html(hazard.description + ' <span style="font-size: 1em; color: #f10909; display: none" id="RS' + hazard.id + '"><img width="20px" src="/Images/exclamation-mark.png"/></span>'));
 
-                    var controlCount = hazard.riskControls.length + hazard.riskMitigations.length;
+                    var controlCount = (hazard.riskControlCount ? hazard.riskControlCount : 0) + (hazard.riskMitigationCount ? hazard.riskMitigationCount : 0);
                     var $controlTd = $("<td/>", {
                         align: "center",
                         class: "demo",
@@ -640,12 +561,38 @@
 
                     var ctrlScore = 0;
                     var TotalctrlScore = 0;
-                    var TaskCount = hazard.todolists == null ? 0 : hazard.todolists.length;
-                    var progress = hazard.progress == null ? 0 : hazard.progress;
+                    ;
+                    var TaskCount = hazard.todolistCount == 0 ? 0 : hazard.todolistCount;
 
+                    // Control Effectiveness (stored in fileExtension field)
+                    var effectiveness = hazard.fileExtension || 0;
+                    var effectivenessText = '';
+                    var effectivenessClass = '';
+
+                    switch (effectiveness) {
+                        case 'Strong':
+                            effectivenessText = 'Strong';
+                            effectivenessClass = 'badge-success';
+                            break;
+                        case 'Moderate':
+                            effectivenessText = 'Moderate';
+                            effectivenessClass = 'badge-warning';
+                            break;
+                        case 'Weak':
+                            effectivenessText = 'Weak';
+                            effectivenessClass = 'badge-orange';
+                            break;
+                        case 'Ineffective':
+                            effectivenessText = 'Ineffective';
+                            effectivenessClass = 'badge-danger';
+                            break;
+                        default:
+                            effectivenessText = 'Not Evaluated';
+                            effectivenessClass = 'badge-secondary';
+                    }
                     $row.append($("<td/>", {
                         id: "c" + hazard.id
-                    }).html('<div class="progress progress-md"><div class="progress-bar ' + (progress <= 33 ? "bg-danger" : (progress <= 66 && progress > 33) ? "bg-warning" : "bg-success") + '" role="progressbar" style="width:' + progress + '%;" aria-valuenow="' + progress + '" aria-valuemin="0" aria-valuemax="100">' + progress + '%</div></div>'));
+                    }).html('<span class="badge1 ' + effectivenessClass + '" style="white-space: nowrap; padding: 0.4rem 0.6rem;">' + effectivenessText + '</span>'));
 
                     $row.append($("<td/>", {
                         id: "t" + hazard.id
@@ -654,8 +601,8 @@
                     if (TaskCount > 0) {
                         $row.find("#RS" + hazard.id).css("display", "inline");
                     }
-                    if (hazard.riskControls.length > 0) {
-                        debugger
+                    if (hazard.riskControlCount && hazard.riskControlCount > 0) {
+
                         if (abp.features.isEnabled("App.AIFeature")) {
                             $row.append($("<td/>").html('<a href="#" data-row="' + j + '" id="' + hazard.id + '" class="ml-3 badge1 border border-secondary text-secondary AIbutton"><i class="fas fa-book-reader"></i></a>'));
                         } else {
@@ -676,7 +623,7 @@
             //    async: true,
             //    cache:true,
             //    success: function (data) {
-            //        //debugger
+            //        //
             //        abp.ui.clearBusy();
 
             div.html($table).removeClass('loading');
@@ -743,13 +690,19 @@
         });
         var _createOrEditRModal = new app.FullScreenModalManager({
             viewUrl: abp.appPath + 'App/RiskHazards/CreateOrEditModal',
-            //  scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/RiskHazards/_CreateOrEditModal.js',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/RiskHazards/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditRiskHazardModal'
         });
 
+        //var _createOrEditRModal = new app.FullScreenModalManager({
+        //    viewUrl: abp.appPath + 'App/RiskHazards/GetRiskHazardPartial',
+        //    scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/RiskHazards/_RiskHazard.js',
+        //    modalClass: 'CreateOrEditRiskHazardModal'
+        //});
+
         $(document).on('click focus', '#RiskList tr', function (event) {
             // alert($(this).closest('tr').attr('id'));
-            debugger;
+
             var rId;
             var id = this.id;
             var activity = $(this).data("title");
@@ -817,7 +770,7 @@
 
         $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
             var target = $(e.target).attr("href") // activated tab
-            debugger;
+            r;
 
             if (target == "#tab_default-2") {
                 abp.ui.setBusy();
@@ -829,7 +782,7 @@
                     //  data: { RiskId: id },
                     async: false,
                     success: function (data) {
-                        //debugger
+                        //r
                         abp.ui.clearBusy();
 
                         $("#FullRegister").html("");
@@ -856,7 +809,7 @@
                     data: { IsList: true },
                     async: false,
                     success: function (data) {
-                        //debugger
+                        //r
                         abp.ui.clearBusy();
 
                         $("#SelectedRegister").html("");
@@ -995,7 +948,7 @@
 
 
                         $('#RisksTableRegister tbody').on('click', 'input[type="checkbox"]', function (e) {
-                            debugger;
+                            r;
                             var $row = $(this).closest('tr');
                             // Get row data
                             var data = dataTable.row($row).data();
@@ -1062,7 +1015,7 @@
 
 
                         $('#CreateRiskReport').click(function () {
-                            debugger
+                            r
                             var IdsObj = rows_selected;// $(".riskspec").filter(":checked").map(function () { return this.id });
 
                             $.ajax({
@@ -1072,7 +1025,7 @@
                                 data: { RiskId: IdsObj },
                                 async: false,
                                 success: function (data) {
-                                    //debugger
+                                    //r
                                     abp.ui.clearBusy();
 
                                     $("#SelectedRegister").html("");
@@ -1150,7 +1103,7 @@
                     data: { IsTree: true },
                     async: false,
                     success: function (data) {
-                        //debugger
+                        //r
                         abp.ui.clearBusy();
                         $("#FullRegister").html("");
                         $("#SelectedRegister").html("");
@@ -1203,7 +1156,7 @@
                     //  data: { IsList: true },
                     async: false,
                     success: function (data) {
-                        //debugger
+                        //r
                         abp.ui.clearBusy();
                         $("#FullRegister").html("");
                         $("#SelectedRegister").html("");

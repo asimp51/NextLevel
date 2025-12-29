@@ -579,25 +579,25 @@
                     name: "status",
                     render: function (data, type, full, meta) {
                         if (full.internalAuditSchedule.status == 1) {
-                            return '<h4> <span class="badge  border-info text-info">' + app.localize("New") + '</span></h4>'
+                            return '<span class="badge1 badge-info">' + app.localize("New") + '</span>';
                         }
                         else if (full.internalAuditSchedule.status == 2) {
-                            return '<h4> <span class="badge  border-primary text-primary">' + app.localize("InPlanning") + '</span></h4>'
+                            return '<span class="badge1 badge-primary">' + app.localize("InPlanning") + '</span>';
                         }
                         else if (full.internalAuditSchedule.status == 3) {
-                            return '<h4> <span class="badge  border-secondary text-secondary">' + app.localize("PlannedNotified") + '</span></h4>'
+                            return '<span class="badge1 badge-secondary">' + app.localize("PlannedNotified") + '</span>';
                         }
                         else if (full.internalAuditSchedule.status == 4) {
-                            return '<h4> <span class="badge  border-danger text-danger">' + app.localize("Cancelled") + '</span></h4>(' + full.internalAuditSchedule.cancelReason + ')'
+                            return '<span class="badge1 badge-danger">' + app.localize("Cancelled") + '</span><div class="text-muted small mt-1">(' + full.internalAuditSchedule.cancelReason + ')</div>';
                         }
                         else if (full.internalAuditSchedule.status == 5) {
-                            return '<h4> <span class="badge  border-warning text-warning">' + app.localize("InProgress") + '</span></h4>'
-                        } else if (full.internalAuditSchedule.status == 6) {
-                            return '<h4> <span class="badge  border-success text-success">' + app.localize("Completed") + '</span></h4>'
+                            return '<span class="badge1 badge-warning">' + app.localize("InProgress") + '</span>';
+                        }
+                        else if (full.internalAuditSchedule.status == 6) {
+                            return '<span class="badge1 badge-success">' + app.localize("Completed") + '</span>';
                         }
                         else {
-                            return '<h4> <span class="badge  border-success text-success">' + app.localize("Reported") + '</span></h4>'
-
+                            return '<span class="badge1 badge-success">' + app.localize("Reported") + '</span>';
                         }
                     }
                 },
@@ -1574,7 +1574,7 @@
 
             // Add event handlers for interactive elements
             // Make question items clickable with active state management
-            $('#tab_direction-3 .question-item').off('click').on('click', function(e) {
+            $('#tab_direction-3 .question-item').off('click').on('click', function (e) {
                 e.stopPropagation();
                 // Remove active class from all questions
                 $('#tab_direction-3 .question-item').removeClass('active');
@@ -1589,7 +1589,7 @@
             });
 
             // Make process items clickable with active state management
-            $('#tab_direction-3 .process-item').off('click').on('click', function(e) {
+            $('#tab_direction-3 .process-item').off('click').on('click', function (e) {
                 // Don't trigger if clicking on collapse icon
                 if ($(e.target).hasClass('collapse-icon')) {
                     return;
@@ -1602,7 +1602,7 @@
             });
 
             // Add collapse/expand handlers for department headers
-            $('#tab_direction-3 .dept-header .collapse-icon').off('click').on('click', function(e) {
+            $('#tab_direction-3 .dept-header .collapse-icon').off('click').on('click', function (e) {
                 e.stopPropagation();
                 var deptIndex = $(this).closest('.dept-header').data('dept-index');
                 var $processes = $('.dept-processes[data-dept-index="' + deptIndex + '"]');
@@ -1619,7 +1619,7 @@
             });
 
             // Add collapse/expand handlers for process items
-            $('#tab_direction-3 .process-item .collapse-icon').off('click').on('click', function(e) {
+            $('#tab_direction-3 .process-item .collapse-icon').off('click').on('click', function (e) {
                 e.stopPropagation();
                 var deptIndex = $(this).closest('.process-item').data('dept-index');
                 var processIndex = $(this).closest('.process-item').data('process-index');

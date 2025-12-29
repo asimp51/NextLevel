@@ -147,7 +147,7 @@ namespace GRC.QMS.InternalAudit.Question
             {
                 // Parse as clause-based structure (List<MastersDto>) - Uses QuesDto which preserves Finding object
                 var masters = JsonConvert.DeserializeObject<List<GRC.InternalAudit.Dtos.MastersDto>>(planChecklist.JsonData);
-                updated = UpdateQuestionInClauseStructure(masters, input);
+                updated = await UpdateQuestionInClauseStructure(masters, input);
                 if (updated)
                 {
                     planChecklist.JsonData = JsonConvert.SerializeObject(masters);
@@ -157,7 +157,7 @@ namespace GRC.QMS.InternalAudit.Question
             {
                 // Parse as process-based structure (List<DepartmentDto>)
                 var departments = JsonConvert.DeserializeObject<List<GRC.InternalAudit.InternalAuditPlansAppService.DepartmentDto>>(planChecklist.JsonData);
-                updated = UpdateQuestionInDepartmentStructure(departments, input);
+                updated = await UpdateQuestionInDepartmentStructure(departments, input);
                 if (updated)
                 {
                     planChecklist.JsonData = JsonConvert.SerializeObject(departments);
@@ -181,7 +181,7 @@ namespace GRC.QMS.InternalAudit.Question
         /// Updates a question in clause-based JSON structure (MastersDto -> ClausesDto -> QuesDto)
         /// Uses QuesDto which preserves Finding object and all other properties
         /// </summary>
-        private bool UpdateQuestionInClauseStructure(List<GRC.InternalAudit.Dtos.MastersDto> masters, CreateOrEditAuditQuestionDto1 input)
+        private async Task<bool> UpdateQuestionInClauseStructure(List<GRC.InternalAudit.Dtos.MastersDto> masters, CreateOrEditAuditQuestionDto1 input)
         {
             foreach (var master in masters)
             {
@@ -200,9 +200,17 @@ namespace GRC.QMS.InternalAudit.Question
                         question.Description = input.Description;
                         question.FilePath = input.FilePath;
                         question.ReportFinding = input.ReportFinding;
-                        question.CreatedBy = AbpSession.UserId;
-                        question.CreatedOn = Clock.Now;
+
+                        // Set audit trail for JSON-based question-level tracking
+                        var currentUser = await UserManager.GetUserByIdAsync((long)AbpSession.UserId);
+                        if (question.CreatedBy == null)
+                        {
+                            question.CreatedBy = AbpSession.UserId;
+                            question.CreatedByName = currentUser.FullName;
+                            question.CreatedOn = Clock.Now;
+                        }
                         question.LastModifiedBy = AbpSession.UserId;
+                        question.LastModifiedByName = currentUser.FullName;
                         question.LastModifiedOn = Clock.Now;
 
                         return true;
@@ -216,7 +224,7 @@ namespace GRC.QMS.InternalAudit.Question
         /// Updates a question in department/process-based JSON structure (DepartmentDto -> ProcessDto -> QuesDto)
         /// Uses QuesDto which preserves Finding object and all other properties
         /// </summary>
-        private bool UpdateQuestionInDepartmentStructure(List<GRC.InternalAudit.InternalAuditPlansAppService.DepartmentDto> departments, CreateOrEditAuditQuestionDto1 input)
+        private async Task<bool> UpdateQuestionInDepartmentStructure(List<GRC.InternalAudit.InternalAuditPlansAppService.DepartmentDto> departments, CreateOrEditAuditQuestionDto1 input)
         {
             foreach (var department in departments)
             {
@@ -235,9 +243,17 @@ namespace GRC.QMS.InternalAudit.Question
                         question.Description = input.Description;
                         question.FilePath = input.FilePath;
                         question.ReportFinding = input.ReportFinding;
-                        question.CreatedBy = AbpSession.UserId;
-                        question.CreatedOn = Clock.Now;
+
+                        // Set audit trail for JSON-based question-level tracking
+                        var currentUser = await UserManager.GetUserByIdAsync((long)AbpSession.UserId);
+                        if (question.CreatedBy == null)
+                        {
+                            question.CreatedBy = AbpSession.UserId;
+                            question.CreatedByName = currentUser.FullName;
+                            question.CreatedOn = Clock.Now;
+                        }
                         question.LastModifiedBy = AbpSession.UserId;
+                        question.LastModifiedByName = currentUser.FullName;
                         question.LastModifiedOn = Clock.Now;
 
                         return true;

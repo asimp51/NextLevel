@@ -81,9 +81,14 @@
 
             // Vertical tabs (Sub-clause/Department tabs)
             $('.vertical-nav .nav-link').on('click', function (e) {
-                // IMPORTANT: Ignore clicks on risk icons - let event bubble to document handler
+                // IMPORTANT: Ignore clicks on risk and dependency icons - let event bubble to document handler
                 if ($(e.target).hasClass('risk-icon') || $(e.target).closest('.risk-icon').length > 0) {
                     console.log('Risk icon clicked, ignoring tab handler and allowing event to bubble');
+                    return; // Just return without preventDefault/stopPropagation so event bubbles to document
+                }
+
+                if ($(e.target).hasClass('dependency-icon') || $(e.target).closest('.dependency-icon').length > 0) {
+                    console.log('Dependency icon clicked, ignoring tab handler and allowing event to bubble');
                     return; // Just return without preventDefault/stopPropagation so event bubbles to document
                 }
 
@@ -248,13 +253,21 @@
                         var tabActivityName = $tab.data('department-name');
 
                         if (tabActivityName === item.activityName && item.riskCount > 0) {
-                            // Add warning icon with count badge
+                            // Get department data from tab
+                            var tabDepartmentId = $tab.data('department-id');
+                            var tabDepartmentName = $tab.data('department-name');
+
+                            // Add warning icon with count badge and dependency icon
                             var iconHtml = ' <i class="fas fa-exclamation-triangle text-danger risk-icon" ' +
                                          'data-activity-id="' + item.activityId + '" ' +
                                          'data-activity-name="' + item.activityName + '" ' +
                                          'style="cursor: pointer; margin-left: 5px;" ' +
                                          'title="Click to view ' + item.riskCount + ' risk(s)"></i> ' +
-                                '<span class="badge1 border border-dark text-dark" style="float: inline-end;">' + item.riskCount + '</span>';
+                                '<span class="badge1 border border-dark text-dark" style="float: inline-end;">' + item.riskCount + '</span>' +
+                                ' <i class="fas fa-link text-primary dependency-icon" ' +
+                                'data-department-id="' + tabDepartmentId + '" ' +
+                                'data-department-name="' + tabDepartmentName + '" ' +
+                                'title="View dependencies" style="cursor: pointer; margin-left: 5px;"></i>';
 
                             $tab.append(iconHtml);
                         }
@@ -281,6 +294,29 @@
             // Open process risks modal
             _openProcessRisksModal.open({ id: activityId, Activityname: activityName });
 
+        });
+
+        // Click handler for dependency icons
+        $(document).on('click', '.dependency-icon', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            e.stopImmediatePropagation();
+            var processId = $(this).data('department-id');
+            var processName = $(this).data('department-name');
+
+            console.log('Dependency icon clicked:', { activityId: processId, activityName: processName });
+            _ViewDependencyModal.open({ processId, processName });
+
+          
+            // TODO: Implement dependency modal/functionality here
+         //   abp.message.info('Dependency functionality - Department: ' + departmentName);
+
+        });
+
+        var _ViewDependencyModal = new app.XLModalManager({
+            viewUrl: abp.appPath + 'App/BIProcesses/ViewDependencyModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/BIProcesses/_ViewBIProcessModal.js',
+            modalClass: 'ViewBIProcessModal'
         });
         var _openProcessRisksModal = new app.FullScreenModalManager({
             viewUrl: abp.appPath + 'App/RiskHazards/CreateOrEditModal',
