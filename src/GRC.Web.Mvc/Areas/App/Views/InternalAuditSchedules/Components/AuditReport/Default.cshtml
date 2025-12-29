@@ -49,7 +49,7 @@
                         <tbody>
                             <tr>
                                 <td width="121">
-                                    <strong>Company&rsquo;s Name:</strong>
+                                    <strong>@L("CompanyNameAuDIT")</strong>
                                 </td>
                                 <td colspan="3" width="531">
                                     <p>@AuditDetail.LoginInformations.Tenant.Name</p>
@@ -65,7 +65,7 @@
                     </tr>*@
                             <tr>
                                 <td width="121">
-                                    <strong>Audit Type</strong>
+                                    <strong>@L("AuditType")</strong>
                                 </td>
                                 <td colspan="3" width="531">
                                     <p>@AuditDetail.InternalAuditSchedule.AuditType</p>
@@ -73,7 +73,7 @@
                             </tr>
                             <tr>
                                 <td width="121">
-                                    <strong>Audit Standard(s)/ Criteria:</strong>
+                                    <strong>@L("AuditStandardsCriteria")</strong>
                                 </td>
                                 <td colspan="3" width="531">
                                     <p>@AuditDetail.AuditCriteria</p>
@@ -89,7 +89,7 @@
                     </tr>*@
                             <tr>
                                 <td width="121">
-                                    <strong>Auditee Representatives:</strong>
+                                    <strong>@L("AuditeeRepresentatives")</strong>
                                 </td>
                                 <td colspan="3" width="531">
                                     <p>@AuditDetail.OrganizationUnit</p>
@@ -97,7 +97,7 @@
                             </tr>
                             <tr>
                                 <td width="121">
-                                    <strong>Date(s) of audit(s):</strong>
+                                    <strong>@L("AuditDates")</strong>
                                 </td>
                                 <td colspan="3" width="531">
                                     <p>@AuditDetail.InternalAuditPlan.StartDate.ToString("dd/MM/yyyy") - @AuditDetail.InternalAuditPlan.EndDate.ToString("dd/MM/yyyy")</p>
@@ -124,7 +124,7 @@
                     </tr>*@
                             <tr>
                                 <td width="121">
-                                    <strong>Lead auditor:</strong>
+                                    <strong>@L("LeadAuditor")</strong>
                                 </td>
                                 <td width="208">
                                     @foreach (var itm in AuditDetail.Auditor)
@@ -144,7 +144,7 @@
                                     }
                                 </td>
                                 <td width="142">
-                                    <strong>Additional team member(s):</strong>
+                                    <strong>@L("AdditionalTeamMembers")</strong>
                                 </td>
                                 <td width="182">
                                     @foreach (var itm in AuditDetail.AuditTeam)
@@ -173,8 +173,8 @@
                         
                         @if (AuditDetail.InternalAuditSchedule.Confidentiality == null)
                         {
-                            <h1>CONFIDENTIALITY STATEMENT: </h1>
-                            <p>This report is confidential and distribution is limited to the audit team, auditee and the company’s management. (This should be the pre populated text, however, the client can change it as per their needs) .</p>
+                            <h1>@L("ConfidentialityStatementReport") </h1>
+                            <p>@L("ConfidentialityStatementText")</p>
                         }
                         else
                         {
@@ -189,19 +189,19 @@
                         
                         @if (AuditDetail.InternalAuditSchedule.Objective == null)
                         {
-                            <h1>Audit Objective: </h1>
-                            <p>The objectives of this audit included:</p>
-                            <p>&eth; determination of the extent of conformity of the management system to be audited, or parts of it,</p>
-                            <p>with audit criteria;</p>
-                            <p>&eth; evaluation of the effectiveness of the management system in meeting its intended results;</p>
-                            <p>&eth; identification of opportunities for potential improvement of the management system;</p>
-                            <p>&eth; evaluation of the suitability and adequacy of the management system with respect to the context</p>
-                            <p>and strategic direction of the auditee;</p>
-                            <p>&eth; evaluation of the capability of the management system to assist the organization in meeting</p>
-                            <p>relevant statutory and regulatory requirements and other requirements to which the organization</p>
-                            <p>is committed;</p>
-                            <p>&eth; evaluation of the capability of the management system to establish and achieve objectives and</p>
-                            <p>effectively address risks and opportunities, in a changing context, including the implementation of the related actions.</p>
+                            <h1>@L("AuditObjective") </h1>
+                            <p>@L("AuditObjectivesDescription")</p>
+                            <p>@L("AuditObjectivePoint")</p>
+                            <p>@L("AuditObjectivecriteria")</p>
+                            <p>@L("Evaluationoftheeffectiveness")</p>
+                            <p>@L("Identificationofopportunities")</p>
+                            <p>@L("Evaluationofthesuitability")</p>
+                            <p>@L("Strategicdirection")</p>
+                            <p>@L("Evaluationofthecapability")</p>
+                            <p>@L("Relevantstatutoryandregulatory")</p>
+                            <p>@L("Iscommitted")</p>
+                            <p>@L("Evaluationofthecapabilityofthemanagement")</p>
+                            <p>@L("Effectivelyaddressrisksandopportunities")</p>
                         }
                         else
                         {
@@ -214,9 +214,9 @@
                         
                         @if (AuditDetail.InternalAuditSchedule.AuditSummary == null)
                         {
-                            <h1>Audit Summary: </h1>
-                            <p>The audit team conducted a process-based audit focusing on significant aspects/risks/objectives required by the standard(s). The audit methods used were interviews, observation of activities and review of documentation and records. The structure of the audit was in accordance with the audit plan.</p>
-                            <p>Based on the audit evidence, the audit team concludes the following:</p>
+                            <h1>@L("AuditSummary")</h1>
+                            <p>@L("Auditteamconductedaprocessbased")</p>
+                            <p>@L("Basedontheauditevidence")</p>
                         }
                         else
                         {

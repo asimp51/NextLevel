@@ -5694,7 +5694,52 @@
 	  <text name="NoSavedTemplates">No saved templates yet. Configure and save a report to create a template.</text>
 	  <text name="GenerateKPI">Generate KPI</text>
 	  <text name="ThereIsNothing">There is nothing</text>
-
+	  <text name="documentsvaultnote">Note: Uploaded documents can be viewed in the Documents Vault</text>
+	  <text name="AssignedTasksNote">Note: Assigned tasks can be viewed in the Task Hub</text>
+	  <text name="NoDocumentsFound">No documents found</text>
+	  <text name="UploadFirstDocument">Upload your first document</text>
+	  <text name="AddAnother">Add Another</text>
+	  <text name="Create5WhyAnalysis">Create 5 Why Analysis</text>
+	  <text name="SendForFinalReviewAndApproval">Send for final review and approval</text>
+	  <text name="MarkAsCompleted">Mark as Completed</text>
+	  <text name="ReportToQHSEReviewer">Report to QHSE Reviewer</text>
+	  <text name="TotalIncidents">Total Incidents</text>
+	  <text name="YTD">YTD</text>
+	  <text name="FromLastMonth">from last month</text>
+	  <text name="LostWorkdays">Lost Workdays</text>
+	  <text name="IncidentTrendsLast6Months">Incident Trends (Last 6 Months)</text>
+	  <text name="Last6Month">Last 6 Month</text>
+	  <text name="IncidentsByCategory">Incidents by Category</text>
+	  <text name="IncidentsBySite">Incidents by Site</text>
+	  <text name="IncidentsByShift">Incidents by Shift</text>
+	  <text name="IncidentsClassification">Incidents Classification</text>
+	  <text name="TaskStatusDistribution">Task Status Distribution</text>
+	  <text name="IncidentsByDepartment">Incidents by Department</text>
+	  <text name="Reported">Reported</text>
+	  <text name="CompanyNameAuDIT">Company’s Name:</text>
+	  <text name="AuditStandardsCriteria">Audit Standard(s)/ Criteria:</text>
+	  <text name="AuditeeRepresentatives">Auditee Representatives:</text>
+	  <text name="AuditDates">Date(s) of audit(s):</text>
+	  <!--<text name="LeadAuditor">Lead auditor:</text>-->
+	  <text name="AdditionalTeamMembers">Additional team member(s):</text>
+	  <text name="ConfidentialityStatementReport">CONFIDENTIALITY STATEMENT:</text>
+	  <text name="ConfidentialityStatementText">This report is confidential and distribution is limited to the audit team, auditee and the company’s management. (This should be the pre populated text, however, the client can change it as per their needs).</text>
+	  <text name="AuditObjectivesDescription">The objectives of this audit included:</text>
+	  <text name="AuditObjective">Audit Objective:</text>
+	  <text name="AuditObjectivePoint">Determination of the extent of conformity of the management system to be audited, or parts of it,</text>
+	  <text name="AuditObjectivecriteria">with audit criteria;</text>
+	  <text name="Evaluationoftheeffectiveness"> ð evaluation of the effectiveness of the management system in meeting its intended results;</text>
+	  <text name="Identificationofopportunities">ð Identification of opportunities for potential improvement of the management system;</text>
+	  <text name="Evaluationofthesuitability">ð Evaluation of the suitability and adequacy of the management system with respect to the context;</text>
+	  <text name="Strategicdirection">and strategic direction of the auditee;</text>
+	  <text name="Evaluationofthecapability">ð Evaluation of the capability of the management system to assist the organization in meeting;</text>
+	  <text name="Relevantstatutoryandregulatory">Relevant statutory and regulatory requirements and other requirements to which the organization;</text>
+	  <text name="Iscommitted">is committed;</text>
+	  <text name="Evaluationofthecapabilityofthemanagement">ð Evaluation of the capability of the management system to establish and achieve objectives and;</text>
+	  <text name="Effectivelyaddressrisksandopportunities">Effectively address risks and opportunities, in a changing context, including the implementation of the related actions.</text>
+	  <text name="AuditSummary">Audit Summary:</text>
+	  <text name="Auditteamconductedaprocessbased">The audit team conducted a process-based audit focusing on significant aspects/risks/objectives required by the standard(s). The audit methods used were interviews, observation of activities and review of documentation and records. The structure of the audit was in accordance with the audit plan.</text>
+	  <text name="Basedontheauditevidence">Based on the audit evidence, the audit team concludes the following:</text>
 
 
 

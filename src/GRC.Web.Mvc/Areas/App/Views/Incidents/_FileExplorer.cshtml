@@ -78,10 +78,10 @@
                             <i class="fal fa-ellipsis-v"></i>
                         </a>
                         <div class="dropdown-menu dropdown-menu-right">
-                            <a href="@Url.Action("ViewFile", "Incidents", new { url = @itm.URL, ext = @itm.FileExtension })" target="_blank" title="@itm.FileName" class="dropdown-item btn download"><i class="fas fa-eye mr-2"></i>View</a>
-                            <a class="dropdown-item" href="@itm.URL" download><i class="fal fa-download mr-2"></i>Download</a>
+                                    <a href="@Url.Action("ViewFile", "Incidents", new { url = @itm.URL, ext = @itm.FileExtension })" target="_blank" title="@itm.FileName" class="dropdown-item btn download"><i class="fas fa-eye mr-2"></i>@L("View")</a>
+                                    <a class="dropdown-item" href="@itm.URL" download><i class="fal fa-download mr-2"></i>@L("Download")</a>
                             <div class="dropdown-divider"></div>
-                            <a href="#" id="@itm.URL" class="dropdown-item text-danger delFile"><i class="fas fa-trash-alt mr-2"></i>Delete</a>
+                                    <a href="#" id="@itm.URL" class="dropdown-item text-danger delFile"><i class="fas fa-trash-alt mr-2"></i>@L("Delete")</a>
                         </div>
                     </div>
                     <div class="file-preview">
