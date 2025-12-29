@@ -3196,7 +3196,7 @@
     <text name="InternalAuditPlans">Audit Plans</text>
     <text name="Departments">Departments</text>
     <text name="ManDays">Man Days</text>
-    <text name="LeadAuditor">Lead Auditor</text>
+    <text name="LeadAuditor">Lead Auditor:</text>
     <text name="AuditTeam">Audit Team</text>
     <text name="AddDay"> Add Day </text>
     <text name="EditDay"> Edit Day </text>
@@ -3361,7 +3361,7 @@
     <text name="PickLTMeetingType">Pick l t meeting type</text>
     <text name="InterAudit">Inter audit</text>
     <text name="GRC.InterAudit.InternalAuditSchedule">Audit Schedule</text>
-    <text name="AuditType">Audit Type</text>
+    <text name="AuditType">Audit Type:</text>
     <text name="AuditLocation">Audit location</text>
     <text name="AuditPurpose">Audit purpose</text>
     <text name="CustomerId">Customer id</text>
@@ -5617,7 +5617,7 @@
 	  <text name="ERMObservations">Include any observations about challenges, successes, or specific initiatives affecting ERM maturity</text>
 	  <text name="OverallERMMaturityScore">Your overall ERM maturity score is:</text>
 	  <text name="OutOf20a">out of 20</text>
-	 
+	  <text name="PDF">PDF</text>
 	  <text name="RecommendationsForImprovement">Recommendations for Improvement:</text>
 	  <text name="AddActionItem">Add Action Item</text>
 	  <text name="GeneratePDFReport">Generate PDF Report</text>
@@ -5720,7 +5720,7 @@
 	  <text name="AuditStandardsCriteria">Audit Standard(s)/ Criteria:</text>
 	  <text name="AuditeeRepresentatives">Auditee Representatives:</text>
 	  <text name="AuditDates">Date(s) of audit(s):</text>
-	  <!--<text name="LeadAuditor">Lead auditor:</text>-->
+	  <text name="ColumnVisibility">Column Visibility</text>
 	  <text name="AdditionalTeamMembers">Additional team member(s):</text>
 	  <text name="ConfidentialityStatementReport">CONFIDENTIALITY STATEMENT:</text>
 	  <text name="ConfidentialityStatementText">This report is confidential and distribution is limited to the audit team, auditee and the company’s management. (This should be the pre populated text, however, the client can change it as per their needs).</text>
@@ -5740,6 +5740,46 @@
 	  <text name="AuditSummary">Audit Summary:</text>
 	  <text name="Auditteamconductedaprocessbased">The audit team conducted a process-based audit focusing on significant aspects/risks/objectives required by the standard(s). The audit methods used were interviews, observation of activities and review of documentation and records. The structure of the audit was in accordance with the audit plan.</text>
 	  <text name="Basedontheauditevidence">Based on the audit evidence, the audit team concludes the following:</text>
+	  <text name="MajorNonconformity">Major Nonconformity(s)</text>
+	  <text name="MinorNonconformity">Minor Nonconformity(s)</text>
+	  <text name="OverallQMSCompliance">Overall QMS Compliance %</text>
+	  <text name="NonConformity">Nonconformity</text>
+	  <text name="Major">Major</text>
+	  <text name="Minor">Minor</text>
+	  <text name="DepartmentFunction">Department / Function:</text>
+	  <text name="StandardRef">Standard Ref.:</text>
+	  <text name="NonconformityDetails">Details of Nonconformity:</text>
+	  <text name="ObservableCharacteristics">Observable Characteristics</text>
+	  <text name="MaturityStage">Maturity Stage</text>
+	  <text name="AdHoc">Ad Hoc</text>
+	  <text name="Repeatable">Repeatable</text>
+	  <text name="Defined">Defined</text>
+	  <text name="Optimized">Optimized</text>
+	  <text name="Procedures">Procedures</text>
+	  <text name="NoFormalProceduresExist">No formal procedures exist</text>
+	  <text name="SomeStandardProceduresExist">Some standard procedures exist, relies on “tribal knowledge”</text>
+	  <text name="ProceduresWellDocumentedNotCurrent">Procedures are well documented, but not kept current to reflect changing business needs</text>
+	  <text name="ProceduresControlsWellDocumented">Procedures and controls are well documented and kept current</text>
+	  <text name="ProcessesControlsReviewedImproved">Processes and controls are continuously reviewed and improved</text>
+	  <text name="ControlsNonExistentReactive">Controls are non-existent or primarily in reaction to a surprise</text>
+	  <text name="MostlyDetectiveControls">Mostly detective controls are in place, minimal preventive controls and highly manual</text>
+	  <text name="PreventiveDetectiveControls">Preventive and detective controls are employed, still reliant on manual activities</text>
+	  <text name="PreventiveDetectiveControlsAutomated">Preventive and detective controls are employed, with greater use of automation to reduce human error</text>
+	  <text name="PreventiveDetectiveControlsHighlyAutomated">Preventive and detective controls are highly automated to reduce human error and cost of operation</text>
+	  <text name="MetricsPerformanceIndicators">Metrics / Performance Indicators</text>
+	  <text name="NoMetricsOrMonitoring">There are no metrics or performance monitoring</text>
+	  <text name="FewMetricsInconsistentMonitoring">Few performance metrics exist; thus, performance monitoring is inconsistent or informal</text>
+	  <text name="SomeMetricsManualMonitoring">Some metrics are used, but performance monitoring is still manual and/or infrequent</text>
+	  <text name="ManyMetricsAutomatedManualMonitoring">Many metrics are used with a blend of automated and manual performance monitoring</text>
+	  <text name="ComprehensiveMetricsAutomatedMonitoring">Comprehensive, defined performance metrics exist with extensive automated performance monitoring</text>
+	  <text name="ImprovementMechanism">Improvement Mechanism</text>
+	  <text name="ReactiveImprovement">Most likely in reaction to audits or service disruptions</text>
+	  <text name="PeriodicReviewImprovement">Generally, occurs during periodic (e.g., annual) policies and procedures review</text>
+	  <text name="BestPracticesBenchmarking">Best practices and/ or benchmarking are used to improve processes</text>
+	  <text name="ExtensiveBestPracticesImprovement">Extensive use of best practices, benchmarking, and/or self-assessment to continuously improve processes</text>
+	  <text name="GenerateComprehensiveNC">Generate Comprehensive NC Statement</text>
+	  <text name="FreeTextField">Free Text field (The audit scope includes factors such as locations, functions, activities and processes to be audited, as well as the time period covered by the audit)</text>
+	  <text name="Excel">Excel</text>
 
 
 
