@@ -4981,7 +4981,7 @@
 			<text name="CacheSuccessfullyCleared">تم مسح ذاكرة التخزين المؤقت بنجاح.</text>
 			<text name="AllCachesSuccessfullyCleared">تم مسح كل ذاكرة التخزين المؤقت بنجاح.</text>
 			<text name="ClearAll">مسح الكل</text>
-			<text name="Clear">مسح</text>
+			
 			<text name="CachesHeaderInfo">بهذة الصفحة يمكنك مسح الذاكرة المؤقتة للنظام.</text>
 			<text name="TestEmailSettingsHeader">تجربة إعدادات البريد الإلكتروني</text>
 			<text name="SendTestEmail">تجربة إرسال بريد</text>
@@ -9481,6 +9481,21 @@
 		<text name="Excel">اكسل</text>
 		<text name="PDF">بي دي إف</text>
 		<text name="ColumnVisibility">إظهار/إخفاء الأعمدة</text>
+		<text name="ResumeTimer">استئناف المؤقت</text>
+		<text name="StopTimer">إيقاف المؤقت</text>
+		<text name="ResetTimer">إعادة تعيين المؤقت</text>
+		<text name="AddNotes">إضافة ملاحظات</text>
+		<text name="EditNotes">تعديل الملاحظات</text>
+		<text name="AddAgendaItem">إضافة بند إلى جدول الأعمال</text>
+		<text name="ReviewYourSignature">مراجعة توقيعك</text>
+		<text name="DrawYourSignature">ارسم توقيعك</text>
+		<text name="TypeIt">اكتبه</text>
+		<text name="DrawIt">ارسمه</text>
+		<text name="FileStorage">تخزين الملفات</text>
+		<text name="WsFederation">اتحاد خدمات الويب (WS-Federation)</text>
+		<text name="OpenIDConnect">الاتصال باستخدام OpenID</text>
+		<text name="Microsoft">مايكروسوفت</text>
+		<text name="Google">جوجل</text>
 
 	</texts>
 </localizationDictionary>

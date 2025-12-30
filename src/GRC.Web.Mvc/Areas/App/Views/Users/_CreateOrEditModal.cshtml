@@ -91,7 +91,7 @@
                              <div class="col-md-4">
                                 <label for="Surname">@L("Department")*</label>
                                 @Html.DropDownList("organizationUnitId", new SelectList(Model.DepartmentList, "Value", "Text", (Model.IsEditMode ? Model.User.OrganizationUnitId.ToString() : ""), "Group.Name"), @L("SelectPlease"), new { @class = "form-control select2-employee", @required = "required" })
-@*                                 @Html.DropDownList("organizationUnitId", new SelectList(Model.DepartmentList, "Id", "DisplayName", (Model.IsEditMode ? Model.User.OrganizationUnitId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
+   @*                                 @Html.DropDownList("organizationUnitId", new SelectList(Model.DepartmentList, "Id", "DisplayName", (Model.IsEditMode ? Model.User.OrganizationUnitId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
                                                        @Html.DropDownListFor(c => c.User.OrganizationUnitId, (IEnumerable<SelectListItem>)Model.DepartmentList, @L("SelectAOrganizationUnit"), new { @class = "form-control", @id = "organizationUnitId" })
                                 *@      
                                 
@@ -200,12 +200,16 @@
                     <div class="sigPad">
                         <label for="name">@L("Signature")</label>
                         <input type="text" name="sign" id="Sign" class="form-control">
-                        <p class="typeItDesc" style="display: block;">Review your signature</p>
-                        <p class="drawItDesc" style="display: none;">Draw your signature</p>
+                        <p class="typeItDesc" style="display: block;"> @L("ReviewYourSignature") </p>
+                        <p class="drawItDesc" style="display: none;"> @L("DrawYourSignature") </p>
                         <ul class="sigNav" style="display: block;">
-                            <li class="typeIt"><a href="#type-it" class="current">Type It</a></li>
-                            <li class="drawIt"><a href="#draw-it">Draw It</a></li>
-                            <li class="clearButton" style="display: none;"><a href="#clear">Clear</a></li>
+                            <li class="typeIt">
+                                <a href="#type-it" class="current">@L("TypeIt")</a>
+                            </li>
+                            <li class="drawIt">
+                                <a href="#draw-it"> @L("DrawIt") </a>
+                            </li>
+                            <li class="clearButton" style="display: none;"><a href="#clear">@L("Clear")</a></li>
                         </ul>
                         <div class="sig sigWrapper" style="display: block;">
                             <div class="typed"></div>

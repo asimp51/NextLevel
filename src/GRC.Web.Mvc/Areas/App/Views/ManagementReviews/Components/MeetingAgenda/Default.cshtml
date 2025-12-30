@@ -51,7 +51,7 @@
                                         <strong><i class="fal fa-trash-alt"></i></strong>
                                     </a>
                                     <a class="addNote ml-2 mt-2" href="#" id="@itm.Id">
-                                                <i class="fal fa-sticky-note"></i> @(itm.Notes != null ? "Edit Notes" : "Add Notes")
+                                                <i class="fal fa-sticky-note"></i> @(itm.Notes != null ? L("EditNotes") : L("AddNotes"))
                                     </a>
 
 
@@ -96,7 +96,7 @@
                                     <strong><i class="fal fa-trash-alt"></i></strong>
                                 </a>
                                 <a class="btn btn-outline-default waves-effect waves-themed addNote" href="#" id="">
-                                    <i class="fal fa-sticky-note"></i> Add Notes
+                                        <i class="fal fa-sticky-note"></i> @L("AddNotes")
                                 </a>
 
                             </div>
@@ -110,7 +110,8 @@
         <div class="row">
             <div class="col-lg-4">
                 <div data-repeater-create="" class="deletebutton btn btn-primary">
-                    <i class="la la-plus"></i>Add Agenda Item
+                    <i class="la la-plus"></i>@L("AddAgendaItem")
+
                 </div>
             </div>
         </div>
@@ -177,7 +178,7 @@ else if (IsDraft)
         <div class="row">
             <div class="col-lg-4">
                 <div data-repeater-create="" class="deletebutton btn btn-primary">
-                    <i class="la la-plus"></i>Add Agenda Item
+                    <i class="la la-plus"></i>@L("AddAgendaItem")
                 </div>
             </div>
         </div>
@@ -221,7 +222,8 @@ else
                                                 <strong><i class="fal fa-trash-alt"></i></strong>
                                             </a>
                                             <a  class="addNote ml-2 mt-2" href="#" id="">
-                                                    <i class="fal fa-sticky-note"></i> Add Notes
+                                            <i class="fal fa-sticky-note"></i>@L("AddNotes")
+                                           
                                              </a>
 
 
@@ -255,7 +257,7 @@ else
                                             <strong><i class="fal fa-trash-alt"></i></strong>
                                         </a>
                                         <a  class="btn btn-outline-default waves-effect waves-themed addNote" href="#" id="">
-                                                <i class="fal fa-sticky-note"></i> Add Notes
+                                        <i class="fal fa-sticky-note"></i> @L("AddNotes")
                                             </a>
 
                                     </div>
@@ -270,7 +272,7 @@ else
         <div class="row">
             <div class="col-md-4 mb-3">
                 <div data-repeater-create="" class="deletebutton btn btn-primary">
-                    <i class="la la-plus"></i>Add Agenda Item
+                    <i class="la la-plus"></i>@L("AddAgendaItem")
                 </div>
             </div>
         </div>
