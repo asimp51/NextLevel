@@ -495,6 +495,7 @@ namespace GRC.BCM
                             ImpactMatrix = s1.ImpactMatrix,
                             DownstreamDependenciesJson = s1.DownstreamDependenciesJson,
                             UpstreamDependenciesJson = s1.UpstreamDependenciesJson,
+                            ExternalDependenciesJson = s1.ExternalDependenciesJson,
                             DependenciesJson = s1.DependenciesJson
 
                              }
@@ -537,6 +538,7 @@ namespace GRC.BCM
                     try { proc.DownstreamDependencies = JsonConvert.DeserializeObject<List<DependencyMatrix>>(dsJson); }
                     catch { proc.DownstreamDependencies = new List<DependencyMatrix>(); }
                 }
+              
 
                 // -------------------- UPSTREAM --------------------
                 string usJson = proc.UpstreamDependenciesJson
@@ -560,13 +562,26 @@ namespace GRC.BCM
                     try { proc.ExternalDependencies = JsonConvert.DeserializeObject<List<ExternalDependencyMatrix>>(exJson); }
                     catch { proc.ExternalDependencies = new List<ExternalDependencyMatrix>(); }
                 }
+                // -------------------- HIGHEST DEPENDENCY LEVELS --------------------
 
-                // -------------------- PEOPLE / RESOURCES JSON --------------------
-                //string rsJson = proc.ResourcesJson
-                //                ?? proc.BIGenerals?.FirstOrDefault(bg =>
-                //                       !string.IsNullOrWhiteSpace(bg.ResourcesJson))
-                //                   ?.ResourcesJson;
-                //proc.ResourceRoot = JsonConvert.DeserializeObject<RootDto>(rsJson);
+                // Downstream
+                proc.HighestDownstreamDependencyLevel =
+                    proc.DownstreamDependencies != null && proc.DownstreamDependencies.Any()
+                        ? proc.DownstreamDependencies.Max(d => d.DependencyLevel)
+                        : 0;
+
+                // Upstream
+                proc.HighestUpstreamDependencyLevel =
+                    proc.UpstreamDependencies != null && proc.UpstreamDependencies.Any()
+                        ? proc.UpstreamDependencies.Max(d => d.DependencyLevel)
+                        : 0;
+
+                // External
+                proc.HighestExternalDependencyLevel =
+                    proc.ExternalDependencies != null && proc.ExternalDependencies.Any()
+                        ? proc.ExternalDependencies.Max(d => d.DependencyLevel)
+                        : 0;
+
                 proc.DynamicTables = new List<DynamicSectionTable>();
 
                 string json = proc.ResourcesJson
@@ -643,72 +658,8 @@ namespace GRC.BCM
 
                     proc.DynamicTables.Add(table);
                 }
-                //try
-                //{
-                //    string rsJson = proc.ResourcesJson
-                //                ?? proc.BIGenerals?.FirstOrDefault(bg =>
-                //                       !string.IsNullOrWhiteSpace(bg.ResourcesJson))
-                //                   ?.ResourcesJson;
+                
 
-                //    if (string.IsNullOrWhiteSpace(rsJson))
-                //        throw new Exception("People/Resources JSON not found");
-
-                //    var obj = JsonConvert.DeserializeObject<PeopleJsonRoot>(rsJson);
-
-                //    var subcategories = obj?.People?.Subcategories ?? new List<PeopleSubcategory>();
-                //    var customColumns = obj?.People?.CustomColumnHeaders ?? new List<PeopleCustomColumnHeader>();
-
-                //    proc.PeopleSubcategories = subcategories;
-                //    proc.PeopleCustomColumnHeaders = customColumns;
-
-                //    // -------------------- BUILD HEADERS --------------------
-                //    var headers = new List<string> { "Name", "NormalBusiness" };
-
-                //    var criticalityHeaders = subcategories
-                //        .SelectMany(s => s.Criticalities ?? new List<string>())
-                //        .Distinct()
-                //        .ToList();
-
-                //    headers.AddRange(criticalityHeaders); // ZXC, XC, etc.
-                //    headers.AddRange(customColumns.Select(c => c.Name)); // abc, etc.
-
-                //    proc.PeopleTableHeaders = headers;
-
-                //    // -------------------- BUILD ROWS (In Same Header Order) --------------------
-                //    proc.PeopleTableRows = new List<Dictionary<string, object>>();
-
-                //    foreach (var sub in subcategories)
-                //    {
-                //        var row = new Dictionary<string, object>();
-
-                //        foreach (var header in headers)
-                //        {
-                //            if (header == "Name")
-                //                row[header] = sub.Name;
-
-                //            else if (header == "NormalBusiness")
-                //                row[header] = sub.NormalBusiness;
-
-                //            else if (sub.Criticalities != null && sub.Criticalities.Contains(header))
-                //                row[header] = header;  // show value (ZXC, XC)
-
-                //            else if (sub.CustomColumns != null && sub.CustomColumns.ContainsKey(header))
-                //                row[header] = sub.CustomColumns[header];
-
-                //            else
-                //                row[header] = "";   // blank if not available
-                //        }
-
-                //        proc.PeopleTableRows.Add(row);
-                //    }
-                //}
-                //catch
-                //{
-                //    proc.PeopleSubcategories = new List<PeopleSubcategory>();
-                //    proc.PeopleCustomColumnHeaders = new List<PeopleCustomColumnHeader>();
-                //    proc.PeopleTableHeaders = new List<string>();
-                //    proc.PeopleTableRows = new List<Dictionary<string, object>>();
-                //}
             }
         }
 

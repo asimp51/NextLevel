@@ -54,7 +54,9 @@ namespace GRC.BCM.Dtos
         // Check resouece 
         public List<DynamicSectionTable> DynamicTables { get; set; }
         public virtual string DepartmentName { get; set; }
-
+        public int? HighestDownstreamDependencyLevel { get; set; }
+        public int? HighestUpstreamDependencyLevel { get; set; }
+        public int? HighestExternalDependencyLevel { get; set; }
     }
 
 

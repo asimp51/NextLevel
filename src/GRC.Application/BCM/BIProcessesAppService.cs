@@ -283,6 +283,10 @@ namespace GRC.BCM
             {
                 biGeneralDto.DependenciesJson = Convert.ToString(input.DependenciesJson);
             }
+            if (!string.IsNullOrWhiteSpace(Convert.ToString(input.ExternalDependenciesJson)))
+            {
+                biGeneralDto.ExternalDependenciesJson = Convert.ToString(input.ExternalDependenciesJson);
+            }
 
             // Handle BIGenerals data
             await _biGeneralsAppService.CreateOrEdit(biGeneralDto);

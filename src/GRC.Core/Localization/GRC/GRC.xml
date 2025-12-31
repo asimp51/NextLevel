@@ -5792,8 +5792,20 @@
 	  <text name="OpenIDConnect">OpenID Connect</text>
 	  <text name="Microsoft">Microsoft</text>
 	  <text name="Google">Google</text>
-
-
-
+	  <text name="DepartmentInformation">Department Information</text>
+	  <text name="StartAssessment">Start Assessment</text>
+	  <text name="AddCustomPanels">Add Custom Panels</text>
+	  <text name="AddInputElements">Add Input Elements</text>
+	  <text name="CustomPanels">Custom Panels</text>
+	  <text name="TextInput">Text Input</text>
+	  <text name="TextArea">Text Area</text>
+	  <text name="NumberInput">Number Input</text>
+	  <text name="DateInput">Date Input</text>
+	  <text name="RangeSlider">Range Slider</text>
+	  <text name="ColorPicker">Color Picker</text>
+	  <text name="Checkbox">Checkbox</text>
+	  <text name="RadioButton">Radio Button</text>
+	  <text name="AddNewPanel">Add New Panel</text>
+	  <text name="PurposeandMethodology">Purposeand Methodology</text>
   </texts>
 </localizationDictionary>
