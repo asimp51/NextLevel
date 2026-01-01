@@ -12,7 +12,7 @@ namespace GRC.BCM.Dtos
         public List<CreateOrEditBIProcessDto> Processes { get; set; }
 
     }
-    public class DependencyMatrix
+    public class UpStreamDependencyMatrix
     {
         public int ProcessId { get; set; }
         public string ProcessTitle { get; set; }
@@ -21,6 +21,19 @@ namespace GRC.BCM.Dtos
         public int DependencyLevel { get; set; }
         public string DependencyLevelName { get; set; }
         public string Type { get; set; }
+        public int? HighestUpLevel { get; set; }
+    }
+    public class DownStreamDependencyMatrix
+    {
+        public int ProcessId { get; set; }
+        public string ProcessTitle { get; set; }
+        public int DepartmentId { get; set; }
+        public string DepartmentName { get; set; }
+        public int DependencyLevel { get; set; }
+        public string DependencyLevelName { get; set; }
+        public string Type { get; set; }
+        public int? HighestDownLevel { get; set; }
+        
     }
     public class ExternalDependencyMatrix
     {
@@ -29,6 +42,7 @@ namespace GRC.BCM.Dtos
         public string ServiceName { get; set; }
         public int DependencyLevel { get; set; }       
         public string Type { get; set; }
+        public int? check { get; set; }
     }
     // Root of People JSON
     public class PeopleJsonRoot

@@ -535,8 +535,8 @@ namespace GRC.BCM
 
                 if (!string.IsNullOrWhiteSpace(dsJson))
                 {
-                    try { proc.DownstreamDependencies = JsonConvert.DeserializeObject<List<DependencyMatrix>>(dsJson); }
-                    catch { proc.DownstreamDependencies = new List<DependencyMatrix>(); }
+                    try { proc.DownstreamDependencies = JsonConvert.DeserializeObject<List<DownStreamDependencyMatrix>>(dsJson); }
+                    catch { proc.DownstreamDependencies = new List<DownStreamDependencyMatrix>(); }
                 }
               
 
@@ -548,8 +548,8 @@ namespace GRC.BCM
 
                 if (!string.IsNullOrWhiteSpace(usJson))
                 {
-                    try { proc.UpstreamDependencies = JsonConvert.DeserializeObject<List<DependencyMatrix>>(usJson); }
-                    catch { proc.UpstreamDependencies = new List<DependencyMatrix>(); }
+                    try { proc.UpstreamDependencies = JsonConvert.DeserializeObject<List<UpStreamDependencyMatrix>>(usJson); }
+                    catch { proc.UpstreamDependencies = new List<UpStreamDependencyMatrix>(); }
                 }
                 // -------------------- External --------------------
                 string exJson = proc.ExternalDependenciesJson
@@ -581,6 +581,36 @@ namespace GRC.BCM
                     proc.ExternalDependencies != null && proc.ExternalDependencies.Any()
                         ? proc.ExternalDependencies.Max(d => d.DependencyLevel)
                         : 0;
+                /// Highest External Dependency Level
+                if (proc.ExternalDependencies != null && proc.ExternalDependencies.Any())
+                {
+                    int highest = (int)proc.HighestExternalDependencyLevel;
+
+                    foreach (var item in proc.ExternalDependencies)
+                    {
+                        item.check = (item.DependencyLevel == null ? 0 : item.DependencyLevel) == highest ? highest : highest;
+                    }
+                }
+                /// Highest Down Dependency Level
+                if (proc.DownstreamDependencies != null && proc.DownstreamDependencies.Any())
+                {
+                    int highest = (int)proc.HighestDownstreamDependencyLevel;
+
+                    foreach (var item in proc.DownstreamDependencies)
+                    {
+                        item.HighestDownLevel = (item.DependencyLevel == null ? 0 : item.DependencyLevel) == highest ? highest : highest;
+                    }
+                }
+                /// Highest up Dependency Level
+                if (proc.UpstreamDependencies != null && proc.UpstreamDependencies.Any())
+                {
+                    int highest = (int)proc.HighestUpstreamDependencyLevel;
+
+                    foreach (var item in proc.UpstreamDependencies)
+                    {
+                        item.HighestUpLevel = (item.DependencyLevel == null ? 0 : item.DependencyLevel) == highest ? highest : highest;
+                    }
+                }
 
                 proc.DynamicTables = new List<DynamicSectionTable>();
 

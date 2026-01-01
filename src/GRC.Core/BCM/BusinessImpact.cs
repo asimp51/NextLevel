@@ -10,7 +10,7 @@ namespace GRC.BCM
     public class BusinessImpact : FullAuditedEntity, IMayHaveTenant
     {
         [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
-        public virtual string AutoCode { get; set; }
+       public virtual string AutoCode { get; set; }
         public int? TenantId { get; set; }
 
         [Required]
