@@ -12,9 +12,15 @@ using GRC.Common.Dtos;
 
 namespace GRC.RiskManagement
 {
-    public interface IRisksAppService : IApplicationService 
+    public interface IRisksAppService : IApplicationService
     {
         Task<PagedResultDto<GetRiskForViewDto>> GetAll(GetAllRisksInput input);
+
+        /// <summary>
+        /// Gets all escalated enterprise risks from RiskHazards table
+        /// </summary>
+        Task<PagedResultDto<GetEnterpriseRiskForViewDto>> GetAllEnterpriseRisks(GetAllEnterpriseRisksInput input);
+
         Task<GetReportForViewDto> GetReport();
         Task<GetRiskForViewDto> GetRiskForView(int id);
         Task<GetRiskForViewDto> GetRiskDashboardData(int riskId);

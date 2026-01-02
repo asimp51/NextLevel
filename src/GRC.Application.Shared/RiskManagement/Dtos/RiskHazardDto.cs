@@ -78,6 +78,74 @@ namespace GRC.RiskManagement.Dtos
         public virtual List<RiskHazardResponsibiltyDto> RiskHazardResponsibilties { get; set; }
 
 		public virtual List<TodolistDto> Todolists { get; set; }
+
+        // Risk Exposure - Mitigation Progress Tracking
+        public virtual int OpenMitigations { get; set; }
+        public virtual int CompletedMitigations { get; set; }
+        public virtual int TotalMitigations { get; set; }
+
+        // Calculated Properties - Mitigation Progress
+        public decimal MitigationProgress => TotalMitigations > 0
+            ? Math.Round((decimal)CompletedMitigations / TotalMitigations * 100, 0)
+            : 100;
+
+        public string ProgressBarVisual
+        {
+            get
+            {
+                int filledSegments = (int)Math.Round(MitigationProgress / 20);
+                return new string('▰', filledSegments) + new string('▱', 5 - filledSegments);
+            }
+        }
+
+        public string ProgressStatus
+        {
+            get
+            {
+                if (OpenMitigations == 0 && TotalMitigations > 0) return "🟢 Complete";
+                if (MitigationProgress >= 80) return "🟡 Almost Complete";
+                if (MitigationProgress >= 50) return "🟡 In Progress";
+                if (MitigationProgress > 0) return "🟡 Started";
+                if (TotalMitigations == 0) return "⚪ No Controls Planned";
+                return "🟡 Needs Attention";
+            }
+        }
+
+        // Calculated Properties - Actual Risk Score
+        public int? ActualMatrixScore
+        {
+            get
+            {
+                // If no mitigation tasks exist, use Current score
+                if (TotalMitigations == 0)
+                    return CurrentMatrixScore;
+
+                // If has open tasks, still at Current risk level
+                if (OpenMitigations > 0)
+                    return CurrentMatrixScore;
+
+                // All tasks completed, achieved Residual risk level
+                return ResidualMatrixScore ?? CurrentMatrixScore;
+            }
+        }
+
+        public decimal ActualScoreNormalized => (ActualMatrixScore ?? 0) / 25m * 100m;
+
+        public string ActualRiskRatingColor
+        {
+            get
+            {
+                var score = ActualScoreNormalized;
+                if (score >= 80)
+                    return "🔴";
+                if (score >= 60)
+                    return "🟠";
+                if (score >= 40)
+                    return "🟡";
+                return "🟢";
+            }
+        }
+
         public virtual string ReasonForChange { get; set; }
         public virtual string ELVData { get; set; }
         public virtual decimal? CELVFormulaValue { get; set; }
@@ -166,7 +234,18 @@ namespace GRC.RiskManagement.Dtos
         public virtual int? ApprovalStatus { get; set; }
         public virtual string ApprovalHistory { get; set; }
 
+        // Status Field (uses IsLegelConcern field in database)
+        // This will be mapped from IsLegelConcern
+        public virtual int? Status { get; set; }
 
+        // Calculated Status Properties
+        // These are populated by the AppService based on RiskHazardStatusHelper
+        public string StatusName { get; set; }
+        public string StatusIcon { get; set; }
+        public string StatusBadgeClass { get; set; }
+        public bool IsEscalated { get; set; }
+        public bool IsActiveWork { get; set; }
+        public bool IsStatusCompleted { get; set; }
 
     }
 }

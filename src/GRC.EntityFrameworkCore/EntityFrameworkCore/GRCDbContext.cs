@@ -67,6 +67,8 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<ERGateway> ERGatewaies { get; set; }
+
         public virtual DbSet<AutidTypeTranslate> AutidTypeTranslates { get; set; }
 
         public virtual DbSet<KPIReportTemplate> KPIReportTemplates { get; set; }
@@ -903,10 +905,14 @@ namespace GRC.EntityFrameworkCore
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<KPIReportTemplate>(k =>
+            modelBuilder.Entity<ERGateway>(x =>
             {
-                k.HasIndex(e => new { e.TenantId });
+                x.HasIndex(e => new { e.TenantId });
             });
+            modelBuilder.Entity<KPIReportTemplate>(k =>
+                       {
+                           k.HasIndex(e => new { e.TenantId });
+                       });
             modelBuilder.Entity<BCExercise>(b =>
                        {
                            b.HasIndex(e => new { e.TenantId });

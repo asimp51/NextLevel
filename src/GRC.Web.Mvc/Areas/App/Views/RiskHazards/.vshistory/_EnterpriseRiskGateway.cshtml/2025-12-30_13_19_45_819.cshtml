@@ -1,0 +1,806 @@
+<div class="enterprise-risk-gateway-container">
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">
+                <i class="fas fa-layer-group mr-2"></i>
+                Enterprise Risk Gateway Assessment
+            </h5>
+        </div>
+        <div class="card-body">
+            <!-- Layer 1: Initial Screening -->
+            <div id="layer1Section" class="mb-4">
+                <h6 class="font-weight-bold text-primary mb-3">
+                    <i class="fas fa-filter mr-2"></i>Layer 1: Initial Screening
+                </h6>
+                <p class="text-muted small mb-3">Answer the following questions to determine if enterprise risk escalation is needed:</p>
+
+                <div class="layer1-questions">
+                    <!-- Question 1 -->
+                    <div class="form-group row align-items-center">
+                        <label class="col-md-9 col-form-label">
+                            Does this risk have the potential to significantly impact the organization's strategic objectives, reputation, or financial stability?
+                        </label>
+                        <div class="col-md-3 text-right">
+                            <div class="can-toggle">
+                                <input id="layer1Q1" type="checkbox" class="layer1-question" name="layer1Q1" data-question="1">
+                                <label for="layer1Q1">
+                                    <div class="can-toggle__switch" data-checked="Yes" data-unchecked="No"></div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Question 2 -->
+                    <div class="form-group row align-items-center">
+                        <label class="col-md-9 col-form-label">
+                            Is this risk likely to affect multiple departments, business units, or key stakeholders?
+                        </label>
+                        <div class="col-md-3 text-right">
+                            <div class="can-toggle">
+                                <input id="layer1Q2" type="checkbox" class="layer1-question" name="layer1Q2" data-question="2">
+                                <label for="layer1Q2">
+                                    <div class="can-toggle__switch" data-checked="Yes" data-unchecked="No"></div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Question 3 -->
+                    <div class="form-group row align-items-center">
+                        <label class="col-md-9 col-form-label">
+                            Does this risk require resources or decision-making authority beyond the local level?
+                        </label>
+                        <div class="col-md-3 text-right">
+                            <div class="can-toggle">
+                                <input id="layer1Q3" type="checkbox" class="layer1-question" name="layer1Q3" data-question="3">
+                                <label for="layer1Q3">
+                                    <div class="can-toggle__switch" data-checked="Yes" data-unchecked="No"></div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Layer 1 Result -->
+                <div id="layer1Result" class="alert d-none mt-3" role="alert"></div>
+            </div>
+
+            <!-- Layer 2: Detailed Assessment (Hidden by default) -->
+            <div id="layer2Section" class="d-none">
+                <hr class="my-4">
+                <h6 class="font-weight-bold text-info mb-3">
+                    <i class="fas fa-tasks mr-2"></i>Layer 2: Detailed Assessment
+                </h6>
+                <p class="text-muted small mb-3">Check all applicable escalation triggers:</p>
+
+                <!-- General Categories Section -->
+                <div class="card mb-3">
+                    <div class="card-header bg-success text-white">
+                        <h6 class="mb-0">
+                            <i class="fas fa-list-ul mr-2"></i>
+                            General Categories
+                        </h6>
+                    </div>
+                    <div class="card-body p-0">
+                        <table class="general-categories-table">
+                            <tbody id="generalCategoriesCheckboxes">
+                                <!-- Dynamic table rows will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Category-Specific Triggers Section -->
+                <div class="card mb-3">
+                    <div class="card-header bg-info text-white">
+                        <h6 class="mb-0">
+                            <i class="fas fa-bullseye mr-2"></i>
+                            Category-Specific Triggers
+                        </h6>
+                    </div>
+                    <div class="card-body p-0">
+                        <div id="categorySpecificCheckboxes">
+                            <!-- Dynamic content will be loaded here based on risk category -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Layer 2 Result -->
+                <div id="layer2Result" class="alert d-none mt-3" role="alert"></div>
+            </div>
+
+            <!-- Auto-Generated Statement -->
+            <div id="autoGeneratedStatement" class="card mt-4 d-none">
+                <div class="card-header bg-warning">
+                    <h6 class="mb-0 font-weight-bold">
+                        <i class="fas fa-file-alt mr-2"></i>
+                        Auto-Generated Statement
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div id="statementContent" class="alert alert-light"></div>
+                </div>
+            </div>
+
+            <!-- Save Button -->
+            <div class="mt-4 text-right">
+                <button type="button" class="btn btn-success" id="saveEnterpriseRiskGateway">
+                    <i class="fas fa-save mr-2"></i>Save Enterprise Risk Gateway Assessment
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Templates -->
+<script type="text/template" id="generalCategoryCheckboxTemplate">
+    <tr>
+        {{CATEGORY_CELL}}
+        <td style="width: 65%; vertical-align: middle; padding: 10px;">
+            {{TRIGGER_TEXT}}
+        </td>
+        <td style="width: 15%; text-align: center; vertical-align: middle;">
+            <div class="can-toggle">
+                <input id="general_{{INDEX}}" type="checkbox" class="layer2-general-checkbox" value="{{TRIGGER_VALUE}}" data-category="{{CATEGORY_NAME}}">
+                <label for="general_{{INDEX}}">
+                    <div class="can-toggle__switch" data-checked="Yes" data-unchecked="No"></div>
+                </label>
+            </div>
+        </td>
+    </tr>
+</script>
+
+<script type="text/template" id="categorySpecificCheckboxTemplate">
+    <tr>
+        <td style="width: 85%; vertical-align: middle; padding: 10px;">
+            {{TRIGGER_TEXT}}
+        </td>
+        <td style="width: 15%; text-align: center; vertical-align: middle;">
+            <div class="can-toggle">
+                <input id="specific_{{INDEX}}" type="checkbox" class="layer2-specific-checkbox" value="{{TRIGGER_VALUE}}">
+                <label for="specific_{{INDEX}}">
+                    <div class="can-toggle__switch" data-checked="Yes" data-unchecked="No"></div>
+                </label>
+            </div>
+        </td>
+    </tr>
+</script>
+
+<style>
+    .enterprise-risk-gateway-container {
+        padding: 15px;
+    }
+
+    .layer1-questions .row {
+        border-bottom: 1px solid #e9ecef;
+        padding: 15px 0;
+    }
+
+        .layer1-questions .row:last-child {
+            border-bottom: none;
+        }
+
+    /* ========================
+       CAN-TOGGLE STYLING
+       Exact CodePen Implementation
+       ======================== */
+
+    .can-toggle {
+        position: relative;
+    }
+
+        .can-toggle *,
+        .can-toggle *:before,
+        .can-toggle *:after {
+            box-sizing: border-box;
+        }
+
+        .can-toggle input[type="checkbox"] {
+            opacity: 0;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+            .can-toggle input[type="checkbox"][disabled] ~ label {
+                pointer-events: none;
+            }
+
+                .can-toggle input[type="checkbox"][disabled] ~ label .can-toggle__switch {
+                    opacity: 0.4;
+                }
+
+            .can-toggle input[type="checkbox"]:focus ~ label .can-toggle__switch,
+            .can-toggle input[type="checkbox"]:hover ~ label .can-toggle__switch {
+                background-color: #ea0030;
+            }
+
+                .can-toggle input[type="checkbox"]:focus ~ label .can-toggle__switch:after,
+                .can-toggle input[type="checkbox"]:hover ~ label .can-toggle__switch:after {
+                    color: #c1002a;
+                    box-shadow: 0 3px 3px rgba(0, 0, 0, 0.4);
+                }
+
+            .can-toggle input[type="checkbox"]:hover ~ label {
+                color: #e0002e;
+            }
+
+            .can-toggle input[type="checkbox"]:checked ~ label:hover {
+                color: #55a049;
+            }
+
+            .can-toggle input[type="checkbox"]:checked ~ label .can-toggle__switch {
+                background-color: #70c767;
+            }
+
+                .can-toggle input[type="checkbox"]:checked ~ label .can-toggle__switch:before {
+                    content: attr(data-unchecked);
+                    left: 0;
+                }
+
+                .can-toggle input[type="checkbox"]:checked ~ label .can-toggle__switch:after {
+                    content: attr(data-checked);
+                    color: #4fb043;
+                }
+
+            .can-toggle input[type="checkbox"]:checked:focus ~ label .can-toggle__switch,
+            .can-toggle input[type="checkbox"]:checked:hover ~ label .can-toggle__switch {
+                background-color: #5fc054;
+            }
+
+                .can-toggle input[type="checkbox"]:checked:focus ~ label .can-toggle__switch:after,
+                .can-toggle input[type="checkbox"]:checked:hover ~ label .can-toggle__switch:after {
+                    color: #47a83d;
+                    box-shadow: 0 3px 3px rgba(0, 0, 0, 0.4);
+                }
+
+        .can-toggle label {
+            user-select: none;
+            position: relative;
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+            margin-bottom: 0;
+        }
+
+            .can-toggle label .can-toggle__label-text {
+                flex: 1;
+                padding-left: 32px;
+            }
+
+            .can-toggle label .can-toggle__switch {
+                transition: background-color 0.3s cubic-bezier(0, 1, 0.5, 1);
+                background: #f25065;
+                height: 28px;
+                flex: 0 0 90px;
+                border-radius: 2px;
+                position: relative;
+            }
+
+                .can-toggle label .can-toggle__switch:before {
+                    color: rgba(255, 255, 255, 0.5);
+                    content: attr(data-checked);
+                    position: absolute;
+                    top: 0;
+                    left: 45px;
+                    text-transform: uppercase;
+                    text-align: center;
+                    font-size: 10px;
+                    line-height: 28px;
+                    width: 45px;
+                    padding: 0 12px;
+                }
+
+                .can-toggle label .can-toggle__switch:after {
+                    -webkit-transition: -webkit-transform 0.3s cubic-bezier(0, 1, 0.5, 1);
+                    transition: transform 0.3s cubic-bezier(0, 1, 0.5, 1);
+                    color: #ea0030;
+                    content: attr(data-unchecked);
+                    position: absolute;
+                    z-index: 5;
+                    text-transform: uppercase;
+                    text-align: center;
+                    background: white;
+                    transform: translate3d(0, 0, 0);
+                    top: 1px;
+                    left: 1px;
+                    border-radius: 1px;
+                    width: 44px;
+                    line-height: 26px;
+                    font-size: 10px;
+                }
+
+                .can-toggle label .can-toggle__switch:hover:after {
+                    box-shadow: 0 2px 2px rgba(0, 0, 0, 0.4);
+                }
+
+            .can-toggle input[type="checkbox"]:checked ~ label .can-toggle__switch:after {
+                transform: translate3d(44px, 0, 0);
+            }
+
+            .can-toggle input[type="checkbox"]:checked:focus ~ label .can-toggle__switch:after,
+            .can-toggle input[type="checkbox"]:checked:hover ~ label .can-toggle__switch:after {
+                box-shadow: 0 2px 2px rgba(0, 0, 0, 0.4);
+            }
+
+    /* Remove size-small variant - all toggles use same size now */
+    .can-toggle label {
+        font-size: 13px;
+    }
+
+    /* General Categories Table Styling */
+    .general-categories-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 0;
+    }
+
+        .general-categories-table td {
+            padding: 10px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .general-categories-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .general-categories-table .category-cell {
+            background-color: #f8f9fa;
+        }
+
+    /* Category-Specific Table Styling */
+    .category-specific-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 0;
+    }
+
+        .category-specific-table td {
+            padding: 10px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .category-specific-table tr:last-child td {
+            border-bottom: none;
+        }
+</style>
+
+<script>
+    (function ($) {
+        var _erGatewayService = abp.services.app.eRGatewaies;
+        var _riskTypeService = abp.services.app.riskTypes;
+        var _riskHazardsService = abp.services.app.riskHazards;
+
+        var EnterpriseRiskGateway = {
+            riskHazardId: null,
+            riskTypeId: null,
+            organizationUnitId: null,
+
+            init: function (riskHazardId, riskTypeId, organizationUnitId) {
+                var self = this;
+                self.riskHazardId = riskHazardId;
+                self.riskTypeId = riskTypeId;
+                self.organizationUnitId = organizationUnitId;
+
+                self.bindEvents();
+                self.loadData();
+            },
+
+            bindEvents: function () {
+                var self = this;
+
+                // Layer 1: Monitor switch toggles
+                $('.layer1-question').on('change', function () {
+                    self.evaluateLayer1();
+                });
+
+                // Layer 2: Monitor checkboxes
+                $('.layer2-general-checkbox, .layer2-specific-checkbox').on('change', function () {
+                    self.evaluateLayer2();
+                });
+
+                // Save button
+                $('#saveEnterpriseRiskGateway').on('click', function () {
+                    self.save();
+                });
+            },
+
+            loadData: function () {
+                var self = this;
+
+                if (!self.organizationUnitId) {
+                    abp.message.warn('Organization unit not found.');
+                    return;
+                }
+
+                abp.ui.setBusy();
+                debugger
+                // Load both general categories and risk type specific triggers
+                $.when(
+                    _erGatewayService.getByOrganizationUnitId(parseInt(self.organizationUnitId)),
+                    _riskTypeService.getRiskTypesWithEscalationTriggers(parseInt(self.organizationUnitId))
+                ).done(function (erGatewaysResponse, riskTypesResponse) {
+                    self.renderGeneralCategories(erGatewaysResponse[0]);
+
+                    // Filter to get only the current risk's type
+                    var currentRiskType = null;
+                    if (self.riskTypeId && riskTypesResponse) {
+                        currentRiskType = riskTypesResponse[0].find(function(rt) {
+                            return rt.id == self.riskTypeId;
+                        });
+                    }
+
+                    self.renderCategorySpecific(currentRiskType);
+
+                    // After rendering, load existing data if available
+                    if (self.riskHazardId) {
+                        self.loadExistingData();
+                    }
+
+                    abp.ui.clearBusy();
+                }).fail(function (error) {
+                    abp.ui.clearBusy();
+                    abp.message.error('Error loading data: ' + (error.message || 'Unknown error'));
+                });
+            },
+
+            renderGeneralCategories: function (erGateways) {
+                var self = this;
+                var $container = $('#generalCategoriesCheckboxes');
+                $container.empty();
+
+                if (!erGateways || erGateways.length === 0) {
+                    $container.html('<tr><td colspan="3" class="text-center text-muted p-3">No general categories available. Please configure in Risk Appetite settings.</td></tr>');
+                    return;
+                }
+
+                var template = $('#generalCategoryCheckboxTemplate').html();
+                var index = 0;
+
+                erGateways.forEach(function (gateway) {
+                    var triggers = [];
+                    try {
+                        if (gateway.jsonQuestions) {
+                            triggers = JSON.parse(gateway.jsonQuestions);
+                        }
+                    } catch (e) {
+                        console.error('Error parsing JSON for category:', gateway.category, e);
+                    }
+
+                    var triggerCount = triggers.length;
+
+                    triggers.forEach(function (trigger, triggerIndex) {
+                        var isFirstInGroup = triggerIndex === 0;
+                        var categoryCellHtml = '';
+
+                        // Only add category cell on first row with rowspan
+                        if (isFirstInGroup) {
+                            categoryCellHtml = '<td class="category-cell" rowspan="' + triggerCount + '" style="width: 20%; font-weight: bold; vertical-align: middle; border-right: 2px solid #dee2e6; background-color: #f8f9fa; padding: 10px;">' + gateway.category + '</td>';
+                        }
+
+                        var html = template
+                            .replace(/\{\{TRIGGER_VALUE\}\}/g, trigger)
+                            .replace(/\{\{INDEX\}\}/g, index)
+                            .replace(/\{\{CATEGORY_NAME\}\}/g, gateway.category)
+                            .replace(/\{\{CATEGORY_CELL\}\}/g, categoryCellHtml)
+                            .replace(/\{\{TRIGGER_TEXT\}\}/g, trigger);
+
+                        $container.append(html);
+                        index++;
+                    });
+                });
+            },
+
+            renderCategorySpecific: function (riskType) {
+                var self = this;
+                var $container = $('#categorySpecificCheckboxes');
+                $container.empty();
+
+                if (!riskType) {
+                    $container.html('<p class="text-center text-muted p-3">No category-specific triggers available.</p>');
+                    return;
+                }
+
+                var triggers = [];
+
+                try {
+                    if (riskType.jsonQuestions) {
+                        triggers = JSON.parse(riskType.jsonQuestions);
+                    }
+                } catch (e) {
+                    console.error('Error parsing JSON for risk type:', riskType.title, e);
+                }
+
+                if (triggers.length === 0) {
+                    $container.html('<p class="text-center text-muted p-3">No escalation triggers configured for this risk category.</p>');
+                    return;
+                }
+
+                // Add risk type header with icon
+                var headerHtml = '<div class="p-3 bg-light border-bottom"><h6 class="font-weight-bold text-primary mb-0">';
+                headerHtml += '<img width="35" src="/Images/' + riskType.title + '.png" alt="' + riskType.title + '" class="mr-2">';
+                headerHtml += riskType.title + '</h6></div>';
+
+                // Create table with header
+                headerHtml += '<table class="category-specific-table"><tbody>';
+                $container.append(headerHtml);
+
+                var template = $('#categorySpecificCheckboxTemplate').html();
+
+                triggers.forEach(function (trigger, index) {
+                    var html = template
+                        .replace(/\{\{TRIGGER_VALUE\}\}/g, trigger)
+                        .replace(/\{\{INDEX\}\}/g, index)
+                        .replace(/\{\{TRIGGER_TEXT\}\}/g, trigger);
+
+                    $container.append(html);
+                });
+
+                // Close table
+                $container.append('</tbody></table>');
+            },
+
+            evaluateLayer1: function () {
+                var self = this;
+                var $layer1Questions = $('.layer1-question');
+                var anyYes = false;
+
+                $layer1Questions.each(function () {
+                    if ($(this).is(':checked')) {
+                        anyYes = true;
+                        return false; // break loop
+                    }
+                });
+
+                var $result = $('#layer1Result');
+                var $layer2 = $('#layer2Section');
+
+                if (!anyYes) {
+                    // All "No" - does not qualify
+                    $result.removeClass('d-none alert-success').addClass('alert-warning');
+                    $result.html('<strong>Result:</strong> This risk does not qualify for enterprise risk escalation based on initial screening.');
+                    $layer2.addClass('d-none');
+                    $('#autoGeneratedStatement').addClass('d-none');
+                } else {
+                    // At least one "Yes" - proceed to Layer 2
+                    $result.removeClass('d-none alert-warning').addClass('alert-success');
+                    $result.html('<strong>Proceed to Layer 2:</strong> This risk requires detailed assessment. Please complete Layer 2 below.');
+                    $layer2.removeClass('d-none');
+                }
+            },
+
+            evaluateLayer2: function () {
+                var self = this;
+                var $layer2Checkboxes = $('.layer2-general-checkbox, .layer2-specific-checkbox');
+                var anyChecked = false;
+                var selectedTriggers = [];
+
+                $layer2Checkboxes.each(function () {
+                    if ($(this).is(':checked')) {
+                        anyChecked = true;
+                        var categoryName = $(this).data('category') || 'Category-Specific';
+                        var triggerText = $(this).val();
+                        selectedTriggers.push({
+                            category: categoryName,
+                            trigger: triggerText
+                        });
+                    }
+                });
+
+                var $result = $('#layer2Result');
+                var $statement = $('#autoGeneratedStatement');
+
+                if (!anyChecked) {
+                    // No triggers selected
+                    $result.removeClass('d-none alert-danger').addClass('alert-warning');
+                    $result.html('<strong>Result:</strong> This risk does not meet any escalation triggers and does not qualify for enterprise risk escalation.');
+                    $statement.addClass('d-none');
+                } else {
+                    // At least one trigger selected - escalate
+                    $result.removeClass('d-none alert-warning').addClass('alert-danger');
+                    $result.html('<strong>ESCALATE:</strong> This risk meets enterprise escalation criteria and should be escalated.');
+
+                    // Generate auto-statement
+                    self.generateStatement(selectedTriggers);
+                    $statement.removeClass('d-none');
+                }
+            },
+
+            generateStatement: function (selectedTriggers) {
+                var self = this;
+                var statement = '<p><strong>Enterprise Risk Escalation Assessment</strong></p>';
+                statement += '<p>This risk has been evaluated and meets the following enterprise escalation criteria:</p>';
+                statement += '<ul>';
+
+                // Group by category
+                var categories = {};
+                selectedTriggers.forEach(function (item) {
+                    if (!categories[item.category]) {
+                        categories[item.category] = [];
+                    }
+                    categories[item.category].push(item.trigger);
+                });
+
+                // Generate statement
+                for (var category in categories) {
+                    statement += '<li><strong>' + category + ':</strong><ul>';
+                    categories[category].forEach(function (trigger) {
+                        statement += '<li>' + trigger + '</li>';
+                    });
+                    statement += '</ul></li>';
+                }
+
+                statement += '</ul>';
+                statement += '<p><strong>Recommendation:</strong> This risk should be escalated to enterprise risk management for further review and strategic oversight.</p>';
+
+                $('#statementContent').html(statement);
+            },
+
+            collectLayer1Data: function () {
+                var layer1Data = {};
+                $('.layer1-question').each(function () {
+                    var questionNum = $(this).data('question');
+                    layer1Data['q' + questionNum] = $(this).is(':checked');
+                });
+                return layer1Data;
+            },
+
+            collectLayer2Data: function () {
+                var layer2Data = {};
+
+                // Collect general categories
+                $('.layer2-general-checkbox:checked').each(function () {
+                    var category = $(this).data('category');
+                    var trigger = $(this).val();
+
+                    if (!layer2Data[category]) {
+                        layer2Data[category] = [];
+                    }
+                    layer2Data[category].push(trigger);
+                });
+
+                // Collect category-specific triggers
+                var specificTriggers = [];
+                $('.layer2-specific-checkbox:checked').each(function () {
+                    specificTriggers.push($(this).val());
+                });
+
+                if (specificTriggers.length > 0) {
+                    layer2Data['Category-Specific'] = specificTriggers;
+                }
+
+                return layer2Data;
+            },
+
+            save: function () {
+                var self = this;
+
+                if (!self.riskHazardId) {
+                    abp.message.warn('Risk hazard ID not found. Please save the risk first.');
+                    return;
+                }
+
+                // Collect data
+                var layer1Data = self.collectLayer1Data();
+                var layer2Data = self.collectLayer2Data();
+
+                // Check if any Layer 1 is "Yes"
+                var layer1HasYes = Object.values(layer1Data).some(function (val) { return val === true; });
+
+                // Check if any Layer 2 is selected
+                var layer2HasSelection = Object.keys(layer2Data).length > 0;
+
+                // Determine escalation flag
+                var isEscalate = layer1HasYes && layer2HasSelection;
+
+                // Combined JSON
+                var combinedData = {
+                    layer1: layer1Data,
+                    layer2: layer2Data,
+                    escalate: isEscalate,
+                    timestamp: new Date().toISOString()
+                };
+
+                var input = {
+                    id: parseInt(self.riskHazardId),
+                    erJsonQuestionLevel1: JSON.stringify(layer1Data),
+                    erJsonQuestionLevel2: JSON.stringify(layer2Data),
+                    erJsonQuestion: JSON.stringify(combinedData),
+                    isEREsclate: isEscalate
+                };
+
+                abp.ui.setBusy();
+
+                _riskHazardsService.updateEnterpriseRiskGateway(input)
+                    .done(function () {
+                        abp.ui.clearBusy();
+                        abp.notify.success('Enterprise Risk Gateway assessment saved successfully!');
+                    })
+                    .fail(function (error) {
+                        abp.ui.clearBusy();
+                        abp.message.error('Error saving assessment: ' + (error.message || 'Unknown error'));
+                    });
+            },
+
+            loadExistingData: function () {
+                var self = this;
+
+                if (!self.riskHazardId) {
+                    return;
+                }
+
+                abp.ui.setBusy();
+
+                _riskHazardsService.getEnterpriseRiskGatewayData({ id: parseInt(self.riskHazardId) })
+                    .done(function (result) {
+                        if (result) {
+                            self.populateFromData(result);
+                        }
+                        abp.ui.clearBusy();
+                    })
+                    .fail(function (error) {
+                        abp.ui.clearBusy();
+                        console.error('Error loading existing data:', error);
+                    });
+            },
+
+            populateFromData: function (data) {
+                var self = this;
+
+                // Populate Layer 1
+                if (data.erJsonQuestionLevel1) {
+                    try {
+                        var layer1Data = JSON.parse(data.erJsonQuestionLevel1);
+                        for (var key in layer1Data) {
+                            var questionNum = key.replace('q', '');
+                            var $checkbox = $('.layer1-question[data-question="' + questionNum + '"]');
+                            $checkbox.prop('checked', layer1Data[key]);
+                        }
+                        self.evaluateLayer1();
+                    } catch (e) {
+                        console.error('Error parsing Layer 1 data:', e);
+                    }
+                }
+
+                // Populate Layer 2
+                if (data.erJsonQuestionLevel2) {
+                    try {
+                        var layer2Data = JSON.parse(data.erJsonQuestionLevel2);
+
+                        for (var category in layer2Data) {
+                            var triggers = layer2Data[category];
+
+                            triggers.forEach(function (trigger) {
+                                if (category === 'Category-Specific') {
+                                    // Find specific checkbox by value
+                                    $('.layer2-specific-checkbox[value="' + trigger + '"]').prop('checked', true);
+                                } else {
+                                    // Find general checkbox by category and value
+                                    $('.layer2-general-checkbox[data-category="' + category + '"][value="' + trigger + '"]').prop('checked', true);
+                                }
+                            });
+                        }
+
+                        self.evaluateLayer2();
+                    } catch (e) {
+                        console.error('Error parsing Layer 2 data:', e);
+                    }
+                }
+            }
+        };
+
+        // Initialize when tab is shown
+        $('a[data-toggle="tab"][href="#js_pill_border_icon-10"]').on('shown.bs.tab', function () {
+            var riskHazardId = $('#RiskHazardId').val();
+            var riskTypeId = $('#riskTypeId').val() || @(Model.RiskHazard.RiskTypeId ?? 0);
+            var organizationUnitId = @(Model.OrganizationUnitId ?? 0);
+
+            if (riskHazardId && typeof EnterpriseRiskGateway.riskHazardId === 'undefined' || EnterpriseRiskGateway.riskHazardId != riskHazardId) {
+                EnterpriseRiskGateway.init(riskHazardId, riskTypeId, organizationUnitId);
+            }
+        });
+
+    })(jQuery);
+</script>
+
+

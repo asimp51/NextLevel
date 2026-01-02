@@ -455,6 +455,124 @@ namespace GRC.RiskManagement
 
            // }
         }
+
+        /// <summary>
+        /// Gets all escalated enterprise risks from RiskHazards table for the Enterprise Risks tab
+        /// </summary>
+        public async Task<PagedResultDto<GetEnterpriseRiskForViewDto>> GetAllEnterpriseRisks(GetAllEnterpriseRisksInput input)
+        {
+            // Query RiskHazards with proper joins through RiskActivity → Risk → OrganizationUnit
+            var query = from rh in _riskHazardRepository.GetAll()
+                        join ra in _riskActivityRepository.GetAll() on rh.RiskActivityId equals ra.Id into raJoin
+                        from ra in raJoin.DefaultIfEmpty()
+                        join r in _riskRepository.GetAll() on ra.RiskId equals r.Id into rJoin
+                        from r in rJoin.DefaultIfEmpty()
+                        join ou in _lookup_organizationUnitRepository.GetAll() on r.OrganizationUnitId equals ou.Id into ouJoin
+                        from ou in ouJoin.DefaultIfEmpty()
+                        join rt in _lookup_riskTypeRepository.GetAll() on rh.RiskTypeId equals rt.Id into rtJoin
+                        from rt in rtJoin.DefaultIfEmpty()
+                        join u in _lookup_userRepository.GetAll() on rh.RiskOwner equals u.Id into uJoin
+                        from u in uJoin.DefaultIfEmpty()
+                        where rh.IsEREsclate == true && !string.IsNullOrWhiteSpace(rh.ERJsonAuditWithApproval)
+                        select new
+                        {
+                            RiskHazard = rh,
+                            RiskTypeName = rt.Title ?? "",
+                            OwnerName = u != null ? (u.Name + " " + u.Surname) : "",
+                            RiskDescription = rh.Description ?? "",
+                            OrganizationUnitId = ou != null ? ou.Id : (long?)null,
+                            DepartmentName = ou != null ? ou.DisplayName : "",
+                            RiskId = ra != null ? ra.Id : (int?)null,
+                            ActivityName = ra != null ? ra.Activity : ""
+                        };
+
+            // Apply filters
+            query = query
+                .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e =>
+                    e.RiskTypeName.Contains(input.Filter) ||
+                    e.OwnerName.Contains(input.Filter) ||
+                    e.RiskDescription.Contains(input.Filter) ||
+                    e.DepartmentName.Contains(input.Filter))
+                .WhereIf(!string.IsNullOrWhiteSpace(input.RiskTypeFilter), e => e.RiskTypeName.Contains(input.RiskTypeFilter));
+
+            // TODO: Add OrganizationUnit filter when activated
+            // Filter by current user's department or company (traverse up to find ParentId = null)
+            // .WhereIf(input.OrganizationUnitIdFilter.HasValue, e =>
+            //     e.OrganizationUnitId == input.OrganizationUnitIdFilter ||
+            //     // OR check if department belongs to same company as user's department
+            // );
+
+            // Get total count
+            var totalCount = await query.CountAsync();
+
+            // Apply paging and sorting
+            var pagedData = await query
+                .OrderBy(input.Sorting ?? "RiskHazard.Id desc")
+                .PageBy(input)
+                .ToListAsync();
+
+            // Transform to DTOs and parse JSON audit trail
+            var results = new List<GetEnterpriseRiskForViewDto>();
+
+            foreach (var item in pagedData)
+            {
+                DateTime? escalationDate = null;
+                string escalationStatus = "Unknown";
+
+                try
+                {
+                    if (!string.IsNullOrWhiteSpace(item.RiskHazard.ERJsonAuditWithApproval))
+                    {
+                        var auditTrail = JsonConvert.DeserializeObject<ERGatewayAuditTrailDto>(item.RiskHazard.ERJsonAuditWithApproval);
+
+                        if (auditTrail != null)
+                        {
+                            escalationStatus = auditTrail.Status ?? "Unknown";
+
+                            // Find the "Escalated" audit entry to get escalation date
+                            var escalatedEntry = auditTrail.AuditTrail?
+                                .FirstOrDefault(a => a.Action == "Escalated");
+
+                            if (escalatedEntry != null)
+                            {
+                                escalationDate = escalatedEntry.Timestamp;
+                            }
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    // Log error but continue processing
+                    Logger.Error($"Error parsing ERJsonAuditWithApproval for RiskHazard {item.RiskHazard.Id}", ex);
+                }
+
+                // Apply status filter if specified
+                if (!string.IsNullOrWhiteSpace(input.StatusFilter) && escalationStatus != input.StatusFilter)
+                {
+                    totalCount--; // Adjust count for filtered items
+                    continue;
+                }
+
+                results.Add(new GetEnterpriseRiskForViewDto
+                {
+                    RiskHazardId = item.RiskHazard.Id,
+                    RiskTypeName = item.RiskTypeName,
+                    OwnerName = item.OwnerName,
+                    EscalationDate = escalationDate,
+                    RiskDescription = item.RiskDescription,
+                    EscalationStatus = escalationStatus,
+                    OrganizationUnitId = item.OrganizationUnitId.HasValue ? (int)item.OrganizationUnitId.Value : (int?)null,
+                    RiskId = item.RiskId,
+                    ActivityName = item.ActivityName
+                });
+            }
+
+            return new PagedResultDto<GetEnterpriseRiskForViewDto>(
+                totalCount,
+                results
+            );
+        }
+
 		 public async Task<GetRiskForViewDto> GetRiskForView(int id)
          {
             var risk = await _riskRepository.GetAsync(id);
@@ -499,11 +617,10 @@ namespace GRC.RiskManagement
                 .Select(h => h.Id)
                 .ToList();
 
-            // Load all tasks for all hazards in single query following GetAll pattern with AsNoTracking
+            // Load ALL tasks for all hazards (both open and completed for progress tracking)
             var allTasks = await _todolistRepository.GetAll()
                 .Where(t => hazardIds.Contains(t.MasterRecordId.Value)
-                    && t.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Risk
-                    && t.Status != 4)
+                    && t.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Risk)
                 .AsNoTracking()
                 .ToListAsync();
 
@@ -578,7 +695,11 @@ namespace GRC.RiskManagement
                                 AssignedTo = t.AssignedTo,
                                 DueDate = t.DueDate
                             }).ToList(),
-                        TodolistCount = allTasks.Count(t => t.MasterRecordId == h.Id)
+                        TodolistCount = allTasks.Count(t => t.MasterRecordId == h.Id),
+                        // Risk Exposure - Mitigation Progress Tracking
+                        TotalMitigations = allTasks.Count(t => t.MasterRecordId == h.Id),
+                        CompletedMitigations = allTasks.Count(t => t.MasterRecordId == h.Id && t.Status == 4),
+                        OpenMitigations = allTasks.Count(t => t.MasterRecordId == h.Id && t.Status != 4)
                     }).ToList()
                 }).ToList()
             };
@@ -987,7 +1108,14 @@ namespace GRC.RiskManagement
                                                     FullName = a.UserFk.FullName
                                                 }).ToList(),
                                             AssigneeName = string.Join(", ", t.TodoAssignees.Select(a => a.UserFk.FullName))
-                                        }).ToList()
+                                        }).ToList(),
+                                    // Risk Exposure - Mitigation Progress Tracking
+                                    TotalMitigations = _todolistRepository.GetAll().AsNoTracking()
+                                        .Count(t => t.MasterRecordId == rh.Id && t.ModuleId == 9),
+                                    CompletedMitigations = _todolistRepository.GetAll().AsNoTracking()
+                                        .Count(t => t.MasterRecordId == rh.Id && t.ModuleId == 9 && t.Status == 4),
+                                    OpenMitigations = _todolistRepository.GetAll().AsNoTracking()
+                                        .Count(t => t.MasterRecordId == rh.Id && t.ModuleId == 9 && t.Status != 4)
                                 }).ToList()
                         }).ToList()
                 }).ToList();

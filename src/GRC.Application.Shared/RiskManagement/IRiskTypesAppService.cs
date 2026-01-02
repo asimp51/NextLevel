@@ -26,6 +26,12 @@ namespace GRC.RiskManagement
 
 		Task<FileDto> GetRiskTypesToExcel(GetAllRiskTypesForExcelInput input);
 
-		
+        Task<List<RiskTypeDto>> GetRiskTypesWithEscalationTriggers(long organizationUnitId);
+
+        Task SaveRiskTypeEscalationTriggersBulk(SaveRiskTypeEscalationBulkInput input);
+
+        Task InitializeRiskTypeEscalationTemplates(long organizationUnitId);
+
+
     }
 }

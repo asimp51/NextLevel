@@ -94,5 +94,71 @@ namespace GRC.RiskManagement
 
 		#endregion
 
+		#region Enterprise Risk Gateway
+
+		/// <summary>
+		/// Updates Enterprise Risk Gateway assessment data for a risk hazard
+		/// </summary>
+		/// <param name="input">ER Gateway assessment data</param>
+		Task UpdateEnterpriseRiskGateway(UpdateEnterpriseRiskGatewayInput input);
+
+		/// <summary>
+		/// Gets Enterprise Risk Gateway assessment data for a risk hazard
+		/// </summary>
+		/// <param name="input">Risk hazard ID</param>
+		/// <returns>ER Gateway assessment data</returns>
+		Task<GetEnterpriseRiskGatewayOutput> GetEnterpriseRiskGatewayData(EntityDto input);
+
+		/// <summary>
+		/// Escalates a risk to enterprise level and records audit trail
+		/// </summary>
+		/// <param name="input">Escalation data with comments</param>
+		Task EscalateRisk(EscalateRiskInput input);
+
+		/// <summary>
+		/// Approves an enterprise risk escalation (PROVISION: UI will be implemented later)
+		/// </summary>
+		/// <param name="input">Approval data with comments</param>
+		Task ApproveEscalation(ApproveEscalationInput input);
+
+		/// <summary>
+		/// Rejects an enterprise risk escalation (PROVISION: UI will be implemented later)
+		/// </summary>
+		/// <param name="input">Rejection data with comments</param>
+		Task RejectEscalation(RejectEscalationInput input);
+
+		/// <summary>
+		/// De-escalates an enterprise risk (PROVISION: UI will be implemented later)
+		/// </summary>
+		/// <param name="input">De-escalation data with comments</param>
+		Task DeEscalateRisk(DeEscalateRiskInput input);
+
+		/// <summary>
+		/// Gets the complete audit trail for Enterprise Risk Gateway escalation workflow
+		/// </summary>
+		/// <param name="input">Risk hazard ID</param>
+		/// <returns>Audit trail with status and history</returns>
+		Task<ERGatewayAuditTrailDto> GetERGatewayAuditTrail(EntityDto input);
+
+		#endregion
+
+		#region Risk Exposure Dashboard
+
+		/// <summary>
+		/// Get Category Exposure Heatmap for all risk categories
+		/// Returns aggregated exposure data for dashboard display following Word Document specification
+		/// </summary>
+		/// <returns>List of CategoryExposureDto ordered by exposure score (highest first)</returns>
+		Task<List<CategoryExposureDto>> GetCategoryExposureHeatmapAsync();
+
+		/// <summary>
+		/// Get exposure data for a single risk category
+		/// </summary>
+		/// <param name="riskTypeId">RiskType ID (category)</param>
+		/// <returns>CategoryExposureDto with aggregated metrics</returns>
+		Task<CategoryExposureDto> GetCategoryExposureAsync(int riskTypeId);
+
+		#endregion
+
 	}
 }

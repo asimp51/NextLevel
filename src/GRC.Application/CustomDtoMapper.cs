@@ -131,6 +131,8 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditERGatewayDto, ERGateway>().ReverseMap();
+            configuration.CreateMap<ERGatewayDto, ERGateway>().ReverseMap();
             configuration.CreateMap<CreateOrEditAutidTypeTranslateDto, AutidTypeTranslate>().ReverseMap();
             configuration.CreateMap<AutidTypeTranslateDto, AutidTypeTranslate>().ReverseMap();
             configuration.CreateMap<GetObjectiveViewDto, Objective>().ReverseMap();
@@ -444,7 +446,10 @@ namespace GRC
             configuration.CreateMap<RiskMitigationDto, RiskMitigation>().ReverseMap();
             configuration.CreateMap<CreateOrEditRiskHazardDto, RiskHazard>().ReverseMap();
             configuration.CreateMap<EditRiskHazardDto, RiskHazard>().ReverseMap();
-            configuration.CreateMap<RiskHazardDto, RiskHazard>().ReverseMap();
+            configuration.CreateMap<RiskHazardDto, RiskHazard>()
+                .ForMember(dto => dto.IsLegelConcern, options => options.MapFrom(entity => entity.Status))
+                .ReverseMap()
+                .ForMember(entity => entity.Status, options => options.MapFrom(dto => dto.IsLegelConcern));
             configuration.CreateMap<CreateOrEditRiskTypeDto, RiskType>().ReverseMap();
             configuration.CreateMap<RiskTypeDto, RiskType>().ReverseMap();
             configuration.CreateMap<CreateOrEditRiskChangeReasonDto, RiskChangeReason>().ReverseMap();

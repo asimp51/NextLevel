@@ -13,7 +13,6 @@ using Abp.Extensions;
 namespace GRC.Web.Areas.App.Controllers
 {
     [Area("App")]
-    [AbpMvcAuthorize(AppPermissions.Pages_Administration_AutidTypeTranslates)]
     public class AutidTypeTranslatesController : GRCControllerBase
     {
         private readonly IAutidTypeTranslatesAppService _autidTypeTranslatesAppService;
@@ -34,7 +33,6 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
-        [AbpMvcAuthorize(AppPermissions.Pages_Administration_AutidTypeTranslates_Create, AppPermissions.Pages_Administration_AutidTypeTranslates_Edit)]
         public async Task<PartialViewResult> CreateOrEditModal(int? id)
         {
             GetAutidTypeTranslateForEditOutput getAutidTypeTranslateForEditOutput;

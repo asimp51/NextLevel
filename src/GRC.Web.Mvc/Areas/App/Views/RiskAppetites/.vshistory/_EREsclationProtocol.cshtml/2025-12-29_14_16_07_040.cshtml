@@ -1,0 +1,138 @@
+@using GRC.Web.Areas.App.Models.RiskAppetites
+@{
+    ViewBag.Title = "ER Escalation Protocol";
+}
+
+<div class="er-escalation-container">
+    <!-- General Categories Section -->
+    <div class="card mb-4">
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0">
+                <i class="fas fa-check-circle mr-2"></i>
+                Layer 2: General Categories
+            </h5>
+        </div>
+        <div class="card-body">
+            <div id="generalCategoriesContainer">
+                <!-- Dynamic categories will be loaded here -->
+            </div>
+            <div class="mt-3">
+                <button type="button" class="btn btn-primary btn-sm" id="addGeneralCategory">
+                    <i class="fas fa-plus"></i> Add Another Category
+                </button>
+                <button type="button" class="btn btn-success btn-sm ml-2" id="saveGeneralCategories">
+                    <i class="fas fa-save"></i> Save General Categories
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category-Specific Triggers Section -->
+    <div class="card">
+        <div class="card-header bg-info text-white">
+            <h5 class="mb-0">
+                <i class="fas fa-check-circle mr-2"></i>
+                Layer 2: Category-Specific Triggers
+            </h5>
+        </div>
+        <div class="card-body">
+            <div id="categorySpecificContainer">
+                <!-- Dynamic risk types will be loaded here -->
+            </div>
+            <div class="mt-3">
+                <button type="button" class="btn btn-success btn-sm" id="saveCategorySpecific">
+                    <i class="fas fa-save"></i> Save Category-Specific Triggers
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Templates -->
+<script type="text/template" id="generalCategoryTemplate">
+    <div class="general-category-item card mb-3" data-category-index="{{INDEX}}">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-11">
+                    <div class="form-group">
+                        <label class="font-weight-bold">Category Name:</label>
+                        <input type="text" class="form-control category-name" placeholder="Enter category name" value="{{CATEGORY_NAME}}" />
+                    </div>
+                    <div class="form-group">
+                        <label class="font-weight-bold">Enterprise-Level Triggers:</label>
+                        <div class="triggers-container">
+                            <!-- Triggers will be added here -->
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-primary add-trigger mt-2">
+                            <i class="fas fa-plus"></i> Add Trigger
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-1 text-right">
+                    <button type="button" class="btn btn-sm btn-danger remove-category" title="Remove Category">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</script>
+
+<script type="text/template" id="triggerInputTemplate">
+    <div class="input-group mb-2 trigger-item">
+        <input type="text" class="form-control trigger-input" placeholder="Enter trigger" value="{{TRIGGER_TEXT}}" />
+        <div class="input-group-append">
+            <button class="btn btn-outline-danger remove-trigger" type="button" title="Remove Trigger">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    </div>
+</script>
+
+<script type="text/template" id="riskTypeTemplate">
+    <div class="risk-type-item card mb-3" data-risktype-id="{{RISKTYPE_ID}}">
+        <div class="card-body">
+            <h6 class="font-weight-bold text-primary">{{RISKTYPE_TITLE}}</h6>
+            <div class="form-group">
+                <label>Escalation Triggers:</label>
+                <div class="escalation-triggers-container">
+                    <!-- Escalation triggers will be added here -->
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-primary add-escalation-trigger mt-2">
+                    <i class="fas fa-plus"></i> Add Escalation Trigger
+                </button>
+            </div>
+        </div>
+    </div>
+</script>
+
+<script type="text/template" id="escalationTriggerInputTemplate">
+    <div class="input-group mb-2 escalation-trigger-item">
+        <input type="text" class="form-control escalation-trigger-input" placeholder="Enter escalation trigger" value="{{TRIGGER_TEXT}}" />
+        <div class="input-group-append">
+            <button class="btn btn-outline-danger remove-escalation-trigger" type="button" title="Remove Trigger">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    </div>
+</script>
+
+<style>
+    .er-escalation-container {
+        padding: 15px;
+    }
+    .general-category-item, .risk-type-item {
+        border-left: 4px solid #007bff;
+    }
+    .trigger-item, .escalation-trigger-item {
+        animation: fadeIn 0.3s;
+    }
+    @@keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
+@section Scripts {
+    <script abp-src="/view-resources/Areas/App/Views/RiskAppetites/_EREsclationProtocol.js" asp-append-version="true"></script>
+}

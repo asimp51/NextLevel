@@ -18,11 +18,13 @@ using GRC.Common.Dtos;
 using GRC.Dto;
 using GRC.Inspection;
 using GRC.Inspection.Dtos;
+using GRC.MRM;
 using GRC.MRM.Dtos;
 using GRC.Notifications;
 using GRC.RiskManagement;
 using GRC.RiskManagement.Dtos;
 using GRC.RiskManagement.Exporting;
+using GRC.Status;
 using GRC.StoreProcedure;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Data.SqlClient;
@@ -64,13 +66,15 @@ namespace GRC.RiskManagement
         private readonly IRepository<EstimatedLossValue> _estimatedLossValueRepository;
         private readonly IRepository<ApplicationComments> _applicationCommentsRepository;
         private readonly ICacheManager _cacheManager;
+        private readonly IRepository<Todolist> _todolistRepository;
 
-        public RiskHazardsAppService(IRepository<ApplicationComments> applicationCommentsRepository,IApplicationCommentsesAppService applicationCommentsesAppService,IRepository<EstimatedLossValue> estimatedLossValueRepository,IRepository<OrganizationUnit, long> organizationUnitRepository,IRepository<RiskActivity> riskActivityRepository,IRepository<Risk> riskRepository,IRepository<RiskPostMitigation> riskPostMitigationRepository,IRepository<RiskConsequence> riskConsequenceRepository,IRepository<RiskCause> riskCauseRepository,IUnitOfWorkManager unitOfWorkManager,IRepository<RiskChangeReason> riskChangeReasonRepository,IRepository<RiskControl> riskControlRepository,IRepository<RiskMatrix> riskMatrixRepository,IStoreProcedureRepository storeProcedureRepository,UserManager userManager, IAppNotifier appNotifier, IUserEmailer userEmailer, IRepository<RiskHazardResponsibilty> riskHazardResponsibiltyRepository, IRepository<RiskMitigation> riskMitigationRepository,IRepository<RiskHazard> riskHazardRepository, IRiskHazardsExcelExporter riskHazardsExcelExporter , IRepository<RiskImpact, int> lookup_riskImpactRepository, IRepository<RiskType, int> lookup_riskTypeRepository, ICacheManager cacheManager) 
+        public RiskHazardsAppService(IRepository<Todolist> todolistRepository,IRepository<ApplicationComments> applicationCommentsRepository,IApplicationCommentsesAppService applicationCommentsesAppService,IRepository<EstimatedLossValue> estimatedLossValueRepository,IRepository<OrganizationUnit, long> organizationUnitRepository,IRepository<RiskActivity> riskActivityRepository,IRepository<Risk> riskRepository,IRepository<RiskPostMitigation> riskPostMitigationRepository,IRepository<RiskConsequence> riskConsequenceRepository,IRepository<RiskCause> riskCauseRepository,IUnitOfWorkManager unitOfWorkManager,IRepository<RiskChangeReason> riskChangeReasonRepository,IRepository<RiskControl> riskControlRepository,IRepository<RiskMatrix> riskMatrixRepository,IStoreProcedureRepository storeProcedureRepository,UserManager userManager, IAppNotifier appNotifier, IUserEmailer userEmailer, IRepository<RiskHazardResponsibilty> riskHazardResponsibiltyRepository, IRepository<RiskMitigation> riskMitigationRepository,IRepository<RiskHazard> riskHazardRepository, IRiskHazardsExcelExporter riskHazardsExcelExporter , IRepository<RiskImpact, int> lookup_riskImpactRepository, IRepository<RiskType, int> lookup_riskTypeRepository, ICacheManager cacheManager) 
 		  {
 			_estimatedLossValueRepository = estimatedLossValueRepository;
             _organizationUnitRepository = organizationUnitRepository;
             _riskActivityRepository = riskActivityRepository;
             _riskRepository = riskRepository;
+            _todolistRepository = todolistRepository;
             _riskCauseRepository = riskCauseRepository;
 			_riskConsequenceRepository = riskConsequenceRepository;
 			_riskPostMitigationRepository = riskPostMitigationRepository;
@@ -226,7 +230,9 @@ namespace GRC.RiskManagement
                                   Id = rh.Id,
                                   Description = rh.Description,
                                   RiskOwner = rh.RiskOwner,
-								  //     IsLegelConcern = rh.IsLegelConcern,
+								  IsLegelConcern = rh.IsLegelConcern,
+								  IsEREsclate = rh.IsEREsclate,
+								  ApprovalStatus = rh.ApprovalStatus,
 								  ExistingControls = rh.ExistingControls,
 								  BaseRiskRatingName = rh.BaseRiskRatingName,
 								  BaseRiskRatingColor = rh.BaseRiskRatingColor,
@@ -300,6 +306,46 @@ namespace GRC.RiskManagement
 
                               }).FirstOrDefault();
 
+            // Calculate and update risk status
+            if (riskHazard != null)
+            {
+                var riskEntity = await _riskHazardRepository.GetAsync(id);
+
+                // Get task counts from Todolist table (for status calculation)
+               // var todolistRepository = IocManager.Instance.Resolve<IRepository<GRC.MRM.Todolist>>();
+                var allTasks = await _todolistRepository.GetAll()
+                    .Where(t => t.MasterRecordId == id
+                        && t.ModuleId == (int)ModuleStatusNames.ChatModuleName.Risk
+                        && t.TenantId == AbpSession.TenantId)
+                    .ToListAsync();
+
+                var hasOpenTasks = allTasks.Any(t => t.Status != 4);
+                var hasCompletedTasks = allTasks.Any(t => t.Status == 4);
+                var hasTasks = allTasks.Any();
+
+                // TODO: Check if KPI/KRI is linked (requires KPI repository)
+                var hasKpiKriLinked = false;
+
+                // Calculate status using helper
+                var calculatedStatus = RiskHazardStatusHelper.CalculateStatus(
+                    riskEntity,
+                    hasOpenTasks,
+                    hasCompletedTasks,
+                    hasTasks,
+                    hasKpiKriLinked
+                );
+
+                // Update status in database if changed
+                if (riskEntity.IsLegelConcern != calculatedStatus)
+                {
+                    riskEntity.IsLegelConcern = calculatedStatus;
+                    await _riskHazardRepository.UpdateAsync(riskEntity);
+                    await CurrentUnitOfWork.SaveChangesAsync();
+                }
+
+                // Update DTO with calculated status
+                riskHazard.IsLegelConcern = calculatedStatus;
+            }
 
             var output = new GetRiskHazardForEditOutput { RiskHazard = ObjectMapper.Map<CreateOrEditRiskHazardDto>(riskHazard) };
             var Tenant = await TenantManager.GetByIdAsync((int)AbpSession.TenantId);
@@ -323,6 +369,20 @@ namespace GRC.RiskManagement
             {
                 output.ELVList = JsonConvert.DeserializeObject<List<EstimatedLossValueDto>>(riskHazard.ELVData);
             }
+
+            // Get Root Parent OrganizationUnitId from RiskActivity → Risk hierarchy (same as RiskType dropdown logic)
+            if (riskHazard.RiskActivityId.HasValue)
+            {
+                var deptId = (from r in _riskRepository.GetAll()
+                              join ra in _riskActivityRepository.GetAll() on r.Id equals ra.RiskId
+                              join ou in _organizationUnitRepository.GetAll() on r.OrganizationUnitId equals ou.Id
+                              where ra.Id == riskHazard.RiskActivityId.Value
+                              select ou.ParentId).FirstOrDefault();
+
+                var rootParentId = GetUserRootParentId(deptId);
+                output.OrganizationUnitId = rootParentId;
+            }
+
             return output;
          }
 		 
@@ -413,7 +473,7 @@ namespace GRC.RiskManagement
 
                               }).FirstOrDefault();
 
-            var output = new GetRiskHazardForEditOutput {RiskHazard = ObjectMapper.Map<CreateOrEditRiskHazardDto>(riskHazard)};
+            var output = new GetRiskHazardForEditOutput { RiskHazard = ObjectMapper.Map<CreateOrEditRiskHazardDto>(riskHazard) };
 
 		    if (output.RiskHazard.RiskImpactId != null)
             {
@@ -1456,6 +1516,565 @@ namespace GRC.RiskManagement
             // You may need to implement actual currency retrieval from tenant settings
             return await Task.FromResult("USD");
         }
+
+        #endregion
+
+        #region Enterprise Risk Gateway
+
+        /// <summary>
+        /// Updates Enterprise Risk Gateway assessment data for a risk hazard
+        /// </summary>
+        /// <param name="input">ER Gateway assessment data</param>
+        public async Task UpdateEnterpriseRiskGateway(UpdateEnterpriseRiskGatewayInput input)
+        {
+            var riskHazard = await _riskHazardRepository.FirstOrDefaultAsync((int)input.Id);
+
+            if (riskHazard == null)
+            {
+                throw new UserFriendlyException("Risk hazard not found");
+            }
+
+            // Update ER Gateway fields
+            riskHazard.ERJsonQuestionLevel1 = input.ERJsonQuestionLevel1;
+            riskHazard.ERJsonQuestionLevel2 = input.ERJsonQuestionLevel2;
+            riskHazard.ERJsonQuestion = input.ERJsonQuestion;
+            riskHazard.IsEREsclate = input.IsEREsclate;
+
+            // Create or update audit trail with "Saved" entry
+            await AddAuditEntry(riskHazard, "Saved", "Enterprise Risk Gateway assessment updated");
+
+            await _riskHazardRepository.UpdateAsync(riskHazard);
+        }
+
+        /// <summary>
+        /// Gets Enterprise Risk Gateway assessment data for a risk hazard
+        /// </summary>
+        /// <param name="input">Risk hazard ID</param>
+        /// <returns>ER Gateway assessment data</returns>
+        public async Task<GetEnterpriseRiskGatewayOutput> GetEnterpriseRiskGatewayData(EntityDto input)
+        {
+            var riskHazard = await _riskHazardRepository.FirstOrDefaultAsync((int)input.Id);
+
+            if (riskHazard == null)
+            {
+                throw new UserFriendlyException("Risk hazard not found");
+            }
+
+            return new GetEnterpriseRiskGatewayOutput
+            {
+                ERJsonQuestionLevel1 = riskHazard.ERJsonQuestionLevel1,
+                ERJsonQuestionLevel2 = riskHazard.ERJsonQuestionLevel2,
+                ERJsonQuestion = riskHazard.ERJsonQuestion,
+                IsEREsclate = riskHazard.IsEREsclate
+            };
+        }
+
+        #region Enterprise Risk Gateway - Escalation Workflow with Audit Trail
+
+        /// <summary>
+        /// Escalates a risk to enterprise level and records audit trail
+        /// </summary>
+        public async Task EscalateRisk(EscalateRiskInput input)
+        {
+            var riskHazard = await _riskHazardRepository.FirstOrDefaultAsync((int)input.Id);
+
+            if (riskHazard == null)
+            {
+                throw new UserFriendlyException("Risk hazard not found");
+            }
+
+            // TODO: Check if user can escalate (Q1 - provision for later)
+            // For now, allowing all users
+
+            // Check if risk meets escalation criteria
+            if (!riskHazard.IsEREsclate)
+            {
+                throw new UserFriendlyException("This risk does not meet escalation criteria. Please complete the ER Gateway assessment first.");
+            }
+
+            // Get or create audit trail
+            var auditTrail = await GetOrCreateAuditTrail(riskHazard);
+
+            // Check if already escalated
+            if (auditTrail.Status == "Escalated" || auditTrail.Status == "Approved")
+            {
+                throw new UserFriendlyException("This risk has already been escalated.");
+            }
+
+            // Add escalation audit entry
+            await AddAuditEntry(riskHazard, "Escalated", input.Comments);
+
+            // Re-fetch audit trail to get the updated one with the new entry
+            auditTrail = await GetOrCreateAuditTrail(riskHazard);
+
+            // Update status to Escalated
+            auditTrail.Status = "Escalated";
+            riskHazard.ERJsonAuditWithApproval = Newtonsoft.Json.JsonConvert.SerializeObject(auditTrail);
+
+            await _riskHazardRepository.UpdateAsync(riskHazard);
+
+            // TODO: Send notification (provision for later)
+            // await SendEscalationNotification(riskHazard);
+        }
+
+        /// <summary>
+        /// Approves an enterprise risk escalation
+        /// PROVISION: UI will be implemented later
+        /// </summary>
+        public async Task ApproveEscalation(ApproveEscalationInput input)
+        {
+            var riskHazard = await _riskHazardRepository.FirstOrDefaultAsync((int)input.Id);
+
+            if (riskHazard == null)
+            {
+                throw new UserFriendlyException("Risk hazard not found");
+            }
+
+            // TODO: Check if user can approve (Q2 - provision for later)
+            // For now, allowing all users
+
+            // Get audit trail
+            var auditTrail = await GetOrCreateAuditTrail(riskHazard);
+
+            // Check if escalated
+            if (auditTrail.Status != "Escalated")
+            {
+                throw new UserFriendlyException("This risk must be escalated before it can be approved.");
+            }
+
+            // Add approval audit entry
+            await AddAuditEntry(riskHazard, "Approved", input.Comments);
+
+            // Re-fetch audit trail to get the updated one with the new entry
+            auditTrail = await GetOrCreateAuditTrail(riskHazard);
+
+            // Update status to Approved
+            auditTrail.Status = "Approved";
+            riskHazard.ERJsonAuditWithApproval = Newtonsoft.Json.JsonConvert.SerializeObject(auditTrail);
+
+            await _riskHazardRepository.UpdateAsync(riskHazard);
+
+            // TODO: Send notification (provision for later)
+            // await SendApprovalNotification(riskHazard);
+        }
+
+        /// <summary>
+        /// Rejects an enterprise risk escalation
+        /// PROVISION: UI will be implemented later
+        /// </summary>
+        public async Task RejectEscalation(RejectEscalationInput input)
+        {
+            var riskHazard = await _riskHazardRepository.FirstOrDefaultAsync((int)input.Id);
+
+            if (riskHazard == null)
+            {
+                throw new UserFriendlyException("Risk hazard not found");
+            }
+
+            // TODO: Check if user can reject (Q2 - provision for later)
+            // For now, allowing all users
+
+            // Get audit trail
+            var auditTrail = await GetOrCreateAuditTrail(riskHazard);
+
+            // Check if escalated
+            if (auditTrail.Status != "Escalated")
+            {
+                throw new UserFriendlyException("This risk must be escalated before it can be rejected.");
+            }
+
+            // Add rejection audit entry
+            await AddAuditEntry(riskHazard, "Rejected", input.Comments);
+
+            // Re-fetch audit trail to get the updated one with the new entry
+            auditTrail = await GetOrCreateAuditTrail(riskHazard);
+
+            // Update status to Rejected
+            auditTrail.Status = "Rejected";
+            riskHazard.ERJsonAuditWithApproval = Newtonsoft.Json.JsonConvert.SerializeObject(auditTrail);
+
+            await _riskHazardRepository.UpdateAsync(riskHazard);
+
+            // TODO: Send notification (provision for later)
+            // await SendRejectionNotification(riskHazard);
+        }
+
+        /// <summary>
+        /// De-escalates an enterprise risk
+        /// PROVISION: UI will be implemented later
+        /// </summary>
+        public async Task DeEscalateRisk(DeEscalateRiskInput input)
+        {
+            var riskHazard = await _riskHazardRepository.FirstOrDefaultAsync((int)input.Id);
+
+            if (riskHazard == null)
+            {
+                throw new UserFriendlyException("Risk hazard not found");
+            }
+
+            // TODO: Check if user can de-escalate (Q1 & Q2 - provision for later)
+            // For now, allowing all users
+
+            // Get audit trail
+            var auditTrail = await GetOrCreateAuditTrail(riskHazard);
+
+            // Check if escalated or approved
+            if (auditTrail.Status != "Escalated" && auditTrail.Status != "Approved")
+            {
+                throw new UserFriendlyException("This risk must be escalated or approved before it can be de-escalated.");
+            }
+
+            // Add de-escalation audit entry
+            await AddAuditEntry(riskHazard, "De-escalated", input.Comments);
+
+            // Re-fetch audit trail to get the updated one with the new entry
+            auditTrail = await GetOrCreateAuditTrail(riskHazard);
+
+            // Update status to De-escalated
+            auditTrail.Status = "De-escalated";
+            riskHazard.ERJsonAuditWithApproval = Newtonsoft.Json.JsonConvert.SerializeObject(auditTrail);
+
+            await _riskHazardRepository.UpdateAsync(riskHazard);
+
+            // TODO: Send notification (provision for later)
+            // await SendDeEscalationNotification(riskHazard);
+        }
+
+        /// <summary>
+        /// Gets the complete audit trail for Enterprise Risk Gateway escalation workflow
+        /// </summary>
+        public async Task<ERGatewayAuditTrailDto> GetERGatewayAuditTrail(EntityDto input)
+        {
+            var riskHazard = await _riskHazardRepository.FirstOrDefaultAsync((int)input.Id);
+
+            if (riskHazard == null)
+            {
+                throw new UserFriendlyException("Risk hazard not found");
+            }
+
+            return await GetOrCreateAuditTrail(riskHazard);
+        }
+
+        #region Helper Methods
+
+        /// <summary>
+        /// Gets or creates audit trail from JSON field
+        /// </summary>
+        private async Task<ERGatewayAuditTrailDto> GetOrCreateAuditTrail(RiskHazard riskHazard)
+        {
+            if (string.IsNullOrWhiteSpace(riskHazard.ERJsonAuditWithApproval))
+            {
+                return new ERGatewayAuditTrailDto
+                {
+                    Status = "Pending",
+                    AuditTrail = new List<ERGatewayAuditEntryDto>()
+                };
+            }
+
+            try
+            {
+                var auditTrail = Newtonsoft.Json.JsonConvert.DeserializeObject<ERGatewayAuditTrailDto>(riskHazard.ERJsonAuditWithApproval);
+                return auditTrail ?? new ERGatewayAuditTrailDto();
+            }
+            catch
+            {
+                // If JSON is invalid, return new audit trail
+                return new ERGatewayAuditTrailDto
+                {
+                    Status = "Pending",
+                    AuditTrail = new List<ERGatewayAuditEntryDto>()
+                };
+            }
+        }
+
+        /// <summary>
+        /// Adds an audit entry to the risk hazard's audit trail
+        /// </summary>
+        private async Task AddAuditEntry(RiskHazard riskHazard, string action, string comments)
+        {
+            var auditTrail = await GetOrCreateAuditTrail(riskHazard);
+
+            var currentUser = await GetCurrentUserAsync();
+
+            var auditEntry = new ERGatewayAuditEntryDto
+            {
+                UserId = currentUser.Id,
+                UserName = currentUser.FullName,
+                Action = action,
+                Timestamp = DateTime.UtcNow,
+                Comments = comments
+            };
+
+            auditTrail.AuditTrail.Add(auditEntry);
+
+            riskHazard.ERJsonAuditWithApproval = Newtonsoft.Json.JsonConvert.SerializeObject(auditTrail);
+        }
+
+        // TODO: Notification methods (provision for later - to be activated)
+        /*
+        private async Task SendEscalationNotification(RiskHazard riskHazard)
+        {
+            // Implementation when notifications are activated
+            // Send to designated approvers/managers
+        }
+
+        private async Task SendApprovalNotification(RiskHazard riskHazard)
+        {
+            // Implementation when notifications are activated
+            // Send to risk owner and stakeholders
+        }
+
+        private async Task SendRejectionNotification(RiskHazard riskHazard)
+        {
+            // Implementation when notifications are activated
+            // Send to risk owner with rejection reason
+        }
+
+        private async Task SendDeEscalationNotification(RiskHazard riskHazard)
+        {
+            // Implementation when notifications are activated
+            // Send to risk owner and stakeholders
+        }
+        */
+
+        #endregion
+
+        #endregion
+
+        #region Risk Exposure Dashboard
+
+        /// <summary>
+        /// Get Category Exposure Heatmap - Main method for dashboard
+        /// Returns aggregated exposure data for all risk categories
+        /// </summary>
+        public async Task<List<CategoryExposureDto>> GetCategoryExposureHeatmapAsync()
+        {
+            var heatmap = new List<CategoryExposureDto>();
+
+            // Get all active RiskTypes (Categories)
+            var riskTypes = await _lookup_riskTypeRepository.GetAll()
+                .Where(rt => rt.IsActive && rt.IsPublish)
+                .OrderBy(rt => rt.Title)
+                .ToListAsync();
+
+            foreach (var riskType in riskTypes)
+            {
+                // Calculate exposure for this category
+                var categoryData = await CalculateCategoryExposureAsync(riskType.Id);
+
+                categoryData.CategoryId = riskType.Id;
+                categoryData.CategoryName = riskType.Title;
+
+                heatmap.Add(categoryData);
+            }
+
+            // Sort by exposure score (highest first)
+            return heatmap
+                .OrderByDescending(h => h.ExposureScore)
+                .ToList();
+        }
+
+        /// <summary>
+        /// Get exposure data for a single category
+        /// </summary>
+        public async Task<CategoryExposureDto> GetCategoryExposureAsync(int riskTypeId)
+        {
+            var riskType = await _lookup_riskTypeRepository.GetAsync(riskTypeId);
+            var categoryData = await CalculateCategoryExposureAsync(riskTypeId);
+
+            categoryData.CategoryId = riskType.Id;
+            categoryData.CategoryName = riskType.Title;
+
+            return categoryData;
+        }
+
+        /// <summary>
+        /// Calculate exposure for a single category (RiskType)
+        /// Aggregates all risk hazards within this category
+        /// </summary>
+        private async Task<CategoryExposureDto> CalculateCategoryExposureAsync(int riskTypeId)
+        {
+            // 1. GET ALL RISK HAZARDS FOR THIS CATEGORY
+            var hazards = await _riskHazardRepository.GetAll()
+                .Where(h => h.RiskTypeId == riskTypeId
+                    && h.TenantId == AbpSession.TenantId)
+                .ToListAsync();
+
+            if (!hazards.Any())
+            {
+                return new CategoryExposureDto
+                {
+                    CategoryId = riskTypeId,
+                    ExposureScore = 0,
+                    TotalRisks = 0,
+                    Color = "🟢",
+                    Trend = "Stable",
+                    MitigationProgress = 100,
+                    ProgressBarVisual = "▰▰▰▰▰",
+                    OpenTasks = 0,
+                    Status = "⚪ No Risks",
+                    StatusIcon = "⚪"
+                };
+            }
+
+            // 2. GET ALL MITIGATION TASKS FOR THESE HAZARDS
+            var hazardIds = hazards.Select(h => h.Id).ToList();
+
+            var allTasks = await _todolistRepository.GetAll()
+                .Where(t => hazardIds.Contains(t.MasterRecordId.Value)
+                    && t.ModuleId == (int)ModuleStatusNames.ChatModuleName.Risk
+                    && t.TenantId == AbpSession.TenantId)
+                .AsNoTracking()
+                .ToListAsync();
+
+            // 3. CALCULATE ACTUAL SCORES FOR EACH HAZARD
+            var hazardScores = new List<decimal>();
+            int totalOpenTasks = 0;
+            int totalCompletedTasks = 0;
+            int totalTasks = 0;
+            int escalatedCount = 0;
+
+            foreach (var hazard in hazards)
+            {
+                // Get tasks for this specific hazard
+                var hazardTasks = allTasks.Where(t => t.MasterRecordId == hazard.Id).ToList();
+
+                int openTasks = hazardTasks.Count(t => t.Status != 4);
+                int completedTasks = hazardTasks.Count(t => t.Status == 4);
+                int taskCount = hazardTasks.Count;
+
+                // CALCULATE ACTUAL SCORE (Word Document Logic!)
+                int actualScore;
+
+                if (taskCount == 0)
+                {
+                    // No additional controls planned
+                    actualScore = hazard.CurrentMatrixScore ?? 0;
+                }
+                else if (openTasks > 0)
+                {
+                    // Has open tasks - still at Current risk level
+                    actualScore = hazard.CurrentMatrixScore ?? 0;
+                }
+                else
+                {
+                    // All tasks complete - achieved Residual risk level
+                    actualScore = hazard.ResidualMatrixScore ?? hazard.CurrentMatrixScore ?? 0;
+                }
+
+                // Normalize to 0-100 scale
+                decimal normalizedScore = (decimal)actualScore / 25 * 100;
+                hazardScores.Add(normalizedScore);
+
+                // Aggregate task counts
+                totalOpenTasks += openTasks;
+                totalCompletedTasks += completedTasks;
+                totalTasks += taskCount;
+
+                // Count escalated risks (if ERGateway feature enabled)
+                var hazardType = hazard.GetType();
+                var isEscalateProperty = hazardType.GetProperty("IsEREsclate");
+                if (isEscalateProperty != null)
+                {
+                    var isEscalated = isEscalateProperty.GetValue(hazard) as bool?;
+                    if (isEscalated == true)
+                    {
+                        escalatedCount++;
+                    }
+                }
+            }
+
+            // 4. CALCULATE CATEGORY-LEVEL METRICS (Exactly as Word Document shows)
+
+            // Exposure Score = AVERAGE of all ActualScoreNormalized
+            decimal exposureScore = hazardScores.Any()
+                ? Math.Round(hazardScores.Average(), 1)
+                : 0;
+
+            // Mitigation Progress = Percentage of completed tasks
+            decimal mitigationProgress = totalTasks > 0
+                ? Math.Round((decimal)totalCompletedTasks / totalTasks * 100, 0)
+                : 100;
+
+            // Progress Bar Visual (5 segments)
+            int filledSegments = (int)Math.Round(mitigationProgress / 20);
+            string progressBar = new string('▰', filledSegments) + new string('▱', 5 - filledSegments);
+
+            // Status based on progress
+            string status;
+            string statusIcon;
+            if (totalOpenTasks == 0 && totalTasks > 0)
+            {
+                status = "🟢 Complete";
+                statusIcon = "✅";
+            }
+            else if (mitigationProgress >= 80)
+            {
+                status = "🟡 Almost Complete";
+                statusIcon = "⚠️";
+            }
+            else if (mitigationProgress >= 50)
+            {
+                status = "🟡 In Progress";
+                statusIcon = "🔄";
+            }
+            else if (mitigationProgress > 0)
+            {
+                status = "🟡 Started";
+                statusIcon = "🔄";
+            }
+            else if (totalTasks == 0)
+            {
+                status = "⚪ No Controls Planned";
+                statusIcon = "⚪";
+            }
+            else
+            {
+                status = "🟡 Needs Attention";
+                statusIcon = "⏳";
+            }
+
+            // Color based on exposure score
+            // Color based on exposure score
+            string color;
+            if (exposureScore >= 80)
+            {
+                color = "🔴";
+            }
+            else if (exposureScore >= 60)
+            {
+                color = "🟠";
+            }
+            else if (exposureScore >= 40)
+            {
+                color = "🟡";
+            }
+            else
+            {
+                color = "🟢";
+            }
+            // 5. GET TREND (compare with last month - placeholder for now)
+            string trend = "Stable"; // TODO: Implement historical tracking
+
+            return new CategoryExposureDto
+            {
+                CategoryId = riskTypeId,
+                ExposureScore = exposureScore,
+                Color = color,
+                Trend = trend,
+                MitigationProgress = mitigationProgress,
+                ProgressBarVisual = progressBar,
+                OpenTasks = totalOpenTasks,
+                Status = status,
+                StatusIcon = statusIcon,
+                TotalRisks = hazards.Count,
+                EscalatedRisks = escalatedCount,
+                TotalTasks = totalTasks,
+                CompletedTasks = totalCompletedTasks
+            };
+        }
+
+        #endregion
 
         #endregion
     }

@@ -56,6 +56,14 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_ERMCapabilityAssessment");
 
         }
+        public async Task<PartialViewResult> EREsclationProtocol()
+        {
+
+            return PartialView("_EREsclationProtocol");
+
+        }
+
+        
         public async Task<PartialViewResult> CreateOrEditModal(int? id)
         {
             GetRiskAppetiteForEditOutput getRiskAppetiteForEditOutput;

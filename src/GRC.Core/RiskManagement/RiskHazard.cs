@@ -27,7 +27,14 @@ namespace GRC.RiskManagement
         public virtual decimal? IELVFormulaValue { get; set; }
         public virtual decimal? RELVFormulaValue { get; set; }
         public bool IsPublish { get; set; }
+        public string ERJsonQuestion { get; set; }
 
+        public string ERJsonQuestionLevel1 { get; set; }
+        public string ERJsonQuestionLevel2 { get; set; }
+
+        public string ERJsonAuditWithApproval { get; set; }
+
+        public bool IsEREsclate { get; set; }
 
         public virtual int? IsLegelConcern { get; set; }
 		

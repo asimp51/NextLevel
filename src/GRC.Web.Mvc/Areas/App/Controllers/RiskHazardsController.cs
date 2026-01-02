@@ -542,6 +542,18 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_GetControlSuggestionsModal");
         }
 
+        /// <summary>
+        /// Opens the Enterprise Risk Gateway escalation comments modal
+        /// </summary>
+        /// <param name="riskHazardId">The risk hazard ID to escalate</param>
+        public async Task<PartialViewResult> EscalationCommentsModal(int riskHazardId)
+        {
+            // Pass the risk hazard ID to the view via ViewBag
+            ViewBag.RiskHazardId = riskHazardId;
+
+            return PartialView("_EscalationCommentsModal");
+        }
+
         //public async Task GetControlSuggestions(int? id, string riskName, string riskDescription)
         //{
 
@@ -1485,6 +1497,53 @@ namespace GRC.Web.Areas.App.Controllers
         // NOTE: RiskDataPartial method removed - not needed
         // _RiskHazardPartial.cshtml handles all data display
         // When switching risks, call GetRiskHazardPartial(newRiskId) and reinitialize JavaScript
+
+        #region Risk Exposure Dashboard
+
+        /// <summary>
+        /// Enterprise Risk Exposure Dashboard
+        /// Shows category-level risk exposure with mitigation progress
+        /// Access via: /App/RiskHazards/ExposureDashboard
+        /// </summary>
+        public async Task<ActionResult> ExposureDashboard()
+        {
+            var heatmap = await _riskHazardsAppService.GetCategoryExposureHeatmapAsync();
+            return View(heatmap);
+        }
+
+        /// <summary>
+        /// TEST ENDPOINT: Get Category Exposure Heatmap (JSON)
+        /// Access via: /App/RiskHazards/TestExposureHeatmap
+        /// </summary>
+        [HttpGet]
+        public async Task<JsonResult> TestExposureHeatmap()
+        {
+            var heatmap = await _riskHazardsAppService.GetCategoryExposureHeatmapAsync();
+            return Json(new
+            {
+                success = true,
+                data = heatmap,
+                message = $"Successfully loaded {heatmap.Count} risk categories"
+            });
+        }
+
+        /// <summary>
+        /// TEST ENDPOINT: Get Single Category Exposure (JSON)
+        /// Access via: /App/RiskHazards/TestCategoryExposure?riskTypeId=1
+        /// </summary>
+        [HttpGet]
+        public async Task<JsonResult> TestCategoryExposure(int riskTypeId)
+        {
+            var category = await _riskHazardsAppService.GetCategoryExposureAsync(riskTypeId);
+            return Json(new
+            {
+                success = true,
+                data = category,
+                message = $"Category: {category.CategoryName}, Exposure: {category.ExposureScore}/100"
+            });
+        }
+
+        #endregion
 
 
     }

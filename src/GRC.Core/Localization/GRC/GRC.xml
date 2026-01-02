@@ -1,6 +1,10 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>
+  <texts>    <text name="ERGateway">E r gateway</text>
+    <text name="CreateNewERGateway">Create new e r gateway</text>
+    <text name="EditERGateway">Edit e r gateway</text>
+    <text name="DeleteERGateway">Delete e r gateway</text>
+
     <text name="AutidTypeTranslate">Autid type translate</text>
     <text name="GRC.LookUps.AutidTypeTranslate">AutidTypeTranslate</text>
     <text name="LanguageCode">Language code</text>
@@ -299,6 +303,15 @@
 	  <text name="RiskAppetiteChart">Risk Appetite Chart</text>
 	  <text name="CreateNewRiskAppetiteChart">Create New Risk Appetite Chart</text>
 	  <text name="RiskMitigationStrategy">Risk Mitigation Strategy</text>
+	  <text name="EREsclationProtocol">Enterprise Risk Escalation Protocol</text>
+	  <text name="EscalateToEnterpriseLevel">Escalate to Enterprise Level</text>
+	  <text name="EscalationWarning">Warning</text>
+	  <text name="EscalationWarningMessage">This action will escalate this risk to the enterprise level for further review and approval.</text>
+	  <text name="EscalationCommentsPlaceholder">Enter any comments or justification for this escalation...</text>
+	  <text name="EscalationCommentsHint">Comments are optional but recommended to provide context for the escalation.</text>
+	  <text name="EscalationActionInfo">Once escalated, this risk will be reviewed by enterprise risk management team.</text>
+	  <text name="ConfirmEscalation">Confirm Escalation</text>
+	  <text name="RiskEscalatedSuccessfully">Risk escalated to enterprise level successfully!</text>
 
 	  <text name="DeleteBusinessImpact">Delete business impact</text>
     <text name="BusinessImpacts">Business Impact Analysis</text>
@@ -1875,7 +1888,6 @@
     <text name="RiskReviewAndApproval">Review And Approvals</text>
     <text name="LegalConcern">Legal Concern</text>
 
-    <text name="Trend">Trend</text>
     <text name="ExistingControl">Existing Control</text>
     <text name="FurtherControls">Further Controls</text>
     <text name="ResidualRisk">Residual Risk</text>
@@ -2264,6 +2276,30 @@
     <text name="EditRiskHazard">Edit risk hazard</text>
     <text name="DeleteRiskHazard">Delete risk hazard</text>
     <text name="RiskHazards">Risk hazards</text>
+
+    <!-- Risk Hazard Status -->
+    <text name="RiskHazardStatus">Risk Status</text>
+    <text name="RiskStatus_New">New</text>
+    <text name="RiskStatus_UnderAssessment">Under Assessment</text>
+    <text name="RiskStatus_InMitigation">In Mitigation</text>
+    <text name="RiskStatus_Mitigated">Mitigated</text>
+    <text name="RiskStatus_Avoided">Avoided</text>
+    <text name="RiskStatus_Transferred">Transferred</text>
+    <text name="RiskStatus_EscalatedForReview">Escalated (for review)</text>
+    <text name="RiskStatus_EscalatedEnterpriseRisk">Escalated (Enterprise Risk)</text>
+    <text name="RiskStatus_ActiveMonitoring">Active Monitoring</text>
+
+    <!-- Risk Status Descriptions -->
+    <text name="RiskStatus_New_Description">Risk is entered but no action has been taken on it yet</text>
+    <text name="RiskStatus_UnderAssessment_Description">Assessment in progress until status changes to 'In Mitigation' or 'Mitigated'</text>
+    <text name="RiskStatus_InMitigation_Description">First task is formally assigned or risk has open mitigation tasks</text>
+    <text name="RiskStatus_Mitigated_Description">All open tasks are closed or residual risk assessment is completed</text>
+    <text name="RiskStatus_Avoided_Description">Risk treatment decision to avoid this risk</text>
+    <text name="RiskStatus_Transferred_Description">Risk treatment decision to transfer this risk</text>
+    <text name="RiskStatus_EscalatedForReview_Description">Risk is escalated for Enterprise Risk Management assessment</text>
+    <text name="RiskStatus_EscalatedEnterpriseRisk_Description">Risk is accepted and approved as an Enterprise Risk</text>
+    <text name="RiskStatus_ActiveMonitoring_Description">Risk is being actively monitored through KPI/KRI metrics</text>
+
     <text name="RiskImpactTitle">Risk impact title</text>
     <text name="PickRiskImpact">Pick risk impact</text>
     <text name="RiskTypeTitle">Risk type title</text>
@@ -5130,6 +5166,7 @@
 	  <text name="EstimatedLossValues">Estimated Loss Values</text>
 	  <!--<text name="ControlEffectiveness">Control Effectiveness</text>-->
 	  <text name="RiskStatistics">Risk Statistics</text>
+	  <text name="EnterpriseRiskGateway">Enterprise Risk Gateway</text>
 
 	  <!-- RiskVC Tooltips -->
 	  <text name="ControlEffectivenessTooltip">Score based on control adequacy and implementation status (0-100)</text>
@@ -5695,7 +5732,20 @@
 	  <text name="GenerateKPI">Generate KPI</text>
 	  <text name="ThereIsNothing">There is nothing</text>
 
-
+	  <!-- Risk Exposure Dashboard -->
+	  <text name="EnterpriseRiskExposureDashboard">Enterprise Risk Exposure Dashboard</text>
+	  <text name="RiskExposureDashboardDescription">Monitor actual risk exposure with real-time mitigation progress tracking</text>
+	  <text name="TimeBasedEnterpriseRiskHeatmap">Time-Based Enterprise Risk Heatmap</text>
+	  <text name="HighRiskCategories">High Risk Categories</text>
+	  <text name="TotalOpenTasks">Total Open Tasks</text>
+	  <text name="AverageMitigationProgress">Average Mitigation Progress</text>
+	  <text name="AverageExposureScore">Average Exposure Score</text>
+	  <text name="ExposureScore">Exposure Score</text>
+	  <text name="Trend">Trend</text>
+	  <text name="MitigationProgress">Mitigation Progress</text>
+	  <text name="TotalRisks">Total Risks</text>
+	  <text name="NoRiskCategoriesFound">No risk categories found. Please create risk types and hazards first.</text>
+	  <text name="ViewDetails">View Details</text>
 
 
   </texts>

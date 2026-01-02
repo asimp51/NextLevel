@@ -25,6 +25,7 @@ namespace GRC.RiskManagement.Dtos
         public string RiskTypeTitle { get; set;}
 
 		public string RiskActivityActivity { get; set;}
+        public long? OrganizationUnitId { get; set;}
         public List<SelectListItem> Currencies { get; set; }
 
 

@@ -21,7 +21,9 @@ namespace GRC.RiskManagement
         public virtual string Title { get; set; }
 		
 		public virtual string Description { get; set; }
-		public virtual string HighAppetiteTitle { get; set; }
+        public virtual string JsonQuestions { get; set; }
+
+        public virtual string HighAppetiteTitle { get; set; }
 		public virtual string HighAppetiteDescription { get; set; }
 		public virtual string HighAppetiteExample { get; set; }
 

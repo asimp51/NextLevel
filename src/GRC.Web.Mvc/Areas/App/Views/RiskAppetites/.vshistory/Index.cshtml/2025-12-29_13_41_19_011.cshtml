@@ -1,0 +1,261 @@
+﻿@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.RiskAppetites
+@using GRC.Web.Areas.App.Startup
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.RiskAppetites;
+    
+}
+@section Scripts
+{
+        <script src="/lib/ion.rangeSlider/js/ion.rangeSlider.js" asp-append-version="true"></script>
+@*                 <script src="/lib/Gauge/gauge.js" asp-append-version="true"></script>
+                 https://unpkg.com/gauge-chart@('@')next/dist/bundle.mjs
+ *@
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.3.1/jspdf.umd.min.js"></script>
+    <script abp-src="/view-resources/Areas/App/Views/RiskAppetites/Index.js" asp-append-version="true"></script>
+}
+
+@section Styles
+{
+    <link rel="stylesheet" href="/lib/ion.rangeSlider/css/ion.rangeSlider.css" asp-append-version="true" />
+        <link rel="stylesheet" href="/SmartAdmin1/css/page-invoice.css" asp-append-version="true" />
+
+}
+
+  <input type="hidden" id="riskTypeId" value="" />
+    <input type="hidden" id="appetiteId" value="" />
+
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fas fa-table"></i> @L("StrategyHub")
+
+
+    </h1>
+    <a href="\App\Risks\Index" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fal fa-arrow-left"></i> @L("Dashboard")</a>
+
+</div>
+
+  <div class="row">
+                        <div class="col-lg-12">
+                          
+
+                                           @*  <div class="col-md-3 mb-3">
+                                                <label class="form-label" for="ManagementReview_StartTime">@L("Department")</label>
+                                                @Html.DropDownList("departmentId", new SelectList(Model.DocumentManagementOrganizationUnitList, "Id", "DisplayName"), @L("SelectPlease"), new { @class = "form-control" })
+                                            </div> *@
+                                            <div class="col-md-3 mb-3">
+                                                <label class="form-label" for="ManagementReview_StartTime">@L("Company")</label>
+                                                @Html.DropDownList("organizationUnitId", new SelectList(Model.OrganizationUnitList, "Id", "DisplayName"), new { @class = "form-control" })
+
+                                            </div>
+                                                                                  
+
+
+                                        </div>
+                                 
+
+                    </div>
+<div class="row border">
+    <div class="col-lg-12 mt-4 mb-4">
+         <ul  class="nav nav-tabs mt-3" role="tablist">
+            <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#tab_direction-1" role="tab" aria-selected="true">@L("RiskAppetite")</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-3" role="tab" aria-selected="false">@L("StrategyHub")</a></li>
+             <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-5" role="tab" aria-selected="false">@L("RiskAppetiteStatement")</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-6" role="tab" aria-selected="false">@L("RiskMitigationStrategy")</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-7" role="tab" aria-selected="false">@L("EREsclationProtocol")</a></li>
+
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-4" role="tab" aria-selected="false">@L("RiskFramework")</a></li>
+            @* ERM Capability Assessment moved to separate page *@
+            @* <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-7" role="tab" aria-selected="false">@L("ERMCapabilityAssessment")</a></li> *@
+
+        </ul>
+        <div class="tab-content p-3">
+            <div class="tab-pane fade active show" id="tab_direction-1" role="tabpanel">
+                <div id="panel-1" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+
+                    <div class="panel-container show">
+                        <div class="panel-content"  id="Appetite">
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="tab_direction-2" role="tabpanel">
+                <div id="panel-2" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+
+                    <div class="panel-container show">
+
+                        <div class="panel-content mt-6" id="Summary">
+
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+                       <div class="tab-pane fade" id="tab_direction-3" role="tabpanel">
+                <div id="panel-2" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+
+                    <div class="panel-container show">
+                        <div class="panel-content" id="Hub">
+                           
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="tab_direction-6" role="tabpanel">
+                <div class="panel-container show">
+                    <div class="panel-content">
+
+                        @if (IsGranted(AppPermissions.Pages_RiskMatrixes_Create))
+                        {
+                            <button style="float:left" href="\App\RiskMatrixes\CreateOrEdit" id="CreateNewRiskAppetiteButton" class="btn btn-primary btn-sm  waves-effect waves-themed"><i class="fa fa-plus"></i> @L("CreateNewRiskAppetiteChart")</button>
+                        }
+                        <table id="RiskAppetiteTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
+                            <thead>
+                                <tr>
+                                    <th>@L("Name")</th>
+                                    <th>@L("CreatedBy")</th>
+                                    <th>@L("CreationTime")</th>
+                                    <th>@L("Actions")</th>
+                                    @*<th>@L("IsDefault")</th>*@
+                                </tr>
+                            </thead>
+                        </table>
+
+
+                        <!-- datatable end -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="tab_direction-4" role="tabpanel">
+                <div id="panel-2" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+
+                    <div class="panel-container show">
+                        <div class="panel-content" >
+                            <div id="Framework">
+                                <div class="container">
+                                     <div  data-size="A4">
+
+                                    
+                               
+                                <h3 class="fw-300 display-4 fw-500 color-primary-600 keep-print-font pt-6 l-h-n m-0">
+                                            @L("RiskFramework")
+
+                    </h3>
+                                  <p>
+    <h3>
+                                                @L("NavigatingRiskWithPrecision")
+    </h3>
+</p>
+<p>
+                                            @L("SaaSRiskManagementIntro")
+</p>
+<p>
+                                            <h4>@L("UnderstandingISO31000Framework")</h4>
+</p>
+<p>
+                                            @L("ISO31000Description")
+</p>
+<p>
+                                            @L("SaaSRiskFrameworkISO31000")
+</p>
+<p>
+                                            <h4>@L("CoreComponentsRiskFramework")</h4>
+</p>
+<p>
+                                            - <strong>@L("RiskTypesIdentification")</strong> @L("RiskIdentificationInstruction")
+</p>
+<p>
+                                            - <strong>@L("RiskAppetites"):</strong> @L("DetermineRiskAppetite")
+</p>
+<p>
+                                            - <strong>@L("DeterminingRiskToleranceLevels")</strong> @L("DefineRiskToleranceLevels")
+</p>
+<p>
+                                            - <strong>@L("RiskIdentification")</strong>@L("IdentifySpecificRisks")
+</p>
+<p>
+                                            - <strong>@L("RiskAssessmentRisk")</strong> @L("EvaluateRiskImpact")
+</p>
+<p>
+                                            - <strong>@L("RiskMitigationAndManagement")</strong> @L("DevelopRiskMitigationStrategies")
+</p>
+<p>
+                                            - <strong>@L("MonitoringAndReporting")</strong> @L("MonitorAndReportRisks")
+</p>
+<p>
+                                            - <strong>@L("PeriodicReview")</strong> @L("PeriodicRiskReview")
+</p>
+<p>
+                                            <h4>@L("IndependentAuditISO31000")</h4>
+</p>
+<p>
+                                            @L("ValidateRiskFramework") <sup>@L("TM")</sup>,  @L("IndependentAuditDetails")
+</p>
+<p>
+                                            @L("AuditProcessDetails")
+</p>
+<p>
+                                            <h4>@L("Conclusion")</h4>
+</p>
+<p>
+                                            @L("SaaSRiskSoftwareCommitment")
+</p>
+<p>
+                                            @L("ISO31000Commitment")
+</p><br/>
+<p>
+                                            <h4> @L("ManagementTeam") </h4>
+                                            <h4> @L("ThinkProxUSA") </h4><br />
+    <br/>
+    <br/>
+</p>
+<h4> <br clear="all"/>
+</h4>
+<p>
+    <h4></h4>
+</p>
+ </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="tab_direction-5" role="tabpanel">
+                <div id="panel-2" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+
+                    <div class="panel-container show">
+
+                        <div class="panel-content" id="Statement">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @* ER Esclation  *@
+            <div class="tab-pane fade" id="tab_direction-7" role="tabpanel">
+                <div id="panel-2" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+
+                    <div class="panel-container show">
+
+                        <div class="panel-content">
+                            @await Html.PartialAsync("_ERMCapabilityAssessment")
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            
+        </div>
+    </div>
+
+</div>
+

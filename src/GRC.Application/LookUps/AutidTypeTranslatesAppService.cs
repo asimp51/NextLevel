@@ -20,7 +20,6 @@ using GRC.Storage;
 
 namespace GRC.LookUps
 {
-    [AbpAuthorize(AppPermissions.Pages_Administration_AutidTypeTranslates)]
     public class AutidTypeTranslatesAppService : GRCAppServiceBase, IAutidTypeTranslatesAppService
     {
         private readonly IRepository<AutidTypeTranslate> _autidTypeTranslateRepository;
@@ -109,7 +108,6 @@ namespace GRC.LookUps
             return output;
         }
 
-        [AbpAuthorize(AppPermissions.Pages_Administration_AutidTypeTranslates_Edit)]
         public async Task<GetAutidTypeTranslateForEditOutput> GetAutidTypeTranslateForEdit(EntityDto input)
         {
             var autidTypeTranslate = await _autidTypeTranslateRepository.FirstOrDefaultAsync(input.Id);
@@ -137,7 +135,6 @@ namespace GRC.LookUps
             }
         }
 
-        [AbpAuthorize(AppPermissions.Pages_Administration_AutidTypeTranslates_Create)]
         protected virtual async Task Create(CreateOrEditAutidTypeTranslateDto input)
         {
             var autidTypeTranslate = ObjectMapper.Map<AutidTypeTranslate>(input);
@@ -146,7 +143,6 @@ namespace GRC.LookUps
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_Administration_AutidTypeTranslates_Edit)]
         protected virtual async Task Update(CreateOrEditAutidTypeTranslateDto input)
         {
             var autidTypeTranslate = await _autidTypeTranslateRepository.FirstOrDefaultAsync((int)input.Id);
@@ -154,7 +150,6 @@ namespace GRC.LookUps
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_Administration_AutidTypeTranslates_Delete)]
         public async Task Delete(EntityDto input)
         {
             await _autidTypeTranslateRepository.DeleteAsync(input.Id);
@@ -192,7 +187,6 @@ namespace GRC.LookUps
             return _autidTypeTranslatesExcelExporter.ExportToFile(autidTypeTranslateListDtos);
         }
 
-        [AbpAuthorize(AppPermissions.Pages_Administration_AutidTypeTranslates)]
         public async Task<List<AutidTypeTranslateLTAuditTypeLookupTableDto>> GetAllLTAuditTypeForTableDropdown()
         {
             return await _lookup_ltAuditTypeRepository.GetAll()

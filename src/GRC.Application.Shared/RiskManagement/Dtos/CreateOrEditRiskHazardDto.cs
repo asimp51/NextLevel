@@ -9,6 +9,10 @@ namespace GRC.RiskManagement.Dtos
     public class CreateOrEditRiskHazardDto : AuditedEntityDto<int?>
     {
         public virtual string ELVData { get; set; }
+        public bool IsEREsclate { get; set; }
+        public virtual int? ApprovalStatus { get; set; }
+
+
         public virtual decimal? CELVFormulaValue { get; set; }
         public string RiskTypeTitle { get; set; }
 

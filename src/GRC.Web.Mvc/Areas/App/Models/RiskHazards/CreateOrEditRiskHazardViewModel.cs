@@ -26,7 +26,9 @@ namespace GRC.Web.Areas.App.Models.RiskHazards
 
 		public string RiskActivityActivity { get; set;}
 
-        
+        public long? OrganizationUnitId { get; set; }
+
+
                     public List<RiskHazardRiskImpactLookupTableDto> EstimatedLossValueList { get; set; }
 
         public List<RiskHazardRiskImpactLookupTableDto> RiskHazardRiskImpactList { get; set;}

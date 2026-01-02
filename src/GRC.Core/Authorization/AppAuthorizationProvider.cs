@@ -32,6 +32,11 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            //var erGatewaies = pages.CreateChildPermission(AppPermissions.Pages_ERGatewaies, L("ERGatewaies"));
+            //erGatewaies.CreateChildPermission(AppPermissions.Pages_ERGatewaies_Create, L("CreateNewERGateway"));
+            //erGatewaies.CreateChildPermission(AppPermissions.Pages_ERGatewaies_Edit, L("EditERGateway"));
+            //erGatewaies.CreateChildPermission(AppPermissions.Pages_ERGatewaies_Delete, L("DeleteERGateway"));
+
             //var kpiReportTemplates = pages.CreateChildPermission(AppPermissions.Pages_KPIReportTemplates, L("KPIReportTemplates"));
             //kpiReportTemplates.CreateChildPermission(AppPermissions.Pages_KPIReportTemplates_Create, L("CreateNewKPIReportTemplate"));
             //kpiReportTemplates.CreateChildPermission(AppPermissions.Pages_KPIReportTemplates_Edit, L("EditKPIReportTemplate"));
@@ -1357,10 +1362,10 @@ namespace GRC.Authorization
 
             var administration = pages.CreateChildPermission(AppPermissions.Pages_Administration, L("Administration"));
 
-            var autidTypeTranslates = administration.CreateChildPermission(AppPermissions.Pages_Administration_AutidTypeTranslates, L("AutidTypeTranslates"), multiTenancySides: MultiTenancySides.Host);
-            autidTypeTranslates.CreateChildPermission(AppPermissions.Pages_Administration_AutidTypeTranslates_Create, L("CreateNewAutidTypeTranslate"), multiTenancySides: MultiTenancySides.Host);
-            autidTypeTranslates.CreateChildPermission(AppPermissions.Pages_Administration_AutidTypeTranslates_Edit, L("EditAutidTypeTranslate"), multiTenancySides: MultiTenancySides.Host);
-            autidTypeTranslates.CreateChildPermission(AppPermissions.Pages_Administration_AutidTypeTranslates_Delete, L("DeleteAutidTypeTranslate"), multiTenancySides: MultiTenancySides.Host);
+            //var autidTypeTranslates = administration.CreateChildPermission(AppPermissions.Pages_Administration_AutidTypeTranslates, L("AutidTypeTranslates"), multiTenancySides: MultiTenancySides.Host);
+            //autidTypeTranslates.CreateChildPermission(AppPermissions.Pages_Administration_AutidTypeTranslates_Create, L("CreateNewAutidTypeTranslate"), multiTenancySides: MultiTenancySides.Host);
+            //autidTypeTranslates.CreateChildPermission(AppPermissions.Pages_Administration_AutidTypeTranslates_Edit, L("EditAutidTypeTranslate"), multiTenancySides: MultiTenancySides.Host);
+            //autidTypeTranslates.CreateChildPermission(AppPermissions.Pages_Administration_AutidTypeTranslates_Delete, L("DeleteAutidTypeTranslate"), multiTenancySides: MultiTenancySides.Host);
 
             //var reports = administration.CreateChildPermission(AppPermissions.Pages_Administration_Reports, L("Reports"));
             //reports.CreateChildPermission(AppPermissions.Pages_Administration_Reports_Create, L("CreateNewReport"));

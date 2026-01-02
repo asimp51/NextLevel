@@ -16241,6 +16241,59 @@ namespace GRC.Migrations
                     b.ToTable("Consequences");
                 });
 
+            modelBuilder.Entity("GRC.RiskManagement.ERGateway", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsPublish")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("JsonQuestions")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("OrganizationUnitId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganizationUnitId");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("ERGatewaies");
+                });
+
             modelBuilder.Entity("GRC.RiskManagement.ERMAssessment", b =>
                 {
                     b.Property<int>("Id")
@@ -17162,6 +17215,18 @@ namespace GRC.Migrations
                     b.Property<string>("ELVData")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("ERJsonAuditWithApproval")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ERJsonQuestion")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ERJsonQuestionLevel1")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ERJsonQuestionLevel2")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("ExistingControls")
                         .HasColumnType("nvarchar(max)");
 
@@ -17190,6 +17255,9 @@ namespace GRC.Migrations
                         .HasColumnType("int");
 
                     b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsEREsclate")
                         .HasColumnType("bit");
 
                     b.Property<int?>("IsLegelConcern")
@@ -17645,6 +17713,9 @@ namespace GRC.Migrations
 
                     b.Property<bool>("IsStatic")
                         .HasColumnType("bit");
+
+                    b.Property<string>("JsonQuestions")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime?>("LastModificationTime")
                         .HasColumnType("datetime2");
@@ -21445,6 +21516,13 @@ namespace GRC.Migrations
                         .HasForeignKey("AuditTypeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("GRC.RiskManagement.ERGateway", b =>
+                {
+                    b.HasOne("Abp.Organizations.OrganizationUnit", "OrganizationUnitFk")
+                        .WithMany()
+                        .HasForeignKey("OrganizationUnitId");
                 });
 
             modelBuilder.Entity("GRC.RiskManagement.ERMAssessment", b =>

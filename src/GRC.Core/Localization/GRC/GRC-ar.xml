@@ -278,6 +278,15 @@
 		<text name="RiskAppetiteChart">مخطط شهية المخاطر</text>
 		<text name="CreateNewRiskAppetiteChart">إنشاء مخطط شهية مخاطر جديد</text>
 		<text name="RiskMitigationStrategy">استراتيجية تخفيف المخاطر</text>
+		<text name="EREsclationProtocol">بروتوكول تصعيد المخاطر على مستوى المؤسسة</text>
+		<text name="EscalateToEnterpriseLevel">التصعيد إلى المستوى المؤسسي</text>
+		<text name="EscalationWarning">تحذير</text>
+		<text name="EscalationWarningMessage">سيؤدي هذا الإجراء إلى تصعيد هذا الخطر إلى المستوى المؤسسي لمزيد من المراجعة والموافقة.</text>
+		<text name="EscalationCommentsPlaceholder">أدخل أي تعليقات أو مبررات لهذا التصعيد...</text>
+		<text name="EscalationCommentsHint">التعليقات اختيارية ولكن يوصى بها لتوفير السياق للتصعيد.</text>
+		<text name="EscalationActionInfo">بمجرد التصعيد، سيتم مراجعة هذا الخطر من قبل فريق إدارة المخاطر المؤسسية.</text>
+		<text name="ConfirmEscalation">تأكيد التصعيد</text>
+		<text name="RiskEscalatedSuccessfully">تم تصعيد الخطر إلى المستوى المؤسسي بنجاح!</text>
 
 		<text name="DeleteBusinessImpact">حذف تأثير الأعمال</text>
 		<text name="BusinessImpacts">تحليل تأثير الأعمال</text>
@@ -1821,7 +1830,6 @@
 		<text name="RiskReviewAndApproval">المراجعة والاعتمادات</text>
 		<text name="LegalConcern">مخاوف قانونية</text>
 
-		<text name="Trend">الاتجاه</text>
 		<text name="ExistingControl">الضوابط الحالية</text>
 		<text name="FurtherControls">ضوابط إضافية</text>
 		<text name="ResidualRisk">المخاطر المتبقية</text>
@@ -2203,6 +2211,30 @@
 				<text name="EditRiskHazard">تعديل خطر المخاطر</text>
 				<text name="DeleteRiskHazard">حذف خطر المخاطر</text>
 				<text name="RiskHazards">مخاطر الأخطار</text>
+
+				<!-- حالة مخاطر الخطر -->
+				<text name="RiskHazardStatus">حالة المخاطر</text>
+				<text name="RiskStatus_New">جديد</text>
+				<text name="RiskStatus_UnderAssessment">قيد التقييم</text>
+				<text name="RiskStatus_InMitigation">قيد التخفيف</text>
+				<text name="RiskStatus_Mitigated">تم التخفيف</text>
+				<text name="RiskStatus_Avoided">تم التجنب</text>
+				<text name="RiskStatus_Transferred">تم النقل</text>
+				<text name="RiskStatus_EscalatedForReview">تم التصعيد (للمراجعة)</text>
+				<text name="RiskStatus_EscalatedEnterpriseRisk">تم التصعيد (مخاطر المؤسسة)</text>
+				<text name="RiskStatus_ActiveMonitoring">مراقبة نشطة</text>
+
+				<!-- أوصاف حالة المخاطر -->
+				<text name="RiskStatus_New_Description">تم إدخال المخاطر ولكن لم يتم اتخاذ أي إجراء بعد</text>
+				<text name="RiskStatus_UnderAssessment_Description">التقييم قيد التقدم حتى تتغير الحالة إلى 'قيد التخفيف' أو 'تم التخفيف'</text>
+				<text name="RiskStatus_InMitigation_Description">تم تعيين أول مهمة رسميًا أو المخاطر لديها مهام تخفيف مفتوحة</text>
+				<text name="RiskStatus_Mitigated_Description">تم إغلاق جميع المهام المفتوحة أو تم إكمال تقييم المخاطر المتبقية</text>
+				<text name="RiskStatus_Avoided_Description">قرار معالجة المخاطر بتجنب هذه المخاطر</text>
+				<text name="RiskStatus_Transferred_Description">قرار معالجة المخاطر بنقل هذه المخاطر</text>
+				<text name="RiskStatus_EscalatedForReview_Description">تم تصعيد المخاطر لتقييم إدارة مخاطر المؤسسة</text>
+				<text name="RiskStatus_EscalatedEnterpriseRisk_Description">تم قبول المخاطر والموافقة عليها كمخاطر مؤسسية</text>
+				<text name="RiskStatus_ActiveMonitoring_Description">يتم مراقبة المخاطر بنشاط من خلال مقاييس KPI/KRI</text>
+
 				<text name="RiskImpactTitle">عنوان تأثير المخاطر</text>
 				<text name="PickRiskImpact">اختر تأثير المخاطر</text>
 				<text name="RiskTypeTitle">عنوان نوع المخاطر</text>
@@ -6298,7 +6330,6 @@
 			<text name="RiskCategoryTitle">عنوان فئة المخاطر</text>
 			<text name="PickRiskCategory">اختيار فئة المخاطر</text>
 			<text name="SelectARiskCategory">اختر فئة مخاطر</text>
-			<text name="RiskCategory">فئة المخاطر</text>
 			<text name="RiskCategories">فئات المخاطر</text>
 			<text name="RiskCategoriesHeaderInfo">معلومات رأس فئات المخاطر</text>
 			<text name="CreateNewRiskCategory">إنشاء فئة مخاطر جديدة</text>

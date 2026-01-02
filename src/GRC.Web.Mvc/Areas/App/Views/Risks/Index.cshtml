@@ -338,6 +338,7 @@
 
             <ul class="nav nav-pills mt-3" role="tablist">
                 <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#js_pill_border_icon-11"><i class="fal fa-th-list mr-1"></i>@L("List")</a></li>
+                <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-16" id="EnterpriseRisksTab"><i class="fal fa-exclamation-triangle mr-1"></i>Enterprise Risks</a></li>
                 @*<li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-12"><i class="fal fa fa-sitemap mr-1"></i>@L("Hierarchy")</a></li>*@
                 <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-13"><i class="fal fa fa-indent mr-1"></i>@L("Tree")</a></li>
                 <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-14"><i class="fal fa fa-indent mr-1"></i>@L("Analytics")</a></li>
@@ -421,6 +422,31 @@
                         </thead>
                     </table>
                 </div>
+
+                <!-- Enterprise Risks Tab -->
+                <div class="tab-pane fade" id="js_pill_border_icon-16" role="tabpanel">
+                    <div class="row mb-3">
+                        <div class="col-md-12">
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle mr-2"></i>
+                                <strong>Enterprise Risks:</strong> This tab displays all risks that have been escalated to the enterprise level for review and approval.
+                            </div>
+                        </div>
+                    </div>
+                    <table id="EnterpriseRisksTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100">
+                        <thead>
+                            <tr>
+                                <th>@L("RiskType")</th>
+                                <th>Owner</th>
+                                <th>Escalation Date</th>
+                                <th>@L("Description")</th>
+                                <th>Status</th>
+                                <th>@L("Actions")</th>
+                            </tr>
+                        </thead>
+                    </table>
+                </div>
+
                 <div class="tab-pane fade" id="js_pill_border_icon-12" role="tabpanel">
                     <div id="tree">
 

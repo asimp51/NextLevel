@@ -1,0 +1,591 @@
+<div class="enterprise-risk-gateway-container">
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">
+                <i class="fas fa-layer-group mr-2"></i>
+                Enterprise Risk Gateway Assessment
+            </h5>
+        </div>
+        <div class="card-body">
+            <!-- Layer 1: Initial Screening -->
+            <div id="layer1Section" class="mb-4">
+                <h6 class="font-weight-bold text-primary mb-3">
+                    <i class="fas fa-filter mr-2"></i>Layer 1: Initial Screening
+                </h6>
+                <p class="text-muted small mb-3">Answer the following questions to determine if enterprise risk escalation is needed:</p>
+
+                <div class="layer1-questions">
+                    <!-- Question 1 -->
+                    <div class="form-group row align-items-center">
+                        <label class="col-md-9 col-form-label">
+                            Does this risk have the potential to significantly impact the organization's strategic objectives, reputation, or financial stability?
+                        </label>
+                        <div class="col-md-3 text-right">
+                            <div class="custom-control custom-switch custom-control-inline">
+                                <input type="checkbox" class="custom-control-input layer1-question" name="layer1Q1" id="layer1Q1" data-question="1">
+                                <label class="custom-control-label" for="layer1Q1">
+                                    <span class="switch-label-off">No</span>
+                                    <span class="switch-label-on">Yes</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Question 2 -->
+                    <div class="form-group row align-items-center">
+                        <label class="col-md-9 col-form-label">
+                            Is this risk likely to affect multiple departments, business units, or key stakeholders?
+                        </label>
+                        <div class="col-md-3 text-right">
+                            <div class="custom-control custom-switch custom-control-inline">
+                                <input type="checkbox" class="custom-control-input layer1-question" name="layer1Q2" id="layer1Q2" data-question="2">
+                                <label class="custom-control-label" for="layer1Q2">
+                                    <span class="switch-label-off">No</span>
+                                    <span class="switch-label-on">Yes</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Question 3 -->
+                    <div class="form-group row align-items-center">
+                        <label class="col-md-9 col-form-label">
+                            Does this risk require resources or decision-making authority beyond the local level?
+                        </label>
+                        <div class="col-md-3 text-right">
+                            <div class="custom-control custom-switch custom-control-inline">
+                                <input type="checkbox" class="custom-control-input layer1-question" name="layer1Q3" id="layer1Q3" data-question="3">
+                                <label class="custom-control-label" for="layer1Q3">
+                                    <span class="switch-label-off">No</span>
+                                    <span class="switch-label-on">Yes</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Layer 1 Result -->
+                <div id="layer1Result" class="alert d-none mt-3" role="alert"></div>
+            </div>
+
+            <!-- Layer 2: Detailed Assessment (Hidden by default) -->
+            <div id="layer2Section" class="d-none">
+                <hr class="my-4">
+                <h6 class="font-weight-bold text-info mb-3">
+                    <i class="fas fa-tasks mr-2"></i>Layer 2: Detailed Assessment
+                </h6>
+                <p class="text-muted small mb-3">Check all applicable escalation triggers:</p>
+
+                <!-- General Categories Section -->
+                <div class="card mb-3">
+                    <div class="card-header bg-success text-white">
+                        <h6 class="mb-0">
+                            <i class="fas fa-list-ul mr-2"></i>
+                            General Categories
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div id="generalCategoriesCheckboxes">
+                            <!-- Dynamic checkboxes will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Category-Specific Triggers Section -->
+                <div class="card mb-3">
+                    <div class="card-header bg-info text-white">
+                        <h6 class="mb-0">
+                            <i class="fas fa-bullseye mr-2"></i>
+                            Category-Specific Triggers
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div id="categorySpecificCheckboxes">
+                            <!-- Dynamic checkboxes will be loaded here based on risk category -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Layer 2 Result -->
+                <div id="layer2Result" class="alert d-none mt-3" role="alert"></div>
+            </div>
+
+            <!-- Auto-Generated Statement -->
+            <div id="autoGeneratedStatement" class="card mt-4 d-none">
+                <div class="card-header bg-warning">
+                    <h6 class="mb-0 font-weight-bold">
+                        <i class="fas fa-file-alt mr-2"></i>
+                        Auto-Generated Statement
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div id="statementContent" class="alert alert-light"></div>
+                </div>
+            </div>
+
+            <!-- Save Button -->
+            <div class="mt-4 text-right">
+                <button type="button" class="btn btn-success" id="saveEnterpriseRiskGateway">
+                    <i class="fas fa-save mr-2"></i>Save Enterprise Risk Gateway Assessment
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Templates -->
+<script type="text/template" id="generalCategoryCheckboxTemplate">
+    <div class="form-check mb-2">
+        <input class="form-check-input layer2-general-checkbox" type="checkbox" value="{{TRIGGER_VALUE}}" id="general_{{INDEX}}" data-category="{{CATEGORY_NAME}}">
+        <label class="form-check-label" for="general_{{INDEX}}">
+            <strong>{{CATEGORY_NAME}}:</strong> {{TRIGGER_TEXT}}
+        </label>
+    </div>
+</script>
+
+<script type="text/template" id="categorySpecificCheckboxTemplate">
+    <div class="form-check mb-2">
+        <input class="form-check-input layer2-specific-checkbox" type="checkbox" value="{{TRIGGER_VALUE}}" id="specific_{{INDEX}}">
+        <label class="form-check-label" for="specific_{{INDEX}}">
+            {{TRIGGER_TEXT}}
+        </label>
+    </div>
+</script>
+
+<style>
+    .enterprise-risk-gateway-container {
+        padding: 15px;
+    }
+
+ 
+
+    .layer1-questions .row {
+        border-bottom: 1px solid #e9ecef;
+        padding: 15px 0;
+    }
+
+    .layer1-questions .row:last-child {
+        border-bottom: none;
+    }
+
+    .form-check {
+        padding-left: 1.75rem;
+    }
+
+    .form-check-input {
+        margin-top: 0.25rem;
+    }
+</style>
+
+<script>
+    (function ($) {
+        var _erGatewayService = abp.services.app.erGatewaies;
+        var _riskTypeService = abp.services.app.riskTypes;
+        var _riskHazardsService = abp.services.app.riskHazards;
+
+        var EnterpriseRiskGateway = {
+            riskHazardId: null,
+            riskTypeId: null,
+            organizationUnitId: null,
+
+            init: function (riskHazardId, riskTypeId, organizationUnitId) {
+                var self = this;
+                self.riskHazardId = riskHazardId;
+                self.riskTypeId = riskTypeId;
+                self.organizationUnitId = organizationUnitId;
+
+                self.bindEvents();
+                self.loadData();
+            },
+
+            bindEvents: function () {
+                var self = this;
+
+                // Layer 1: Monitor switch toggles
+                $('.layer1-question').on('change', function () {
+                    self.evaluateLayer1();
+                });
+
+                // Layer 2: Monitor checkboxes
+                $('.layer2-general-checkbox, .layer2-specific-checkbox').on('change', function () {
+                    self.evaluateLayer2();
+                });
+
+                // Save button
+                $('#saveEnterpriseRiskGateway').on('click', function () {
+                    self.save();
+                });
+            },
+
+            loadData: function () {
+                var self = this;
+
+                if (!self.organizationUnitId) {
+                    abp.message.warn('Organization unit not found.');
+                    return;
+                }
+                debugger;
+                abp.ui.setBusy();
+
+                // Load both general categories and risk type specific triggers
+                $.when(
+                    _erGatewayService.getByOrganizationUnitId(parseInt(self.organizationUnitId)),
+                    self.riskTypeId ? _riskTypeService.get({ id: parseInt(self.riskTypeId) }) : $.Deferred().resolve(null)
+                ).done(function (erGatewaysResponse, riskTypeResponse) {
+                    self.renderGeneralCategories(erGatewaysResponse);
+                    self.renderCategorySpecific(riskTypeResponse);
+
+                    // After rendering, load existing data if available
+                    if (self.riskHazardId) {
+                        self.loadExistingData();
+                    }
+
+                    abp.ui.clearBusy();
+                }).fail(function (error) {
+                    abp.ui.clearBusy();
+                    abp.message.error('Error loading data: ' + (error.message || 'Unknown error'));
+                });
+            },
+
+            renderGeneralCategories: function (erGateways) {
+                var self = this;
+                var $container = $('#generalCategoriesCheckboxes');
+                $container.empty();
+
+                if (!erGateways || erGateways.length === 0) {
+                    $container.html('<p class="text-muted">No general categories available. Please configure in Risk Appetite settings.</p>');
+                    return;
+                }
+
+                var template = $('#generalCategoryCheckboxTemplate').html();
+                var index = 0;
+
+                erGateways.forEach(function (gateway) {
+                    var triggers = [];
+                    try {
+                        if (gateway.jsonQuestions) {
+                            triggers = JSON.parse(gateway.jsonQuestions);
+                        }
+                    } catch (e) {
+                        console.error('Error parsing JSON for category:', gateway.category, e);
+                    }
+
+                    triggers.forEach(function (trigger) {
+                        var html = template
+                            .replace(/\{\{TRIGGER_VALUE\}\}/g, trigger)
+                            .replace(/\{\{INDEX\}\}/g, index)
+                            .replace(/\{\{CATEGORY_NAME\}\}/g, gateway.category)
+                            .replace(/\{\{TRIGGER_TEXT\}\}/g, trigger);
+
+                        $container.append(html);
+                        index++;
+                    });
+                });
+            },
+
+            renderCategorySpecific: function (riskTypeResponse) {
+                var self = this;
+                var $container = $('#categorySpecificCheckboxes');
+                $container.empty();
+
+                if (!riskTypeResponse || !riskTypeResponse.riskType) {
+                    $container.html('<p class="text-muted">No category-specific triggers available.</p>');
+                    return;
+                }
+
+                var riskType = riskTypeResponse.riskType;
+                var triggers = [];
+
+                try {
+                    if (riskType.jsonQuestions) {
+                        triggers = JSON.parse(riskType.jsonQuestions);
+                    }
+                } catch (e) {
+                    console.error('Error parsing JSON for risk type:', riskType.title, e);
+                }
+
+                if (triggers.length === 0) {
+                    $container.html('<p class="text-muted">No escalation triggers configured for this risk category.</p>');
+                    return;
+                }
+
+                // Add risk type header with icon
+                var headerHtml = '<div class="mb-3"><h6 class="font-weight-bold text-primary">';
+                headerHtml += '<img width="35" src="/Images/' + riskType.title + '.png" alt="' + riskType.title + '" class="mr-2">';
+                headerHtml += riskType.title + '</h6></div>';
+                $container.append(headerHtml);
+
+                var template = $('#categorySpecificCheckboxTemplate').html();
+
+                triggers.forEach(function (trigger, index) {
+                    var html = template
+                        .replace(/\{\{TRIGGER_VALUE\}\}/g, trigger)
+                        .replace(/\{\{INDEX\}\}/g, index)
+                        .replace(/\{\{TRIGGER_TEXT\}\}/g, trigger);
+
+                    $container.append(html);
+                });
+            },
+
+            evaluateLayer1: function () {
+                var self = this;
+                var $layer1Questions = $('.layer1-question');
+                var anyYes = false;
+
+                $layer1Questions.each(function () {
+                    if ($(this).is(':checked')) {
+                        anyYes = true;
+                        return false; // break loop
+                    }
+                });
+
+                var $result = $('#layer1Result');
+                var $layer2 = $('#layer2Section');
+
+                if (!anyYes) {
+                    // All "No" - does not qualify
+                    $result.removeClass('d-none alert-success').addClass('alert-warning');
+                    $result.html('<strong>Result:</strong> This risk does not qualify for enterprise risk escalation based on initial screening.');
+                    $layer2.addClass('d-none');
+                    $('#autoGeneratedStatement').addClass('d-none');
+                } else {
+                    // At least one "Yes" - proceed to Layer 2
+                    $result.removeClass('d-none alert-warning').addClass('alert-success');
+                    $result.html('<strong>Proceed to Layer 2:</strong> This risk requires detailed assessment. Please complete Layer 2 below.');
+                    $layer2.removeClass('d-none');
+                }
+            },
+
+            evaluateLayer2: function () {
+                var self = this;
+                var $layer2Checkboxes = $('.layer2-general-checkbox, .layer2-specific-checkbox');
+                var anyChecked = false;
+                var selectedTriggers = [];
+
+                $layer2Checkboxes.each(function () {
+                    if ($(this).is(':checked')) {
+                        anyChecked = true;
+                        var categoryName = $(this).data('category') || 'Category-Specific';
+                        var triggerText = $(this).val();
+                        selectedTriggers.push({
+                            category: categoryName,
+                            trigger: triggerText
+                        });
+                    }
+                });
+
+                var $result = $('#layer2Result');
+                var $statement = $('#autoGeneratedStatement');
+
+                if (!anyChecked) {
+                    // No triggers selected
+                    $result.removeClass('d-none alert-danger').addClass('alert-warning');
+                    $result.html('<strong>Result:</strong> This risk does not meet any escalation triggers and does not qualify for enterprise risk escalation.');
+                    $statement.addClass('d-none');
+                } else {
+                    // At least one trigger selected - escalate
+                    $result.removeClass('d-none alert-warning').addClass('alert-danger');
+                    $result.html('<strong>ESCALATE:</strong> This risk meets enterprise escalation criteria and should be escalated.');
+
+                    // Generate auto-statement
+                    self.generateStatement(selectedTriggers);
+                    $statement.removeClass('d-none');
+                }
+            },
+
+            generateStatement: function (selectedTriggers) {
+                var self = this;
+                var statement = '<p><strong>Enterprise Risk Escalation Assessment</strong></p>';
+                statement += '<p>This risk has been evaluated and meets the following enterprise escalation criteria:</p>';
+                statement += '<ul>';
+
+                // Group by category
+                var categories = {};
+                selectedTriggers.forEach(function (item) {
+                    if (!categories[item.category]) {
+                        categories[item.category] = [];
+                    }
+                    categories[item.category].push(item.trigger);
+                });
+
+                // Generate statement
+                for (var category in categories) {
+                    statement += '<li><strong>' + category + ':</strong><ul>';
+                    categories[category].forEach(function (trigger) {
+                        statement += '<li>' + trigger + '</li>';
+                    });
+                    statement += '</ul></li>';
+                }
+
+                statement += '</ul>';
+                statement += '<p><strong>Recommendation:</strong> This risk should be escalated to enterprise risk management for further review and strategic oversight.</p>';
+
+                $('#statementContent').html(statement);
+            },
+
+            collectLayer1Data: function () {
+                var layer1Data = {};
+                $('.layer1-question').each(function () {
+                    var questionNum = $(this).data('question');
+                    layer1Data['q' + questionNum] = $(this).is(':checked');
+                });
+                return layer1Data;
+            },
+
+            collectLayer2Data: function () {
+                var layer2Data = {};
+
+                // Collect general categories
+                $('.layer2-general-checkbox:checked').each(function () {
+                    var category = $(this).data('category');
+                    var trigger = $(this).val();
+
+                    if (!layer2Data[category]) {
+                        layer2Data[category] = [];
+                    }
+                    layer2Data[category].push(trigger);
+                });
+
+                // Collect category-specific triggers
+                var specificTriggers = [];
+                $('.layer2-specific-checkbox:checked').each(function () {
+                    specificTriggers.push($(this).val());
+                });
+
+                if (specificTriggers.length > 0) {
+                    layer2Data['Category-Specific'] = specificTriggers;
+                }
+
+                return layer2Data;
+            },
+
+            save: function () {
+                var self = this;
+
+                if (!self.riskHazardId) {
+                    abp.message.warn('Risk hazard ID not found. Please save the risk first.');
+                    return;
+                }
+
+                // Collect data
+                var layer1Data = self.collectLayer1Data();
+                var layer2Data = self.collectLayer2Data();
+
+                // Check if any Layer 1 is "Yes"
+                var layer1HasYes = Object.values(layer1Data).some(function (val) { return val === true; });
+
+                // Check if any Layer 2 is selected
+                var layer2HasSelection = Object.keys(layer2Data).length > 0;
+
+                // Determine escalation flag
+                var isEscalate = layer1HasYes && layer2HasSelection;
+
+                // Combined JSON
+                var combinedData = {
+                    layer1: layer1Data,
+                    layer2: layer2Data,
+                    escalate: isEscalate,
+                    timestamp: new Date().toISOString()
+                };
+
+                var input = {
+                    id: parseInt(self.riskHazardId),
+                    erJsonQuestionLevel1: JSON.stringify(layer1Data),
+                    erJsonQuestionLevel2: JSON.stringify(layer2Data),
+                    erJsonQuestion: JSON.stringify(combinedData),
+                    isEREsclate: isEscalate
+                };
+
+                abp.ui.setBusy();
+
+                _riskHazardsService.updateEnterpriseRiskGateway(input)
+                    .done(function () {
+                        abp.ui.clearBusy();
+                        abp.notify.success('Enterprise Risk Gateway assessment saved successfully!');
+                    })
+                    .fail(function (error) {
+                        abp.ui.clearBusy();
+                        abp.message.error('Error saving assessment: ' + (error.message || 'Unknown error'));
+                    });
+            },
+
+            loadExistingData: function () {
+                var self = this;
+
+                if (!self.riskHazardId) {
+                    return;
+                }
+
+                abp.ui.setBusy();
+
+                _riskHazardsService.getEnterpriseRiskGatewayData({ id: parseInt(self.riskHazardId) })
+                    .done(function (result) {
+                        if (result) {
+                            self.populateFromData(result);
+                        }
+                        abp.ui.clearBusy();
+                    })
+                    .fail(function (error) {
+                        abp.ui.clearBusy();
+                        console.error('Error loading existing data:', error);
+                    });
+            },
+
+            populateFromData: function (data) {
+                var self = this;
+
+                // Populate Layer 1
+                if (data.erJsonQuestionLevel1) {
+                    try {
+                        var layer1Data = JSON.parse(data.erJsonQuestionLevel1);
+                        for (var key in layer1Data) {
+                            var questionNum = key.replace('q', '');
+                            var $checkbox = $('.layer1-question[data-question="' + questionNum + '"]');
+                            $checkbox.prop('checked', layer1Data[key]);
+                        }
+                        self.evaluateLayer1();
+                    } catch (e) {
+                        console.error('Error parsing Layer 1 data:', e);
+                    }
+                }
+
+                // Populate Layer 2
+                if (data.erJsonQuestionLevel2) {
+                    try {
+                        var layer2Data = JSON.parse(data.erJsonQuestionLevel2);
+
+                        for (var category in layer2Data) {
+                            var triggers = layer2Data[category];
+
+                            triggers.forEach(function (trigger) {
+                                if (category === 'Category-Specific') {
+                                    // Find specific checkbox by value
+                                    $('.layer2-specific-checkbox[value="' + trigger + '"]').prop('checked', true);
+                                } else {
+                                    // Find general checkbox by category and value
+                                    $('.layer2-general-checkbox[data-category="' + category + '"][value="' + trigger + '"]').prop('checked', true);
+                                }
+                            });
+                        }
+
+                        self.evaluateLayer2();
+                    } catch (e) {
+                        console.error('Error parsing Layer 2 data:', e);
+                    }
+                }
+            }
+        };
+
+        // Initialize when tab is shown
+        $('a[data-toggle="tab"][href="#js_pill_border_icon-10"]').on('shown.bs.tab', function () {
+            var riskHazardId = $('#RiskHazardId').val();
+            var riskTypeId = $('#riskTypeId').val() || @(Model.RiskHazard.RiskTypeId ?? 0);
+            var organizationUnitId = @(Model.OrganizationUnitId ?? 0);
+
+            if (riskHazardId && typeof EnterpriseRiskGateway.riskHazardId === 'undefined' || EnterpriseRiskGateway.riskHazardId != riskHazardId) {
+                EnterpriseRiskGateway.init(riskHazardId, riskTypeId, organizationUnitId);
+            }
+        });
+
+    })(jQuery);
+</script>

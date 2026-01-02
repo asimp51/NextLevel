@@ -741,6 +741,7 @@
     <Compile Include="Areas\App\Views\Shared\Components\KPIDashboardFilter\KPIDashboardFilterViewComponent.cs" />
     <Compile Include="Areas\App\Views\Shared\Components\RiskActivity\RiskActivityViewComponent.cs" />
     <Compile Include="Areas\App\Views\Shared\Components\RiskAnalytics\RiskAnalyticsViewComponent.cs" />
+    <Compile Include="Areas\App\Views\Shared\Components\RiskHazardStatus\RiskHazardStatusViewComponent.cs" />
     <Compile Include="Areas\App\Views\Shared\Components\RiskListing\RiskListingViewComponent.cs" />
     <Compile Include="Areas\App\Views\Shared\Components\RiskRegister\RiskRegisterViewComponent.cs" />
     <Compile Include="Areas\App\Views\Shared\Components\AppActiveUserDelegationsCombobox\AppActiveUserDelegationsComboboxViewComponent.cs" />
@@ -1710,6 +1711,7 @@
     <None Include="Areas\App\Views\RiskActivities\ViewRiskActivity.cshtml" />
     <None Include="Areas\App\Views\RiskAppetites\Index.cshtml" />
     <None Include="Areas\App\Views\RiskAppetites\_CreateOrEditModal.cshtml" />
+    <None Include="Areas\App\Views\RiskAppetites\_EREsclationProtocol.cshtml" />
     <None Include="Areas\App\Views\RiskAppetites\_ERMCapabilityAssessment.cshtml" />
     <None Include="Areas\App\Views\RiskAppetites\_GetRiskAppetite.cshtml" />
     <None Include="Areas\App\Views\RiskAppetites\_GetRiskType.cshtml" />
@@ -1737,6 +1739,7 @@
     <None Include="Areas\App\Views\RiskHazards\Components\Risk\Default.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\Components\Risk\Default.cshtml.backup" />
     <None Include="Areas\App\Views\RiskHazards\CreateOrEdit.cshtml" />
+    <None Include="Areas\App\Views\RiskHazards\ExposureDashboard.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\GetControlSuggestions.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\GetExistingControl.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\GetMitigationControl.cshtml" />
@@ -1750,7 +1753,9 @@
     <None Include="Areas\App\Views\RiskHazards\_ControlEffectivenessModal.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_ELVModal.cshtml" />
+    <None Include="Areas\App\Views\RiskHazards\_EnterpriseRiskGateway.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_ERMCapabilityAssessment.cshtml" />
+    <None Include="Areas\App\Views\RiskHazards\_EscalationCommentsModal.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_GetControlSuggestionsModal.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_GetSuggestions.cshtml" />
     <None Include="Areas\App\Views\RiskHazards\_MakeChart.cshtml" />
@@ -1853,6 +1858,7 @@
     <None Include="Areas\App\Views\Shared\Components\KPIDashboardFilter\Default.cshtml" />
     <None Include="Areas\App\Views\Shared\Components\RiskActivity\Default.cshtml" />
     <None Include="Areas\App\Views\Shared\Components\RiskAnalytics\Default.cshtml" />
+    <None Include="Areas\App\Views\Shared\Components\RiskHazardStatus\Default.cshtml" />
     <None Include="Areas\App\Views\Shared\Components\RiskListing\Default.cshtml" />
     <None Include="Areas\App\Views\Shared\Components\RiskMatrixTool\_HeatmapTable.cshtml" />
     <None Include="Areas\App\Views\Shared\Components\RiskMatrixTool\_ThreeTabHeatmap.cshtml" />

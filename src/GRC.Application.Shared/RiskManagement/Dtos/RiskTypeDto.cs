@@ -8,8 +8,9 @@ namespace GRC.RiskManagement.Dtos
     public class RiskTypeDto : EntityDto
     {
 		public string Title { get; set; }
+        public virtual string JsonQuestions { get; set; }
 
-		public string Description { get; set; }
+        public string Description { get; set; }
 
 
 		public virtual string HighAppetiteTitle { get; set; }

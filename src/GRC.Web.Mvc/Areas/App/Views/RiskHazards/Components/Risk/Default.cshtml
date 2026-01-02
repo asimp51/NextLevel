@@ -2042,6 +2042,17 @@ else
                                 <img src="~/Images/conversation.png" style="width: 40px;">
                             </a>
 
+                            @* Risk Status Badge - Pushed to right side *@
+                            @if (Model.RiskHazard.IsLegelConcern.HasValue && Model.RiskHazard.IsLegelConcern.Value > 0)
+                            {
+                                <div class="ml-auto d-flex align-items-center">
+                                    @await Component.InvokeAsync("RiskHazardStatus", new {
+                                        status = Model.RiskHazard.IsLegelConcern,
+                                        size = "badge"
+                                    })
+                                </div>
+                            }
+
                         </div>
                         <script>
                                 debugger
@@ -2105,6 +2116,7 @@ else
                         }
                         <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js8" data-id="8" href="#js_pill_border_icon-8">@L("EstimatedLossValues")</a></li>
                         <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js9" data-id="9" href="#js_pill_border_icon-9">@L("RiskSimulator")</a></li>
+                        <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js10" data-id="10" href="#js_pill_border_icon-10">@L("EnterpriseRiskGateway")</a></li>
 
                     </ul>
                     <form name="RiskHazardInformationsForm" role="form" novalidate class="form">
@@ -2984,6 +2996,10 @@ else
                             </div>
                             <div class="tab-pane fade" id="js_pill_border_icon-9" role="tabpanel">
                                 @await Html.PartialAsync("_ERMCapabilityAssessment")
+
+                            </div>
+                            <div class="tab-pane fade" id="js_pill_border_icon-10" role="tabpanel">
+                                @await Html.PartialAsync("_EnterpriseRiskGateway")
 
                             </div>
                     </form>
@@ -5024,7 +5040,7 @@ else
                         calculateTotal();
 
                         $(document).on("click", ".custom-control-input", function (e) {
-                                            if (this.checked && this.name != "clType" && this.name != "name" && this.name != "isPublish" && this.name != "isBaseRiskAcceptable" && this.name != "isResidualRiskAcceptable" && this.name != "isContigencyPlan" && this.name != "isLegelConcern" && this.name != "assessmentMode" && this.name.indexOf("controlLimit") == -1) {
+                                            if (this.checked && this.name != "clType" && this.name != "name" && this.name != "layer1Q1" && this.name != "layer1Q2" && this.name != "layer1Q3" && this.name != "isPublish" && this.name != "isBaseRiskAcceptable" && this.name != "isResidualRiskAcceptable" && this.name != "isContigencyPlan" && this.name != "isLegelConcern" && this.name != "assessmentMode" && this.name.indexOf("controlLimit") == -1) {
                                 e.stopImmediatePropagation();
                                 $("#hazardId").val($(this).attr("data-id"))
                                 var id = this.id;

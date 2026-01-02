@@ -770,8 +770,6 @@
 
         $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
             var target = $(e.target).attr("href") // activated tab
-            r;
-
             if (target == "#tab_default-2") {
                 abp.ui.setBusy();
 
@@ -948,7 +946,6 @@
 
 
                         $('#RisksTableRegister tbody').on('click', 'input[type="checkbox"]', function (e) {
-                            r;
                             var $row = $(this).closest('tr');
                             // Get row data
                             var data = dataTable.row($row).data();
@@ -1376,6 +1373,171 @@
                 $("#FullRegister").html("");
                 $("#SelectedRegister").html("");
 
+            }
+
+            // Enterprise Risks Tab - Initialize datatable
+            if (target == "#js_pill_border_icon-16") {
+                var _$enterpriseRisksTable = $('#EnterpriseRisksTable');
+                var _risksService = abp.services.app.risks;
+
+                // Destroy existing datatable if any
+                if ($.fn.DataTable.isDataTable('#EnterpriseRisksTable')) {
+                    _$enterpriseRisksTable.DataTable().destroy();
+                }
+
+                var _enterpriseRisksDataTable = _$enterpriseRisksTable.DataTable({
+                    paging: true,
+                    serverSide: true,
+                    bFilter: false,
+                    processing: true,
+                    listAction: {
+                        ajaxFunction: _risksService.getAllEnterpriseRisks,
+                        inputFilter: function () {
+                            return {
+                                filter: $('#EnterpriseRisksTableFilter').val(),
+                                statusFilter: $('#StatusFilterDropdown').val()
+                            };
+                        }
+                    },
+                    columnDefs: [
+                        {
+                            targets: 0,
+                            data: "riskTypeName",
+                            name: "riskTypeName",
+                            render: function (data) {
+                                return data || '<em class="text-muted">N/A</em>';
+                            }
+                        },
+                        {
+                            targets: 1,
+                            data: "ownerName",
+                            name: "ownerName",
+                            render: function (data) {
+                                return data || '<em class="text-muted">N/A</em>';
+                            }
+                        },
+                        {
+                            targets: 2,
+                            data: "escalationDate",
+                            name: "escalationDate",
+                            render: function (escalationDate) {
+                                if (escalationDate) {
+                                    return moment.utc(escalationDate).local().format('YYYY-MM-DD HH:mm');
+                                }
+                                return '<em class="text-muted">N/A</em>';
+                            }
+                        },
+                        {
+                            targets: 3,
+                            data: "riskDescription",
+                            name: "riskDescription",
+                            render: function (data) {
+                                if (data && data.length > 100) {
+                                    return data.substring(0, 100) + '...';
+                                }
+                                return data || '<em class="text-muted">N/A</em>';
+                            }
+                        },
+                        {
+                            targets: 4,
+                            data: "escalationStatus",
+                            name: "escalationStatus",
+                            render: function (status) {
+                                var statusClass = '';
+                                var statusIcon = '';
+
+                                switch (status) {
+                                    case 'Escalated':
+                                        statusClass = 'badge1 badge-warning';
+                                        statusIcon = '<i class="fas fa-arrow-circle-up mr-1"></i>';
+                                        break;
+                                    case 'Approved':
+                                        statusClass = 'badge badge-success';
+                                        statusIcon = '<i class="fas fa-check-circle mr-1"></i>';
+                                        break;
+                                    case 'Rejected':
+                                        statusClass = 'badge badge-danger';
+                                        statusIcon = '<i class="fas fa-times-circle mr-1"></i>';
+                                        break;
+                                    case 'De-escalated':
+                                        statusClass = 'badge badge-info';
+                                        statusIcon = '<i class="fas fa-arrow-circle-down mr-1"></i>';
+                                        break;
+                                    default:
+                                        statusClass = 'badge badge-secondary';
+                                        statusIcon = '<i class="fas fa-question-circle mr-1"></i>';
+                                }
+
+                                return '<span class="' + statusClass + '">' + statusIcon + status + '</span>';
+                            }
+                        },
+                        {
+                            targets: 5,
+                            data: null,
+                            orderable: false,
+                            autoWidth: false,
+                            defaultContent: '',
+                            rowAction: {
+                                cssClass: '',
+                                text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+                                items: [
+                                    {
+                                        text: '<i class="fas fa-eye"></i> ' + app.localize('Open'),
+                                        action: function (data) {
+                                            _createOrEditRModal.open({
+                                                id: data.record.riskId,
+                                                Activityname: data.record.activityName,
+                                                rId: data.record.riskHazardId
+                                            });
+                                        }
+                                    },
+                                    //{
+                                    //    text: '<i class="fas fa-edit"></i> ' + app.localize('Edit'),
+                                    //    visible: function () {
+                                    //        return _permissions.edit;
+                                    //    },
+                                    //    action: function (data) {
+                                    //        window.location.href = abp.appPath + 'App/RiskHazards/CreateOrEdit?id=' + data.record.riskHazardId;
+                                    //    }
+                                    //},
+                                    {
+                                        text: '<i class="fas fa-check-circle text-success"></i> Approve',
+                                        visible: function (data) {
+                                            // TODO: Add permission check for approve
+                                            return data.record.escalationStatus === 'Escalated';
+                                        },
+                                        action: function (data) {
+                                            // TODO: Implement approve functionality
+                                            abp.message.info('Approve functionality will be implemented here');
+                                        }
+                                    },
+                                    {
+                                        text: '<i class="fas fa-times-circle text-danger"></i> Reject',
+                                        visible: function (data) {
+                                            // TODO: Add permission check for reject
+                                            return data.record.escalationStatus === 'Escalated';
+                                        },
+                                        action: function (data) {
+                                            // TODO: Implement reject functionality
+                                            abp.message.info('Reject functionality will be implemented here');
+                                        }
+                                    },
+                                    {
+                                        text: '<i class="fas fa-arrow-circle-down text-info"></i> De-escalate',
+                                        visible: function (data) {
+                                            // TODO: Add permission check for de-escalate
+                                            return data.record.escalationStatus === 'Approved' || data.record.escalationStatus === 'Rejected';
+                                        },
+                                        action: function (data) {
+                                            // TODO: Implement de-escalate functionality
+                                            abp.message.info('De-escalate functionality will be implemented here');
+                                        }
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                });
             }
 
 

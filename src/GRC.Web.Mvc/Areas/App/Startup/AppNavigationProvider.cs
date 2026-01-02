@@ -383,14 +383,14 @@ namespace GRC.Web.Areas.App.Startup
                          .AddItem(new MenuItemDefinition(AppPageNames.Common.OrganizationUnits, L("OrganizationUnits"), url: "App/OrganizationUnits", icon: "fas fa-folder-tree", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_OrganizationUnits)))
                          .AddItem(new MenuItemDefinition(AppPageNames.Common.Roles, L("Roles"), url: "App/Roles", icon: "fas fa-suitcase", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Roles)))
                           .AddItem(new MenuItemDefinition(AppPageNames.Common.Users, L("Users"), url: "App/Users", icon: "fas fa-users", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Users)))
-                .AddItem(new MenuItemDefinition(
-                        AppPageNames.Host.AutidTypeTranslates,
-                        L("AutidTypeTranslates"),
-                        url: "App/AutidTypeTranslates",
-                        icon: "flaticon-more",
-                        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_AutidTypeTranslates)
-                    )
-                )
+                //.AddItem(new MenuItemDefinition(
+                //        AppPageNames.Host.AutidTypeTranslates,
+                //        L("AutidTypeTranslates"),
+                //        url: "App/AutidTypeTranslates",
+                //        icon: "flaticon-more",
+                //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_AutidTypeTranslates)
+                //    )
+                //)
                           .AddItem(new MenuItemDefinition(AppPageNames.Common.TblTeams, L("Teams"), url: "App/TblTeams", icon: "fas fa-users-crown", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_TblTeams)))
 
                           //.AddItem(new MenuItemDefinition(

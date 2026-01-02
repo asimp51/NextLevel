@@ -1,0 +1,148 @@
+@using GRC.Web.Areas.App.Views.Shared.Components.RiskHazardStatus
+@model RiskHazardStatusViewModel
+
+@if (Model.Size == "badge")
+{
+    <!-- Badge Style (for tables and lists) -->
+    <span class="badge @Model.BadgeClass">
+        @Model.StatusIcon @Model.StatusName
+    </span>
+}
+else if (Model.Size == "ribbon")
+{
+    <!-- Ribbon Style (for modal headers) -->
+    <div class="risk-status-ribbon @Model.BadgeClass.Replace("badge-", "ribbon-")">
+        <span class="risk-status-icon">@Model.StatusIcon</span>
+        <span class="risk-status-text">@Model.StatusName</span>
+    </div>
+}
+else if (Model.Size == "ball")
+{
+    <!-- Ball/Circle Style (compact indicator) -->
+    <span class="status-ball @Model.BadgeClass.Replace("badge-", "ball-")"
+          title="@Model.StatusName">
+        @Model.StatusIcon
+    </span>
+}
+else if (Model.Size == "card")
+{
+    <!-- Card Style (for dashboards) -->
+    <div class="risk-status-card @Model.BadgeClass.Replace("badge-", "card-")">
+        <div class="status-icon-large">@Model.StatusIcon</div>
+        <div class="status-name-large">@Model.StatusName</div>
+        @if (Model.IsEscalated)
+        {
+            <div class="status-badge-escalated">⬆️ Escalated</div>
+        }
+        @if (Model.IsActiveWork)
+        {
+            <div class="status-badge-active">⚙️ Active</div>
+        }
+    </div>
+}
+else
+{
+    <!-- Default Style (simple text with icon) -->
+    <span class="risk-status-default">
+        <span class="status-icon">@Model.StatusIcon</span>
+        <span class="status-text">@Model.StatusName</span>
+    </span>
+}
+
+<style>
+    /* Ribbon Styles */
+    .risk-status-ribbon {
+        display: inline-block;
+        padding: 8px 20px;
+        border-radius: 4px;
+        font-weight: bold;
+        color: white;
+        margin-bottom: 10px;
+    }
+
+    .ribbon-secondary { background-color: #6c757d; }
+    .ribbon-info { background-color: #17a2b8; }
+    .ribbon-warning { background-color: #ffc107; color: #212529; }
+    .ribbon-success { background-color: #28a745; }
+    .ribbon-dark { background-color: #343a40; }
+    .ribbon-primary { background-color: #007bff; }
+    .ribbon-danger { background-color: #dc3545; }
+
+    .risk-status-icon {
+        font-size: 1.2em;
+        margin-right: 5px;
+    }
+
+    /* Ball Styles */
+    .status-ball {
+        display: inline-block;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        text-align: center;
+        line-height: 28px;
+        font-size: 14px;
+        cursor: pointer;
+    }
+
+    .ball-secondary { background-color: #6c757d; color: white; }
+    .ball-info { background-color: #17a2b8; color: white; }
+    .ball-warning { background-color: #ffc107; color: #212529; }
+    .ball-success { background-color: #28a745; color: white; }
+    .ball-dark { background-color: #343a40; color: white; }
+    .ball-primary { background-color: #007bff; color: white; }
+    .ball-danger { background-color: #dc3545; color: white; }
+
+    /* Card Styles */
+    .risk-status-card {
+        padding: 15px;
+        border-radius: 8px;
+        text-align: center;
+        color: white;
+        min-width: 150px;
+    }
+
+    .card-secondary { background-color: #6c757d; }
+    .card-info { background-color: #17a2b8; }
+    .card-warning { background-color: #ffc107; color: #212529; }
+    .card-success { background-color: #28a745; }
+    .card-dark { background-color: #343a40; }
+    .card-primary { background-color: #007bff; }
+    .card-danger { background-color: #dc3545; }
+
+    .status-icon-large {
+        font-size: 2.5em;
+        margin-bottom: 10px;
+    }
+
+    .status-name-large {
+        font-size: 1.1em;
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+
+    .status-badge-escalated,
+    .status-badge-active {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 10px;
+        font-size: 0.8em;
+        margin-top: 5px;
+        background-color: rgba(255, 255, 255, 0.3);
+    }
+
+    /* Default Styles */
+    .risk-status-default {
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .risk-status-default .status-icon {
+        margin-right: 5px;
+        font-size: 1.1em;
+    }
+
+    .risk-status-default .status-text {
+        font-weight: 500;
+    }
+</style>
