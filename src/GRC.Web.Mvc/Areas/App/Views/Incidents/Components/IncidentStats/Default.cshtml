@@ -243,13 +243,13 @@
                 <div class="dashboard-container">
                     <!-- KPI Cards -->
                     <div class="card card-small">
-                        <div class="kpi-label colr">Total Incidents</div>
+                        <div class="kpi-label colr">@L("TotalIncidents")</div>
                         <div class="mt-1">
                             <select class="card-filter" id="kpi1-filter">
                                 <option></option>
-                                <option value="all">All</option>
-                                <option value="lastmonth">Last Month</option>
-                                <option value="ytd">YTD</option>
+                                <option value="all">@L("All")</option>
+                                <option value="lastmonth">@L("LastMonth")</option>
+                                <option value="ytd">@L("YTD")</option>
                             </select>
                         </div>
                         
@@ -259,19 +259,19 @@
                                 @if (ViewBag.IsArrow == 1)
                                 {
                                     <div class="trend-indicator trend-down">
-                                        <span class="trend-icon">↓</span> @ViewBag.IncidentPercentage% from last month
+                                        <span class="trend-icon">↓</span> @ViewBag.IncidentPercentage% @L("FromLastMonth")
                                     </div>
                                 }
                                 else if (ViewBag.IsArrow == 2)
                                 {
                                     <div class="trend-indicator trend-up">
-                                        <span class="trend-icon">↑</span> @ViewBag.IncidentPercentage% from last month
+                                        <span class="trend-icon">↑</span> @ViewBag.IncidentPercentage% @L("FromLastMonth")
                                     </div>
                                 }
                                 else
                                 {
                                     <div class="trend-indicator trend-square">
-                                        <span class="trend-icon"> → </span> @ViewBag.IncidentPercentage%  from last month
+                                        <span class="trend-icon"> → </span> @ViewBag.IncidentPercentage%  @L("FromLastMonth")
                                     </div>
                                 }
                             </div>
@@ -281,16 +281,16 @@
                    
 
                     <div class="card card-small">
-                          <div class="kpi-label colr">Open Tasks</div>
+                        <div class="kpi-label colr">@L("OpenTasks")</div>
                           <div class="mt-1">
                                 <select class="card-filter" id="Open-filter">
                                     <option></option>
-                                    <option value="all">All</option>
-                                    <option value="1">New</option>
-                                    <option value="2">In Progress</option>
-                                    <option value="3">On Hold</option>
-                                    <option value="4">Completed</option>
-                                    <option value="5">Overdue</option>
+                                <option value="all">@L("All")</option>
+                                <option value="1">@L("New")</option>
+                                <option value="2">@L("InProgress")</option>
+                                <option value="3">@L("OnHold")On Hold</option>
+                                <option value="4">@L("Completed")Completed</option>
+                                <option value="5">@L("Overdue")Overdue</option>
                                 </select>
                             </div>
                            
@@ -301,19 +301,19 @@
                             @if (ViewBag.IsTaskArrow == 1)
                             {
                                 <div class="trend-indicator trend-down">
-                                    <span class="trend-icon">↓</span> @ViewBag.IncidentTaskPercentage% from last month
+                                        <span class="trend-icon">↓</span> @ViewBag.IncidentTaskPercentage% @L("FromLastMonth")
                                 </div>
                             }
                             else if (ViewBag.IsTaskArrow == 2)
                             {
                                 <div class="trend-indicator trend-up">
-                                    <span class="trend-icon">↑</span> @ViewBag.IncidentTaskPercentage% from last month
+                                        <span class="trend-icon">↑</span> @ViewBag.IncidentTaskPercentage% @L("FromLastMonth")
                                 </div>
                             }
                             else
                             {
                                     <div class="trend-indicator trend-square">
-                                    <span class="trend-icon"> → </span> @ViewBag.IncidentTaskPercentage%  from last month
+                                        <span class="trend-icon"> → </span> @ViewBag.IncidentTaskPercentage%  @L("FromLastMonth")
                                 </div>
                             }
                             </div>
@@ -321,13 +321,13 @@
                     </div>
 
                     <div class="card card-small">
-                        <div class="kpi-label colr">Lost Workdays</div>
+                        <div class="kpi-label colr">@L("LostWorkdays")</div>
                             <div class="mt-1">
                                 <select class="card-filter" id="lwd-filter">
                                     <option></option>
-                                    <option value="all">All</option>
-                                    <option value="lastmonth">Last Month</option>
-                                    <option value="ytd">YTD</option>
+                                <option value="all">@L("All")</option>
+                                <option value="lastmonth">@L("LastMonth")</option>
+                                <option value="ytd">@L("YTD")</option>
                                 </select>
                             </div>
                            
@@ -338,19 +338,19 @@
                             @if (ViewBag.IsLWDArrow == 1)
                             {
                                 <div class="trend-indicator trend-down">
-                                    <span class="trend-icon">↓</span> @ViewBag.IncidentLWDPercentage% from last month
+                                        <span class="trend-icon">↓</span> @ViewBag.IncidentLWDPercentage% @L("FromLastMonth")
                                 </div>
                             }
                             else if (ViewBag.IsLWDArrow == 2)
                             {
                                 <div class="trend-indicator trend-up">
-                                    <span class="trend-icon">↑</span> @ViewBag.IncidentLWDPercentage% from last month
+                                        <span class="trend-icon">↑</span> @ViewBag.IncidentLWDPercentage% @L("FromLastMonth")
                                 </div>
                             }
                             else
                             {
                                 <div class="trend-indicator trend-up">
-                                    <span class="trend-icon"> → </span> @ViewBag.IncidentLWDPercentage%  from last month
+                                        <span class="trend-icon"> → </span> @ViewBag.IncidentLWDPercentage%  @L("FromLastMonth")
                                 </div>
                             }
                             </div>
@@ -363,14 +363,14 @@
                 <div class="row">
                     <div class="col-lg-6 sortable-grid ui-sortable mt-4">
                         <div class="card">
-                            <label class="form-label colr">Incident Trends (Last 6 Months)</label>
+                            <label class="form-label colr">@L("IncidentTrendsLast6Months")</label>
 
                             <div class="mt-1">
                                     <select class="card-filter" id="incidentGraphfilter">
                                         <option></option>
-                                        <option value="all">All</option>
-                                        <option value="last6Month">Last 6 Month</option>
-                                        <option value="ytd">YTD</option>
+                                        <option value="all">@L("All")</option>
+                                        <option value="last6Month">@L("Last6Month")</option>
+                                        <option value="ytd">@L("YTD")</option>
                                     </select>
                                 </div>
                                 
@@ -387,15 +387,15 @@
                     </div>
                     <div class="col-lg-6 sortable-grid ui-sortable mt-4">
                         <div class="card">
-                            <label class="form-label colr">Incidents by Category</label>
+                            <label class="form-label colr">@L("IncidentsByCategory")</label>
 
                              <div class="mt-1">
                                     <select class="card-filter" id="incidentCategoryfilter">
                                         <option></option>
-                                        <option value="all">All</option>
-                                        <option value="1">Accident</option>
-                                        <option value="2">Near Miss</option>
-                                        <option value="3">Observation</option>
+                                    <option value="all">@L("All")</option>
+                                    <option value="1">@L("Accident")</option>
+                                    <option value="2">@L("NearMiss")</option>
+                                    <option value="3">@L("Observation")</option>
                                     </select>
                                 </div>
                                 
@@ -414,14 +414,14 @@
                 <div class="row">
                     <div class="col-lg-6 sortable-grid ui-sortable mt-4">
                         <div class="card">
-                            <label class="form-label colr">Incidents by Site</label>
+                            <label class="form-label colr">@L("IncidentsBySite")</label>
 
                            <div class="mt-1" style="margin-bottom:95px">
                                     <select class="card-filter" id="incidentSitGraphfilter">
                                         <option></option>
-                                        <option value="all">All</option>
-                                        <option value="last6Month">Last 6 Month</option>
-                                        <option value="ytd">YTD</option>
+                                        <option value="all">@L("All")</option>
+                                        <option value="last6Month">@L("Last6Month")</option>
+                                        <option value="ytd">@L("YTD")</option>
                                     </select>
                                 </div>
                             <div class="card-body row row-bordered g-0">
@@ -436,14 +436,14 @@
                     </div>
                     <div class="col-lg-6 sortable-grid ui-sortable mt-4">
                         <div class="card">
-                            <label class="form-label colr">Incidents by Shift</label>
+                            <label class="form-label colr">@L("IncidentsByShift")</label>
 
                            <div class="mt-1">
                                     <select class="card-filter" id="incidentShiftGraphfilter">
                                         <option></option>
-                                        <option value="all">All</option>
-                                        <option value="last6Month">Last 6 Month</option>
-                                        <option value="ytd">YTD</option>
+                                    <option value="all">@L("All")</option>
+                                    <option value="last6Month">@L("Last6Month")</option>
+                                    <option value="ytd">@L("YTD")</option>
                                     </select>
                                 </div>
                             <div class="card-body row row-bordered g-0">
@@ -462,14 +462,14 @@
                 <div class="row">
                     <div class="col-lg-6 sortable-grid ui-sortable mt-4">
                         <div class="card">
-                            <label class="form-label colr">Incidents Classification</label>
+                            <label class="form-label colr">@L("IncidentsClassification")</label>
 
                            <div class="mt-1">
                                     <select class="card-filter" id="incidentClassificationGraphfilter">
                                         <option></option>
-                                        <option value="all">All</option>
-                                        <option value="last6Month">Last 6 Month</option>
-                                        <option value="ytd">YTD</option>
+                                    <option value="all">@L("All")</option>
+                                    <option value="last6Month">@L("Last6Month")</option>
+                                    <option value="ytd">@L("YTD")</option>
                                     </select>
                                 </div>
                             <div class="card-body row row-bordered g-0">
@@ -484,14 +484,14 @@
                     </div>
                     <div class="col-lg-6 sortable-grid ui-sortable mt-4">
                         <div class="card">
-                            <label class="form-label colr">Task Status Distribution</label>
+                            <label class="form-label colr">@L("TaskStatusDistribution")</label>
 
                             <div class="mt-1">
                                 <select class="card-filter" id="incidentStatusGraphfilter">
                                     <option></option>
-                                    <option value="all">All</option>
-                                    <option value="last6Month">Last 6 Month</option>
-                                    <option value="ytd">YTD</option>
+                                    <option value="all">@L("All")</option>
+                                    <option value="last6Month">@L("Last6Month")</option>
+                                    <option value="ytd">@L("YTD")</option>
                                 </select>
                              </div>
                                 
@@ -532,7 +532,7 @@
                     </div> *@
                     <div class="col-lg-6 sortable-grid ui-sortable mt-4">
                         <div class="card">
-                            <label class="form-label colr">Incidents by Department</label>
+                            <label class="form-label colr">@L("IncidentsByDepartment")</label>
                             
                             <div class="mt-1">
                                 <select id="departmentDropdown" class="form-control">

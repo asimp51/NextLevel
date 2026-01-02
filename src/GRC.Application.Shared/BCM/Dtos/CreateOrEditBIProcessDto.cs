@@ -40,8 +40,8 @@ namespace GRC.BCM.Dtos
         
         // Vendor list property for external dependencies
         public int[] VendorsList { get; set; }
-        public List<DependencyMatrix> DownstreamDependencies { get; set; } = new List<DependencyMatrix>();
-        public List<DependencyMatrix> UpstreamDependencies { get; set; } = new List<DependencyMatrix>();
+        public List<DownStreamDependencyMatrix> DownstreamDependencies { get; set; } = new List<DownStreamDependencyMatrix>();
+        public List<UpStreamDependencyMatrix> UpstreamDependencies { get; set; } = new List<UpStreamDependencyMatrix>();
         public List<ExternalDependencyMatrix> ExternalDependencies { get; set; } = new List<ExternalDependencyMatrix>();
         public List<PeopleSubcategory> PeopleSubcategories { get; set; }
         public List<PeopleCustomColumnHeader> PeopleCustomColumnHeaders { get; set; }
@@ -54,7 +54,9 @@ namespace GRC.BCM.Dtos
         // Check resouece 
         public List<DynamicSectionTable> DynamicTables { get; set; }
         public virtual string DepartmentName { get; set; }
-
+        public int? HighestDownstreamDependencyLevel { get; set; }
+        public int? HighestUpstreamDependencyLevel { get; set; }
+        public int? HighestExternalDependencyLevel { get; set; }
     }
 
 

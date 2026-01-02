@@ -268,6 +268,7 @@ namespace GRC.Web.Areas.App.Controllers
                 UserId = (int?)AbpSession.UserId
             };
             var report = new BusinessImpactAnalysisReport();
+            
             report.DataSource = new List<GetBusinessImpactViewReportDto> { viewModel };
             return View(report);
         }

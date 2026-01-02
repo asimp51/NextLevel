@@ -3693,7 +3693,7 @@
 				<text name="Close">إغلاق</text>
 				<text name="Refresh">تحديث</text>
 				<text name="ErrorState">حالة الخطأ</text>
-				<text name="All">الكل</text>
+				
 				<text name="HasError">يوجد خطأ</text>
 				<text name="ShowAdvancedFilters">إظهار عوامل التصفية المتقدمة</text>
 				<text name="HideAdvancedFilters">إخفاء عوامل التصفية المتقدمة</text>
@@ -3993,7 +3993,7 @@
 				<text name="Note_RefreshPageForPermissionChanges">إذا كنت تغير أذوناتك الخاصة، فقد تحتاج إلى تحديث الصفحة (F5) لبدء سريان تغييرات الأذونات على شاشتك الخاصة!</text>
 				<text name="ApplicationLogo">شعار التطبيق</text>
 				<text name="CustomCSS">CSS مخصص</text>
-				<text name="Upload">رفع</text>
+				
 				<text name="Home">الرئيسية</text>
 
 				<text name="Filesthatneedmyapproval">الملفات التي تحتاج إلى موافقتي</text>
@@ -4864,7 +4864,6 @@
 			<text name="Close">إغلاق</text>
 			<text name="Refresh">تحديث</text>
 			<text name="ErrorState">حالة خطأ</text>
-			<text name="All">الجميع</text>
 			<text name="HasError">يوجد خطأ</text>
 			<text name="ShowAdvancedFilters">إظهار الفلاتر المتقدمة</text>
 			<text name="HideAdvancedFilters">إخفاء الفلاتر المتقدمة</text>
@@ -5014,7 +5013,7 @@
 			<text name="CacheSuccessfullyCleared">تم مسح ذاكرة التخزين المؤقت بنجاح.</text>
 			<text name="AllCachesSuccessfullyCleared">تم مسح كل ذاكرة التخزين المؤقت بنجاح.</text>
 			<text name="ClearAll">مسح الكل</text>
-			<text name="Clear">مسح</text>
+			
 			<text name="CachesHeaderInfo">بهذة الصفحة يمكنك مسح الذاكرة المؤقتة للنظام.</text>
 			<text name="TestEmailSettingsHeader">تجربة إعدادات البريد الإلكتروني</text>
 			<text name="SendTestEmail">تجربة إرسال بريد</text>
@@ -5144,7 +5143,7 @@
 			<text name="Note_RefreshPageForPermissionChanges">إذا كنت تقوم بتغيير الأذونات الخاصة بك، قد تحتاج لتحديث الصفحة (F5) لتصبح التغييرات نافذة المفعول على شاشتك!</text>
 			<text name="ApplicationLogo">شعار التطبيق</text>
 			<text name="CustomCSS">ملف Css خاص</text>
-			<text name="Upload">رفع</text>
+			
 			<text name="Download">تحميل</text>
 			<text name="UploadLogo_Info">إختر ملف JPG / JPEG / PNG / GIF  بحجم 30 KB  كحد أقصى و 139X35  بكسل.</text>
 			<text name="UploadCSS_Info">إختر ملف CSS بحجم MB 1  كحد أقصى.</text>
@@ -6268,7 +6267,6 @@
 			<text name="DeleteFormBuilder">حذف القالب</text>
 			<text name="FormBuilders">منشئو النماذج</text>
 			<text name="FillTheForm">ملء النموذج</text>
-			<text name="FilledBy">تم ملؤه بواسطة</text>
 			<text name="KPIEntry">إدخال مؤشر الأداء الرئيسي</text>
 			<text name="GRC.KPIManagement.KPIEntry">إدخال مؤشر الأداء</text>
 			<text name="DataValue">قيمة البيانات</text>
@@ -6855,8 +6853,6 @@
 			<text name="DeleteCurrency">حذف العملة</text>
 			<text name="Currencies">العملات</text>
 			<text name="SuggestedChange">التغيير المقترح</text>
-			<text name="IncidentClassifications">تصنيف الحادثة</text>
-			<text name="InjuryClassifications">تصنيف الإصابة</text>
 			<text name="EnvironmentConditions">حالة البيئة</text>
 			<text name="BodyParts">أجزاء الجسم المتأثرة</text>
 			<text name="SuggestedChanges">التغييرات المقترحة للوقاية</text>
@@ -7296,7 +7292,7 @@
 			<text name="NameAddressOfPhysician">اسم وعنوان الطبيب</text>
 			<text name="DraftDocument">مسودة الوثيقة</text>
 			<text name="UploadDraftDocument">رفع مسودة الوثيقة</text>
-			<text name="CreatedBy">تم الإنشاء بواسطة</text>
+			
 			<text name="LastModifiedBy">آخر تعديل بواسطة</text>
 			<text name="DOCUMENTINFORMATION">معلومات الوثيقة</text>
 			<text name="SelectADocumentType">اختيار نوع الوثيقة</text>
@@ -8035,7 +8031,6 @@
 			<text name="AddInterestedParty">إضافة طرف معني آخر</text>
 			<text name="AddAnotherIssueType">إضافة نوع قضية أخرى</text>
 			<text name="AddAnotherIssue">إضافة قضية أخرى</text>
-			<text name="AssignATask">تعيين مهمة</text>
 			<text name="Thisisunderdevelopment">هذا قيد التطوير</text>
 			<text name="CreateNewContextIssue">إنشاء قضية سياق جديدة</text>
 			<text name="EditContextIssue">تحرير قضية السياق</text>
@@ -8319,7 +8314,6 @@
 			<text name="InternalAuditPlans">خطط التدقيق</text>
 			<text name="Departments">الأقسام</text>
 			<text name="ManDays">أيام العمل</text>
-			<text name="LeadAuditor">المدقق الرئيسي</text>
 			<text name="AuditTeam">فريق التدقيق</text>
 			<text name="AddDay">إضافة يوم</text>
 			<text name="EditDay">تحرير اليوم</text>
@@ -8646,7 +8640,7 @@
 			<text name="KeyProcessTitle">عنوان العملية الرئيسية</text>
 			<text name="RelatedRecords">السجلات ذات الصلة</text>
 
-			<text name="ProcessSteps">خطوات العملية</text>
+			<!--<text name="ProcessSteps">خطوات العملية</text>
 			<text name="AssociatedRecord">السجل المرتبط</text>
 			<text name="Documents">المستندات</text>
 			<text name="ExternalDocuments">المستندات الخارجية</text>
@@ -8660,8 +8654,8 @@
 
 			<text name="Approve">موافقة</text>
 			<text name="Reject">رفض</text>
-			<text name="TrainingCircle">دائرة التدريب</text>
-			<text name="DocumentCategory">فئة المستند</text>
+			<text name="TrainingCircle">دائرة التدريب</text>-->
+			
 			<text name="HolidayList">قائمة العطلات</text>
 			<text name="OffDays">أيام الإجازة</text>
 			<text name="Country">البلد</text>
@@ -8671,7 +8665,7 @@
 
 			<text name="SelectAInternalAuditSchedule">اختر تدقيق</text>
 
-			<text name="IncidentCategory">فئة الحادث</text>
+		
 			<text name="InjuredPartyType">نوع الطرف المصاب</text>
 			<text name="AssignedBy">تم التعيين بواسطة</text>
 			<text name="OrganizationUnit">الأقسام</text>
@@ -8926,7 +8920,7 @@
 		<text name="SalesCompanyDeleteWarningMessage">هل أنت متأكد من حذف شركة المبيعات هذه؟</text>
 		<text name="ExportSalesCompanies">تصدير شركات المبيعات</text>
 		<text name="ManageSalesCompanies">إدارة شركات المبيعات</text>
-		<text name="CompanyName">اسم الشركة</text>
+		
 		<text name="ContactPerson">جهة الاتصال</text>
 		<text name="InterestLevel">مستوى الاهتمام</text>
 		<text name="ConfigureCompanies">تكوين الشركات والفرص</text>
@@ -9400,5 +9394,140 @@
 		<text name="ThereIsNothing">لا يوجد شيء</text>
 		<text name="DraftDocuments">المستندات المسودة</text>
 		<text name="MasterDocumentsList">قائمة المستندات الرئيسية</text>
+		<text name="DocumentCategory">فئة المستند</text>
+		<text name="documentsvaultnote">ملاحظة: يمكن عرض المستندات التي تم تحميلها في مستودع المستندات</text>
+		<text name="Dropfileshereorclicktoupload">اسحب الملفات هنا أو انقر للتحميل.</text>
+		<text name="AssignedTasksNote">ملاحظة: يمكن عرض المهام المعينة في مركز المهام</text>
+		<text name="Upload">رفع</text>
+		<text name="NoDocumentsFound">لم يتم العثور على مستندات</text>
+		<text name="UploadFirstDocument">قم برفع مستندك الأول</text>
+		<text name="AddAnother">أضف آخر</text>
+		<text name="Create5WhyAnalysis">إنشاء تحليل 5 لماذا</text>
+		<text name="SendForFinalReviewAndApproval">إرسال للمراجعة النهائية والموافقة</text>
+		<text name="MarkAsCompleted">وضع علامة كمكتمل</text>
+		<text name="ReportToQHSEReviewer">الإبلاغ إلى مراجع QHSE</text>
+		<text name="IncidentCategory">فئة الحادث</text>
+		<text name="TotalIncidents">إجمالي الحوادث</text>
+		<text name="All">الكل</text>
+		<text name="YTD">منذ بداية السنة</text>
+		<text name="FromLastMonth">من الشهر الماضي</text>
+		<text name="LostWorkdays">أيام العمل المفقودة</text>
+		<text name="IncidentTrendsLast6Months">اتجاهات الحوادث (آخر 6 أشهر)</text>
+		<text name="Last6Month">آخر 6 أشهر</text>
+		<text name="IncidentsByCategory">الحوادث حسب الفئة</text>
+		<text name="IncidentsBySite">الحوادث حسب الموقع</text>
+		<text name="IncidentsByShift">الحوادث حسب الوردية</text>
+		<text name="IncidentsClassification">تصنيف الحوادث</text>
+		<text name="TaskStatusDistribution">توزيع حالة المهام</text>
+		<text name="IncidentsByDepartment">الحوادث حسب القسم</text>
+		<text name="InjuryNatures">نوع الإصابة</text>
+		<text name="IncidentClassifications">تصنيف الحادثة</text>
+		<text name="InjuryClassifications">تصنيف الإصابة</text>
+		<text name="ProcessSteps">خطوات العملية</text>
+		<text name="AssociatedRecord">السجل المرتبط</text>
+		<text name="Documents">المستندات</text>
+		<text name="ExternalDocuments">المستندات الخارجية</text>
+		<text name="InternalAuditPlan">خطة التدقيق الداخلي</text>
+		<text name="InternalAuditSchedule">جدول التدقيق الداخلي</text>
+		<text name="InternalAuditReport">تقرير التدقيق الداخلي</text>
+		<text name="InternalAuditChecklist">قائمة مراجعة التدقيق الداخلي</text>
+		<text name="InternalAuditChecklistMaster">قائمة مراجعة التدقيق الداخلي الرئيسية</text>
+		<text name="Task">المهمة</text>
+		<text name="AuditReport">تقرير التدقيق</text>
+		<text name="Reported">تم الإبلاغ</text>
+		<!--<text name="Approve">موافقة</text>
+		<text name="Reject">رفض</text>-->
+		<text name="TrainingCircle">دائرة التدريب</text>
+		<text name="CompanyName">اسم الشركة</text>
+		<text name="CompanyNameAuDIT">اسم الشركة:</text>
+		<text name="AuditType">نوع التدقيق:</text>
+		<text name="AuditStandardsCriteria">معيار/معايير التدقيق / المعايير:</text>
+		<text name="AuditeeRepresentatives">ممثلو الجهة الخاضعة للتدقيق:</text>
+		<text name="AuditDates">تاريخ/تواريخ التدقيق:</text>
+		<!--<text name="LeadAuditor">رئيس فريق التدقيق:</text>-->
+		<text name="AdditionalTeamMembers">أعضاء إضافيون في فريق التدقيق:</text>
+		<text name="ConfidentialityStatementReport">بيان السرية:</text>
+		<text name="ConfidentialityStatementText">هذا التقرير سري ويقتصر توزيعه على فريق التدقيق والجهة الخاضعة للتدقيق وإدارة الشركة. (يجب أن يكون هذا النص مُعبأً مسبقًا، ومع ذلك يمكن للعميل تغييره حسب احتياجاته).</text>
+		
+		<text name="AuditObjective">هدف التدقيق:</text>
+		<text name="AuditObjectivesDescription">شملت أهداف هذا التدقيق ما يلي:</text>
+		<text name="AuditObjectivePoint">تحديد مدى توافق نظام الإدارة الذي سيتم تدقيقه، أو أجزائه،</text>
+		<text name="AuditObjectivecriteria">وفقًا لمعايير التدقيق؛</text>
+		<text name="Evaluationoftheeffectiveness">ð تقييم فعالية نظام الإدارة في تحقيق النتائج المرجوة؛</text>
+		<text name="Identificationofopportunities">ð تحديد الفرص الممكنة لتحسين نظام الإدارة؛</text>
+		<text name="Evaluationofthesuitability">ð تقييم مدى ملاءمة وكفاية نظام الإدارة بالنسبة للسياق؛</text>
+		<text name="Strategicdirection">واتجاه الجهة الخاضعة للتدقيق الاستراتيجي؛</text>
+		<text name="Evaluationofthecapability">ð تقييم قدرة نظام الإدارة على مساعدة المنظمة في تحقيق؛</text>
+		<text name="Relevantstatutoryandregulatory">المتطلبات القانونية والتنظيمية ذات الصلة والمتطلبات الأخرى التي تخضع لها المنظمة؛</text>
+		<text name="Iscommitted">ملتزمة؛</text>
+		<text name="Evaluationofthecapabilityofthemanagement">ð تقييم قدرة نظام الإدارة على وضع وتحقيق الأهداف و؛</text>
+		<text name="Effectivelyaddressrisksandopportunities">معالجة المخاطر والفرص بشكل فعال، في سياق متغير، بما في ذلك تنفيذ الإجراءات ذات الصلة.</text>
+		<text name="AuditSummary">ملخص التدقيق:</text>
+		<text name="Auditteamconductedaprocessbased">أجرى فريق التدقيق تدقيقًا قائمًا على العمليات يركز على الجوانب/المخاطر/الأهداف المهمة المطلوبة وفقًا للمعيار(المعايير). كانت طرق التدقيق المستخدمة هي المقابلات، وملاحظة الأنشطة، ومراجعة المستندات والسجلات. تم هيكلة التدقيق وفقًا لخطة التدقيق.</text>
+		<text name="Basedontheauditevidence">استنادًا إلى أدلة التدقيق، يستنتج فريق التدقيق ما يلي:</text>
+		<text name="MajorNonconformity">حالات عدم مطابقة جسيمة</text>
+		<text name="MinorNonconformity">حالات عدم مطابقة طفيفة</text>
+		<text name="OverallQMSCompliance">نسبة الامتثال الإجمالية لنظام إدارة الجودة %</text>
+		<text name="NonConformity">عدم مطابقة</text>
+		<text name="Major">جسيم</text>
+		<text name="Minor">طفيف</text>
+		<text name="DepartmentFunction">الإدارة / الوظيفة:</text>
+		<text name="StandardRef">مرجع المعيار:</text>
+		<text name="NonconformityDetails">تفاصيل حالات عدم المطابقة:</text>
+		<text name="ObservableCharacteristics">الخصائص القابلة للملاحظة</text>
+		<text name="MaturityStage">مرحلة النضج</text>
+		<text name="AdHoc">حسب الحاجة</text>
+		<text name="Repeatable">قابل للتكرار</text>
+		<text name="Defined">معرّف</text>
+		<text name="Optimized">محسّن</text>
+		<text name="Procedures">الإجراءات</text>
+		<text name="NoFormalProceduresExist">لا توجد إجراءات رسمية</text>
+		<text name="SomeStandardProceduresExist">توجد بعض الإجراءات القياسية، تعتمد على "المعرفة الضمنية"</text>
+		<text name="ProceduresWellDocumentedNotCurrent">الإجراءات موثقة بشكل جيد، لكنها غير محدثة لتعكس احتياجات العمل المتغيرة</text>
+		<text name="ProceduresControlsWellDocumented">الإجراءات والضوابط موثقة بشكل جيد ومحدثة باستمرار</text>
+		<text name="ProcessesControlsReviewedImproved">يتم مراجعة وتحسين العمليات والضوابط بشكل مستمر</text>
+		<text name="ControlsNonExistentReactive">الضوابط غير موجودة أو قائمة بشكل أساسي كرد فعل على مفاجآت</text>
+		<text name="MostlyDetectiveControls">معظم الضوابط رصدية، والضوابط الوقائية قليلة، والعمليات يدوية بشكل كبير</text>
+		<text name="PreventiveDetectiveControls">يتم تطبيق الضوابط الوقائية والرصدية، لكنها لا تزال تعتمد على الأنشطة اليدوية</text>
+		<text name="PreventiveDetectiveControlsAutomated">يتم تطبيق الضوابط الوقائية والرصدية، مع زيادة الاعتماد على الأتمتة لتقليل الأخطاء البشرية</text>
+		<text name="PreventiveDetectiveControlsHighlyAutomated">الضوابط الوقائية والرصدية مؤتمتة بشكل كبير لتقليل الأخطاء البشرية وتقليل تكلفة التشغيل</text>
+		<text name="MetricsPerformanceIndicators">المقاييس / مؤشرات الأداء</text>
+		<text name="NoMetricsOrMonitoring">لا توجد مقاييس أو مراقبة للأداء</text>
+		<text name="FewMetricsInconsistentMonitoring">توجد بعض مؤشرات الأداء، لذا فإن مراقبة الأداء غير متسقة أو غير رسمية</text>
+		<text name="SomeMetricsManualMonitoring">يتم استخدام بعض المقاييس، لكن مراقبة الأداء لا تزال يدوية و/أو غير متكررة</text>
+		<text name="ManyMetricsAutomatedManualMonitoring">يتم استخدام العديد من المقاييس مع مزيج من مراقبة الأداء المؤتمتة واليدوية</text>
+		<text name="ComprehensiveMetricsAutomatedMonitoring">توجد مقاييس أداء شاملة ومعرّفة مع مراقبة أداء مؤتمتة على نطاق واسع</text>
+		<text name="ImprovementMechanism">آلية التحسين</text>
+		<text name="ReactiveImprovement">غالبًا كرد فعل للتدقيقات أو انقطاعات الخدمة</text>
+		<text name="PeriodicReviewImprovement">يحدث عمومًا أثناء المراجعة الدورية (مثل السنوية) للسياسات والإجراءات</text>
+		<text name="BestPracticesBenchmarking">تُستخدم أفضل الممارسات و/أو القياس المرجعي لتحسين العمليات</text>
+		<text name="ExtensiveBestPracticesImprovement">استخدام واسع لأفضل الممارسات والقياس المرجعي و/أو التقييم الذاتي لتحسين العمليات بشكل مستمر</text>
+		<text name="StandardCriteria">المعيار / المعايير</text>
+		<text name="ClauseOrProcessReference">البند / مرجع العملية</text>
+		<text name="RequirementStatement">بيان المتطلبات (قانوني، تنظيمي، للعميل، معياري)</text>
+		<text name="ObservedNonConformity">عدم المطابقة الملحوظة</text>
+		<text name="NCStatement">بيان عدم المطابقة</text>
+		<text name="GenerateComprehensiveNC">إنشاء بيان عدم مطابقة شامل</text>
+		<text name="FreeTextField">حقل نص حر (يشمل نطاق التدقيق عوامل مثل المواقع، الوظائف، الأنشطة والعمليات المراد تدقيقها، وكذلك الفترة الزمنية التي يغطيها التدقيق)</text>
+		<text name="Excel">اكسل</text>
+		<text name="PDF">بي دي إف</text>
+		<text name="ColumnVisibility">إظهار/إخفاء الأعمدة</text>
+		<text name="ResumeTimer">استئناف المؤقت</text>
+		<text name="StopTimer">إيقاف المؤقت</text>
+		<text name="ResetTimer">إعادة تعيين المؤقت</text>
+		<text name="AddNotes">إضافة ملاحظات</text>
+		<text name="EditNotes">تعديل الملاحظات</text>
+		<text name="AddAgendaItem">إضافة بند إلى جدول الأعمال</text>
+		<text name="ReviewYourSignature">مراجعة توقيعك</text>
+		<text name="DrawYourSignature">ارسم توقيعك</text>
+		<text name="TypeIt">اكتبه</text>
+		<text name="DrawIt">ارسمه</text>
+		<text name="FileStorage">تخزين الملفات</text>
+		<text name="WsFederation">اتحاد خدمات الويب (WS-Federation)</text>
+		<text name="OpenIDConnect">الاتصال باستخدام OpenID</text>
+		<text name="Microsoft">مايكروسوفت</text>
+		<text name="Google">جوجل</text>
+		
+
 	</texts>
 </localizationDictionary>

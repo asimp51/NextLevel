@@ -79,6 +79,20 @@
                                 }
                             },
                             {
+                                text: app.localize('Report'),
+                                iconStyle: 'fas fa-print mr-2',
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    //      window.location = "/App/BusinessImpacts/BusinessImpactReport/" + data.record.businessImpact.id;
+                                    window.open(
+                                        "/App/BusinessImpacts/BusinessImpactReport/" + data.record.businessImpact.id,
+                                        "_blank"
+                                    );
+                                }
+                            },
+                            {
                                 text: app.localize('Delete'),
                                 iconStyle: 'far fa-trash-alt mr-2',
                                 visible: function () {

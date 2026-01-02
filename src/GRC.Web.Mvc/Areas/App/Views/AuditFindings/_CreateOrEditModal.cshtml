@@ -157,7 +157,7 @@
                         @if (IsFeatureEnabled(AppFeatures.AIFeature))
                         {
                             <div class="AIbutton btn btn-sm  btn-pills waves-effect waves-themed">
-                                <span><img height="50px" src="/Images/robot2.gif"></span> <b><u> Generate Comprehensive NC Statement</u></b>
+                                <span><img height="50px" src="/Images/robot2.gif"></span> <b><u> @L("GenerateComprehensiveNC")</u></b>
                             </div>
                         }
                         <textarea class="form-control" id="nCStatement" value="@Model.AuditFinding.NCStatement" type="text" name="nCStatement">@Model.AuditFinding.NCStatement</textarea>
@@ -175,7 +175,7 @@
                             <div class="dropzone needsclick" id="myDropzone3">
                                 <div class="dz-message needsclick">
                                     <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
-                                    <span class="text-uppercase">Drop files here or click to upload.</span>
+                                    <span class="text-uppercase">@L("Dropfileshereorclicktoupload")</span>
                                     <br>
                                 </div>
                             </div>
@@ -261,7 +261,7 @@
                                         }
                                         else
                                         {
-                                            <tr><td colspan="4" style="text-align:center">No record found</td></tr>
+                                            <tr><td colspan="4" style="text-align:center">@L("Norecordfound")</td></tr>
                                         }
                                     </tbody>
 

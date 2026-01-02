@@ -605,7 +605,7 @@
                                         <hr>
                                         <form id="ExternalLoginGoogleSettingsForm" class="kt-form">
                                              <div class="accordion">
-                                                <h5>Google</h5>
+                                            <h5>@L("Google")</h5>
                                                 <label for="Setting_Google_UseHostSettings" class="kt-checkbox">
                                                     <input id="Setting_Google_UseHostSettings" type="checkbox" name="Google_UseHostSettings" value="true" 
                                                     @(string.IsNullOrWhiteSpace(Model.Settings.ExternalLoginProviderSettings.Google.ClientId) ? "checked=\"checked\"" : "")>
@@ -640,7 +640,7 @@
                                         <hr>
                                         <form id="ExternalLoginTwitterSettingsForm" class="kt-form">
                                             <div class="accordion">
-                                                <h5>Twitter</h5>
+                                            <h5>@L("Twitter")</h5>
                                                 <label for="Setting_Twitter_UseHostSettings" class="kt-checkbox">
                                                     <input id="Setting_Twitter_UseHostSettings" type="checkbox" name="Twitter_UseHostSettings" value="true" 
                                                     @(string.IsNullOrWhiteSpace(Model.Settings.ExternalLoginProviderSettings.Twitter.ConsumerKey) ? "checked=\"checked\"" : "")>
@@ -671,7 +671,9 @@
                                         <hr>
                                         <form id="ExternalLoginMicrosoftSettingsForm" class="kt-form">
                                             <div class="accordion">
-                                                <h5>Microsoft</h5>
+                                            <h5>
+                                                @L("Microsoft")
+                                            </h5>
                                                 <label for="Setting_Microsoft_UseHostSettings" class="kt-checkbox">
                                                     <input id="Setting_Microsoft_UseHostSettings" type="checkbox" name="Microsoft_UseHostSettings" value="true" 
                                                     @(string.IsNullOrWhiteSpace(Model.Settings.ExternalLoginProviderSettings.Microsoft.ClientId) ? "checked=\"checked\"" : "")>
@@ -701,7 +703,9 @@
                                     	<hr>
                                     	<form id="ExternalLoginOpenIdConnectSettingsForm" class="kt-form">
                                     	     <div class="accordion">
-                                    		    <h5>OpenID Connect</h5>
+                                            <h5>
+                                                @L("OpenIDConnect")
+                                            </h5>
                                                  <label for="Setting_OpenIdConnect_UseHostSettings" class="kt-checkbox">
                                                      <input id="Setting_OpenIdConnect_UseHostSettings" type="checkbox" name="OpenIdConnect_UseHostSettings" value="true" 
                                                             @(string.IsNullOrWhiteSpace(Model.Settings.ExternalLoginProviderSettings.OpenIdConnect.ClientId) ? "checked=\"checked\"" : "")>
@@ -748,7 +752,9 @@
                                         <hr>
                                         <form id="ExternalLoginWsFederationSettingsForm" class="kt-form">
                                              <div class="accordion">
-                                                <h5>WsFederation</h5>
+                                            <h5>
+                                                @L("WsFederation")
+                                            </h5>
                                                  <label for="Setting_WsFederation_UseHostSettings" class="kt-checkbox">
                                                      <input id="Setting_WsFederation_UseHostSettings" type="checkbox" name="WsFederation_UseHostSettings" value="true" 
                                                             @(string.IsNullOrWhiteSpace(Model.Settings.ExternalLoginProviderSettings.WsFederation.ClientId) ? "checked=\"checked\"" : "")>
@@ -795,7 +801,7 @@
                                                                             <div class="accordion">
                          <input id="Setting_FileStorage_FileStorageSpace" type="hidden" class="form-control" name="FileStorageSpace" value="@ViewBag.FileStorageSpace">
 
-                                                <h5>File Storage</h5>
+                                    <h5>@L("FileStorage")</h5>
                                                  <label for="Setting_FileStorage_UseHostSettings" class="kt-checkbox">
                                         <input id="Setting_FileStorage_UseHostSettings" type="checkbox" name="FileStorage_UseHostSettings" value="true"
                                         @(string.IsNullOrWhiteSpace(@ViewBag.ClientKeySecret) ? "checked=\"checked\"" : "")>

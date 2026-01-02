@@ -267,8 +267,8 @@
 
                                                      <div class="form-group">
                                                                 <label class="form-label" for="Incident_Shift">@L("ConcernedDepartment")</label>
-                                                               @Html.DropDownList("organizationUnitId", new SelectList(Model.IncidentOrganizationUnitList, "Value", "Text", @Model.Incident.OrganizationUnitId,"Group.Name"), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
- 
+                                                                @Html.DropDownList("organizationUnitId", new SelectList(Model.IncidentOrganizationUnitList, "Value", "Text", @Model.Incident.OrganizationUnitId,"Group.Name"), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
+  
                                                                
 
                                                     </div>
@@ -391,8 +391,8 @@
 
                                                             <div class="form-group">
                                                                 <label class="form-label" for="Incident_Shift">@L("ConcernedDepartment")</label>
-                                                                @Html.DropDownList("organizationUnitId", new SelectList(Model.IncidentOrganizationUnitList, "Value", "Text", @Model.Incident.OrganizationUnitId, "Group.Name"), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
-
+                                                                 @Html.DropDownList("organizationUnitId", new SelectList(Model.IncidentOrganizationUnitList, "Value", "Text", @Model.Incident.OrganizationUnitId, "Group.Name"), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
+ 
 
 
                                                             </div>
@@ -640,11 +640,11 @@
                                                     <div class="dropzone needsclick" id="myDropzone3">
                                                         <div class="dz-message needsclick">
                                                             <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
-                                                            <span class="text-uppercase">Drop files here or click to upload.</span>
+                                                            <span class="text-uppercase">@L("Dropfileshereorclicktoupload")</span>
                                                             <br>
                                                         </div>
                                                     </div>
-                                                    <p class="mt-2">Note: Uploaded documents can be viewed in the Documents Vault</p>
+                                                    <p class="mt-2">@L("documentsvaultnote")</p>
 
                                                 </div>
                                             </div>
@@ -978,7 +978,7 @@
                                                     <div class="dropzone needsclick" id="myDropzone2">
                                                         <div class="dz-message needsclick">
                                                             <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
-                                                            <span class="text-uppercase">Drop files here or click to upload.</span>
+                                                            <span class="text-uppercase">@L("Dropfileshereorclicktoupload")</span>
                                                             <br>
                                                         </div>
                                                     </div>
@@ -1345,7 +1345,7 @@
                 <div class="row mt-3">
                                             @if (IsGranted(AppPermissions.Pages_Todolists_Create))
                                             {
-                                                <a href="#" style="float:left;" id="@Model.Incident.Id" class="btn btn-primary btn-sm mr-3 addTask"><i class="fa fa-plus"></i>Assign Task</a>
+                                                <a href="#" style="float:left;" id="@Model.Incident.Id" class="btn btn-primary btn-sm mr-3 addTask"><i class="fa fa-plus"></i>@L("AssignATask")</a>
 
                                             }
                    
@@ -1360,7 +1360,7 @@
 
 
                 </div>
-                                            <p class="mt-2">Note: Assigned tasks can be viewed in the Task hub</p>
+                                        <p class="mt-2">@L("AssignedTasksNote")</p>
                 @*<div class="form-group">
 
         </div>*@
@@ -1394,7 +1394,7 @@
                                     <div class="card-body">
                                         <a id="file-upload" href="#" class="btn btn-xs btn-primary mb-3">
                                             <em class="icon mi ni-upload-cloud"></em>
-                                            <span>Upload</span>
+                                            <span>@L("Upload")</span>
                                         </a>
                                         @if (Model.IsEditMode)
                                         {
@@ -1456,7 +1456,7 @@
                                                     <div class="dropzone needsclick" id="myDropzone1">
                                                         <div class="dz-message needsclick">
                                                             <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
-                                                            <span class="text-uppercase">Drop files here or click to upload.</span>
+                                                                                        <span class="text-uppercase">@L("Dropfileshereorclicktoupload")</span>
                                                             <br>
                                                         </div>
                                                     </div>
@@ -1513,7 +1513,7 @@
                                                     <div class="dropzone needsclick" id="myDropzone10">
                                                         <div class="dz-message needsclick">
                                                             <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
-                                                            <span class="text-uppercase">Drop files here or click to upload.</span>
+                                                                                                    <span class="text-uppercase">@L("Dropfileshereorclicktoupload")</span>
                                                             <br>
                                                         </div>
                                                   
@@ -1533,7 +1533,7 @@
                                                                                         <div class="form-row">
                                                                                             <div class="col-md-4 mb-3">
                                                                                                 <div data-repeater-create="" class="deletebutton btn btn-primary">
-                                                                                                    <i class="la la-plus"></i>Add Another
+                                                                                <i class="la la-plus"></i>@L("AddAnother")
                                                                                                 </div>
                                                                                             </div>
                                                                                         </div>
@@ -1573,7 +1573,7 @@
                                                     <div class="dropzone needsclick" id="myDropzone4">
                                                         <div class="dz-message needsclick">
                                                             <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
-                                                            <span class="text-uppercase">Drop files here or click to upload.</span>
+                                                                                        <span class="text-uppercase">@L("Dropfileshereorclicktoupload")</span>
                                                             <br>
                                                         </div>
                                                     </div>
@@ -1618,7 +1618,7 @@
                                                     <div class="dropzone needsclick" id="myDropzone5">
                                                         <div class="dz-message needsclick">
                                                             <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
-                                                            <span class="text-uppercase">Drop files here or click to upload.</span>
+                                                                                        <span class="text-uppercase">@L("Dropfileshereorclicktoupload")</span>
                                                             <br>
                                                         </div>
                                                     </div>
@@ -1659,7 +1659,7 @@
                                         <div class="row mt-3">
                                             @if (IsGranted(AppPermissions.Pages_Todolists_Create))
                                             {
-                                                <a href="#" style="float:left;" id="@Model.Incident.Id" class="btn btn-primary btn-sm mr-3 addInvestigationTask"><i class="fa fa-plus"></i>Assign Task</a>
+                                                <a href="#" style="float:left;" id="@Model.Incident.Id" class="btn btn-primary btn-sm mr-3 addInvestigationTask"><i class="fa fa-plus"></i>@L("AssignATask")</a>
 
                                             }
 
@@ -1667,7 +1667,7 @@
 
 
                                         </div>
-                                        <p class="mt-2">Note: Assigned tasks can be viewed in the Task hub</p>
+                                        <p class="mt-2">@L("AssignedTasksNote")</p>
 
                                         </div>
                                    
@@ -1697,21 +1697,21 @@
                                             <div class="col-md-3 viewDiv" @(Model.Incident.FiveId == null ? ("") : ("style=display:none"))>
                                                 <div class="form-group">
                                                     <button type="button" id="@Model.Incident.FiveId" class="btn btn-sm btn-outline-primary waves-effect waves-themed rcaMethod">
-                                                        <i class="fal fa-eye mr-1"></i>Create 5 Why Analysis
+                                                            <i class="fal fa-eye mr-1"></i> @L("Create5WhyAnalysis")
                                                     </button>
                                                 </div>
                                             </div>
                                             <div class="col-md-1  viewDiv" @(Model.Incident.FiveId != null ? ("") : ("style=display:none"))>
                                                 <div class="form-group">
                                                     <button type="button" id="@Model.Incident.FiveId" class="btn btn-sm btn-outline-primary waves-effect waves-themed viewRCA">
-                                                        <i class="fal fa-eye mr-1"></i>Open
+                                                            <i class="fal fa-eye mr-1"></i> @L("Open")
                                                     </button>
                                                 </div>
                                             </div>
                                             <div class="col-md-2 viewDiv" @(Model.Incident.FiveId != null ? ("") : ("style=display:none"))>
                                                 <div class="form-group">
                                                     <button type="button" class="btn btn-sm btn-outline-primary waves-effect waves-themed mb-3 downloadRCA">
-                                                        <i class="fal fa-download mr-1"></i>Download
+                                                            <i class="fal fa-download mr-1"></i> @L("Download")
                                                     </button>
 
                                                 </div>
@@ -1749,7 +1749,7 @@
                                         <div class="row mt-3">
                                             @if (IsGranted(AppPermissions.Pages_Todolists_Create))
                                             {
-                                                <a href="#" style="float:left;" id="@Model.Incident.Id" class="btn btn-primary btn-sm mr-3 addInvestigationTask"><i class="fa fa-plus"></i>Assign Task</a>
+                                                    <a href="#" style="float:left;" id="@Model.Incident.Id" class="btn btn-primary btn-sm mr-3 addInvestigationTask"><i class="fa fa-plus"></i>@L("AssignATask")</a>
 
                                             }
 
@@ -1757,7 +1757,7 @@
 
 
                                         </div>
-                                        <p class="mt-2">Note: Assigned tasks can be viewed in the Task hub</p>
+                                            <p class="mt-2">@L("AssignedTasksNote")</p>
 
                                     </div>
 
@@ -1798,7 +1798,7 @@
                                             <div class="row mt-3">
                                                 @if (IsGranted(AppPermissions.Pages_Todolists_Create))
                                                 {
-                                                    <a href="#" style="float:left;" id="@Model.Incident.Id" class="btn btn-primary btn-sm mr-3 addInvestigationTask"><i class="fa fa-plus"></i>Assign Task</a>
+                                                    <a href="#" style="float:left;" id="@Model.Incident.Id" class="btn btn-primary btn-sm mr-3 addInvestigationTask"><i class="fa fa-plus"></i>@L("AssignATask")</a>
 
                                                 }
 
@@ -1806,7 +1806,7 @@
 
 
                                             </div>
-                                            <p class="mt-2">Note: Assigned tasks can be viewed in the Task hub</p>
+                                            <p class="mt-2">@L("AssignedTasksNote")</p>
 
                                         </div>
 
@@ -1936,7 +1936,7 @@
                                             <div class="col-md-3  viewDiv" style="display:block">
                                                 <div class="form-group">
                                                     <button type="button" id="@Model.Incident.Id" class="btn btn-sm btn-outline-primary waves-effect waves-themed communicate">
-                                                       Send for final review and approval
+                                                    @L("SendForFinalReviewAndApproval")
                                                     </button>
                                                 </div>
                                             </div>
@@ -1995,7 +1995,7 @@
 
                                                 <div class="custom-control custom-checkbox custom-control-inline float-right mb-3">
                                                     <input type="checkbox" class="custom-control-input" value="true" id="isCompleted" name="isCompleted" @Html.Raw(Model.Incident.Status == 4 ? "checked=\"checked\"" : "") @Html.Raw(Model.Incident.Status == 4 ? "disabled=\"disabled\"" : "")>
-                                                    <label class="custom-control-label" for="isCompleted">Mark as Completed</label>
+                                                <label class="custom-control-label" for="isCompleted">@L("MarkAsCompleted")</label>
 
                                                 </div>
 
@@ -2035,7 +2035,7 @@
                        
                         <div class="custom-control custom-checkbox custom-control-inline float-right mt-4 mr-3">
                             <input type="checkbox" class="custom-control-input" value="true" id="isSubmit" name="isSubmit" @Html.Raw(Model.Incident.IsSubmit ? "checked=\"checked\"" : "") @Html.Raw(Model.Incident.IsSubmit ? "disabled=\"disabled\"" : "")>
-                            <label class="custom-control-label" for="isSubmit">Report to QHSE Reviewer</label>
+                            <label class="custom-control-label" for="isSubmit">@L("ReportToQHSEReviewer")</label>
 
                         </div>
 
