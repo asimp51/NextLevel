@@ -1,0 +1,70 @@
+﻿@using GRC.Web.Areas.App.Startup
+@using GRC.Web.Areas.App.Models.Risks
+@model RiskViewModel
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.Risks;
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/Risks/CreateOrEdit.js" asp-append-version="true"></script>
+}
+<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+
+
+                 <div class="kt-subheader kt-grid__item">
+                  <div class="@(await GetContainerClass())">
+                    <div class="kt-subheader__main">
+                        <h3 class="kt-subheader__title">
+                            <span>@L("Details")</span>
+                        </h3>
+                        <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                        <div class="kt-subheader__breadcrumbs">
+                            <a href="/App/Risks" class="kt-subheader__breadcrumbs-home"><i class="flaticon2-shelter"></i>&thinsp;@L("Risks")</a>
+                            <span class="kt-subheader__breadcrumbs-separator"></span>
+                            <a href="javascript:;" class="kt-subheader__breadcrumbs-link kt-subheader__breadcrumbs-link--active">
+                               @L("Details")
+                            </a>
+                        </div>
+                    </div>
+                  </div>
+                </div>
+            
+
+<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
+    <div class="kt-portlet kt-portlet--mobile ">
+        <div class="kt-portlet__body ">
+             <div id="RiskInformationsTab">        
+                    <div class="row">
+                                    <div class="col-6 mb-3">
+                <h6>@L("Title") :</h6>
+                @Model.Risk.Title
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("Description") :</h6>
+                @Model.Risk.Description
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("RiskType") :</h6>
+                @Model.Risk.RiskType
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("RiskScope") :</h6>
+                @Model.Risk.RiskScope
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("DueDate") :</h6>
+                @Model.Risk.DueDate
+            </div>
+
+                                    <div class="col-6 mb-3">
+                <h6>(@L("OrganizationUnit")) @L("DisplayName") :</h6>
+                @Model.OrganizationUnitDisplayName
+            </div>
+
+                    </div>
+                </div>
+			</div>
+        </div>
+    </div>
+  </div>

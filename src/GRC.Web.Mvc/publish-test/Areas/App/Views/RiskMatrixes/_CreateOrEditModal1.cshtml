@@ -1,0 +1,114 @@
+﻿@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.RiskMatrixes
+@using GRC.Web.Areas.App.Startup
+@using GRC.Web.Areas.App.Views.Shared.Components.RiskMatrixTool
+@using GRC.Web.Areas.App.Views.Shared.Components.LegendKeys
+@model CreateOrEditRiskMatrixViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel((L("RiskMitigationStrategy"))))
+
+<div class="modal-body">
+    <div id="RiskMatrixInformationsTab">
+        <input id="RiskMatrixSize" type="hidden" />
+
+        <form name="RiskMatrixInformationsForm" role="form" novalidate class="form-validation">
+
+            @if (Model.IsEditMode)
+            {
+                <input type="hidden" id="id" name="id" value="@Model.RiskMatrix.Id" />
+            }
+            else
+            {
+                <input type="hidden" id="id" name="id" value="" />
+
+            }
+
+
+
+
+
+            <input id="RiskMatrix_Name" value="@Model.RiskMatrix.Name" type="hidden" name="name" />
+            <input id="JsonData" value="@Model.RiskMatrix.JsonData" type="hidden" name="jsonData" />
+            <input id="Type" value="2" type="hidden" name="type" />
+
+
+            <input id="RiskMatrix_IsDefault" value="false" type="hidden" name="isDefault" />
+        </form>
+        <div class="row">
+            <div class="col-lg-5">
+                <div id="panel-1" class="" data-panel-sortable, data-panel-collapsed, data-panel-fullscreen, data-panel-close, data-panel-locked, data-panel-refresh, data-panel-reset, data-panel-color>
+                    <div>
+                        <h2>
+                            @L("ProposedMitigationStrategy") <span class="fw-300">@*<i>Table</i>*@</span>
+                        </h2>
+
+                    </div>
+                    <div class="panel-container">
+                        <div class="panel-content LegendKeys">
+                        </div>
+                        <script>
+                            $(document).ready(function () {
+                                       var LegendKeyList = [
+                                { Id: 0, Name: "High", Description: "The risk is intolerable, and immediate action is required. It is a priority to mitigate this risk because it exceeds the organization's risk appetite by a significant margin. Activities associated with unacceptable risks may need to be halted until the risk can be appropriately managed.", Color: "#FF0000", IsActive: true, Min: 20, Max: 25 },
+                                { Id: 0, Name: "Medium-High", Description: "The risk level is slightly above the organization's risk appetite but not to the extent of being unacceptable. While it's not an immediate threat, it still requires attention and should be mitigated to an acceptable level in the near term. Decisions around marginal risks often require cost-benefit analysis, as the organization may need to balance the potential upside of taking the risk against the potential downside.", Color: "#FFA500", IsActive: true, Min: 16, Max: 19 },
+                                { Id: 0, Name: "Medium", Description: "The risk is higher than what is usually acceptable, but the organization can endure it for a certain period, often because the potential rewards justify the risk. It is not ideal, and the organization should look to reduce these risks over time, but it does not require immediate action. Tolerable risks are monitored closely to ensure they do not become unacceptable.", Color: "#FFFF00", IsActive: true, Min: 12, Max: 15 },
+                                { Id: 0, Name: "Low-Medium", Description: "The risk is within the organization's risk appetite and does not require specific additional action other than ongoing monitoring. Acceptable risks are considered part of normal business operations, and the organization believes that it has sufficient controls in place to manage these risks effectively.", Color: "#90EE90", IsActive: true, Min: 5, Max: 11 },
+                                { Id: 0, Name: "Low", Description: "The risk is well within the organization's risk appetite and is considered optimal. This level of risk is ideal and suggests that the organization has effectively managed and controlled the risk factors. These risks require minimal monitoring and are often leveraged to gain competitive advantages.", Color: "#008000", IsActive: true, Min: 1, Max: 4 }
+                            ];
+                            populateDataEntry();
+                            debugger;
+                                                 
+
+                            function populateDataEntry() {
+                                debugger
+                                let dataEntryHtml = '';
+                                LegendKeyList.forEach((key, index) => {
+                                    dataEntryHtml += `
+                                        <div class="data-entry mt-2" style="background-color: ${key.Color}; padding: 10px;">
+                                            <textarea id="dataEntry${index}" name="dataEntry${index}" style="width: 100%;">${key.Name}: ${key.Description}</textarea>
+                                        </div>
+                                    `;
+                                });
+
+                                // Append data entry sections to the container
+                                $('.LegendKeys').html(dataEntryHtml);
+
+                                // Initialize CKEditor for the textareas
+                                LegendKeyList.forEach((key, index) => {
+                                    CKEDITOR.replace(`dataEntry${index}`, { removePlugins: 'toolbar', height: 70 });
+
+                                });
+                            }
+                            });
+                        </script>
+                    </div>
+                </div>
+
+            </div>
+            <div class="col-lg-7">
+                <div id="panel-2" class="" data-panel-sortable, data-panel-collapsed, data-panel-fullscreen, data-panel-close, data-panel-locked, data-panel-refresh, data-panel-reset, data-panel-color>
+                    <div>
+                        <h2>
+                            @L("RiskAppetiteChart") <span class="fw-300">@*<i>Table</i>*@</span>
+                        </h2>
+
+                    </div>
+                    <div class="panel-container">
+                        <div class="panel-content RiskMatrixTool">
+
+                            @await Component.InvokeAsync(typeof(RiskMatrixToolViewComponent), new { id = Model.RiskMatrix.Id, Type = 3, jdata = Model.RiskMatrix.JsonData })
+                        </div>
+                        <div class="panel-content border-faded border-left-0 border-right-0 border-bottom-0 d-flex flex-row align-items-center">
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSave.cshtml")

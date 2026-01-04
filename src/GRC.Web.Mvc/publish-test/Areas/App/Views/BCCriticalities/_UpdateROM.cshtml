@@ -1,0 +1,83 @@
+﻿@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.BCCriticalities
+@model CreateOrEditBCCriticalityModalViewModel
+@using Abp.Extensions
+
+<table class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap ROM">
+    <thead>
+        <tr>
+            <th>Priority</th>
+            <th id="RTO1">RTO</th>
+            <th id="MTPD2">MTPD</th>
+            <th>Description</th>
+
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var itm in Model.BCCriticalities)
+        {
+        <tr>
+                <td>@itm.Priority</td>
+            <td>
+         
+                <input type="hidden" class="id" value="@itm.Id"/>
+                    <div class="row">
+
+                        <div class="col-md-2" id="UnsafeConditionId">
+                            <div class="form-group">
+                                @Html.DropDownList("rpoSign", new SelectList(itm.Sign, "Id", "DisplayName", itm.RTOSign.ToString()), @L("PleaseSelect"), new { @class = "form-control sign", @required = "required" })
+
+
+                            </div>
+                        </div>
+                        <div class="col-md-2" id="UnsafeConditionId">
+                            <div class="form-group">
+                                @Html.DropDownList("rpoNumber", new SelectList(itm.Number, "Id", "DisplayName", itm.RTONumber.ToString()), @L("PleaseSelect"), new { @class = "form-control number", @required = "required" })
+
+
+                            </div>
+                        </div>
+                        <div class="col-md-2" id="UnsafeConditionId">
+                            <div class="form-group">
+                                @Html.DropDownList("rpoRange", new SelectList(itm.Range, "Id", "DisplayName", itm.RRORange.ToString()), @L("PleaseSelect"), new { @class = "form-control range", @required = "required" })
+
+
+                            </div>
+                        </div>
+                    </div>
+            </td>
+                <td>
+                    <div class="row">
+
+                        <div class="col-md-2" id="UnsafeConditionId">
+                            <div class="form-group">
+                                @Html.DropDownList("rpoSign", new SelectList(itm.Sign, "Id", "DisplayName", itm.MTPDSign.ToString()), @L("PleaseSelect"), new { @class = "form-control sign", @required = "required" })
+
+
+                            </div>
+                        </div>
+                        <div class="col-md-2" id="UnsafeConditionId">
+                            <div class="form-group">
+                                @Html.DropDownList("rpoNumber", new SelectList(itm.Number, "Id", "DisplayName", itm.MTPDNumber.ToString()), @L("PleaseSelect"), new { @class = "form-control number", @required = "required" })
+
+
+                            </div>
+                        </div>
+                        <div class="col-md-2" id="UnsafeConditionId">
+                            <div class="form-group">
+                                @Html.DropDownList("rpoRange", new SelectList(itm.Range, "Id", "DisplayName", itm.MTPDRange.ToString()), @L("PleaseSelect"), new { @class = "form-control range", @required = "required" })
+
+
+                            </div>
+                        </div>
+                    </div>
+
+                </td>
+                <td>@itm.Description</td>
+
+        </tr>
+        }
+    </tbody>
+</table>
+<button id="saveDiv1" class="btn btn-success ml-auto waves-effect waves-themed mb-3 saveButton" style="float:right" type="button">Save</button>

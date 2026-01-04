@@ -1,0 +1,250 @@
+﻿@using GRC.Web.Areas.App.Startup
+@using GRC.Web.Areas.App.Models.Incidents
+@model IncidentViewModel
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.Incidents;
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/Incidents/CreateOrEdit.js" asp-append-version="true"></script>
+}
+<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+
+
+                 <div class="kt-subheader kt-grid__item">
+                  <div class="@(await GetContainerClass())">
+                    <div class="kt-subheader__main">
+                        <h3 class="kt-subheader__title">
+                            <span>@L("Details")</span>
+                        </h3>
+                        <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                        <div class="kt-subheader__breadcrumbs">
+                            <a href="/App/Incidents" class="kt-subheader__breadcrumbs-home"><i class="flaticon2-shelter"></i>&thinsp;@L("Incidents")</a>
+                            <span class="kt-subheader__breadcrumbs-separator"></span>
+                            <a href="javascript:;" class="kt-subheader__breadcrumbs-link kt-subheader__breadcrumbs-link--active">
+                               @L("Details")
+                            </a>
+                        </div>
+                    </div>
+                  </div>
+                </div>
+            
+
+<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
+    <div class="kt-portlet kt-portlet--mobile ">
+        <div class="kt-portlet__body ">
+             <div id="IncidentInformationsTab">        
+                    <div class="row">
+                                    <div class="col-6 mb-3">
+                <h6>@L("Priority") :</h6>
+                @Model.Incident.Priority
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("Status") :</h6>
+                @Model.Incident.Status
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("DueDate") :</h6>
+                @Model.Incident.DueDate
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("IncidentName") :</h6>
+                @Model.Incident.IncidentName
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("IncidentDescription") :</h6>
+                @Model.Incident.IncidentDescription
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("NameReportedby") :</h6>
+                @Model.Incident.NameReportedby
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("Location") :</h6>
+                @Model.Incident.Location
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("Latitude") :</h6>
+                @Model.Incident.Latitude
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("Longitude") :</h6>
+                @Model.Incident.Longitude
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("IncidentDate") :</h6>
+                @Model.Incident.IncidentDate
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("Shift") :</h6>
+                @Model.Incident.Shift
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("IsEmployee") :</h6>
+                @Model.Incident.IsEmployee
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("EmployeeName") :</h6>
+                @Model.Incident.EmployeeName
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("DetailInformation") :</h6>
+                @Model.Incident.DetailInformation
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("Site") :</h6>
+                @Model.Incident.Site
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("Classification") :</h6>
+                @Model.Incident.Classification
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("IsSafe") :</h6>
+                @Model.Incident.IsSafe
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("ObservationSituation") :</h6>
+                @Model.Incident.ObservationSituation
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("ObservationInvolved") :</h6>
+                @Model.Incident.ObservationInvolved
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("ObservationLocation") :</h6>
+                @Model.Incident.ObservationLocation
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("ObservationShift") :</h6>
+                @Model.Incident.ObservationShift
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("ObservationWitness") :</h6>
+                @Model.Incident.ObservationWitness
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("ObservationWintnessName") :</h6>
+                @Model.Incident.ObservationWintnessName
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("ObservationNotification") :</h6>
+                @Model.Incident.ObservationNotification
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("Activities") :</h6>
+                @Model.Incident.Activities
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("Equipment") :</h6>
+                @Model.Incident.Equipment
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("WhatHappend") :</h6>
+                @Model.Incident.WhatHappend
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("EquipSpecified") :</h6>
+                @Model.Incident.EquipSpecified
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("EquipAvailable") :</h6>
+                @Model.Incident.EquipAvailable
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("EquipUsed") :</h6>
+                @Model.Incident.EquipUsed
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("IncidentNotified") :</h6>
+                @Model.Incident.IncidentNotified
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("IncidentNotifiedName") :</h6>
+                @Model.Incident.IncidentNotifiedName
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("IncidentAnyWitness") :</h6>
+                @Model.Incident.IncidentAnyWitness
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("IncidentWitnessName") :</h6>
+                @Model.Incident.IncidentWitnessName
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("WeatherCondition") :</h6>
+                @Model.Incident.WeatherCondition
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("PoliceCalled") :</h6>
+                @Model.Incident.PoliceCalled
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("PoliceDescription") :</h6>
+                @Model.Incident.PoliceDescription
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("PossibleCause") :</h6>
+                @Model.Incident.PossibleCause
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("PossibleAction") :</h6>
+                @Model.Incident.PossibleAction
+            </div>
+
+                                    <div class="col-6 mb-3">
+                <h6>(@L("User")) @L("Name") :</h6>
+                @Model.UserName
+            </div>
+            <div class="col-6 mb-3">
+                <h6>(@L("IncidentCategory")) @L("CategoryName") :</h6>
+                @Model.IncidentCategoryCategoryName
+            </div>
+            <div class="col-6 mb-3">
+                <h6>(@L("IncidentSubCategory")) @L("Name") :</h6>
+                @Model.IncidentSubCategoryName
+            </div>
+            <div class="col-6 mb-3">
+                <h6>(@L("User")) @L("Name") :</h6>
+                @Model.UserName2
+            </div>
+            <div class="col-6 mb-3">
+                <h6>(@L("User")) @L("Name") :</h6>
+                @Model.UserName3
+            </div>
+            <div class="col-6 mb-3">
+                <h6>(@L("IncidentAnalysis")) @L("Name") :</h6>
+                @Model.IncidentAnalysisName
+            </div>
+            <div class="col-6 mb-3">
+                <h6>(@L("IncidentTreatment")) @L("Name") :</h6>
+                @Model.IncidentTreatmentName
+            </div>
+            <div class="col-6 mb-3">
+                <h6>(@L("User")) @L("Name") :</h6>
+                @Model.UserName4
+            </div>
+            <div class="col-6 mb-3">
+                <h6>(@L("OrganizationUnit")) @L("DisplayName") :</h6>
+                @Model.OrganizationUnitDisplayName
+            </div>
+            <div class="col-6 mb-3">
+                <h6>(@L("IncidentUnsafeCondition")) @L("Name") :</h6>
+                @Model.IncidentUnsafeConditionName
+            </div>
+            <div class="col-6 mb-3">
+                <h6>(@L("IncidentUnsafePeople")) @L("Name") :</h6>
+                @Model.IncidentUnsafePeopleName
+            </div>
+            <div class="col-6 mb-3">
+                <h6>(@L("IncidentPrevention")) @L("Name") :</h6>
+                @Model.IncidentPreventionName
+            </div>
+
+                    </div>
+                </div>
+			</div>
+        </div>
+    </div>
+  </div>

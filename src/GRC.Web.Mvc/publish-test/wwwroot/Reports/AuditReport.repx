@@ -1,0 +1,332 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<XtraReportsLayoutSerializer SerializerVersion="22.1.3.0" Ref="1" ControlType="DevExpress.XtraReports.UI.XtraReport, DevExpress.XtraReports.v22.1, Version=22.1.3.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a" Name="Report1" DisplayName="AuditReport" ScriptsSource="using System.Collections.Generic; &#xD;&#xA;using System.Linq;&#xD;&#xA;using GRC.Authorization.Users.Dto;&#xD;&#xA;private void tableCell17_BeforePrint(object sender, System.Drawing.Printing.PrintEventArgs e) &#xD;&#xA;{&#xD;&#xA;var cell = sender as DevExpress.XtraReports.UI.XRTableCell; &#xD;&#xA;if (cell != null &amp;&amp; cell.Tag is List&lt;UserListDto&gt; auditors)&#xD;&#xA;{ &#xD;&#xA;// Format the list of auditor names into a comma-separated string&#xD;&#xA;var auditorNames = string.Join(&quot;, &quot;, auditors.Select(a =&gt; a.FullName));&#xD;&#xA;// Set the text of the cell to the formatted string&#xD;&#xA;cell.Text = auditorNames; &#xD;&#xA;}&#xD;&#xA;}&#xD;&#xA;&#xD;&#xA;private void tableCell19_BeforePrint(object sender, System.Drawing.Printing.PrintEventArgs e)&#xD;&#xA;{&#xD;&#xA;var cell = sender as DevExpress.XtraReports.UI.XRTableCell; &#xD;&#xA;if (cell != null &amp;&amp; cell.Tag is List&lt;UserListDto&gt; auditTeam)&#xD;&#xA;{ &#xD;&#xA;// Format the list of auditor names into a comma-separated string&#xD;&#xA;var auditTeamNames = string.Join(&quot;, &quot;, auditTeam.Select(a =&gt; a.FullName));&#xD;&#xA;// Set the text of the cell to the formatted string&#xD;&#xA;cell.Text = auditTeamNames; &#xD;&#xA;}&#xD;&#xA;}&#xD;&#xA;" Margins="100, 102, 28, 100" PageWidth="850" PageHeight="1100" Version="22.1" DataSource="#Ref-0" Font="Calibri, 11pt">
+  <CalculatedFields>
+    <Item1 Ref="2" Name="calculatedField1" DataMember="Items.Result.LikelihoodList" />
+  </CalculatedFields>
+  <Bands>
+    <Item1 Ref="3" ControlType="TopMarginBand" Name="TopMargin1" HeightF="28" />
+    <Item2 Ref="4" ControlType="ReportHeaderBand" Name="ReportHeader1" Expanded="false" HeightF="1743.193">
+      <Controls>
+        <Item1 Ref="5" ControlType="XRPageBreak" Name="pageBreak6" LocationFloat="0,1657" />
+        <Item2 Ref="6" ControlType="XRRichText" Name="richText3" SerializableRtfString="ewBcAHIAdABmADEAXABkAGUAZgBmADAAewBcAGYAbwBuAHQAdABiAGwAewBcAGYAMAAgAEMAYQBsAGkAYgByAGkAOwB9AHsAXABmADEAIABUAGkAbQBlAHMAIABOAGUAdwAgAFIAbwBtAGEAbgA7AH0AfQB7AFwAYwBvAGwAbwByAHQAYgBsACAAOwBcAHIAZQBkADAAXABnAHIAZQBlAG4AMABcAGIAbAB1AGUAMgA1ADUAIAA7AFwAcgBlAGQAMABcAGcAcgBlAGUAbgAwAFwAYgBsAHUAZQAwACAAOwB9AHsAXAAqAFwAZABlAGYAYwBoAHAAIABcAGYAMQBcAGYAcwAyADQAfQB7AFwAcwB0AHkAbABlAHMAaABlAGUAdAAgAHsAXABxAGwAXABmADEAXABmAHMAMgA0ACAATgBvAHIAbQBhAGwAOwB9AHsAXAAqAFwAYwBzADEAXABmADEAXABmAHMAMgA0ACAARABlAGYAYQB1AGwAdAAgAFAAYQByAGEAZwByAGEAcABoACAARgBvAG4AdAA7AH0AewBcACoAXABjAHMAMgBcAHMAYgBhAHMAZQBkAG8AbgAxAFwAZgAxAFwAZgBzADIANAAgAEwAaQBuAGUAIABOAHUAbQBiAGUAcgA7AH0AewBcACoAXABjAHMAMwBcAGYAMQBcAGYAcwAyADQAXAB1AGwAXABjAGYAMQAgAEgAeQBwAGUAcgBsAGkAbgBrADsAfQB7AFwAKgBcAHQAcwA0AFwAdABzAHIAbwB3AGQAXABmADEAXABmAHMAMgA0AFwAcQBsAFwAdABzAGMAZQBsAGwAcABhAGQAZABmAGwAMwBcAHQAcwBjAGUAbABsAHAAYQBkAGQAbAAxADAAOABcAHQAcwBjAGUAbABsAHAAYQBkAGQAZgBiADMAXAB0AHMAYwBlAGwAbABwAGEAZABkAGYAcgAzAFwAdABzAGMAZQBsAGwAcABhAGQAZAByADEAMAA4AFwAdABzAGMAZQBsAGwAcABhAGQAZABmAHQAMwBcAHQAcwB2AGUAcgB0AGEAbAB0AFwAYwBsAHQAeABsAHIAdABiACAATgBvAHIAbQBhAGwAIABUAGEAYgBsAGUAOwB9AHsAXAAqAFwAdABzADUAXAB0AHMAcgBvAHcAZABcAHMAYgBhAHMAZQBkAG8AbgA0AFwAZgAxAFwAZgBzADIANABcAHEAbABcAHQAcgBiAHIAZAByAHQAXABiAHIAZAByAHMAXABiAHIAZAByAHcAMQAwAFwAdAByAGIAcgBkAHIAbABcAGIAcgBkAHIAcwBcAGIAcgBkAHIAdwAxADAAXAB0AHIAYgByAGQAcgBiAFwAYgByAGQAcgBzAFwAYgByAGQAcgB3ADEAMABcAHQAcgBiAHIAZAByAHIAXABiAHIAZAByAHMAXABiAHIAZAByAHcAMQAwAFwAdAByAGIAcgBkAHIAaABcAGIAcgBkAHIAcwBcAGIAcgBkAHIAdwAxADAAXAB0AHIAYgByAGQAcgB2AFwAYgByAGQAcgBzAFwAYgByAGQAcgB3ADEAMABcAHQAcwBjAGUAbABsAHAAYQBkAGQAZgBsADMAXAB0AHMAYwBlAGwAbABwAGEAZABkAGwAMQAwADgAXAB0AHMAYwBlAGwAbABwAGEAZABkAGYAcgAzAFwAdABzAGMAZQBsAGwAcABhAGQAZAByADEAMAA4AFwAdABzAHYAZQByAHQAYQBsAHQAXABjAGwAdAB4AGwAcgB0AGIAIABUAGEAYgBsAGUAIABTAGkAbQBwAGwAZQAgADEAOwB9AH0AewBcACoAXABsAGkAcwB0AG8AdgBlAHIAcgBpAGQAZQB0AGEAYgBsAGUAfQBcAG4AbwB1AGkAYwBvAG0AcABhAHQAXABoAHQAbQBhAHUAdABzAHAAXABzAHAAbAB5AHQAdwBuAGkAbgBlAFwAYQBsAG4AdABiAGwAaQBuAGQAXABlAHgAcABzAGgAcgB0AG4AXABzAHAAbAB0AHAAZwBwAGEAcgBcAG4AbwBnAHIAbwB3AGEAdQB0AG8AZgBpAHQAXAB1AHQAaQBuAGwAXABuAG8AYgByAGsAdwByAHAAdABiAGwAXABmAHQAbgBsAHkAdAB3AG4AaQBuAGUAXABuAG8AdABjAHYAYQBzAHAAXABkAG4AdABiAGwAbgBzAGIAZABiAFwAbgBlAHcAdABiAGwAcwB0AHkAcgB1AGwAcwBcAGYAbwByAG0AcwBoAGEAZABlAFwAcABhAHIAZABcAHAAbABhAGkAbgBcAHEAbAB7AFwAZgBzADIAMgBcAGMAZgAyACAAcgBpAGMAaABUAGUAeAB0ADMAfQBcAGYAcwAyADIAXABjAGYAMgBcAHAAYQByAH0A" SizeF="649.987,23" LocationFloat="0,1604.917" Padding="2,2,0,0,100">
+          <ExpressionBindings>
+            <Item1 Ref="7" EventName="BeforePrint" PropertyName="Html" Expression="[Items.Result.InternalAuditSchedule.InternalAuditSchedule.AuditSummary]" />
+          </ExpressionBindings>
+        </Item2>
+        <Item3 Ref="8" ControlType="XRPageBreak" Name="pageBreak5" LocationFloat="0,1577.832" />
+        <Item4 Ref="9" ControlType="XRRichText" Name="richText2" SerializableRtfString="ewBcAHIAdABmADEAXABkAGUAZgBmADAAewBcAGYAbwBuAHQAdABiAGwAewBcAGYAMAAgAEMAYQBsAGkAYgByAGkAOwB9AHsAXABmADEAIABUAGkAbQBlAHMAIABOAGUAdwAgAFIAbwBtAGEAbgA7AH0AfQB7AFwAYwBvAGwAbwByAHQAYgBsACAAOwBcAHIAZQBkADAAXABnAHIAZQBlAG4AMABcAGIAbAB1AGUAMgA1ADUAIAA7AFwAcgBlAGQAMABcAGcAcgBlAGUAbgAwAFwAYgBsAHUAZQAwACAAOwB9AHsAXAAqAFwAZABlAGYAYwBoAHAAIABcAGYAMQBcAGYAcwAyADQAfQB7AFwAcwB0AHkAbABlAHMAaABlAGUAdAAgAHsAXABxAGwAXABmADEAXABmAHMAMgA0ACAATgBvAHIAbQBhAGwAOwB9AHsAXAAqAFwAYwBzADEAXABmADEAXABmAHMAMgA0ACAARABlAGYAYQB1AGwAdAAgAFAAYQByAGEAZwByAGEAcABoACAARgBvAG4AdAA7AH0AewBcACoAXABjAHMAMgBcAHMAYgBhAHMAZQBkAG8AbgAxAFwAZgAxAFwAZgBzADIANAAgAEwAaQBuAGUAIABOAHUAbQBiAGUAcgA7AH0AewBcACoAXABjAHMAMwBcAGYAMQBcAGYAcwAyADQAXAB1AGwAXABjAGYAMQAgAEgAeQBwAGUAcgBsAGkAbgBrADsAfQB7AFwAKgBcAHQAcwA0AFwAdABzAHIAbwB3AGQAXABmADEAXABmAHMAMgA0AFwAcQBsAFwAdABzAGMAZQBsAGwAcABhAGQAZABmAGwAMwBcAHQAcwBjAGUAbABsAHAAYQBkAGQAbAAxADAAOABcAHQAcwBjAGUAbABsAHAAYQBkAGQAZgBiADMAXAB0AHMAYwBlAGwAbABwAGEAZABkAGYAcgAzAFwAdABzAGMAZQBsAGwAcABhAGQAZAByADEAMAA4AFwAdABzAGMAZQBsAGwAcABhAGQAZABmAHQAMwBcAHQAcwB2AGUAcgB0AGEAbAB0AFwAYwBsAHQAeABsAHIAdABiACAATgBvAHIAbQBhAGwAIABUAGEAYgBsAGUAOwB9AHsAXAAqAFwAdABzADUAXAB0AHMAcgBvAHcAZABcAHMAYgBhAHMAZQBkAG8AbgA0AFwAZgAxAFwAZgBzADIANABcAHEAbABcAHQAcgBiAHIAZAByAHQAXABiAHIAZAByAHMAXABiAHIAZAByAHcAMQAwAFwAdAByAGIAcgBkAHIAbABcAGIAcgBkAHIAcwBcAGIAcgBkAHIAdwAxADAAXAB0AHIAYgByAGQAcgBiAFwAYgByAGQAcgBzAFwAYgByAGQAcgB3ADEAMABcAHQAcgBiAHIAZAByAHIAXABiAHIAZAByAHMAXABiAHIAZAByAHcAMQAwAFwAdAByAGIAcgBkAHIAaABcAGIAcgBkAHIAcwBcAGIAcgBkAHIAdwAxADAAXAB0AHIAYgByAGQAcgB2AFwAYgByAGQAcgBzAFwAYgByAGQAcgB3ADEAMABcAHQAcwBjAGUAbABsAHAAYQBkAGQAZgBsADMAXAB0AHMAYwBlAGwAbABwAGEAZABkAGwAMQAwADgAXAB0AHMAYwBlAGwAbABwAGEAZABkAGYAcgAzAFwAdABzAGMAZQBsAGwAcABhAGQAZAByADEAMAA4AFwAdABzAHYAZQByAHQAYQBsAHQAXABjAGwAdAB4AGwAcgB0AGIAIABUAGEAYgBsAGUAIABTAGkAbQBwAGwAZQAgADEAOwB9AH0AewBcACoAXABsAGkAcwB0AG8AdgBlAHIAcgBpAGQAZQB0AGEAYgBsAGUAfQBcAG4AbwB1AGkAYwBvAG0AcABhAHQAXABoAHQAbQBhAHUAdABzAHAAXABzAHAAbAB5AHQAdwBuAGkAbgBlAFwAYQBsAG4AdABiAGwAaQBuAGQAXABlAHgAcABzAGgAcgB0AG4AXABzAHAAbAB0AHAAZwBwAGEAcgBcAG4AbwBnAHIAbwB3AGEAdQB0AG8AZgBpAHQAXAB1AHQAaQBuAGwAXABuAG8AYgByAGsAdwByAHAAdABiAGwAXABmAHQAbgBsAHkAdAB3AG4AaQBuAGUAXABuAG8AdABjAHYAYQBzAHAAXABkAG4AdABiAGwAbgBzAGIAZABiAFwAbgBlAHcAdABiAGwAcwB0AHkAcgB1AGwAcwBcAGYAbwByAG0AcwBoAGEAZABlAFwAcABhAHIAZABcAHAAbABhAGkAbgBcAHEAbAB7AFwAZgBzADIAMgBcAGMAZgAyACAAcgBpAGMAaABUAGUAeAB0ADIAfQBcAGYAcwAyADIAXABjAGYAMgBcAHAAYQByAH0A" SizeF="650,23" LocationFloat="0,1532.208" Padding="2,2,0,0,100">
+          <ExpressionBindings>
+            <Item1 Ref="10" EventName="BeforePrint" PropertyName="Html" Expression="[Items.Result.InternalAuditSchedule.InternalAuditSchedule.Objective]" />
+          </ExpressionBindings>
+        </Item4>
+        <Item5 Ref="11" ControlType="XRPageBreak" Name="pageBreak4" LocationFloat="0,1503.041" />
+        <Item6 Ref="12" ControlType="XRRichText" Name="richText1" SerializableRtfString="ewBcAHIAdABmADEAXABkAGUAZgBmADAAewBcAGYAbwBuAHQAdABiAGwAewBcAGYAMAAgAEMAYQBsAGkAYgByAGkAOwB9AHsAXABmADEAIABUAGkAbQBlAHMAIABOAGUAdwAgAFIAbwBtAGEAbgA7AH0AfQB7AFwAYwBvAGwAbwByAHQAYgBsACAAOwBcAHIAZQBkADAAXABnAHIAZQBlAG4AMABcAGIAbAB1AGUAMgA1ADUAIAA7AFwAcgBlAGQAMABcAGcAcgBlAGUAbgAwAFwAYgBsAHUAZQAwACAAOwB9AHsAXAAqAFwAZABlAGYAYwBoAHAAIABcAGYAMQBcAGYAcwAyADQAfQB7AFwAcwB0AHkAbABlAHMAaABlAGUAdAAgAHsAXABxAGwAXABmADEAXABmAHMAMgA0ACAATgBvAHIAbQBhAGwAOwB9AHsAXAAqAFwAYwBzADEAXABmADEAXABmAHMAMgA0ACAARABlAGYAYQB1AGwAdAAgAFAAYQByAGEAZwByAGEAcABoACAARgBvAG4AdAA7AH0AewBcACoAXABjAHMAMgBcAHMAYgBhAHMAZQBkAG8AbgAxAFwAZgAxAFwAZgBzADIANAAgAEwAaQBuAGUAIABOAHUAbQBiAGUAcgA7AH0AewBcACoAXABjAHMAMwBcAGYAMQBcAGYAcwAyADQAXAB1AGwAXABjAGYAMQAgAEgAeQBwAGUAcgBsAGkAbgBrADsAfQB7AFwAKgBcAHQAcwA0AFwAdABzAHIAbwB3AGQAXABmADEAXABmAHMAMgA0AFwAcQBsAFwAdABzAGMAZQBsAGwAcABhAGQAZABmAGwAMwBcAHQAcwBjAGUAbABsAHAAYQBkAGQAbAAxADAAOABcAHQAcwBjAGUAbABsAHAAYQBkAGQAZgBiADMAXAB0AHMAYwBlAGwAbABwAGEAZABkAGYAcgAzAFwAdABzAGMAZQBsAGwAcABhAGQAZAByADEAMAA4AFwAdABzAGMAZQBsAGwAcABhAGQAZABmAHQAMwBcAHQAcwB2AGUAcgB0AGEAbAB0AFwAYwBsAHQAeABsAHIAdABiACAATgBvAHIAbQBhAGwAIABUAGEAYgBsAGUAOwB9AHsAXAAqAFwAdABzADUAXAB0AHMAcgBvAHcAZABcAHMAYgBhAHMAZQBkAG8AbgA0AFwAZgAxAFwAZgBzADIANABcAHEAbABcAHQAcgBiAHIAZAByAHQAXABiAHIAZAByAHMAXABiAHIAZAByAHcAMQAwAFwAdAByAGIAcgBkAHIAbABcAGIAcgBkAHIAcwBcAGIAcgBkAHIAdwAxADAAXAB0AHIAYgByAGQAcgBiAFwAYgByAGQAcgBzAFwAYgByAGQAcgB3ADEAMABcAHQAcgBiAHIAZAByAHIAXABiAHIAZAByAHMAXABiAHIAZAByAHcAMQAwAFwAdAByAGIAcgBkAHIAaABcAGIAcgBkAHIAcwBcAGIAcgBkAHIAdwAxADAAXAB0AHIAYgByAGQAcgB2AFwAYgByAGQAcgBzAFwAYgByAGQAcgB3ADEAMABcAHQAcwBjAGUAbABsAHAAYQBkAGQAZgBsADMAXAB0AHMAYwBlAGwAbABwAGEAZABkAGwAMQAwADgAXAB0AHMAYwBlAGwAbABwAGEAZABkAGYAcgAzAFwAdABzAGMAZQBsAGwAcABhAGQAZAByADEAMAA4AFwAdABzAHYAZQByAHQAYQBsAHQAXABjAGwAdAB4AGwAcgB0AGIAIABUAGEAYgBsAGUAIABTAGkAbQBwAGwAZQAgADEAOwB9AH0AewBcACoAXABsAGkAcwB0AG8AdgBlAHIAcgBpAGQAZQB0AGEAYgBsAGUAfQBcAG4AbwB1AGkAYwBvAG0AcABhAHQAXABoAHQAbQBhAHUAdABzAHAAXABzAHAAbAB5AHQAdwBuAGkAbgBlAFwAYQBsAG4AdABiAGwAaQBuAGQAXABlAHgAcABzAGgAcgB0AG4AXABzAHAAbAB0AHAAZwBwAGEAcgBcAG4AbwBnAHIAbwB3AGEAdQB0AG8AZgBpAHQAXAB1AHQAaQBuAGwAXABuAG8AYgByAGsAdwByAHAAdABiAGwAXABmAHQAbgBsAHkAdAB3AG4AaQBuAGUAXABuAG8AdABjAHYAYQBzAHAAXABkAG4AdABiAGwAbgBzAGIAZABiAFwAbgBlAHcAdABiAGwAcwB0AHkAcgB1AGwAcwBcAGYAbwByAG0AcwBoAGEAZABlAFwAcABhAHIAZABcAHAAbABhAGkAbgBcAHEAbAB7AFwAZgBzADIAMgBcAGMAZgAyACAAcgBpAGMAaABUAGUAeAB0ADEAfQBcAGYAcwAyADIAXABjAGYAMgBcAHAAYQByAH0A" SizeF="650,23" LocationFloat="0,1457.32" Padding="2,2,0,0,100">
+          <ExpressionBindings>
+            <Item1 Ref="13" EventName="BeforePrint" PropertyName="Html" Expression="[Items.Result.InternalAuditSchedule.InternalAuditSchedule.Confidentiality]" />
+          </ExpressionBindings>
+        </Item6>
+        <Item7 Ref="14" ControlType="XRPageBreak" Name="pageBreak3" LocationFloat="0,1413.57" />
+        <Item8 Ref="15" ControlType="XRPanel" Name="panel1" SizeF="650,232.639" LocationFloat="0,1137.5" Padding="0,0,3,0,100">
+          <Controls>
+            <Item1 Ref="16" ControlType="XRTable" Name="table11" SizeF="563.542,25" LocationFloat="0,190.846">
+              <Rows>
+                <Item1 Ref="17" ControlType="XRTableRow" Name="tableRow11" Weight="1">
+                  <Cells>
+                    <Item1 Ref="18" ControlType="XRTableCell" Name="tableCell18" Weight="3.5822853333333327" Multiline="true" Text="Additional Team Member(s):&#x9;&#xA;" Padding="2,2,6,0,100">
+                      <StylePriority Ref="19" UsePadding="false" />
+                    </Item1>
+                    <Item2 Ref="20" ControlType="XRTableCell" Name="tableCell19" Weight="3.5822853333333327" Multiline="true" Text="tableCell6" Padding="2,2,6,0,100">
+                      <Scripts Ref="21" OnBeforePrint="tableCell19_BeforePrint" />
+                      <ExpressionBindings>
+                        <Item1 Ref="22" EventName="BeforePrint" PropertyName="Tag" Expression="[Items.Result.InternalAuditSchedule.AuditTeam]" />
+                      </ExpressionBindings>
+                      <StylePriority Ref="23" UsePadding="false" />
+                    </Item2>
+                  </Cells>
+                </Item1>
+              </Rows>
+            </Item1>
+            <Item2 Ref="24" ControlType="XRTable" Name="table10" SizeF="563.542,25" LocationFloat="0,162.721">
+              <Rows>
+                <Item1 Ref="25" ControlType="XRTableRow" Name="tableRow10" Weight="1">
+                  <Cells>
+                    <Item1 Ref="26" ControlType="XRTableCell" Name="tableCell16" Weight="3.5822853333333327" Multiline="true" Text="Lead Auditor" Padding="2,2,6,0,100">
+                      <StylePriority Ref="27" UsePadding="false" />
+                    </Item1>
+                    <Item2 Ref="28" ControlType="XRTableCell" Name="tableCell17" Weight="3.5822853333333327" Multiline="true" Text="tableCell6" Padding="2,2,6,0,100">
+                      <Scripts Ref="29" OnBeforePrint="tableCell17_BeforePrint" />
+                      <ExpressionBindings>
+                        <Item1 Ref="30" EventName="BeforePrint" PropertyName="Tag" Expression="[Items.Result.InternalAuditSchedule.Auditor]" />
+                      </ExpressionBindings>
+                      <StylePriority Ref="31" UsePadding="false" />
+                    </Item2>
+                  </Cells>
+                </Item1>
+              </Rows>
+            </Item2>
+            <Item3 Ref="32" ControlType="XRTable" Name="table9" SizeF="563.542,25" LocationFloat="0,134.596">
+              <Rows>
+                <Item1 Ref="33" ControlType="XRTableRow" Name="tableRow9" Weight="1">
+                  <Cells>
+                    <Item1 Ref="34" ControlType="XRTableCell" Name="tableCell14" Weight="3.5822853333333327" Multiline="true" Text="Audit End Date&#xA;" Padding="2,2,6,0,100">
+                      <StylePriority Ref="35" UsePadding="false" />
+                    </Item1>
+                    <Item2 Ref="36" ControlType="XRTableCell" Name="tableCell15" Weight="3.5822853333333327" TextFormatString="{0:dddd, dd MMMM yyyy}" Multiline="true" Text="tableCell6" Padding="2,2,6,0,100">
+                      <ExpressionBindings>
+                        <Item1 Ref="37" EventName="BeforePrint" PropertyName="Text" Expression="[Items.Result.InternalAuditSchedule.InternalAuditPlan.EndDate]" />
+                      </ExpressionBindings>
+                      <StylePriority Ref="38" UsePadding="false" />
+                    </Item2>
+                  </Cells>
+                </Item1>
+              </Rows>
+            </Item3>
+            <Item4 Ref="39" ControlType="XRTable" Name="table8" SizeF="563.542,25" LocationFloat="0,105.429">
+              <Rows>
+                <Item1 Ref="40" ControlType="XRTableRow" Name="tableRow8" Weight="1">
+                  <Cells>
+                    <Item1 Ref="41" ControlType="XRTableCell" Name="tableCell12" Weight="3.5822853333333327" Multiline="true" Text="Audit Start Date" Padding="2,2,6,0,100">
+                      <StylePriority Ref="42" UsePadding="false" />
+                    </Item1>
+                    <Item2 Ref="43" ControlType="XRTableCell" Name="tableCell13" Weight="3.5822853333333327" TextFormatString="{0:dddd, dd MMMM yyyy}" Multiline="true" Text="tableCell6" Padding="2,2,6,0,100">
+                      <ExpressionBindings>
+                        <Item1 Ref="44" EventName="BeforePrint" PropertyName="Text" Expression="[Items.Result.InternalAuditSchedule.InternalAuditPlan.StartDate]" />
+                      </ExpressionBindings>
+                      <StylePriority Ref="45" UsePadding="false" />
+                    </Item2>
+                  </Cells>
+                </Item1>
+              </Rows>
+            </Item4>
+            <Item5 Ref="46" ControlType="XRTable" Name="table7" SizeF="563.542,25" LocationFloat="0,50.473">
+              <Rows>
+                <Item1 Ref="47" ControlType="XRTableRow" Name="tableRow7" Weight="1">
+                  <Cells>
+                    <Item1 Ref="48" ControlType="XRTableCell" Name="tableCell10" Weight="3.5822853333333327" Multiline="true" Text="Audit Standard(s)/ Criteria:&#x9;&#xA;" Padding="2,2,6,0,100">
+                      <StylePriority Ref="49" UsePadding="false" />
+                    </Item1>
+                    <Item2 Ref="50" ControlType="XRTableCell" Name="tableCell11" Weight="3.5822853333333327" Multiline="true" Text="tableCell6" Padding="2,2,6,0,100">
+                      <ExpressionBindings>
+                        <Item1 Ref="51" EventName="BeforePrint" PropertyName="Text" Expression="[Items.Result.InternalAuditSchedule.AuditCriteria]" />
+                      </ExpressionBindings>
+                      <StylePriority Ref="52" UsePadding="false" />
+                    </Item2>
+                  </Cells>
+                </Item1>
+              </Rows>
+            </Item5>
+            <Item6 Ref="53" ControlType="XRTable" Name="table6" SizeF="563.542,25" LocationFloat="0,76.28">
+              <Rows>
+                <Item1 Ref="54" ControlType="XRTableRow" Name="tableRow6" Weight="1">
+                  <Cells>
+                    <Item1 Ref="55" ControlType="XRTableCell" Name="tableCell8" Weight="3.5822853333333327" Multiline="true" Text="Auditee Representatives:&#x9;&#xA;" Padding="2,2,6,0,100">
+                      <StylePriority Ref="56" UsePadding="false" />
+                    </Item1>
+                    <Item2 Ref="57" ControlType="XRTableCell" Name="tableCell9" Weight="3.5822853333333327" Multiline="true" Text="tableCell6" Padding="2,2,6,0,100">
+                      <ExpressionBindings>
+                        <Item1 Ref="58" EventName="BeforePrint" PropertyName="Text" Expression="[Items.Result.InternalAuditSchedule.OrganizationUnit]" />
+                      </ExpressionBindings>
+                      <StylePriority Ref="59" UsePadding="false" />
+                    </Item2>
+                  </Cells>
+                </Item1>
+              </Rows>
+            </Item6>
+            <Item7 Ref="60" ControlType="XRTable" Name="table5" SizeF="563.542,25" LocationFloat="0,25">
+              <Rows>
+                <Item1 Ref="61" ControlType="XRTableRow" Name="tableRow5" Weight="1">
+                  <Cells>
+                    <Item1 Ref="62" ControlType="XRTableCell" Name="tableCell5" Weight="3.5822853333333327" Multiline="true" Text="Audit Type" Padding="2,2,6,0,100">
+                      <StylePriority Ref="63" UsePadding="false" />
+                    </Item1>
+                    <Item2 Ref="64" ControlType="XRTableCell" Name="tableCell7" Weight="3.5822853333333327" Multiline="true" Text="tableCell6" Padding="2,2,6,0,100">
+                      <ExpressionBindings>
+                        <Item1 Ref="65" EventName="BeforePrint" PropertyName="Text" Expression="[Items.Result.InternalAuditSchedule.InternalAuditSchedule.AuditType]" />
+                      </ExpressionBindings>
+                      <StylePriority Ref="66" UsePadding="false" />
+                    </Item2>
+                  </Cells>
+                </Item1>
+              </Rows>
+            </Item7>
+            <Item8 Ref="67" ControlType="XRTable" Name="table4" SizeF="563.542,25" LocationFloat="0,0">
+              <Rows>
+                <Item1 Ref="68" ControlType="XRTableRow" Name="tableRow4" Weight="1">
+                  <Cells>
+                    <Item1 Ref="69" ControlType="XRTableCell" Name="tableCell2" Weight="3.5822853333333327" Multiline="true" Text="Company Name" Padding="2,2,6,0,100">
+                      <StylePriority Ref="70" UsePadding="false" />
+                    </Item1>
+                    <Item2 Ref="71" ControlType="XRTableCell" Name="tableCell6" Weight="3.5822853333333327" Multiline="true" Text="tableCell6" Padding="2,2,6,0,100">
+                      <ExpressionBindings>
+                        <Item1 Ref="72" EventName="BeforePrint" PropertyName="Text" Expression="[Items.Result.InternalAuditSchedule.TenantName]" />
+                      </ExpressionBindings>
+                      <StylePriority Ref="73" UsePadding="false" />
+                    </Item2>
+                  </Cells>
+                </Item1>
+              </Rows>
+            </Item8>
+          </Controls>
+          <StylePriority Ref="74" UsePadding="false" />
+        </Item8>
+        <Item9 Ref="75" ControlType="XRPageBreak" Name="pageBreak2" LocationFloat="0,1076.166" />
+        <Item10 Ref="76" ControlType="XRTableOfContents" Name="tableOfContents1" LocationFloat="0,1001.167">
+          <LevelTitle Ref="77" Text="Title" Padding="0,0,0,0,100" />
+          <LevelDefault Ref="78" Padding="0,0,0,0,100" />
+        </Item10>
+        <Item11 Ref="79" ControlType="XRPageBreak" Name="pageBreak1" LocationFloat="0,923.029" />
+        <Item12 Ref="80" ControlType="XRLabel" Name="label4" Multiline="true" Text="Audit End Date  :" SizeF="208.843,23" LocationFloat="72.917,216.304" Font="Arial, 15pt, style=Bold" Padding="2,2,2,0,100">
+          <StylePriority Ref="81" UseFont="false" UsePadding="false" />
+        </Item12>
+        <Item13 Ref="82" ControlType="XRLabel" Name="label3" Multiline="true" Text="Audit Start Date :" TextAlignment="BottomJustify" SizeF="208.843,23" LocationFloat="72.917,190.021" Font="Arial, 15pt, style=Bold" Padding="2,2,3,0,100">
+          <StylePriority Ref="83" UseFont="false" UsePadding="false" UseTextAlignment="false" />
+        </Item13>
+        <Item14 Ref="84" ControlType="XRLabel" Name="label2" Multiline="true" Text="This report contains confidential information about the organization’s operations and controls. Neither this report, nor the information contained herein may be reproduced or disclosed to any unauthorized party without the consent of the management" TextAlignment="TopCenter" SizeF="650,64.583" LocationFloat="0,832.292" Font="Calibri Light, 11pt" Padding="2,2,0,0,100">
+          <StylePriority Ref="85" UseFont="false" UseTextAlignment="false" />
+        </Item14>
+        <Item15 Ref="86" ControlType="XRTable" Name="table2" SizeF="355.208,25" LocationFloat="294.792,188.021">
+          <Rows>
+            <Item1 Ref="87" ControlType="XRTableRow" Name="tableRow2" Weight="1">
+              <Cells>
+                <Item1 Ref="88" ControlType="XRTableCell" Name="tableCell4" Weight="1.6394215384615392" TextFormatString="{0:dddd, dd MMMM yyyy}" Multiline="true" Text="tableCell1" TextAlignment="MiddleLeft" Font="Calibri, 18pt, style=Bold" Padding="2,2,0,0,100">
+                  <ExpressionBindings>
+                    <Item1 Ref="89" EventName="BeforePrint" PropertyName="Text" Expression="[Items.Result.InternalAuditSchedule.InternalAuditPlan.StartDate]" />
+                  </ExpressionBindings>
+                  <StylePriority Ref="90" UseFont="false" UseTextAlignment="false" />
+                </Item1>
+              </Cells>
+            </Item1>
+          </Rows>
+        </Item15>
+        <Item16 Ref="91" ControlType="XRTable" Name="table1" SizeF="355.208,25" LocationFloat="294.792,213.541">
+          <Rows>
+            <Item1 Ref="92" ControlType="XRTableRow" Name="tableRow1" Weight="1">
+              <Cells>
+                <Item1 Ref="93" ControlType="XRTableCell" Name="tableCell3" Weight="1.6394215384615392" TextFormatString="{0:dddd, dd MMMM yyyy}" Multiline="true" Text="tableCell3" TextAlignment="MiddleLeft" Font="Calibri, 18pt, style=Bold" Padding="2,2,0,0,100">
+                  <ExpressionBindings>
+                    <Item1 Ref="94" EventName="BeforePrint" PropertyName="Text" Expression="[Items.Result.InternalAuditSchedule.InternalAuditPlan.EndDate]" />
+                  </ExpressionBindings>
+                  <StylePriority Ref="95" UseFont="false" UseTextAlignment="false" />
+                </Item1>
+              </Cells>
+            </Item1>
+          </Rows>
+        </Item16>
+        <Item17 Ref="96" ControlType="XRLabel" Name="label1" Multiline="true" Text="Audit Report" TextAlignment="MiddleCenter" SizeF="650,69.792" LocationFloat="0,117.708" Font="Calibri, 32pt, style=Bold" Padding="2,2,0,0,100">
+          <StylePriority Ref="97" UseFont="false" UseTextAlignment="false" />
+        </Item17>
+        <Item18 Ref="98" ControlType="XRPictureBox" Name="pictureBox2" ImageUrl="https://mynextlevel.online/Images/AuditReport.jpeg" Sizing="Cover" SizeF="650,533.333" LocationFloat="0,286.455" />
+        <Item19 Ref="99" ControlType="XRPictureBox" Name="pictureBox1" Sizing="StretchImage" SizeF="316.667,78.125" LocationFloat="166.667,39.583">
+          <ExpressionBindings>
+            <Item1 Ref="100" EventName="BeforePrint" PropertyName="ImageUrl" Expression="'https://mynextlevel.online/TenantCustomization/GetLogo?tenantId='+[Items.Result.TenantId]" />
+          </ExpressionBindings>
+        </Item19>
+      </Controls>
+    </Item2>
+    <Item3 Ref="101" ControlType="PageHeaderBand" Name="PageHeader1" Expanded="false" HeightF="64.598">
+      <Controls>
+        <Item1 Ref="102" ControlType="XRTable" Name="table3" SizeF="402.083,19.727" LocationFloat="0,20.833" Font="Calibri Light, 12pt">
+          <Rows>
+            <Item1 Ref="103" ControlType="XRTableRow" Name="tableRow3" Weight="1">
+              <Cells>
+                <Item1 Ref="104" ControlType="XRTableCell" Name="tableCell1" Weight="3" Multiline="true" Text="tableCell3" TextAlignment="TopLeft" Font="Calibri Light, 8pt" Padding="2,2,0,0,100">
+                  <ExpressionBindings>
+                    <Item1 Ref="105" EventName="BeforePrint" PropertyName="Text" Expression="'Audit ID: '+[Items.Result.InternalAuditSchedule.InternalAuditSchedule.AutoCode]" />
+                  </ExpressionBindings>
+                  <StylePriority Ref="106" UseFont="false" UsePadding="false" UseTextAlignment="false" />
+                </Item1>
+              </Cells>
+            </Item1>
+          </Rows>
+          <StylePriority Ref="107" UseFont="false" />
+        </Item1>
+        <Item2 Ref="108" ControlType="XRLabel" Name="label7" Multiline="true" Text="Audit Report" TextAlignment="BottomLeft" SizeF="204.167,20.833" LocationFloat="0,0" Font="Calibri Light, 8pt" Padding="2,2,0,0,100">
+          <StylePriority Ref="109" UseFont="false" UseTextAlignment="false" />
+        </Item2>
+        <Item3 Ref="110" ControlType="XRPictureBox" Name="pictureBox3" Sizing="StretchImage" SizeF="166.667,64.583" LocationFloat="483.333,0">
+          <ExpressionBindings>
+            <Item1 Ref="111" EventName="BeforePrint" PropertyName="ImageUrl" Expression="'https://mynextlevel.online/TenantCustomization/GetLogo?tenantId='+[Items.Result.TenantId]" />
+          </ExpressionBindings>
+        </Item3>
+      </Controls>
+    </Item3>
+    <Item4 Ref="112" ControlType="DetailBand" Name="Detail1" HeightF="1.042" />
+    <Item5 Ref="113" ControlType="DetailReportBand" Name="DetailReport1" Level="0" DataMember="Items.Result.AuditReports" DataSource="#Ref-0">
+      <Bands>
+        <Item1 Ref="114" ControlType="DetailBand" Name="Detail2" HeightF="45">
+          <Controls>
+            <Item1 Ref="115" ControlType="XRLabel" Name="label5" Multiline="true" Text="label5" SizeF="647.765,36.523" LocationFloat="0,0" Font="Calibri, 14pt, style=Bold" ForeColor="255,52,31,151" Padding="2,2,0,0,100">
+              <ExpressionBindings>
+                <Item1 Ref="116" EventName="BeforePrint" PropertyName="Text" Expression="[MasterTitle]" />
+              </ExpressionBindings>
+              <StylePriority Ref="117" UseFont="false" UseForeColor="false" />
+            </Item1>
+          </Controls>
+        </Item1>
+        <Item2 Ref="118" ControlType="DetailReportBand" Name="DetailReport2" Level="0" DataMember="Items.Result.AuditReports.SubClasue" DataSource="#Ref-0">
+          <Bands>
+            <Item1 Ref="119" ControlType="DetailBand" Name="Detail3" HeightF="35.415">
+              <Controls>
+                <Item1 Ref="120" ControlType="XRGauge" Name="gauge1" ViewStyle="Full" SizeF="41.526,30.1" LocationFloat="609.375,0">
+                  <ExpressionBindings>
+                    <Item1 Ref="121" EventName="BeforePrint" PropertyName="ActualValue" Expression="[Items.Result.AuditReports.SubClasue.CPercentage]" />
+                  </ExpressionBindings>
+                </Item1>
+                <Item2 Ref="122" ControlType="XRLabel" Name="label6" Multiline="true" Text="label6" SizeF="587.153,30.1" LocationFloat="11.458,0" Font="Calibri, 12pt" ForeColor="255,52,31,151" Padding="2,2,0,0,100">
+                  <ExpressionBindings>
+                    <Item1 Ref="123" EventName="BeforePrint" PropertyName="Text" Expression="[Description]" />
+                  </ExpressionBindings>
+                  <StylePriority Ref="124" UseFont="false" UseForeColor="false" />
+                </Item2>
+              </Controls>
+            </Item1>
+            <Item2 Ref="125" ControlType="DetailReportBand" Name="DetailReport3" Level="0" DataMember="Items.Result.AuditReports.SubClasue.Question" DataSource="#Ref-0">
+              <Bands>
+                <Item1 Ref="126" ControlType="DetailBand" Name="Detail4" HeightF="111.277">
+                  <Controls>
+                    <Item1 Ref="127" ControlType="XRShape" Name="shape1" LineWidth="0" SizeF="11.447,47.732" LocationFloat="22.917,10.235" ForeColor="0,0,0,0" BackColor="255,179,171,214" BorderColor="0,0,0,0" BorderWidth="0">
+                      <Shape Ref="128" ShapeName="Rectangle" />
+                      <StylePriority Ref="129" UseForeColor="false" UseBackColor="false" UseBorderColor="false" UseBorderWidth="false" />
+                    </Item1>
+                    <Item2 Ref="130" ControlType="XRRichText" Name="richText4" SerializableRtfString="ewBcAHIAdABmADEAXABkAGUAZgBmADAAewBcAGYAbwBuAHQAdABiAGwAewBcAGYAMAAgAEMAYQBsAGkAYgByAGkAOwB9AHsAXABmADEAIABUAGkAbQBlAHMAIABOAGUAdwAgAFIAbwBtAGEAbgA7AH0AewBcAGYAMgAgAEMAYQBsAGkAYgByAGkAIABMAGkAZwBoAHQAOwB9AH0AewBcAGMAbwBsAG8AcgB0AGIAbAAgADsAXAByAGUAZAAwAFwAZwByAGUAZQBuADAAXABiAGwAdQBlADIANQA1ACAAOwBcAHIAZQBkADAAXABnAHIAZQBlAG4AMABcAGIAbAB1AGUAMAAgADsAfQB7AFwAKgBcAGQAZQBmAGMAaABwACAAXABmADEAXABmAHMAMgA0AH0AewBcAHMAdAB5AGwAZQBzAGgAZQBlAHQAIAB7AFwAcQBsAFwAZgAxAFwAZgBzADIANAAgAE4AbwByAG0AYQBsADsAfQB7AFwAKgBcAGMAcwAxAFwAZgAxAFwAZgBzADIANAAgAEQAZQBmAGEAdQBsAHQAIABQAGEAcgBhAGcAcgBhAHAAaAAgAEYAbwBuAHQAOwB9AHsAXAAqAFwAYwBzADIAXABzAGIAYQBzAGUAZABvAG4AMQBcAGYAMQBcAGYAcwAyADQAIABMAGkAbgBlACAATgB1AG0AYgBlAHIAOwB9AHsAXAAqAFwAYwBzADMAXABmADEAXABmAHMAMgA0AFwAdQBsAFwAYwBmADEAIABIAHkAcABlAHIAbABpAG4AawA7AH0AewBcACoAXAB0AHMANABcAHQAcwByAG8AdwBkAFwAZgAxAFwAZgBzADIANABcAHEAbABcAHQAcwBjAGUAbABsAHAAYQBkAGQAZgBsADMAXAB0AHMAYwBlAGwAbABwAGEAZABkAGwAMQAwADgAXAB0AHMAYwBlAGwAbABwAGEAZABkAGYAYgAzAFwAdABzAGMAZQBsAGwAcABhAGQAZABmAHIAMwBcAHQAcwBjAGUAbABsAHAAYQBkAGQAcgAxADAAOABcAHQAcwBjAGUAbABsAHAAYQBkAGQAZgB0ADMAXAB0AHMAdgBlAHIAdABhAGwAdABcAGMAbAB0AHgAbAByAHQAYgAgAE4AbwByAG0AYQBsACAAVABhAGIAbABlADsAfQB7AFwAKgBcAHQAcwA1AFwAdABzAHIAbwB3AGQAXABzAGIAYQBzAGUAZABvAG4ANABcAGYAMQBcAGYAcwAyADQAXABxAGwAXAB0AHIAYgByAGQAcgB0AFwAYgByAGQAcgBzAFwAYgByAGQAcgB3ADEAMABcAHQAcgBiAHIAZAByAGwAXABiAHIAZAByAHMAXABiAHIAZAByAHcAMQAwAFwAdAByAGIAcgBkAHIAYgBcAGIAcgBkAHIAcwBcAGIAcgBkAHIAdwAxADAAXAB0AHIAYgByAGQAcgByAFwAYgByAGQAcgBzAFwAYgByAGQAcgB3ADEAMABcAHQAcgBiAHIAZAByAGgAXABiAHIAZAByAHMAXABiAHIAZAByAHcAMQAwAFwAdAByAGIAcgBkAHIAdgBcAGIAcgBkAHIAcwBcAGIAcgBkAHIAdwAxADAAXAB0AHMAYwBlAGwAbABwAGEAZABkAGYAbAAzAFwAdABzAGMAZQBsAGwAcABhAGQAZABsADEAMAA4AFwAdABzAGMAZQBsAGwAcABhAGQAZABmAHIAMwBcAHQAcwBjAGUAbABsAHAAYQBkAGQAcgAxADAAOABcAHQAcwB2AGUAcgB0AGEAbAB0AFwAYwBsAHQAeABsAHIAdABiACAAVABhAGIAbABlACAAUwBpAG0AcABsAGUAIAAxADsAfQB9AHsAXAAqAFwAbABpAHMAdABvAHYAZQByAHIAaQBkAGUAdABhAGIAbABlAH0AXABuAG8AdQBpAGMAbwBtAHAAYQB0AFwAaAB0AG0AYQB1AHQAcwBwAFwAcwBwAGwAeQB0AHcAbgBpAG4AZQBcAGEAbABuAHQAYgBsAGkAbgBkAFwAZQB4AHAAcwBoAHIAdABuAFwAcwBwAGwAdABwAGcAcABhAHIAXABuAG8AZwByAG8AdwBhAHUAdABvAGYAaQB0AFwAdQB0AGkAbgBsAFwAbgBvAGIAcgBrAHcAcgBwAHQAYgBsAFwAZgB0AG4AbAB5AHQAdwBuAGkAbgBlAFwAbgBvAHQAYwB2AGEAcwBwAFwAZABuAHQAYgBsAG4AcwBiAGQAYgBcAG4AZQB3AHQAYgBsAHMAdAB5AHIAdQBsAHMAXABmAG8AcgBtAHMAaABhAGQAZQBcAHAAYQByAGQAXABwAGwAYQBpAG4AXABxAGwAewBcAGYAMgBcAGYAcwAyADQAXABjAGYAMgAgAHIAaQBjAGgAVABlAHgAdAA0AH0AXABmADIAXABmAHMAMgA0AFwAYwBmADIAXABwAGEAcgB9AA==" SizeF="607.964,33.398" LocationFloat="39.583,44.695" Font="Calibri Light, 12pt" Padding="2,2,0,0,100">
+                      <ExpressionBindings>
+                        <Item1 Ref="131" EventName="BeforePrint" PropertyName="Html" Expression="[Description]" />
+                      </ExpressionBindings>
+                      <StylePriority Ref="132" UseFont="false" />
+                    </Item2>
+                    <Item3 Ref="133" ControlType="XRLabel" Name="label8" Multiline="true" Text="label8" SizeF="608.171,23" LocationFloat="39.583,11.277" Font="Calibri, 12pt, style=Bold" Padding="2,2,0,0,100">
+                      <ExpressionBindings>
+                        <Item1 Ref="134" EventName="BeforePrint" PropertyName="Text" Expression="[Question]" />
+                      </ExpressionBindings>
+                      <StylePriority Ref="135" UseFont="false" />
+                    </Item3>
+                  </Controls>
+                </Item1>
+              </Bands>
+            </Item2>
+          </Bands>
+        </Item2>
+      </Bands>
+    </Item5>
+    <Item6 Ref="136" ControlType="BottomMarginBand" Name="BottomMargin1">
+      <Controls>
+        <Item1 Ref="137" ControlType="XRLabel" Name="label21" Multiline="true" Text="label21" TextAlignment="MiddleLeft" SizeF="72.917,23" LocationFloat="0,53.125" Font="Calibri, 9pt" Padding="2,2,0,0,100">
+          <ExpressionBindings>
+            <Item1 Ref="138" EventName="BeforePrint" PropertyName="Text" Expression="'Printed on:'" />
+          </ExpressionBindings>
+          <StylePriority Ref="139" UseFont="false" UseTextAlignment="false" />
+        </Item1>
+        <Item2 Ref="140" ControlType="XRPageInfo" Name="pageInfo2" PageInfo="DateTime" TextFormatString="{0:dd/MM/yy / HH:mm}" TextAlignment="MiddleLeft" SizeF="137.5,23" LocationFloat="66.667,53.125" Font="Calibri, 8pt" Padding="2,2,0,0,100">
+          <StylePriority Ref="141" UseFont="false" UseTextAlignment="false" />
+        </Item2>
+        <Item3 Ref="142" ControlType="XRPageInfo" Name="pageInfo1" TextAlignment="MiddleCenter" SizeF="208.192,23" LocationFloat="439.583,53.125" Font="Calibri, 9pt" Padding="2,2,0,0,100">
+          <StylePriority Ref="143" UseFont="false" UseTextAlignment="false" />
+        </Item3>
+      </Controls>
+    </Item6>
+  </Bands>
+  <Watermark Ref="144" Text="CONFIDENTIAL" ForeColor="255,190,181,232" TextTransparency="85" />
+  <ComponentStorage>
+    <Item1 Ref="0" ObjectType="DevExpress.DataAccess.ObjectBinding.ObjectDataSource,DevExpress.DataAccess.v22.1" Name="objectDataSource1" Base64="PE9iamVjdERhdGFTb3VyY2UgTmFtZT0ib2JqZWN0RGF0YVNvdXJjZTEiPjxEYXRhU291cmNlIFR5cGU9IkdSQy5XZWIuQXJlYXMuQXBwLkRhdGFTb3VyY2VzLkF1ZGl0RGF0YVNvdXJjZSwgR1JDLldlYi5NdmMsIFZlcnNpb249OC45LjAuMCwgQ3VsdHVyZT1uZXV0cmFsLCBQdWJsaWNLZXlUb2tlbj1udWxsIiAvPjwvT2JqZWN0RGF0YVNvdXJjZT4=" />
+  </ComponentStorage>
+</XtraReportsLayoutSerializer>

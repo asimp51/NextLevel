@@ -1,0 +1,32 @@
+﻿
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.ContextImpacts
+@model ContextImpactViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("Details")))
+
+<div class="modal-body">
+    <div id="ContextImpactInformationsTab">
+        
+        <div class="row">
+            <div class="col-6 mb-3">
+                <h6>@L("ContextIssueId") :</h6>
+                @Model.ContextImpact.ContextIssueId
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("PositiveImapct") :</h6>
+                @Model.ContextImpact.PositiveImapct
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("NegativeImpact") :</h6>
+                @Model.ContextImpact.NegativeImpact
+            </div>
+
+
+        </div>
+
+    </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+

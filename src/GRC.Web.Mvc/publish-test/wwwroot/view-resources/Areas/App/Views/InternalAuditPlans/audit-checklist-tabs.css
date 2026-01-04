@@ -1,0 +1,616 @@
+/* ========================================================================
+   Audit Checklist Tabs - Common Styles
+   Used by: InternalAuditPlanChecklist.cshtml, InternalAuditPlanChecklistByProcess.cshtml
+   ======================================================================== */
+
+/* ========================================================================
+   RTL (Right-to-Left) Support for Arabic/Hebrew
+   Works with both dir="rtl" attribute and lang="ar" attribute
+   ======================================================================== */
+
+/* RTL for main container */
+[dir="rtl"] .custom-tabs-system,
+html[lang="ar"] .custom-tabs-system,
+html[lang="ar-SA"] .custom-tabs-system {
+    direction: rtl;
+    text-align: right;
+}
+
+/* RTL for horizontal tabs header */
+[dir="rtl"] .horizontal-tabs-header,
+html[lang="ar"] .horizontal-tabs-header,
+html[lang="ar-SA"] .horizontal-tabs-header {
+    direction: rtl;
+}
+
+/* Main Container */
+.custom-tabs-system {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: white;
+}
+
+/* ========================================================================
+   Horizontal Tabs - Complete RTL Support
+   ======================================================================== */
+
+.horizontal-tabs-header {
+    border-bottom: 1px solid #dee2e6;
+    padding: 0;
+}
+
+.horizontal-nav {
+    display: flex;
+    flex-wrap: wrap;
+    padding-left: 0;
+    margin-bottom: 0;
+    list-style: none;
+    border-bottom: none;
+    gap: 8px;
+    padding: 8px;
+}
+
+/* LTR - Horizontal tabs start from left */
+.horizontal-nav {
+    flex-direction: row;
+    justify-content: flex-start;
+}
+
+/* RTL - Horizontal tabs start from right */
+/*[dir="rtl"] .horizontal-nav,
+html[lang="ar"] .horizontal-nav,
+html[lang="ar-SA"] .horizontal-nav {
+    flex-direction: row-reverse;
+    justify-content: flex-start;
+    padding-left: 8px;
+    padding-right: 0;
+}
+
+    [dir="rtl"] .horizontal-nav .nav-link,
+    html[lang="ar"] .horizontal-nav .nav-link,
+    html[lang="ar-SA"] .horizontal-nav .nav-link {
+        text-align: right;
+    }*/
+
+/* Horizontal Tab Styles */
+.horizontal-nav .nav-link {
+    padding: 12px 24px;
+    border: none;
+    background: #e9ecef;
+    color: #495057;
+    font-weight: 500;
+    border-radius: 4px 4px 0 0;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    white-space: nowrap;
+    margin-bottom: -1px;
+}
+
+    .horizontal-nav .nav-link:hover:not(.active) {
+        background: #dee2e6;
+        color: #341F97;
+    }
+
+    /* Active Tab */
+    .horizontal-nav .nav-link.active {
+        background: white;
+        color: #341F97;
+        border-left: 1px solid #dee2e6;
+        border-right: 1px solid #dee2e6;
+        border-top: 3px solid #341F97;
+        border-bottom: 1px solid white;
+        font-weight: 600;
+        position: relative;
+        z-index: 1;
+    }
+
+/* RTL Active Tab Borders */
+/*[dir="rtl"] .horizontal-nav .nav-link.active,
+html[lang="ar"] .horizontal-nav .nav-link.active,
+html[lang="ar-SA"] .horizontal-nav .nav-link.active {
+    border-left: 1px solid #dee2e6;
+    border-right: 1px solid #dee2e6;
+    border-top: 3px solid #341F97;
+}*/
+
+.horizontal-tab-content {
+    padding: 0;
+}
+
+.tab-pane {
+    display: none;
+}
+
+    .tab-pane.active {
+        display: block;
+    }
+
+/* ========================================================================
+   Vertical Tabs - Complete RTL Support (Right Side in RTL)
+   ======================================================================== */
+
+.vertical-tabs-container {
+    display: flex;
+    min-height: 600px;
+}
+
+/* LTR - Vertical tabs on left side */
+.vertical-tabs-container {
+    flex-direction: row;
+}
+
+.vertical-tabs-nav {
+    width: 300px;
+    background: #f8f9fa;
+    border-right: 1px solid #dee2e6;
+    padding: 20px 0;
+    overflow-y: auto;
+    max-height: 600px;
+}
+
+/* RTL - Vertical tabs on RIGHT side */
+/*[dir="rtl"] .vertical-tabs-container,
+html[lang="ar"] .vertical-tabs-container,
+html[lang="ar-SA"] .vertical-tabs-container {
+    flex-direction: row-reverse;
+}*/
+
+/*[dir="rtl"] .vertical-tabs-nav,
+html[lang="ar"] .vertical-tabs-nav,
+html[lang="ar-SA"] .vertical-tabs-nav {
+    border-right: none;
+    border-left: 1px solid #dee2e6;
+}
+*/
+.vertical-nav {
+    display: flex;
+    flex-direction: column;
+    padding-left: 0;
+    margin-bottom: 0;
+    list-style: none;
+}
+
+[dir="rtl"] .vertical-nav,
+html[lang="ar"] .vertical-nav,
+html[lang="ar-SA"] .vertical-nav {
+    padding-right: 0;
+    padding-left: 0;
+}
+
+.vertical-nav .nav-link {
+    padding: 12px 20px;
+    border: none;
+    background: none;
+    color: #495057;
+    text-align: left;
+    border-left: 3px solid transparent;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1.4;
+    margin-bottom: 2px;
+    word-wrap: break-word;
+    white-space: normal;
+}
+
+[dir="rtl"] .vertical-nav .nav-link,
+html[lang="ar"] .vertical-nav .nav-link,
+html[lang="ar-SA"] .vertical-nav .nav-link {
+    text-align: right;
+    border-left: none;
+    border-right: 3px solid transparent;
+}
+
+.vertical-nav .nav-link.active {
+    background: #341F97;
+    color: white;
+    border-left: 3px solid #341F97;
+    font-weight: 500;
+}
+
+[dir="rtl"] .vertical-nav .nav-link.active,
+html[lang="ar"] .vertical-nav .nav-link.active,
+html[lang="ar-SA"] .vertical-nav .nav-link.active {
+    border-left: none;
+    border-right: 3px solid #341F97;
+}
+
+.vertical-tab-content {
+    flex: 1;
+    padding: 20px;
+    background: white;
+    overflow-y: auto;
+}
+
+[dir="rtl"] .vertical-tab-content,
+html[lang="ar"] .vertical-tab-content,
+html[lang="ar-SA"] .vertical-tab-content {
+    text-align: right;
+}
+
+/* ========================================================================
+   Pagination Center Alignment - Complete Solution
+   ======================================================================== */
+
+.pagination-container {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin: 20px 0;
+}
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    padding-left: 0;
+    list-style: none;
+    margin: 0;
+    gap: 5px;
+}
+
+/* LTR Pagination */
+.pagination {
+    flex-direction: row;
+}
+
+/* RTL Pagination - Reverse order but stay centered */
+[dir="rtl"] .pagination,
+html[lang="ar"] .pagination,
+html[lang="ar-SA"] .pagination {
+    flex-direction: row-reverse;
+    padding-right: 0;
+    padding-left: 0;
+}
+
+.pagination .page-item {
+    margin: 0 2px;
+}
+
+.pagination .page-link {
+    padding: 8px 16px;
+    border: 1px solid #dee2e6;
+    color: #341F97;
+    background: white;
+    border-radius: 4px;
+    text-decoration: none;
+    display: block;
+    transition: all 0.2s ease;
+}
+
+    .pagination .page-link:hover {
+        background: #f8f9fa;
+        border-color: #341F97;
+    }
+
+.pagination .page-item.active .page-link {
+    background: #341F97;
+    border-color: #341F97;
+    color: white;
+}
+
+.pagination .page-item.disabled .page-link {
+    color: #6c757d;
+    pointer-events: none;
+    background: #f8f9fa;
+    border-color: #dee2e6;
+}
+
+/* ========================================================================
+   Icon RTL Support - Complete Solution
+   ======================================================================== */
+
+/* Question icon alignment */
+.icon-question,
+.fa-question-circle {
+    margin-right: 8px;
+}
+
+[dir="rtl"] .icon-question,
+[dir="rtl"] .fa-question-circle,
+html[lang="ar"] .icon-question,
+html[lang="ar"] .fa-question-circle,
+html[lang="ar-SA"] .icon-question,
+html[lang="ar-SA"] .fa-question-circle {
+    margin-right: 0;
+    margin-left: 8px;
+}
+
+/* Previous/Next icon flipping for RTL */
+.icon-previous,
+.fa-chevron-left,
+.fa-angle-left,
+.icon-next,
+.fa-chevron-right,
+.fa-angle-right {
+    transition: transform 0.2s ease;
+}
+
+[dir="rtl"] .icon-previous,
+[dir="rtl"] .fa-chevron-left,
+[dir="rtl"] .fa-angle-left,
+html[lang="ar"] .icon-previous,
+html[lang="ar"] .fa-chevron-left,
+html[lang["ar"] .fa-angle-left,
+html[lang="ar-SA"] .icon-previous,
+html[lang="ar-SA"] .fa-chevron-left,
+html[lang="ar-SA"] .fa-angle-left {
+    transform: scaleX(-1); /* Flip horizontally */
+}
+
+[dir="rtl"] .icon-next,
+[dir="rtl"] .fa-chevron-right,
+[dir="rtl"] .fa-angle-right,
+html[lang="ar"] .icon-next,
+html[lang="ar"] .fa-chevron-right,
+html[lang="ar"] .fa-angle-right,
+html[lang="ar-SA"] .icon-next,
+html[lang="ar-SA"] .fa-chevron-right,
+html[lang="ar-SA"] .fa-angle-right {
+    transform: scaleX(-1); /* Flip horizontally */
+}
+
+/* Button with icons RTL support */
+.btn-with-icon {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+[dir="rtl"] .btn-with-icon,
+html[lang="ar"] .btn-with-icon,
+html[lang="ar-SA"] .btn-with-icon {
+    flex-direction: row-reverse;
+}
+
+/* General icon container RTL support */
+.icon-container {
+    display: inline-flex;
+    align-items: center;
+}
+
+[dir="rtl"] .icon-container,
+html[lang="ar"] .icon-container,
+html[lang="ar-SA"] .icon-container {
+    flex-direction: row-reverse;
+}
+
+/* ========================================================================
+   Text Alignment and Direction Utilities
+   ======================================================================== */
+
+/* Force LTR for specific elements that should never flip */
+.ltr-text {
+    direction: ltr;
+    text-align: left;
+}
+
+/* Force RTL for specific elements */
+.rtl-text {
+    direction: rtl;
+    text-align: right;
+}
+
+/* Numbers should always be LTR even in RTL layout */
+[dir="rtl"] .number,
+[dir="rtl"] .numeric,
+html[lang="ar"] .number,
+html[lang="ar"] .numeric,
+html[lang="ar-SA"] .number,
+html[lang="ar-SA"] .numeric {
+    direction: ltr;
+    display: inline-block;
+}
+
+/* ========================================================================
+   Responsive Design - Complete RTL Support
+   ======================================================================== */
+
+@media (max-width: 768px) {
+    /* Vertical Tabs Mobile */
+    .vertical-tabs-container {
+        flex-direction: column;
+    }
+
+    [dir="rtl"] .vertical-tabs-container,
+    html[lang="ar"] .vertical-tabs-container,
+    html[lang="ar-SA"] .vertical-tabs-container {
+        flex-direction: column;
+    }
+
+    .vertical-tabs-nav {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid #dee2e6;
+        max-height: 200px;
+    }
+
+    [dir="rtl"] .vertical-tabs-nav,
+    html[lang="ar"] .vertical-tabs-nav,
+    html[lang="ar-SA"] .vertical-tabs-nav {
+        border-left: none;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    /* Horizontal Tabs Mobile */
+    .horizontal-nav {
+        flex-direction: column;
+        gap: 4px;
+    }
+
+        .horizontal-nav .nav-link {
+            border-radius: 4px;
+            text-align: left;
+        }
+
+    [dir="rtl"] .horizontal-nav .nav-link,
+    html[lang="ar"] .horizontal-nav .nav-link,
+    html[lang="ar-SA"] .horizontal-nav .nav-link {
+        text-align: right;
+    }
+
+    .horizontal-nav .nav-link.active {
+        border: 1px solid #dee2e6;
+        border-left: 3px solid #341F97;
+        border-radius: 4px;
+    }
+
+    [dir="rtl"] .horizontal-nav .nav-link.active,
+    html[lang="ar"] .horizontal-nav .nav-link.active,
+    html[lang="ar-SA"] .horizontal-nav .nav-link.active {
+        border-left: 1px solid #dee2e6;
+        border-right: 3px solid #341F97;
+    }
+
+    /* Pagination Mobile */
+    .pagination-container {
+        padding: 0 10px;
+    }
+
+    .pagination {
+        flex-wrap: wrap;
+        gap: 2px;
+    }
+
+        .pagination .page-link {
+            padding: 6px 12px;
+            font-size: 14px;
+        }
+
+    /* Icons Mobile */
+    .btn-with-icon {
+        gap: 6px;
+    }
+}
+
+@media (max-width: 480px) {
+    .horizontal-nav .nav-link {
+        padding: 10px 16px;
+        font-size: 14px;
+    }
+
+    .vertical-tabs-nav {
+        width: 100%;
+    }
+
+    .vertical-nav .nav-link {
+        padding: 10px 16px;
+        font-size: 13px;
+    }
+
+    .pagination .page-link {
+        padding: 4px 8px;
+        font-size: 13px;
+    }
+}
+
+/* ========================================================================
+   Print Styles
+   ======================================================================== */
+
+@media print {
+    .custom-tabs-system {
+        border: 1px solid #000;
+        box-shadow: none;
+    }
+
+    .horizontal-nav .nav-link {
+        background: #f0f0f0 !important;
+        color: #000 !important;
+        border: 1px solid #000 !important;
+    }
+
+        .horizontal-nav .nav-link.active {
+            background: #fff !important;
+            border: 2px solid #000 !important;
+        }
+
+    .vertical-nav .nav-link.active {
+        background: #f0f0f0 !important;
+        color: #000 !important;
+        border-color: #000 !important;
+    }
+
+    .pagination {
+        display: none;
+    }
+}
+
+/* ========================================================================
+   Accessibility Improvements
+   ======================================================================== */
+
+/* Focus styles for better accessibility */
+.nav-link:focus,
+.page-link:focus {
+    outline: 2px solid #341F97;
+    outline-offset: 2px;
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+    .horizontal-nav .nav-link.active {
+        border-top: 4px solid #000;
+    }
+
+    .vertical-nav .nav-link.active {
+        border-left: 4px solid #000;
+    }
+
+    [dir="rtl"] .vertical-nav .nav-link.active,
+    html[lang="ar"] .vertical-nav .nav-link.active,
+    html[lang="ar-SA"] .vertical-nav .nav-link.active {
+        border-right: 4px solid #000;
+    }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+    .nav-link,
+    .page-link,
+    .icon-previous,
+    .icon-next,
+    .fa-chevron-left,
+    .fa-chevron-right {
+        transition: none;
+    }
+}
+
+/* ========================================================================
+   Utility Classes for Manual Control
+   ======================================================================== */
+
+/* Manual LTR override */
+.force-ltr {
+    direction: ltr !important;
+    text-align: left !important;
+}
+
+    .force-ltr .horizontal-nav {
+        flex-direction: row !important;
+    }
+
+    .force-ltr .vertical-tabs-container {
+        flex-direction: row !important;
+    }
+
+    .force-ltr .pagination {
+        flex-direction: row !important;
+    }
+
+/* Manual RTL override */
+.force-rtl {
+    direction: rtl !important;
+    text-align: right !important;
+}
+
+    .force-rtl .horizontal-nav {
+        flex-direction: row-reverse !important;
+    }
+
+    .force-rtl .vertical-tabs-container {
+        flex-direction: row-reverse !important;
+    }
+
+    .force-rtl .pagination {
+        flex-direction: row-reverse !important;
+    }

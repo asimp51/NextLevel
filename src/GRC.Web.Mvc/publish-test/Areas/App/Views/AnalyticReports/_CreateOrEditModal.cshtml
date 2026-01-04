@@ -1,0 +1,93 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.AnalyticReports
+@model CreateOrEditAnalyticReportModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditAnalyticReport")) : L("CreateNewAnalyticReport")))
+
+<div class="modal-body">
+        <div id="AnalyticReportInformationsTab">
+            <form name="AnalyticReportInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.AnalyticReport.Id" />
+                }
+
+                <div class="form-group">
+                    <label class="form-label" for="AnalyticReport_ReportName">@L("ReportName")</label>
+                    <input class="form-control" id="AnalyticReport_ReportName" value="@Model.AnalyticReport.ReportName" type="text" name="reportName" />
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="userId">@L("Responsibility")</label>
+                    @Html.DropDownList("userId", new SelectList(Model.AnalyticReportUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.AnalyticReport.UserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control select2-employee" })
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="organizationUnitId">@L("Department")</label>
+                    @Html.DropDownList("organizationUnitId", new SelectList(Model.AnalyticReportOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.AnalyticReport.OrganizationUnitId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control" })
+                </div>
+
+
+
+                @*<div class="form-group">
+            <label for="AnalyticReport_ReportName">@L("ReportName")</label>
+            <input class="form-control" id="AnalyticReport_ReportName" value="@Model.AnalyticReport.ReportName" type="text" name="reportName" />
+        </div>*@
+
+                <div class="form-group">
+                    <label class="form-label" for="AnalyticReport_StartPeriod">@L("StartPeriod")</label>
+                    <input class="form-control date-picker" id="AnalyticReport_StartPeriod" value="@Model.AnalyticReport.StartPeriod" type="text" name="startPeriod" />
+                </div>
+                <div class="form-group">
+                    <select id="Category" class="dual-listbox" multiple
+                            data-available-title="Categories"
+                            data-selected-title="Report Categories"
+                            data-add="<i class='flaticon2-next'></i>"
+                            data-remove="<i class='flaticon2-back'></i>"
+                            data-add-all="<i class='flaticon2-fast-next'></i>"
+                            data-remove-all="<i class='flaticon2-fast-back'></i>">
+                        @foreach (var flag in Model.AnayticsCategory.Items)
+                        {
+                            @if (Model.IsEditMode)
+                            {
+                                if (Model.SelectedAnayticsCategory.Items.Where(c => c.Id == flag.Id).Count() > 0)
+                                {
+                                    <option value="@flag.Id" selected="@flag.Id.ToString().ToLower()">@flag.DisplayName</option>
+                                }
+                                else
+                                {
+                                    <option value="@flag.Id">@flag.DisplayName</option>
+
+                                }
+
+                            }
+                            else
+                            {
+                                <option value="@flag.Id">@flag.DisplayName</option>
+                            }
+                        }
+                    </select>
+
+
+
+                </div>
+                <input class="form-control m-input datepicker"  id="AnalyticReport_From" type="hidden" name="from" value="@Model.AnalyticReport.From" />
+                <input class="form-control m-input datepicker" id="AnalyticReport_To" type="hidden" name="to" value="@Model.AnalyticReport.To" />
+
+                @*<div class="form-group">
+            <label for="AnalyticReport_From">@L("From")</label>
+        </div>
+
+
+        <div class="form-group">
+            <label for="AnalyticReport_To">@L("To")</label>
+        </div>*@
+
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

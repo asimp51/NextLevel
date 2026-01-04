@@ -1,0 +1,163 @@
+﻿@using GRC.Web.Areas.App.Models.SkillSetTrainings
+@using Abp.Timing
+@using Abp.Configuration
+@using Abp.Extensions
+@using System.Globalization
+@using GRC.Web.Areas.App.Views.SkillSets.Components.SkillSetTraining
+
+@using GRC.Common.Dtos
+@model SkillSetTrainingViewModel
+@{
+
+
+    int? Id = ViewBag.Id;
+}
+
+
+
+    <div id="kt_repeater_1">
+
+        <div data-repeater-list="Repeated" class="repeat">
+
+            <label class="form-label" for="MeetingAgenda_MeetingAgenda">@L("IdentifyTrainings")</label>
+
+            @if (Model.SkillSetTrainings.Count() > 0)
+
+            {
+
+            @foreach (var itm in Model.SkillSetTrainings)
+            {
+              
+                <div data-repeater-item="">
+                    <input type="hidden" id="SkillSetTrainigId" name="SkillSetTrainigId" value="@itm.Id" />
+                    <div class="form-row">
+                        <div class="col-md-7 mb-3">
+                            <div class="form-group">
+
+                                @Html.DropDownList("trainingId", new SelectList(Model.TrainingList, "Id", "DisplayName", itm.TrainingId.ToString()), @L("SelectPlease"), new { @class = "form-control" })
+
+                            </div>
+                        </div>
+                        @*    <div class="col-md-4 mb-3">
+                            <div class="form-group">
+
+                                <input class="form-control m-input date-picker" id="Risk_NextReviewDate" type="text" name="expiryDate" value="@itm.ExpiryDate" />
+
+                            </div>
+                            </div> *@
+
+                        <div class="col-md-4 mt-2">
+
+                            @*  <div class="custom-control custom-switch">
+                                <input id="IsRequired" class="custom-control-input" value="false" type="checkbox" name="isRequired" @Html.Raw(itm.IsRequired ? "checked=\"checked\"" : "")>
+
+                                <label class="custom-control-label" for="AgendaMinute_AssignTask">@L("IsRequired")</label>
+                            </div> *@
+                            <div class="frame-wrap">
+                                <div class="form-check-inline ml-auto">
+                                    <div class="custom-control custom-radio">
+                                        <input type="radio" id="customRadio3@(itm.Id)" value="1" data-Id="@itm.Id" name="isRequired" class="custom-control-input" @Html.Raw(itm.IsRequired ==1 ? "checked=\"checked\"" : "")>
+                                        <label class="custom-control-label" for="customRadio3@(itm.Id)">@L("Mandatory")</label>
+                                    </div>
+                                </div>
+                                <div class="form-check-inline">
+                                    <div class="custom-control custom-radio">
+                                        <input type="radio" id="customRadio4@(itm.Id)" value="2" data-Id="@itm.Id" name="isRequired" class="custom-control-input" @Html.Raw(itm.IsRequired ==2 ? "checked=\"checked\"" : "")>
+                                        <label class="custom-control-label" for="customRadio4@(itm.Id)">@L("Optional")</label>
+
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="col-md-1 mb-3">
+                            <div class="form-group">
+
+                                <div data-repeater-delete="" id="@itm.Id" class="btn btn-md btn-icon waves-effect waves-themed appId" style="color: #F64E60 ">
+                                    <i class="fas fa-trash-alt"></i>
+                                </div>
+
+
+                            </div>
+                        </div>
+
+
+
+                    </div>
+                </div>
+
+            
+        }
+            }
+            else
+            {
+            <div data-repeater-item="">
+                <input type="hidden" id="SkillSetTrainigId" name="SkillSetTrainigId" value="" />
+                <div class="form-row">
+                    <div class="col-md-7 mb-3">
+                        <div class="form-group">
+
+                            @Html.DropDownList("trainingId", new SelectList(Model.TrainingList, "Id", "DisplayName", ""), @L("SelectPlease"), new { @class = "form-control" })
+
+                        </div>
+                    </div>
+                   @*  <div class="col-md-4 mb-3">
+                        <div class="form-group">
+
+                            <input class="form-control m-input date-picker" id="Risk_NextReviewDate" type="text" name="expiryDate" value="" />
+
+                        </div>
+                    </div> *@
+
+                    <div class="col-md-4 mt-2">
+
+                       @*  <div class="custom-control custom-switch">
+                            <input id="IsRequired" class="custom-control-input" value="false" type="checkbox" name="isRequired" >
+
+                            <label class="custom-control-label" for="AgendaMinute_AssignTask">Is Required</label>
+                        </div> *@
+                        <div class="frame-wrap">
+                            <div class="form-check-inline ml-auto">
+                                <div class="custom-control custom-radio">
+                                    <input type="radio" id="customRadio3" value="1" name="isRequired" class="custom-control-input">
+                                    <label class="custom-control-label" for="customRadio3">@L("Mandatory")</label>
+                                </div>
+                            </div>
+                            <div class="form-check-inline">
+                                <div class="custom-control custom-radio">
+                                    <input type="radio" id="customRadio4" value="2" name="isRequired" class="custom-control-input">
+                                    <label class="custom-control-label" for="customRadio4">@L("Optional")</label>
+
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="col-md-1 mb-3">
+                        <div class="form-group">
+
+                            <div data-repeater-delete="" id="" class="btn btn-md btn-icon waves-effect waves-themed appId" style="color: #F64E60 ">
+                                <i class="fas fa-trash-alt"></i>
+                            </div>
+
+
+                        </div>
+                    </div>
+
+
+
+                </div>
+            </div>
+        }
+        </div>
+
+        <div class="row">
+            <div class="col-lg-4">
+                <div data-repeater-create="" class="deletebutton btn btn-sm btn-primary">
+                    <i class="la la-plus"></i>@L("AddTraining")
+                </div>
+            </div>
+           
+        </div>
+
+    </div>

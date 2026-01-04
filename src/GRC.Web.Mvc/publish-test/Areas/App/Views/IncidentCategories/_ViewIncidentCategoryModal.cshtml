@@ -1,0 +1,40 @@
+﻿
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.IncidentCategories
+@model IncidentCategoryViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("Details")))
+
+<div class="modal-body">
+    <div id="IncidentCategoryInformationsTab">
+        
+        <div class="row">
+            <div class="col-6 mb-3">
+                <h6>@L("CategoryName") :</h6>
+                @Model.IncidentCategory.CategoryName
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("Fonticon") :</h6>
+                @Model.IncidentCategory.Fonticon
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("IsShow") :</h6>
+                @Model.IncidentCategory.IsShow
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("Favorite") :</h6>
+                @Model.IncidentCategory.Favorite
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("LinkedImage") :</h6>
+                @Model.IncidentCategory.LinkedImage
+            </div>
+
+
+        </div>
+
+    </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+

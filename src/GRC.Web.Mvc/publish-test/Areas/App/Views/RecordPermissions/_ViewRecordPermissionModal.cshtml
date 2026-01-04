@@ -1,0 +1,60 @@
+﻿
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.RecordPermissions
+@model RecordPermissionViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("Details")))
+
+<div class="modal-body">
+    <div id="RecordPermissionInformationsTab">
+        
+        <div class="row">
+            <div class="col-6 mb-3">
+                <h6>@L("RecordId") :</h6>
+                @Model.RecordPermission.RecordId
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("ModuleId") :</h6>
+                @Model.RecordPermission.ModuleId
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("View") :</h6>
+                @Model.RecordPermission.View
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("Edit") :</h6>
+                @Model.RecordPermission.Edit
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("Create") :</h6>
+                @Model.RecordPermission.Create
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("Delete") :</h6>
+                @Model.RecordPermission.Delete
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("NotifiedUsers") :</h6>
+                @Model.RecordPermission.NotifiedUsers
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("Filled") :</h6>
+                @Model.RecordPermission.Filled
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("Edited") :</h6>
+                @Model.RecordPermission.Edited
+            </div>
+
+            <div class="col-6 mb-3">
+                <h6>(@L("User")) @L("Name") :</h6>
+                @Model.UserName
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+

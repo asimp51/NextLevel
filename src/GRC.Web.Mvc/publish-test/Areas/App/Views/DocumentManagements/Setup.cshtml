@@ -1,0 +1,148 @@
+﻿@using GRC.Authorization
+@using GRC.InternalAudit.Dtos
+@using GRC.Web.Areas.App.Startup
+@using Abp.Application.Services.Dto
+@using GRC.Status
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.DocumentManagementsSetup;
+}
+@section Scripts
+{
+
+    <script abp-src="/view-resources/Areas/App/Views/DocumentManagements/Setup.js" asp-append-version="true"></script>
+
+}
+
+
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fal fa-wrench"></i>@L("Setup") @*<span class="fw-300">@L("ItStartsWithUs")</span>*@
+    </h1>
+   
+</div>
+<div class="row border">
+    <div class="col-lg-12">
+          
+            
+                    <ul class="nav nav-tabs mt-3" role="tablist">
+                        <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#tab_direction-1" role="tab" aria-selected="true">@L("DocumentTypes")</a></li>
+                        <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-2" role="tab" aria-selected="false">@L("DocumentCategories")</a></li>
+                        @*<li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-3" role="tab" aria-selected="false">Time</a></li>*@
+                    </ul>
+                    <div class="tab-content p-3">
+                        <div class="tab-pane fade active show" id="tab_direction-1" role="tabpanel">
+                            <div id="panel-1" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+                               
+                                <div class="panel-container show">
+                                    <div class="panel-content">
+                                        <div class="form-group row">
+                                            <div class="col-md-4">
+                                                <div class="input-group">
+                                                    <input type="text" id="DocumentTypesTableFilter" class="form-control form-control-sm m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
+                                                    <div class="input-group-btn">
+                                                        <button id="GetDocumentTypesButton" class="btn btn-sm btn-primary" type="submit">
+                                                            <i class="fa fa-search"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                        <!-- datatable start -->
+                                        <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
+                                           
+                                            <div class="col-md-3">
+                                                <div class="form-group">
+                                                    <label for="DocumentTypeNameFilterId">@L("DocumentTypeName")</label>
+                                                    <input type="text" class="form-control form-control-sm" name="documentTypeNameFilter" id="DocumentTypeNameFilterId">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row mb-4">
+                                            <div class="col-lg-12">
+                                                <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                                                <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                                            </div>
+                                        </div>
+                                        @if (IsGranted(AppPermissions.Pages_DocumentTypes_Create))
+                                        {
+                                            <button style="float:left" id="CreateNewDocumentTypesButton" class="btn btn-primary btn-sm mr-3"><i class="fa fa-plus"></i> @L("CreateNewDocumentType")</button>
+                                        }
+                                        <table id="DocumentTypesTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
+                                            <thead>
+                                                <tr>
+
+                                                    <th>@L("DocumentTypeName")</th>
+                                                    <th>@L("Actions")</th>
+                                                </tr>
+                                            </thead>
+                                        </table>
+
+                                        <!-- datatable end -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tab-pane fade" id="tab_direction-2" role="tabpanel">
+                            <div id="panel-2" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+              
+                                <div class="panel-container show">
+                                    <div class="panel-content">
+                                        <div class="form-group row">
+                                            <div class="col-md-3">
+                                                <div class="input-group">
+                                                    <input type="text" id="DocumentCategoriesTableFilter" class="form-control form-control-sm m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
+                                                    <div class="input-group-btn">
+                                                        <button id="GetDocumentCategoriesButton" class="btn btn-sm btn-primary" type="submit">
+                                                            <i class="fa fa-search"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                        <!-- datatable start -->
+                                        <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
+
+
+                                            <div class="col-md-3">
+                                                <div class="form-group">
+                                                    <label for="DocumentCategoryNameFilterId">@L("DocumentCategoryName")</label>
+                                                    <input type="text" class="form-control form-control-sm" name="documentCategoryNameFilter" id="DocumentCategoryNameFilterId">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row mb-4">
+                                            <div class="col-xl-12">
+                                                <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                                                <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                                            </div>
+                                        </div>
+                                        @if (IsGranted(AppPermissions.Pages_DocumentCategories_Create))
+                                        {
+                                            <button style="float:left" id="CreateNewDocumentCategoriesButton" class="btn btn-primary btn-sm mr-3"><i class="fa fa-plus"></i> @L("CreateNewDocumentCategory")</button>
+                                        }
+                                        <table id="DocumentCategoriesTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
+                                            <thead>
+                                                <tr>
+
+                                                    <th>@L("DocumentCategoryName")</th>
+                                                    <th>@L("Actions")</th>
+                                                </tr>
+                                            </thead>
+                                        </table>
+
+                                        <!-- datatable end -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        @*<div class="tab-pane fade" id="tab_direction-3" role="tabpanel">
+                                Etsy mixtape wayfarers, ethical wes anderson tofu before they sold out mcsweeney's organic lomo retro fanny pack lo-fi farm-to-table readymade. Messenger bag gentrify pitchfork tattooed craft beer, iphone skateboard locavore carles etsy salvia banksy hoodie helvetica. DIY synth PBR banksy irony. Leggings gentrify squid 8-bit cred pitchfork.
+                            </div>*@
+                    </div>
+               
+
+    </div>
+</div>

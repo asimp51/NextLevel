@@ -1,0 +1,282 @@
+﻿@using GRC.Inspection.Dtos
+@model List<IncidentFileDto>
+
+<div class="incident-document-vault">
+    <!-- View Toggle Only -->
+    <div class="d-flex justify-content-end align-items-center mb-3">
+        <div class="view-options">
+            <div class="btn-group btn-group-sm" role="group">
+                <button type="button" class="btn btn-outline-secondary active" id="incidentGridView">
+                    <i class="fas fa-th"></i>
+                </button>
+                <button type="button" class="btn btn-outline-secondary" id="incidentListView">
+                    <i class="fas fa-list"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Documents Container -->
+    <div id="incidentDocumentsContainer" class="incident-documents-grid">
+        <div class="container-fluid">
+            <ul class="file-list" id="fileList">
+        @if (Model.Count > 0)
+        {
+            @foreach (var itm in Model)
+            {
+                string fileIcon = "";
+                string fileIconColor = "";
+                bool isImage = false;
+                
+                switch (itm.FileExtension.ToLower())
+                {
+                    case ".pdf":
+                        fileIcon = "fas fa-file-pdf";
+                        fileIconColor = "text-danger";
+                        break;
+                    case ".doc":
+                    case ".docx":
+                        fileIcon = "fas fa-file-word";
+                        fileIconColor = "text-primary";
+                        break;
+                    case ".xls":
+                    case ".xlsx":
+                        fileIcon = "fas fa-file-excel";
+                        fileIconColor = "text-success";
+                        break;
+                    case ".ppt":
+                    case ".pptx":
+                        fileIcon = "fas fa-file-powerpoint";
+                        fileIconColor = "text-warning";
+                        break;
+                    case ".txt":
+                        fileIcon = "fas fa-file-alt";
+                        fileIconColor = "text-muted";
+                        break;
+                    case ".zip":
+                    case ".rar":
+                        fileIcon = "fas fa-file-archive";
+                        fileIconColor = "text-info";
+                        break;
+                    case ".jpg":
+                    case ".jpeg":
+                    case ".png":
+                    case ".gif":
+                    case ".bmp":
+                    case ".webp":
+                        isImage = true;
+                        break;
+                    default:
+                        fileIcon = "fas fa-file";
+                        fileIconColor = "text-secondary";
+                        break;
+                }
+
+                <li class="file-item">
+                    <div class="dropdown">
+                        <a href="#" class="dropdown-toggle btn btn-xs btn-icon rounded-circle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <i class="fal fa-ellipsis-v"></i>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-right">
+                                    <a href="@Url.Action("ViewFile", "Incidents", new { url = @itm.URL, ext = @itm.FileExtension })" target="_blank" title="@itm.FileName" class="dropdown-item btn download"><i class="fas fa-eye mr-2"></i>@L("View")</a>
+                                    <a class="dropdown-item" href="@itm.URL" download><i class="fal fa-download mr-2"></i>@L("Download")</a>
+                            <div class="dropdown-divider"></div>
+                                    <a href="#" id="@itm.URL" class="dropdown-item text-danger delFile"><i class="fas fa-trash-alt mr-2"></i>@L("Delete")</a>
+                        </div>
+                    </div>
+                    <div class="file-preview">
+                        @if (isImage)
+                        {
+                            <img src="@itm.URL" class="preview-img" alt="@itm.FileName" />
+                        }
+                        else
+                        {
+                            <i class="@fileIcon @fileIconColor"></i>
+                        }
+                    </div>
+                    <span class="file-name" title="@itm.FileName">
+                        @(itm.FileName.Length > 20 ? itm.FileName.Substring(0, 17) + "..." : itm.FileName)
+                    </span>
+                </li>
+            }
+        }
+            </ul>
+        </div>
+    </div>
+
+    <!-- Empty State -->
+    @if (Model.Count == 0)
+    {
+        <div id="incidentEmptyState" class="text-center py-4">
+            <i class="fas fa-folder-open fa-3x text-muted mb-3"></i>
+            <h6 class="text-muted">@L("NoDocumentsFound")</h6>
+            <p class="text-muted">@L("UploadFirstDocument")</p>
+        </div>
+    }
+</div>
+
+<style>
+    .incident-document-vault {
+        padding: 15px;
+    }
+
+    .incident-documents-grid .file-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 15px;
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    @@media (max-width: 768px) {
+        .incident-documents-grid .file-list {
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .incident-documents-grid .file-list {
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 8px;
+        }
+    }
+
+    .incident-documents-list .file-list {
+        display: block;
+    }
+
+    .incident-documents-list .file-item {
+        display: flex;
+        align-items: center;
+        padding: 10px;
+        margin-bottom: 10px;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        text-align: left;
+    }
+
+    .incident-documents-list .file-preview {
+        width: 40px;
+        height: 40px;
+        margin-right: 15px;
+        margin-bottom: 0;
+        flex-shrink: 0;
+    }
+
+    .incident-documents-list .file-preview i {
+        font-size: 24px !important;
+    }
+
+    .incident-documents-list .preview-img {
+        width: 40px;
+        height: 40px;
+        object-fit: cover;
+    }
+
+    .incident-documents-list .file-name {
+        flex: 1;
+        white-space: normal;
+        overflow: visible;
+        text-overflow: initial;
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    .incident-documents-list .dropdown {
+        position: relative;
+        top: auto;
+        right: auto;
+        margin-left: 10px;
+    }
+
+    .incident-documents-list .dropdown-toggle.btn-icon {
+        opacity: 1;
+    }
+
+    .view-options .btn {
+        padding: 0.25rem 0.5rem;
+    }
+
+    .view-options .btn i {
+        font-size: 12px;
+    }
+
+    /* Keep existing grid styles */
+    .file-item {
+        position: relative;
+        background: #fff;
+        border-radius: 6px;
+        padding: 15px;
+        text-align: center;
+        box-shadow: 0 1px 15px 1px rgba(69,65,78,.08);
+        transition: all 0.3s ease;
+        border: 1px solid #f0f0f0;
+    }
+
+    .file-item:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 20px rgba(0,0,0,.1);
+    }
+
+    .file-preview {
+        height: 120px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f8f9fa;
+        border-radius: 4px;
+        margin-bottom: 10px;
+    }
+
+    .file-preview i {
+        font-size: 40px;
+        color: #5d78ff;
+    }
+
+    .preview-img {
+        max-width: 100%;
+        max-height: 120px;
+        border-radius: 4px;
+        object-fit: cover;
+    }
+
+    .file-name {
+        font-size: 14px;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: #575962;
+    }
+
+    .file-item .dropdown {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        z-index: 10;
+    }
+
+    .dropdown-toggle.btn-icon {
+        width: 26px;
+        height: 26px;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        background: rgba(255,255,255,0.8);
+        border: 1px solid #dee2e6;
+    }
+
+    .file-item:hover .dropdown-toggle.btn-icon {
+        opacity: 1;
+    }
+
+    .dropdown-menu {
+        min-width: 150px;
+    }
+</style>
+

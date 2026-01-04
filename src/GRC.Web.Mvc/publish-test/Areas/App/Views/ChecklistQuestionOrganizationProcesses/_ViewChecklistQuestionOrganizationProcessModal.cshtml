@@ -1,0 +1,28 @@
+﻿
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.ChecklistQuestionOrganizationProcesses
+@model ChecklistQuestionOrganizationProcessViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("Details")))
+
+<div class="modal-body">
+    <div id="ChecklistQuestionOrganizationProcessInformationsTab">
+        
+        <div class="row">
+            <div class="col-6 mb-3">
+                <h6>@L("ChecklistQuestionId") :</h6>
+                @Model.ChecklistQuestionOrganizationProcess.ChecklistQuestionId
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("OrganizationProcessId") :</h6>
+                @Model.ChecklistQuestionOrganizationProcess.OrganizationProcessId
+            </div>
+
+
+        </div>
+
+    </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+

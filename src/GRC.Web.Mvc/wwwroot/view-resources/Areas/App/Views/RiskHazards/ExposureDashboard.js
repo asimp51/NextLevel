@@ -1,10 +1,32 @@
 (function () {
     $(function () {
+        // Initialize Risk Type Exposure Detail Modal
+        var _riskTypeExposureModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/RiskHazards/RiskTypeExposureDetailModal',
+            modalClass: 'RiskTypeExposureDetailModal',
+            modalSize: 'modal-xl'
+        });
+
         var _$exposureDashboard = {
             init: function () {
                 this.initializeTooltips();
                 this.initializeTableSorting();
                 this.colorCodeProgressBars();
+                this.initializeDetailButtons();
+            },
+
+            initializeDetailButtons: function () {
+                // Handle View Details button clicks
+                $('.btn-view-risk-details').off('click').on('click', function (e) {
+                    e.preventDefault();
+                    var categoryId = $(this).data('category-id');
+                    var categoryName = $(this).data('category-name');
+
+                    _riskTypeExposureModal.open({
+                        riskTypeId: categoryId,
+                        riskTypeName: categoryName
+                    });
+                });
             },
 
             initializeTooltips: function () {

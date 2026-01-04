@@ -158,6 +158,14 @@ namespace GRC.RiskManagement
 		/// <returns>CategoryExposureDto with aggregated metrics</returns>
 		Task<CategoryExposureDto> GetCategoryExposureAsync(int riskTypeId);
 
+		/// <summary>
+		/// Get detailed risk exposure for a specific risk type
+		/// Returns individual risks filtered by RiskType with calculated exposure metrics
+		/// </summary>
+		/// <param name="riskTypeId">RiskType ID to filter by</param>
+		/// <returns>List of RiskExposureDetailDto with individual risk metrics</returns>
+		Task<List<RiskExposureDetailDto>> GetRiskExposureDetailByRiskTypeAsync(int riskTypeId);
+
 		#endregion
 
 	}

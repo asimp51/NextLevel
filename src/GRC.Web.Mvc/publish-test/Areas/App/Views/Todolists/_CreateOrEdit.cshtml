@@ -1,0 +1,113 @@
+﻿@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.Todolists
+@using GRC.Web.Areas.App.Startup
+@model CreateOrEditTodolistViewModel
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.Todolists;
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/Todolists/CreateOrEdit.js" asp-append-version="true"></script>
+}
+
+
+<div class="row">
+    <div class="col-lg-12">
+        <div id="panel-1" class="">
+
+            <div class="panel-container show">
+                <div class="panel-content">
+                    <form id="TodolistInformationsForm" name="TodolistInformationsForm" role="form" novalidate class="form-validation" enctype="multipart/form-data" method="post" action="~/App/AgendaTasks/AddTasks">
+
+                        @if (Model.IsEditMode)
+                        {
+                            <input type="hidden" name="Id" value="@Model.Todolist.Id" />
+
+                        }
+                        <input type="hidden" name="ParentId" value="@Model.Todolist.MasterRecordId" />
+                        <input type="hidden" name="MasterRecordId" value="@Model.Todolist.MasterRecordId" />
+                        <input type="hidden" id="ModuleId" value="@Model.Todolist.ModuleId" name="ModuleId" />
+                        <div class="panel-content">
+                            <div class="form-row">
+
+                                <div class="col-md-12 mb-3">
+                                    <label for="Todolist_Title">@L("Task")*</label>
+                                    <input class="form-control" id="Todolist_Title" value="@Model.Todolist.Title" type="text" name="title" required />
+                                    <div class="valid-feedback">
+                                        @L("Looksgood")
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-row">
+
+                                <div class="col-md-12 mb-3">
+                                    <label class="form-label" for="ManagementReview_MeetingType">@L("Description")</label>
+                                    <textarea class="form-control" id="AgendaTask_TaskDetail" value="@Model.Todolist.Description" type="text" name="description">@Model.Todolist.Description</textarea>
+
+
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label" for="ManagementReview_Department">@L("DueDate")<span class="text-danger">*</span></label>
+                                    <div class="input-group">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text fs-xl">
+                                                <i class="fal fa-calendar"></i>
+                                            </span>
+                                        </div>
+                                        <input class="form-control m-input date-picker" id="AgendaTask_TargetDate" type="text" name="dueDate" value="@(Model.Todolist.DueDate != null  ? Model.Todolist.DueDate.Value.ToString("dd'/'MM'/'yyyy") : "")" />
+
+                                    </div>
+
+                                    @*, @required = "required",@disabled = @Model.IsEditMode ? "disabled" : ""*@
+                                    <div class="invalid-feedback">
+                                        @L("PleaseprovideaDepartment")
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label" for="ManagementReview_StartTime">@L("AssignedTo")</label>
+                                    @Html.DropDownList("assignedTo", new SelectList(Model.TodolistUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.Todolist.AssignedTo.ToString() : "")), @L("SelectAUser"), new { @class = "form-control select2-employee", @required = "required" })
+                                </div>
+
+                            </div>
+
+                            <div class="form-row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label" for="ManagementReview_StartTime">@L("TaskStatus")</label>
+                                    @Html.DropDownList("status", new SelectList(Model.TaskStatus, "Value", "Text", (Model.IsEditMode ? Model.Todolist.Status.ToString() : "")), new { @class = "form-control status-input", @required = "required" })
+
+
+
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label" for="ManagementReview_MeetingLocation">@L("TaskPriority")</label>
+                                    @Html.DropDownList("priority", new SelectList(Model.TaskPriority, "Value", "Text", (Model.IsEditMode ? Model.Todolist.Priority.ToString() : "")), new { @class = "form-control priority-input", @required = "required" })
+
+
+                                </div>
+
+                            </div>
+
+                            @*<div class="form-row">
+                <div class="col-md-12 mb-3">
+                    <label class="form-label" for="AgendaTask_FilePath">@L("Attachment")</label>
+                    <div class="custom-file">
+                        <input class="custom-file-input" id="AgendaTask_FilePath" value="@Model.AgendaTask.FilePath" type="file" name="FilePath" />
+                        <label class="custom-file-label" for="customFile">Choose file</label>
+                    </div>
+
+
+                </div>
+            </div>*@
+
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

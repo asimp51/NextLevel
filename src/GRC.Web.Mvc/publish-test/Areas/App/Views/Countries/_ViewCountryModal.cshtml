@@ -1,0 +1,44 @@
+﻿
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.Countries
+@model CountryViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("Details")))
+
+<div class="modal-body">
+    <div id="CountryInformationsTab">
+        
+        <div class="row">
+            <div class="col-6 mb-3">
+                <h6>@L("name") :</h6>
+                @Model.Country.name
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("code") :</h6>
+                @Model.Country.code
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("dial_code") :</h6>
+                @Model.Country.dial_code
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("currency_name") :</h6>
+                @Model.Country.currency_name
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("currency_symbol") :</h6>
+                @Model.Country.currency_symbol
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("currency_code") :</h6>
+                @Model.Country.currency_code
+            </div>
+
+
+        </div>
+
+    </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+

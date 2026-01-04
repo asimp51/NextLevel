@@ -1,0 +1,40 @@
+﻿
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.HSECategories
+@model HSECategoryViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("Details")))
+
+<div class="modal-body">
+    <div id="HSECategoryInformationsTab">
+        
+        <div class="row">
+            <div class="col-6 mb-3">
+                <h6>@L("Name") :</h6>
+                @Model.HSECategory.Name
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("Type") :</h6>
+                @Model.HSECategory.Type
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("Unit") :</h6>
+                @Model.HSECategory.Unit
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("Fonticon") :</h6>
+                @Model.HSECategory.Fonticon
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("IsShow") :</h6>
+                @Model.HSECategory.IsShow
+            </div>
+
+
+        </div>
+
+    </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+

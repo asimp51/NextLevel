@@ -1,0 +1,36 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.ProjectTags
+@model CreateOrEditProjectTagModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditProjectTag")) : L("CreateNewProjectTag")))
+
+<div class="modal-body">
+        <div id="ProjectTagInformationsTab">
+            <form name="ProjectTagInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.ProjectTag.Id" />
+                }
+
+				            
+						<div class="form-group">
+							<label for="projectId">@L("Project")</label>
+							@Html.DropDownList("projectId", new SelectList(Model.ProjectTagProjectList,"Id","DisplayName", (Model.IsEditMode ? Model.ProjectTag.ProjectId.ToString() : "")),@L("SelectAProject"), new { @class = "form-control"   })
+						</div>
+
+
+				
+								<div class="form-group">
+									<label for="ProjectTag_Tag">@L("Tag")</label>
+									<input class="form-control" id="ProjectTag_Tag" value="@Model.ProjectTag.Tag" type="text" name="tag"     />
+								</div>
+					
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

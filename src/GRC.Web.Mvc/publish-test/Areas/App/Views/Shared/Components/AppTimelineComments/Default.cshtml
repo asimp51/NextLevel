@@ -1,0 +1,76 @@
+﻿@using GRC.Web.Areas.App.Models.ApplicationCommentses
+@using Abp.Timing
+@using Abp.Configuration
+@using Abp.Extensions
+@using GRC.Common.Dtos
+@model IEnumerable<GetApplicationCommentsForViewDto>
+<script>
+    $("#commnetscounts").html(@Model.Count())
+</script>
+<div class="smart-timeline">
+    <ul class="smart-timeline-list">
+        @if (Model.Count() > 0)
+        {
+            @foreach (var itm in Model)
+            {
+
+                <li>
+                    <div class="smart-timeline-icon">
+                        <img src="img/avatars/sunny.png" width="32" height="32" alt="user">
+                    </div>
+                    <div class="smart-timeline-time">
+                        <small>just now</small>
+                    </div>
+                    <div class="smart-timeline-content">
+                        <p>
+                            <a href="javascript:void(0);"><strong>Trip to Adalaskar</strong></a>
+                        </p>
+                        <p>
+                            Check out my tour to Adalaskar
+                        </p>
+                        <p>
+                            <a href="javascript:void(0);" class="btn btn-xs btn-primary"><i class="fa fa-file"></i> Read the post</a>
+                        </p>
+                        <img src="img/superbox/superbox-thumb-4.jpg" alt="img" width="150">
+
+
+
+                    </div>
+                </li>
+            }
+        }
+
+        @*<li class="text-center">
+                <a href="javascript:void(0)" class="btn btn-sm btn-default"><i class="fa fa-arrow-down text-muted"></i> LOAD MORE</a>
+            </li>*@
+    </ul>
+</div>
+
+<!--<ul>
+    if (Model.Count() > 0)
+    {
+        foreach (var itm in Model)
+        {
+
+            <li class="message">
+                <img height="50" width="50" src="Url.Action("GetProfilePictureByUser", "Profile", new { userId =  })" alt="me" class="online" />
+                <div class="message-text">
+                    <time>
+                        itm.ApplicationComments.CreationTime.ToString("yyyy-MM-dd")
+                    </time>
+                    <a href="javascript:void(0);" class="username">itm.UserName</a>
+                    itm.ApplicationComments.Comment <i class="fa fa-smile-o txt-color-orange"></i>-->
+<!--</div>
+
+    </li>
+}
+<li class="message">
+    <img src="img/avatars/sunny.png" class="online" alt="">
+    <div class="message-text">
+        <time>
+            2014-01-13
+        </time> <a href="javascript:void(0);" class="username">John Doe</a> Haha! Yeah I know what you mean. Thanks for the file Sadi! <i class="fa fa-smile-o txt-color-orange"></i>
+    </div>
+</li>-->
+<!--}
+</ul>-->

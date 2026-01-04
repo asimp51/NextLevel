@@ -1,0 +1,147 @@
+﻿@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.LTAuditCriterias
+@using GRC.Web.Areas.App.Startup
+@model string
+@{
+    string Activity = @ViewBag.Activity;
+    string Hazard = @ViewBag.Hazard;
+        string Rating = @ViewBag.Rating;
+
+}
+
+@* @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("AIGeneratedRiskSummary")))
+ *@
+ 
+ <div class="modal-header">
+     <img src="~/Images/microchip.png" class="mr-3"/>
+    <h3 class="modal-title">
+        <span><b>@Html.Raw(L("AIGeneratedTaskPriority"))</b></span>
+    </h3>
+    
+    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">x</button>
+
+</div>
+ 
+ <style>
+     .cke_bottom {
+        display: none !important
+    }
+
+    .cke_top {
+        display: none !important
+    }
+
+    .text-wrap {
+  position: relative;
+/*   background-color: #eee;
+   padding: 2em;*/
+}
+/* .code-example .copy-icon {
+    align-self: center;
+    cursor: pointer;
+    margin-top: -0.1rem;
+    -webkit-mask-image: url(/static/media/clippy.92fffda….svg);
+    mask-image: url(/static/media/clippy.92fffda….svg);
+} */
+textarea {
+  min-width: 20vw;
+  max-width: 80vw;
+  min-height: 200px;
+  max-height: 80vh;
+  padding: 0.8em 1em;
+  font-size: 1em;
+  
+}
+textarea::-webkit-scrollbar {
+    width: 4px;
+}
+textarea::-webkit-scrollbar-track {
+    background: #f1f1f1; 
+}
+textarea::-webkit-scrollbar-thumb {
+    background: #888; 
+}
+textarea::-webkit-scrollbar-thumb:hover {
+    background: #555; 
+}
+
+.clipboard.icon {
+  position: absolute;
+    top: .3em;
+    right: 1.8em;
+  margin-top: 4px;
+  margin-left: 4px;
+  width: 11px;
+  height: 13px;
+  border: solid 1px #333333;
+  border-top: none;
+  border-radius: 1px; 
+  cursor: pointer;
+}
+.clipboard.icon:before {
+  top: -1px;
+  left: 2px;
+  width: 5px;
+  height: 1px;
+  border: solid 1px #333333;
+  border-radius: 1px; 
+}
+.clipboard.icon:after {
+  width: 3px;
+  height: 1px;
+  background-color: #333333;
+  box-shadow: 8px 0 0 0 #333333; 
+}
+
+.icon:before, .icon:after {
+  content: '';
+  position: absolute;
+  display: block;
+}
+</style>
+<div class="modal-body">
+	
+    <div class="text-wrap mt-2">
+
+        <textarea rows="15" class="form-control" id="Summary" value="@Model" type="text" name="Summary">@Model</textarea>
+         <div id="copyToClipboard-a" class="clipboard icon"></div>
+
+        @*  <div class="input-group-prepend">
+            <span class="input-group-text">Copy</span>
+        </div> *@
+    </div>
+
+</div>
+
+
+
+   
+</div>
+
+ <script>
+       var editor =CKEDITOR.replace("Summary", {removePlugins: 'toolbar', height: 350 });
+
+   document.getElementById('copyToClipboard-a').addEventListener('click', function() {
+  debugger
+  editor.focus();
+editor.once( 'selectionChange', function() {
+    editor.execCommand( 'copy' );
+});
+editor.execCommand( 'selectAll' );
+  // var text = CKEDITOR.instances.Summary.getData();
+  // text.select();
+  // document.execCommand('copy');
+//   const button = document.querySelector("button");
+// const evtSource = new EventSource("sse.php");
+
+// button.onclick = () => {
+//   console.log("Connection closed");
+//   evtSource.close();
+// };
+
+
+})
+  </script>
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")

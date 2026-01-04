@@ -1,0 +1,229 @@
+﻿
+@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.ChecklistDetails
+@using GRC.Web.Areas.App.Startup
+@model CreateOrEditChecklistDetailViewModel
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Application.AuditSetup;
+    string json = ViewBag.Data;
+    string path = ViewBag.FilePath;
+}
+
+@section Scripts
+{
+
+    <script src="~/lib/Convert-HTML-Table-Into-JSON-With-jQuery-Table2Json/js/TableToJson.min.js"></script>
+   @*  <script src="https://jsuites.net/v4/jsuites.js"></script>
+
+
+
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.6.0/dist/jszip.min.js"></script>
+
+    <script src="https://bossanova.uk/jspreadsheet/v3/xlsx.js"></script>
+    <script src="https://demo.gbonnaire.fr/dist/jexcel.print.js"></script> *@
+
+
+
+
+    <script abp-src="/view-resources/Areas/App/Views/ChecklistDetails/CreateOrEdit.js" asp-append-version="true"></script>
+
+}
+@section Styles
+{
+    <style>
+        #checklistTable td[contenteditable="true"] {
+            background-color: #fff;
+            cursor: text;
+            min-height: 30px;
+        }
+        #checklistTable td[contenteditable="true"]:focus {
+            background-color: #fffacd;
+            outline: 2px solid #007bff;
+        }
+        .process-cell {
+            cursor: pointer;
+            min-height: 40px;
+            background-color: #f9f9f9;
+        }
+        .process-cell:hover {
+            background-color: #e9ecef;
+        }
+        .process-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            padding: 5px;
+        }
+        .process-tag {
+            background-color: #007bff;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+        }
+        .clause-cell {
+            cursor: pointer;
+            text-align: center;
+            background-color: #f9f9f9;
+        }
+        .clause-cell:hover {
+            background-color: #e9ecef;
+        }
+        .selected-clause-badge {
+            background-color: #28a745;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+        }
+        .cell-selected {
+            background-color: #cce5ff !important;
+            outline: 2px solid #007bff;
+        }
+        .main-clause-cell, .sub-clause-cell, .question-cell {
+            cursor: cell;
+        }
+        .department-header {
+            position: relative;
+            padding-right: 30px;
+        }
+        [dir="rtl"] .department-header {
+            padding-right: 8px;
+            padding-left: 30px;
+        }
+        .remove-dept-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            left: auto;
+            padding: 2px 6px;
+            font-size: 11px;
+        }
+        [dir="rtl"] .remove-dept-btn {
+            right: auto;
+            left: 5px;
+        }
+        .dept-autocomplete-container {
+            position: relative;
+        }
+        .dept-autocomplete-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #ddd;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .dept-autocomplete-item {
+            padding: 8px;
+            cursor: pointer;
+        }
+        .dept-autocomplete-item:hover {
+            background-color: #f0f0f0;
+        }
+    </style>
+}
+
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fal fa-list"></i>@L("ChecklistMaster")
+        <small>
+            @(Model.IsEditMode ? (L("EditChecklist")) : L("CreateChecklist"))
+        </small>
+    </h1>
+    <a href="\App\InternalAuditSchedules\Setup" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fal fa-arrow-left"></i> @L("Dashboard")</a>
+
+</div>
+<div class="row">
+    <div class="col-md-12 anidiv">
+
+
+        <form name="ChecklistDetailInformationsForm" id="ChecklistDetailInformationsForm" role="form" novalidate class="form-validation">
+            @if (Model.IsEditMode)
+            {
+                <input type="hidden" name="id" value="@Model.ChecklistDetail.Id" />
+            }
+            <input type="hidden" name="jsonstring" value="@json" />
+            <input type="hidden" name="FilePath" value="@path" />
+            <input type="hidden" id="ExistingJsonData" value="@(Model.ChecklistDetail.JsonData ?? "")" />
+
+            <!-- Checklist Name and Description -->
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="ChecklistName">@L("ChecklistName") <span class="text-danger">*</span></label>
+                    <input type="text" name="ChecklistName" id="ChecklistName" class="form-control" value="@(Model.ChecklistDetail.ChecklistName ?? "")" required maxlength="256" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="Description">@L("Description")</label>
+                    <input type="text" name="Description" id="Description" class="form-control" value="@(Model.ChecklistDetail.Description ?? "")" maxlength="500" />
+                </div>
+            </div>
+
+            <div class="frame-wrap">
+
+                <div class="custom-control custom-checkbox custom-control-inline">
+                    <input type="checkbox" name="isProcess" value="true" class="custom-control-input" id="IsProcess">
+                    <label class="custom-control-label" for="IsProcess">@L("ByProcess")</label>
+                </div>
+                <div class="custom-control custom-checkbox custom-control-inline">
+                    <input type="checkbox" name="isClause" class="custom-control-input" value="true" id="IsClause">
+                    <label class="custom-control-label" for="IsClause">@L("ByClause")</label>
+                </div>
+
+            </div>
+
+            <!-- Toolbar -->
+            <div class="toolbar mt-3" style="display: none;" id="tableToolbar">
+                <button type="button" id="addRowBtn" class="btn btn-sm btn-primary">
+                    <i class="fa fa-plus"></i> @L("AddRow")
+                </button>
+                <button type="button" id="addDepartmentBtn" class="btn btn-sm btn-success" style="display: none;">
+                    <i class="fa fa-plus"></i> @L("AddDepartment")
+                </button>
+            </div>
+
+            <!-- Checklist Table -->
+            <div class="table-responsive mt-3" id="checklistTableContainer" style="display: none;">
+                <table id="checklistTable" class="table table-bordered">
+                    <thead>
+                        <tr id="tableHeaderRow">
+                            <th style="width: 60px;">@L("Actions")</th>
+                            <th class="main-clause-header" style="width: 200px;">@L("MainClause")</th>
+                            <th class="sub-clause-header" style="width: 200px;">@L("SubClause")</th>
+                            <th>@L("Questions")</th>
+                            <!-- Select Clause column added dynamically if IsClause checked -->
+                            <!-- Department columns added dynamically if IsProcess checked -->
+                        </tr>
+                    </thead>
+                    <tbody id="checklistTableBody">
+                        <!-- Rows will be added dynamically -->
+                    </tbody>
+                </table>
+            </div>
+
+
+            <footer class="mt-3">
+                <button type="button" id="saveBtn" class="btn btn-primary"><i class="fa fa-save"></i> @L("Save")</button>
+            </footer>
+
+
+
+        </form>
+
+
+    </div>
+</div>
+
+
+
+
+
+
+
+

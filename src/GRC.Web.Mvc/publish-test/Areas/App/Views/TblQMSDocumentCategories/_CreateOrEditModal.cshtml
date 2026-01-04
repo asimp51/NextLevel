@@ -1,0 +1,31 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.TblQMSDocumentCategories
+@model CreateOrEditTblQMSDocumentCategoryModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditTblQMSDocumentCategory")) : L("CreateNewTblQMSDocumentCategory")))
+
+<div class="modal-body">
+        <div id="TblQMSDocumentCategoryInformationsTab">
+            <form name="TblQMSDocumentCategoryInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.TblQMSDocumentCategory.Id" />
+                }
+
+				
+
+				
+								<div class="form-group">
+									<label for="TblQMSDocumentCategory_DocumentCategoryName">@L("DocumentCategoryName")</label>
+									<input class="form-control" id="TblQMSDocumentCategory_DocumentCategoryName" value="@Model.TblQMSDocumentCategory.DocumentCategoryName" type="text" name="documentCategoryName"     />
+								</div>
+					
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

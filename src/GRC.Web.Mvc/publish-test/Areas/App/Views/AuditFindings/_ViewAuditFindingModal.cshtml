@@ -1,0 +1,60 @@
+﻿
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.AuditFindings
+@model AuditFindingViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("Details")))
+
+<div class="modal-body">
+    <div id="AuditFindingInformationsTab">
+        
+        <div class="row">
+            <div class="col-6 mb-3">
+                <h6>@L("Standard") :</h6>
+                @Model.AuditFinding.Standard
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("Requirement") :</h6>
+                @Model.AuditFinding.Requirement
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("Finding") :</h6>
+                @Model.AuditFinding.Finding
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("Evidence") :</h6>
+                @Model.AuditFinding.Evidence
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("FilePath") :</h6>
+                @Model.AuditFinding.FilePath
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("Classification") :</h6>
+                @Model.AuditFinding.Classification
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("InternalAuditPlanId") :</h6>
+                @Model.AuditFinding.InternalAuditPlanId
+            </div>
+
+            <div class="col-6 mb-3">
+                <h6>(@L("ChecklistQuestion")) @L("Question") :</h6>
+                @Model.ChecklistQuestionQuestion
+            </div>
+            <div class="col-6 mb-3">
+                <h6>(@L("OrganizationProcess")) @L("OrganizationProcessName") :</h6>
+                @Model.OrganizationProcessOrganizationProcessName
+            </div>
+            <div class="col-6 mb-3">
+                <h6>(@L("OrganizationUnit")) @L("DisplayName") :</h6>
+                @Model.OrganizationUnitDisplayName
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+

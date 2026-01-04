@@ -1,0 +1,70 @@
+﻿@using GRC.Web.Areas.App.Startup
+@using GRC.Web.Areas.App.Models.AgendaTasks
+@model AgendaTaskViewModel
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.AgendaTasks;
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/AgendaTasks/CreateOrEdit.js" asp-append-version="true"></script>
+}
+<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+
+
+                 <div class="kt-subheader kt-grid__item">
+                  <div class="@(await GetContainerClass())">
+                    <div class="kt-subheader__main">
+                        <h3 class="kt-subheader__title">
+                            <span>@L("Details")</span>
+                        </h3>
+                        <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                        <div class="kt-subheader__breadcrumbs">
+                            <a href="/App/AgendaTasks" class="kt-subheader__breadcrumbs-home"><i class="flaticon2-shelter"></i>&thinsp;@L("AgendaTasks")</a>
+                            <span class="kt-subheader__breadcrumbs-separator"></span>
+                            <a href="javascript:;" class="kt-subheader__breadcrumbs-link kt-subheader__breadcrumbs-link--active">
+                               @L("Details")
+                            </a>
+                        </div>
+                    </div>
+                  </div>
+                </div>
+            
+
+<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
+    <div class="kt-portlet kt-portlet--mobile ">
+        <div class="kt-portlet__body ">
+             <div id="AgendaTaskInformationsTab">        
+                    <div class="row">
+                                    <div class="col-6 mb-3">
+                <h6>@L("TaskStatus") :</h6>
+                @Model.AgendaTask.TaskStatus
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("TaskPriority") :</h6>
+                @Model.AgendaTask.TaskPriority
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("FilePath") :</h6>
+                @Model.AgendaTask.FilePath
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("TaskTitle") :</h6>
+                @Model.AgendaTask.TaskTitle
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("ModuleId") :</h6>
+                @Model.AgendaTask.ModuleId
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("Progress") :</h6>
+                @Model.AgendaTask.Progress
+            </div>
+
+                        
+                    </div>
+                </div>
+			</div>
+        </div>
+    </div>
+  </div>

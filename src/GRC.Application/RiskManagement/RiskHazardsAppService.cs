@@ -1852,10 +1852,16 @@ namespace GRC.RiskManagement
             var heatmap = new List<CategoryExposureDto>();
 
             // Get all active RiskTypes (Categories)
-            var riskTypes = await _lookup_riskTypeRepository.GetAll()
-                .Where(rt => rt.IsActive && rt.IsPublish)
+            var allRiskTypes = await _lookup_riskTypeRepository.GetAll()
+                //.Where(rt => rt.IsActive && rt.IsPublish)
                 .OrderBy(rt => rt.Title)
                 .ToListAsync();
+
+            // Remove duplicates by Title in memory (EF Core can't translate GroupBy with First in SQL)
+            var riskTypes = allRiskTypes
+                .GroupBy(rt => rt.Title)
+                .Select(g => g.First())
+                .ToList();
 
             foreach (var riskType in riskTypes)
             {
@@ -1889,6 +1895,166 @@ namespace GRC.RiskManagement
         }
 
         /// <summary>
+        /// Get detailed risk exposure for a specific risk type
+        /// Returns individual risks filtered by RiskType with calculated exposure metrics
+        /// </summary>
+        public async Task<List<RiskExposureDetailDto>> GetRiskExposureDetailByRiskTypeAsync(int riskTypeId)
+        {
+            var result = new List<RiskExposureDetailDto>();
+
+            // 1. Get all RiskHazards that belong to this RiskType
+            var hazards = await _riskHazardRepository.GetAll()
+                .Include(h => h.RiskActivityFk)
+                    .ThenInclude(a => a.RiskFk)
+                .Include(h => h.RiskActivityFk)
+                    .ThenInclude(a => a.RiskFk.UserFk)
+                .Where(h => h.RiskTypeId == riskTypeId
+                    && h.TenantId == AbpSession.TenantId)
+                .ToListAsync();
+
+            if (!hazards.Any())
+                return result;
+
+            // 2. Get all tasks for these hazards
+            var hazardIds = hazards.Select(h => h.Id).ToList();
+            var allTasks = await _todolistRepository.GetAll()
+                .Where(t => hazardIds.Contains(t.MasterRecordId.Value)
+                    && t.ModuleId == (int)ModuleStatusNames.ChatModuleName.Risk
+                    && t.TenantId == AbpSession.TenantId)
+                .AsNoTracking()
+                .ToListAsync();
+
+            // 3. Group hazards by Risk
+            var groupedByRisk = hazards
+                .Where(h => h.RiskActivityFk != null && h.RiskActivityFk.RiskFk != null)
+                .GroupBy(h => h.RiskActivityFk.RiskId);
+
+            // 4. Calculate metrics for each Risk
+            foreach (var riskGroup in groupedByRisk)
+            {
+                var risk = riskGroup.First().RiskActivityFk.RiskFk;
+                var riskHazards = riskGroup.ToList();
+
+                // Get tasks for hazards in this risk
+                var riskHazardIds = riskHazards.Select(h => h.Id).ToList();
+                var riskTasks = allTasks.Where(t => riskHazardIds.Contains(t.MasterRecordId.Value)).ToList();
+
+                // Calculate actual scores for each hazard
+                var hazardScores = new List<decimal>();
+                int totalOpenTasks = 0;
+                int totalCompletedTasks = 0;
+                int totalTasks = 0;
+
+                foreach (var hazard in riskHazards)
+                {
+                    var hazardTasks = riskTasks.Where(t => t.MasterRecordId == hazard.Id).ToList();
+
+                    int openTasks = hazardTasks.Count(t => t.Status != 4);
+                    int completedTasks = hazardTasks.Count(t => t.Status == 4);
+                    int taskCount = hazardTasks.Count;
+
+                    // Calculate actual score using same logic as category exposure
+                    int actualScore;
+                    if (taskCount == 0)
+                    {
+                        actualScore = hazard.CurrentMatrixScore ?? 0;
+                    }
+                    else if (openTasks > 0)
+                    {
+                        actualScore = hazard.CurrentMatrixScore ?? 0;
+                    }
+                    else
+                    {
+                        actualScore = hazard.ResidualMatrixScore ?? hazard.CurrentMatrixScore ?? 0;
+                    }
+
+                    // Normalize to 0-100
+                    decimal normalizedScore = (decimal)actualScore / 25 * 100;
+                    hazardScores.Add(normalizedScore);
+
+                    // Aggregate task counts
+                    totalOpenTasks += openTasks;
+                    totalCompletedTasks += completedTasks;
+                    totalTasks += taskCount;
+                }
+
+                // Calculate risk-level metrics
+                decimal exposureScore = hazardScores.Any() ? Math.Round(hazardScores.Average(), 1) : 0;
+                decimal mitigationProgress = totalTasks > 0
+                    ? Math.Round((decimal)totalCompletedTasks / totalTasks * 100, 0)
+                    : 100;
+
+                // Progress bar visual
+                int filledSegments = (int)Math.Round(mitigationProgress / 20);
+                string progressBar = new string('▰', filledSegments) + new string('▱', 5 - filledSegments);
+
+                // Status based on progress
+                string status;
+                string statusIcon;
+                if (totalOpenTasks == 0 && totalTasks > 0)
+                {
+                    status = "🟢 Complete";
+                    statusIcon = "✅";
+                }
+                else if (mitigationProgress >= 80)
+                {
+                    status = "🟡 Almost Complete";
+                    statusIcon = "⚠️";
+                }
+                else if (mitigationProgress >= 50)
+                {
+                    status = "🟡 In Progress";
+                    statusIcon = "🔄";
+                }
+                else if (mitigationProgress > 0)
+                {
+                    status = "🟡 Started";
+                    statusIcon = "🔄";
+                }
+                else if (totalTasks == 0)
+                {
+                    status = "⚪ No Controls Planned";
+                    statusIcon = "⚪";
+                }
+                else
+                {
+                    status = "🟡 Needs Attention";
+                    statusIcon = "⏳";
+                }
+
+                // Color based on exposure score
+                string color;
+                if (exposureScore >= 80) color = "🔴";
+                else if (exposureScore >= 60) color = "🟠";
+                else if (exposureScore >= 40) color = "🟡";
+                else color = "🟢";
+
+                // Add to result
+                result.Add(new RiskExposureDetailDto
+                {
+                    RiskId = risk.Id,
+                    RiskTitle = risk.Title,
+                    RiskDescription = risk.Description,
+                    ExposureScore = exposureScore,
+                    ExposureColor = color,
+                    MitigationProgress = mitigationProgress,
+                    ProgressBarVisual = progressBar,
+                    OpenTasks = totalOpenTasks,
+                    CompletedTasks = totalCompletedTasks,
+                    TotalTasks = totalTasks,
+                    Status = status,
+                    StatusIcon = statusIcon,
+                    TotalHazardsInCategory = riskHazards.Count,
+                    DueDate = risk.DueDate,
+                    RiskOwnerName = risk.UserFk?.FullName
+                });
+            }
+
+            // Sort by exposure score (highest first)
+            return result.OrderByDescending(r => r.ExposureScore).ToList();
+        }
+
+        /// <summary>
         /// Calculate exposure for a single category (RiskType)
         /// Aggregates all risk hazards within this category
         /// </summary>
@@ -1896,8 +2062,8 @@ namespace GRC.RiskManagement
         {
             // 1. GET ALL RISK HAZARDS FOR THIS CATEGORY
             var hazards = await _riskHazardRepository.GetAll()
-                .Where(h => h.RiskTypeId == riskTypeId
-                    && h.TenantId == AbpSession.TenantId)
+                .Where(h => h.RiskTypeId == riskTypeId)
+                  //  && h.TenantId == AbpSession.TenantId)
                 .ToListAsync();
 
             if (!hazards.Any())
@@ -1922,8 +2088,8 @@ namespace GRC.RiskManagement
 
             var allTasks = await _todolistRepository.GetAll()
                 .Where(t => hazardIds.Contains(t.MasterRecordId.Value)
-                    && t.ModuleId == (int)ModuleStatusNames.ChatModuleName.Risk
-                    && t.TenantId == AbpSession.TenantId)
+                    && t.ModuleId == (int)ModuleStatusNames.ChatModuleName.Risk)
+                 //   && t.TenantId == AbpSession.TenantId)
                 .AsNoTracking()
                 .ToListAsync();
 

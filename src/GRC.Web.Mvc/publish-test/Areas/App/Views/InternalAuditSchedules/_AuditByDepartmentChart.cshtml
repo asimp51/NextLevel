@@ -1,0 +1,88 @@
+﻿@using Newtonsoft.Json;
+
+@{
+
+ var DepartmentData = ViewBag.DepartmentData == null ? null : JsonConvert.DeserializeObject(ViewBag.DepartmentData);
+    
+        var DepartmentField = ViewBag.DepartmentField == null ? null : JsonConvert.DeserializeObject(ViewBag.DepartmentField);
+
+}
+<div id="barChart1" >
+      <div class="card">
+                                    <div class="card-body row row-bordered g-0">
+                                        <div class="col-md-12">
+                                            <div id="chart2">
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+</div>
+
+
+    <script type="text/javascript">
+          var options2 = {
+          series:@Html.Raw(DepartmentData),
+          chart: {
+          type: 'line',
+          height: 350,
+                toolbar: {
+                    show: false
+                },
+                zoom: {
+                    enabled: true
+                }
+        },
+        markers: {
+          size: 1
+        },
+        dataLabels: {
+          enabled: true
+        },
+        stroke: {
+         curve: 'smooth'
+        },
+        xaxis: {
+          categories:@Html.Raw(DepartmentField) ,
+        },
+        yaxis: {
+          title: {
+            text: 'Count'
+          }
+        },
+        fill: {
+          opacity: 1
+        },
+
+        tooltip: {
+          y: {
+            //formatter: function (val) {
+            //  return "$ " + val + " thousands"
+            //}
+          }
+        }
+        };
+
+
+        var chart2 = new ApexCharts(document.querySelector("#chart2"), options2);
+        chart2.render();      
+    function drawChart2() {
+             
+
+
+
+        }
+
+    $(window).resize(function () {
+
+        drawChart2();
+    });
+    $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+
+        debugger;
+        drawChart2();
+
+    });
+
+
+    </script>

@@ -1,0 +1,78 @@
+﻿@using GRC.Web.Areas.App.Startup
+@using GRC.Web.Areas.App.Models.DocumentActivities
+@model DocumentActivityViewModel
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.DocumentActivities;
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/DocumentActivities/CreateOrEdit.js" asp-append-version="true"></script>
+}
+<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+
+
+                 <div class="kt-subheader kt-grid__item">
+                  <div class="@(await GetContainerClass())">
+                    <div class="kt-subheader__main">
+                        <h3 class="kt-subheader__title">
+                            <span>@L("Details")</span>
+                        </h3>
+                        <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                        <div class="kt-subheader__breadcrumbs">
+                            <a href="/App/DocumentActivities" class="kt-subheader__breadcrumbs-home"><i class="flaticon2-shelter"></i>&thinsp;@L("DocumentActivities")</a>
+                            <span class="kt-subheader__breadcrumbs-separator"></span>
+                            <a href="javascript:;" class="kt-subheader__breadcrumbs-link kt-subheader__breadcrumbs-link--active">
+                               @L("Details")
+                            </a>
+                        </div>
+                    </div>
+                  </div>
+                </div>
+            
+
+<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
+    <div class="kt-portlet kt-portlet--mobile ">
+        <div class="kt-portlet__body ">
+             <div id="DocumentActivityInformationsTab">        
+                    <div class="row">
+                                    <div class="col-6 mb-3">
+                <h6>@L("Activity") :</h6>
+                @Model.DocumentActivity.Activity
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("ResponsibilityName") :</h6>
+                @Model.DocumentActivity.ResponsibilityName
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("Records") :</h6>
+                @Model.DocumentActivity.Records
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("Controls") :</h6>
+                @Model.DocumentActivity.Controls
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("FilePath") :</h6>
+                @Model.DocumentActivity.FilePath
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("SubSectionNo") :</h6>
+                @Model.DocumentActivity.SubSectionNo
+            </div>
+
+                                    <div class="col-6 mb-3">
+                <h6>(@L("DocumentProcess")) @L("ProcessName") :</h6>
+                @Model.DocumentProcessProcessName
+            </div>
+            <div class="col-6 mb-3">
+                <h6>(@L("LTDesignation")) @L("DesignationTitle") :</h6>
+                @Model.LTDesignationDesignationTitle
+            </div>
+
+                    </div>
+                </div>
+			</div>
+        </div>
+    </div>
+  </div>

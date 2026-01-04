@@ -1,0 +1,41 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.TaskDependencies
+@model CreateOrEditTaskDependencyModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditTaskDependency")) : L("CreateNewTaskDependency")))
+
+<div class="modal-body">
+        <div id="TaskDependencyInformationsTab">
+            <form name="TaskDependencyInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.TaskDependency.Id" />
+                }
+
+				            
+						<div class="form-group">
+							<label for="todolistId">@L("Todolist")</label>
+							@Html.DropDownList("todolistId", new SelectList(Model.TaskDependencyTodolistList,"Id","DisplayName", (Model.IsEditMode ? Model.TaskDependency.TodolistId.ToString() : "")),@L("SelectATodolist"), new { @class = "form-control"   })
+						</div>
+
+
+				
+								<div class="form-group">
+									<label for="TaskDependency_Type">@L("Type")</label>
+									<input class="form-control m-input" id="TaskDependency_Type" value="@Model.TaskDependency.Type?.ToString(CultureInfo.InvariantCulture)" type="number" name="type"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="TaskDependency_Offset">@L("Offset")</label>
+									<input class="form-control m-input" id="TaskDependency_Offset" value="@Model.TaskDependency.Offset?.ToString(CultureInfo.InvariantCulture)" type="number" name="offset"  />
+								</div>
+					
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

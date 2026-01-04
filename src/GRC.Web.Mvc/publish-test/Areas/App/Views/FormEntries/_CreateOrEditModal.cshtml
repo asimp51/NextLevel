@@ -1,0 +1,203 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.FormEntries
+@using System.Text.Json;
+@using Newtonsoft.Json;
+
+@model CreateOrEditFormEntryModalViewModel
+@using Abp.Extensions
+<style>
+    .modal-content2 .modal-body {
+        padding-bottom: 0;
+    }
+
+    .modal-content2 {
+        border-radius: 20px;
+        box-shadow: 0px 0px 20px 0px rgba(0, 0, 0, 0.24);
+    }
+
+    .modal-backdrop {
+        background-color: #fff !important;
+    }
+
+        .modal-backdrop.show {
+            opacity: .85 !important;
+        }
+
+    .modal-header1 {
+        background-color: #fff;
+        border-top-left-radius: 20px;
+        border-top-right-radius: 20px;
+        text-align: center;
+        align-items: center;
+/*        padding: 0.2rem 1.25rem;
+*/    }
+
+   /* .modal-header1 img {
+        background-color: #fff;
+        border-top-left-radius: 20px;
+        border-top-right-radius: 20px;
+        text-align: center;
+        align-items: center;
+        padding: 0.2rem 1.25rem;
+    }*/
+
+         .modal-title {
+            margin-top:25px;
+            color: #000;
+            width: 100%;
+            text-align: center;
+            font-size: 25px;
+        }
+
+    
+      
+
+
+    .modal-body-wrp {
+        max-height: 446px;
+        overflow-y: auto;
+    }
+
+ 
+</style>
+
+
+<div class="modal-header modal-header1">
+    <img id="barcode" alt="" class="position-absolute pos-top  height-3 mt-4 hidden-md-down" src="@Model.GetLogoUrl(ApplicationPath,"")">
+
+   
+    
+    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">x</button>
+</div>
+<h3 class="modal-title">
+
+    <span><b>@Model.FormBuilderFormName -(@Model.FormEntry.FormName)</b></span>
+</h3>
+@{
+    var jsonData = Model.FormEntry.JsonData == null ? null : JsonConvert.DeserializeObject(Model.FormEntry.JsonData);
+    var FormjsonData = Model.FormBuilderFormJson == null ? null : JsonConvert.DeserializeObject(Model.FormBuilderFormJson);
+
+}
+<input type="hidden" id="IsView" value="@(Model.IsView==true ? 1 : 0)"/>
+<div class="modal-body">
+        <div id="FormEntryInformationsTab">
+            <form name="FormEntryInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.FormEntry.Id" />
+                }
+                             <input type="hidden" id="isFineUploader" name="isFineUploader" value="false" />
+
+            <input id="FormEntry_Name" value="@Model.FormEntry.FormName" type="hidden" name="formName" />
+
+			<input  id="FormEntry_JsonData" value="@Model.FormEntry.JsonData" type="hidden" name="jsonData" />
+            <input id="FormBuilder_JsonData" value="@Model.FormBuilderFormJson" type="hidden" name="FormjsonData" />
+
+            <div id="surveyContainer" style="height: 100vh;"></div>
+
+            <div class="row mt-4 mb-3" id="gallery">
+                     <div class="col-md-12">
+                    @if (Model.FormFileList.Count > 0)
+                    {
+                        <div id="js-lightgallery">
+
+                            @foreach (var itme in Model.FormFileList)
+                            {
+
+                                @if (itme.FileExtension == ".jpg" || itme.FileExtension == ".gif" || itme.FileExtension == ".png")
+                                {
+                                    <a href="/App/FormBuilders/DownloadFile/@itme.Id">
+                                        <img width="100" src="data:image;base64,@System.Convert.ToBase64String(itme.Bytes)" />  </a>
+                                }
+                                else if (itme.FileExtension == ".docx")
+                                {
+                                        <a href="/App/FormBuilders/DownloadFile/@itme.Id">
+                                            <img  src="~/Images/Wordicon.png" />  </a>
+                                }
+                                else if (itme.FileExtension == ".pdf")
+                                {
+                                        <a href="/App/FormBuilders/DownloadFile/@itme.Id">
+                                            <img  src="~/Images/PDFicon.png" />  </a>
+                                }
+                                else if (itme.FileExtension == ".xlsx")
+                                {
+                                        <a href="/App/FormBuilders/DownloadFile/@itme.Id">
+                                            <img  src="~/Images/Excelicon.png" />  </a>
+                                }
+                                else if (itme.FileExtension == ".pptx")
+                                {
+                                        <a href="/App/FormBuilders/DownloadFile/@itme.Id">
+                                            <img  src="~/Images/pptx.png" />  </a>
+                                }
+                            }
+
+                        </div>
+                    }
+                </div>
+                 </div>		
+                
+
+            </form>
+
+        </div>
+    <div class="panel-content py-2 rounded-bottom border-faded border-left-0 border-right-0 border-bottom-0 text-muted d-flex">
+        @if (Model.FormEntry.LastModifierUserId == null)
+        {
+            <span class="mr-2">
+                @L("CreatedBy") :
+
+            </span>
+
+            var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + Model.FormEntry.CreatorUserId;
+
+            <img src="@profilePicture" alt="me" class="profile-image-sm rounded-circle" />
+
+        }
+        else
+        {
+            <span class="mr-2">
+                @L("LastModifiedBy") :
+
+            </span>
+
+            var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + Model.FormEntry.LastModifierUserId;
+
+            <img src="@profilePicture" alt="me" class="profile-image-sm rounded-circle" />
+        }
+        @if (Model.FormEntry.LastModificationTime == null)
+        {
+            <span class=" ml-auto mr-2">
+                @L("CreationTime")
+            </span>
+
+            <span>@Model.FormEntry.CreationTime.ToLocalTime()</span>
+
+
+        }
+        else
+        {
+            <span class=" ml-auto mr-2">
+                @L("LastModificationTime")
+            </span>
+            <span>@Model.FormEntry.LastModificationTime.Value.ToLocalTime()</span>
+
+
+        }
+
+    </div>
+
+</div>
+
+@if (Model.IsView)
+{
+    @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+   
+}
+else
+{
+    @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
+
+}

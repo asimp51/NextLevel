@@ -1,0 +1,70 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.SalesWeeklyPlanItems
+@model CreateOrEditSalesWeeklyPlanItemModalViewModel
+@using Abp.Extensions
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditSalesWeeklyPlanItem")) : L("CreateNewSalesWeeklyPlanItem")))
+
+<div class="modal-body">
+        <div id="SalesWeeklyPlanItemInformationsTab">
+            <form name="SalesWeeklyPlanItemInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.SalesWeeklyPlanItem.Id" />
+                }
+
+				            
+						<div class="form-group">
+							<label for="salesVisitId">@L("SalesVisit")</label>
+							@Html.DropDownList("salesVisitId", new SelectList(Model.SalesWeeklyPlanItemSalesVisitList,"Id","DisplayName", (Model.IsEditMode ? Model.SalesWeeklyPlanItem.SalesVisitId.ToString() : "")),@L("SelectASalesVisit"), new { @class = "form-control"   })
+						</div>
+            
+						<div class="form-group">
+							<label for="salesWeeklyPlanId">@L("SalesWeeklyPlan")</label>
+							@Html.DropDownList("salesWeeklyPlanId", new SelectList(Model.SalesWeeklyPlanItemSalesWeeklyPlanList,"Id","DisplayName", (Model.IsEditMode ? Model.SalesWeeklyPlanItem.SalesWeeklyPlanId.ToString() : "")),@L("SelectASalesWeeklyPlan"), new { @class = "form-control"   })
+						</div>
+            
+						<div class="form-group">
+							<label for="salesCompanyId">@L("SalesCompany")</label>
+							@Html.DropDownList("salesCompanyId", new SelectList(Model.SalesWeeklyPlanItemSalesCompanyList,"Id","DisplayName", (Model.IsEditMode ? Model.SalesWeeklyPlanItem.SalesCompanyId.ToString() : "")),@L("SelectASalesCompany"), new { @class = "form-control"   })
+						</div>
+
+                
+				
+								<div class="form-group">
+									<label for="SalesWeeklyPlanItem_PlannedDate">@L("PlannedDate")</label>
+									<input class="form-control m-input date-picker" id="SalesWeeklyPlanItem_PlannedDate" type="text" name="plannedDate" value="@Model.SalesWeeklyPlanItem.PlannedDate"/>
+								</div>
+					
+								<div class="form-group">
+									<label for="SalesWeeklyPlanItem_PlannedTime">@L("PlannedTime")</label>
+									<input class="form-control m-input date-picker" id="SalesWeeklyPlanItem_PlannedTime" type="text" name="plannedTime" value="@Model.SalesWeeklyPlanItem.PlannedTime"/>
+								</div>
+					
+								<div class="form-group">
+									<label for="SalesWeeklyPlanItem_VisitType">@L("VisitType")</label>
+									<input class="form-control m-input" id="SalesWeeklyPlanItem_VisitType" value="@Model.SalesWeeklyPlanItem.VisitType?.ToString(CultureInfo.InvariantCulture)" type="number" name="visitType"  />
+								</div>
+					
+								<div class="m-checkbox-list">
+									<label for="SalesWeeklyPlanItem_IsCompleted" class="kt-checkbox">
+										<input id="SalesWeeklyPlanItem_IsCompleted" type="checkbox" name="isCompleted" value="true" @Html.Raw(Model.SalesWeeklyPlanItem.IsCompleted ?"checked=\"checked\"":"") />
+										@L("IsCompleted")
+										<span></span>
+									</label>
+								</div>
+					
+								<div class="form-group">
+									<label for="SalesWeeklyPlanItem_Notes">@L("Notes")</label>
+									<input class="form-control" id="SalesWeeklyPlanItem_Notes" value="@Model.SalesWeeklyPlanItem.Notes" type="text" name="notes"     />
+								</div>
+					
+                
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

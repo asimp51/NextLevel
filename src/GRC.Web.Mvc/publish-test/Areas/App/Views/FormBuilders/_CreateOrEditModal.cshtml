@@ -1,0 +1,52 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.FormBuilders
+@model CreateOrEditFormBuilderViewModel
+@using Abp.Extensions
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditFormBuilder")) : L("CreateNewFormBuilder")))
+
+<div class="modal-body">
+        <div id="FormBuilderInformationsTab">
+            <form name="FormBuilderInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.FormBuilder.Id" />
+                }
+
+				            
+						<div class="form-group">
+							<label for="organizationUnitId">@L("OrganizationUnit")</label>
+							@Html.DropDownList("organizationUnitId", new SelectList(Model.FormBuilderOrganizationUnitList,"Id","DisplayName", (Model.IsEditMode ? Model.FormBuilder.OrganizationUnitId.ToString() : "")),@L("SelectAOrganizationUnit"), new { @class = "form-control"   })
+						</div>
+
+                
+				
+								<div class="form-group">
+									<label for="FormBuilder_Name">@L("Name")</label>
+									<input class="form-control" id="FormBuilder_Name" value="@Model.FormBuilder.Name" type="text" name="name"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="FormBuilder_Description">@L("Description")</label>
+									<input class="form-control" id="FormBuilder_Description" value="@Model.FormBuilder.Description" type="text" name="description"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="FormBuilder_JsonData">@L("JsonData")</label>
+									<input class="form-control" id="FormBuilder_JsonData" value="@Model.FormBuilder.JsonData" type="text" name="jsonData"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="FormBuilder_IsApproved">@L("IsApproved")</label>
+									<input class="form-control m-input" id="FormBuilder_IsApproved" value="@Model.FormBuilder.IsApproved?.ToString(CultureInfo.InvariantCulture)" type="number" name="isApproved"  />
+								</div>
+					
+                
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

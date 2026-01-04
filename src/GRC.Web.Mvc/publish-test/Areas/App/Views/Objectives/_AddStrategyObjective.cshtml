@@ -1,0 +1,72 @@
+﻿
+@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.Objectives
+@using GRC.Web.Areas.App.Startup
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.ObjectiveManagement;
+@model ObjectiveViewModel
+
+@{
+    int i = 1;
+    int j = 1;
+}
+
+<input type="hidden" id="ObjCount" />
+<script>
+    $("#ObjCount").val(@Model.Objectives.Count())
+</script>
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("AddEditStrategicGoal")))
+
+<div class="modal-body">
+    <div id="panel-10" class="">
+       
+        <div class="panel-container show">
+            <div class="panel-content">
+
+
+                <ul class="nav nav-pills nav-justified" role="tablist">
+
+                    @foreach(var itm in Model.Objectives)
+                    {
+
+                        <li class="nav-item"><a class="nav-link @(i==1  ? "active" :"")" id="obj-@(itm.Id)" data-toggle="tab" href="#js_change_pill_justified-@(itm.Id)"><img width="20px" src="/Images/pillars.png" style="float: left;">@i . @itm.Description</a></li>
+
+                        i++;
+                    }
+
+                </ul>
+                <form name="ObjectiveInformationsForm" novalidate="novalidate" class="form">
+
+                <div class="tab-content py-3">
+
+                    @foreach(var item in Model.Objectives)
+                    {
+
+                        <div class="tab-pane fade @(j==1  ? " active show" :"")" id="js_change_pill_justified-@(item.Id)" role="tabpanel">
+                            <div id="Q_@(item.Id)">
+
+                                @await Component.InvokeAsync("StrategicObjective", new { ObjectiveParentId = item.Id, RId = item.Id })
+
+
+                                </div>
+
+                            </div>
+
+          
+                        j++;
+                    }
+
+                </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
+
+
+
+

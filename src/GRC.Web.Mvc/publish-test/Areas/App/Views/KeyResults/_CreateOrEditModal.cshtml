@@ -1,0 +1,237 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.Objectives
+@model CreateOrEditObjectiveViewModel
+@{
+
+    string description = ViewBag.Description;
+
+}
+    @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditKeyResult")+" ("+ @description + ")") : L("CreateNewKeyResult") + " (" + @description + ")"))
+@* 
+<style>
+
+
+
+		.weekDays-selector input {
+			display: none !important;
+		}
+
+			.weekDays-selector input[type=checkbox] + label {
+				display: inline-block;
+				border-radius: 6px;
+				background: #dddddd;
+				height: 40px;
+				width: 40px;
+				margin-right: 3px;
+				line-height: 40px;
+				text-align: center;
+				cursor: pointer;
+			}
+
+			.weekDays-selector input[type=checkbox]:checked + label {
+				background: #2AD705;
+				color: #ffffff;
+			}
+		.irs-line-left {
+	  background: #FFBF00;
+	  width: 40%;
+	}
+
+	.irs-line-mid {
+	  background:#66b032 ;
+	}
+
+	.irs-line-mid:before {
+	  content: '';
+	  background-color: #52a8eccc;
+	  position: absolute;
+	  left: 54%;
+	  top: 0;
+	  right: 0;
+	  bottom: 0;
+	}
+
+	.irs-line-right {
+	  background: #52a8eccc;
+	  width: 40%;
+	}
+
+	.irs-line-mid {
+	  width: 0 !important;
+	}
+
+	.irs-bar {
+	  background: #66b032;
+	}
+</style> *@
+
+    <div class="modal-body">
+
+        <div class="row">
+            <div class="col-lg-12">
+
+                <form id="KeyResultInformationsForm" name="KeyResultInformationsForm" role="form" novalidate class="form-validation" enctype="multipart/form-data" method="post" action="~/App/AgendaTasks/AddTasks">
+
+                    @if (Model.IsEditMode)
+                    {
+                        <input type="hidden" name="Id" value="@Model.Objective.Id" />
+                    <input type="hidden" name="parentId" value="@Model.Objective.ParentId" />
+                        <input type="hidden" name="progress" value="@Model.Objective.Progress" />
+
+                    }
+                    else
+                    {
+
+                    <input type="hidden" name="parentId" value="@Model.MasterRecordId" />
+                        <input type="hidden" name="progress" value="0" />
+
+                    }
+
+                <input type="hidden" name="type" value="@Model.Objective.Type" />
+
+
+
+                    <div class="form-row">
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label" for="AgendaTask_TaskTitle">@L("Title")</label>
+                        <input class="form-control" id="KeyResult_Title" value="@Model.Objective.Description" type="text" name="description" required />
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            <label class="form-label">@L("ResultType") *</label>
+
+                        @Html.DropDownList("resultType", new SelectList(Model.ResultTypeList, "Value", "Text", (Model.IsEditMode ? Model.Objective.ResultType.ToString() : "")), @L("SelectAUser"), new { @class = "form-control", @required = "required" })
+
+
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            <label class="form-label">@L("Other")</label>
+                            <input class="form-control input-sm" id="AgendaTask_ResultTypeName" type="text" name="resultTypeName" placeholder="Enter your own type" value="@Model.Objective.ResultTypeName" />
+
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            <label class="form-label">@L("StartValue") *</label>
+                            <input class="form-control input-sm" id="AgendaTask_StartValue" required type="number" name="startValue" value="@Model.Objective.StartValue" />
+
+                        </div>
+                        <div class="col-md-2 mb-3">
+
+                            <label class="form-label">@L("TargetValue") *</label>
+                            <input class="form-control input-sm" id="AgendaTask_TargetValue" required type="number" name="targetValue" value="@Model.Objective.TargetValue" />
+
+
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="form-group">
+                                <label for="userId">@L("AssignedTo") *</label>
+@*                                 @Html.DropDownList("userId", new SelectList(Model.KeyResultUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.KeyResult.UserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control select2-employee", @required = "required" })
+                                                    @Html.DropDownListFor(c => c.Objective.UserId, (IEnumerable<SelectListItem>)Model.KeyResultUserList, @L("SelectAUser"), new { @class = "form-control select2-employee", @required = "required", @id = "userId" })
+							*@  		<ejs-dropdowntree id="userId" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+											  itemTemplate="${conditionalTemplate(data)}"
+                                                          valueTemplate="${valueTemplate(data)}">
+								<e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.KeyResultUserList" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
+							</ejs-dropdowntree>
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                </form>
+
+            </div>
+        </div>
+
+
+    </div>
+    @*<div class="modal-body">
+                <div id="KeyResultInformationsTab">
+                    <form name="KeyResultInformationsForm" role="form" novalidate class="form-validation">
+
+                        @if (Model.IsEditMode)
+                        {
+                            <input type="hidden" name="id" value="@Model.KeyResult.Id" />
+                        }
+
+                        <input type="hidden" name="MasterRecordId" value="@Model.KeyResult.MasterRecordId" />
+
+
+
+                        <div class="form-group">
+                            <label for="userId">@L("User")</label>
+                            @Html.DropDownList("userId", new SelectList(Model.KeyResultUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.KeyResult.UserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control", @required = "required" })
+                        </div>
+
+
+
+                        <div class="form-group">
+                            <label for="KeyResult_Title">@L("Title")</label>
+                            <input class="form-control" id="KeyResult_Title" value="@Model.KeyResult.Title" type="text" name="title" required />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="KeyResult_Status">@L("Status")</label>
+                            <input class="form-control m-input" id="KeyResult_Status" value="@Model.KeyResult.Status.ToString(CultureInfo.InvariantCulture)" type="number" name="status" />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="KeyResult_Score">@L("Score")</label>
+                            <input class="form-control" id="KeyResult_Score" value="@Model.KeyResult.Score" type="text" name="score" />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="KeyResult_DueDate">@L("DueDate")</label>
+                            <input class="form-control m-input date-picker" id="KeyResult_DueDate" type="text" name="dueDate" value="@Model.KeyResult.DueDate" />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="KeyResult_ResultType">@L("ResultType")</label>
+                            <input class="form-control m-input" id="KeyResult_ResultType" value="@Model.KeyResult.ResultType.ToString(CultureInfo.InvariantCulture)" type="number" name="resultType" />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="KeyResult_ResultTypeName">@L("ResultTypeName")</label>
+                            <input class="form-control" id="KeyResult_ResultTypeName" value="@Model.KeyResult.ResultTypeName" type="text" name="resultTypeName" />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="KeyResult_StartValue">@L("StartValue")</label>
+                            <input class="form-control" id="KeyResult_StartValue" value="@Model.KeyResult.StartValue" type="text" name="startValue" />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="KeyResult_TargetValue">@L("TargetValue")</label>
+                            <input class="form-control" id="KeyResult_TargetValue" value="@Model.KeyResult.TargetValue" type="text" name="targetValue" />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="KeyResult_Progress">@L("Progress")</label>
+                            <input class="form-control m-input" id="KeyResult_Progress" value="@Model.KeyResult.Progress.ToString(CultureInfo.InvariantCulture)" type="number" name="progress" />
+                        </div>
+
+
+                    </form>
+                </div>
+        </div>*@
+
+    @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
+<script>
+    var data = @Html.Raw(Json.Serialize(Model.KeyResultUserList));
+
+
+    $(document).ready(function () {
+        debugger;
+        var dropDownTreeInstance = ej.base.getComponent(document.getElementById('userId'), 'dropdowntree');
+        var selectedItem = data.find(item => item.userId === '@Model.Objective.UserId');
+
+        if (selectedItem) {
+            // Set the selected value based on the id of the matched item
+            dropDownTreeInstance.value = [selectedItem.id];
+            dropDownTreeInstance.dataBind();
+        }
+    });
+</script>
+
+
+<ejs-scripts></ejs-scripts>

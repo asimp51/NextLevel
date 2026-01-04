@@ -1,0 +1,167 @@
+﻿@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.TblITAssetRegisters
+@using GRC.Web.Areas.App.Startup
+@model TblITAssetRegistersViewModel
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.TblITAssetRegisters;
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/TblITAssetRegisters/Index.js" asp-append-version="true"></script>
+}
+<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+
+
+                <div class="kt-subheader kt-grid__item">
+                  <div class="@(await GetContainerClass())">
+                    <div class="kt-subheader__main">
+                        <h3 class="kt-subheader__title">
+                            <span>@L("TblITAssetRegisters")</span>
+                        </h3>
+                        <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                        <span class="kt-subheader__desc">
+                            @L("TblITAssetRegistersHeaderInfo")
+                        </span>
+                    </div>
+                    <div class="kt-subheader__toolbar">
+                        <div class="kt-subheader__wrapper">
+                            <button id="ExportToExcelButton" class="btn btn-outline-success"><i class="fa fa-file-excel"></i> @L("ExportToExcel")</button>
+            @if (IsGranted(AppPermissions.Pages_TblITAssetRegisters_Create))
+                            {
+                                <a href="\App\TblITAssetRegisters\CreateOrEdit" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewTblITAssetRegister")</a>                
+                            }
+                        </div>
+                    </div>
+                  </div>
+                </div>
+            
+<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">   
+    <div class="kt-portlet kt-portlet--mobile">
+        <div class="kt-portlet__body">
+            <div class="kt-form">
+                <div class="row align-items-center mb-4">
+                    <div class="col-xl-12">
+                        <div class="form-group align-items-center">
+                            <div class="input-group">
+                                <input type="text" id="TblITAssetRegistersTableFilter" class="form-control m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
+                                <span class="input-group-btn">
+                                    <button id="GetTblITAssetRegistersButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+			</div>
+                <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
+                    <div class="col-md-12">
+						<div class="kt-separator kt-separator--border-dashed"></div>
+					</div>
+
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="AssetNameFilterId">@L("AssetName")</label>
+									<input type="text" class="form-control" name="assetNameFilter" id="AssetNameFilterId">
+								</div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinAssetClassificationFilterId">@L("MinMax") @L("AssetClassification")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minAssetClassificationFilter" id="MinAssetClassificationFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxAssetClassificationFilter"  id="MaxAssetClassificationFilterId"/>
+									</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinConfidentialityFilterId">@L("MinMax") @L("Confidentiality")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minConfidentialityFilter" id="MinConfidentialityFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxConfidentialityFilter"  id="MaxConfidentialityFilterId"/>
+									</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinIntegrityFilterId">@L("MinMax") @L("Integrity")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minIntegrityFilter" id="MinIntegrityFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxIntegrityFilter"  id="MaxIntegrityFilterId"/>
+									</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinAvailabilityFilterId">@L("MinMax") @L("Availability")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minAvailabilityFilter" id="MinAvailabilityFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxAvailabilityFilter"  id="MaxAvailabilityFilterId"/>
+									</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinAssetValueFilterId">@L("MinMax") @L("AssetValue")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minAssetValueFilter" id="MinAssetValueFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxAssetValueFilter"  id="MaxAssetValueFilterId"/>
+									</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinModerateValueFilterId">@L("MinMax") @L("ModerateValue")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minModerateValueFilter" id="MinModerateValueFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxModerateValueFilter"  id="MaxModerateValueFilterId"/>
+									</div>
+                                </div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="TblITAssetCategoryAssetCategoryFilterId">(@L("TblITAssetCategory")) @L("AssetCategory")</label>
+									<input type="text" class="form-control" name="tblITAssetCategoryAssetCategoryFilter" id="TblITAssetCategoryAssetCategoryFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="TblITAssetSubCategoryAssetSubCategoryNameFilterId">(@L("TblITAssetSubCategory")) @L("AssetSubCategoryName")</label>
+									<input type="text" class="form-control" name="tblITAssetSubCategoryAssetSubCategoryNameFilter" id="TblITAssetSubCategoryAssetSubCategoryNameFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="UserNameFilterId">(@L("User")) @L("Name")</label>
+									<input type="text" class="form-control" name="userNameFilter" id="UserNameFilterId">
+								</div>
+                            </div>
+                </div>
+                <div class="row mb-4">
+                    <div class="col-xl-12">
+                        <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                        <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                    </div>
+                </div>
+            <div class="row align-items-center">
+                <table id="TblITAssetRegistersTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
+                    <thead>
+                        <tr>
+                            <th>@L("Actions")</th>
+								<th>@L("AssetName")</th>
+								<th>@L("AssetClassification")</th>
+								<th>@L("Confidentiality")</th>
+								<th>@L("Integrity")</th>
+								<th>@L("Availability")</th>
+								<th>@L("AssetValue")</th>
+								<th>@L("ModerateValue")</th>
+								<th>@L("TblITAssetCategoryAssetCategory")</th>
+								<th>@L("TblITAssetSubCategoryAssetSubCategoryName")</th>
+								<th>@L("UserName")</th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </div>
+    </div>
+  </div>
+</div>

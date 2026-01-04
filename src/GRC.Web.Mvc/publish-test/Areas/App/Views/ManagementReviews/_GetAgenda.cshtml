@@ -1,0 +1,249 @@
+﻿@using Abp.Json
+@using GRC.MultiTenancy
+@using GRC.MRM.Dtos
+@using GRC.Web.Areas.App.Startup
+
+@model List<MeetingAgendaDto>
+
+
+<div id="kt_repeater_1">
+
+    <div data-repeater-list="Repeated" class="repeat">
+       
+
+                <label class="form-label" for="MeetingAgenda_MeetingAgenda">@L("MeetingAgenda")</label>
+
+                @if (Model.Count > 0)
+                {
+                    int i = 1;
+                    @foreach (var itm in Model)
+                    {
+    <div data-repeater-item="">
+        <input type="hidden" id="AgendaId" name="AgendaId" />
+        @*<label class="col-md-2 control-label">Meeting Agenda</label>*@
+        <div class="form-row">
+            <div class="col-md-8 mb-3">
+                <div class="form-group">
+                    <div class="input-group">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
+                                <span class="icon-stack fs-xxl">
+                                    <i class="base-5 icon-stack-3x color-primary-500"></i>
+                                    <span id="increment" name="increment" class="icon-stack-1x text-white">@i</span>
+                                </span>
+                            </span>
+                            @*<button class="btn btn-outline-default waves-effect waves-themed" type="button"></button>*@
+                        </div>
+                        <input class="form-control" placeholder="Enter the agenda" id="MeetingAgenda" value="@itm.MeetingAgenda" type="text" name="MeetingAgenda" />
+                        <div class="input-group-append">
+                            <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
+                                <strong><i class="fal fa-trash-alt"></i></strong>
+                            </a>
+                            @*<a  class="btn btn-outline-default waves-effect waves-themed addNote" href="#" id="@itm.Id">
+                                <i class="fal fa-sticky-note"></i> Add Notes
+                            </a>*@
+
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        @*<div class="easy-pie-chart txt-color-orange easyPieChart" id="P@(itm.Id)" data-percent="@itm.Progress" data-pie-size="60">
+            <span class="percent percent-sign txt-color-orange" id="S@(itm.Id)">@itm.Progress</span>
+        </div>*@
+
+        @*<div class="col-md-2">*@
+        @*<div class='progress progress-xs' data-progressbar-value='0'><div class='progress-bar'></div></div>*@
+        @*<div class="easy-pie-chart txt-color-orange easyPieChart" data-percent="@itm.Progress" data-pie-size="60">
+            <span class="percent percent-sign txt-color-orange">@itm.Progress</span>
+        </div>*@
+        @*</div>*@
+    </div>
+                        i = i + 1;
+                    }
+            }
+            else
+            {
+    <div data-repeater-item="">
+        <input type="hidden" id="AgendaId" name="AgendaId" />
+        <div class="form-row">
+            <div class="col-md-8 mb-3">
+                <div class="form-group">
+                    <div class="input-group">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
+                                <span class="icon-stack fs-xxl">
+                                    <i class="base-5 icon-stack-3x color-primary-500"></i>
+                                    <span id="increment" name="increment" class="icon-stack-1x text-white">1</span>
+                                </span>
+                            </span>
+                        </div>
+                        <input class="form-control" placeholder="Enter the agenda" id="MeetingAgenda" type="text" name="MeetingAgenda" />
+                        <div class="input-group-append">
+                            <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
+                                <strong><i class="fal fa-trash-alt"></i></strong>
+                            </a>
+                            @*<a  class="btn btn-outline-default waves-effect waves-themed addNote" href="#" id="@itm.Id">
+                    <i class="fal fa-sticky-note"></i> Add Notes
+                </a>*@
+
+                        </div>
+                    </div>
+                </div>
+                    </div>
+                </div>
+            </div>
+            }
+
+        </div>
+
+        <div class="form-row">
+            <div class="col-md-4 mb-3">
+                <div data-repeater-create="" class="deletebutton btn btn-primary">
+                    <i class="la la-plus"></i>Add Agenda Item
+                </div>
+            </div>
+        </div>
+        @*@if (Model.Count > 0)
+                {
+
+                    <div id="kt_repeater_1">
+                        <div class="row">
+                            <div class="col-md-4"></div>
+                            <div data-repeater-list="Repeated">
+                                <label for="MeetingAgenda_MeetingAgenda">@L("MeetingAgenda")</label>
+                                @foreach (var itm in Model)
+                                {
+                                    <div data-repeater-item="">
+                                        <input type="hidden" id="AgendaId" name="AgendaId" value="@itm.Id" />
+                                        <div class="row">
+                                            <div class="col-md-2"></div>
+
+                                            <div class="col-md-5">
+                                                <div class="form-group">
+                                                    <input class="form-control" id="MeetingAgenda" value="@itm.MeetingAgenda" type="text" name="MeetingAgenda" />
+                                                </div>
+                                            </div>
+                                            <div class="col-md-2">
+                                                <a href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete" class="deletebutton btn btn-default">
+                                                    <strong><i class="fa fa-trash-o fa-lg"></i></strong>
+                                                </a>
+
+                                                <a href="#" id="@itm.Id" class="btn btn-info btn-circle txt-color-white addNote">
+                                                    <i class="la la-plus"></i>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                }
+
+
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                }
+                else
+                {
+                <div class="row">
+                    <div class="col-md-4"></div>
+                    <div data-repeater-list="Repeated">
+                        <label for="MeetingAgenda_MeetingAgenda">@L("MeetingAgenda")</label>
+
+                            <div data-repeater-item="">
+                                <input type="hidden" id="AgendaId" name="AgendaId"/>
+                                <div class="row">
+                                    <div class="col-md-2"></div>
+
+                                    <div class="col-md-5">
+                                        <div class="form-group">
+                                            <input class="form-control" id="MeetingAgenda" type="text" name="MeetingAgenda" />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <a href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete" class="deletebutton btn btn-default">
+                                            <strong><i class="fa fa-trash-o fa-lg"></i></strong>
+                                        </a>
+
+                                        <a href="#"  class="btn btn-info btn-circle txt-color-white addNote">
+                                            <i class="la la-plus"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+
+
+                    </div>
+                </div>
+
+                }
+            </div>
+        </div>
+        <div class="form-group row">
+            <label class="col-lg-2 col-form-label text-right"></label>
+            <div class="col-lg-4">
+                <div data-repeater-create="" class="btn btn-primary btn-circle">
+                    <i class="la la-plus"></i>
+                </div>
+            </div>
+        </div>*@
+
+    </div>
+
+
+        @*<div id="kt_repeater_1">
+            <div class="form-group row">
+                <label class="col-2 col-form-label" for="MeetingAgenda_MeetingAgenda">@L("MeetingAgenda")</label>
+                <div data-repeater-list="Repeated" class="col-lg-10">
+                    @if (Model.Count > 0)
+                    {
+                        @foreach (var itm in Model)
+                        {
+
+                            <div data-repeater-item="" class="form-group row align-items-center">
+                                <input type="hidden" id="AgendaId" name="AgendaId" value="@itm.Id" />
+
+                                <div class="col-md-8">
+                                    <textarea class="form-control" id="MeetingAgenda" value="@itm.MeetingAgenda" type="text" name="MeetingAgenda">@itm.MeetingAgenda</textarea>
+                                </div>
+                                <div class="col-md-4">
+                                    <a href="javascript:;" id="@itm.Id" name="delAgenda" data-repeater-delete="" class="btn btn-icon btn-outline-danger btn-sm mr-2">
+                                        <i class="la la-trash-o"></i>
+                                    </a>
+                                </div>
+                            </div>
+
+                        }
+                    }
+                    else
+                    {
+                        <div data-repeater-item="" class="form-group row align-items-center">
+                            <input type="hidden" id="AgendaId" name="AgendaId" />
+
+                            <div class="col-md-8">
+                                <textarea class="form-control" id="MeetingAgenda" type="text" name="MeetingAgenda"></textarea>
+                            </div>
+                            <div class="col-md-4">
+                                <a href="javascript:;" data-repeater-delete="" class="btn btn-icon btn-outline-danger  btn-sm mr-2">
+                                    <i class="la la-trash-o"></i>
+                                </a>
+                            </div>
+                        </div>
+                    }
+
+                </div>
+            </div>
+            <div class="form-group row">
+                <label class="col-lg-2 col-form-label text-right"></label>
+                <div class="col-lg-4">
+                    <a href="javascript:;" data-repeater-create="" class="btn btn-bold btn-sm btn-label-brand">
+                        <i class="la la-plus"></i>Add
+                    </a>
+                </div>
+            </div>
+
+        </div>*@

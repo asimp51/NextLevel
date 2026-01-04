@@ -1,0 +1,112 @@
+﻿@using Abp.Timing
+@using Abp.Configuration
+@using Abp.Extensions
+@using GRC.Web.Areas.App.Models.Objectives
+@using System.Text.RegularExpressions
+@model ObjectiveViewModel
+
+
+<div id="kt_repeater_1">
+
+    <div data-repeater-list="Repeated" class="repeat">
+
+        <label class="form-label" for="MeetingAgenda_MeetingAgenda">@L("StrategicPrioritiesPillars")</label>
+
+        @if (Model.Objectives.Count() > 0)
+
+        {
+            int i = 1;
+
+            @foreach (var itm in Model.Objectives)
+            {
+                <div data-repeater-item="">
+                    <input type="hidden" id="Id" name="Id" value="@itm.Id" />
+
+                    <div class="row">
+                        <div class="col-md-12 mb-3">
+                            <div class="form-group">
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
+                                            <span class="icon-stack fs-xxl">
+                                                <i class="base-5 icon-stack-3x color-primary-500"></i>
+                                                <span id="increment" name="increment" class="icon-stack-1x text-white">@i</span>
+                                            </span>
+                                        </span>
+                                    </div>
+                                    <textarea rows="2" class="form-control border-right-0 bg-transparent pr-0" placeholder="Enter the description" id="description" type="text" name="description">@itm.Description</textarea>
+
+                                    <div class="input-group-append deletebutton" id="@itm.Id" data-repeater-delete="">
+                                        <span class="input-group-text bg-transparent border-left-0">
+                                            <i class="fal fa-trash"></i>
+                                        </span>
+                                    </div>
+
+
+                                </div>
+                            </div>
+                        </div>
+                       
+
+
+
+                    </div>
+                </div>
+
+                i = i + 1;
+
+
+            }
+        }
+        else
+        {
+            <div data-repeater-item="">
+                <input type="hidden" id="Id" name="Id" />
+
+                <div class="row">
+                    <div class="col-md-12 mb-3">
+                        <div class="form-group">
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
+                                        <span class="icon-stack fs-xxl">
+                                            <i class="base-5 icon-stack-3x color-primary-500"></i>
+                                            <span id="increment" name="increment" class="icon-stack-1x text-white">1</span>
+                                        </span>
+                                    </span>
+                                </div>
+                                <textarea rows="2" class="form-control border-right-0 bg-transparent pr-0" placeholder="Enter the description" id="description" type="text" name="description"></textarea>
+
+                                <div class="input-group-append deletebutton" id=" " data-repeater-delete="">
+                                    <span class="input-group-text bg-transparent border-left-0">
+                                        <i class="fal fa-trash"></i>
+                                    </span>
+                                </div>
+
+
+                            </div>
+                        </div>
+                    </div>
+                
+                  
+
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="row">
+        <div class="col-lg-4">
+            <div data-repeater-create="" class="btn btn-sm btn-primary">
+                <i class="la la-plus"></i>@L("Add")
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+
+
+
+

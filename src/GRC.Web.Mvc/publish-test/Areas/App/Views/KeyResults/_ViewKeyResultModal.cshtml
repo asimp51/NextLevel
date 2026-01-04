@@ -1,0 +1,64 @@
+﻿
+@*@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.KeyResults
+@model KeyResultViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("Details")))
+
+<div class="modal-body">
+    <div id="KeyResultInformationsTab">
+        
+        <div class="row">
+            <div class="col-6 mb-3">
+                <h6>@L("Title") :</h6>
+                @Model.KeyResult.Title
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("Status") :</h6>
+                @Model.KeyResult.Status
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("Score") :</h6>
+                @Model.KeyResult.Score
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("DueDate") :</h6>
+                @Model.KeyResult.DueDate
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("ResultType") :</h6>
+                @Model.KeyResult.ResultType
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("ResultTypeName") :</h6>
+                @Model.KeyResult.ResultTypeName
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("StartValue") :</h6>
+                @Model.KeyResult.StartValue
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("TargetValue") :</h6>
+                @Model.KeyResult.TargetValue
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("Progress") :</h6>
+                @Model.KeyResult.Progress
+            </div>
+
+            <div class="col-6 mb-3">
+                <h6>(@L("Objective")) @L("Description") :</h6>
+                @Model.ObjectiveDescription
+            </div>
+            <div class="col-6 mb-3">
+                <h6>(@L("User")) @L("Name") :</h6>
+                @Model.UserName
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")*@
+

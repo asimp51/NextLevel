@@ -1,0 +1,217 @@
+﻿@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.TrainingRegisters
+@using GRC.Web.Areas.App.Startup
+@model TrainingRegistersViewModel
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.TrainingRegisters;
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/TrainingRegisters/Index.js" asp-append-version="true"></script>
+}
+<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+
+
+                <div class="kt-subheader kt-grid__item">
+                  <div class="@(await GetContainerClass())">
+                    <div class="kt-subheader__main">
+                        <h3 class="kt-subheader__title">
+                            <span>@L("TrainingRegisters")</span>
+                        </h3>
+                        <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                        <span class="kt-subheader__desc">
+                            @L("TrainingRegistersHeaderInfo")
+                        </span>
+                    </div>
+                    <div class="kt-subheader__toolbar">
+                        <div class="kt-subheader__wrapper">
+                            <button id="ExportToExcelButton" class="btn btn-outline btn-outline-success btn-active-light-success me-1"><i class="fa fa-file-excel"></i> @L("ExportToExcel")</button>
+            @if (IsGranted(AppPermissions.Pages_TrainingRegisters_Create))
+                            {
+                                <button id="CreateNewTrainingRegisterButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewTrainingRegister")</button>                
+                            }
+                        </div>
+                    </div>
+                  </div>
+                </div>
+            
+<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">   
+    <div class="kt-portlet kt-portlet--mobile">
+        <div class="kt-portlet__body">
+            <div class="kt-form">
+                <div class="row align-items-center mb-4">
+                    <div class="col-xl-12">                        
+                        
+                <div class="form-group align-items-center">
+                    <div class="input-group">
+                        <input type="text" id="TrainingRegistersTableFilter" class="form-control m-input" placeholder='@L("SearchWithThreeDot")' value="@Model.FilterText">
+                        <span class="input-group-btn">
+                            <button id="GetTrainingRegistersButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
+                        </span>
+                    </div>
+                </div>
+            
+                        
+                    </div>
+                </div>
+			</div>
+                <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
+                    <div class="col-md-12">
+						<div class="kt-separator kt-separator--border-dashed"></div>
+					</div>
+
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinTypeFilterId">@L("MinMax") @L("Type")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minTypeFilter" id="MinTypeFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxTypeFilter"  id="MaxTypeFilterId"/>
+									</div>
+                                </div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="TrainerInfoFilterId">@L("TrainerInfo")</label>
+									<input type="text" class="form-control" name="trainerInfoFilter" id="TrainerInfoFilterId">
+								</div>
+                            </div>
+                            <div class="col-md-3">
+                                    <div class="form-group">
+										<label for="MinStartDateFilterId">@L("StartDateRange")</label>
+										<div class="input-group">
+											<input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")"  id="MinStartDateFilterId">
+											<span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
+											<input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")"  id="MaxStartDateFilterId">
+										</div>
+									</div>
+                            </div>
+                            <div class="col-md-3">
+                                    <div class="form-group">
+										<label for="MinEndDateFilterId">@L("EndDateRange")</label>
+										<div class="input-group">
+											<input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")"  id="MinEndDateFilterId">
+											<span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
+											<input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")"  id="MaxEndDateFilterId">
+										</div>
+									</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="LocationFilterId">@L("Location")</label>
+									<input type="text" class="form-control" name="locationFilter" id="LocationFilterId">
+								</div>
+                            </div>
+                            <div class="col-md-3">
+                                    <div class="form-group">
+										<label for="MinExpiryFilterId">@L("ExpiryRange")</label>
+										<div class="input-group">
+											<input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")"  id="MinExpiryFilterId">
+											<span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
+											<input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")"  id="MaxExpiryFilterId">
+										</div>
+									</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="RenewalFrequencyFilterId">@L("RenewalFrequency")</label>
+									<input type="text" class="form-control" name="renewalFrequencyFilter" id="RenewalFrequencyFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="NotesFilterId">@L("Notes")</label>
+									<input type="text" class="form-control" name="notesFilter" id="NotesFilterId">
+								</div>
+                            </div>
+                            <div class="col-md-3">
+                                    <div class="form-group">
+										<label for="MinBookingDateFilterId">@L("BookingDateRange")</label>
+										<div class="input-group">
+											<input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")"  id="MinBookingDateFilterId">
+											<span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
+											<input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")"  id="MaxBookingDateFilterId">
+										</div>
+									</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="TrainingProviderFilterId">@L("TrainingProvider")</label>
+									<input type="text" class="form-control" name="trainingProviderFilter" id="TrainingProviderFilterId">
+								</div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinSelfAssessmentIdFilterId">@L("MinMax") @L("SelfAssessmentId")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minSelfAssessmentIdFilter" id="MinSelfAssessmentIdFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxSelfAssessmentIdFilter"  id="MaxSelfAssessmentIdFilterId"/>
+									</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinManagerAssessmentIdFilterId">@L("MinMax") @L("ManagerAssessmentId")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minManagerAssessmentIdFilter" id="MinManagerAssessmentIdFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxManagerAssessmentIdFilter"  id="MaxManagerAssessmentIdFilterId"/>
+									</div>
+                                </div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="SelfNotesFilterId">@L("SelfNotes")</label>
+									<input type="text" class="form-control" name="selfNotesFilter" id="SelfNotesFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="ManagerNotedFilterId">@L("ManagerNoted")</label>
+									<input type="text" class="form-control" name="managerNotedFilter" id="ManagerNotedFilterId">
+								</div>
+                            </div>
+
+
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="TrainingTitleFilterId">(@L("Training")) @L("Title")</label>
+									<input type="text" class="form-control" name="trainingTitleFilter" id="TrainingTitleFilterId">
+								</div>
+                            </div>
+
+                </div>
+                <div class="row my-4">
+                    <div class="col-xl-12">
+                        <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                        <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                    </div>
+                </div>
+            <div class="row align-items-center">
+                <table id="TrainingRegistersTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            
+                            <th>@L("Actions")</th>
+								<th>@L("Type")</th>
+								<th>@L("TrainerInfo")</th>
+								<th>@L("StartDate")</th>
+								<th>@L("EndDate")</th>
+								<th>@L("Location")</th>
+								<th>@L("Expiry")</th>
+								<th>@L("RenewalFrequency")</th>
+								<th>@L("Notes")</th>
+								<th>@L("BookingDate")</th>
+								<th>@L("TrainingProvider")</th>
+								<th>@L("SelfAssessmentId")</th>
+								<th>@L("ManagerAssessmentId")</th>
+								<th>@L("SelfNotes")</th>
+								<th>@L("ManagerNoted")</th>
+								<th>@L("TrainingTitle")</th>                            
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </div>
+    </div>
+  </div>
+</div>

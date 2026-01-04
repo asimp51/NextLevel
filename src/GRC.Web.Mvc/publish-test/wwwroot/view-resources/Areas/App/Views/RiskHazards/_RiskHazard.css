@@ -1,0 +1,681 @@
+/**
+ * Risk Hazard Styles - Optimized External CSS
+ * Purpose: All styles for RiskHazard display across 9 tabs
+ * Created: 2025-01-25
+ *
+ * Benefits:
+ * - Browser cached (not re-downloaded)
+ * - Clean separation from HTML
+ * - Easy to maintain and debug
+ */
+
+/* ==========================================================================
+   Container Styles
+   ========================================================================== */
+
+#riskHazardContainer {
+    padding: 1rem;
+}
+
+/* ==========================================================================
+   Tab Navigation Styles
+   ========================================================================== */
+
+#riskHazardContainer .nav-pills .nav-link {
+    border-radius: 0.25rem;
+    padding: 0.5rem 1rem;
+    margin-right: 0.25rem;
+    transition: all 0.3s ease;
+}
+
+#riskHazardContainer .nav-pills .nav-link:hover {
+    background-color: #f8f9fa;
+}
+
+#riskHazardContainer .nav-pills .nav-link.active {
+    background-color: #6a1b9a;
+    color: #fff;
+}
+
+#riskHazardContainer .nav-pills .nav-link.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ==========================================================================
+   Tab Content Styles
+   ========================================================================== */
+
+#riskTabContent {
+    margin-top: 1rem;
+    padding: 1rem;
+    background: #fff;
+    border-radius: 0.25rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* Tab specific containers */
+.tab1-container,
+.tab2-container,
+.tab3-container,
+.tab4-container,
+.tab5-container,
+.tab7-container,
+.tab8-container,
+.tab9-container {
+    min-height: 400px;
+}
+
+/* ==========================================================================
+   Panel Styles
+   TODO: Extract from Default.cshtml inline styles
+   ========================================================================== */
+
+.panel {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    background-color: #fff;
+    box-shadow: 0 0 0px 0 rgba(62, 44, 90, .08);
+    margin-bottom: 1.5rem;
+    border-radius: 0px;
+    border: 0px solid rgba(0, 0, 0, .09);
+    border-bottom: 0px solid #e0e0e0;
+    transition: border .5s ease-out;
+}
+
+.panel .panel-container .panel-content {
+    padding: 0.2rem 1rem;
+}
+
+/* ==========================================================================
+   Table Styles
+   TODO: Extract from Default.cshtml inline styles
+   ========================================================================== */
+
+table {
+    border-collapse: separate;
+}
+
+tr:first-child td:first-child {
+    border-top-left-radius: 10px;
+}
+
+tr:first-child td:last-child {
+    border-top-right-radius: 10px;
+}
+
+tr:last-child td:first-child {
+    border-bottom-left-radius: 10px;
+}
+
+tr:last-child td:last-child {
+    border-bottom-right-radius: 10px;
+}
+
+/* ==========================================================================
+   Form Styles
+   ========================================================================== */
+
+.form-group {
+    margin-bottom: 1rem;
+}
+
+.form-control {
+    border-radius: 0.25rem;
+}
+
+/* ==========================================================================
+   Button Styles
+   ========================================================================== */
+
+.btn-sm {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+}
+
+/* ==========================================================================
+   Utility Classes
+   ========================================================================== */
+
+.color-d {
+    display: inline-block;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+}
+
+/* ==========================================================================
+   Responsive Styles
+   ========================================================================== */
+
+@media (max-width: 768px) {
+    #riskHazardContainer .nav-pills {
+        flex-direction: column;
+    }
+
+    #riskHazardContainer .nav-pills .nav-link {
+        margin-right: 0;
+        margin-bottom: 0.25rem;
+    }
+}
+
+/* ==========================================================================
+   RTL Support
+   ========================================================================== */
+
+[dir="rtl"] #riskHazardContainer .nav-pills .nav-link {
+    margin-right: 0;
+    margin-left: 0.25rem;
+}
+
+/* ==========================================================================
+   Tab 1: Inherent Risk Styles
+   ========================================================================== */
+
+/* Causes and Consequences Repeater Styles */
+.repeat1 [data-repeater-item],
+.repeat2 [data-repeater-item] {
+    margin-top: 0.5rem;
+}
+
+.repeat1 .input-group,
+.repeat2 .input-group {
+    width: 100%;
+}
+
+.repeat1 .icon-stack,
+.repeat2 .icon-stack {
+    position: relative;
+    display: inline-block;
+}
+
+.repeat1 .icon-stack-1x,
+.repeat2 .icon-stack-1x {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+/* Delete button hover effect */
+.repeat1 [data-repeater-delete]:hover,
+.repeat2 [data-repeater-delete]:hover {
+    cursor: pointer;
+    opacity: 0.7;
+}
+
+/* Add button styling */
+#addCause-,
+#addConsequence- {
+    cursor: pointer;
+}
+
+/* Risk Rating Display Table */
+#CurrentRiskResult {
+    font-weight: bold;
+    color: #fff;
+    padding: 0.5rem;
+    text-align: center;
+    border-radius: 4px;
+}
+
+/* Calculator Button */
+.CurrentRisk {
+    display: inline-block;
+    margin: 0.5rem 0;
+    cursor: pointer;
+    transition: opacity 0.3s ease;
+}
+
+.CurrentRisk:hover {
+    opacity: 0.8;
+}
+
+/* AI Button Styling */
+.AIbutton8,
+.AIbutton9,
+.AIbutton10 {
+    float: right;
+    cursor: pointer;
+}
+
+/* ==========================================================================
+   Tab 2: Current Risk Styles
+   ========================================================================== */
+
+/* Existing Controls Repeater */
+.repeat [data-repeater-item] {
+    margin-top: 0.5rem;
+}
+
+.repeat .radiobx {
+    gap: 5px;
+}
+
+.repeat .radiobtn {
+    padding: 0;
+}
+
+/* Control Rating Radio Buttons */
+.radiobtn.cl1 .custom-control-input:checked ~ .custom-control-label::before {
+    background-color: #dc3545; /* Red - Weak */
+    border-color: #dc3545;
+}
+
+.radiobtn.cl2 .custom-control-input:checked ~ .custom-control-label::before {
+    background-color: #ffc107; /* Yellow - Satisfactory */
+    border-color: #ffc107;
+}
+
+.radiobtn.cl3 .custom-control-input:checked ~ .custom-control-label::before {
+    background-color: #28a745; /* Green - Strong */
+    border-color: #28a745;
+}
+
+/* Base Risk Rating Display */
+#BaseRiskResult {
+    font-weight: bold;
+    color: #fff;
+    padding: 0.5rem;
+    text-align: center;
+    border-radius: 4px;
+}
+
+/* Base Risk Calculator Button */
+.BaseRisk {
+    display: inline-block;
+    margin: 0.5rem 0;
+    cursor: pointer;
+    transition: opacity 0.3s ease;
+}
+
+.BaseRisk:hover {
+    opacity: 0.8;
+}
+
+/* Risk Treatment Plan Card Stack */
+.card-stack {
+    width: 100%;
+    max-width: 800px;
+}
+
+.top-card {
+    background-color: #6a1b9a;
+    color: white;
+    padding: 14px 16px;
+    font-weight: bold;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    position: relative;
+}
+
+.selected-pill {
+    float: right;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 15px;
+    font-weight: bold;
+    background-color: #ffffff33;
+    padding: 4px 10px;
+    border-radius: 20px;
+    color: #fff;
+}
+
+.option-cards {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    margin-top: 14px;
+    gap: 10px;
+}
+
+.card-option {
+    display: none;
+}
+
+.card-label {
+    background-color: #fff;
+    border: 1px solid #ddd;
+    padding: 10px;
+    border-radius: 6px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    font-weight: 500;
+    color: #333;
+    transition: background-color 0.3s, color 0.3s, transform 0.2s;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 160px;
+    text-align: center;
+}
+
+.card-label:hover {
+    background-color: #f0e6ff;
+    border-color: #341F97;
+    color: #6a1b9a;
+}
+
+.card-option:checked + .card-label {
+    background-color: #341F97;
+    border: 2px solid #4a148c;
+    color: #fff;
+    font-weight: bold;
+    transform: scale(1.02);
+}
+
+.card-icon {
+    font-size: 20px;
+    margin-bottom: 4px;
+    color: inherit;
+}
+
+.card-title {
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 2px;
+}
+
+.card-description {
+    font-size: 12px;
+    color: inherit;
+}
+
+/* RTL Support for Treatment Cards */
+[dir="rtl"] .selected-pill {
+    float: left;
+}
+
+[dir="rtl"] .card-label {
+    text-align: center;
+}
+
+[dir="rtl"] .option-cards {
+    flex-direction: row-reverse;
+}
+
+/* ==========================================================================
+   Tab 3: Risk Mitigation and Residual Risk Styles
+   ========================================================================== */
+
+/* Mitigations Repeater */
+#kt_repeater_3 [data-repeater-item] {
+    margin-top: 0.5rem;
+}
+
+#kt_repeater_3 .radiobx {
+    gap: 5px;
+}
+
+#kt_repeater_3 .radiobtn {
+    padding: 0;
+}
+
+/* Mitigation Control Effectiveness Ratings */
+#kt_repeater_3 .radiobtn.cl1 .custom-control-input:checked ~ .custom-control-label::before {
+    background-color: #dc3545; /* Red - Weak */
+    border-color: #dc3545;
+}
+
+#kt_repeater_3 .radiobtn.cl2 .custom-control-input:checked ~ .custom-control-label::before {
+    background-color: #ffc107; /* Yellow - Satisfactory */
+    border-color: #ffc107;
+}
+
+#kt_repeater_3 .radiobtn.cl3 .custom-control-input:checked ~ .custom-control-label::before {
+    background-color: #28a745; /* Green - Strong */
+    border-color: #28a745;
+}
+
+/* Task Assignment Checkbox */
+#kt_repeater_3 .S .custom-checkbox {
+    padding: 0.5rem;
+}
+
+#kt_repeater_3 .input-group-text.S {
+    border-left: 1px solid #ddd;
+}
+
+/* Residual Risk Rating Display */
+#ResidualRiskResult {
+    font-weight: bold;
+    color: #fff;
+    padding: 0.5rem;
+    text-align: center;
+    border-radius: 4px;
+}
+
+/* Residual Risk Calculator Button */
+.ResidualRisk {
+    display: inline-block;
+    margin: 0.5rem 0;
+    cursor: pointer;
+    transition: opacity 0.3s ease;
+}
+
+.ResidualRisk:hover {
+    opacity: 0.8;
+}
+
+/* Send for Approval Button */
+.RiskApproved {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.RiskApproved img {
+    width: 20px;
+    height: auto;
+}
+
+/* Date Picker */
+.date-picker {
+    cursor: pointer;
+}
+
+/* Follow-up Date Section */
+#Risk_NextReviewDate {
+    background-color: #fff;
+}
+
+/* Residual Risk Acceptance Radio Buttons */
+.frame-wrap {
+    display: flex;
+    gap: 1rem;
+}
+
+/* RTL Support for Tab 3 */
+[dir="rtl"] #kt_repeater_3 .input-group-text.S {
+    border-left: none;
+    border-right: 1px solid #ddd;
+}
+
+[dir="rtl"] .frame-wrap {
+    flex-direction: row-reverse;
+}
+
+/* ==========================================================================
+   Tab 4: Contingency Planning Styles
+   ========================================================================== */
+
+/* Post-Event Mitigations Repeater */
+#kt_repeater_7 [data-repeater-item] {
+    margin-top: 0.5rem;
+}
+
+#kt_repeater_7 .repeat3 {
+    margin-bottom: 1rem;
+}
+
+#kt_repeater_7 .pem {
+    padding: 0.5rem 0;
+}
+
+/* Numbered Badge in Post-Mitigations */
+#kt_repeater_7 .icon-stack {
+    position: relative;
+    display: inline-block;
+}
+
+#kt_repeater_7 .icon-stack-1x {
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+
+/* Contingency Plan Textarea */
+#RiskHazard_ContigencyPlan {
+    min-height: 200px;
+    resize: vertical;
+}
+
+/* Employee Dropdown Tree */
+#Participant {
+    width: 100%;
+}
+
+.ddt-template {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+/* Sub-tabs for Contingency Planning */
+.nav-tabs .nav-link {
+    padding: 0.75rem 1rem;
+}
+
+    .nav-tabs .nav-link.active {
+        border-color: #dee2e6 #dee2e6 #fff;
+    }
+
+/* RTL Support for Tab 4 */
+[dir="rtl"] #kt_repeater_7 .input-group-prepend {
+    margin-right: 0;
+    margin-left: -1px;
+}
+
+[dir="rtl"] #kt_repeater_7 .input-group-append {
+    margin-left: 0;
+    margin-right: -1px;
+}
+
+/* ==========================================================================
+   Tab 5: Task Management Styles
+   ========================================================================== */
+
+/* Tasks DataTable */
+#TodolistsTable {
+    font-size: 0.875rem;
+}
+
+    #TodolistsTable thead th {
+        background-color: #f8f9fa;
+        font-weight: 600;
+        border-bottom: 2px solid #dee2e6;
+    }
+
+    #TodolistsTable tbody tr:hover {
+        background-color: #f8f9fa;
+    }
+
+/* Create Task Button */
+.addTask {
+    margin-bottom: 1rem;
+}
+
+/* Task Status Badges */
+.badge-warning {
+    background-color: #ffc107;
+    color: #212529;
+}
+
+.badge-info {
+    background-color: #17a2b8;
+    color: #fff;
+}
+
+.badge-success {
+    background-color: #28a745;
+    color: #fff;
+}
+
+.badge-danger {
+    background-color: #dc3545;
+    color: #fff;
+}
+
+/* Task Action Buttons */
+.edit-task, .delete-task {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+}
+
+/* RTL Support for Tab 5 */
+[dir="rtl"] .addTask {
+    float: right !important;
+}
+
+[dir="rtl"] .delete-task {
+    margin-left: 0 !important;
+    margin-right: 0.25rem;
+}
+
+
+/* ==========================================================================
+   TODO: Add more styles as extracted from Default.cshtml for other tabs
+   ========================================================================== */
+
+/* ==========================================================================
+   Effectiveness Badge Styles
+   ========================================================================== */
+
+/* Orange badge for Weak (2) effectiveness rating */
+.badge-orange {
+    background-color: #fd7e14 !important;
+    color: white;
+}
+
+/* Clickable effectiveness badge */
+.effectivenessBadge {
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.effectivenessBadge:hover {
+    transform: scale(1.05);
+    opacity: 0.9;
+}
+
+.effectivenessBadge:hover .badge {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* Blinking animation for Not Evaluated badges */
+.effectivenessBadge .badge-secondary {
+    animation: blink-border 1.5s infinite;
+}
+
+@keyframes blink-border {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(108, 117, 125, 0.7);
+    }
+    50% {
+        box-shadow: 0 0 0 3px rgba(108, 117, 125, 0.7);
+    }
+}
+
+/*
+ * TODO List for CSS extraction:
+ * - Tab 3: Mitigation styles
+ * - Tab 4: Contingency styles
+ * - Tab 5: Task Management DataTable styles
+ * - Tab 7: Link KPI styles
+ * - Tab 8: Estimated Loss calculation styles
+ * - Tab 9: Risk Simulator styles
+ * - Matrix grid styles
+ * - Chart container styles
+ * - File upload styles
+ */

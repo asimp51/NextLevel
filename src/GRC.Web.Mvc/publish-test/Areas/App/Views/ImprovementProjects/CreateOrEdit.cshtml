@@ -1,0 +1,632 @@
+﻿
+@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.ImprovementProjects
+@using GRC.Web.Areas.App.Startup
+@using GRC.Web.Areas.App.Views.Shared.Components.AppComments
+@using GRC.Web.Areas.App.Views.Shared.Components.AppTodo
+@model CreateOrEditImprovementProjectViewModel
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.ImprovementProjects;
+}
+
+
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/ImprovementProjects/CreateOrEdit.js" asp-append-version="true"></script>
+    <script src="~/SmartAdmin1/js/formplugins/formValidation/formValidation.js" asp-append-version="true"></script>
+
+    <script src="~/lib/Wizard/wizard-2.js" asp-append-version="true"></script>
+
+}
+@section Styles
+{
+    <link rel="stylesheet" href="/SmartAdmin1/css/formplugins/formValidation/formValidation.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/lib/Wizard/wizard-1.css" asp-append-version="true" />    @*<link rel="stylesheet" href="/lib/dropzone/dist/dropzone.css" asp-append-version="true" />*@
+
+}
+@{
+    //var count = Model.ImprovementProject.Task.Count;
+    int? MasterRecordId = Model.ImprovementProject.Id;
+}
+
+
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fa-project-diagram"></i>@L("ImprovementProject")
+        <small>
+            @(Model.IsEditMode ? (L("EditImprovementProject")) : L("CreateNewImprovementProject"))
+        </small>
+    </h1>
+    <a href="\App\ImprovementProjects\Index" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fal fa-arrow-left"></i> @L("Dashboard")</a>
+
+   
+</div>
+<div class="row border">
+    <div class="col-lg-12">
+
+                    @*<form name="ObjectiveInformationsForm" id="wizard-1" novalidate="novalidate">*@
+
+                    @if (Model.IsEditMode)
+                    {
+                        <input type="hidden" id="ImprovementProjectId" name="id" value="@Model.ImprovementProject.Id" />
+                        <input type="hidden" id="IsEdit" value="true" />
+                    }
+                        <input type="hidden" id="TeamIdsave" />
+
+
+                        <div class="row d-flex">
+                            <div class="col-md-12">
+                                <div class="wizard wizard-1" id="kt_wizard" data-wizard-state="step-first" data-wizard-clickable="false">
+                                    <!--begin::Wizard Nav-->
+                                    <div class="wizard-nav">
+                                        <div class="wizard-steps p-8 p-lg-10">
+                                            <!--begin::Wizard Step 1 Nav-->
+                                            <div class="wizard-step" data-wizard-type="step" data-wizard-state="current">
+                                                <div class="wizard-label">
+                                                    <i class="wizard-icon flaticon2-graph-2"></i>
+                                                    <h3 class="wizard-title">1. @L("Project")</h3>
+                                                </div>
+                                                <span class="svg-icon svg-icon-xl wizard-arrow">
+                                                    <!--begin::Svg Icon | path:/metronic/theme/html/demo1/dist/assets/media/svg/icons/Navigation/Arrow-right.svg-->
+                                                    <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                                        <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                                            <polygon points="0 0 24 0 24 24 0 24" />
+                                                            <rect fill="#000000" opacity="0.3" transform="translate(12.000000, 12.000000) rotate(-90.000000) translate(-12.000000, -12.000000)" x="11" y="5" width="2" height="14" rx="1" />
+                                                            <path d="M9.70710318,15.7071045 C9.31657888,16.0976288 8.68341391,16.0976288 8.29288961,15.7071045 C7.90236532,15.3165802 7.90236532,14.6834152 8.29288961,14.2928909 L14.2928896,8.29289093 C14.6714686,7.914312 15.281055,7.90106637 15.675721,8.26284357 L21.675721,13.7628436 C22.08284,14.136036 22.1103429,14.7686034 21.7371505,15.1757223 C21.3639581,15.5828413 20.7313908,15.6103443 20.3242718,15.2371519 L15.0300721,10.3841355 L9.70710318,15.7071045 Z" fill="#000000" fill-rule="nonzero" transform="translate(14.999999, 11.999997) scale(1, -1) rotate(90.000000) translate(-14.999999, -11.999997)" />
+                                                        </g>
+                                                    </svg>
+                                                    <!--end::Svg Icon-->
+                                                </span>
+                                            </div>
+                                            <!--end::Wizard Step 1 Nav-->
+                                            <!--begin::Wizard Step 2 Nav-->
+                                            <div class="wizard-step" data-wizard-type="step">
+                                                <div class="wizard-label">
+                                                    <i class="wizard-icon flaticon-list"></i>
+                                                    <h3 class="wizard-title">2. @L("ProjectGoals")</h3>
+                                                </div>
+                                                <span class="svg-icon svg-icon-xl wizard-arrow">
+                                                    <!--begin::Svg Icon | path:/metronic/theme/html/demo1/dist/assets/media/svg/icons/Navigation/Arrow-right.svg-->
+                                                    <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                                        <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                                            <polygon points="0 0 24 0 24 24 0 24" />
+                                                            <rect fill="#000000" opacity="0.3" transform="translate(12.000000, 12.000000) rotate(-90.000000) translate(-12.000000, -12.000000)" x="11" y="5" width="2" height="14" rx="1" />
+                                                            <path d="M9.70710318,15.7071045 C9.31657888,16.0976288 8.68341391,16.0976288 8.29288961,15.7071045 C7.90236532,15.3165802 7.90236532,14.6834152 8.29288961,14.2928909 L14.2928896,8.29289093 C14.6714686,7.914312 15.281055,7.90106637 15.675721,8.26284357 L21.675721,13.7628436 C22.08284,14.136036 22.1103429,14.7686034 21.7371505,15.1757223 C21.3639581,15.5828413 20.7313908,15.6103443 20.3242718,15.2371519 L15.0300721,10.3841355 L9.70710318,15.7071045 Z" fill="#000000" fill-rule="nonzero" transform="translate(14.999999, 11.999997) scale(1, -1) rotate(90.000000) translate(-14.999999, -11.999997)" />
+                                                        </g>
+                                                    </svg>
+                                                    <!--end::Svg Icon-->
+                                                </span>
+                                            </div>
+                                            <!--end::Wizard Step 2 Nav-->
+                                            <!--begin::Wizard Step 3 Nav-->
+                                            <div class="wizard-step" data-wizard-type="step">
+                                                <div class="wizard-label">
+                                                    <i class="wizard-icon flaticon-network"></i>
+                                                    <h3 class="wizard-title">3. @L("RequiredResource")</h3>
+                                                </div>
+                                                <span class="svg-icon svg-icon-xl wizard-arrow">
+                                                    <!--begin::Svg Icon | path:/metronic/theme/html/demo1/dist/assets/media/svg/icons/Navigation/Arrow-right.svg-->
+                                                    <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                                        <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                                            <polygon points="0 0 24 0 24 24 0 24" />
+                                                            <rect fill="#000000" opacity="0.3" transform="translate(12.000000, 12.000000) rotate(-90.000000) translate(-12.000000, -12.000000)" x="11" y="5" width="2" height="14" rx="1" />
+                                                            <path d="M9.70710318,15.7071045 C9.31657888,16.0976288 8.68341391,16.0976288 8.29288961,15.7071045 C7.90236532,15.3165802 7.90236532,14.6834152 8.29288961,14.2928909 L14.2928896,8.29289093 C14.6714686,7.914312 15.281055,7.90106637 15.675721,8.26284357 L21.675721,13.7628436 C22.08284,14.136036 22.1103429,14.7686034 21.7371505,15.1757223 C21.3639581,15.5828413 20.7313908,15.6103443 20.3242718,15.2371519 L15.0300721,10.3841355 L9.70710318,15.7071045 Z" fill="#000000" fill-rule="nonzero" transform="translate(14.999999, 11.999997) scale(1, -1) rotate(90.000000) translate(-14.999999, -11.999997)" />
+                                                        </g>
+                                                    </svg>
+                                                    <!--end::Svg Icon-->
+                                                </span>
+                                            </div>
+                                            <!--end::Wizard Step 3 Nav-->
+                                            <!--begin::Wizard Step 4 Nav-->
+                                            <div class="wizard-step" data-wizard-type="step">
+                                                <div class="wizard-label">
+                                                    <i class="wizard-icon flaticon-coins"></i>
+                                                    <h3 class="wizard-title">4. @L("Budget")</h3>
+                                                </div>
+                                                <span class="svg-icon svg-icon-xl wizard-arrow">
+                                                    <!--begin::Svg Icon | path:/metronic/theme/html/demo1/dist/assets/media/svg/icons/Navigation/Arrow-right.svg-->
+                                                    <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                                        <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                                            <polygon points="0 0 24 0 24 24 0 24" />
+                                                            <rect fill="#000000" opacity="0.3" transform="translate(12.000000, 12.000000) rotate(-90.000000) translate(-12.000000, -12.000000)" x="11" y="5" width="2" height="14" rx="1" />
+                                                            <path d="M9.70710318,15.7071045 C9.31657888,16.0976288 8.68341391,16.0976288 8.29288961,15.7071045 C7.90236532,15.3165802 7.90236532,14.6834152 8.29288961,14.2928909 L14.2928896,8.29289093 C14.6714686,7.914312 15.281055,7.90106637 15.675721,8.26284357 L21.675721,13.7628436 C22.08284,14.136036 22.1103429,14.7686034 21.7371505,15.1757223 C21.3639581,15.5828413 20.7313908,15.6103443 20.3242718,15.2371519 L15.0300721,10.3841355 L9.70710318,15.7071045 Z" fill="#000000" fill-rule="nonzero" transform="translate(14.999999, 11.999997) scale(1, -1) rotate(90.000000) translate(-14.999999, -11.999997)" />
+                                                        </g>
+                                                    </svg>
+                                                    <!--end::Svg Icon-->
+                                                </span>
+                                            </div>
+                                            <!--end::Wizard Step 4 Nav-->
+                                            <!--begin::Wizard Step 5 Nav-->
+                                            <div class="wizard-step" data-wizard-type="step">
+                                                <div class="wizard-label">
+                                                    <i class="wizard-icon flaticon2-contract"></i>
+                                                    <h3 class="wizard-title">5. @L("SendForApproval")</h3>
+                                                </div>
+                                                
+                                            </div>
+                                            <!--end::Wizard Step 5 Nav-->
+                                        </div>
+                                    </div>
+                                    <!--end::Wizard Nav-->
+                                    <!--begin::Wizard Body-->
+                                    <div class="row justify-content-center my-10 px-8 my-lg-15 px-lg-10">
+                                        <div class="col-xl-12 col-xxl-7">
+                                            <!--begin::Wizard Form-->
+                                            <form name="ImprovementProjectInformationsForm" novalidate="novalidate" class="form" id="kt_form">
+                                                <!--begin::Wizard Step 1-->
+                                                <div class="pb-5" data-wizard-type="step-content" data-wizard-state="current">
+                                                    @*<h3 class="mb-10 font-weight-bold text-dark">@L("SetupYourProject")</h3>*@
+                                                    <div class="form-row">
+                                                        <div class="col-lg-3">
+                                                            <div class="form-group">
+                                                                <label class="form-label" for="InternalAuditSchedule_AuditCode">@L("ProjectCode")*</label>
+                                                                <input class="form-control form-control-sm" id="ImprovementProject_ProjectCode" placeholder="Auto Generated Id" readonly value="@Model.ImprovementProject.ProjectCode" type="text" name="projectCode" />
+                                                            </div>
+                                                            <div class="form-group">
+                                                                <label class="form-label" for="ImprovementProject_Title">@L("ProjectTitle")</label>
+                                                                <input class="form-control" id="ImprovementProject_Title" value="@Model.ImprovementProject.Title" type="text" name="title" required />
+                                                            </div>
+                                                            <div class="form-group">
+                                                                <label class="form-label" for="projectTypeId">@L("ProjectType")</label>
+                                                                @Html.DropDownList("projectTypeId", new SelectList(Model.ImprovementProjectProjectTypeList, "Id", "DisplayName", (Model.IsEditMode ? Model.ImprovementProject.ProjectTypeId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control select2-multiple" })
+                                                            </div>
+
+                                                            <div class="form-group">
+                                                                <label class="form-label" for="projectSubTypeId">@L("ProjectSubType")</label>
+                                                                @Html.DropDownList("projectSubTypeId", new SelectList(Model.ImprovementProjectProjectSubTypeList, "Id", "DisplayName", (Model.IsEditMode ? Model.ImprovementProject.ProjectSubTypeId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control select2-multiple" })
+                                                            </div>
+
+
+                                                            <div class="form-group  position-relative" id="From">
+                                                                <label class="form-label" for="Objective_FromDate">@L("ProjectStartDate")</label>
+                                                                <input class="form-control m-input date-picker" required id="Objective_FromDate" type="text" name="startDate" value="@Model.ImprovementProject.StartDate" />
+                                                            </div>
+
+                                                            <div class="form-group position-relative" id="To">
+                                                                <label class="form-label" for="Objective_ToDate">@L("ProjectEndDate")</label>
+                                                                <input class="form-control m-input date-picker" required id="Objective_ToDate" type="text" name="endDate" value="@Model.ImprovementProject.EndDate" />
+                                                            </div>
+                                                            <div class="form-group">
+                                                                <label class="form-label" for="projectApproverId">@L("ProjectApprover")</label>
+                                                                @Html.DropDownList("projectApproverId", new SelectList(Model.ImprovementProjectUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.ImprovementProject.ProjectApproverId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control select2-employee" })
+                                                            </div>
+
+                                                        </div>
+
+                                                        <div class="col-lg-9">
+                                                            <div class="form-group">
+                                                                <label class="form-label" for="Objective_ToDate">@L("Description")</label>
+
+                                                                <textarea class="form-control" id="description" value="@Model.ImprovementProject.Description" type="text" name="description" maxlength="@GRC.InternalAudit.InternalAuditActivityConsts.MaxDescriptionLength" rows="8" minlength="@GRC.InternalAudit.InternalAuditActivityConsts.MinDescriptionLength">@Model.ImprovementProject.Description</textarea>
+
+
+                                                            </div>
+                                                            <div class="form-group">
+                                                                <h6 class="control-label">@L("Weekdays")</h6>
+                                                                    @foreach (var itm in Model.Days)
+                                                                    {
+                                                                        <div class="custom-control custom-checkbox custom-control-inline">
+                                                                            <input type="checkbox" value="@itm.id" class="custom-control-input" id="@itm.name" name="DayId">
+                                                                            <label class="custom-control-label" for="@itm.name">@itm.name.Substring(0, 3)</label>
+                                                                        </div>
+                                                                       
+                                                                    }
+
+                                                            </div>
+
+                                                           
+                                                            
+                                                        </div>
+
+                                                    </div>
+                                                </div>
+                                                <!--end::Wizard Step 1-->
+                                                <!--begin::Wizard Step 2-->
+                                                <div class="pb-5" data-wizard-type="step-content">
+                                                    @*<h4 class="mb-10 font-weight-bold text-dark">@L("ListdownAllGoals")</h4>*@
+                                                    <div class="form-row">
+                                                        <div class="col-md-3"></div>
+                                                        <div class="col-md-6">
+                                                            <select id="ProjectGoal" class="dual-listbox" multiple
+                                                                    data-available-title="Available"
+                                                                    data-selected-title="Selected"
+                                                                    data-add="<i class='flaticon2-next'></i>"
+                                                                    data-remove="<i class='flaticon2-back'></i>"
+                                                                    data-add-all="<i class='flaticon2-fast-next'></i>"
+                                                                    data-remove-all="<i class='flaticon2-fast-back'></i>">
+                                                                @foreach (var flag in Model.GoalList)
+                                                                {
+
+
+                                                                    <option value="@flag.Id">@flag.Name</option>
+
+
+                                                                }
+                                                            </select>
+
+                                                        </div>
+                                                        <div class="col-md-3"></div>
+                                                    </div>
+                                                </div>
+                                                <!--end::Wizard Step 2-->
+                                                <!--begin::Wizard Step 3-->
+                                                <div class="pb-5" data-wizard-type="step-content">
+                                                    @*<h4 class="mb-10 font-weight-bold text-dark">Select your Services</h4>*@
+                                                    <!--begin::Select-->
+                                                    <div class="form-row">
+                                                        <div class="col-md-3"></div>
+                                                        <div class="col-md-6 mb-3">
+                                                            <label class="form-label" for="projectManagerId">@L("ProjectManager")</label>
+
+                                                            <div class="form-group">
+                                                                @Html.DropDownList("projectManagerId", new SelectList(Model.ImprovementProjectUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.ImprovementProject.ProjectManagerId.ToString() : "")), @L("SelectAUser"), new { @class = "form-control select2-employee" })
+                                                            </div>
+
+                                                        </div>
+                                                        <div class="col-md-3"></div>
+
+                                                    </div>
+                                                    <div class="form-row">
+                                                        <div class="col-md-3"></div>
+                                                        <div class="col-md-6 mb-3">
+                                                            <label class="form-label" for="ImprovementProject_Title">@L("SelectProjectTeam")</label>
+                                                            <div class="custom-control custom-radio custom-control-inline">
+                                                                <input type="radio" class="custom-control-input" id="ImprovementProject_organizationUnitId" name="isTeam" @Html.Raw((Model.ImprovementProject.IsTeam != null && Model.ImprovementProject.IsTeam.Value == 1) ? "checked=\"checked\"" : "") value=1>
+                                                                <label class="custom-control-label" for="ImprovementProject_organizationUnitId">@L("ByDepartment")</label>
+                                                            </div>
+                                                            <div class="custom-control custom-radio custom-control-inline">
+                                                                <input type="radio" class="custom-control-input" id="ImprovementProject_IsTeam" name="isTeam" @Html.Raw((Model.ImprovementProject.IsTeam != null && Model.ImprovementProject.IsTeam.Value == 2) ? "checked=\"checked\"" : "") value=2>
+                                                                <label class="custom-control-label" for="ImprovementProject_IsTeam">@L("Createcustomteam")</label>
+                                                            </div>
+                                                            @*<div class="form-group">
+
+            <div class="btn-group btn-group-toggle" data-toggle="buttons">
+
+                <label class="btn btn-info waves-effect waves-themed @Html.Raw((Model.IsEditMode) && (Model.ImprovementProject.IsTeam !=null && Model.ImprovementProject.IsTeam.Value==1) ? "active" : "")">
+                    <input type="radio" id="ImprovementProject_IsTeam" name="isTeam" @Html.Raw((Model.ImprovementProject.IsTeam != null && Model.ImprovementProject.IsTeam.Value == 1) ? "checked=\"checked\"" : "") value=1> @L("ByDepartment")
+                </label>
+
+                <label class="btn btn-info waves-effect waves-themed @Html.Raw((Model.IsEditMode) && (Model.ImprovementProject.IsTeam !=null && Model.ImprovementProject.IsTeam.Value==2) ? "active" : "")">
+                    <input type="radio" id="ImprovementProject_IsTeam" name="isTeam" @Html.Raw((Model.ImprovementProject.IsTeam != null && Model.ImprovementProject.IsTeam.Value == 1) ? "checked=\"checked\"" : "") value=2> @L("Createcustomteam")
+                </label>
+
+            </div>
+        </div>*@
+                                                            <div class="form-group" id="Department" style="display:none">
+                                                                <label class="form-label" for="organizationUnitId">@L("Department")</label>
+                                                                @Html.DropDownList("organizationUnitId", new SelectList(Model.ImprovementProjectOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.ImprovementProject.DepartmentId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control", @required = "required" })
+                                                            </div>
+
+
+                                                            <div class="form-group" id="Team" style="display:none">
+                                                                <label class="form-label" for="teamId">@L("TblTeam")</label>
+                                                                <div class="icon-addon addon-sm">
+                                                                    @Html.DropDownList("teamId", new SelectList(Model.ImprovementProjectTblTeamList, "Id", "DisplayName", (Model.IsEditMode ? Model.ImprovementProject.TeamId.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control", @required = "required" })
+
+                                                                </div>
+                                                            </div>
+                                                            <div class="project-members" style="display:none"></div>
+
+                                                        </div>
+                                                        <div class="col-md-3"></div>
+
+                                                    </div>
+                                                    <div id="kt_repeater_2">
+                                                        <div data-repeater-list="Repeated1">
+                                                            <div class="form-row mt-3">
+                                                                <div class="col-md-3"></div>
+                                                                <div class="col-md-3 mb-3">
+                                                                    <label class="form-label" for="ImprovementProject_Title">@L("Resources")</label>
+
+                                                                </div>
+                                                                <div class="col-md-3 mb-3">
+                                                                    <div class="form-group">
+                                                                        <label class="form-label" for="projectApproverId">@L("ResourceDescription")</label>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-md-3"></div>
+
+                                                            </div>
+
+                                                            <div data-repeater-item="">
+                                                                <div class="form-row mb-3">
+                                                                    <div class="col-md-3"></div>
+                                                                    <div class="col-md-2">
+                                                                        <select id="RequiredResouseId" name="requiredResouseId" class="form-control">
+                                                                            @foreach (var flag in Model.RequiredResouseList)
+                                                                            {
+
+
+                                                                                <option value="@flag.Id">@flag.Title</option>
+
+
+                                                                            }
+                                                                        </select>
+
+
+                                                                    </div>
+                                                                    <div class="col-md-4">
+                                                                        <div class="form-group">
+                                                                            <input class="form-control" id="Description" type="text" name="description" required />
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="col-md-3"></div>
+
+                                                                </div>
+
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-row mt-3">
+                                                            <div class="col-md-3"></div>
+
+                                                            <div class="col-md-3">
+                                                                <div data-repeater-create="" class="deletebutton btn btn-primary">
+                                                                    <i class="la la-plus"></i>Add another resource
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                    </div>
+
+                                                </div>
+                                                <!--end::Wizard Step 3-->
+                                                <!--begin::Wizard Step 4-->
+                                                <div class="pb-5" data-wizard-type="step-content">
+                                                    <h4 class="mb-10 font-weight-bold text-dark">@L("ListdownAllTheBudgetItem")</h4>
+                                                    <div id="kt_repeater_1">
+                                                        <div data-repeater-list="Repeated">
+
+                                                            <div data-repeater-item="">
+                                                                <div id="panel-10" class="panel" data-panel-sortable, data-panel-collapsed, data-panel-fullscreen, data-panel-close, data-panel-locked, data-panel-refresh, data-panel-reset, data-panel-color>
+
+
+                                                                    <div>
+                                                                        <div class="input-group flex-nowrap">
+                                                                            <input class="form-control" id="ProjectBudget_Description" value="@Model.ProjectBudget.Description" type="text" name="description" placeholder="Item Description" />
+                                                                            <div class="input-group-append">
+                                                                                <span class="input-group-text"><i class="fal fa-trash fs-xl" data-repeater-delete=""></i></span>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+
+
+                                                                    <div class="panel-container show">
+                                                                        <div class="panel-content">
+                                                                            <div class="panel-tag">
+                                                                                <div class="form-row">
+
+                                                                                     
+                                                                                    <div class="col-md-3">
+                                                                                        <label class="form-label">@L("BudgetedAmount")</label>
+
+                                                                                        <input class="form-control m-input" id="ProjectBudget_BudgetedAmount" value="@Model.ProjectBudget.BudgetedAmount.ToString(CultureInfo.InvariantCulture)" type="number" name="budgetedAmount" />
+
+
+                                                                                    </div>
+
+                                                                                           
+                                                                                    <div class="col-md-2">
+                                                                                        <label class="form-label">@L("Currency")</label>
+                                                                                        <input class="form-control m-input" id="ProjectBudget_Currency" value="@Model.ProjectBudget.CurrencyName" type="text" name="currencyName" />
+
+                                                                                    </div>
+
+
+                                                                                </div>
+
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                        <!-- end widget div -->
+                                                        <div class="row">
+                                                            <div class="col-lg-4">
+                                                                <div data-repeater-create="" class="deletebutton btn btn-primary">
+                                                                    <i class="la la-plus"></i>Add another budget item
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                    </div>
+
+                                                </div>
+                                                <!--end::Wizard Step 4-->
+                                                <!--begin::Wizard Step 5-->
+                                                <div class="pb-5" data-wizard-type="step-content">
+                                                    @*<h4 class="mb-10 font-weight-bold text-dark">Select your Services</h4>*@
+                                                    <!--begin::Select-->
+                                                    <div class="form-group report">
+                                                    </div>
+
+                                                </div>
+                                                <!--end::Wizard Step 5-->
+                                                <!--begin::Wizard Actions-->
+                                                <div class="d-flex justify-content-between mb-3 pt-10">
+                                                    <div class="mr-2">
+                                                        <button type="button" class="btn btn-primary  text-uppercase" data-wizard-type="action-prev">Previous</button>
+                                                    </div>
+                                                    <div>
+                                                        <button type="button" class="btn btn-success text-uppercase" data-wizard-type="action-submit">Submit</button>
+                                                        <button type="button" class="btn btn-primary  text-uppercase" data-wizard-type="action-next">Next</button>
+                                                    </div>
+                                                </div>
+                                                <!--end::Wizard Actions-->
+                                            </form>
+                                            <!--end::Wizard Form-->
+                                        </div>
+                                    </div>
+                                    <!--end::Wizard Body-->
+                                </div>
+
+
+
+
+                            </div>
+                            <div class="col-md-4 team">
+
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+          
+
+
+
+
+
+@*<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+
+
+                    <div class="kt-subheader kt-grid__item">
+                      <div class="@(await GetContainerClass())">
+                        <div class="kt-subheader__main">
+                            <h3 class="kt-subheader__title">
+                                <span>@(Model.IsEditMode ? (L("EditImprovementProject")) : L("CreateNewImprovementProject"))</span>
+                            </h3>
+                            <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                            <div class="kt-subheader__breadcrumbs">
+                                <a href="/App/ImprovementProjects" class="kt-subheader__breadcrumbs-home"><i class="flaticon2-shelter"></i>&thinsp;@L("ImprovementProjects")</a>
+                                <span class="kt-subheader__breadcrumbs-separator"></span>
+                                <a href="javascript:;" class="kt-subheader__breadcrumbs-link kt-subheader__breadcrumbs-link--active">
+                                   @(Model.IsEditMode ? (L("Edit")) : L("Create"))
+                                </a>
+                            </div>
+                        </div>
+                      </div>
+                    </div>
+
+
+    <div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
+        <div class="kt-portlet kt-portlet--mobile">
+            <form name="ImprovementProjectInformationsForm" role="form" novalidate class="form-validation">
+                <div class="kt-portlet__body">
+                    <div class="kt-form">
+                         <div id="ImprovementProjectInformationsTab">
+                                @if (Model.IsEditMode)
+                                {
+                                    <input type="hidden" name="id" value="@Model.ImprovementProject.Id" />
+                                }
+
+
+                            <div class="form-group">
+                                <label for="teamId">@L("TblTeam")</label>
+                                @Html.DropDownList("teamId", new SelectList(Model.ImprovementProjectTblTeamList,"Id","DisplayName", (Model.IsEditMode ? Model.ImprovementProject.TeamId.ToString() : "")),@L("SelectATblTeam"), new { @class = "form-control"   })
+                            </div>
+
+                            <div class="form-group">
+                                <label for="projectManagerId">@L("User")</label>
+                                @Html.DropDownList("projectManagerId", new SelectList(Model.ImprovementProjectUserList,"Id","DisplayName", (Model.IsEditMode ? Model.ImprovementProject.ProjectManagerId.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
+                            </div>
+
+                            <div class="form-group">
+                                <label for="projectApproverId">@L("User")</label>
+                                @Html.DropDownList("projectApproverId", new SelectList(Model.ImprovementProjectUserList,"Id","DisplayName", (Model.IsEditMode ? Model.ImprovementProject.ProjectApproverId.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
+                            </div>
+
+                            <div class="form-group">
+                                <label for="departmentId">@L("OrganizationUnit")</label>
+                                @Html.DropDownList("departmentId", new SelectList(Model.ImprovementProjectOrganizationUnitList,"Id","DisplayName", (Model.IsEditMode ? Model.ImprovementProject.DepartmentId.ToString() : "")),@L("SelectAOrganizationUnit"), new { @class = "form-control"   })
+                            </div>
+
+                            <div class="form-group">
+                                <label for="responsibilityId">@L("User")</label>
+                                @Html.DropDownList("responsibilityId", new SelectList(Model.ImprovementProjectUserList,"Id","DisplayName", (Model.IsEditMode ? Model.ImprovementProject.ResponsibilityId.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
+                            </div>
+
+                            <div class="form-group">
+                                <label for="projectTypeId">@L("ProjectType")</label>
+                                @Html.DropDownList("projectTypeId", new SelectList(Model.ImprovementProjectProjectTypeList,"Id","DisplayName", (Model.IsEditMode ? Model.ImprovementProject.ProjectTypeId.ToString() : "")),@L("SelectAProjectType"), new { @class = "form-control"   })
+                            </div>
+
+                            <div class="form-group">
+                                <label for="projectSubTypeId">@L("ProjectSubType")</label>
+                                @Html.DropDownList("projectSubTypeId", new SelectList(Model.ImprovementProjectProjectSubTypeList,"Id","DisplayName", (Model.IsEditMode ? Model.ImprovementProject.ProjectSubTypeId.ToString() : "")),@L("SelectAProjectSubType"), new { @class = "form-control"   })
+                            </div>
+
+
+
+                                    <div class="form-group">
+                                        <label for="ImprovementProject_Title">@L("Title")</label>
+                                        <input class="form-control" id="ImprovementProject_Title" value="@Model.ImprovementProject.Title" type="text" name="title"  required    />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="ImprovementProject_FilePath">@L("FilePath")</label>
+                                        <input class="form-control" id="ImprovementProject_FilePath" value="@Model.ImprovementProject.FilePath" type="text" name="filePath"     />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="ImprovementProject_Description">@L("Description")</label>
+                                        <input class="form-control" id="ImprovementProject_Description" value="@Model.ImprovementProject.Description" type="text" name="description"     />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="ImprovementProject_Status">@L("Status")</label>
+                                        <input class="form-control m-input" id="ImprovementProject_Status" value="@Model.ImprovementProject.Status?.ToString(CultureInfo.InvariantCulture)" type="number" name="status"  />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="ImprovementProject_Priority">@L("Priority")</label>
+                                        <input class="form-control m-input" id="ImprovementProject_Priority" value="@Model.ImprovementProject.Priority?.ToString(CultureInfo.InvariantCulture)" type="number" name="priority"  />
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="ImprovementProject_Budget">@L("Budget")</label>
+                                        <input class="form-control m-input" id="ImprovementProject_Budget" value="@Model.ImprovementProject.Budget?.ToString(CultureInfo.InvariantCulture)" type="number" name="budget"  />
+                                    </div>
+
+                                    <div class="form-group position-relative">
+                                        <label for="ImprovementProject_StartDate">@L("StartDate")</label>
+                                        <input class="form-control m-input date-picker" id="ImprovementProject_StartDate" type="text" name="startDate" value="@Model.ImprovementProject.StartDate"/>
+                                    </div>
+
+                                    <div class="form-group position-relative">
+                                        <label for="ImprovementProject_EndDate">@L("EndDate")</label>
+                                        <input class="form-control m-input date-picker" id="ImprovementProject_EndDate" type="text" name="endDate" value="@Model.ImprovementProject.EndDate"/>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="ImprovementProject_Progress">@L("Progress")</label>
+                                        <input class="form-control m-input" id="ImprovementProject_Progress" value="@Model.ImprovementProject.Progress?.ToString(CultureInfo.InvariantCulture)" type="number" name="progress"  />
+                                    </div>
+
+                                    <div class="kt-checkbox-list">
+                                        <label for="ImprovementProject_IsApproved" class="kt-checkbox">
+                                            <input id="ImprovementProject_IsApproved" type="checkbox" name="isApproved" value="true" @Html.Raw(Model.ImprovementProject.IsApproved ?"checked=\"checked\"":"") />
+                                            @L("IsApproved")
+                                            <span></span>
+                                        </label>
+                                    </div>
+
+                                    <div class="kt-checkbox-list">
+                                        <label for="ImprovementProject_IsTeam" class="kt-checkbox">
+                                            <input id="ImprovementProject_IsTeam" type="checkbox" name="isTeam" value="true" @Html.Raw(Model.ImprovementProject.IsTeam ?"checked=\"checked\"":"") />
+                                            @L("IsTeam")
+                                            <span></span>
+                                        </label>
+                                    </div>
+
+                        </div>
+                    </div>
+                </div>
+                <div class="kt-portlet__foot">
+                    <div class="row align-items-center">
+                        <div class="col-lg-12">
+                            <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+                            @if (!Model.IsEditMode)
+                            {
+                                <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
+                            }
+                        </div>
+                    </div>
+                </div>
+             </form>
+        </div>
+      </div>
+    </div>*@

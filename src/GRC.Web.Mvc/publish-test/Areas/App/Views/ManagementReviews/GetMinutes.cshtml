@@ -1,0 +1,528 @@
+﻿@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.MRM.Dtos
+@using GRC.Web.Areas.App.Views.Shared.Components.UserSignature
+
+@model IList<GetManagementReviewForViewDto>
+@{
+    bool isCreate = ViewBag.isCreate;
+    bool NoFooter = ViewBag.NoFooter;
+
+}
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(""))
+
+<div class="modal-body">
+    @if (!isCreate)
+    {
+        @if (Model.Count() > 0)
+        {
+            foreach (var itm in Model)
+            {
+                <div data-size="A4" class="templateMRM">
+
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="d-flex align-items-center mb-5">
+                                <h2 class="keep-print-font fw-500 mb-0 text-primary flex-1 position-relative">
+                                    <img src="https://mynextlevel.online/TenantCustomization/GetLogo?tenantId=@(itm.ManagementReview.TenantId)" width="150" height="55" alt="Next Level">
+                                    <small class="text-muted mb-0 fs-xs">
+                                    </small>
+                                    <!-- barcode demo only -->
+                                </h2>
+                            </div>
+                            <h3 class="fw-300 display-4 fw-500 color-primary-600 keep-print-font pt-4 l-h-n m-0">
+                                @L("MeetingMinutes")
+
+                            </h3>
+                            @*<div class="text-dark fw-700 h1 mb-g keep-print-font">
+                                    # 1
+                                </div>*@
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12 d-flex">
+                            <div class="table-responsive">
+                                <table class="table table-clean table-sm align-self-end">
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <strong>  @L("Objective"):</strong>
+                                            </td>
+                                            <td>
+                                                @itm.ManagementReview.Objective
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <strong>  @L("MeetingType"):</strong>
+                                            </td>
+                                            <td>
+                                                @itm.ManagementReview.MeetingType
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <strong>@L("Department"):</strong>
+                                            </td>
+                                            <td>
+                                                @itm.ManagementReview.OrganizationUnit
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <strong>   @L("MeetingDate"):</strong>
+                                            </td>
+                                            <td>
+                                                @itm.ManagementReview.StartTime.ToString("ddd, dd MMM yyy")
+
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <strong>   @L("Starttime"):</strong>
+                                            </td>
+                                            <td>
+                                                @itm.ManagementReview.StartTime.ToString("hh:mm tt")
+
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <strong>   @L("Endtime"):</strong>
+                                            </td>
+                                            <td>
+                                                @itm.ManagementReview.EndTime.ToString("hh:mm tt")
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <strong>   @L("Duration"):</strong>
+                                            </td>
+                                            <td>
+                                                @(itm.ManagementReview.EndTime.Subtract(itm.ManagementReview.StartTime).Hours == 0 ? itm.ManagementReview.EndTime.Subtract(itm.ManagementReview.StartTime).Minutes + " Minutes" : (itm.ManagementReview.EndTime.Subtract(itm.ManagementReview.StartTime).Minutes == 0 ? itm.ManagementReview.EndTime.Subtract(itm.ManagementReview.StartTime).Hours + " Hour" : itm.ManagementReview.EndTime.Subtract(itm.ManagementReview.StartTime).Hours + ":" + itm.ManagementReview.EndTime.Subtract(itm.ManagementReview.StartTime).Minutes + " Hours"))
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <strong>   @L("MeetinglocationOrMeetinglink"):</strong>
+                                            </td>
+                                            <td>
+                                                @itm.ManagementReview.MeetingLocation
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        @*<div class="col-sm-4 ml-sm-auto">
+                                <div class="table-responsive">
+                                    <table class="table table-sm table-clean text-right">
+                                        <tbody>
+                                            <tr>
+                                                <td>
+                                                    <strong>@L("MeetinglocationOrMeetinglink"):</strong>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>
+                                                    <strong>
+                                                        @Model.MeetingLocation
+                                                    </strong>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>
+                                                    222 Rocky Way
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>
+                                                    30000 Bedrock, Cobblestone County
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>
+                                                    +555 7 123-5555
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>
+                                                    fred@slaterockgravel.bed
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>
+                                                    Attn: Fred Flintstone
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>*@
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="table">
+                                <table class="table mt-5">
+                                    <thead class="bg-primary-500">
+                                        <tr>
+                                            <th class=""> @L("Thismeetingcoveredthefollowingkeytopics") : @L("MeetingAgenda")</th>
+
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @{ int i = 1;}
+                                        @foreach (var itma in itm.Agenda)
+                                        {
+                                            <tr>
+                                                <td class=""><strong>@(i)- @itma.MeetingAgenda</strong></td>
+                                              
+                                                    @if(itma.Notes!=null)
+                                                    {
+                                                    <tr>
+                                                <td class="">@Html.Raw(itma.Notes)</td>
+
+                                                    </tr>
+                                                
+                                            }
+                                                </tr>
+                                                i++;
+                                            }
+
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    @if(itm.Task.Count > 0)
+                    {
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="table">
+                                <table class="table mt-5">
+                                    <thead class="bg-primary-500">
+                                        <tr>
+                                            <th>@L("TaskTitle")</th>
+                                            <th>@L("TaskDetail")</th>
+                                            <th>@L("DueDate")</th>
+
+                                            <th>@L("TaskStatus")</th>
+                                            <th>@L("TaskPriority")</th>
+
+                                            <th>@L("AssignedTo")</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                       
+                                        @foreach (var itms in itm.Task)
+                                        {
+                                            <tr>
+                                                <td class=""><strong>@itms.Title</strong></td>
+                                                <td class="">@itms.Description</td>
+                                                <td class="">@itms.DueDate.Value.ToString("dd/MM/yyyy")</td>
+                                                <td class="">@(itms.Status == 1 ? "New" : itms.Status == 2 ? "In Progress" : itms.Status == 3 ? "On Hold" : "Completed")</td>
+                                                <td class="">@(itms.Priority == 1 ? "Low" : itms.Priority == 2 ? "Medium" : itms.Priority == 3 ? "High" : "Urgent")</td>
+                                                <td class="">@itms.AssigneeName</td>
+
+                                            </tr>
+                                        }
+
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    }
+                    <div class="row">
+                        <div class="col-md-2">
+                            <label for="ManagementReview_StartTime"><strong> @L("Attendees"):</strong></label>
+                        </div>
+                        <div class="col-md-10">
+                            @foreach (var itma in itm.Participant)
+                            {
+                                var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + @itma.Id + "&profilePictureId=" + @itma.ProfilePictureId;
+
+                                <a href="#" class="btn-m-s">
+
+                                    <img src="@(profilePicture)" class="profile-image-sm rounded-circle" alt="aa" />@itma.Name @itma.Surname
+                                </a>
+                            }
+
+                        </div>
+
+                    </div>
+
+
+                    @*<div class="row">
+                            <div class="col-sm-12">
+                                <div class="table-responsive">
+                                    <table class="table mt-3">
+                                        <thead class="bg-primary-500">
+                                            <tr>
+                                                <th class=""> @L("Thismeetingwillcoverthefollowingkeytopics") : @L("MeetingMinutes")</th>
+
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var itma in itm.Minutes)
+                                            {
+                                                <tr>
+                                                    <td class=""><strong>@Html.Raw(itma.Notes)</strong></td>
+
+                                                </tr>
+                                            }
+
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>*@
+
+
+
+                    <!--<div class="row">
+                    <div class="col-sm-12">
+
+                        <div class="sigPad" id="smoothed" style="width:404px;">
+                            <ul class="sigNav" style="display: block;">
+                                <li class="drawIt"><a href="#draw-it" class="current">Click here to sign</a></li>
+                                <li class="clearButton" style="display: list-item;"><a href="#clear">Clear</a></li>
+                            </ul>
+                            <div class="sig sigWrapper current" style="height: auto; display: block;">
+                                <div class="typed" style="display: none;"></div>
+                                <canvas class="pad" width="400" height="150"></canvas>
+                                <input type="hidden" name="output-2" class="output" value="[{&quot;lx&quot;:150,&quot;ly&quot;:194,&quot;mx&quot;:150,&quot;my&quot;:193}]">
+                            </div>
+                        </div>
+                    </div>-->
+                    @*<pre class="brush:xml;"><form method="post" action="" class="sigPad">
+                                            <label for="name">Type your name</label>
+                                            <input type="text" name="name" id="name" class="name">
+                                            <p class="typeItDesc">Review your signature</p>
+                                            <p class="drawItDesc">Draw your signature</p>
+                                            <ul class="sigNav">
+                                            <li class="typeIt"><a href="#type-it" class="current">Type It</a></li>
+                                            <li class="drawIt"><a href="#draw-it">Draw It</a></li>
+                                            <li class="clearButton"><a href="#clear">Clear</a></li>
+                          </ul>
+                                            <div class="sig sigWrapper">
+                                            <div class="typed"></div>
+                                            <canvas class="pad" width="198" height="55"></canvas>
+                                            <input type="hidden" name="output" class="output">
+                          </div>
+                                            <button type="submit">I accept the terms of this agreement.</button>
+                        </form></pre>*@
+
+
+                    <!--</div>-->
+
+                </div>
+            }
+        }
+        @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+
+    }
+    else
+    {
+        @if (Model.Count() > 0)
+        {
+            foreach (var itm in Model)
+            {
+                <div data-size="A4" id="tempMRM" class="templateMRM">
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="d-flex align-items-center mb-5">
+                                <h2 class="keep-print-font fw-500 mb-0 text-primary flex-1 position-relative">
+                                    <img src="https://mynextlevel.online/TenantCustomization/GetLogo?tenantId=@(itm.ManagementReview.TenantId)" width="150" height="55" alt="Next Level">
+                                    <small class="text-muted mb-0 fs-xs">
+                                    </small>
+                                    <!-- barcode demo only -->
+                                </h2>
+                            </div>
+                            <h3 class="fw-300 display-4 fw-500 color-primary-600 keep-print-font pt-4 l-h-n m-0">
+                                @L("MeetingNotification")
+
+                            </h3>
+                            @*<div class="text-dark fw-700 h1 mb-g keep-print-font">
+                                    # 1
+                                </div>*@
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12 d-flex">
+                            <div class="table-responsive">
+                                <table class="table table-clean table-sm align-self-end">
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <strong>  @L("Objective"):</strong>
+                                            </td>
+                                            <td>
+                                                @itm.ManagementReview.Objective
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <strong>  @L("MeetingType"):</strong>
+                                            </td>
+                                            <td>
+                                                @itm.ManagementReview.MeetingType
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <strong>@L("Department"):</strong>
+                                            </td>
+                                            <td>
+                                                @itm.ManagementReview.OrganizationUnit
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <strong>   @L("MeetingDate"):</strong>
+                                            </td>
+                                            <td>
+                                                @itm.ManagementReview.StartTime.ToString("ddd, dd MMM yyy")
+
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <strong>   @L("Starttime"):</strong>
+                                            </td>
+                                            <td>
+                                                @itm.ManagementReview.StartTime.ToString("hh:mm tt")
+
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <strong>   @L("Endtime"):</strong>
+                                            </td>
+                                            <td>
+                                                @itm.ManagementReview.EndTime.ToString("hh:mm tt")
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <strong>   @L("Duration"):</strong>
+                                            </td>
+                                            <td>
+                                                @(itm.ManagementReview.EndTime.Subtract(itm.ManagementReview.StartTime).Hours == 0 ? itm.ManagementReview.EndTime.Subtract(itm.ManagementReview.StartTime).Minutes + " Minutes" : (itm.ManagementReview.EndTime.Subtract(itm.ManagementReview.StartTime).Minutes == 0 ? itm.ManagementReview.EndTime.Subtract(itm.ManagementReview.StartTime).Hours + " Hour" : itm.ManagementReview.EndTime.Subtract(itm.ManagementReview.StartTime).Hours + ":" + itm.ManagementReview.EndTime.Subtract(itm.ManagementReview.StartTime).Minutes + " Hours"))
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <strong>   @L("MeetinglocationOrMeetinglink"):</strong>
+                                            </td>
+                                            <td>
+                                                @itm.ManagementReview.MeetingLocation
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="table-responsive">
+                                <table class="table mt-5">
+                                    <thead class="bg-primary-500">
+                                        <tr>
+                                            <th class=""> @L("Thismeetingwillcoverthefollowingkeytopics") : @L("MeetingAgenda")</th>
+
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @{ int i = 1;}
+                                        @foreach (var itma in itm.Agenda)
+                                        {
+                                        <tr>
+                                            <td class=""><strong>@(i)- @itma.MeetingAgenda</strong></td>
+                                            @*@foreach (var itmb in itm.Minutes)
+            {
+                if (itmb.AgendaId == itma.Id)
+                {
+                <tr>
+                    <td class="">@Html.Raw(itmb.Notes)</td>
+
+                </tr>
+            }
+        }*@
+                                        </tr>
+                                            i++;
+                                        }
+
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mt-3">
+                        <div class="col-md-2">
+                            <label for="ManagementReview_StartTime"><strong> @L("Invitees"):</strong></label>
+                        </div>
+                        <div class="col-md-10">
+                            @foreach (var itma in itm.Invitee)
+                            {
+                                var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + @itma.Id + "&profilePictureId=" + @itma.ProfilePictureId;
+
+                                <a href="#" class="btn-m-s">
+
+                                    <img src="@(profilePicture)" class="profile-image-sm rounded-circle" alt="aa" />@itma.Name @itma.Surname
+                                </a>
+                            }
+
+                        </div>
+
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <p class="py-3 text-primary">
+                                Thank you for your time.Your presence is essencial,however if you are unable to attend,please inform me.
+                                <br>
+                                Please make sure to be on time and prepared for the discussions as you always do.
+                            </p>
+                            <p class="mt-2 text-muted mb-0">
+                                This notification will automatically be added to your calender.
+                            </p>
+                        </div>
+                    </div>
+@*                     <div class="row">
+                        <div class="col-sm-12 mt-3">
+
+                            @await Component.InvokeAsync(typeof(UserSignatureViewComponent), new { Id = Convert.ToInt32(AbpSession.UserId) })
+
+                        </div>
+
+
+
+                    </div>
+ *@
+                </div>
+
+            }
+        }
+        @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+
+       @* @if (NoFooter)
+        {
+            }*@
+     }
+
+    @*<script>
+            debugger
+
+            html2canvas(document.querySelector(".templateMRM")).then(canvas => {
+                var base64 = canvas.toDataURL('image/png');
+                $('#templateMRM').val(base64)
+                //var a = document.createElement('a');
+                //// toDataURL defaults to png, so we need to request a jpeg, then convert for file download.
+                //a.href = canvas.toDataURL("image/png").replace("image/png", "image/octet-stream");
+                //a.download = 'Analytics.jpg';
+                //a.click();
+            });
+        </script>*@
+</div>

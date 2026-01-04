@@ -1,0 +1,31 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.TblQMSIssueCategories
+@model CreateOrEditTblQMSIssueCategoryModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditTblQMSIssueCategory")) : L("CreateNewTblQMSIssueCategory")))
+
+<div class="modal-body">
+        <div id="TblQMSIssueCategoryInformationsTab">
+            <form name="TblQMSIssueCategoryInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.TblQMSIssueCategory.Id" />
+                }
+
+				
+
+				
+								<div class="form-group">
+									<label for="TblQMSIssueCategory_IssueCategoryName">@L("IssueCategoryName")</label>
+									<input class="form-control" id="TblQMSIssueCategory_IssueCategoryName" value="@Model.TblQMSIssueCategory.IssueCategoryName" type="text" name="issueCategoryName"     />
+								</div>
+					
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

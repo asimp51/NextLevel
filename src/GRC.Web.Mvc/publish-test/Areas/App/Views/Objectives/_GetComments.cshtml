@@ -1,0 +1,33 @@
+﻿@using GRC.Web.Areas.App.Models.ApplicationCommentses
+@using Abp.Timing
+@using Abp.Configuration
+@using Abp.Extensions
+@using GRC.Common.Dtos
+@model IEnumerable<GetApplicationCommentsForViewDto>
+
+<ul>
+    @if (Model.Count() > 0)
+    {
+        @foreach (var itm in Model)
+        {
+            <li class="message">
+                <img src="@Url.Action("GetProfilePicture", "Profile", new { Id = @itm.ApplicationComments.UserId })?t=@Clock.Now.Ticks.ToString()" alt="me" class="online" />
+                <div class="message-text">
+                    <time>
+                        @itm.ApplicationComments.CreationTime.ToString("YYYY-MM-dd")
+                    </time>
+                    <a href="javascript:void(0);" class="username">@itm.UserName</a>
+                    @itm.ApplicationComments.Comment <i class="fa fa-smile-o txt-color-orange"></i>
+                </div>
+            </li>
+        }
+        @*<li class="message">
+                <img src="img/avatars/sunny.png" class="online" alt="">
+                <div class="message-text">
+                    <time>
+                        2014-01-13
+                    </time> <a href="javascript:void(0);" class="username">John Doe</a> Haha! Yeah I know what you mean. Thanks for the file Sadi! <i class="fa fa-smile-o txt-color-orange"></i>
+                </div>
+            </li>*@
+    }
+</ul>

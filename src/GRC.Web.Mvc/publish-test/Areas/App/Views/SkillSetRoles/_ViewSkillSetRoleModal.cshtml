@@ -1,0 +1,36 @@
+﻿
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.SkillSetRoles
+@model SkillSetRoleViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("Details")))
+
+<div class="modal-body">
+    <div id="SkillSetRoleInformationsTab">
+        
+        <div class="row">
+
+            <div class="col-6 mb-3">
+                <h6>(@L("SkillSet")) @L("Title") :</h6>
+                @Model.SkillSetTitle
+            </div>
+            <div class="col-6 mb-3">
+                <h6>(@L("Role")) @L("Name") :</h6>
+                @Model.RoleName
+            </div>
+            <div class="col-6 mb-3">
+                <h6>(@L("LTDesignation")) @L("DesignationTitle") :</h6>
+                @Model.LTDesignationDesignationTitle
+            </div>
+            <div class="col-6 mb-3">
+                <h6>(@L("User")) @L("Name") :</h6>
+                @Model.UserName
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+

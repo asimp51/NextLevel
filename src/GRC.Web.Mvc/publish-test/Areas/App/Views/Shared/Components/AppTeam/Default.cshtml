@@ -1,0 +1,25 @@
+﻿@using GRC.Web.Areas.App.Models.ApplicationCommentses
+@using Abp.Timing
+@using Abp.Configuration
+@using Abp.Extensions
+@using GRC.Common.Dtos
+@model IEnumerable<GetApplicationCommentsForViewDto>
+
+    
+@*<div class="project-members">
+    <a href="javascript:void(0)"><img src="img/avatars/male.png" class="busy"></a>
+    <a href="javascript:void(0)"><img src="img/avatars/male.png" class="away"></a>
+    <a href="javascript:void(0)"><img src="img/avatars/male.png" class="online" alt="user"></a>
+    <a href="javascript:void(0)"><img src="img/avatars/male.png" class="online" alt="user"></a>
+</div>*@                                                               
+
+    <div class="project-members">
+        @if (Model.Count() > 0)
+        {
+            @foreach (var itm in Model)
+            {
+                <a href="javascript:void(0)"><img src="" class="offline" /></a>
+            }
+          
+        }
+    </div>

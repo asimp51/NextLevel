@@ -1,0 +1,30 @@
+﻿@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.DocumentCategories
+@using GRC.Web.Areas.App.Models.Common.Modals
+
+@using GRC.Web.Areas.App.Startup
+@model CreateOrEditDocumentCategoryViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditDocumentCategory")) : L("CreateNewDocumentCategory")))
+
+<div class="modal-body">
+    <form name="DocumentCategoryInformationsForm" role="form" novalidate class="form-validation">
+        @if (Model.IsEditMode)
+        {
+            <input type="hidden" name="id" value="@Model.DocumentCategory.Id" />
+        }
+        <div class="form-group">
+            <label for="DocumentCategory_DocumentCategoryName">@L("DocumentCategoryName")</label>
+            <input class="form-control form-control-sm" id="DocumentCategory_DocumentCategoryName" value="@Model.DocumentCategory.DocumentCategoryName" type="text" name="documentCategoryName" />
+        </div>
+
+
+
+
+    </form>
+
+
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

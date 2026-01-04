@@ -1,0 +1,443 @@
+/**
+ * jQuery Transfer Plugin - RTL (Right-to-Left) Support
+ *
+ * Purpose: Provides complete RTL layout support for Arabic and other RTL languages
+ * Usage: Include this file AFTER jquery.transfer.css when in RTL mode
+ *
+ * Author: Generated for GRC Application
+ * Date: November 10, 2025
+ * Version: 1.0
+ *
+ * Compatible with: jquery.transfer.js v1.0
+ */
+
+/* ========================================================================
+   FLOATING ELEMENTS - Fix box positioning
+   ======================================================================== */
+
+[dir="rtl"] .transfer-double-content-left {
+    float: right !important;
+}
+
+[dir="rtl"] .transfer-double-content-middle {
+    float: right !important;
+}
+
+[dir="rtl"] .transfer-double-content-right {
+    float: right !important;
+}
+
+/* ========================================================================
+   CHECKBOX AND LABEL POSITIONING
+   ======================================================================== */
+
+/* Checkbox label padding - move to right side */
+[dir="rtl"] .checkbox-group label {
+    padding-right: 25px;
+    padding-left: 0;
+}
+
+[dir="rtl"] .checkbox-group + .checkbox-group label {
+    margin-right: 15px;
+    margin-left: 0;
+}
+
+/* Checkbox icon positioning - move to right side */
+[dir="rtl"] .checkbox-group label:before {
+    right: 0;
+    left: auto;
+}
+
+[dir="rtl"] .radio-group label:before {
+    right: 0;
+    left: auto;
+}
+
+/* ========================================================================
+   LIST STYLING - Fix list indentation
+   ======================================================================== */
+
+/* Main list padding */
+[dir="rtl"] .transfer-double-list-main .transfer-double-list-ul {
+    padding-right: 25px;
+    padding-left: 0;
+}
+
+[dir="rtl"] .transfer-double-list-main .transfer-double-list-ul .transfer-double-list-li input {
+    margin-left: 10px;
+    margin-right: 0;
+}
+
+/* ========================================================================
+   GROUP LIST STYLING - Fix nested list indentation
+   ======================================================================== */
+
+/* Group list padding */
+[dir="rtl"] .transfer-double-list-main .transfer-double-group-list-ul {
+    padding-right: 25px;
+    padding-left: 0;
+}
+
+/* Nested group items */
+[dir="rtl"] .transfer-double-list-main .transfer-double-group-list-ul .transfer-double-group-list-li .transfer-double-group-list-li-ul {
+    margin-right: 25px;
+    margin-left: 0;
+}
+
+/* ========================================================================
+   SELECTED LIST STYLING - Fix right panel
+   ======================================================================== */
+
+/* Selected list padding */
+[dir="rtl"] .transfer-double-selected-list-main .transfer-double-selected-list-ul {
+    padding-right: 25px;
+    padding-left: 0;
+}
+
+[dir="rtl"] .transfer-double-selected-list-main .transfer-double-selected-list-ul .transfer-double-selected-list-li input[type="checkbox"] {
+    margin-left: 10px;
+    margin-right: 0;
+}
+
+/* ========================================================================
+   ICONS AND INDICATORS
+   ======================================================================== */
+
+/* Checkmark indicator positioning */
+[dir="rtl"] .multi-select-active:after {
+    margin-right: 64%;
+    margin-left: 0;
+}
+
+/* Single add icon */
+[dir="rtl"] .icon-single-add {
+    margin-right: -30px;
+    margin-left: auto;
+}
+
+/* Double add icon */
+[dir="rtl"] .icon-double-add {
+    margin-right: -30px;
+    margin-left: auto;
+}
+
+/* ========================================================================
+   FOOTER STYLING - Fix footer alignment
+   ======================================================================== */
+
+/* Footer padding and alignment */
+[dir="rtl"] .transfer-double-list-footer {
+    padding-right: 18px;
+    padding-left: 0;
+    text-align: left;
+}
+
+/* Footer spans */
+[dir="rtl"] .transfer-double-list-footer span {
+    margin-right: 20px;
+    margin-left: 0;
+}
+
+/* Footer input positioning */
+[dir="rtl"] .transfer-double-list-footer input {
+    margin-right: 75px;
+    margin-left: 0;
+}
+
+/* Footer buttons */
+[dir="rtl"] .transfer-double-list-footer .btn-setting {
+    margin-right: 5px;
+    margin-left: 0;
+}
+
+[dir="rtl"] .transfer-double-list-footer label {
+    margin-right: 10px;
+    margin-left: 0;
+}
+
+/* ========================================================================
+   HEADER STYLING - Fix header alignment
+   ======================================================================== */
+
+[dir="rtl"] .transfer-double-footer {
+    text-align: left;
+}
+
+/* ========================================================================
+   ARROW BUTTONS - Mirror arrow directions
+   ======================================================================== */
+
+/*
+ * Note: If using icon fonts, you may need to swap the icon content codes
+ * Uncomment and adjust based on your icon font
+ */
+
+/*
+[dir="rtl"] .iconfont.icon-forward:before {
+    content: "\e921"; // Use left arrow icon code from your icon font
+}
+
+[dir="rtl"] .iconfont.icon-back:before {
+    content: "\e920"; // Use right arrow icon code from your icon font
+}
+*/
+
+/* Alternative: Transform existing icons */
+[dir="rtl"] .btn-select-arrow .iconfont {
+    display: inline-block;
+    transform: scaleX(-1);
+}
+
+/* ========================================================================
+   MIDDLE SECTION - Fix button container margins
+   ======================================================================== */
+
+[dir="rtl"] .transfer-double-content-middle {
+    margin-right: 15px;
+    margin-left: 15px;
+}
+
+/* ========================================================================
+   CLEARFIX RTL - Ensure proper clearing
+   ======================================================================== */
+
+[dir="rtl"] .clearfix:after {
+    clear: both;
+}
+
+/* ========================================================================
+   SEARCH INPUT - Fix text alignment
+   ======================================================================== */
+
+[dir="rtl"] .transfer-double-list-search-input {
+    text-align: right;
+    padding: 5px 8px 4px 0;
+}
+
+[dir="rtl"] .transfer-double-selected-list-search-input {
+    text-align: right;
+    padding: 5px 8px 4px 0;
+}
+
+/* ========================================================================
+   SCROLLBAR POSITIONING (Webkit browsers)
+   ======================================================================== */
+
+/*
+ * Note: Webkit scrollbars automatically flip in RTL mode
+ * These rules ensure proper styling when on the left side
+ */
+
+[dir="rtl"] .transfer-double-list-main::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+}
+
+[dir="rtl"] .transfer-double-selected-list-main::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+}
+
+/* ========================================================================
+   VERTICAL SEPARATOR - No change needed (centered)
+   ======================================================================== */
+
+[dir="rtl"] .vertical-separation-line {
+    /* No changes needed - separator is centered */
+}
+
+/* ========================================================================
+   WIDTH AND LAYOUT - Maintain structure
+   ======================================================================== */
+
+[dir="rtl"] .transfer-double-content-left {
+    width: 258px;
+}
+
+[dir="rtl"] .transfer-double-content-middle {
+    width: 35px;
+}
+
+[dir="rtl"] .transfer-double-content-right {
+    width: 258px;
+}
+
+/* ========================================================================
+   INPUT PLACEHOLDER - Fix text alignment in RTL
+   ======================================================================== */
+
+[dir="rtl"] input::-webkit-input-placeholder {
+    text-align: right;
+}
+
+[dir="rtl"] input:-moz-placeholder {
+    text-align: right;
+}
+
+[dir="rtl"] input::-moz-placeholder {
+    text-align: right;
+}
+
+[dir="rtl"] input:-ms-input-placeholder {
+    text-align: right;
+}
+
+/* ========================================================================
+   DISABLED STATE - Ensure proper styling in RTL
+   ======================================================================== */
+
+[dir="rtl"] .checkbox-group .checkbox-normal:disabled + label:before {
+    /* Inherit disabled styling from base CSS */
+}
+
+[dir="rtl"] .radio-group .radio-normal:disabled + label:before {
+    /* Inherit disabled styling from base CSS */
+}
+
+/* ========================================================================
+   RESPONSIVE ADJUSTMENTS (if needed)
+   ======================================================================== */
+
+@media (max-width: 768px) {
+    [dir="rtl"] .transfer-double-content-left,
+    [dir="rtl"] .transfer-double-content-right {
+        float: none;
+        width: 100%;
+        margin-bottom: 15px;
+    }
+
+    [dir="rtl"] .transfer-double-content-middle {
+        float: none;
+        width: 100%;
+        margin: 15px 0;
+        text-align: center;
+    }
+
+    [dir="rtl"] .btn-select-arrow {
+        display: inline-block;
+        margin: 0 5px;
+    }
+}
+
+/* ========================================================================
+   ACCESSIBILITY - Ensure focus states work in RTL
+   ======================================================================== */
+
+[dir="rtl"] .checkbox-group .checkbox-normal:focus + label:before,
+[dir="rtl"] .radio-group .radio-normal:focus + label:before {
+    outline: 2px solid #387EE8;
+    outline-offset: 2px;
+}
+
+/* ========================================================================
+   ANIMATION SUPPORT (if adding transitions)
+   ======================================================================== */
+
+[dir="rtl"] .transfer-double-list-li,
+[dir="rtl"] .transfer-double-selected-list-li {
+    transition: all 0.3s ease;
+}
+
+/* ========================================================================
+   DEBUGGING - Uncomment to visualize RTL boundaries
+   ======================================================================== */
+
+/*
+[dir="rtl"] .transfer-double {
+    border: 2px solid red !important;
+}
+
+[dir="rtl"] .transfer-double-content-left {
+    border: 2px solid blue !important;
+}
+
+[dir="rtl"] .transfer-double-content-right {
+    border: 2px solid green !important;
+}
+*/
+
+/* ========================================================================
+   IMPORTANT NOTES FOR DEVELOPERS
+   ========================================================================
+
+   1. Icon Font Arrows:
+      If your icon font arrows don't mirror properly, find the icon codes
+      in your icon font CSS file and update the icon-forward/icon-back rules
+
+   2. Testing Checklist:
+      - Test with Arabic text (longer text than English)
+      - Test search functionality
+      - Test select all / deselect all
+      - Test moving items between lists
+      - Test group expansion/collapse
+      - Test on mobile devices
+
+   3. Browser Compatibility:
+      - Chrome: ✅ Full support
+      - Firefox: ✅ Full support
+      - Safari: ✅ Full support
+      - Edge: ✅ Full support
+      - IE11: ⚠️ Partial support (use -ms- prefixes if needed)
+
+   4. Performance:
+      - All rules use [dir="rtl"] selector for specificity
+      - !important used sparingly only where needed
+      - No JavaScript changes required
+
+   ======================================================================== */
+
+/* ========================================================================
+   GROUPED RIGHT SIDE (SELECTED SECTION) - RTL SUPPORT
+   Added: January 2025
+   Purpose: Maintain group structure in selected section with RTL layout
+   ======================================================================== */
+
+/* Group header styling for RTL */
+[dir="rtl"] .transfer-double-selected-group-header {
+    list-style: none;
+    margin-bottom: 10px;
+}
+
+[dir="rtl"] .transfer-double-selected-group-header .group-header-label {
+    background: #f0f0f0;
+    padding: 8px 12px;
+    border-right: 3px solid #4CAF50;  /* Border on RIGHT for RTL */
+    border-left: none;
+    margin-bottom: 5px;
+    font-weight: normal;
+    text-align: right;  /* Right-align text in RTL */
+}
+
+[dir="rtl"] .transfer-double-selected-group-header .group-header-label strong {
+    color: #333;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* Group items list for RTL */
+[dir="rtl"] .transfer-double-selected-group-ul {
+    list-style: none;
+    padding-right: 15px;  /* Padding on RIGHT for RTL */
+    padding-left: 0;
+    margin: 0;
+}
+
+[dir="rtl"] .transfer-double-selected-group-ul li {
+    list-style: none;
+}
+
+/* Ensure items inside groups have proper spacing in RTL */
+[dir="rtl"] .transfer-double-selected-group-ul .transfer-double-selected-list-li {
+    margin: 3px 0;
+}
+
+/* Fix checkbox positioning inside grouped items for RTL */
+[dir="rtl"] .transfer-double-selected-group-ul .checkbox-group label {
+    padding-right: 25px;
+    padding-left: 0;
+}
+
+[dir="rtl"] .transfer-double-selected-group-ul .checkbox-group label:before {
+    right: 0;
+    left: auto;
+}

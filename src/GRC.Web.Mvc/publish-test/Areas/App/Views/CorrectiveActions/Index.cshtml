@@ -1,0 +1,1009 @@
+﻿@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.CorrectiveActions
+@using GRC.Web.Areas.App.Startup
+@using GRC.Web.Areas.App.Views.CorrectiveActions.Components.CARStats
+@model CorrectiveActionsViewModel
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.CorrectiveActions;
+}
+@section Scripts
+{
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+
+    <script abp-src="/view-resources/Areas/App/Views/CorrectiveActions/Index.js" asp-append-version="true"></script>
+}
+<style>
+    td.details-control {
+        background: url('https://raw.githubusercontent.com/DataTables/DataTables/1.10.7/examples/resources/details_open.png') no-repeat center center;
+        cursor: pointer;
+    }
+
+    tr.shown td.details-control {
+        background: url('https://raw.githubusercontent.com/DataTables/DataTables/1.10.7/examples/resources/details_close.png') no-repeat center center;
+    }
+</style>
+
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fas fa-project-diagram"></i>@L("CorrectiveActions")
+    </h1>
+    @if (IsGranted(AppPermissions.Pages_CorrectiveActions_Create))
+    {
+        <a href="\App\CorrectiveActions\CreateOrEdit" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fa fa-plus"></i> @L("CreateNewCorrectiveAction")</a>
+    }
+</div>
+
+@await Component.InvokeAsync(typeof(CARStatsViewComponent), new { IsFavorite = true })
+
+
+<div class="row border">
+    <div class="col-lg-12">
+       
+                <ul class="nav nav-pills mt-3" role="tablist">
+                    <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#js_pill_border_icon-1"><i class="fal fa-calendar mr-1"></i>@L("CARList")</a></li>
+                    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-2"><i class="fal fa-chart-area mr-1"></i>@L("Analytics")</a></li>
+                    @*<li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-3"><i class="fal fa-clock mr-1"></i>@L("MasterTemplateList")</a></li>*@
+                </ul>
+                <div class="tab-content py-3">
+                    <div class="tab-pane fade active show" id="js_pill_border_icon-1" role="tabpanel">
+                       
+
+                        <div class="row">
+                            <div class="col-lg-12">
+                                <div id="panel-1" class="">
+                                   
+                                    <div class="panel-container show">
+                                        <div class="panel-content">
+                                          
+                                            <!-- datatable start -->
+
+                                            <table id="CorrectiveActionsTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100">
+                                                <thead>
+                                                    <tr>
+                                                <th></th>
+
+                                                        <th>@L("CARCode")</th>
+
+                                                        <th>@L("NCCategoryId")</th>
+         
+                                                        <th>@L("NCSubject")</th>
+
+                                                        <th>@L("Department")</th>
+
+                                                        <th>@L("Status")</th>
+                                                <th>@L("CreationTime")</th>
+
+                                                <th>@L("ReportedBy")</th>
+
+                                                        <th>@L("Actions")</th>
+
+                                                    </tr>
+                                                </thead>
+                                            </table>
+
+                                            <!-- datatable end -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+                    <div class="tab-pane fade" id="js_pill_border_icon-2" role="tabpanel">
+
+                    </div>
+
+
+                </div>
+           
+
+    </div>
+</div>
+@*<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+
+
+        <div class="kt-subheader kt-grid__item">
+            <div class="@(await GetContainerClass())">
+                <div class="kt-subheader__main">
+                    <h3 class="kt-subheader__title">
+                        <span>@L("CorrectiveActions")</span>
+                    </h3>
+                    <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                    <span class="kt-subheader__desc">
+                        @L("CorrectiveActionsHeaderInfo")
+                    </span>
+                </div>
+                <div class="kt-subheader__toolbar">
+                    <div class="kt-subheader__wrapper">
+                        <button id="ExportToExcelButton" class="btn btn-outline-success"><i class="fa fa-file-excel"></i> @L("ExportToExcel")</button>
+                        @if (IsGranted(AppPermissions.Pages_CorrectiveActions_Create))
+                        {
+                            <a href="\App\CorrectiveActions\CreateOrEdit" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewCorrectiveAction")</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
+            <div class="kt-portlet kt-portlet--mobile">
+                <div class="kt-portlet__body">
+                    <div class="kt-form">
+                        <div class="row align-items-center mb-4">
+                            <div class="col-xl-12">
+                                <div class="form-group align-items-center">
+                                    <div class="input-group">
+                                        <input type="text" id="CorrectiveActionsTableFilter" class="form-control m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
+                                        <span class="input-group-btn">
+                                            <button id="GetCorrectiveActionsButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
+                        <div class="col-md-12">
+                            <div class="kt-separator kt-separator--border-dashed"></div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="MinNCCategoryIdFilterId">@L("MinMax") @L("NCCategoryId")</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minNCCategoryIdFilter" id="MinNCCategoryIdFilterId" />
+                                    <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxNCCategoryIdFilter" id="MaxNCCategoryIdFilterId" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="CustomerNameFilterId">@L("CustomerName")</label>
+                                <input type="text" class="form-control" name="customerNameFilter" id="CustomerNameFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="MinCustomerIdFilterId">@L("MinMax") @L("CustomerId")</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minCustomerIdFilter" id="MinCustomerIdFilterId" />
+                                    <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxCustomerIdFilter" id="MaxCustomerIdFilterId" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="CustomerRepresentativeFilterId">@L("CustomerRepresentative")</label>
+                                <input type="text" class="form-control" name="customerRepresentativeFilter" id="CustomerRepresentativeFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="CustomerContactFilterId">@L("CustomerContact")</label>
+                                <input type="text" class="form-control" name="customerContactFilter" id="CustomerContactFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="CustomerEmailFilterId">@L("CustomerEmail")</label>
+                                <input type="text" class="form-control" name="customerEmailFilter" id="CustomerEmailFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="ProcessDescriptionFilterId">@L("ProcessDescription")</label>
+                                <input type="text" class="form-control" name="processDescriptionFilter" id="ProcessDescriptionFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="ProcessLocationFilterId">@L("ProcessLocation")</label>
+                                <input type="text" class="form-control" name="processLocationFilter" id="ProcessLocationFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="ProductDescriptionFilterId">@L("ProductDescription")</label>
+                                <input type="text" class="form-control" name="productDescriptionFilter" id="ProductDescriptionFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="BatchNoFilterId">@L("BatchNo")</label>
+                                <input type="text" class="form-control" name="batchNoFilter" id="BatchNoFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="MinProductionDateFilterId">@L("ProductionDateRange")</label>
+                                <div class="input-group">
+                                    <input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")" id="MinProductionDateFilterId">
+                                    <span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
+                                    <input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")" id="MaxProductionDateFilterId">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="DesignDescriptionFilterId">@L("DesignDescription")</label>
+                                <input type="text" class="form-control" name="designDescriptionFilter" id="DesignDescriptionFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="DesignFileNoFilterId">@L("DesignFileNo")</label>
+                                <input type="text" class="form-control" name="designFileNoFilter" id="DesignFileNoFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="CurrentVersionFilterId">@L("CurrentVersion")</label>
+                                <input type="text" class="form-control" name="currentVersionFilter" id="CurrentVersionFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="ServiceDescriptionFilterId">@L("ServiceDescription")</label>
+                                <input type="text" class="form-control" name="serviceDescriptionFilter" id="ServiceDescriptionFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="ServiceLocationFilterId">@L("ServiceLocation")</label>
+                                <input type="text" class="form-control" name="serviceLocationFilter" id="ServiceLocationFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="ServiceCustomerFilterId">@L("ServiceCustomer")</label>
+                                <input type="text" class="form-control" name="serviceCustomerFilter" id="ServiceCustomerFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="MinDateOfServiceFilterId">@L("DateOfServiceRange")</label>
+                                <div class="input-group">
+                                    <input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")" id="MinDateOfServiceFilterId">
+                                    <span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
+                                    <input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")" id="MaxDateOfServiceFilterId">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="FieldStaffFilterId">@L("FieldStaff")</label>
+                                <input type="text" class="form-control" name="fieldStaffFilter" id="FieldStaffFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="LegalIssueFilterId">@L("LegalIssue")</label>
+                                <input type="text" class="form-control" name="legalIssueFilter" id="LegalIssueFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="ExternalAuthorityFilterId">@L("ExternalAuthority")</label>
+                                <input type="text" class="form-control" name="externalAuthorityFilter" id="ExternalAuthorityFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="JurisdictionFilterId">@L("Jurisdiction")</label>
+                                <input type="text" class="form-control" name="jurisdictionFilter" id="JurisdictionFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="CaseIdFilterId">@L("CaseId")</label>
+                                <input type="text" class="form-control" name="caseIdFilter" id="CaseIdFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="SupplierNameFilterId">@L("SupplierName")</label>
+                                <input type="text" class="form-control" name="supplierNameFilter" id="SupplierNameFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="MinSupplierIdFilterId">@L("MinMax") @L("SupplierId")</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minSupplierIdFilter" id="MinSupplierIdFilterId" />
+                                    <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxSupplierIdFilter" id="MaxSupplierIdFilterId" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="SupplierContactFilterId">@L("SupplierContact")</label>
+                                <input type="text" class="form-control" name="supplierContactFilter" id="SupplierContactFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="SupplierLocationFilterId">@L("SupplierLocation")</label>
+                                <input type="text" class="form-control" name="supplierLocationFilter" id="SupplierLocationFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="POIdFilterId">@L("POId")</label>
+                                <input type="text" class="form-control" name="poIdFilter" id="POIdFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="MinDateofProductFilterId">@L("DateofProductRange")</label>
+                                <div class="input-group">
+                                    <input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")" id="MinDateofProductFilterId">
+                                    <span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
+                                    <input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")" id="MaxDateofProductFilterId">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="EquipmentNameFilterId">@L("EquipmentName")</label>
+                                <input type="text" class="form-control" name="equipmentNameFilter" id="EquipmentNameFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="EquipmentIdFilterId">@L("EquipmentId")</label>
+                                <input type="text" class="form-control" name="equipmentIdFilter" id="EquipmentIdFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="EquipmentLocationFilterId">@L("EquipmentLocation")</label>
+                                <input type="text" class="form-control" name="equipmentLocationFilter" id="EquipmentLocationFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="MinEquipmentIssueTypeFilterId">@L("MinMax") @L("EquipmentIssueType")</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minEquipmentIssueTypeFilter" id="MinEquipmentIssueTypeFilterId" />
+                                    <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxEquipmentIssueTypeFilter" id="MaxEquipmentIssueTypeFilterId" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="MinHSEIssueTypeFilterId">@L("MinMax") @L("HSEIssueType")</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minHSEIssueTypeFilter" id="MinHSEIssueTypeFilterId" />
+                                    <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxHSEIssueTypeFilter" id="MaxHSEIssueTypeFilterId" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="MinHSEIssueSubTypeFilterId">@L("MinMax") @L("HSEIssueSubType")</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minHSEIssueSubTypeFilter" id="MinHSEIssueSubTypeFilterId" />
+                                    <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxHSEIssueSubTypeFilter" id="MaxHSEIssueSubTypeFilterId" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="MinEquipmentTypeFilterId">@L("MinMax") @L("EquipmentType")</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minEquipmentTypeFilter" id="MinEquipmentTypeFilterId" />
+                                    <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxEquipmentTypeFilter" id="MaxEquipmentTypeFilterId" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="SupplierEmailFilterId">@L("SupplierEmail")</label>
+                                <input type="text" class="form-control" name="supplierEmailFilter" id="SupplierEmailFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="NCSubjectFilterId">@L("NCSubject")</label>
+                                <input type="text" class="form-control" name="ncSubjectFilter" id="NCSubjectFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="NCDescriptionFilterId">@L("NCDescription")</label>
+                                <input type="text" class="form-control" name="ncDescriptionFilter" id="NCDescriptionFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="NCSignatureFilterId">@L("NCSignature")</label>
+                                <input type="text" class="form-control" name="ncSignatureFilter" id="NCSignatureFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="IsAcceptedFilterId">@L("IsAccepted")</label>
+                            <select class="form-control" name="IsAcceptedFilter" id="IsAcceptedFilterId">
+                                <option value="-1">@L("All")</option>
+                                <option value="0">@L("False")</option>
+                                <option value="1">@L("True")</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="IsAcceptedReasonFilterId">@L("IsAcceptedReason")</label>
+                                <input type="text" class="form-control" name="isAcceptedReasonFilter" id="IsAcceptedReasonFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="IsReassignFilterId">@L("IsReassign")</label>
+                            <select class="form-control" name="IsReassignFilter" id="IsReassignFilterId">
+                                <option value="-1">@L("All")</option>
+                                <option value="0">@L("False")</option>
+                                <option value="1">@L("True")</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="MRSignatureFilterId">@L("MRSignature")</label>
+                                <input type="text" class="form-control" name="mrSignatureFilter" id="MRSignatureFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="MinCorrectionDueDateFilterId">@L("CorrectionDueDateRange")</label>
+                                <div class="input-group">
+                                    <input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")" id="MinCorrectionDueDateFilterId">
+                                    <span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
+                                    <input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")" id="MaxCorrectionDueDateFilterId">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="MinCorrectionStatusFilterId">@L("MinMax") @L("CorrectionStatus")</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minCorrectionStatusFilter" id="MinCorrectionStatusFilterId" />
+                                    <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxCorrectionStatusFilter" id="MaxCorrectionStatusFilterId" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="MinCorrectionVerificationDueDateFilterId">@L("CorrectionVerificationDueDateRange")</label>
+                                <div class="input-group">
+                                    <input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")" id="MinCorrectionVerificationDueDateFilterId">
+                                    <span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
+                                    <input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")" id="MaxCorrectionVerificationDueDateFilterId">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="MinCorrectionVerificationStatusFilterId">@L("MinMax") @L("CorrectionVerificationStatus")</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minCorrectionVerificationStatusFilter" id="MinCorrectionVerificationStatusFilterId" />
+                                    <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxCorrectionVerificationStatusFilter" id="MaxCorrectionVerificationStatusFilterId" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="MinInvestigationDueDateFilterId">@L("InvestigationDueDateRange")</label>
+                                <div class="input-group">
+                                    <input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")" id="MinInvestigationDueDateFilterId">
+                                    <span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
+                                    <input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")" id="MaxInvestigationDueDateFilterId">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="MinInvestigationStatusFilterId">@L("MinMax") @L("InvestigationStatus")</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minInvestigationStatusFilter" id="MinInvestigationStatusFilterId" />
+                                    <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxInvestigationStatusFilter" id="MaxInvestigationStatusFilterId" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="MinReviewAndApproveDateFilterId">@L("ReviewAndApproveDateRange")</label>
+                                <div class="input-group">
+                                    <input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")" id="MinReviewAndApproveDateFilterId">
+                                    <span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
+                                    <input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")" id="MaxReviewAndApproveDateFilterId">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="MinReviewAndApproveStatusFilterId">@L("MinMax") @L("ReviewAndApproveStatus")</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minReviewAndApproveStatusFilter" id="MinReviewAndApproveStatusFilterId" />
+                                    <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxReviewAndApproveStatusFilter" id="MaxReviewAndApproveStatusFilterId" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="MinCorrectiveDateFilterId">@L("CorrectiveDateRange")</label>
+                                <div class="input-group">
+                                    <input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")" id="MinCorrectiveDateFilterId">
+                                    <span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
+                                    <input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")" id="MaxCorrectiveDateFilterId">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="MinCorrectiveStatusFilterId">@L("MinMax") @L("CorrectiveStatus")</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minCorrectiveStatusFilter" id="MinCorrectiveStatusFilterId" />
+                                    <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxCorrectiveStatusFilter" id="MaxCorrectiveStatusFilterId" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="MinReviewAndVerificationDateFilterId">@L("ReviewAndVerificationDateRange")</label>
+                                <div class="input-group">
+                                    <input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")" id="MinReviewAndVerificationDateFilterId">
+                                    <span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
+                                    <input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")" id="MaxReviewAndVerificationDateFilterId">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="MinReviewAndVerificationStatusFilterId">@L("MinMax") @L("ReviewAndVerificationStatus")</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minReviewAndVerificationStatusFilter" id="MinReviewAndVerificationStatusFilterId" />
+                                    <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxReviewAndVerificationStatusFilter" id="MaxReviewAndVerificationStatusFilterId" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="CorrectionDescriptionFilterId">@L("CorrectionDescription")</label>
+                                <input type="text" class="form-control" name="correctionDescriptionFilter" id="CorrectionDescriptionFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="MinCorrectionImplementationDateFilterId">@L("CorrectionImplementationDateRange")</label>
+                                <div class="input-group">
+                                    <input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")" id="MinCorrectionImplementationDateFilterId">
+                                    <span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
+                                    <input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")" id="MaxCorrectionImplementationDateFilterId">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="CorrectionSingatureFilterId">@L("CorrectionSingature")</label>
+                                <input type="text" class="form-control" name="correctionSingatureFilter" id="CorrectionSingatureFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="ReviewAndVerficationDescriptionFilterId">@L("ReviewAndVerficationDescription")</label>
+                                <input type="text" class="form-control" name="reviewAndVerficationDescriptionFilter" id="ReviewAndVerficationDescriptionFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="MinReviewAndVerficationDateFilterId">@L("ReviewAndVerficationDateRange")</label>
+                                <div class="input-group">
+                                    <input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")" id="MinReviewAndVerficationDateFilterId">
+                                    <span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
+                                    <input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")" id="MaxReviewAndVerficationDateFilterId">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="ReviewAndVerficationSignatureFilterId">@L("ReviewAndVerficationSignature")</label>
+                                <input type="text" class="form-control" name="reviewAndVerficationSignatureFilter" id="ReviewAndVerficationSignatureFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="InvestigationDescriptionFilterId">@L("InvestigationDescription")</label>
+                                <input type="text" class="form-control" name="investigationDescriptionFilter" id="InvestigationDescriptionFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="MinRCAMethodFilterId">@L("MinMax") @L("RCAMethod")</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minRCAMethodFilter" id="MinRCAMethodFilterId" />
+                                    <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxRCAMethodFilter" id="MaxRCAMethodFilterId" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="IsConclusionFilterId">@L("IsConclusion")</label>
+                            <select class="form-control" name="IsConclusionFilter" id="IsConclusionFilterId">
+                                <option value="-1">@L("All")</option>
+                                <option value="0">@L("False")</option>
+                                <option value="1">@L("True")</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="ConclusionReasonFilterId">@L("ConclusionReason")</label>
+                                <input type="text" class="form-control" name="conclusionReasonFilter" id="ConclusionReasonFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="CorrectiveDescriptionFilterId">@L("CorrectiveDescription")</label>
+                                <input type="text" class="form-control" name="correctiveDescriptionFilter" id="CorrectiveDescriptionFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="IsProposedRequiredFilterId">@L("IsProposedRequired")</label>
+                            <select class="form-control" name="IsProposedRequiredFilter" id="IsProposedRequiredFilterId">
+                                <option value="-1">@L("All")</option>
+                                <option value="0">@L("False")</option>
+                                <option value="1">@L("True")</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="MinStaffSelectionFilterId">@L("MinMax") @L("StaffSelection")</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minStaffSelectionFilter" id="MinStaffSelectionFilterId" />
+                                    <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxStaffSelectionFilter" id="MaxStaffSelectionFilterId" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="MinRCADateFilterId">@L("RCADateRange")</label>
+                                <div class="input-group">
+                                    <input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")" id="MinRCADateFilterId">
+                                    <span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
+                                    <input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")" id="MaxRCADateFilterId">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="RCASignatureFilterId">@L("RCASignature")</label>
+                                <input type="text" class="form-control" name="rcaSignatureFilter" id="RCASignatureFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="IsReviewAndApprovedFilterId">@L("IsReviewAndApproved")</label>
+                            <select class="form-control" name="IsReviewAndApprovedFilter" id="IsReviewAndApprovedFilterId">
+                                <option value="-1">@L("All")</option>
+                                <option value="0">@L("False")</option>
+                                <option value="1">@L("True")</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="ReviewAndApprovedSignatureFilterId">@L("ReviewAndApprovedSignature")</label>
+                                <input type="text" class="form-control" name="reviewAndApprovedSignatureFilter" id="ReviewAndApprovedSignatureFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="MinCorrectiveActionIdFilterId">@L("MinMax") @L("CorrectiveActionId")</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minCorrectiveActionIdFilter" id="MinCorrectiveActionIdFilterId" />
+                                    <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxCorrectiveActionIdFilter" id="MaxCorrectiveActionIdFilterId" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="CorrectiveActionCommentsFilterId">@L("CorrectiveActionComments")</label>
+                                <input type="text" class="form-control" name="correctiveActionCommentsFilter" id="CorrectiveActionCommentsFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="CorrectiveActionSignatureFilterId">@L("CorrectiveActionSignature")</label>
+                                <input type="text" class="form-control" name="correctiveActionSignatureFilter" id="CorrectiveActionSignatureFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="MinCorrectiveActionDateFilterId">@L("CorrectiveActionDateRange")</label>
+                                <div class="input-group">
+                                    <input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")" id="MinCorrectiveActionDateFilterId">
+                                    <span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
+                                    <input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")" id="MaxCorrectiveActionDateFilterId">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="IsRequiredFilterId">@L("IsRequired")</label>
+                            <select class="form-control" name="IsRequiredFilter" id="IsRequiredFilterId">
+                                <option value="-1">@L("All")</option>
+                                <option value="0">@L("False")</option>
+                                <option value="1">@L("True")</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="IsConcernedFilterId">@L("IsConcerned")</label>
+                            <select class="form-control" name="IsConcernedFilter" id="IsConcernedFilterId">
+                                <option value="-1">@L("All")</option>
+                                <option value="0">@L("False")</option>
+                                <option value="1">@L("True")</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="IsNotifiedFilterId">@L("IsNotified")</label>
+                            <select class="form-control" name="IsNotifiedFilter" id="IsNotifiedFilterId">
+                                <option value="-1">@L("All")</option>
+                                <option value="0">@L("False")</option>
+                                <option value="1">@L("True")</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="IsEffectiveFilterId">@L("IsEffective")</label>
+                            <select class="form-control" name="IsEffectiveFilter" id="IsEffectiveFilterId">
+                                <option value="-1">@L("All")</option>
+                                <option value="0">@L("False")</option>
+                                <option value="1">@L("True")</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="ActionSignatureFilterId">@L("ActionSignature")</label>
+                                <input type="text" class="form-control" name="actionSignatureFilter" id="ActionSignatureFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="NCSourceNameFilterId">(@L("NCSource")) @L("Name")</label>
+                                <input type="text" class="form-control" name="ncSourceNameFilter" id="NCSourceNameFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="InternalAuditScheduleAuditPurposeFilterId">(@L("InternalAuditSchedule")) @L("AuditPurpose")</label>
+                                <input type="text" class="form-control" name="internalAuditScheduleAuditPurposeFilter" id="InternalAuditScheduleAuditPurposeFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="OrganizationUnitDisplayNameFilterId">(@L("OrganizationUnit")) @L("DisplayName")</label>
+                                <input type="text" class="form-control" name="organizationUnitDisplayNameFilter" id="OrganizationUnitDisplayNameFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="DocumentManagementDocumentNameFilterId">(@L("DocumentManagement")) @L("DocumentName")</label>
+                                <input type="text" class="form-control" name="documentManagementDocumentNameFilter" id="DocumentManagementDocumentNameFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="OrganizationUnitDisplayName2FilterId">(@L("OrganizationUnit")) @L("DisplayName")</label>
+                                <input type="text" class="form-control" name="organizationUnitDisplayName2Filter" id="OrganizationUnitDisplayName2FilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="UserNameFilterId">(@L("User")) @L("Name")</label>
+                                <input type="text" class="form-control" name="userNameFilter" id="UserNameFilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="OrganizationUnitDisplayName3FilterId">(@L("OrganizationUnit")) @L("DisplayName")</label>
+                                <input type="text" class="form-control" name="organizationUnitDisplayName3Filter" id="OrganizationUnitDisplayName3FilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="UserName2FilterId">(@L("User")) @L("Name")</label>
+                                <input type="text" class="form-control" name="userName2Filter" id="UserName2FilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="UserName3FilterId">(@L("User")) @L("Name")</label>
+                                <input type="text" class="form-control" name="userName3Filter" id="UserName3FilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="UserName4FilterId">(@L("User")) @L("Name")</label>
+                                <input type="text" class="form-control" name="userName4Filter" id="UserName4FilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="UserName5FilterId">(@L("User")) @L("Name")</label>
+                                <input type="text" class="form-control" name="userName5Filter" id="UserName5FilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="UserName6FilterId">(@L("User")) @L("Name")</label>
+                                <input type="text" class="form-control" name="userName6Filter" id="UserName6FilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="UserName7FilterId">(@L("User")) @L("Name")</label>
+                                <input type="text" class="form-control" name="userName7Filter" id="UserName7FilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="UserName8FilterId">(@L("User")) @L("Name")</label>
+                                <input type="text" class="form-control" name="userName8Filter" id="UserName8FilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="UserName9FilterId">(@L("User")) @L("Name")</label>
+                                <input type="text" class="form-control" name="userName9Filter" id="UserName9FilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="UserName10FilterId">(@L("User")) @L("Name")</label>
+                                <input type="text" class="form-control" name="userName10Filter" id="UserName10FilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="UserName11FilterId">(@L("User")) @L("Name")</label>
+                                <input type="text" class="form-control" name="userName11Filter" id="UserName11FilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="UserName12FilterId">(@L("User")) @L("Name")</label>
+                                <input type="text" class="form-control" name="userName12Filter" id="UserName12FilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="UserName13FilterId">(@L("User")) @L("Name")</label>
+                                <input type="text" class="form-control" name="userName13Filter" id="UserName13FilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="UserName14FilterId">(@L("User")) @L("Name")</label>
+                                <input type="text" class="form-control" name="userName14Filter" id="UserName14FilterId">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="OrganizationUnitDisplayName4FilterId">(@L("OrganizationUnit")) @L("DisplayName")</label>
+                                <input type="text" class="form-control" name="organizationUnitDisplayName4Filter" id="OrganizationUnitDisplayName4FilterId">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mb-4">
+                        <div class="col-xl-12">
+                            <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                            <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                        </div>
+                    </div>
+                    <div class="row align-items-center">
+                        <table id="CorrectiveActionsTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
+                            <thead>
+                                <tr>
+                                    <th>@L("Actions")</th>
+                                    <th>@L("NCCategoryId")</th>
+                                    <th>@L("CustomerName")</th>
+                                    <th>@L("CustomerId")</th>
+                                    <th>@L("CustomerRepresentative")</th>
+                                    <th>@L("CustomerContact")</th>
+                                    <th>@L("CustomerEmail")</th>
+                                    <th>@L("ProcessDescription")</th>
+                                    <th>@L("ProcessLocation")</th>
+                                    <th>@L("ProductDescription")</th>
+                                    <th>@L("BatchNo")</th>
+                                    <th>@L("ProductionDate")</th>
+                                    <th>@L("DesignDescription")</th>
+                                    <th>@L("DesignFileNo")</th>
+                                    <th>@L("CurrentVersion")</th>
+                                    <th>@L("ServiceDescription")</th>
+                                    <th>@L("ServiceLocation")</th>
+                                    <th>@L("ServiceCustomer")</th>
+                                    <th>@L("DateOfService")</th>
+                                    <th>@L("FieldStaff")</th>
+                                    <th>@L("LegalIssue")</th>
+                                    <th>@L("ExternalAuthority")</th>
+                                    <th>@L("Jurisdiction")</th>
+                                    <th>@L("CaseId")</th>
+                                    <th>@L("SupplierName")</th>
+                                    <th>@L("SupplierId")</th>
+                                    <th>@L("SupplierContact")</th>
+                                    <th>@L("SupplierLocation")</th>
+                                    <th>@L("POId")</th>
+                                    <th>@L("DateofProduct")</th>
+                                    <th>@L("EquipmentName")</th>
+                                    <th>@L("EquipmentId")</th>
+                                    <th>@L("EquipmentLocation")</th>
+                                    <th>@L("EquipmentIssueType")</th>
+                                    <th>@L("HSEIssueType")</th>
+                                    <th>@L("HSEIssueSubType")</th>
+                                    <th>@L("EquipmentType")</th>
+                                    <th>@L("SupplierEmail")</th>
+                                    <th>@L("NCSubject")</th>
+                                    <th>@L("NCDescription")</th>
+                                    <th>@L("NCSignature")</th>
+                                    <th>@L("IsAccepted")</th>
+                                    <th>@L("IsAcceptedReason")</th>
+                                    <th>@L("IsReassign")</th>
+                                    <th>@L("MRSignature")</th>
+                                    <th>@L("CorrectionDueDate")</th>
+                                    <th>@L("CorrectionStatus")</th>
+                                    <th>@L("CorrectionVerificationDueDate")</th>
+                                    <th>@L("CorrectionVerificationStatus")</th>
+                                    <th>@L("InvestigationDueDate")</th>
+                                    <th>@L("InvestigationStatus")</th>
+                                    <th>@L("ReviewAndApproveDate")</th>
+                                    <th>@L("ReviewAndApproveStatus")</th>
+                                    <th>@L("CorrectiveDate")</th>
+                                    <th>@L("CorrectiveStatus")</th>
+                                    <th>@L("ReviewAndVerificationDate")</th>
+                                    <th>@L("ReviewAndVerificationStatus")</th>
+                                    <th>@L("CorrectionDescription")</th>
+                                    <th>@L("CorrectionImplementationDate")</th>
+                                    <th>@L("CorrectionSingature")</th>
+                                    <th>@L("ReviewAndVerficationDescription")</th>
+                                    <th>@L("ReviewAndVerficationDate")</th>
+                                    <th>@L("ReviewAndVerficationSignature")</th>
+                                    <th>@L("InvestigationDescription")</th>
+                                    <th>@L("RCAMethod")</th>
+                                    <th>@L("IsConclusion")</th>
+                                    <th>@L("ConclusionReason")</th>
+                                    <th>@L("CorrectiveDescription")</th>
+                                    <th>@L("IsProposedRequired")</th>
+                                    <th>@L("StaffSelection")</th>
+                                    <th>@L("RCADate")</th>
+                                    <th>@L("RCASignature")</th>
+                                    <th>@L("IsReviewAndApproved")</th>
+                                    <th>@L("ReviewAndApprovedSignature")</th>
+                                    <th>@L("CorrectiveActionId")</th>
+                                    <th>@L("CorrectiveActionComments")</th>
+                                    <th>@L("CorrectiveActionSignature")</th>
+                                    <th>@L("CorrectiveActionDate")</th>
+                                    <th>@L("IsRequired")</th>
+                                    <th>@L("IsConcerned")</th>
+                                    <th>@L("IsNotified")</th>
+                                    <th>@L("IsEffective")</th>
+                                    <th>@L("ActionSignature")</th>
+                                    <th>@L("NCSourceName")</th>
+                                    <th>@L("InternalAuditScheduleAuditPurpose")</th>
+                                    <th>@L("OrganizationUnitDisplayName")</th>
+                                    <th>@L("DocumentManagementDocumentName")</th>
+                                    <th>@L("OrganizationUnitDisplayName")</th>
+                                    <th>@L("UserName")</th>
+                                    <th>@L("OrganizationUnitDisplayName")</th>
+                                    <th>@L("UserName")</th>
+                                    <th>@L("UserName")</th>
+                                    <th>@L("UserName")</th>
+                                    <th>@L("UserName")</th>
+                                    <th>@L("UserName")</th>
+                                    <th>@L("UserName")</th>
+                                    <th>@L("UserName")</th>
+                                    <th>@L("UserName")</th>
+                                    <th>@L("UserName")</th>
+                                    <th>@L("UserName")</th>
+                                    <th>@L("UserName")</th>
+                                    <th>@L("UserName")</th>
+                                    <th>@L("UserName")</th>
+                                    <th>@L("OrganizationUnitDisplayName")</th>
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>*@

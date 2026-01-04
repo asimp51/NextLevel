@@ -1,0 +1,176 @@
+﻿@using Newtonsoft.Json;
+@{
+
+    var MRMDepartmentData = ViewBag.MRMDepartmentData == null ? null : JsonConvert.DeserializeObject(ViewBag.MRMDepartmentData);
+       var MRMDepartmentField = ViewBag.MRMDepartmentField == null ? null : JsonConvert.DeserializeObject(ViewBag.MRMDepartmentField);
+
+    var ByMeetingTypeCount = ViewBag.ByMeetingTypeCount == null ? null : JsonConvert.DeserializeObject(ViewBag.ByMeetingTypeCount);
+    var ByMeetingTypeCountField = ViewBag.ByMeetingTypeCountField == null ? null : JsonConvert.DeserializeObject(ViewBag.ByMeetingTypeCountField);
+
+}
+
+
+<div class="row">
+    <div class="col-lg-12">
+
+ 
+        <div class="row">
+            <div class="col-lg-6 sortable-grid ui-sortable">
+                <div id="panel-6" class="" role="widget">
+
+                    <div class="panel-container show" role="content">
+
+                        <div class="panel-content">
+                          
+                                <div class="card">
+                                    <div class="card-body row row-bordered g-0">
+                                        <div class="col-md-12">
+                                            <div id="chart5">
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+                                
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 sortable-grid ui-sortable">
+                <div id="panel-5" class="" role="widget">
+
+                    <div class="panel-container show" role="content">
+
+                        <div class="panel-content">
+                          
+                                <div class="card">
+                                    <div class="card-body row row-bordered g-0">
+                                        <div class="col-md-12">
+                                            <div id="chart6">
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+   
+
+</div>
+
+<script type="text/javascript">
+ 
+             var options5 = {
+          series:@Html.Raw(MRMDepartmentData),
+          chart: {
+          type: 'bar',
+          height: 350,
+                toolbar: {
+                    show: true
+                },
+                zoom: {
+                    enabled: true
+                }
+        },
+        plotOptions: {
+          bar: {
+            horizontal: false,
+            columnWidth: '55%',
+            endingShape: 'rounded'
+          },
+        },
+        dataLabels: {
+          enabled: true
+        },
+        stroke: {
+          show: true,
+          width: 2,
+          colors: ['transparent']
+        },
+        xaxis: {
+          categories:@Html.Raw(MRMDepartmentField) ,
+        },
+        yaxis: {
+          title: {
+            text: 'Count'
+          }
+        },
+        fill: {
+          opacity: 1
+        },
+
+        tooltip: {
+          y: {
+            //formatter: function (val) {
+            //  return "$ " + val + " thousands"
+            //}
+          }
+        }
+        };
+
+        var chart5 = new ApexCharts(document.querySelector("#chart5"), options5);
+        chart5.render();
+
+
+
+        var options6 = {
+          series: @Html.Raw(ByMeetingTypeCount),
+          chart: {
+          width: 380,
+          type: 'pie',
+        },
+         title: {
+          text: "Meeting Type Count"
+        },
+        labels: @Html.Raw(ByMeetingTypeCountField),
+        legend: {
+            show: !0,
+            position: "bottom",
+            horizontalAlign: "center",
+            verticalAlign: "middle",
+            floating: !1,
+            fontSize: "14px",
+            offsetX: 0,
+            offsetY: 6
+        },
+        responsive: [{
+            breakpoint: 600,
+            options: {
+                chart: {
+                    height: 240
+                },
+                legend: {
+                    show: !1
+                }
+            }
+        }]
+        };
+
+        var chart6 = new ApexCharts(document.querySelector("#chart6"), options6);
+        chart6.render();
+
+//        $(window).resize(function () {
+//            drawChart5();
+
+//            drawChart6();
+//         //   drawChart2();
+//        });
+//        //$('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+
+//        //    drawChart();
+
+//        //    drawChart1();
+//        //    drawChart4();
+//        //    drawChart5();
+//        //  //  drawChart2();
+
+//        //});
+</script>
+

@@ -1,0 +1,96 @@
+﻿
+@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.IncidentHarms
+@using GRC.Web.Areas.App.Startup
+@model CreateOrEditIncidentHarmViewModel
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.IncidentHarms;
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/IncidentHarms/CreateOrEdit.js" asp-append-version="true"></script>
+}
+<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor"> 
+
+
+                <div class="kt-subheader kt-grid__item">
+                  <div class="@(await GetContainerClass())">
+                    <div class="kt-subheader__main">
+                        <h3 class="kt-subheader__title">
+                            <span>@(Model.IsEditMode ? (L("EditIncidentHarm")) : L("CreateNewIncidentHarm"))</span>
+                        </h3>
+                        <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                        <div class="kt-subheader__breadcrumbs">
+                            <a href="/App/IncidentHarms" class="kt-subheader__breadcrumbs-home"><i class="flaticon2-shelter"></i>&thinsp;@L("IncidentHarms")</a>
+                            <span class="kt-subheader__breadcrumbs-separator"></span>
+                            <a href="javascript:;" class="kt-subheader__breadcrumbs-link kt-subheader__breadcrumbs-link--active">
+                               @(Model.IsEditMode ? (L("Edit")) : L("Create"))
+                            </a>
+                        </div>
+                    </div>
+                  </div>
+                </div>
+            
+
+<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
+    <div class="kt-portlet kt-portlet--mobile">
+        <form name="IncidentHarmInformationsForm" role="form" novalidate class="form-validation">
+            <div class="kt-portlet__body">
+                <div class="kt-form">
+                     <div id="IncidentHarmInformationsTab">   
+                            @if (Model.IsEditMode)
+                            {
+                                <input type="hidden" name="id" value="@Model.IncidentHarm.Id" />
+                            }
+
+				                        
+								<div class="form-group m-form__group">
+										<label for="IncidentIncidentName">@L("Incident")</label>
+									    <div class="input-group">
+											<input class="form-control" id="IncidentIncidentName" name="incidentIncidentName" value="@Model.IncidentIncidentName" type="text" disabled>
+										<div class="input-group-append">
+											<button class="btn btn-primary blue" id="OpenIncidentLookupTableButton" type="button"><i class="fa fa-search"></i> @L("Pick")</button>
+										</div> 
+										<div class="input-group-prepend">
+											<button class="btn btn-danger btn-icon" type="button" id="ClearIncidentIncidentNameButton"><i class="fa fa-times"></i></button>
+										</div>
+									</div>
+								</div>
+
+								@if (Model.IsEditMode)
+								{
+									<input class="form-control" id="IncidentHarm_IncidentId" value="@Model.IncidentHarm.IncidentId" type="text" name="incidentId"  hidden/>
+								}
+								 else
+								{ 
+									<input class="form-control" id="IncidentHarm_IncidentId" value="" type="text" name="incidentId"  hidden/>
+								}
+
+
+
+				            
+								<div class="form-group">
+									<label for="IncidentHarm_HarmId">@L("HarmId")</label>
+									<input class="form-control m-input" id="IncidentHarm_HarmId" value="@Model.IncidentHarm.HarmId?.ToString(CultureInfo.InvariantCulture)" type="number" name="harmId"  />
+								</div>
+					                   
+                    </div>
+			    </div>            
+            </div>
+            <div class="kt-portlet__foot">
+			    <div class="row align-items-center">
+				    <div class="col-lg-12">
+					    <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+					    @if (!Model.IsEditMode)
+                        {
+					        <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
+					    }
+				    </div>
+			    </div>
+		    </div>
+         </form>
+    </div>
+  </div>
+</div>

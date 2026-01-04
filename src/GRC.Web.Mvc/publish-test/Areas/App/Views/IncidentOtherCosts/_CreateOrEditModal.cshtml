@@ -1,0 +1,41 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.IncidentOtherCosts
+@model CreateOrEditIncidentOtherCostModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditIncidentOtherCost")) : L("CreateNewIncidentOtherCost")))
+
+<div class="modal-body">
+        <div id="IncidentOtherCostInformationsTab">
+            <form name="IncidentOtherCostInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.IncidentOtherCost.Id" />
+                }
+
+				            
+						<div class="form-group">
+							<label for="incidentCostHeadId">@L("IncidentCostHead")</label>
+							@Html.DropDownList("incidentCostHeadId", new SelectList(Model.IncidentOtherCostIncidentCostHeadList,"Id","DisplayName", (Model.IsEditMode ? Model.IncidentOtherCost.IncidentCostHeadId.ToString() : "")),@L("SelectAIncidentCostHead"), new { @class = "form-control"   })
+						</div>
+
+
+				
+								<div class="form-group">
+									<label for="IncidentOtherCost_Cost">@L("Cost")</label>
+									<input class="form-control m-input" id="IncidentOtherCost_Cost" value="@Model.IncidentOtherCost.Cost?.ToString(CultureInfo.InvariantCulture)" type="number" name="cost"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="IncidentOtherCost_Description">@L("Description")</label>
+									<input class="form-control" id="IncidentOtherCost_Description" value="@Model.IncidentOtherCost.Description" type="text" name="description"     />
+								</div>
+					
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

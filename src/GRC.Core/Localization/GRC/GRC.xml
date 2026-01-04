@@ -5845,5 +5845,35 @@
 	  <text name="RadioButton">Radio Button</text>
 	  <text name="AddNewPanel">Add New Panel</text>
 	  <text name="PurposeandMethodology">Purposeand Methodology</text>
+
+	  <!-- Risk Exposure Dashboard -->
+	  <text name="EnterpriseRiskExposureDashboard">Enterprise Risk Exposure Dashboard</text>
+	  <text name="ExposureDashboard">Exposure Dashboard</text>
+	  <text name="RiskExposureDashboardDescription">Monitor actual risk exposure with real-time mitigation progress tracking</text>
+	  <text name="TimeBasedEnterpriseRiskHeatmap">Time-Based Enterprise Risk Heatmap</text>
+	  <text name="HighRiskCategories">High Risk Categories</text>
+	  <text name="TotalOpenTasks">Total Open Tasks</text>
+	  <text name="AverageMitigationProgress">Average Mitigation Progress</text>
+	  <text name="AverageExposureScore">Average Exposure Score</text>
+	  <text name="ExposureScore">Exposure Score</text>
+	  <text name="Trend">Trend</text>
+	  <text name="MitigationProgress">Mitigation Progress</text>
+	  <text name="TotalRisks">Total Risks</text>
+	  <text name="NoRiskCategoriesFound">No risk categories found. Create risk types to see exposure data.</text>
+	  <text name="Escalated">Escalated</text>
+
+	  <!-- Risk Exposure Detail Modal -->
+	  <text name="RiskExposureDetails">Risk Exposure Details</text>
+	  <text name="RiskName">Risk Name</text>
+	  <text name="AllComplete">All Complete</text>
+	  <text name="Completed">Completed</text>
+	  <text name="OnTrack">On Track</text>
+	  <text name="AtRisk">At Risk</text>
+	  <text name="Overdue">Overdue</text>
+	  <text name="TotalHazards">Total Hazards</text>
+	  <text name="RiskExposureDetailNote">Exposure scores and mitigation progress are calculated based on hazards belonging to this risk category only.</text>
+	  <text name="NoRisksFound">No Risks Found</text>
+	  <text name="NoRisksFoundInThisCategory">No risks found in this category. Risks will appear here once hazards are assigned to this category.</text>
+
   </texts>
 </localizationDictionary>

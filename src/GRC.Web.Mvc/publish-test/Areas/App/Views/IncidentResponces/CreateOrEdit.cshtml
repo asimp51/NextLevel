@@ -1,0 +1,143 @@
+﻿
+@*@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.IncidentResponces
+@using GRC.Web.Areas.App.Startup
+@model CreateOrEditIncidentResponceViewModel
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.IncidentResponces;
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/IncidentResponces/CreateOrEdit.js" asp-append-version="true"></script>
+}
+<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor"> 
+
+
+                <div class="kt-subheader kt-grid__item">
+                  <div class="@(await GetContainerClass())">
+                    <div class="kt-subheader__main">
+                        <h3 class="kt-subheader__title">
+                            <span>@(Model.IsEditMode ? (L("EditIncidentResponce")) : L("CreateNewIncidentResponce"))</span>
+                        </h3>
+                        <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                        <div class="kt-subheader__breadcrumbs">
+                            <a href="/App/IncidentResponces" class="kt-subheader__breadcrumbs-home"><i class="flaticon2-shelter"></i>&thinsp;@L("IncidentResponces")</a>
+                            <span class="kt-subheader__breadcrumbs-separator"></span>
+                            <a href="javascript:;" class="kt-subheader__breadcrumbs-link kt-subheader__breadcrumbs-link--active">
+                               @(Model.IsEditMode ? (L("Edit")) : L("Create"))
+                            </a>
+                        </div>
+                    </div>
+                  </div>
+                </div>
+            
+
+<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
+    <div class="kt-portlet kt-portlet--mobile">
+        <form name="IncidentResponceInformationsForm" role="form" novalidate class="form-validation">
+            <div class="kt-portlet__body">
+                <div class="kt-form">
+                     <div id="IncidentResponceInformationsTab">   
+                            @if (Model.IsEditMode)
+                            {
+                                <input type="hidden" name="id" value="@Model.IncidentResponce.Id" />
+                            }
+
+				                        
+						<div class="form-group">
+							<label for="assignedToId">@L("User")</label>
+							@Html.DropDownList("assignedToId", new SelectList(Model.IncidentResponceUserList,"Id","DisplayName", (Model.IsEditMode ? Model.IncidentResponce.AssignedToId.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
+						</div>
+
+
+				            
+								<div class="form-group">
+									<label for="IncidentResponce_Reportable">@L("Reportable")</label>
+									<input class="form-control m-input" id="IncidentResponce_Reportable" value="@Model.IncidentResponce.Reportable?.ToString(CultureInfo.InvariantCulture)" type="number" name="reportable"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="IncidentResponce_ExternalOrganization">@L("ExternalOrganization")</label>
+									<input class="form-control" id="IncidentResponce_ExternalOrganization" value="@Model.IncidentResponce.ExternalOrganization" type="text" name="externalOrganization"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="IncidentResponce_WhoNoified">@L("WhoNoified")</label>
+									<input class="form-control m-input" id="IncidentResponce_WhoNoified" value="@Model.IncidentResponce.WhoNoified?.ToString(CultureInfo.InvariantCulture)" type="number" name="whoNoified"  />
+								</div>
+					
+								<div class="form-group position-relative">
+									<label for="IncidentResponce_NotifiedDate">@L("NotifiedDate")</label>
+									<input class="form-control m-input date-picker" id="IncidentResponce_NotifiedDate" type="text" name="notifiedDate" value="@Model.IncidentResponce.NotifiedDate"/>
+								</div>
+					
+								<div class="form-group">
+									<label for="IncidentResponce_PriorIncident">@L("PriorIncident")</label>
+									<input class="form-control m-input" id="IncidentResponce_PriorIncident" value="@Model.IncidentResponce.PriorIncident?.ToString(CultureInfo.InvariantCulture)" type="number" name="priorIncident"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="IncidentResponce_IncidentCondition">@L("IncidentCondition")</label>
+									<input class="form-control m-input" id="IncidentResponce_IncidentCondition" value="@Model.IncidentResponce.IncidentCondition?.ToString(CultureInfo.InvariantCulture)" type="number" name="incidentCondition"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="IncidentResponce_IncidentRisk">@L("IncidentRisk")</label>
+									<input class="form-control m-input" id="IncidentResponce_IncidentRisk" value="@Model.IncidentResponce.IncidentRisk?.ToString(CultureInfo.InvariantCulture)" type="number" name="incidentRisk"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="IncidentResponce_DirectCause">@L("DirectCause")</label>
+									<input class="form-control m-input" id="IncidentResponce_DirectCause" value="@Model.IncidentResponce.DirectCause?.ToString(CultureInfo.InvariantCulture)" type="number" name="directCause"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="IncidentResponce_RCA">@L("RCA")</label>
+									<input class="form-control m-input" id="IncidentResponce_RCA" value="@Model.IncidentResponce.RCA?.ToString(CultureInfo.InvariantCulture)" type="number" name="rca"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="IncidentResponce_RCADescription">@L("RCADescription")</label>
+									<input class="form-control" id="IncidentResponce_RCADescription" value="@Model.IncidentResponce.RCADescription" type="text" name="rcaDescription"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="IncidentResponce_LWD">@L("LWD")</label>
+									<input class="form-control m-input" id="IncidentResponce_LWD" value="@Model.IncidentResponce.LWD?.ToString(CultureInfo.InvariantCulture)" type="number" name="lwd"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="IncidentResponce_IncidentCostId">@L("IncidentCostId")</label>
+									<input class="form-control m-input" id="IncidentResponce_IncidentCostId" value="@Model.IncidentResponce.IncidentCostId?.ToString(CultureInfo.InvariantCulture)" type="number" name="incidentCostId"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="IncidentResponce_InvestigationRequired">@L("InvestigationRequired")</label>
+									<input class="form-control m-input" id="IncidentResponce_InvestigationRequired" value="@Model.IncidentResponce.InvestigationRequired?.ToString(CultureInfo.InvariantCulture)" type="number" name="investigationRequired"  />
+								</div>
+					
+								<div class="form-group position-relative">
+									<label for="IncidentResponce_TargetDate">@L("TargetDate")</label>
+									<input class="form-control m-input date-picker" id="IncidentResponce_TargetDate" type="text" name="targetDate" value="@Model.IncidentResponce.TargetDate"/>
+								</div>
+					                   
+                    </div>
+			    </div>            
+            </div>
+            <div class="kt-portlet__foot">
+			    <div class="row align-items-center">
+				    <div class="col-lg-12">
+					    <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+					    @if (!Model.IsEditMode)
+                        {
+					        <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
+					    }
+				    </div>
+			    </div>
+		    </div>
+         </form>
+    </div>
+  </div>
+</div>*@

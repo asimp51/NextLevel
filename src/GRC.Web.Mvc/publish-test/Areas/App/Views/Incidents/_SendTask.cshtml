@@ -1,0 +1,139 @@
+﻿@using GRC.Web.Areas.App.Models.Common.Modals
+
+@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.Todolists
+@using GRC.Web.Areas.App.Startup
+@using GRC.WorkManagement;
+@using GRC.DocumentControl.Dtos
+@model Selected
+@{
+    var selectedObjects = ViewBag.Selected as List<DocumentManagementUserLookupTableDto>;
+    var ids = selectedObjects.Select(o => o.Id).ToList();
+}
+
+<div class="modal-header">
+    <img height="50px" src="~/Images/connection.gif" alt="">
+
+    <h3 class="modal-title">
+        <span><b>@L("IncidentFinalReviewerAndApprover")</b></span>
+    </h3>
+
+    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">x</button>
+
+</div>
+
+
+<input type="hidden" id="id" value="@ViewBag.Id" />
+<input type="hidden" id="title" value="@ViewBag.Title" />
+@*<input type="hidden" id="description" value="@ViewBag.Description" />
+*@
+<div class="modal-body">
+    <div class="row">
+        <div class="col-lg-12">
+            @*             @Html.ListBoxFor(c=>c.SelectedIds, (IEnumerable<SelectListItem>)ViewBag.UserList, new { @class = "form-control", @multiple = "multiple", id = "UserIds" })
+            *@
+
+            <ejs-dropdowntree showCheckBox="true" id="UserIds" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                              itemTemplate="${conditionalTemplate(data)}"
+                              valueTemplate="${valueTemplate(data)}">
+                <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@ViewBag.UserList" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
+            </ejs-dropdowntree>
+            @*@Html.DropDownList("UserIds", new SelectList(ViewBag.UserList, "Id", "DisplayName", ""), @L("SelectPlease"), new { @class = "form-control status-input", @multiple = "multiple" })*@
+
+
+        </div>
+    </div>
+    <div class="row mt-3">
+        <div class="col-lg-12">
+
+            <textarea placeholder="Type your description here....." class="form-control" name="description" id="description">@ViewBag.Description</textarea>
+
+        </div>
+    </div>
+
+    <div class="card mb-g  mt-5" @(ViewBag.Selected.Count == 0 ? "style=display:none" : "style=display:block")>
+        <div class="row row-grid no-gutters">
+            <div class="col-12">
+                <div class="p-3">
+                    <h2 class="mb-0 fs-xl">
+                        @L("ThisIncidnenthasalreadybeensentto")
+                    </h2>
+                </div>
+            </div>
+            @if (ViewBag.Selected.Count != 0)
+            {
+                @foreach (var itm in ViewBag.Selected)
+                {
+                    var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + @itm.Id;
+
+                    if (itm.Status == 4)
+                    {
+                        <div class="col-2 ribbon ribbon-top ribbon-ver">
+                            <div class="ribbon-target bg-success">
+                                <i class="fa fa-check text-white"></i>
+                            </div>
+                            <a href="javascript:void(0);" class="text-center p-3 d-flex flex-column hover-highlight">
+                                <span class="profile-image rounded-circle d-block m-auto" style="background-image:url('@profilePicture'); background-size: cover;"></span>
+                                <span class="d-block text-truncate text-muted fs-xs mt-1">@itm.DisplayName</span>
+                                <span class="d-block text-truncate text-muted fs-xs mt-1">@itm.Date.ToString("dd/MM/yyyy")</span>
+
+                            </a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="col-2">
+                            <a href="javascript:void(0);" class="text-center p-3 d-flex flex-column hover-highlight">
+                                <span class="profile-image rounded-circle d-block m-auto" style="background-image:url('@profilePicture'); background-size: cover;"></span>
+                                <span class="d-block text-truncate text-muted fs-xs mt-1">@itm.DisplayName</span>
+                                <span class="d-block text-truncate text-muted fs-xs mt-1">@itm.Date.ToString("dd/MM/yyyy")</span>
+
+                            </a>
+                        </div>
+                    }
+                }
+            }
+
+
+
+        </div>
+    </div>
+
+
+</div>
+<script type="text/javascript">
+
+            var data = @Html.Raw(Json.Serialize(ViewBag.UserList));
+
+
+     $(document).ready(function () {
+        debugger;
+        var dataSource = @Html.Raw(Json.Serialize(ids));
+            var str_array = dataSource.map(String);
+
+        var dropDownTreeInstance = ej.base.getComponent(document.getElementById('UserIds'), 'dropdowntree');
+
+        var selectedIds = data.filter(item => str_array.includes(item.userId))
+                                .map(item => item.id);
+
+        if (selectedIds) {
+            // Set the selected value based on the id of the matched item
+            dropDownTreeInstance.value = selectedIds;
+            dropDownTreeInstance.dataBind();
+        }
+    });
+
+    $('#AuditReportScroll').slimScroll(
+            {
+                position: 'right',
+                height: '550px',
+                railVisible: true,
+                alwaysVisible: true,
+                //    start:'bottom'
+            });
+</script>
+
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithNotifyAndSend.cshtml")
+<ejs-scripts></ejs-scripts>

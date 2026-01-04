@@ -1,0 +1,185 @@
+﻿@using GRC.ObjectiveManagement.Dtos;
+@using GRC.Features;
+@model List<CreateOrEditKeyResultDto>;
+@{
+    int i = 0;
+}
+
+
+
+
+<div id="kt_repeater_1">
+    <div data-repeater-list="Repeated">
+        @if ((Model.Count == 1  && Model.FirstOrDefault().Title!=null) || Model.Count > 1)
+
+        {
+
+            @foreach (var itm in Model)
+            {
+                if (itm.Title!= null)
+                {
+                    <div data-repeater-item="">
+                        <div id="panel-10" class="panel" data-panel-sortable, data-panel-collapsed, data-panel-fullscreen, data-panel-close, data-panel-locked, data-panel-refresh, data-panel-reset, data-panel-color>
+
+
+                        <div>
+                            <div class="input-group flex-nowrap">
+                                <input class="form-control" type="text" id="KeyResult_Title" value="@itm.Title" name="title" required placeholder="Add a key result">
+                                <div class="input-group-append">
+                                    <span class="input-group-text" style="color: #F64E60 "><i class="fas fa-trash-alt" data-repeater-delete=""></i></span>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div class="panel-container show">
+                            <div class="panel-content">
+                                <div class="panel-tag">
+                                    <div class="row">
+
+                                        <div class="col-md-3">
+                                            <label class="form-label">@L("ResultType")</label>
+
+
+                                            @Html.DropDownList("resultType", new SelectList(itm.ResultTypeList, "Value", "Text"), @L("PleaseSelect"), new { @class = "form-control" })
+
+
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label"></label>
+
+                                            <input class="form-control input-sm" id="AgendaTask_ResultTypeName" type="text" name="resultTypeName" placeholder="Enter your own type" />
+                                        </div>
+                                        <div class="col-md-2">
+
+                                            <label class="form-label">@L("StartValue")</label>
+                                            <input class="form-control input-sm" id="AgendaTask_StartValue" type="number" name="startValue" />
+
+                                        </div>
+                                        <div class="col-md-2">
+
+                                            <label class="form-label">@L("TargetValue")</label>
+                                            <input class="form-control input-sm" id="AgendaTask_TargetValue" type="number" name="targetValue" />
+
+                                        </div>
+                                        <div class="col-md-2">
+
+                                                <label class="form-label">@L("PrimaryResponsibility")</label>
+                                            @*<select class="form-select" data-kt-repeater="select2" id="assignedTo" name="assignedTo" data-placeholder="@L("SelectAUser")">
+                                                <option></option>
+                                                @foreach (var itm in Model.ObjectiveUserList)
+                                                {
+                                                    <option value="@itm.Id">@itm.DisplayName</option>
+
+                                                }
+
+                                            </select>*@
+@*                                             @Html.DropDownList("assignedTo", new SelectList(ViewBag.ObjectiveUserList, "Id", "FullName", "", "Department"), @L("SelectAUser"), new { @class = "form-control aprrover" })
+                                    *@                                            @Html.DropDownListFor(c=>c[i].UserId,(IEnumerable<SelectListItem>)ViewBag.ObjectiveUserList , @L("SelectAUser") , new { @class = "form-control approver" ,@id = "assignedTo",@Name ="userId" })
+
+                                        </div>
+                                    </div>
+
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                }
+            }
+
+        }
+        else
+        {
+            <div data-repeater-item="">
+                <div id="panel-10" class="panel" data-panel-sortable, data-panel-collapsed, data-panel-fullscreen, data-panel-close, data-panel-locked, data-panel-refresh, data-panel-reset, data-panel-color>
+
+
+                    <div>
+                        <div class="input-group flex-nowrap">
+                            <input class="form-control" type="text" id="KeyResult_Title" required name="title" placeholder="Add a key result">
+                            <div class="input-group-append">
+                                <span class="input-group-text" style="color: #F64E60 "><i class="fas fa-trash-alt" data-repeater-delete=""></i></span>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="panel-container show">
+                        <div class="panel-content">
+                            <div class="panel-tag">
+                                <div class="row">
+
+                                    <div class="col-md-3">
+                                        <label class="form-label">@L("ResultType")</label>
+
+
+                                        @Html.DropDownList("resultType", new SelectList(ViewBag.ResultTypeList, "Value", "Text"), @L("PleaseSelect"), new { @class = "form-control" })
+
+
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label"></label>
+
+                                        <input class="form-control input-sm" id="AgendaTask_ResultTypeName" type="text" name="resultTypeName" placeholder="Enter your own type" />
+                                    </div>
+                                    <div class="col-md-2">
+
+                                        <label class="form-label">@L("StartValue")</label>
+                                        <input class="form-control input-sm" id="AgendaTask_StartValue" type="number" name="startValue" />
+
+                                    </div>
+                                    <div class="col-md-2">
+
+                                        <label class="form-label">@L("TargetValue")</label>
+                                        <input class="form-control input-sm" id="AgendaTask_TargetValue" type="number" name="targetValue" />
+
+                                    </div>
+                                    <div class="col-md-2">
+
+                                        <label class="form-label">@L("AssignedTo")</label>
+                                        @*<select class="form-select" data-kt-repeater="select2" id="assignedTo" name="assignedTo" data-placeholder="@L("SelectAUser")">
+                                            <option></option>
+                                            @foreach (var itm in Model.ObjectiveUserList)
+                                            {
+                                                <option value="@itm.Id">@itm.DisplayName</option>
+
+                                            }
+
+                                        </select>*@
+@*                                         @Html.DropDownList("assignedTo", new SelectList(ViewBag.ObjectiveUserList, "Value", "Text", "", "Group.Name"), @L("SelectAUser"), new { @class = "form-control aprrover" })
+                                    *@                                            @Html.DropDownListFor(c=>c[i].UserId,(IEnumerable<SelectListItem>)ViewBag.ObjectiveUserList , @L("SelectAUser") , new { @class = "form-control approver" ,@id = "assignedTo",@Name ="userId" })
+                                    </div>
+                                </div>
+
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        }
+    </div>
+
+    <!-- end widget div -->
+    <div class="row">
+        <div class="col-lg-4">
+            <div data-repeater-create="" class="deletebutton btn btn-sm btn-secondary">
+                <i class="la la-plus"></i>@L("AddKeyResult")
+            </div>
+             @if (IsFeatureEnabled(AppFeatures.AIFeature))
+             {
+            <div class="AIbutton btn btn-sm   btn-pills waves-effect waves-themed">
+                    <span><img height="50px" src="~/Images/robot2.gif" /></span> <b><u>@L("AskZaki")</u></b>
+                </div>
+                }
+        </div>
+        <div class="col-lg-6">
+
+
+        </div>
+    </div>
+
+</div>

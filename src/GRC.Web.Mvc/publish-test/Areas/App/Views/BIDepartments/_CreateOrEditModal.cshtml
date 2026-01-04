@@ -1,0 +1,75 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.BIDepartments
+@model CreateOrEditBIDepartmentModalViewModel
+@using Abp.Extensions
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.RiskActivityActivity))
+
+<div class="modal-body">
+        <div id="BIDepartmentInformationsTab">
+            <form name="BIDepartmentInformationsForm" role="form" novalidate class="form-validation">
+
+              
+                    <input type="hidden" name="id" value="@Model.BIDepartment.Id" />
+                
+			<input type="hidden" name="businessImpactId" value="@Model.BIDepartment.BusinessImpactId" />
+			<input type="hidden" name="organizationUnitId" value="@Model.BIDepartment.OrganizationUnitId" />
+
+				            
+					@* 	<div class="form-group">
+							<label for="businessImpactId">@L("BusinessImpact")</label>
+							@Html.DropDownList("businessImpactId", new SelectList(Model.BIDepartmentBusinessImpactList,"Id","DisplayName", (Model.IsEditMode ? Model.BIDepartment.BusinessImpactId.ToString() : "")),@L("SelectABusinessImpact"), new { @class = "form-control"  , @required="required" })
+						</div> *@
+            
+						@* <div class="form-group">
+							<label for="organizationUnitId">@L("OrganizationUnit")</label>
+							@Html.DropDownList("organizationUnitId", new SelectList(Model.BIDepartmentOrganizationUnitList,"Id","DisplayName", (Model.IsEditMode ? Model.BIDepartment.OrganizationUnitId.ToString() : "")),@L("SelectAOrganizationUnit"), new { @class = "form-control"   })
+						</div> *@
+            
+						<div class="form-group">
+				@* 			<label for="primaryUserId">@L("User")</label>
+							@Html.DropDownList("primaryUserId", new SelectList(Model.BIDepartmentUserList,"Id","DisplayName", (Model.IsEditMode ? Model.BIDepartment.PrimaryUserId.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
+			 *@	<label for="primaryUserId">@L("PrimaryChampionName")</label>
+				<ejs-dropdowntree name="primaryUserId" id="primaryUserId" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+								  itemTemplate="${conditionalTemplate(data)}"
+								  valueTemplate="${valueTemplate(data)}">
+					<e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.BIDepartmentUserList" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
+				</ejs-dropdowntree>
+						</div>
+            
+						<div class="form-group">
+							<label for="secondaryUserId">@L("SecondaryChampionName")</label>
+@* 							@Html.DropDownList("secondaryUserId", new SelectList(Model.BIDepartmentUserList,"Id","DisplayName", (Model.IsEditMode ? Model.BIDepartment.SecondaryUserId.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
+ *@						<ejs-dropdowntree name="secondaryUserId" id="secondaryUserId" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+															itemTemplate="${conditionalTemplate(data)}"
+															valueTemplate="${valueTemplate(data)}">
+					<e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.BIDepartmentUserList" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
+				</ejs-dropdowntree>
+</div>
+
+                
+				
+								<div class="form-group">
+									<label for="BIDepartment_Description">@L("Description")</label>
+									<input class="form-control" id="BIDepartment_Description" value="@Model.BIDepartment.Description" type="text" name="description"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="BIDepartment_Location">@L("Location")</label>
+									<input class="form-control" id="BIDepartment_Location" value="@Model.BIDepartment.Location" type="text" name="location"     />
+								</div>
+					
+								@* <div class="form-group">
+									<label for="BIDepartment_StaffCount">@L("StaffCount")</label>
+									<input class="form-control m-input" id="BIDepartment_StaffCount" value="@Model.BIDepartment.StaffCount?.ToString(CultureInfo.InvariantCulture)" type="number" name="staffCount"  />
+								</div> *@
+					
+                
+
+            </form>
+        </div>
+</div>
+<ejs-scripts></ejs-scripts>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

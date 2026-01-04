@@ -1,0 +1,91 @@
+﻿@using Newtonsoft.Json;
+
+@{
+
+ var TypeData = ViewBag.TypeData == null ? null : JsonConvert.DeserializeObject(ViewBag.TypeData);
+        var TypeDataField = ViewBag.TypeDataField == null ? null : JsonConvert.DeserializeObject(ViewBag.TypeDataField);
+
+
+}
+
+
+<div id="barChart14" >
+  <div class="card">
+        <div class="card-body row row-bordered g-0">
+            <div class="col-md-12">
+                <div id="chart8">
+                </div>
+
+            </div>
+        </div>
+    </div></div>
+
+
+
+<script>
+
+     var options8 = {
+          series:@Html.Raw(TypeData),
+          chart: {
+          type: 'line',
+          height: 350,
+                toolbar: {
+                    show: false
+                },
+                zoom: {
+                    enabled: true
+                }
+        },
+          title: {
+          text: "Document By Type "
+        },
+        markers: {
+          size: 1
+        },
+        dataLabels: {
+          enabled: true
+        },
+        stroke: {
+         curve: 'smooth'
+        },
+        xaxis: {
+          categories:@Html.Raw(TypeDataField) ,
+        },
+        yaxis: {
+          title: {
+            text: 'Count'
+          }
+        },
+        fill: {
+          opacity: 1
+        },
+
+        tooltip: {
+          y: {
+            //formatter: function (val) {
+            //  return "$ " + val + " thousands"
+            //}
+          }
+        }
+        };
+
+        var chart8 = new ApexCharts(document.querySelector("#chart8"), options8);
+        chart8.render();
+
+    function drawChart30() {
+      
+
+
+    }
+
+    $(window).resize(function () {
+      
+        drawChart30();
+    });
+    $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+
+       
+        drawChart30();
+
+    });
+</script>

@@ -1,0 +1,363 @@
+﻿@using Abp.Authorization.Users
+@using Abp.Configuration
+@using Abp.Json
+@using Abp.Zero.Configuration
+@using GRC.Authorization.Users
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.Users
+@using Newtonsoft.Json;
+
+@model CreateOrEditUserModalViewModel
+
+
+    
+<script>
+    window.passwordComplexitySetting = @Html.Raw(Model.PasswordComplexitySetting.ToJsonString(indented: true));
+    //if ($("#Signature").val() != "") {
+    //            $('.sigPad').signaturePad({
+    //                displayOnly: true
+    //            }).regenerate($("#Signature").val());
+    //        }
+    //        else {
+    //            $('.sigPad').signaturePad();
+    //        }
+</script>
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditUser") + ": " + Model.User.UserName) : L("CreateNewUser")))
+
+<div class="modal-body">
+    <ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item">
+            <a href="#UserInformationsTab" class="nav-link active" data-toggle="tab" role="tab">
+                @L("UserInformations")
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="#RolesTab" data-toggle="tab" role="tab" class="nav-link">
+                @L("Roles") (<span id="assigned-role-count" class="">@Model.AssignedRoleCount</span>)
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="#OrganizationUnitsTab" data-toggle="tab" role="tab" class="nav-link">
+                @L("OrganizationUnits")
+            </a>
+        </li>
+    </ul>
+    <div class="tab-content mt-5">
+        <div class="tab-pane active" id="UserInformationsTab" role="tabpanel">
+            <form name="UserInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="Id" value="@Model.User.Id" />
+                     <input type="hidden" name="ProfilePictureId" value="@Model.User.ProfilePictureId" />
+                    <input type="hidden" name="ParentOrganizationUnitId" value="@Model.User.ParentOrganizationUnitId" />
+
+                }
+                @*<input type="hidden" name="IsEdit" id="IsEdit" value="@Model.IsEditMode" />*@
+
+                <input type="hidden" name="signature" id="Signature" value="@Model.User.Signature" />
+
+                <div class="row">
+                    <div class="col-sm-3 text-center margin-top-15 margin-bottom-15">
+                        @if (Model.User.Id != null)
+                        {
+                            <img src="@Url.Action("GetProfilePictureByUser", "Profile", new { area = string.Empty })?userId=@(Model.User.Id)" width="128" height="128" class="img-thumbnail img-rounded user-edit-dialog-profile-image" />
+                        }
+                        else
+                        {
+                            <img src="/Common/Images/default-profile-picture.png" width="128" height="128" class="img-thumbnail img-rounded user-edit-dialog-profile-image" />
+
+                        }
+                    </div>
+                    <div class="col-sm-9">
+                        <div class="form-group row" >
+                            <div class="col-md-6">
+                                <label for="Name">@L("Name")*</label>
+                                <input id="Name" class="form-control" value="@Model.User.Name" type="text" name="Name" required maxlength="@GRC.Authorization.Users.User.MaxNameLength">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="Surname">@L("Surname")*</label>
+                                <input id="Surname" type="text" name="Surname" class="form-control" value="@Model.User.Surname" required maxlength="@GRC.Authorization.Users.User.MaxSurnameLength">
+                            </div>
+
+
+                        </div>
+                        <div class="form-group row">
+                           
+                            <div class="col-md-4">
+                                <label for="Surname">@L("Designation")*</label>
+                                @Html.DropDownList("designationId", new SelectList(Model.DesignationList, "Id", "DisplayName", (Model.IsEditMode ? Model.User.DesignationId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control select2-employee", @required = "required" })
+                            </div>
+                             <div class="col-md-4">
+                                <label for="Surname">@L("Department")*</label>
+                                @Html.DropDownList("organizationUnitId", new SelectList(Model.DepartmentList, "Value", "Text", (Model.IsEditMode ? Model.User.OrganizationUnitId.ToString() : ""), "Group.Name"), @L("SelectPlease"), new { @class = "form-control select2-employee", @required = "required" })
+   @*                                 @Html.DropDownList("organizationUnitId", new SelectList(Model.DepartmentList, "Id", "DisplayName", (Model.IsEditMode ? Model.User.OrganizationUnitId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control", @required = "required" })
+                                                       @Html.DropDownListFor(c => c.User.OrganizationUnitId, (IEnumerable<SelectListItem>)Model.DepartmentList, @L("SelectAOrganizationUnit"), new { @class = "form-control", @id = "organizationUnitId" })
+                                *@      
+                                
+
+</div>
+                             <div class="col-md-4">
+                             <label for="PhoneNumber">@L("Manager")</label>
+@*                         @Html.DropDownList("managerId", new SelectList(Model.Manager, "Value", "Text", (Model.IsEditMode ? Model.User.ManagerId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control select2" })
+ *@                       
+
+                                                                <ejs-dropdowntree id="managerId" name="managerId" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                                                 itemTemplate="${conditionalTemplate(data)}"
+                                                  valueTemplate="${valueTemplate(data)}">
+                                                                    <e-dropdowntree-fields  imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.Manager" value="Id" parentValue="ParentId"  text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
+                                                        </ejs-dropdowntree>
+                    </div>
+
+                        </div>
+                                              
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-12">
+                        <label for="ReportingTo">@L("OtherManagers")</label>
+                        <ejs-dropdowntree showCheckBox="true"  id="assigned" name="assigned[]" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                          itemTemplate="${conditionalTemplate(data)}"
+                                          valueTemplate="${valueTemplate(data)}">
+                            <e-dropdowntree-treeSettings autoCheck="true"></e-dropdowntree-treeSettings>
+                            <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.Manager" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selected="selected" selectable="selectable"></e-dropdowntree-fields>
+                        </ejs-dropdowntree>
+                    </div>
+                </div>
+                <div class="form-group row">
+                     <div class="col-md-4">
+                     <label for="EmailAddress">@L("EmailAddress")*</label>
+                    <input id="EmailAddress" type="email" name="EmailAddress" class="form-control" value="@Model.User.EmailAddress" required maxlength="@AbpUserBase.MaxEmailAddressLength">
+                            </div>
+                            <div class="col-md-4">
+                               <label for="PhoneNumber">@L("PhoneNumber")*</label>
+                    <input id="PhoneNumber" type="text" name="PhoneNumber" required class="form-control" value="@Model.User.PhoneNumber" maxlength="@UserConsts.MaxPhoneNumberLength">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="UserName">@L("UserName")*</label>
+                    <input id="UserName" type="text" @Html.Raw(!Model.CanChangeUserName ? "disabled=\"disabled\"" : "") name="UserName" class="form-control" value="@Model.User.UserName" required maxlength="@AbpUserBase.MaxUserNameLength">
+                    @if (!Model.CanChangeUserName)
+                    {
+                        <span class="form-text text-muted">@L("CanNotChangeAdminUserName")</span>
+                    }
+                            </div>
+                    
+                </div>
+
+                <div class="form-group row">
+                    <div class="col-md-4">
+                     <label for="EmailAddress">@L("DateOfJoining")</label>
+                                                                <input class="form-control m-input date-picker" id="User_DOJ" type="text" name="doj" value="@Model.User.DOJ" />
+                            </div>
+                            <div class="col-md-4">
+                               <label for="PhoneNumber">@L("DateOfBirth")</label>
+                                                                <input class="form-control m-input date-picker" id="User_DOB" type="text" name="dob" value="@Model.User.DOB" />
+                            </div>
+                            <div class="col-md-4">
+                               <label for="PhoneNumber">@L("Sex")</label>
+                        @Html.DropDownList("sex", new SelectList(Model.SexType, "Value", "Text", (Model.IsEditMode ? Model.User.Sex.ToString() : "")), @L("SelectPlease"), new { @class = "form-control select2" })
+                            </div>
+                </div>
+
+                
+               
+                @if (Model.IsEditMode && Model.User.Signature != null)
+                {
+                    if (Model.User.Signature != null && Model.User.Signature.Contains(Model.User.Name))
+                    {
+                        <div class="sigPad signed">
+                            <div class="sigWrapper">
+                                <div class="typed">@Model.User.Signature</div>
+                                <canvas class="pad" width="200" height="55"></canvas>
+                            </div>
+                            <p>@Model.User.Name @Model.User.Surname<br>@*July 1, 1867*@</p>
+                        </div>
+                        <script>
+                            $('.sigPad').signaturePad({ displayOnly: true });
+                        </script>
+                    }
+                    else
+                    {
+                        <div class="sigPad signed">
+                            <div class="sigWrapper">
+                                <div class="typed">@Model.User.Signature</div>
+                                <canvas class="pad" width="200" height="55"></canvas>
+                            </div>
+                            <p>@Model.User.Name @Model.User.Surname<br>@*July 1, 1867*@</p>
+                        </div>
+                        //{
+                        //    var jso = JsonConvert.SerializeObject(Model.User.Signature);
+                        //}
+                        <script>
+                            $('.sigPad').signaturePad({
+                        displayOnly: true
+                            }).regenerate(@Html.Raw(Model.User.Signature));
+                        </script>
+                    }
+                }
+                else
+                {
+                    <div class="sigPad">
+                        <label for="name">@L("Signature")</label>
+                        <input type="text" name="sign" id="Sign" class="form-control">
+                        <p class="typeItDesc" style="display: block;"> @L("ReviewYourSignature") </p>
+                        <p class="drawItDesc" style="display: none;"> @L("DrawYourSignature") </p>
+                        <ul class="sigNav" style="display: block;">
+                            <li class="typeIt">
+                                <a href="#type-it" class="current">@L("TypeIt")</a>
+                            </li>
+                            <li class="drawIt">
+                                <a href="#draw-it"> @L("DrawIt") </a>
+                            </li>
+                            <li class="clearButton" style="display: none;"><a href="#clear">@L("Clear")</a></li>
+                        </ul>
+                        <div class="sig sigWrapper" style="display: block;">
+                            <div class="typed"></div>
+                            <canvas class="pad" width="198" height="55"></canvas>
+                            <input type="hidden" name="output-2" class="output" value="">
+                        </div>
+                    </div>
+                    <script>
+                        $('.sigPad').signaturePad();
+                    </script>
+
+                }
+                <div class="custom-control custom-checkbox custom-control-inline mt-3">
+                    <input type="checkbox" value="true" name="SetRandomPassword" @Html.Raw(Model.IsEditMode ? "" : "checked=\"checked\"") class="custom-control-input" id="EditUser_SetRandomPassword" />
+                    <label class="custom-control-label" for="EditUser_SetRandomPassword">  @L("SetRandomPassword")</label>
+                </div>
+
+
+                <div class="form-group user-password" style="@(Model.IsEditMode ? "display:block" : "display:none")">
+                    <label for="EditUser_Password">@L("Password")</label>
+                    <input id="EditUser_Password" type="password" name="Password" class="form-control auto-complete-off" readonly onfocus="this.removeAttribute('readonly');"
+                           maxlength="@GRC.Authorization.Users.User.MaxPlainPasswordLength" autocomplete="new-password">
+                </div>
+
+                <div class="form-group user-password" style="@(Model.IsEditMode ? "display:block" : "display:none")">
+                    <label for="PasswordRepeat">@L("PasswordRepeat")</label>
+                    <input id="PasswordRepeat" type="password" name="PasswordRepeat" class="form-control auto-complete-off" readonly onfocus="this.removeAttribute('readonly');"
+                           maxlength="@GRC.Authorization.Users.User.MaxPlainPasswordLength" equalto="#EditUser_Password" autocomplete="new-password">
+                </div>
+
+                <div class="frame-wrap">
+                    <div class="custom-control custom-checkbox custom-control-inline">
+                        <input class="custom-control-input" id="EditUser_ShouldChangePasswordOnNextLogin" type="checkbox" name="ShouldChangePasswordOnNextLogin" value="true" @Html.Raw(Model.User.ShouldChangePasswordOnNextLogin ? "checked=\"checked\"" : "")>
+                        <label class="custom-control-label" for="EditUser_ShouldChangePasswordOnNextLogin">
+                            @L("ShouldChangePasswordOnNextLogin")
+                        </label>
+                    </div>
+                    <div class="custom-control custom-checkbox custom-control-inline">
+                        <input class="custom-control-input" id="EditUser_SendActivationEmail" type="checkbox" name="SendActivationEmail" value="true" @Html.Raw(Model.IsEditMode ? "" : "checked=\"checked\"")>
+                        <label class="custom-control-label" for="EditUser_SendActivationEmail"> @L("SendActivationEmail")</label>
+                    </div>
+                    <div class="custom-control custom-checkbox custom-control-inline">
+                        <input class="custom-control-input" id="EditUser_IsActive" type="checkbox" name="IsActive" value="true" @Html.Raw(Model.User.IsActive ? "checked=\"checked\"" : "")>
+                        <label class="custom-control-label" for="EditUser_IsActive"> @L("Active")</label>
+                    </div>
+                    @if (SettingManager.GetSettingValue<bool>(AbpZeroSettingNames.UserManagement.TwoFactorLogin.IsEnabled))
+                    {
+                        <div class="custom-control custom-checkbox custom-control-inline">
+                            <input class="custom-control-input" id="EditUser_IsTwoFactorEnabled" type="checkbox" name="IsTwoFactorEnabled" value="true" @Html.Raw(Model.User.IsTwoFactorEnabled ? "checked=\"checked\"" : "")>
+                            <label class="custom-control-label" for="EditUser_IsTwoFactorEnabled">@L("IsTwoFactorEnabled")</label>
+                        </div>
+                    }
+                    @if (SettingManager.GetSettingValue<bool>(AbpZeroSettingNames.UserManagement.UserLockOut.IsEnabled))
+                    {
+                        <div class="custom-control custom-checkbox custom-control-inline">
+                            <input class="custom-control-input" id="EditUser_IsLockoutEnabled" type="checkbox" name="IsLockoutEnabled" value="true" @Html.Raw(Model.User.IsLockoutEnabled ? "checked=\"checked\"" : "")>
+                            <label class="custom-control-label" for="EditUser_IsLockoutEnabled" data-toggle="tooltip" title="@L("IsLockoutEnabled_Hint")"> @L("IsLockoutEnabled")</label>
+                        </div>
+                    }
+
+                     <div class="custom-control custom-checkbox custom-control-inline">
+                            <input class="custom-control-input" id="EditUser_IsSubscriber" type="checkbox" name="ActivateLogin" value="true" @Html.Raw(Model.User.ActivateLogin ? "checked=\"checked\"" : "")>
+                            <label class="custom-control-label" for="EditUser_IsSubscriber" data-toggle="tooltip" title="@L("EnableSubscriber-Hint")"> @L("EnableSubscriber")</label>
+                        </div>
+                </div>
+
+             
+
+            </form>
+        </div>
+        <div class="tab-pane" id="RolesTab" role="tabpanel">
+            <div class="frame-wrap">
+                <div class="demo">
+                    @foreach (var role in Model.Roles)
+                    {
+                        <div class="custom-control custom-checkbox">
+                            <input type="checkbox" 
+                                   value="true" 
+                                   name="@(role.RoleName)" 
+                                   class="custom-control-input" id="EditUser_@(role.RoleName)"
+                                    @Html.Raw(role.IsAssigned ? "checked=\"checked\"" : "")
+                                    @Html.Raw(role.InheritedFromOrganizationUnit ? "disabled=\"disabled\"" : "")>
+                            <label class="custom-control-label" for="EditUser_@(role.RoleName)">
+                                @role.RoleDisplayName
+                                @if (role.InheritedFromOrganizationUnit)
+                                {
+                                    <small>(@L("RoleIsInheritedFromOrganizationUnit"))</small>
+                                }
+                            </label>
+                        </div>
+                    }
+
+                  
+                </div>
+            </div>
+            
+        </div>
+        <div class="tab-pane" id="OrganizationUnitsTab" role="tabpanel">
+            <div class="list-group">
+                @await Html.PartialAsync("~/Areas/App/Views/Common/_OrganizationTree.cshtml", Model)
+            </div>
+        </div>
+    </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
+
+<script type="text/javascript">
+
+    var data = @Html.Raw(Json.Serialize(Model.Manager));
+   
+
+   
+
+    $('#AuditReportScroll').slimScroll(
+        {
+            position: 'right',
+            height: '550px',
+            railVisible: true,
+            alwaysVisible: true,
+            //    start:'bottom'
+        });
+
+    $(document).ready(function () {
+        debugger;
+        var dropDownTreeInstance = ej.base.getComponent(document.getElementById('managerId'), 'dropdowntree');
+        var selectedItem = data.find(item => item.userId === '@Model.User.ManagerId');
+
+        if (selectedItem) {
+            // Set the selected value based on the id of the matched item
+            dropDownTreeInstance.value = [selectedItem.id];
+            dropDownTreeInstance.dataBind();
+        }
+
+
+           var dropDownTreeInstance1 = ej.base.getComponent(document.getElementById('assigned'), 'dropdowntree');
+
+               var dataSource = @Html.Raw(Json.Serialize(Model.Managers));
+                var str_array = dataSource.map(String);
+
+        var selectedIds = data.filter(item => str_array.includes(item.userId))
+                                .map(item => item.id);
+
+      if (selectedIds) {
+                    // Set the selected value based on the id of the matched item
+                    dropDownTreeInstance1.value = selectedIds;
+                    dropDownTreeInstance1.dataBind();
+                }
+    });
+</script>
+<ejs-scripts></ejs-scripts>

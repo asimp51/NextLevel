@@ -1,0 +1,232 @@
+﻿@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.SalesCompanies
+@using GRC.Web.Areas.App.Startup
+@model SalesCompaniesViewModel
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.SalesCompanies;
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/SalesCompanies/Index.js" asp-append-version="true"></script>
+}
+<style>
+    .div-wrapper {
+        background: white;
+        overflow: hidden;
+        margin-bottom: 30px;
+    }
+
+    .div-content {
+        padding: 10px 0px;
+    }
+</style>
+<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+
+
+               @*  <div class="kt-subheader kt-grid__item">
+                  <div class="@(await GetContainerClass())">
+                    <div class="kt-subheader__main">
+                        <h3 class="kt-subheader__title">
+                            <span>@L("SalesCompanies")</span>
+                        </h3>
+                        <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                        <span class="kt-subheader__desc">
+                            @L("SalesCompaniesHeaderInfo")
+                        </span>
+                    </div>
+                    <div class="kt-subheader__toolbar">
+                        <div class="kt-subheader__wrapper">
+                            @if (IsGranted(AppPermissions.Pages_SalesCompanies_Create))
+                            {
+                                <button id="CreateNewSalesCompanyButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewSalesCompany")</button>                
+                            }
+                        </div>
+                    </div>
+                  </div>
+                </div> *@
+    <div class="div-wrapper">
+        <div class="d-flex flex-wrap">
+            <div class="div-left flex-grow-2 div-content" style="flex-basis: 400px;">
+
+                <h1 class="subheader-title">
+                    @L("SalesCompanies")
+                </h1>
+                <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                <p class="kt-subheader__desc">
+                    @L("SalesCompaniesHeaderInfo")
+                </p>
+            </div>
+            <div class="div-right flex-grow-1 div-content" style="flex-basis: 200px;">
+                @if (IsGranted(AppPermissions.Pages_SalesCompanies_Create))
+                {
+                    <button id="CreateNewSalesCompanyButton" class="btn btn-primary blue" style="float: inline-end;"><i class="fa fa-plus"></i> @L("CreateNewSalesCompany")</button>
+                }
+            </div>
+        </div>
+    </div>
+<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">   
+    <div class="kt-portlet kt-portlet--mobile">
+        <div class="kt-portlet__body">
+            <div class="kt-form">
+                <div class="row align-items-center mb-4">
+                    <div class="col-xl-12">                        
+                        
+                <div class="form-group align-items-center">
+                    <div class="input-group">
+                        <input type="text" id="SalesCompaniesTableFilter" class="form-control m-input" placeholder='@L("SearchWithThreeDot")' value="@Model.FilterText">
+                        <span class="input-group-btn">
+                            <button id="GetSalesCompaniesButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
+                        </span>
+                    </div>
+                </div>
+            
+                        
+                    </div>
+                </div>
+			</div>
+                <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
+                    <div class="col-md-12">
+						<div class="kt-separator kt-separator--border-dashed"></div>
+					</div>
+
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="NameFilterId">@L("Name")</label>
+									<input type="text" class="form-control" name="nameFilter" id="NameFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="AddressFilterId">@L("Address")</label>
+									<input type="text" class="form-control" name="addressFilter" id="AddressFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="ContactPersonFilterId">@L("ContactPerson")</label>
+									<input type="text" class="form-control" name="contactPersonFilter" id="ContactPersonFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="DesignationFilterId">@L("Designation")</label>
+									<input type="text" class="form-control" name="designationFilter" id="DesignationFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="PhoneFilterId">@L("Phone")</label>
+									<input type="text" class="form-control" name="phoneFilter" id="PhoneFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="EmailFilterId">@L("Email")</label>
+									<input type="text" class="form-control" name="emailFilter" id="EmailFilterId">
+								</div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinInterestLevelFilterId">@L("MinMax") @L("InterestLevel")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minInterestLevelFilter" id="MinInterestLevelFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxInterestLevelFilter"  id="MaxInterestLevelFilterId"/>
+									</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinLatitudeFilterId">@L("MinMax") @L("Latitude")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minLatitudeFilter" id="MinLatitudeFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxLatitudeFilter"  id="MaxLatitudeFilterId"/>
+									</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinLongitudeFilterId">@L("MinMax") @L("Longitude")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minLongitudeFilter" id="MinLongitudeFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxLongitudeFilter"  id="MaxLongitudeFilterId"/>
+									</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                    <div class="form-group">
+										<label for="MinLastVisitDateFilterId">@L("LastVisitDateRange")</label>
+										<div class="input-group">
+											<input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")"  id="MinLastVisitDateFilterId">
+											<span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
+											<input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")"  id="MaxLastVisitDateFilterId">
+										</div>
+									</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="NotesFilterId">@L("Notes")</label>
+									<input type="text" class="form-control" name="notesFilter" id="NotesFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<label for="IsActiveFilterId">@L("IsActive")</label>
+								<select class="form-select" name="IsActiveFilter" id="IsActiveFilterId">
+									<option value="-1">@L("All")</option>
+									<option value="0">@L("False")</option>
+									<option value="1">@L("True")</option>
+								</select>
+                            </div>
+
+
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="SalesAreaNameFilterId">(@L("SalesArea")) @L("Name")</label>
+									<input type="text" class="form-control" name="salesAreaNameFilter" id="SalesAreaNameFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="SalesCompanyTypeNameFilterId">(@L("SalesCompanyType")) @L("Name")</label>
+									<input type="text" class="form-control" name="salesCompanyTypeNameFilter" id="SalesCompanyTypeNameFilterId">
+								</div>
+                            </div>
+
+                </div>
+                <div class="row my-4">
+                    <div class="col-xl-12">
+                        <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                        <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                    </div>
+                </div>
+            <div class="row align-items-center">
+                <div class="col-lg-12">
+                        <table id="SalesCompaniesTable" class="display table table-striped table-bordered  table-hover w-100 table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl">
+                    <thead>
+                        <tr>
+                           
+                          
+								<th>@L("Name")</th>
+								<th>@L("Address")</th>
+								<th>@L("ContactPerson")</th>
+								<th>@L("Designation")</th>
+								<th>@L("Phone")</th>
+								<th>@L("Email")</th>
+								<th>@L("InterestLevel")</th>
+								<th>@L("Latitude")</th>
+								<th>@L("Longitude")</th>
+								<th>@L("LastVisitDate")</th>
+								<th>@L("Notes")</th>
+								<th>@L("IsActive")</th>
+								<th>@L("SalesAreaName")</th>
+								<th>@L("SalesCompanyTypeName")</th>
+                                <th>@L("Actions")</th>
+                                </tr>
+                    </thead>
+                </table>
+
+                </div>
+            </div>
+        </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,186 @@
+﻿@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.CorrectiveActions
+@using GRC.Web.Areas.App.Startup
+@using GRC.Startup
+@using GRC.Web.Areas.App.Views.Shared.Components.UserSignature
+@using GRC.Web.Areas.App.Views.FiveWhies.Components.FiveY
+@model CreateOrEditCorrectiveActionViewModel
+@using GRC.Web.Areas.App.Views.Shared.Components.AppComments
+@using GRC.Web.Areas.App.Models.Common.Modals
+
+@using GRC.Status;
+
+
+@section Scripts
+    {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/3.4.1/d3.min.js" charset="utf-8"></script>
+    <script src="~/lib/d3.fishbone/d3.fishbone.js" charset="utf-8" asp-append-version="true"></script>
+    <script src="~/lib/jsPlumbTree-master/jsPlumbTree-master/demo/jsplumb-1.7.10.js" asp-append-version="true"></script>
+    <script src="~/lib/jsPlumbTree-master/jsPlumbTree-master/jsplumb-tree.js" asp-append-version="true"></script>
+
+    <script src="/lib/signature-pad-master/jquery.signaturepad.js" asp-append-version="true"></script>
+    <script src="/lib/signature-pad-master/assets/flashcanvas.js" asp-append-version="true"></script>
+    <script src="/lib/signature-pad-master/assets/json2.min.js" asp-append-version="true"></script>
+    @*<script src="/lib/fullscreen.js" asp-append-version="true"></script>*@
+
+    <script abp-src="/view-resources/Areas/App/Views/CorrectiveActions/CreateOrEdit.js" asp-append-version="true"></script>
+
+}
+@section Styles
+    {
+    <link rel="stylesheet" href="/lib/signature-pad-master/assets/jquery.signaturepad.css" asp-append-version="true" />
+
+}
+
+<div class="modal-header">
+    <img src="/Images/exclamation.png" style="width: 40px;">
+    <h3 class="modal-title ml-2">
+        <span><b>@L("ReportIncident")</b></span>
+    </h3>
+    
+    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">x</button>
+
+</div>
+
+
+<div class="modal-body">
+
+
+        <form id="CorrectiveActionInformationsForm" name="CorrectiveActionInformationsForm" method="post" role="form" novalidate class="form-validation" enctype="multipart/form-data" action="~/App/CorrectiveActions/AddFile">
+        
+                <input type="hidden" id="id" name="id" value="" />
+                 <input type="hidden" id="ModuleId" name="moduleId" value="@Model.CorrectiveAction.ModuleId" />
+        <input type="hidden" id="MasterRecordId" name="masterRecordId" value="@Model.CorrectiveAction.MasterRecordId" />
+
+                <input class="form-control" id="CorrectiveAction_NCSignature" value="@AbpSession.UserId" type="hidden" name="ncSignature" />
+
+            
+            <input type="hidden" name="status" id="Status" value="@Model.CorrectiveAction.Status" />
+            <div class="panel-content">
+                <div class="row">
+                   
+                    <div class="col">
+                        <div class="tab-content" id="v-pills-tabContent">
+                            <div class="tab-pane fade active show" id="js_pill_border_icon-1" role="tabpanel" aria-labelledby="v-pills-home-tab">
+                                <div class="row mb-3">
+                                    <div class="col-md-3">
+                                        <label class="form-label"> @L("CARCode")* </label>
+                                        <div class="form-group">
+                                        <input class="form-control form-control-sm" id="CorrectiveAction_CARCode" placeholder="Auto Generated Id" readonly value="@Model.CorrectiveAction.AutoCode" type="text" name="carCode" />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label"> @L("NCSource")* </label>
+                                        <div class="form-group">
+                                            @Html.DropDownList("ncSourceId", new SelectList(Model.Source, "Value", "Text", Model.CorrectiveAction.NCSourceId.ToString()), @L("SelectANCSource"), new { @class = "form-control select2-multiple js-hide-search", @required = "required" })
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label"> @L("Department")* </label>
+                                        <div class="form-group">
+                                        @Html.DropDownList("ncOrganizationUnitId", new SelectList(Model.CorrectiveActionOrganizationUnitList, "Value", "Text", @Model.CorrectiveAction.NCOrganizationUnitId, "Group.Name"), @L("SelectPlease"), new { @class = "form-control select2-multiple", @required = "required" })
+                                    </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label"> @L("NCCategoryId")* </label>
+                                        <div class="form-group">
+                                            @Html.DropDownList("ncCategoryId", new SelectList(Model.CategoryType, "Value", "Text",  Model.CorrectiveAction.NCCategoryId.ToString()), @L("SelectACategory"), new { @class = "form-control select2-multiple", @required = "required" })
+                                        </div>
+                                    </div>
+
+
+                                </div>
+
+
+
+                                                              <div class="row">
+                                    <div class="col-md-12">
+                                        <div id="panel-1" class="">
+
+                                            <div class="panel-container show">
+                                                <div class="panel-content">
+                                                    <div class="card border mb-g">
+                                                        <!-- notice the additions of utility paddings and display properties on .card-header -->
+                                                        <div class="card-header py-2 pr-2 d-flex align-items-center flex-wrap">
+                                                            <!-- we wrap header title inside a span tag with utility padding -->
+                                                            <div class="card-title">
+                                                                <i class="fal fa-file-alt"></i>
+                                                                @L("ProblemIdentification")
+                                                            </div>
+
+                                                        </div>
+                                                        <div class="card-body">
+
+                                                            @*<div class="panel-tag">
+                                                            Please thoroughly describe the problem and include all relevant objective evidence(s)
+                                                            </div>*@
+
+                                                            <div class="row">
+                                                                <div class="col-md-12 mb-3">
+                                                                    <div class="form-group">
+                                                                        <label class="form-label" for="CorrectiveAction_NCSubject">@L("NCSubject")*</label>
+                                                                        <input class="form-control form-control-sm" id="CorrectiveAction_NCSubject" value="@Model.CorrectiveAction.NCSubject" type="text" name="ncSubject" required />
+                                                                    </div>
+                                                                </div>
+
+                                                                <div class="col-md-12">
+
+                                                                    <div class="form-group">
+                                                                        <label class="form-label" for="CorrectiveAction_NCDescription">@L("NCDescription")</label>
+                                                                        <textarea rows="5" class="form-control" id="CorrectiveAction_NCDescription" value="@Model.CorrectiveAction.NCDescription" type="text" name="ncDescription">@Model.CorrectiveAction.NCDescription</textarea>
+                                                                    </div>
+                                                                </div>
+
+
+                                                            </div>
+
+
+
+                                                        </div>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+
+                        
+                            </div>
+                           
+
+
+                        </div>
+                    </div>
+                </div>
+
+
+
+            </div>
+            @if ((Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.WaitingForApproval)
+            || (Model.CorrectiveAction.MRId == AbpSession.UserId)
+            //        || (Model.CorrectiveAction.Status != (int?)GRC.Status.ModuleStatusNames.CAR.Rejected && Model.CorrectiveAction.MRSignature != null && Model.CorrectiveAction.Status != (int?)GRC.Status.ModuleStatusNames.CAR.ReviewedAndAssigned)
+
+            //|| (Model.CorrectiveAction.CreatorUserId == AbpSession.UserId &&)
+            || (Model.CorrectiveAction.ReassignUserId != null && Model.CorrectiveAction.ReassignUserId == AbpSession.UserId && Model.CorrectiveAction.Status != (int?)GRC.Status.ModuleStatusNames.CAR.Rejected)
+            || (Model.CorrectiveAction.CorrectionAssignedTo != null && Model.CorrectiveAction.CorrectionAssignedTo == AbpSession.UserId && Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.ReviewedAndAssigned)
+            || (Model.CorrectiveAction.CorrectionVerificationUserID != null && Model.CorrectiveAction.CorrectionVerificationUserID == AbpSession.UserId && Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.Containment)
+            || (Model.CorrectiveAction.InvestigationUserId != null && Model.CorrectiveAction.InvestigationUserId == AbpSession.UserId && Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.ContainmentVerification)
+            //|| (Model.CorrectiveAction.StaffSelection != null && Model.CorrectiveAction.StaffSelection == AbpSession.UserId && Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.ContainmentVerification)
+            || (Model.CorrectiveAction.ReviewAndApproveUserId != null && Model.CorrectiveAction.ReviewAndApproveUserId == AbpSession.UserId && Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.Investigation)
+            || (Model.CorrectiveAction.CorrectiveUserId != null && Model.CorrectiveAction.CorrectiveUserId == AbpSession.UserId && Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.ApprovalOfProposedAction)
+            || (Model.CorrectiveAction.ReviewAndVerificationUserId != null && Model.CorrectiveAction.ReviewAndVerificationUserId == AbpSession.UserId && Model.CorrectiveAction.Status == (int?)GRC.Status.ModuleStatusNames.CAR.Verification)
+
+            )
+            {
+                <div>
+                    <button class="btn btn-primary float-right ml-auto waves-effect waves-themed mb-3 " id="saveBtn" type="button">@L("SaveAndNotify")</button>
+                </div>
+            }
+        </form>
+
+</div>
+
+

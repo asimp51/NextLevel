@@ -596,6 +596,7 @@
     <None Remove="wwwroot\view-resources\Areas\App\Views\TblQMSMediaTypes\**" />
     <None Remove="wwwroot\view-resources\Areas\App\Views\TblQMSProductCategories\**" />
     <TypeScriptCompile Remove="Areas\App\Views\SalesDashboard\**" />
+    <TypeScriptCompile Remove="Areas\App\Views\TblAssetCategories\**" />
     <TypeScriptCompile Remove="node_modules\**" />
   </ItemGroup>
 
@@ -1978,9 +1979,6 @@
     <None Include="Areas\App\Views\TaskStatuses\Index.cshtml" />
     <None Include="Areas\App\Views\TaskStatuses\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\TaskStatuses\_ViewTaskStatusModal.cshtml" />
-    <None Include="Areas\App\Views\TblAssetCategories\CreateOrEdit.cshtml" />
-    <None Include="Areas\App\Views\TblAssetCategories\Index.cshtml" />
-    <None Include="Areas\App\Views\TblAssetCategories\ViewTblAssetCategory.cshtml" />
     <None Include="Areas\App\Views\TblAssetSubCategories\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\TblAssetSubCategories\Index.cshtml" />
     <None Include="Areas\App\Views\TblAssetSubCategories\ViewTblAssetSubCategory.cshtml" />

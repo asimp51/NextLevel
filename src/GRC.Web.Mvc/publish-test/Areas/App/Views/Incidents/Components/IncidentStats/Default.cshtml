@@ -1,0 +1,1648 @@
+﻿@using Newtonsoft.Json;
+@{
+
+    var TypeData = ViewBag.TypeData == null ? null : JsonConvert.DeserializeObject(ViewBag.TypeData);
+    var TypeDataField = ViewBag.TypeDataField == null ? null : JsonConvert.DeserializeObject(ViewBag.TypeDataField);
+
+    var CategoryData = ViewBag.CategoryData == null ? null : JsonConvert.DeserializeObject(ViewBag.CategoryData);
+    var CategoryDataField = ViewBag.CategoryDataField == null ? null : JsonConvert.DeserializeObject(ViewBag.CategoryDataField);
+
+    var DepartmentType = ViewBag.DepartmentType == null ? null : JsonConvert.DeserializeObject(ViewBag.DepartmentType);
+    var DepartmentTypeField = ViewBag.DepartmentTypeField == null ? null : JsonConvert.DeserializeObject(ViewBag.DepartmentTypeField);
+
+    var IncidentCategory = ViewBag.IncidentCategory == null ? null : JsonConvert.DeserializeObject(ViewBag.IncidentCategory);
+    var IncidentCategoryField = ViewBag.IncidentCategoryField == null ? null : JsonConvert.DeserializeObject(ViewBag.IncidentCategoryField);
+     
+    var MonthIncidentCategory = ViewBag.MonthIncidentCategory == null ? null : JsonConvert.DeserializeObject(ViewBag.MonthIncidentCategory);
+    var MonthIncidentCategoryField = ViewBag.MonthIncidentCategoryField == null ? null : JsonConvert.DeserializeObject(ViewBag.MonthIncidentCategoryField);
+    
+    var InCategory = ViewBag.InCategory == null ? null : JsonConvert.DeserializeObject(ViewBag.InCategory);
+    var InCategoryField = ViewBag.InCategoryField == null ? null : JsonConvert.DeserializeObject(ViewBag.InCategoryField);
+
+    var IncidentSite = ViewBag.IncidentSite == null ? null : JsonConvert.DeserializeObject(ViewBag.IncidentSite);
+    var IncidentSiteField = ViewBag.IncidentSiteField == null ? null : JsonConvert.DeserializeObject(ViewBag.IncidentSiteField);
+    
+    var IncidentShift = ViewBag.IncidentShift == null ? null : JsonConvert.DeserializeObject(ViewBag.IncidentShift);
+    var IncidentShiftField = ViewBag.IncidentShiftField == null ? null : JsonConvert.DeserializeObject(ViewBag.IncidentShiftField);
+
+    var IncidentClassification = ViewBag.IncidentClassification == null ? null : JsonConvert.DeserializeObject(ViewBag.IncidentClassification);
+    var IncidentClassificationField = ViewBag.IncidentClassificationField == null ? null : JsonConvert.DeserializeObject(ViewBag.IncidentClassificationField);
+
+    var IncidentTask = ViewBag.IncidentTask == null ? null : JsonConvert.DeserializeObject(ViewBag.IncidentTask);
+    var IncidentTaskField = ViewBag.IncidentTaskField == null ? null : JsonConvert.DeserializeObject(ViewBag.IncidentTaskField);
+
+    
+    // k1
+    // var ByDocCategoryCountField = ViewBag.ByDocCategoryCountField == null ? null : JsonConvert.DeserializeObject(ViewBag.ByDocCategoryCountField);
+    // var ByDocCategoryCount = ViewBag.ByDocCategoryCount == null ? null : JsonConvert.DeserializeObject(ViewBag.ByDocCategoryCount);
+
+    // var ByDocTypeCount = ViewBag.ByDocTypeCount == null ? null : JsonConvert.DeserializeObject(ViewBag.ByDocTypeCount);
+    // var ByDocTypeCountField = ViewBag.ByDocTypeCountField == null ? null : JsonConvert.DeserializeObject(ViewBag.ByDocTypeCountField);
+
+    // var DocImplementationProgress = ViewBag.DocImplementationProgress == null ? "" : JsonConvert.DeserializeObject(ViewBag.DocImplementationProgress);
+    // var DocImplementationProgressField = ViewBag.DocImplementationProgressField == null ? "" : JsonConvert.DeserializeObject(ViewBag.DocImplementationProgressField);
+
+}
+<style>
+
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .dashboard-title {
+        font-size: 24px;
+        font-weight: 500;
+        color: #341F97;
+    }
+
+    .dashboard-container {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 20px;
+    }
+
+    .card {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        padding: 15px;
+    }
+
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 16px;
+        font-weight: 500;
+        margin-bottom: 15px;
+        color: #341F97;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 10px;
+    }
+
+    .chart-container {
+        width: 100%;
+        height: 100%;
+    }
+
+    .card-large {
+        grid-column: span 6;
+    }
+
+    .card-medium {
+        grid-column: span 4;
+    }
+
+    .card-small {
+        grid-column: span 4;
+    }
+
+    .kpi-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 50%;
+    }
+
+    .kpi-value {
+        font-size: 38px;
+        font-weight: 500;
+        color: #341F97;
+        margin: 0px 0;
+    }
+
+    .kpi-label {
+/*         font-size: 14px;
+ */        color: #666;
+        text-align: left;
+        font-weight: 500;
+        font-size: .8125rem;
+    }
+
+    .trend-indicator {
+        display: flex;
+        align-items: center;
+        font-size: 14px;
+        margin-top: 5px;
+    }
+
+    .trend-up {
+        color: #e74c3c;
+    }
+
+    .trend-down {
+        color: #2ecc71;
+    }
+
+    .trend-square {
+        color: #1DD1A1;
+    }
+    .trend-icon {
+        margin-right: 5px;
+    }
+
+    .filter-container {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        padding: 15px;
+        margin-bottom: 20px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+        min-width: 150px;
+    }
+
+    .filter-label {
+        font-size: 12px;
+        color: #666;
+        margin-bottom: 5px;
+    }
+
+    select {
+        padding: 8px 12px;
+        border-radius: 4px;
+        border: 1px solid #ddd;
+        font-family: 'Roboto', sans-serif;
+        font-size: 14px;
+    }
+
+    .card-filter {
+        font-size: 12px;
+    }
+
+        .card-filter select {
+            padding: 5px 8px;
+            font-size: 12px;
+        }
+        .colr{
+            color: #212529 !important;
+        }
+</style>
+
+<div class="row">
+    <div class="col-lg-12">
+
+        <ul id="demo_panel-tabs" class="nav nav-tabs nav-tabs-clean" role="tablist">
+            @* <li class="nav-item">
+                <a class="nav-link active" data-toggle="tab" href="#tab_default-1" role="tab" aria-selected="true">@L("OtherStats")</a>
+            </li> *@
+            <li class="nav-item">
+                <a class="nav-link active" data-toggle="tab" href="#tab_default-2" role="tab" aria-selected="false">@L("ByDepartment")</a>
+            </li>
+        </ul>
+        <div class="tab-content py-3">
+           @*  <div class="tab-pane fade active show" id="tab_default-1" role="tabpanel">
+                <div class="row">
+                    <div class="col-lg-6 sortable-grid ui-sortable">
+                        <div class="card">
+                            <div class="card-body row row-bordered g-0">
+                                <div class="col-md-12">
+                                    <div id="chart3">
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 sortable-grid ui-sortable">
+                        <div class="card">
+                            <div class="card-body row row-bordered g-0">
+                                <div class="col-md-12">
+                                    <div id="chart4">
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 sortable-grid ui-sortable mt-4">
+                        <div class="card">
+                            <div class="card-body row row-bordered g-0">
+                                <div class="col-md-12">
+                                    <div id="chart9">
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div> *@
+            <div class="tab-pane fade active show" id="tab_default-2" role="tabpanel">
+                <div class="dashboard-container">
+                    <!-- KPI Cards -->
+                    <div class="card card-small">
+                        <div class="kpi-label colr">@L("TotalIncidents")</div>
+                        <div class="mt-1">
+                            <select class="card-filter" id="kpi1-filter">
+                                <option></option>
+                                <option value="all">@L("All")</option>
+                                <option value="lastmonth">@L("LastMonth")</option>
+                                <option value="ytd">@L("YTD")</option>
+                            </select>
+                        </div>
+                        
+                        <div class="kpi-container">
+                            <div id="incidentCount" class="kpi-value">@ViewBag.IncidentTotalCount</div>
+                            <div id="incidentPercentage">
+                                @if (ViewBag.IsArrow == 1)
+                                {
+                                    <div class="trend-indicator trend-down">
+                                        <span class="trend-icon">↓</span> @ViewBag.IncidentPercentage% @L("FromLastMonth")
+                                    </div>
+                                }
+                                else if (ViewBag.IsArrow == 2)
+                                {
+                                    <div class="trend-indicator trend-up">
+                                        <span class="trend-icon">↑</span> @ViewBag.IncidentPercentage% @L("FromLastMonth")
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="trend-indicator trend-square">
+                                        <span class="trend-icon"> → </span> @ViewBag.IncidentPercentage%  @L("FromLastMonth")
+                                    </div>
+                                }
+                            </div>
+                        
+                        </div>
+                    </div>
+                   
+
+                    <div class="card card-small">
+                        <div class="kpi-label colr">@L("OpenTasks")</div>
+                          <div class="mt-1">
+                                <select class="card-filter" id="Open-filter">
+                                    <option></option>
+                                <option value="all">@L("All")</option>
+                                <option value="1">@L("New")</option>
+                                <option value="2">@L("InProgress")</option>
+                                <option value="3">@L("OnHold")On Hold</option>
+                                <option value="4">@L("Completed")Completed</option>
+                                <option value="5">@L("Overdue")Overdue</option>
+                                </select>
+                            </div>
+                           
+                        <div class="kpi-container">
+                            
+                            <div id="taskcount" class="kpi-value">@ViewBag.TaskCount</div>
+                            <div id="taskpercentage">
+                            @if (ViewBag.IsTaskArrow == 1)
+                            {
+                                <div class="trend-indicator trend-down">
+                                        <span class="trend-icon">↓</span> @ViewBag.IncidentTaskPercentage% @L("FromLastMonth")
+                                </div>
+                            }
+                            else if (ViewBag.IsTaskArrow == 2)
+                            {
+                                <div class="trend-indicator trend-up">
+                                        <span class="trend-icon">↑</span> @ViewBag.IncidentTaskPercentage% @L("FromLastMonth")
+                                </div>
+                            }
+                            else
+                            {
+                                    <div class="trend-indicator trend-square">
+                                        <span class="trend-icon"> → </span> @ViewBag.IncidentTaskPercentage%  @L("FromLastMonth")
+                                </div>
+                            }
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card card-small">
+                        <div class="kpi-label colr">@L("LostWorkdays")</div>
+                            <div class="mt-1">
+                                <select class="card-filter" id="lwd-filter">
+                                    <option></option>
+                                <option value="all">@L("All")</option>
+                                <option value="lastmonth">@L("LastMonth")</option>
+                                <option value="ytd">@L("YTD")</option>
+                                </select>
+                            </div>
+                           
+                        <div class="kpi-container">
+                            
+                            <div id="lwdCount" class="kpi-value" >@ViewBag.LWD</div>
+                            <div id="lwdpercentage">
+                            @if (ViewBag.IsLWDArrow == 1)
+                            {
+                                <div class="trend-indicator trend-down">
+                                        <span class="trend-icon">↓</span> @ViewBag.IncidentLWDPercentage% @L("FromLastMonth")
+                                </div>
+                            }
+                            else if (ViewBag.IsLWDArrow == 2)
+                            {
+                                <div class="trend-indicator trend-up">
+                                        <span class="trend-icon">↑</span> @ViewBag.IncidentLWDPercentage% @L("FromLastMonth")
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="trend-indicator trend-up">
+                                        <span class="trend-icon"> → </span> @ViewBag.IncidentLWDPercentage%  @L("FromLastMonth")
+                                </div>
+                            }
+                            </div>
+                        </div>
+                    </div>
+
+                   
+                </div>
+
+                <div class="row">
+                    <div class="col-lg-6 sortable-grid ui-sortable mt-4">
+                        <div class="card">
+                            <label class="form-label colr">@L("IncidentTrendsLast6Months")</label>
+
+                            <div class="mt-1">
+                                    <select class="card-filter" id="incidentGraphfilter">
+                                        <option></option>
+                                        <option value="all">@L("All")</option>
+                                        <option value="last6Month">@L("Last6Month")</option>
+                                        <option value="ytd">@L("YTD")</option>
+                                    </select>
+                                </div>
+                                
+                            <div class="card-body row row-bordered g-0">
+                                <div class="col-md-12">
+
+                                    <!--     <div style="background-color: inherit !important;" class="card-header">Incident Trends (Last 6 Months)</div> -->
+                                  <div id="incidentTrendChart">
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 sortable-grid ui-sortable mt-4">
+                        <div class="card">
+                            <label class="form-label colr">@L("IncidentsByCategory")</label>
+
+                             <div class="mt-1">
+                                    <select class="card-filter" id="incidentCategoryfilter">
+                                        <option></option>
+                                    <option value="all">@L("All")</option>
+                                    <option value="1">@L("Accident")</option>
+                                    <option value="2">@L("NearMiss")</option>
+                                    <option value="3">@L("Observation")</option>
+                                    </select>
+                                </div>
+                                
+                            <div class="card-body row row-bordered g-0">
+                                <div class="col-md-12">
+@*                                     <div style="background-color: inherit !important;" class="card-header">Incidents by Category</div>
+ *@
+                                    <div id="incidentCategoryChart">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="row">
+                    <div class="col-lg-6 sortable-grid ui-sortable mt-4">
+                        <div class="card">
+                            <label class="form-label colr">@L("IncidentsBySite")</label>
+
+                           <div class="mt-1" style="margin-bottom:95px">
+                                    <select class="card-filter" id="incidentSitGraphfilter">
+                                        <option></option>
+                                        <option value="all">@L("All")</option>
+                                        <option value="last6Month">@L("Last6Month")</option>
+                                        <option value="ytd">@L("YTD")</option>
+                                    </select>
+                                </div>
+                            <div class="card-body row row-bordered g-0">
+                                <div class="col-md-12">
+@*                                     <div style="background-color: inherit !important;" class="card-header">Incidents by Site</div>
+ *@
+                                    <div id="incidentSiteChart">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 sortable-grid ui-sortable mt-4">
+                        <div class="card">
+                            <label class="form-label colr">@L("IncidentsByShift")</label>
+
+                           <div class="mt-1">
+                                    <select class="card-filter" id="incidentShiftGraphfilter">
+                                        <option></option>
+                                    <option value="all">@L("All")</option>
+                                    <option value="last6Month">@L("Last6Month")</option>
+                                    <option value="ytd">@L("YTD")</option>
+                                    </select>
+                                </div>
+                            <div class="card-body row row-bordered g-0">
+                              
+                                <div class="col-md-12">
+@*                                     <div style="background-color: inherit !important;" class="card-header">Incidents by Shift</div>
+ *@
+                                    <div id="incidentShiftChart">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="row">
+                    <div class="col-lg-6 sortable-grid ui-sortable mt-4">
+                        <div class="card">
+                            <label class="form-label colr">@L("IncidentsClassification")</label>
+
+                           <div class="mt-1">
+                                    <select class="card-filter" id="incidentClassificationGraphfilter">
+                                        <option></option>
+                                    <option value="all">@L("All")</option>
+                                    <option value="last6Month">@L("Last6Month")</option>
+                                    <option value="ytd">@L("YTD")</option>
+                                    </select>
+                                </div>
+                            <div class="card-body row row-bordered g-0">
+                                <div class="col-md-12">
+@*                                     <div style="background-color: inherit !important;" class="card-header">Incident Classification</div>
+ *@
+                                    <div id="incidentClassificationChart">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 sortable-grid ui-sortable mt-4">
+                        <div class="card">
+                            <label class="form-label colr">@L("TaskStatusDistribution")</label>
+
+                            <div class="mt-1">
+                                <select class="card-filter" id="incidentStatusGraphfilter">
+                                    <option></option>
+                                    <option value="all">@L("All")</option>
+                                    <option value="last6Month">@L("Last6Month")</option>
+                                    <option value="ytd">@L("YTD")</option>
+                                </select>
+                             </div>
+                                
+                            <div class="card-body row row-bordered g-0">
+                                <div class="col-md-12">
+
+                                    <div id="taskStatusChart">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="row">
+                    @*  <div class="col-lg-6 sortable-grid ui-sortable">
+                        <div class="card">
+                            <div class="card-body row row-bordered g-0">
+                                <div class="col-md-12">
+                                    <div id="chart7">
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 sortable-grid ui-sortable">
+                        <div class="card">
+                            <div class="card-body row row-bordered g-0">
+                                <div class="col-md-12">
+                                    <div id="chart8">
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div> *@
+                    <div class="col-lg-6 sortable-grid ui-sortable mt-4">
+                        <div class="card">
+                            <label class="form-label colr">@L("IncidentsByDepartment")</label>
+                            
+                            <div class="mt-1">
+                                <select id="departmentDropdown" class="form-control">
+                                    <option value="">-- Select Department --</option>
+                                    @foreach (var dept in ViewBag.Department as List<GRC.InternalAudit.Dtos.DepartmentDto>)
+                                    {
+                                        <option value="@dept.Id">@dept.DisplayName</option>
+                                    }
+                                </select>
+                            </div>
+                                
+                            
+                            <div class="card-body row row-bordered g-0">
+                                <div class="col-md-12">
+                                    <div id="chart14">
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                   @*  <div class="col-lg-6 sortable-grid ui-sortable mt-4">
+                        <div class="card">
+                            <div class="card-body row row-bordered g-0">
+                                <div class="col-md-12">
+                                    <div id="chart15">
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div> *@
+                </div>
+            
+            </div>
+        </div>
+
+    </div>
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+
+    @*<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.7.3/Chart.min.js"></script>*@
+    <script type="text/javascript" src="~/SmartAdmin1/js/statistics/chartjs/chartjs.bundle.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-colorschemes"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@1"></script>
+
+
+    <script type="text/javascript">
+            document.addEventListener('DOMContentLoaded', function() {
+                     // Color scheme
+            const primaryColor = '#341F97';
+                let incidentTrendChart = null;
+                let incidentCategoryChart = null;
+                let incidentSiteChart = null;
+                let incidentShiftChart = null;
+                let incidentClassificationChart = null;
+                let taskStatusChart = null;
+                let chart14 = null;
+
+                        
+                            
+            const colorVariations = [
+                '#4A36C7',
+                '#5F4EC8',
+                '#7566D9',
+                '#8B7EEA',
+                '#A196FB'
+            ];
+                     var options7 = {
+                      series:@Html.Raw(CategoryData),
+                      chart: {
+                      type: 'bar',
+                      height: 350,
+                            toolbar: {
+                                show: true
+                            },
+                            zoom: {
+                                enabled: true
+                            }
+                    },
+                    plotOptions: {
+                      bar: {
+                        horizontal: false,
+                        columnWidth: '55%',
+                        endingShape: 'rounded'
+
+                      },
+                    },
+                    dataLabels: {
+                      enabled: true
+                    },
+                    stroke: {
+                      show: true,
+                      width: 2,
+                      colors: ['transparent']
+                    },
+                    xaxis: {
+                      categories:@Html.Raw(CategoryDataField) ,
+                    },
+                    yaxis: {
+                      title: {
+                        text: 'Count'
+                      }
+                    },
+                    fill: {
+                      opacity: 1
+                    },
+
+                    tooltip: {
+                      y: {
+                        //formatter: function (val) {
+                        //  return "$ " + val + " thousands"
+                        //}
+                      }
+                    }
+                    };
+
+                    var chart7 = new ApexCharts(document.querySelector("#chart7"), options7);
+                    chart7.render();
+
+
+
+                       var options8 = {
+                      series:@Html.Raw(TypeData),
+                      chart: {
+                      type: 'line',
+                      height: 350,
+                            toolbar: {
+                                show: true
+                            },
+                            zoom: {
+                                enabled: true
+                            }
+                    },
+                    markers: {
+                      size: 1
+                    },
+                    dataLabels: {
+                      enabled: true
+                    },
+                    stroke: {
+                     curve: 'smooth'
+                    },
+                    xaxis: {
+                      categories:@Html.Raw(TypeDataField) ,
+                    },
+                    yaxis: {
+                      title: {
+                        text: 'Count'
+                      }
+                    },
+                    fill: {
+                      opacity: 1
+                    },
+
+                    tooltip: {
+                      y: {
+                        //formatter: function (val) {
+                        //  return "$ " + val + " thousands"
+                        //}
+                      }
+                    }
+                    };
+
+                    var chart8 = new ApexCharts(document.querySelector("#chart8"), options8);
+                    chart8.render();
+                  
+                   
+
+                                 debugger
+                         var options15 = {
+                                      
+                                  series:@Html.Raw(IncidentCategory),
+                          chart: {
+                          type: 'line',
+                          height: 350,
+                                toolbar: {
+                                    show: true
+                                },
+                                zoom: {
+                                    enabled: true
+                                }
+                        },
+                        markers: {
+                          size: 1
+                        },
+                        dataLabels: {
+                          enabled: true
+                        },
+                        stroke: {
+                         curve: 'smooth'
+                        },
+                        xaxis: {
+                              categories:@Html.Raw(IncidentCategoryField) ,
+                        },
+                        yaxis: {
+                          title: {
+                            text: 'Count'
+                          }
+                        },
+                        fill: {
+                          opacity: 1
+                        },
+
+                        tooltip: {
+                          y: {
+                            //formatter: function (val) {
+                            //  return "$ " + val + " thousands"
+                            //}
+                          }
+                        }
+                        };
+
+
+                            var chart15 = new ApexCharts(document.querySelector("#chart15"), options15);
+                                chart15.render();
+               
+
+                               function initSelect2(element, options = {}) {
+                                              const defaults = {
+                                               placeholder: "Select filter...",
+                                               allowClear: true,
+                                               templateResult: data => !data.id? $('<span style="font-size: 12px; color: #6c757d;">').text(data.text): data.text,
+                                               templateSelection: data => $('<span style="font-size: 12px; color: #495057;">').text(data.text)
+                                               };
+                                       $(element).select2({...defaults, ...options});
+                                }
+                                debugger;
+                                 initSelect2('#kpi1-filter');
+                                 initSelect2('#Open-filter');
+                                 initSelect2('#lwd-filter');
+                                 initSelect2('#incidentStatusGraphfilter');
+                                 initSelect2('#incidentClassificationGraphfilter');
+                                 initSelect2('#incidentShiftGraphfilter');
+                                     initSelect2('#incidentSitGraphfilter');
+        initSelect2('#incidentCategoryfilter');
+                        initSelect2('#incidentGraphfilter');
+                                                        initSelect2('#departmentDropdown');
+
+                                           
+                $('#kpi1-filter').change(function() {
+                    debugger;
+                              var filterType = $(this).val();
+
+           
+                 abp.ajax({
+                       url: abp.appPath + 'App/Incidents/GetKpi1Data',
+                       type: 'GET',
+                       data: { filterType: filterType },
+                       contentType: 'application/json',
+                       success: function (response) {
+
+                          debugger
+                              $('#incidentCount').text(response.totalIncidentCount);
+                         var formattedPercentage = parseFloat(response.incidentPercentage).toFixed(0);
+
+                // Update incident percentage with appropriate arrow and styling
+                          var trendClass = 'trend-square';
+                          var arrowIcon = '→';
+                          var htmltext = '';
+                              if(filterType === 'ytd')
+                              {
+                                   htmltext = '% current year to date'
+                              }
+                              if(filterType === 'all')
+                              {
+                                   htmltext = '% all incidents'
+                              }
+                                  if(filterType === 'lastmonth')
+                              {
+                                 htmltext = '% from last month'
+                              }
+
+                                 if (response.incidentPercentage > 0 && response.isArrow === 0 && filterType != '') {
+                                         trendClass = 'trend-indicator trend-up';
+                                         arrowIcon = '↑';
+                                     } else if (response.incidentPercentage === 0 && response.isArrow === 0 && filterType != '') {
+                                            trendClass = 'trend-indicator trend-square';
+                                            arrowIcon = '→';
+                                 
+                             } else if (response.isArrow === 1) {
+                                         trendClass = 'trend-indicator trend-down';
+                                         arrowIcon = '↓';
+                                         htmltext  = '% from last month';
+                             } else if (response.isArrow === 2) {
+                               trendClass = 'trend-indicator trend-up';
+                               arrowIcon = '↑';
+                               htmltext  = '% from last month';
+                             }else if (response.isArrow === 0) {
+                                       trendClass = 'trend-indicator trend-square';
+                                   arrowIcon = '→';
+                                   htmltext  = '% from last month';
+                             }
+                                 
+                    $('#incidentPercentage').html(
+                    '<div class="' + trendClass + '">' +
+                    '<span class="trend-icon">' + arrowIcon + '</span> ' +
+                            Math.abs(formattedPercentage) + htmltext +
+                    '</div>'
+                );
+                    },
+                     error: function (xhr, status, error) {
+                         abp.notify.error("Error: " + error);
+                     }
+                });
+               });
+               // Open
+
+                    $('#Open-filter').change(function() {
+                        debugger;
+                        var selectedopenfilter = $(this).val();
+                            const selectedAsArray = Array.isArray(selectedopenfilter) ? selectedopenfilter : [selectedopenfilter];
+                            const openfilter = selectedAsArray.join(', ');
+                     abp.ajax({
+                               url: abp.appPath + 'App/Incidents/OpenIncidentTask',
+                               type: 'GET',
+                               data: { openfilter: openfilter },
+                               contentType: 'application/json',
+                               success: function (response) {
+
+                               debugger
+                               $('#taskcount').text(response.taskCount);
+                                 var formattedTaskPercentage = parseFloat(response.incidentTaskPercentage).toFixed(0);
+
+                              // Update incident percentage with appropriate arrow and styling
+                                   var trendClass = 'trend-square';
+                                   var arrowIcon = '→';
+                                   var htmltext = '';
+
+
+                                                 if (response.incidentTaskPercentage > 0 && response.isTaskArrow === 0 && openfilter != '') {
+                                             trendClass = 'trend-indicator trend-up';
+                                             arrowIcon = '↑';
+                                                     } else if (response.incidentTaskPercentage === 0 && response.isTaskArrow === 0 && openfilter != '') {
+                                                trendClass = 'trend-indicator trend-square';
+                                                arrowIcon = '→';
+
+                                         } else if (response.isTaskArrow === 1) {
+                                             trendClass = 'trend-indicator trend-down';
+                                             arrowIcon = '↓';
+                                             htmltext  = '% from last month';
+                                         } else if (response.isTaskArrow === 2) {
+                                        trendClass = 'trend-indicator trend-up';
+                                        arrowIcon = '↑';
+                                        htmltext  = '% from last month';
+                                         }else if (response.isTaskArrow === 0) {
+                                           trendClass = 'trend-indicator trend-square';
+                                       arrowIcon = '→';
+                                       htmltext  = '% from last month';
+                                     }
+                            $('#taskpercentage').html(
+                                      '<div class="' + trendClass + '">' +
+                                        '<span class="trend-icon">' + arrowIcon + '</span> ' +
+                                                      Math.abs(formattedTaskPercentage) + '% from last month' +
+                                      '</div>'
+                              );
+                          },
+                              error: function (xhr, status, error) {
+                                abp.notify.error("Error: " + error);
+                             }
+                    });
+                   });
+                        // LWD
+
+                            $('#lwd-filter').change(function() {
+                            debugger;
+                                var selectedlwdfilter = $(this).val();
+                                const selectedAsArray = Array.isArray(selectedlwdfilter) ? selectedlwdfilter : [selectedlwdfilter];
+                                const lwdfilter = selectedAsArray.join(', ');
+                         abp.ajax({
+                                       url: abp.appPath + 'App/Incidents/IncidentLwdTask',
+                                   type: 'GET',
+                                   data: { lwdfilter: lwdfilter },
+                                   contentType: 'application/json',
+                                   success: function (response) {
+
+                                   debugger
+                                           $('#lwdCount').text(response.lwd);
+                                        var formattedlwdPercentage = parseFloat(response.incidentLWDPercentage).toFixed(0);
+
+                                  // Update incident percentage with appropriate arrow and styling
+                                       var trendClass = 'trend-square';
+                                       var arrowIcon = '→';
+                                       var htmltext = '';
+                                               if(lwdfilter === 'ytd')
+                                           {
+                                             htmltext = '% current year to date'
+                                           }
+                                               if(lwdfilter === 'all')
+                                           {
+                                             htmltext = '% all lost workdays'
+                                           }
+                                               if(lwdfilter === 'lastmonth')
+                                           {
+                                             htmltext = '% from last month'
+                                           }
+
+                                                           if (response.incidentLWDPercentage > 0 && response.isLwdArrow === 0 && lwdfilter != '') {
+                                                 trendClass = 'trend-indicator trend-up';
+                                                 arrowIcon = '↑';
+                                                               } else if (response.incidentLWDPercentage === 0 && response.isLwdArrow === 0 && lwdfilter != '') {
+                                                    trendClass = 'trend-indicator trend-square';
+                                                    arrowIcon = '→';
+
+                                               } else if (response.isLwdArrow === 1) {
+                                                 trendClass = 'trend-indicator trend-down';
+                                                 arrowIcon = '↓';
+                                                 htmltext  = '% from last month';
+                                               } else if (response.isLwdArrow === 2) {
+                                            trendClass = 'trend-indicator trend-up';
+                                            arrowIcon = '↑';
+                                            htmltext  = '% from last month';
+                                               }else if (response.isLwdArrow === 0) {
+                                           trendClass = 'trend-indicator trend-square';
+                                           arrowIcon = '→';
+                                           htmltext  = '% from last month';
+                                         }
+                                    $('#lwdpercentage').html(
+                                          '<div class="' + trendClass + '">' +
+                                            '<span class="trend-icon">' + arrowIcon + '</span> ' +
+                                                              Math.abs(formattedlwdPercentage) + htmltext +
+                                          '</div>'
+                                  );
+                              },
+                                  error: function (xhr, status, error) {
+                                    abp.notify.error("Error: " + error);
+                                 }
+                        });
+                       });
+//////
+    
+              function loadIncidentTrend(filterValue) {
+            abp.ajax({
+                url: abp.appPath + 'App/Incidents/IncidentTrendGraph',
+                type: 'GET',
+                data: { incidenttrendFilter: filterValue },
+                contentType: 'application/json',
+                success: function (response) {
+                    var seriesData = JSON.parse(response.seriesData);
+                    var monthData = JSON.parse(response.monthData);
+
+                    if (incidentTrendChart) {
+                        // Update chart
+                        incidentTrendChart.updateOptions({
+                            xaxis: { categories: monthData }
+                        });
+                        incidentTrendChart.updateSeries(seriesData);
+                    } else {
+                        // Create chart first time
+                        var options = {
+                            series: seriesData,
+                            chart: {
+                                height: 350,
+                                type: 'area',
+                                toolbar: { show: false },
+                                animations: { enabled: true }
+                            },
+                            colors: [primaryColor],
+                            dataLabels: { enabled: false },
+                            stroke: { curve: 'smooth', width: 2 },
+                            fill: {
+                                type: 'gradient',
+                                gradient: {
+                                    shadeIntensity: 1,
+                                    opacityFrom: 0.7,
+                                    opacityTo: 0.3,
+                                    stops: [0, 100]
+                                }
+                            },
+                            xaxis: {
+                                categories: monthData,
+                                axisBorder: { show: false },
+                                axisTicks: { show: false }
+                            },
+                            yaxis: {
+                                title: { text: 'Number of Incidents' },
+                                min: 0
+                            },
+                            tooltip: {
+                                y: {
+                                    formatter: function (val) {
+                                        return val + " incidents";
+                                    }
+                                }
+                            }
+                        };
+
+                        incidentTrendChart = new ApexCharts(
+                            document.querySelector("#incidentTrendChart"),
+                            options
+                        );
+                        incidentTrendChart.render();
+                    }
+                },
+                error: function (xhr, status, error) {
+                    abp.notify.error("Error: " + error);
+                }
+            });
+        }
+                  function loadIncidentCategory(filterValue) {
+                abp.ajax({
+                    url: abp.appPath + 'App/Incidents/IncidentCategoryGraph',
+                    type: 'GET',
+                    data: { incidentCategoryFilter: filterValue },
+                    contentType: 'application/json',
+                    success: function (response) {
+                        var seriesData = JSON.parse(response.seriesData);
+                        var categoryData = JSON.parse(response.categoryData);
+
+                            if (incidentCategoryChart) {
+                            // Update chart
+                                incidentCategoryChart.updateOptions({
+                                    xaxis: { categories: categoryData }
+                            });
+                                incidentCategoryChart.updateSeries(seriesData);
+                        } else {
+                            
+                 var options = {
+
+                        series:seriesData,
+                    chart: {
+                        type: 'bar',
+                        height: 350,
+                        toolbar: {
+                            show: false
+                        }
+                    },
+                    plotOptions: {
+                        bar: {
+                            borderRadius: 4,
+                            horizontal: true,
+                        }
+                    },
+                    dataLabels: {
+                        enabled: false
+                    },
+                    colors: colorVariations,
+                    xaxis: {
+                             categories: categoryData ,
+                        title: {
+                            text: 'Number of Incidents'
+                        }
+                    },
+                    yaxis: {
+                        labels: {
+                            style: {
+                                fontSize: '12px'
+                            }
+                        }
+                    },
+                    tooltip: {
+                        y: {
+                            formatter: function (val) {
+                                return val + " incidents";
+                            }
+                        }
+                    }
+                };
+                     incidentCategoryChart = new ApexCharts(document.querySelector("#incidentCategoryChart"), options);
+                incidentCategoryChart.render();
+                        }   
+                    },
+                    error: function (xhr, status, error) {
+                        abp.notify.error("Error: " + error);
+                    }
+                });
+            }
+            // loadSite Graph
+                      function loadSite(filterValue) {
+                    abp.ajax({
+                            url: abp.appPath + 'App/Incidents/IncidentSiteGraph',
+                        type: 'GET',
+                            data: { incidentSiteFilter: filterValue },
+                        contentType: 'application/json',
+                        success: function (response) {
+                                    var sitSeriesData = JSON.parse(response.siteSeriesData);
+                                    var siteData = JSON.parse(response.incidentSiteData);
+                                            var IncidentShift = sitSeriesData;
+                                            var IncidentShiftField = siteData;
+                                             // Extract the actual data array for donut chart
+                                        var seriesData = IncidentShift && IncidentShift.length > 0 ? IncidentShift[0].data : [];
+                                    if (incidentSiteChart) {
+                                // Update chart
+                                        incidentSiteChart.updateOptions({
+                                                    xaxis: { categories: IncidentShiftField }
+                                });
+                                                        incidentSiteChart.updateSeries(seriesData);
+                            } else {
+                
+
+           
+
+                     // Incident by Site
+                var incidentSiteOptions = {
+                            series:seriesData,
+                            labels: IncidentShiftField,
+                    chart: {
+                        type: 'donut',
+                        height: 350,
+                    },
+                            colors: [primaryColor, colorVariations[0], colorVariations[1], colorVariations[2],colorVariations[3],colorVariations[4]],
+                    responsive: [{
+                        breakpoint: 480,
+                        options: {
+                            chart: {
+                                width: 200
+                            },
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }],
+                    legend: {
+                        position: 'right',
+                    },
+                    dataLabels: {
+                        enabled: false
+                    },
+                    plotOptions: {
+                        pie: {
+                            donut: {
+                                labels: {
+                                    show: true,
+                                    total: {
+                                        show: true,
+                                        label: 'Total Incidents',
+                                        color: '#333',
+                                        formatter: function (w) {
+                                            return w.globals.seriesTotals.reduce((a, b) => {
+                                                return a + b
+                                            }, 0)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                };
+                     incidentSiteChart = new ApexCharts(document.querySelector("#incidentSiteChart"), incidentSiteOptions);
+                    incidentSiteChart.render();
+                    
+                            }
+                        },
+                        error: function (xhr, status, error) {
+                            abp.notify.error("Error: " + error);
+                        }
+                    });
+                }
+                // load Shift Graph
+                       function loadShift(filterValue) {
+                    abp.ajax({
+                        url: abp.appPath + 'App/Incidents/IncidentShiftGraph',
+                        type: 'GET',
+                            data: { incidentShiftFilter: filterValue },
+                        contentType: 'application/json',
+                        success: function (response) {
+                                var seriesshiftData = JSON.parse(response.shiftSeriesData);
+                                var shiftData = JSON.parse(response.incidentShiftData);
+
+                                    if (incidentShiftChart) {
+                                // Update chart
+                                        incidentShiftChart.updateOptions({
+                                            xaxis: { categories: shiftData }
+                                });
+                                            incidentShiftChart.updateSeries(seriesshiftData);
+                            } else {
+
+
+                     // Incident by Shift
+                var incidentShiftOptions = {
+                   
+                            series:seriesshiftData,
+
+                    chart: {
+                        type: 'bar',
+                        height: 350,
+                        toolbar: {
+                            show: false
+                        }
+                    },
+                    plotOptions: {
+                        bar: {
+                            borderRadius: 4,
+                            columnWidth: '45%',
+                        }
+                    },
+                    dataLabels: {
+                        enabled: false
+                    },
+                    colors: [primaryColor],
+                    xaxis: {
+                        categories: shiftData ,
+                        title: {
+                            text: 'Shift'
+                        }
+                    },
+                    yaxis: {
+                        title: {
+                            text: 'Number of Incidents'
+                        }
+                    },
+                    tooltip: {
+                        y: {
+                            formatter: function (val) {
+                                return val + " incidents";
+                            }
+                        }
+                    }
+                };
+                 incidentShiftChart = new ApexCharts(document.querySelector("#incidentShiftChart"), incidentShiftOptions);
+                incidentShiftChart.render();
+                            }
+                        },
+                        error: function (xhr, status, error) {
+                            abp.notify.error("Error: " + error);
+                        }
+                    });
+                }
+                     // load Classification Graph
+                               function loadClassification(filterValue) {
+                        abp.ajax({
+                                url: abp.appPath + 'App/Incidents/IncidentClassificationGraph',
+                            type: 'GET',
+                                data: { incidentClassificationFilter: filterValue },
+                            contentType: 'application/json',
+                            success: function (response) {
+                                            var calssificationSeriesData = JSON.parse(response.calssificationSeriesData);
+                                            var calssificationData = JSON.parse(response.incidentCalssificationData);
+
+                                        if (incidentClassificationChart) {
+                                    // Update chart
+                                                incidentClassificationChart.updateOptions({
+                                                    xaxis: { categories: calssificationData }
+                                    });
+                                                        incidentClassificationChart.updateSeries(calssificationSeriesData);
+                                } else {
+    // Incident Classification
+                var incidentClassificationOptions = {
+                    
+                            series:calssificationSeriesData,
+                    chart: {
+                        type: 'radar',
+                        height: 350,
+                        toolbar: {
+                            show: false
+                        }
+                    },
+                    colors: [primaryColor],
+                    xaxis: {
+                                    categories: calssificationData
+                        },
+                    yaxis: {
+                        show: false
+                    },
+                    markers: {
+                        size: 5,
+                        hover: {
+                            size: 7
+                        }
+                    },
+                    tooltip: {
+                        y: {
+                            formatter: function(val) {
+                                return val + " incidents";
+                            }
+                        }
+                    }
+                };
+                 incidentClassificationChart = new ApexCharts(document.querySelector("#incidentClassificationChart"), incidentClassificationOptions);
+                incidentClassificationChart.render();
+                                }
+                            },
+                            error: function (xhr, status, error) {
+                                abp.notify.error("Error: " + error);
+                            }
+                        });
+                    }
+                        // load Status Graph
+                                       function loadStatus(filterValue) {
+                            abp.ajax({
+                                        url: abp.appPath + 'App/Incidents/IncidentStatusGraph',
+                                type: 'GET',
+                                    data: { incidentStatusFilter: filterValue },
+                                contentType: 'application/json',
+                                success: function (response) {
+                                                        var taskSeriesData = JSON.parse(response.taskSeriesData);
+                                                        var incidentTaskData = JSON.parse(response.incidentTaskData);
+
+                                                if (taskStatusChart) {
+                                        // Update chart
+                                                        taskStatusChart.updateOptions({
+                                                            xaxis: { categories: incidentTaskData }
+                                        });
+                                                                    taskStatusChart.updateSeries(taskSeriesData);
+                                    } else {
+                                // Task Status
+                var taskStatusOptions = {
+
+                            series:taskSeriesData,
+
+                    chart: {
+                        type: 'bar',
+                        height: 350,
+                        stacked: true,
+                        toolbar: {
+                            show: false
+                        }
+                    },
+                    plotOptions: {
+                        bar: {
+                            horizontal: true,
+                        },
+                    },
+                    colors: [primaryColor, colorVariations[0], colorVariations[1], colorVariations[2]],
+                    xaxis: {
+                                    categories: incidentTaskData,
+                        title: {
+                            text: 'Number of Tasks'
+                        }
+                    },
+                    yaxis: {
+                        labels: {
+                            style: {
+                                fontSize: '12px'
+                            }
+                        }
+                    },
+                    legend: {
+                        position: 'top',
+                    },
+                    fill: {
+                        opacity: 1
+                    },
+                    tooltip: {
+                        y: {
+                            formatter: function (val) {
+                                return val + " tasks";
+                            }
+                        }
+                    }
+                };
+                   taskStatusChart = new ApexCharts(document.querySelector("#taskStatusChart"), taskStatusOptions);
+                  taskStatusChart.render();
+                                    }
+                                },
+                                error: function (xhr, status, error) {
+                                    abp.notify.error("Error: " + error);
+                                }
+                            });
+                        }
+
+                             // load department Graph
+                                               function loaddepartment(filterValue) {
+                                abp.ajax({
+                                                url: abp.appPath + 'App/Incidents/IncidentDepartmentGraph',
+                                    type: 'GET',
+                                            data: { incidentDepartmentFilter: filterValue },
+                                    contentType: 'application/json',
+                                    success: function (response) {
+                                                                var departmentSerires = JSON.parse(response.departmentSeriesData);
+                                                                var incidentdepartmentData = JSON.parse(response.incidentDepartmentData);
+
+                                                        if (chart14) {
+                                            // Update chart
+                                                                chart14.updateOptions({
+                                                                    xaxis: { categories: incidentdepartmentData }
+                                            });
+                                                                                chart14.updateSeries(departmentSerires);
+                                        } else {
+                                        debugger
+                         var options14 = {
+                                          series:departmentSerires,
+                              chart: {
+                              type: 'bar',
+                              height: 350,
+                                    toolbar: {
+                                        show: true
+                                    },
+                                    zoom: {
+                                        enabled: true
+                                    }
+                            },
+                            plotOptions: {
+                              bar: {
+                                horizontal: false,
+                                columnWidth: '55%',
+                                endingShape: 'rounded'
+
+                              },
+                            },
+                            dataLabels: {
+                              enabled: true
+                            },
+                            stroke: {
+                              show: true,
+                              width: 2,
+                              colors: ['transparent']
+                            },
+                            xaxis: {
+                                categories:incidentdepartmentData,
+                            },
+                            yaxis: {
+                              title: {
+                                text: 'Count'
+                              }
+                            },
+                            fill: {
+                              opacity: 1
+                            },
+
+                            tooltip: {
+                              y: {
+                                //formatter: function (val) {
+                                //  return "$ " + val + " thousands"
+                                //}
+                              }
+                            }
+                            };
+
+                             chart14 = new ApexCharts(document.querySelector("#chart14"), options14);
+                                chart14.render();
+                                        }
+                                    },
+                                    error: function (xhr, status, error) {
+                                        abp.notify.error("Error: " + error);
+                                    }
+                                });
+                            }
+       // On page load - load default chart without selecting dropdown
+
+         $('#incidentGraphfilter').change(function () {
+                var selectedFilter = $(this).val() || '';
+                loadIncidentTrend(selectedFilter);
+            });
+         loadIncidentTrend('');
+            $('#incidentCategoryfilter').change(function () {
+                    var selectedFilter = $(this).val() || '';
+                        loadIncidentCategory(selectedFilter);
+            });
+         loadIncidentCategory('');
+                  $('#incidentSitGraphfilter').change(function () {
+                                var selectedFilter = $(this).val() || '';
+                                        loadSite(selectedFilter);
+                        });
+                             loadSite('');
+                  $('#incidentShiftGraphfilter').change(function () {
+                        var selectedFilter = $(this).val() || '';
+                                loadShift(selectedFilter);
+                });
+                 loadShift('');
+                 $('#incidentClassificationGraphfilter').change(function () {
+                            var selectedFilter = $(this).val() || '';
+                                        loadClassification(selectedFilter);
+                    });
+                     loadClassification('');
+                          $('#incidentStatusGraphfilter').change(function () {
+                             var selectedFilter = $(this).val() || '';
+                                 loadStatus(selectedFilter);
+                        });
+                     loadStatus('');
+                          $('#departmentDropdown').change(function () {
+                                 var selectedFilter = $(this).val() || '';
+                                         loaddepartment(selectedFilter);
+                            });
+                         loaddepartment('');
+            
+
+});
+
+                                       
+     @*  Chart.plugins.register(ChartDataLabels); *@
+@* 
+    @if (barChart != null)
+    {
+                @Html.Raw(barChart.CreateChartCode("barChart"));
+
+    }
+    @if (barChart1 != null)
+    {
+                @Html.Raw(barChart1.CreateChartCode("barChart1"));
+
+    }
+    @if (barChart2 != null)
+    {
+                @Html.Raw(barChart2.CreateChartCode("barChart2"));
+
+    } *@
+    //var ctx = document.getElementById("barChart").getContext('2d');
+    //            var myChart = new Chart(ctx, {barChart})
+     @*setInterval(function () {
+            // Get chart data
+            $.get('@Url.Action("GetRandomData", "Chart", new { id = 7 })', function (data) {
+                liveLineChart.data.datasets[0].data = data;
+            });
+            liveLineChart.update();
+        }, 5000);*@
+
+    @*var ctx = document.getElementById("barChart").getContext('2d');
+    debugger;
+    var data = JSON.stringify(@chart);
+                var myChart = new Chart(ctx, {
+                    type: 'horizontalBar',
+                    data:  data,
+                    options: {
+                        title: { display: false, text: 'Largest Cities' },
+                        legend: { display: false },
+                        layout: {
+                            padding: {
+                                left: 50,
+                                right: 50,
+                                top: 50,
+                                bottom: 50
+                            }
+                        }
+                    }
+                });*@
+
+    /* horizontal bar chart */
+            @*var horizontalBarChart = function()
+            {
+                var horizontalBarChart = {
+                   @barChart.Data
+
+                };
+                var config = {
+                    type: 'horizontalBar',
+                    data: horizontalBarChart,
+                    options:
+                    {
+                        responsive: true,
+                        legend:
+                        {
+                            position: 'top',
+                        },
+                        title:
+                        {
+                            display: false,
+                            text: 'Horizontal Bar Chart'
+                        },
+                        scales:
+                        {
+                            xAxes: [
+                            {
+                                display: true,
+                                scaleLabel:
+                                {
+                                    display: false,
+                                    labelString: 'Profit margin (approx)'
+                                },
+                                gridLines:
+                                {
+                                    display: true,
+                                    color: "#f2f2f2"
+                                },
+                                ticks:
+                                {
+                                    beginAtZero: true,
+                                    fontSize: 11
+                                }
+                            }],
+                            yAxes: [
+                            {
+                                display: true,
+                                scaleLabel:
+                                {
+                                    display: false,
+                                    labelString: 'Quarterly forecast'
+                                },
+                                gridLines:
+                                {
+                                    display: true,
+                                    color: "#f2f2f2"
+                                },
+                                ticks:
+                                {
+                                    beginAtZero: true,
+                                    fontSize: 11
+                                }
+                            }]
+                        }
+                    }
+                }
+                new Chart($("#barChart").get(0).getContext("2d"), config);
+            }*@
+            /* horizontal bar chart -- end */
+
+    </script>
+    @section Scripts
+{
+        <script>
+            $(document).ready(function () {
+
+                $('#slimtest3').slimScroll(
+                    {
+                        color: color.primary._700,
+                        size: '20px',
+                        height: '300px',
+                        alwaysVisible: true
+                    });
+
+                $('#slimtest2').slimScroll(
+                    {
+                        position: 'left',
+                     //   height: '300px',
+                        railVisible: true,
+                        alwaysVisible: true
+                    });
+
+            });
+        </script>
+    }

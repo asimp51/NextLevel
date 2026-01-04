@@ -1,0 +1,208 @@
+﻿
+@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.HSEMains
+@using GRC.Web.Areas.App.Startup
+@model CreateOrEditHSEMainViewModel
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.HSEMains;
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/HSEMains/CreateOrEdit.js" asp-append-version="true"></script>
+}
+@*@section Styles
+{
+    <style>
+        .videos {
+            position: absolute;
+            z-index: 1;
+        }
+
+            .videos #bgvid {
+                width: 100%;
+                /*				height: 50%;*/
+            }
+
+        .all-content {
+            background-color: rgba(255,255,255,0.60);
+            overflow: hidden;
+            position: absolute;
+            z-index: 2;
+        }
+    </style>
+    }*@
+    <div class="subheader">
+        <h1 class="subheader-title">
+            <i class="subheader-icon fal fa-users-class"></i>@L("HSEData")
+            <small>
+                @L("CreateNewHSEData")
+            </small>
+        </h1>
+        @*<div class="subheader-block d-lg-flex align-items-center">
+                <div class="d-inline-flex flex-column justify-content-center mr-3">
+                    <span class="fw-300 fs-xs d-block opacity-50">
+                        <small>EXPENSES</small>
+                    </span>
+                    <span class="fw-500 fs-xl d-block color-primary-500">
+                        $47,000
+                    </span>
+                </div>
+                <span class="sparklines hidden-lg-down" sparktype="bar" sparkbarcolor="#886ab5" sparkheight="32px" sparkbarwidth="5px" values="3,4,3,6,7,3,3,6,2,6,4"><canvas width="85" height="32" style="display: inline-block; width: 85px; height: 32px; vertical-align: top;"></canvas></span>
+            </div>
+            <div class="subheader-block d-lg-flex align-items-center border-faded border-right-0 border-top-0 border-bottom-0 ml-3 pl-3">
+                <div class="d-inline-flex flex-column justify-content-center mr-3">
+                    <span class="fw-300 fs-xs d-block opacity-50">
+                        <small>MY PROFITS</small>
+                    </span>
+                    <span class="fw-500 fs-xl d-block color-danger-500">
+                        $38,500
+                    </span>
+                </div>
+                <span class="sparklines hidden-lg-down" sparktype="bar" sparkbarcolor="#fe6bb0" sparkheight="32px" sparkbarwidth="5px" values="1,4,3,6,5,3,9,6,5,9,7"><canvas width="85" height="32" style="display: inline-block; width: 85px; height: 32px; vertical-align: top;"></canvas></span>
+            </div>*@
+    </div>
+    <div class="row">
+        <div class="col-lg-12">
+            <div id="panel-1" class="panel">
+                @*<div class="videos">
+                    <video poster="~/SmartAdmin1/img/backgrounds/clouds.png" id="bgvid" playsinline autoplay muted loop>
+                        <source src="media/video/cc.webm" type="video/webm">
+                        <source src="media/video/cc.mp4" type="video/mp4">
+                    </video>
+                    </div>*@
+                <div class="panel-hdr">
+                    <h2>
+                        @L("ReportingPeriod") <span class="fw-300">@*<i>Table</i>*@</span>
+                    </h2>
+                    <div class="panel-toolbar">
+
+                    </div>
+                </div>
+                <div class="panel-container show">
+                    <form name="HSEMainInformationsForm" role="form" novalidate class="form-validation">
+
+                        <div class="panel-content">
+                            <div id="HSEMainInformationsTab">
+                                @if (Model.IsEditMode)
+                                {
+                                    <input type="hidden" id="id" name="id" value="@Model.HSEMain.Id" />
+                                }
+                                else
+                                {
+                                    <input type="hidden" id="id" value="" />
+
+                                }
+
+
+                                <div class="form-row">
+
+                                    <div class="col-md-2 ">
+                                        <div class="form-group position-relative">
+                                            <label class="form-label" for="HSEMain_ReportingPeriod">@L("From")</label>
+                                            <input class="form-control form-control-sm m-input date-picker" required id="HSEMain_ReportingPeriod" type="text" name="reportingPeriod" value="@Model.HSEMain.ReportingPeriod" />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="form-group position-relative">
+                                            <label class="form-label" for="HSEMain_ReportingPeriod">@L("To")</label>
+                                            <input class="form-control form-control-sm m-input date-picker" required id="HSEMain_ReportingPeriodEnd" type="text" name="reportingPeriodEnd" value="@Model.HSEMain.ReportingPeriodEnd" />
+                                        </div>
+                                    </div>
+                                   
+                                </div>
+
+                                <div class="row mt-2">
+
+                                    <div class="col-md-4 mb-3">
+                                        <div class="form-group">
+                                            <label class="form-label" for="hseSiteId">@L("HSESite")</label>
+                                            @Html.DropDownList("hseSiteId", new SelectList(Model.HSEMainHSESiteList, "Id", "DisplayName", (Model.IsEditMode ? Model.HSEMain.HSESiteId.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control form-control-sm", @required = "required" })
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-row mt-6"id="HSESUB">
+                                       
+
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="panel-content border-faded border-left-0 border-right-0 border-bottom-0 d-flex flex-row">
+                            <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+    @*<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+
+
+                        <div class="kt-subheader kt-grid__item">
+                          <div class="@(await GetContainerClass())">
+                            <div class="kt-subheader__main">
+                                <h3 class="kt-subheader__title">
+                                    <span>@(Model.IsEditMode ? (L("EditHSEMain")) : L("CreateNewHSEMain"))</span>
+                                </h3>
+                                <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                                <div class="kt-subheader__breadcrumbs">
+                                    <a href="/App/HSEMains" class="kt-subheader__breadcrumbs-home"><i class="flaticon2-shelter"></i>&thinsp;@L("HSEMains")</a>
+                                    <span class="kt-subheader__breadcrumbs-separator"></span>
+                                    <a href="javascript:;" class="kt-subheader__breadcrumbs-link kt-subheader__breadcrumbs-link--active">
+                                       @(Model.IsEditMode ? (L("Edit")) : L("Create"))
+                                    </a>
+                                </div>
+                            </div>
+                          </div>
+                        </div>
+
+
+        <div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
+            <div class="kt-portlet kt-portlet--mobile">
+                <form name="HSEMainInformationsForm" role="form" novalidate class="form-validation">
+                    <div class="kt-portlet__body">
+                        <div class="kt-form">
+                             <div id="HSEMainInformationsTab">
+                                    @if (Model.IsEditMode)
+                                    {
+                                        <input type="hidden" name="id" value="@Model.HSEMain.Id" />
+                                    }
+
+
+                                <div class="form-group">
+                                    <label for="hseSiteId">@L("HSESite")</label>
+                                    @Html.DropDownList("hseSiteId", new SelectList(Model.HSEMainHSESiteList,"Id","DisplayName", (Model.IsEditMode ? Model.HSEMain.HSESiteId.ToString() : "")),@L("SelectAHSESite"), new { @class = "form-control"   })
+                                </div>
+
+
+
+                                        <div class="form-group position-relative">
+                                            <label for="HSEMain_ReportingPeriod">@L("ReportingPeriod")</label>
+                                            <input class="form-control m-input date-picker" id="HSEMain_ReportingPeriod" type="text" name="reportingPeriod" value="@Model.HSEMain.ReportingPeriod"/>
+                                        </div>
+
+                            </div>
+                        </div>
+                    </div>
+                    <div class="kt-portlet__foot">
+                        <div class="row align-items-center">
+                            <div class="col-lg-12">
+                                <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+                                @if (!Model.IsEditMode)
+                                {
+                                    <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                 </form>
+            </div>
+          </div>
+        </div>*@

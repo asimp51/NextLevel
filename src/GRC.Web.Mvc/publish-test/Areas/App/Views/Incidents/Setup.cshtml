@@ -1,0 +1,882 @@
+﻿@using GRC.Authorization
+@using GRC.InternalAudit.Dtos
+@using GRC.Web.Areas.App.Startup
+@using Abp.Application.Services.Dto
+@using GRC.Status
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.IncidentsSetup;
+}
+@section Scripts
+{
+
+    <script abp-src="/view-resources/Areas/App/Views/Incidents/Setup.js" asp-append-version="true"></script>
+
+}
+
+
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fa fa-wrench"></i>@L("Setup") @*<span class="fw-300">@L("ItStartsWithUs")</span>*@
+    </h1>
+   
+</div>
+<div class="row border">
+    <div class="col-lg-12">
+     
+                    <ul class="nav nav-tabs mt-3" role="tablist">
+                        <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#tab_direction-1" role="tab" aria-selected="true">@L("InjuryNatures")</a></li>
+                        <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-2" role="tab" aria-selected="false">@L("EventSubCategories")</a></li>
+                        <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-3" role="tab" aria-selected="false">@L("IncidentClassifications")</a></li>
+                        <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-4" role="tab" aria-selected="false">@L("InjuryClassifications")</a></li>
+                        <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-5" role="tab" aria-selected="false">@L("EnvironmentConditions")</a></li>
+@*             <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-6" role="tab" aria-selected="false">@L("PossibleCause")</a></li>
+ *@                        <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-7" role="tab" aria-selected="false">@L("IncidentUnsafeConditions")</a></li>
+                        <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-11" role="tab" aria-selected="false">@L("IncidentUnsafePeoples")</a></li>
+                        <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-8" role="tab" aria-selected="false">@L("IncidentPreventions")</a></li>
+                        <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-9" role="tab" aria-selected="false">@L("IncidentTreatments")</a></li>
+                        @*<li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-10" role="tab" aria-selected="false">@L("InjuryNatures")</a></li>*@
+
+                    </ul>
+                    <div class="tab-content p-3">
+                        <div class="tab-pane fade active show" id="tab_direction-1" role="tabpanel">
+                            <div id="panel-1" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+                               
+                                <div class="panel-container show">
+                                    <div class="panel-content">
+                                        <div class="form-group row">
+                                            <div class="col-lg-4">
+                                                <div class="input-group">
+
+                                                    <input type="text" id="InjuryNaturesTableFilter" class="form-control form-control-sm m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
+                                                    <div class="input-group-btn">
+                                                        <button id="GetInjuryNaturesButton" class="btn btn-sm btn-primary" type="submit">
+                                                            <i class="fa fa-search"></i> 
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                        <!-- datatable start -->
+                                        <div id="AdvacedAuditFiltersArea" style="display: none">
+                                            <div class="col-md-12">
+                                                <div class="kt-separator kt-separator--border-dashed"></div>
+                                            </div>
+
+                                            <div class="col-md-3">
+                                                <div class="form-group">
+                                                    <label for="InjuryNatureFilterId">@L("InjuryNature")</label>
+                                                    <input type="text" class="form-control" name="injuryNatureFilter" id="InjuryNatureFilterId">
+                                                </div>
+                                            </div>
+                                            @*<div class="col-md-3">
+                <div class="form-group">
+                    <label for="DescriptionFilterId">@L("Description")</label>
+                    <input type="text" class="form-control" name="descriptionFilter" id="DescriptionFilterId">
+                </div>
+            </div>*@
+                                        </div>
+                                        <div class="row mb-4">
+                                            <div class="col-lg-12">
+                                                <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                                                <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                                            </div>
+                                        </div>
+                                        @if (IsGranted(AppPermissions.Pages_InjuryNatures_Create))
+                                        {
+                                            <button style="float:left" id="CreateNewInjuryNatureButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewInjuryNature")</button>
+                                        }
+                                        <table id="InjuryNaturesTable" class="table table-bordered table-hover table-sm table-striped w-100 dt-responsive nowrap">
+                                            <thead>
+                                                <tr>
+                                                    
+                                                    <th>@L("InjuryNature")</th>
+                                                    <th>@L("Actions")</th>
+                                                    @*<th>@L("Description")</th>*@
+                                                </tr>
+                                            </thead>
+                                        </table>
+
+                                        <!-- datatable end -->
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="tab-pane fade" id="tab_direction-2" role="tabpanel">
+                            <div id="panel-2" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+                               
+                                <div class="panel-container show">
+                                    <div class="panel-content">
+                                        <div class="form-group row">
+                                            <div class="col-lg-4">
+                                                <div class="input-group">
+                                                    <input type="text" id="EventSubCategoriesTableFilter" class="form-control form-control-sm m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
+                                                    <div class="input-group-btn">
+                                                        <button id="GetEventSubCategoriesButton" class="btn btn-sm btn-primary" type="submit">
+                                                            <i class="fa fa-search"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                        <!-- datatable start -->
+                                        <div id="AdvacedAuditFiltersArea" style="display: none">
+                                            <div class="col-md-12">
+                                                <div class="kt-separator kt-separator--border-dashed"></div>
+                                            </div>
+
+                                            <div class="col-md-3">
+                                                <div class="form-group">
+                                                    <label for="SubCategoryFilterId">@L("SubCategory")</label>
+                                                    <input type="text" class="form-control" name="subCategoryFilter" id="SubCategoryFilterId">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="form-group">
+                                                    <label for="MinEventIdFilterId">@L("MinMax") @L("EventId")</label>
+                                                    <div class="input-group">
+                                                        <input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minEventIdFilter" id="MinEventIdFilterId" />
+                                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxEventIdFilter" id="MaxEventIdFilterId" />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row mb-4">
+                                            <div class="col-lg-12">
+                                                <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                                                <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                                            </div>
+                                        </div>
+                                        @if (IsGranted(AppPermissions.Pages_EventSubCategories_Create))
+                                        {
+                                            <button style="float:left" id="CreateNewEventSubCategoryButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewEventSubCategory")</button>
+                                        }
+                            <table id="EventSubCategoriesTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
+                                            <thead>
+                                                <tr>                                                    
+                                                    <th>@L("SubCategory")</th>
+                                                    <th>@L("EventId")</th>
+                                                    <th>@L("Actions")</th>
+                                                </tr>
+                                            </thead>
+                                        </table>
+
+                                        <!-- datatable end -->
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="tab-pane fade" id="tab_direction-3" role="tabpanel">
+                            <div id="panel-3" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+                                
+                                <div class="panel-container show">
+                                    <div class="panel-content">
+                                        <div class="form-group row">
+                                            <div class="col-lg-4">
+                                                <div class="input-group">
+                                                    <input type="text" id="IncidentClassificationsTableFilter" class="form-control form-control-sm m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
+                                                    <div class="input-group-btn">
+                                                        <button id="GetIncidentClassificationsButton" class="btn btn-sm btn-primary" type="submit">
+                                                            <i class="fa fa-search"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                        <!-- datatable start -->
+                                        <div id="AdvacedAuditFiltersArea" style="display: none">
+                                            <div class="col-md-12">
+                                                <div class="kt-separator kt-separator--border-dashed"></div>
+                                            </div>
+
+                                            <div class="col-md-3">
+                                                <div class="form-group">
+                                                    <label for="NameFilterId">@L("Name")</label>
+                                                    <input type="text" class="form-control" name="nameFilter" id="NameFilterId">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="form-group">
+                                                    <label for="DescriptionFilterId">@L("Description")</label>
+                                                    <input type="text" class="form-control" name="descriptionFilter" id="DescriptionFilterId">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row mb-4">
+                                            <div class="col-lg-12">
+                                                <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                                                <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                                            </div>
+                                        </div>
+                                        @if (IsGranted(AppPermissions.Pages_IncidentClassifications_Create))
+                                        {
+                                            <button style="float:left" id="CreateNewIncidentClassificationButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewIncidentClassification")</button>
+                                        }
+                                        <table id="IncidentClassificationsTable" class="table table-sm table-bordered table-hover table-striped w-100 dt-responsive nowrap">
+                                            <thead>
+                                                <tr>
+                                                    
+                                                    <th>@L("Name")</th>
+                                                    <th>@L("Actions")</th>
+                                                </tr>
+                                            </thead>
+                                        </table>
+
+                                        <!-- datatable end -->
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="tab-pane fade" id="tab_direction-4" role="tabpanel">
+                            <div id="panel-4" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+                               
+                                <div class="panel-container show">
+                                    <div class="panel-content">
+                                        <div class="form-group row">
+                                            <div class="col-lg-4">
+                                                <div class="input-group">
+                                                    <input type="text" id="InjuryClassificationsTableFilter" class="form-control form-control-sm m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
+                                                    <div class="input-group-btn">
+                                                        <button id="GetInjuryClassificationsButton" class="btn btn-sm btn-primary" type="submit">
+                                                            <i class="fa fa-search"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                        <!-- datatable start -->
+                                        <div id="AdvacedAuditFiltersArea" style="display: none">
+                                            <div class="col-md-12">
+                                                <div class="kt-separator kt-separator--border-dashed"></div>
+                                            </div>
+
+                                            <div class="col-md-3">
+                                                <div class="form-group">
+                                                    <label for="NameFilterId">@L("Name")</label>
+                                                    <input type="text" class="form-control" name="nameFilter" id="NameFilterId">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="form-group">
+                                                    <label for="DescriptionFilterId">@L("Description")</label>
+                                                    <input type="text" class="form-control" name="descriptionFilter" id="DescriptionFilterId">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row mb-4">
+                                            <div class="col-lg-12">
+                                                <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                                                <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                                            </div>
+                                        </div>
+
+                                        @if (IsGranted(AppPermissions.Pages_InjuryClassifications_Create))
+                                        {
+                                            <button style="float:left" id="CreateNewInjuryClassificationButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewInjuryClassification")</button>
+                                        }
+
+                                        <table id="InjuryClassificationsTable" class="table table-sm table-bordered table-hover table-striped w-100 dt-responsive nowrap">
+                                            <thead>
+                                                <tr>
+                                                    
+                                                    <th>@L("Name")</th>
+                                                    <th>@L("Actions")</th>
+                                                </tr>
+                                            </thead>
+                                        </table>
+
+                                        <!-- datatable end -->
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="tab-pane fade" id="tab_direction-5" role="tabpanel">
+                            <div id="panel-5" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+                                <div class="panel-container show">
+                                    <div class="panel-content">
+                                        <div class="form-group row">
+                                            <div class="col-lg-4">
+                                                <div class="input-group">
+                                                    <input type="text" id="EnvironmentConditionsTableFilter" class="form-control form-control-sm m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
+                                                    <div class="input-group-btn">
+                                                        <button id="GetEnvironmentConditionsButton" class="btn btn-sm btn-primary" type="submit">
+                                                            <i class="fa fa-search"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                        <!-- datatable start -->
+                                        <div id="AdvacedAuditFiltersArea" style="display: none">
+                                            <div class="col-md-12">
+                                                <div class="kt-separator kt-separator--border-dashed"></div>
+                                            </div>
+
+                                            <div class="col-md-3">
+                                                <div class="form-group">
+                                                    <label for="NameFilterId">@L("Name")</label>
+                                                    <input type="text" class="form-control" name="nameFilter" id="NameFilterId">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="form-group">
+                                                    <label for="DescriptionFilterId">@L("Description")</label>
+                                                    <input type="text" class="form-control" name="descriptionFilter" id="DescriptionFilterId">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row mb-4">
+                                            <div class="col-lg-12">
+                                                <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                                                <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                                            </div>
+                                        </div>
+                                        @if (IsGranted(AppPermissions.Pages_EnvironmentConditions_Create))
+                                        {
+                                            <button style="float:left" id="CreateNewEnvironmentConditionButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewEnvironmentCondition")</button>
+                                        }
+                                        <table id="EnvironmentConditionsTable" class="table table-sm table-bordered table-hover table-striped w-100 dt-responsive nowrap">
+                                            <thead>
+                                                <tr>
+                                        <th>@L("Name")</th>
+                                                    <th>@L("Actions")</th>
+                                                    
+                                                </tr>
+                                            </thead>
+                                        </table>
+
+                                        <!-- datatable end -->
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+@*                         <div class="tab-pane fade" id="tab_direction-6" role="tabpanel">
+                            <div id="panel-6" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+                                
+                                <div class="panel-container show">
+                                    <div class="panel-content">
+                                        <div class="form-group row">
+                                            <div class="col-lg-4">
+                                                <div class="input-group">
+                                        <input type="text" id="PossibleCausesTableFilter" class="form-control form-control-sm m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
+                                                    <div class="input-group-btn">
+                                            <button id="GetPossibleCausesButton" class="btn btn-sm btn-primary" type="submit">
+                                                            <i class="fa fa-search"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                        <!-- datatable start -->
+                                        <div id="AdvacedAuditFiltersArea" style="display: none">
+                                            <div class="col-md-12">
+                                                <div class="kt-separator kt-separator--border-dashed"></div>
+                                            </div>
+
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label for="NameFilterId">@L("Name")</label>
+                                        <input type="text" class="form-control" name="nameFilter" id="NameFilterId">
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label for="DescriptionFilterId">@L("Description")</label>
+                                        <input type="text" class="form-control" name="descriptionFilter" id="DescriptionFilterId">
+                                    </div>
+                                </div>
+                                        </div>
+                                        <div class="row mb-4">
+                                            <div class="col-lg-12">
+                                                <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                                                <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                                            </div>
+                                        </div>
+                            @if (IsGranted(AppPermissions.Pages_PossibleCauses_Create))
+                                        {
+                                <button style="float:left" id="CreateNewPossibleCauseButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewPossibleCause")</button>
+                                        }
+                                      
+                            <table id="PossibleCausesTable" class="table table-sm table-bordered table-hover table-striped w-100 dt-responsive nowrap">
+                                <thead>
+                                    <tr>
+                                        <th>@L("Actions")</th>
+                                        <th>@L("Name")</th>
+                                        <th>@L("Description")</th>
+                                    </tr>
+                                </thead>
+                            </table>
+                                        <!-- datatable end -->
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+ *@                
+                        <div class="tab-pane fade" id="tab_direction-7" role="tabpanel">
+                            <div id="panel-7" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+                                
+                                <div class="panel-container show">
+                                    <div class="panel-content">
+                                        <div class="form-group row">
+                                            <div class="col-lg-4">
+                                                <div class="input-group">
+                                                    <input type="text" id="IncidentUnsafeConditionsTableFilter" class="form-control form-control-sm m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
+                                                    <div class="input-group-btn">
+                                                        <button id="GetIncidentUnsafeConditionsButton" class="btn btn-sm btn-primary" type="submit">
+                                                            <i class="fa fa-search"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                        <!-- datatable start -->
+                                        <div id="AdvacedAuditFiltersArea" style="display: none">
+                                            <div class="col-md-12">
+                                                <div class="kt-separator kt-separator--border-dashed"></div>
+                                            </div>
+
+                                            <div class="col-md-3">
+                                                <div class="form-group">
+                                                    <label for="NameFilterId">@L("Name")</label>
+                                                    <input type="text" class="form-control" name="nameFilter" id="NameFilterId">
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                        <div class="row mb-4">
+                                            <div class="col-lg-12">
+                                                <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                                                <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                                            </div>
+                                        </div>
+                                        @if (IsGranted(AppPermissions.Pages_IncidentUnsafeConditions_Create))
+                                        {
+                                            <button style="float:left" id="CreateNewIncidentUnsafeConditionButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewIncidentUnsafeCondition")</button>
+                                        }
+                                        <table id="IncidentUnsafeConditionsTable" class="table table-sm table-bordered table-hover table-striped w-100 dt-responsive nowrap">
+                                            <thead>
+                                                <tr>
+                                        <th>@L("Name")</th>
+                                                    <th>@L("Actions")</th>
+                                                    
+                                                </tr>
+                                            </thead>
+                                        </table>
+
+                                        <!-- datatable end -->
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="tab-pane fade" id="tab_direction-8" role="tabpanel">
+                            <div id="panel-8" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+                                
+                                <div class="panel-container show">
+                                    <div class="panel-content">
+                                        <div class="form-group row">
+                                            <div class="col-lg-4">
+                                                <div class="input-group">
+                                                    <input type="text" id="IncidentPreventionsTableFilter" class="form-control form-control-sm m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
+                                                    <div class="input-group-btn">
+                                                        <button id="GetIncidentPreventionsButton" class="btn btn-sm btn-primary" type="submit">
+                                                            <i class="fa fa-search"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                        <!-- datatable start -->
+                                        <div id="AdvacedAuditFiltersArea" style="display: none">
+                                            <div class="col-md-12">
+                                                <div class="kt-separator kt-separator--border-dashed"></div>
+                                            </div>
+
+                                            <div class="col-md-3">
+                                                <div class="form-group">
+                                                    <label for="NameFilterId">@L("Name")</label>
+                                                    <input type="text" class="form-control" name="nameFilter" id="NameFilterId">
+                                                </div>
+                                            </div>
+                                            @*<div class="col-md-3">
+                                                <div class="form-group">
+                                                    <label for="DescriptionFilterId">@L("Description")</label>
+                                                    <input type="text" class="form-control" name="descriptionFilter" id="DescriptionFilterId">
+                                                </div>
+                                            </div>*@
+                                        </div>
+                                        <div class="row mb-4">
+                                            <div class="col-lg-12">
+                                                <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                                                <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                                            </div>
+                                        </div>
+                                        @if (IsGranted(AppPermissions.Pages_IncidentPreventions_Create))
+                                        {
+                                            <button style="float:left" id="CreateNewIncidentPreventionButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewIncidentPrevention")</button>
+                                        }
+
+                                        <table id="IncidentPreventionsTable" class="table table-sm table-bordered table-hover table-striped w-100 dt-responsive nowrap">
+                                            <thead>
+                                                <tr>
+                                        <th>@L("Name")</th>
+                                                    <th>@L("Actions")</th>
+                                                    
+                                                </tr>
+                                            </thead>
+                                        </table>
+
+                                        <!-- datatable end -->
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="tab-pane fade" id="tab_direction-9" role="tabpanel">
+                            <div id="panel-9" class=""  >
+                                
+                                <div class="panel-container show">
+                                    <div class="panel-content">
+                                        <div class="form-group row">
+                                            <div class="col-lg-4">
+                                                <div class="input-group">
+                                                    <input type="text" id="IncidentTreatmentsTableFilter" class="form-control form-control-sm m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
+                                                    <div class="input-group-btn">
+                                                        <button id="GetIncidentTreatmentsButton" class="btn btn-sm btn-primary" type="submit">
+                                                            <i class="fa fa-search"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                        <!-- datatable start -->
+                                        <div id="AdvacedAuditFiltersArea" style="display: none">
+                                            <div class="col-md-12">
+                                                <div class="kt-separator kt-separator--border-dashed"></div>
+                                            </div>
+
+                                            <div class="col-md-3">
+                                                <div class="form-group">
+                                                    <label for="NameFilterId">@L("Name")</label>
+                                                    <input type="text" class="form-control" name="nameFilter" id="NameFilterId">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="form-group">
+                                                    <label for="DescriptionFilterId">@L("Description")</label>
+                                                    <input type="text" class="form-control" name="descriptionFilter" id="DescriptionFilterId">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row mb-4">
+                                            <div class="col-lg-12">
+                                                <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                                                <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                                            </div>
+                                        </div>
+                                        @if (IsGranted(AppPermissions.Pages_IncidentTreatments_Create))
+                                        {
+                                            <button style="float:left" id="CreateNewIncidentTreatmentButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewIncidentTreatment")</button>
+                                        }
+                                        <table id="IncidentTreatmentsTable" class="table table-sm table-bordered table-hover table-striped w-100 dt-responsive nowrap">
+                                            <thead>
+                                                <tr>
+                                        <th>@L("Name")</th>
+                                                    <th>@L("Actions")</th>
+                                                    
+                                                </tr>
+                                            </thead>
+                                        </table>
+
+                                        <!-- datatable end -->
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+
+                        <!--<div class="tab-pane fade" id="tab_direction-10" role="tabpanel">
+                            <div id="panel-9" class="panel" data-panel-collapsed data-panel-fullscreen data-panel-close>
+                                <div class="panel-hdr">
+                                    <h2>
+                                        @L("InjuryNatures")
+                                    </h2>
+                                    @if (IsGranted(AppPermissions.Pages_InjuryNatures_Create))
+                                    {
+                                        <button id="CreateNewInjuryNatureButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewInjuryNature")</button>
+                                    }
+
+                                    <button class="btn btn-primary btn-sm" data-toggle="dropdown">Table Style</button>
+                                    <div class="dropdown-menu dropdown-menu-animated dropdown-menu-right position-absolute pos-top">
+                                        <button class="dropdown-item active" data-action="toggle" data-class="table-bordered" data-target="#InjuryNaturesTable"> Bordered Table </button>
+                                        <button class="dropdown-item" data-action="toggle" data-class="table-sm" data-target="#InjuryNaturesTable"> Smaller Table </button>
+                                        <button class="dropdown-item" data-action="toggle" data-class="table-dark" data-target="#InjuryNaturesTable"> Table Dark </button>
+                                        <button class="dropdown-item active" data-action="toggle" data-class="table-hover" data-target="#InjuryNaturesTable"> Table Hover </button>
+                                        <button class="dropdown-item active" data-action="toggle" data-class="table-stripe" data-target="#InjuryNaturesTable"> Table Stripped </button>
+                                        <div class="dropdown-divider m-0"></div>
+                                        <div class="dropdown-multilevel dropdown-multilevel-left">
+                                            <div class="dropdown-item">
+                                                tbody color
+                                            </div>
+                                            <div class="dropdown-menu no-transition-delay">
+                                                <div class="js-tbody-colors dropdown-multilevel dropdown-multilevel-left d-flex flex-wrap" style="width: 15.9rem; padding: 0.5rem">
+                                                    <a href="javascript:void(0);" data-bg="bg-primary-100" class="btn d-inline-block bg-primary-100 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-primary-200" class="btn d-inline-block bg-primary-200 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-primary-300" class="btn d-inline-block bg-primary-300 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-primary-400" class="btn d-inline-block bg-primary-400 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-primary-500" class="btn d-inline-block bg-primary-500 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-primary-600" class="btn d-inline-block bg-primary-600 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-primary-700" class="btn d-inline-block bg-primary-700 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-primary-800" class="btn d-inline-block bg-primary-800 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-primary-900" class="btn d-inline-block bg-primary-900 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-success-100" class="btn d-inline-block bg-success-100 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-success-200" class="btn d-inline-block bg-success-200 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-success-300" class="btn d-inline-block bg-success-300 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-success-400" class="btn d-inline-block bg-success-400 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-success-500" class="btn d-inline-block bg-success-500 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-success-600" class="btn d-inline-block bg-success-600 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-success-700" class="btn d-inline-block bg-success-700 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-success-800" class="btn d-inline-block bg-success-800 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-success-900" class="btn d-inline-block bg-success-900 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-info-100" class="btn d-inline-block bg-info-100 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-info-200" class="btn d-inline-block bg-info-200 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-info-300" class="btn d-inline-block bg-info-300 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-info-400" class="btn d-inline-block bg-info-400 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-info-500" class="btn d-inline-block bg-info-500 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-info-600" class="btn d-inline-block bg-info-600 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-info-700" class="btn d-inline-block bg-info-700 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-info-800" class="btn d-inline-block bg-info-800 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-info-900" class="btn d-inline-block bg-info-900 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-danger-100" class="btn d-inline-block bg-danger-100 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-danger-200" class="btn d-inline-block bg-danger-200 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-danger-300" class="btn d-inline-block bg-danger-300 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-danger-400" class="btn d-inline-block bg-danger-400 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-danger-500" class="btn d-inline-block bg-danger-500 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-danger-600" class="btn d-inline-block bg-danger-600 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-danger-700" class="btn d-inline-block bg-danger-700 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-danger-800" class="btn d-inline-block bg-danger-800 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-danger-900" class="btn d-inline-block bg-danger-900 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-warning-100" class="btn d-inline-block bg-warning-100 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-warning-200" class="btn d-inline-block bg-warning-200 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-warning-300" class="btn d-inline-block bg-warning-300 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-warning-400" class="btn d-inline-block bg-warning-400 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-warning-500" class="btn d-inline-block bg-warning-500 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-warning-600" class="btn d-inline-block bg-warning-600 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-warning-700" class="btn d-inline-block bg-warning-700 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-warning-800" class="btn d-inline-block bg-warning-800 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-warning-900" class="btn d-inline-block bg-warning-900 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-fusion-100" class="btn d-inline-block bg-fusion-100 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-fusion-200" class="btn d-inline-block bg-fusion-200 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-fusion-300" class="btn d-inline-block bg-fusion-300 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-fusion-400" class="btn d-inline-block bg-fusion-400 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-fusion-500" class="btn d-inline-block bg-fusion-500 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-fusion-600" class="btn d-inline-block bg-fusion-600 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-fusion-700" class="btn d-inline-block bg-fusion-700 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-fusion-800" class="btn d-inline-block bg-fusion-800 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-fusion-900" class="btn d-inline-block bg-fusion-900 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="" class="btn d-inline-block bg-white border width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="dropdown-multilevel dropdown-multilevel-left">
+                                            <div class="dropdown-item">
+                                                thead color
+                                            </div>
+                                            <div class="dropdown-menu no-transition-delay">
+                                                <div class="js-thead-colors dropdown-multilevel dropdown-multilevel-left d-flex flex-wrap" style="width: 15.9rem; padding: 0.5rem">
+                                                    <a href="javascript:void(0);" data-bg="bg-primary-100" class="btn d-inline-block bg-primary-100 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-primary-200" class="btn d-inline-block bg-primary-200 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-primary-300" class="btn d-inline-block bg-primary-300 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-primary-400" class="btn d-inline-block bg-primary-400 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-primary-500" class="btn d-inline-block bg-primary-500 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-primary-600" class="btn d-inline-block bg-primary-600 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-primary-700" class="btn d-inline-block bg-primary-700 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-primary-800" class="btn d-inline-block bg-primary-800 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-primary-900" class="btn d-inline-block bg-primary-900 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-success-100" class="btn d-inline-block bg-success-100 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-success-200" class="btn d-inline-block bg-success-200 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-success-300" class="btn d-inline-block bg-success-300 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-success-400" class="btn d-inline-block bg-success-400 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-success-500" class="btn d-inline-block bg-success-500 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-success-600" class="btn d-inline-block bg-success-600 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-success-700" class="btn d-inline-block bg-success-700 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-success-800" class="btn d-inline-block bg-success-800 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-success-900" class="btn d-inline-block bg-success-900 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-info-100" class="btn d-inline-block bg-info-100 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-info-200" class="btn d-inline-block bg-info-200 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-info-300" class="btn d-inline-block bg-info-300 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-info-400" class="btn d-inline-block bg-info-400 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-info-500" class="btn d-inline-block bg-info-500 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-info-600" class="btn d-inline-block bg-info-600 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-info-700" class="btn d-inline-block bg-info-700 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-info-800" class="btn d-inline-block bg-info-800 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-info-900" class="btn d-inline-block bg-info-900 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-danger-100" class="btn d-inline-block bg-danger-100 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-danger-200" class="btn d-inline-block bg-danger-200 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-danger-300" class="btn d-inline-block bg-danger-300 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-danger-400" class="btn d-inline-block bg-danger-400 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-danger-500" class="btn d-inline-block bg-danger-500 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-danger-600" class="btn d-inline-block bg-danger-600 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-danger-700" class="btn d-inline-block bg-danger-700 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-danger-800" class="btn d-inline-block bg-danger-800 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-danger-900" class="btn d-inline-block bg-danger-900 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-warning-100" class="btn d-inline-block bg-warning-100 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-warning-200" class="btn d-inline-block bg-warning-200 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-warning-300" class="btn d-inline-block bg-warning-300 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-warning-400" class="btn d-inline-block bg-warning-400 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-warning-500" class="btn d-inline-block bg-warning-500 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-warning-600" class="btn d-inline-block bg-warning-600 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-warning-700" class="btn d-inline-block bg-warning-700 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-warning-800" class="btn d-inline-block bg-warning-800 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-warning-900" class="btn d-inline-block bg-warning-900 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-fusion-100" class="btn d-inline-block bg-fusion-100 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-fusion-200" class="btn d-inline-block bg-fusion-200 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-fusion-300" class="btn d-inline-block bg-fusion-300 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-fusion-400" class="btn d-inline-block bg-fusion-400 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-fusion-500" class="btn d-inline-block bg-fusion-500 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-fusion-600" class="btn d-inline-block bg-fusion-600 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-fusion-700" class="btn d-inline-block bg-fusion-700 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-fusion-800" class="btn d-inline-block bg-fusion-800 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="bg-fusion-900" class="btn d-inline-block bg-fusion-900 width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                    <a href="javascript:void(0);" data-bg="" class="btn d-inline-block bg-white border width-2 height-2 p-0 rounded-0" style="margin:1px"></a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="panel-container show">
+                                    <div class="panel-content">
+                                        <div class="form-group row">
+                                            <div class="col-lg-12">
+                                                <div class="input-group">
+                                                    <input type="text" id="IncidentTreatmentsTableFilter" class="form-control m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
+                                                    <div class="input-group-btn">
+                                                        <button id="GetIncidentTreatmentsButton" class="btn btn-default btn-primary" type="submit">
+                                                            <i class="fa fa-search"></i> @L("Search")
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                        </div>-->
+                                        <!-- datatable start -->
+                                        <!--<div id="AdvacedAuditFiltersArea" style="display: none">
+                                            <div class="col-md-12">
+                                                <div class="kt-separator kt-separator--border-dashed"></div>
+                                            </div>
+
+                                            <div class="col-md-3">
+                                                <div class="form-group">
+                                                    <label for="InjuryNatureFilterId">@L("InjuryNature")</label>
+                                                    <input type="text" class="form-control" name="injuryNatureFilter" id="InjuryNatureFilterId">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="form-group">
+                                                    <label for="DescriptionFilterId">@L("Description")</label>
+                                                    <input type="text" class="form-control" name="descriptionFilter" id="DescriptionFilterId">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row mb-4">
+                                            <div class="col-lg-12">
+                                                <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                                                <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                                            </div>
+                                        </div>
+                                        <table id="InjuryNaturesTable" class="table table-bordered table-hover table-striped w-100 dt-responsive nowrap">
+                                            <thead>
+                                                <tr>
+                                                    <th>@L("Actions")</th>
+                                                    <th>@L("InjuryNature")</th>
+                                                    <th>@L("Description")</th>
+                                                </tr>
+                                            </thead>
+                                        </table>-->
+
+                                        <!-- datatable end -->
+                                    <!--</div>
+                                </div>
+                            </div>
+
+                        </div>-->
+
+                        <div class="tab-pane fade" id="tab_direction-11" role="tabpanel">
+                            <div id="panel-7" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+                                <div class="panel-container show">
+                                    <div class="panel-content">
+                                        <div class="form-group row">
+                                            <div class="col-lg-12">
+                                                <div class="input-group">
+                                                    <input type="text" id="IncidentUnsafePeoplesTableFilter" class="form-control form-control-sm m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
+                                                    <div class="input-group-btn">
+                                                        <button id="GetIncidentUnsafePeoplesButton" class="btn btn-sm btn-primary" type="submit">
+                                                            <i class="fa fa-search"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                        <!-- datatable start -->
+                                        <div id="AdvacedAuditFiltersArea" style="display: none">
+                                            <div class="col-md-12">
+                                                <div class="kt-separator kt-separator--border-dashed"></div>
+                                            </div>
+
+                                            <div class="col-md-3">
+                                                <div class="form-group">
+                                                    <label for="NameFilterId">@L("Name")</label>
+                                                    <input type="text" class="form-control" name="nameFilter" id="NameFilterId">
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                        <div class="row mb-4">
+                                            <div class="col-lg-12">
+                                                <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                                                <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                                            </div>
+                                        </div>
+                                        @if (IsGranted(AppPermissions.Pages_IncidentUnsafePeoples_Create))
+                                        {
+                                            <button style="float:left" id="CreateNewIncidentUnsafePeopleButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewIncidentUnsafePeople")</button>
+                                        }
+                                        <table id="IncidentUnsafePeoplesTable" class="table table-sm table-bordered table-hover table-striped w-100 dt-responsive nowrap">
+                                            <thead>
+                                                <tr>
+                                        <th>@L("Actions")</th>
+                                                    <th>@L("Name")</th>
+                                        
+                                                </tr>
+                                            </thead>
+                                        </table>
+
+                                        <!-- datatable end -->
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+               
+
+    </div>
+</div>

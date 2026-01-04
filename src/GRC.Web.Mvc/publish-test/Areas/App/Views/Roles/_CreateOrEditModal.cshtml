@@ -1,0 +1,69 @@
+﻿@using Abp.Extensions
+@using GRC.Authorization.Roles
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.Roles
+@model CreateOrEditRoleModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditRole") + ": " + Model.Role.DisplayName) : L("CreateNewRole")))
+
+<div class="modal-body">
+
+    <ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item active">
+            <a href="#RoleInformationsTab" class="nav-link active" data-toggle="tab" role="tab">
+                @L("RoleProperties")
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="#PermissionsTab" class="nav-link" data-toggle="tab" role="tab">
+                @L("Permissions")
+            </a>
+        </li>
+    </ul>
+
+
+    <div class="tab-content">
+        <div class="tab-pane active" id="RoleInformationsTab" role="tabpanel">
+            <form name="RoleInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="Id" value="@Model.Role.Id"/>
+                }
+                
+                <div class="form-group mt-3">
+                    <label class="form-label" for="RoleName">@L("RoleName")</label>
+                    @if (Model.Role.IsStatic)
+                    {
+                        <input id="RoleName" class="form-control form-control-sm@(Model.Role.DisplayName.IsNullOrEmpty() ? "" : " edited")" type="text" name="DisplayName" value="@Model.Role.DisplayName" readonly required maxlength="@Role.MaxDisplayNameLength">
+                    }
+                    else
+                    {
+                        <input id="RoleName" class="form-control form-control-sm@(Model.Role.DisplayName.IsNullOrEmpty() ? "" : " edited")" type="text" name="DisplayName" value="@Model.Role.DisplayName" required maxlength="@Role.MaxDisplayNameLength">
+
+                    }
+                </div>
+                
+                <div class="kt-checkbox-list">
+                    <label class="kt-checkbox">
+                        <input id="EditRole_IsDefault" type="checkbox" name="IsDefault" value="true" @Html.Raw(Model.Role.IsDefault ? "checked=\"checked\"" : "")>
+                        @L("Default")
+                        <span></span>
+                    </label>
+                    <span class="help-block">@L("DefaultRole_Description")</span>
+                </div>
+
+            </form>
+        </div>
+        <div class="tab-pane" id="PermissionsTab" role="tabpanel">
+            @await Html.PartialAsync("~/Areas/App/Views/Common/_PermissionTree.cshtml", Model)
+        </div>
+    </div>
+
+
+    <div class="alert alert-warning" style="margin-top: 30px;">
+        <em>@L("Note_RefreshPageForPermissionChanges")</em>
+    </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

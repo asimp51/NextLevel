@@ -1,0 +1,70 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.IncidentCosts
+@model CreateOrEditIncidentCostModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditIncidentCost")) : L("CreateNewIncidentCost")))
+
+<div class="modal-body">
+    <div id="IncidentCostInformationsTab">
+        <form name="IncidentCostInformationsForm" role="form" novalidate class="form-validation">
+            @if (Model.IsEditMode)
+            {
+                <input type="hidden" name="id" value="@Model.IncidentCost.Id" />
+            }
+
+
+            <div class="form-group">
+                <label for="countryId" class="form-label">@L("SalaryWage")</label>
+                @Html.DropDownList("countryId", new SelectList(Model.IncidentCostCountryList, "Id", "DisplayName", (Model.IsEditMode ? Model.IncidentCost.CountryId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control" })
+            </div>
+
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="IncidentCost_WorkerRate" class="form-label">@L("WorkerRate")</label>
+                        <input class="form-control m-input" id="IncidentCost_WorkerRate" value="@Model.IncidentCost.WorkerRate?.ToString(CultureInfo.InvariantCulture)" type="number" name="workerRate" placeholder="Enter Hourly Rate" />
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="IncidentCost_SupervisorRate" class="form-label">@L("SupervisorRate")</label>
+                        <input class="form-control m-input" id="IncidentCost_SupervisorRate" value="@Model.IncidentCost.SupervisorRate?.ToString(CultureInfo.InvariantCulture)" type="number" name="supervisorRate" placeholder="Enter Hourly Rate" />
+                    </div>
+                </div>
+
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="IncidentCost_ManagerRate" class="form-label">@L("ManagerRate")</label>
+                        <input class="form-control m-input" id="IncidentCost_ManagerRate" value="@Model.IncidentCost.ManagerRate?.ToString(CultureInfo.InvariantCulture)" type="number" name="managerRate" placeholder="Enter Hourly Rate" />
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="IncidentCost_ExecutiveManagement" class="form-label">@L("ExecutiveManagement")</label>
+                        <input class="form-control m-input" id="IncidentCost_ExecutiveManagement" value="@Model.IncidentCost.ExecutiveManagement?.ToString(CultureInfo.InvariantCulture)" type="number" name="executiveManagement" placeholder="Enter Hourly Rate" />
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="m-checkbox-list mt-3">
+                <label for="IncidentCost_IsActive" class="kt-checkbox form-label" >
+                    <input id="IncidentCost_IsActive" type="checkbox" name="isActive" value="true" @Html.Raw(Model.IncidentCost.IsActive ? "checked=\"checked\"" : "") />
+                    @L("IsActive")
+                    <span></span>
+                </label>
+            </div>
+
+
+        </form>
+    </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

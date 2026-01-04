@@ -1,0 +1,36 @@
+﻿
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.RiskIdentifications
+@model RiskIdentificationViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("Details")))
+
+<div class="modal-body">
+    <div id="RiskIdentificationInformationsTab">
+        
+        <div class="row">
+            <div class="col-6 mb-3">
+                <h6>@L("ControlLimit") :</h6>
+                @Model.RiskIdentification.ControlLimit
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("Remarks") :</h6>
+                @Model.RiskIdentification.Remarks
+            </div>
+
+            <div class="col-6 mb-3">
+                <h6>(@L("RiskCategory")) @L("Title") :</h6>
+                @Model.RiskCategoryTitle
+            </div>
+            <div class="col-6 mb-3">
+                <h6>(@L("ManagementOfChange")) @L("Description") :</h6>
+                @Model.ManagementOfChangeDescription
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+

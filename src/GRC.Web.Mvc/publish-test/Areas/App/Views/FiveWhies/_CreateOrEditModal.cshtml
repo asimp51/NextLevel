@@ -1,0 +1,114 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.FiveWhies
+@model CreateOrEditFiveWhyModalViewModel
+@{
+    var Type = ViewBag.Type;
+}
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel((Model.IsEditMode && Type== 1) ? (L("EditFiveWhy")) : (!Model.IsEditMode && Type == 1) ? L("CreateNewFiveWhy") : (Model.IsEditMode && Type == 2) ? L("CreateNewFishbone") : L("EditFishbone")))
+
+
+<div class="modal-body">
+    <div id="FiveWhyInformationsTab">
+        <form name="FiveWhyInformationsForm" role="form" novalidate class="form-validation">
+
+            @if (Model.IsEditMode)
+            {
+                <input type="hidden" name="id" id="Wid" value="@Model.FiveWhy.Id" />
+
+                <input type="hidden" id="ParentLeadid" value="@(Model.FiveWhy.ParentId==null? Model.FiveWhy.Id : Model.FiveWhy.ParentId)" />
+
+            }
+            else
+            {
+                <input type="hidden" name="id" id="Wid" value="" />
+                <input type="hidden" id="ParentLeadid" value="" />
+
+            }
+
+            <input type="hidden" id="CARId" name="carId" value="" />
+            <input type="hidden" id="IncidentId" name="incidentId" value="" />
+
+            <input type="hidden" id="Code" name="code" value="@Model.FiveWhy.Code" />
+            <input type="hidden" id="Color" name="color" value="@Model.FiveWhy.Color" />
+
+            <input type="hidden" id="Parentid" name="parentId" value="" />
+            <input type="hidden" id="Type" name="type" value="@Type" />
+
+
+            <div class="form-group">
+                <label class="form-label" for="FiveWhy_Question">@(Type==1 ? (L("Problem")) : L("ProblemStatement"))</label>
+                <div class="input-group">
+                    <input class="form-control" id="FiveWhy_Question" value="@Model.FiveWhy.Question" type="text" name="question" required />
+                    <div class="input-group-append">
+                        <button class="btn btn-outline-default waves-effect waves-themed" type="button" id="button-addon2" @((!Model.IsEditMode || Model.FiveWhy.ParentId == null) ? ("style=display:none") : ("style=display:block"))>@L("Back")</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="5Whys">
+
+
+                @await Component.InvokeAsync("FiveY", new { id = Model.FiveWhy.Id, isEdit = Model.IsEditMode, Type = @Type })
+
+
+
+            </div>
+            <!--<div id="kt_repeater_1">
+
+    <div data-repeater-list="Repeated" class="repeat">
+
+
+        <label class="form-label" for="MeetingAgenda_MeetingAgenda">@L("WhyThisHappend")</label>
+
+       <div data-repeater-item="">
+                <input type="hidden" id="WhyId" name="WhyId" />
+                <div class="form-row">
+                    <div class="col-md-8 mb-3">
+                        <div class="form-group">
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
+                                        <span class="icon-stack fs-xxl">
+                                            <i class="base-7 icon-stack-3x color-primary-500"></i>
+                                            <span id="increment" name="increment" class="icon-stack-1x text-white">1</span>
+                                        </span>
+                                    </span>
+                                </div>
+                                <input class="form-control" placeholder="Reason" id="Question" type="text" name="question" />
+                                <div class="input-group-append">
+                                    <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
+                                        <strong><i class="fal fa-trash-alt"></i></strong>
+                                    </a>-->
+            @*<a  class="btn btn-outline-default waves-effect waves-themed addNote" href="#" id="@itm.Id">
+            <i class="fal fa-sticky-note"></i> Add Notes
+        </a>*@
+
+            <!--</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+        </div>
+
+        <div class="form-row">
+            <div class="col-md-4 mb-3">
+                <div data-repeater-create="" class="deletebutton btn btn-primary">
+                    <i class="la la-plus"></i>And
+                </div>
+            </div>
+        </div>
+
+    </div>-->
+
+
+
+        </form>
+    </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

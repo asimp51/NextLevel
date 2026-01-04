@@ -1,0 +1,28 @@
+﻿
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.TblTeamMembers
+@model TblTeamMemberViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("Details")))
+
+<div class="modal-body">
+    <div id="TblTeamMemberInformationsTab">
+        
+        <div class="row">
+            <div class="col-6 mb-3">
+                <h6>@L("UserId") :</h6>
+                @Model.TblTeamMember.UserId
+            </div>
+
+            <div class="col-6 mb-3">
+                <h6>(@L("TblTeam")) @L("TeamName") :</h6>
+                @Model.TblTeamTeamName
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+

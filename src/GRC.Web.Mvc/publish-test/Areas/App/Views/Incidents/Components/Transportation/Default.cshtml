@@ -1,0 +1,154 @@
+﻿
+@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.IncidentVehicles
+@using GRC.Web.Areas.App.Startup
+@model CreateOrEditIncidentVehicleViewModel
+
+
+
+<div id="kt_repeater_2">
+
+    <div data-repeater-list="Repeated2" class="repeat">
+
+        @if (Model.IncidentVehicles.Count() > 0)
+        {
+
+            @foreach (var it in Model.IncidentVehicles)
+            {
+
+                <div data-repeater-item="">
+                    <div class="row mt-2">
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label class="form-label" for="IncidentVehicle_VehicleMake">@L("VehicleMake")</label>
+                        <input class="form-control" id="IncidentVehicle_VehicleMake" value="@it.VehicleMake" type="text" name="vehicleMake" />
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label class="form-label" for="IncidentVehicle_VehicleModel">@L("VehicleModel")</label>
+                        <input class="form-control" id="IncidentVehicle_VehicleModel" value="@it.VehicleModel" type="text" name="vehicleModel" />
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label class="form-label" for="IncidentVehicle_VehicleRegistration">@L("VehicleRegistration")</label>
+                        <input class="form-control" id="IncidentVehicle_VehicleRegistration" value="@it.VehicleRegistration" type="text" name="vehicleRegistration" />
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label class="form-label" for="IncidentVehicle_VehicleColor">@L("VehicleColor")</label>
+                        <input class="form-control" id="IncidentVehicle_VehicleColor" value="@it.VehicleColor" type="color" name="vehicleColor" />
+                    </div>
+                </div>
+            </div>
+            <div class="row mt-2">
+               
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label class="form-label" for="IncidentVehicle_VehicleVIN">@L("VehicleVIN")</label>
+                        <input class="form-control" id="IncidentVehicle_VehicleVIN" value="@it.VehicleVIN" type="text" name="vehicleVIN" />
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label class="form-label" for="IncidentVehicle_DriverName">@L("DriverName")</label>
+                        <input class="form-control" id="IncidentVehicle_DriverName" value="@it.DriverName" type="text" name="driverName" />
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label class="form-label" for="IncidentVehicle_LicenseNo">@L("LicenseNo")</label>
+                        <input class="form-control" id="IncidentVehicle_LicenseNo" value="@it.LicenseNo" type="text" name="licenseNo" />
+                    </div>
+                </div>
+                <div class="col-md-3 mt-5">
+                            <div class="input-group-append del" data-repeater-delete="" id="@it.Id">
+                            <i class="fal fa-trash-alt"></i>
+                        </div>
+                </div>
+                
+            </div>
+            
+            
+
+          
+        </div>
+        }
+        }
+        else
+        {
+            <div data-repeater-item="">
+                <div class="row mt-2">
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label class="form-label" for="IncidentVehicle_VehicleMake">@L("VehicleMake")</label>
+                            <input class="form-control" id="IncidentVehicle_VehicleMake"  type="text" name="vehicleMake" />
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label class="form-label" for="IncidentVehicle_VehicleModel">@L("VehicleModel")</label>
+                            <input class="form-control" id="IncidentVehicle_VehicleModel"  type="text" name="vehicleModel" />
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label class="form-label" for="IncidentVehicle_VehicleRegistration">@L("VehicleRegistration")</label>
+                            <input class="form-control" id="IncidentVehicle_VehicleRegistration"  type="text" name="vehicleRegistration" />
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label class="form-label" for="IncidentVehicle_VehicleColor">@L("VehicleColor")</label>
+                            <input class="form-control" id="IncidentVehicle_VehicleColor"  type="color" name="vehicleColor" />
+                        </div>
+                    </div>
+                </div>
+                <div class="row mt-2">
+
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label class="form-label" for="IncidentVehicle_VehicleVIN">@L("VehicleVIN")</label>
+                            <input class="form-control" id="IncidentVehicle_VehicleVIN"  type="text" name="vehicleVIN" />
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label class="form-label" for="IncidentVehicle_DriverName">@L("DriverName")</label>
+                            <input class="form-control" id="IncidentVehicle_DriverName" type="text" name="driverName" />
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label class="form-label" for="IncidentVehicle_LicenseNo">@L("LicenseNo")</label>
+                            <input class="form-control" id="IncidentVehicle_LicenseNo"  type="text" name="licenseNo" />
+                        </div>
+                    </div>
+                    <div class="col-md-3 mt-5">
+                        <div class="input-group-append del" data-repeater-delete="" id="">
+                            <i class="fal fa-trash-alt"></i>
+                        </div>
+                    </div>
+
+                </div>
+
+
+
+
+            </div>
+        }
+
+    </div>
+
+    <div class="form-row">
+        <div class="col-md-4 mb-3 mt-3">
+            <div data-repeater-create="" class="deletebutton btn btn-sm btn-primary">
+                <i class="la la-plus"></i>Add Another
+            </div>
+        </div>
+    </div>
+
+</div>

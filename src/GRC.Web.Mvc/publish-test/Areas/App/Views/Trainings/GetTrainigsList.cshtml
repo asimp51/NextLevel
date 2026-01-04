@@ -1,0 +1,504 @@
+﻿@using System.Globalization
+@using GRC.Authorization.Users.Dto;
+@using GRC.TrainingManagement.Dtos;
+@using GRC.Web.Areas.App.Models.Common.Modals
+@model UserEditDto
+@using Abp.Extensions
+@using GRC.Web.Areas.App.Views.SkillSets.Components.SkillSetTraining;
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel("My Training Passport"))
+<style>
+    td.details-control {
+        background: url('https://raw.githubusercontent.com/DataTables/DataTables/1.10.7/examples/resources/details_open.png') no-repeat center center;
+        cursor: pointer;
+    }
+
+    tr.shown td.details-control {
+        background: url('https://raw.githubusercontent.com/DataTables/DataTables/1.10.7/examples/resources/details_close.png') no-repeat center center;
+    }
+    .detaildata{
+        margin-left:unset
+    }
+</style>
+<div class="modal-body">
+    <div id="SkillSetInformationsTab">
+        <div class="row">
+            <div class="col-lg-6 col-xl-3 order-lg-1 order-xl-1">
+                <!-- profile summary -->
+                @{
+                    var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + @Model.Id ;
+                    }
+                <input id="userId" value="@Model.Id" type="hidden" />
+                <div class="card mb-g rounded-top">
+                    <div class="row no-gutters row-grid">
+                        <div class="col-12">
+                            <div class="d-flex flex-column align-items-center justify-content-center p-4">
+                                    <img height="80px" src=@(profilePicture) class="profile-image-lg rounded-circle" alt="">
+                                <h5 id="TraineeName" class="mb-0 fw-700 text-center mt-3">
+                                    @Model.FullName
+@*                                     <small class="text-muted mb-0">Toronto, Canada</small>
+ *@                                </h5>                
+@*                                 <div class="mt-4 text-center demo">
+                                    <a href="javascript:void(0);" class="fs-xl" style="color:#3b5998">
+                                        <i class="fab fa-facebook"></i>
+                                    </a>
+                                    <a href="javascript:void(0);" class="fs-xl" style="color:#38A1F3">
+                                        <i class="fab fa-twitter"></i>
+                                    </a>
+                                    <a href="javascript:void(0);" class="fs-xl" style="color:#db3236">
+                                        <i class="fab fa-google-plus"></i>
+                                    </a>
+                                    <a href="javascript:void(0);" class="fs-xl" style="color:#0077B5">
+                                        <i class="fab fa-linkedin-in"></i>
+                                    </a>
+                                    <a href="javascript:void(0);" class="fs-xl" style="color:#000000">
+                                        <i class="fab fa-reddit-alien"></i>
+                                    </a>
+                                    <a href="javascript:void(0);" class="fs-xl" style="color:#00AFF0">
+                                        <i class="fab fa-skype"></i>
+                                    </a>
+                                    <a href="javascript:void(0);" class="fs-xl" style="color:#0063DC">
+                                        <i class="fab fa-flickr"></i>
+                                    </a>
+                                </div>
+ *@                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-center py-3">
+                                <h5 class="mb-0 fw-700">
+                                    <small class="text-muted mb-0">@L("Designation")</small>
+
+                                    @Model.DesignationName
+                                 </h5>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-center py-3">
+                                <h5 class="mb-0 fw-700">
+                                    <small class="text-muted mb-0">@L("Department")</small>
+
+                                    @Model.OrganizationUnitName
+                                </h5>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="p-3 text-center">
+                                <a href="javascript:void(0);" class="btn-link font-weight-bold">@L("Follow")</a> <span class="text-primary d-inline-block mx-3">●</span>
+                                <a href="javascript:void(0);" class="btn-link font-weight-bold">@L("Message")</a> <span class="text-primary d-inline-block mx-3">●</span>
+                                <a href="javascript:void(0);" class="btn-link font-weight-bold">@L("Connect")</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+               
+               @*  <!-- photos -->
+                <div class="card mb-g">
+                    <div class="row row-grid no-gutters">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <h2 class="mb-0 fs-xl">
+                                    Photos
+                                </h2>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <a href="javascript:void(0);" class="text-center px-3 py-4 d-flex position-relative height-10 border">
+                                <span class="position-absolute pos-top pos-left pos-right pos-bottom" style="background-image: url('img/demo/gallery/thumb/1.jpg');background-size: cover;"></span>
+                            </a>
+                        </div>
+                        <div class="col-4">
+                            <a href="javascript:void(0);" class="text-center px-3 py-4 d-flex position-relative height-10 border">
+                                <span class="position-absolute pos-top pos-left pos-right pos-bottom" style="background-image: url('img/demo/gallery/thumb/2.jpg');background-size: cover;"></span>
+                            </a>
+                        </div>
+                        <div class="col-4">
+                            <a href="javascript:void(0);" class="text-center px-3 py-4 d-flex position-relative height-10 border">
+                                <span class="position-absolute pos-top pos-left pos-right pos-bottom" style="background-image: url('img/demo/gallery/thumb/3.jpg');background-size: cover;"></span>
+                            </a>
+                        </div>
+                        <div class="col-4">
+                            <a href="javascript:void(0);" class="text-center px-3 py-4 d-flex position-relative height-10 border">
+                                <span class="position-absolute pos-top pos-left pos-right pos-bottom" style="background-image: url('img/demo/gallery/thumb/4.jpg');background-size: cover;"></span>
+                            </a>
+                        </div>
+                        <div class="col-4">
+                            <a href="javascript:void(0);" class="text-center px-3 py-4 d-flex position-relative height-10 border">
+                                <span class="position-absolute pos-top pos-left pos-right pos-bottom" style="background-image: url('img/demo/gallery/thumb/5.jpg');background-size: cover;"></span>
+                            </a>
+                        </div>
+                        <div class="col-4">
+                            <a href="javascript:void(0);" class="text-center px-3 py-4 d-flex position-relative height-10 border">
+                                <span class="position-absolute pos-top pos-left pos-right pos-bottom" style="background-image: url('img/demo/gallery/thumb/6.jpg');background-size: cover;"></span>
+                            </a>
+                        </div>
+                        <div class="col-4">
+                            <a href="javascript:void(0);" class="text-center px-3 py-4 d-flex position-relative height-10 border">
+                                <span class="position-absolute pos-top pos-left pos-right pos-bottom" style="background-image: url('img/demo/gallery/thumb/7.jpg');background-size: cover;"></span>
+                            </a>
+                        </div>
+                        <div class="col-4">
+                            <a href="javascript:void(0);" class="text-center px-3 py-4 d-flex position-relative height-10 border">
+                                <span class="position-absolute pos-top pos-left pos-right pos-bottom" style="background-image: url('img/demo/gallery/thumb/8.jpg');background-size: cover;"></span>
+                            </a>
+                        </div>
+                        <div class="col-4">
+                            <a href="javascript:void(0);" class="text-center px-3 py-4 d-flex position-relative height-10 border">
+                                <span class="position-absolute pos-top pos-left pos-right pos-bottom" style="background-image: url('img/demo/gallery/thumb/9.jpg');background-size: cover;"></span>
+                            </a>
+                        </div>
+                        <div class="col-12">
+                            <div class="p-3 text-center">
+                                <a href="javascript:void(0);" class="btn-link font-weight-bold">View all</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- contacts -->
+                <div class="card mb-g">
+                    <div class="row row-grid no-gutters">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <h2 class="mb-0 fs-xl">
+                                    Contacts
+                                </h2>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <a href="javascript:void(0);" class="text-center p-3 d-flex flex-column hover-highlight">
+                                <span class="profile-image rounded-circle d-block m-auto" style="background-image:url('img/demo/avatars/avatar-b.png'); background-size: cover;"></span>
+                                <span class="d-block text-truncate text-muted fs-xs mt-1">Oliver Kopyov</span>
+                            </a>
+                        </div>
+                        <div class="col-4">
+                            <a href="javascript:void(0);" class="text-center p-3 d-flex flex-column hover-highlight">
+                                <span class="profile-image rounded-circle d-block m-auto" style="background-image:url('img/demo/avatars/avatar-c.png'); background-size: cover;"></span>
+                                <span class="d-block text-truncate text-muted fs-xs mt-1">Sesha Gray</span>
+                            </a>
+                        </div>
+                        <div class="col-4">
+                            <a href="javascript:void(0);" class="text-center p-3 d-flex flex-column hover-highlight">
+                                <span class="profile-image rounded-circle d-block m-auto" style="background-image:url('img/demo/avatars/avatar-a.png'); background-size: cover;"></span>
+                                <span class="d-block text-truncate text-muted fs-xs mt-1">Preny Amdaney</span>
+                            </a>
+                        </div>
+                        <div class="col-4">
+                            <a href="javascript:void(0);" class="text-center p-3 d-flex flex-column hover-highlight">
+                                <span class="profile-image rounded-circle d-block m-auto" style="background-image:url('img/demo/avatars/avatar-e.png'); background-size: cover;"></span>
+                                <span class="d-block text-truncate text-muted fs-xs mt-1">Dr. John Cook PhD</span>
+                            </a>
+                        </div>
+                        <div class="col-4">
+                            <a href="javascript:void(0);" class="text-center p-3 d-flex flex-column hover-highlight">
+                                <span class="profile-image rounded-circle d-block m-auto" style="background-image:url('img/demo/avatars/avatar-h.png'); background-size: cover;"></span>
+                                <span class="d-block text-truncate text-muted fs-xs mt-1">Sarah McBrook</span>
+                            </a>
+                        </div>
+                        <div class="col-4">
+                            <a href="javascript:void(0);" class="text-center p-3 d-flex flex-column hover-highlight">
+                                <span class="profile-image rounded-circle d-block m-auto" style="background-image:url('img/demo/avatars/avatar-i.png'); background-size: cover;"></span>
+                                <span class="d-block text-truncate text-muted fs-xs mt-1">Jimmy Fellan</span>
+                            </a>
+                        </div>
+                        <div class="col-4">
+                            <a href="javascript:void(0);" class="text-center p-3 d-flex flex-column hover-highlight">
+                                <span class="profile-image rounded-circle d-block m-auto" style="background-image:url('img/demo/avatars/avatar-j.png'); background-size: cover;"></span>
+                                <span class="d-block text-truncate text-muted fs-xs mt-1">Arica Grace</span>
+                            </a>
+                        </div>
+                        <div class="col-4">
+                            <a href="javascript:void(0);" class="text-center p-3 d-flex flex-column hover-highlight">
+                                <span class="profile-image rounded-circle d-block m-auto" style="background-image:url('img/demo/avatars/avatar-k.png'); background-size: cover;"></span>
+                                <span class="d-block text-truncate text-muted fs-xs mt-1">Jim Ketty</span>
+                            </a>
+                        </div>
+                        <div class="col-4">
+                            <a href="javascript:void(0);" class="text-center p-3 d-flex flex-column hover-highlight">
+                                <span class="profile-image rounded-circle d-block m-auto" style="background-image:url('img/demo/avatars/avatar-g.png'); background-size: cover;"></span>
+                                <span class="d-block text-truncate text-muted fs-xs mt-1">Ali Grey</span>
+                            </a>
+                        </div>
+                        <div class="col-12">
+                            <div class="p-3 text-center">
+                                <a href="javascript:void(0);" class="btn-link font-weight-bold">View all</a>
+                            </div>
+                        </div>
+                    </div>
+                </div> *@
+            </div>
+            <div class="col-lg-12 col-xl-9 order-lg-3 order-xl-2">
+                <div class="card  mb-g">
+                    <div class="card-body pl-4 pt-4 pr-4 pb-0">
+
+                        <ul class="nav nav-tabs mt-3" role="tablist">
+                       
+                          
+                             <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#tab_direction-1" role="tab" aria-selected="true">@L("SkillSets")</a></li>
+
+                            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-2" role="tab" aria-selected="true">@L("Trainings")</a></li>
+                            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-3" role="tab" aria-selected="true">@L("TrainingNeeds")</a></li>
+                            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-4" role="tab" aria-selected="true">@L("Certificates")</a></li>
+                            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-5" role="tab" aria-selected="true">@L("TrainingCalendar")</a></li>
+                            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-6" role="tab" aria-selected="true">@L("DocumentsTraining")</a></li>
+
+                             
+                        </ul>
+                        <div class="tab-content p-3">
+                       
+                                    <div class="tab-pane fade active show" id="tab_direction-1" role="tabpanel">
+                                        <div id="panel-1" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+                                            <div class="panel-content">
+                                        <table id="SkillSetsTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
+                                            <thead>
+                                            <tr>
+                                                <th></th>
+
+                                                    <th>@L("Name")</th>
+                                                    <th>@L("Trainingcategory")</th>
+                                                    <th>@L("Required")</th>
+                                                    <th>@L("Actual")</th>
+                                                    <th>@L("Validation")</th>
+
+                                                    <th>@L("Action")</th>
+
+                                            </tr>
+                                            <thead>
+                                        </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                            
+                                    <div class="tab-pane fade" id="tab_direction-2" role="tabpanel">
+                                        <div id="panel-2" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+
+                                            <div class="panel-content">
+                                        <table id="TrainingsTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
+                                            <thead>
+                                            <tr>
+                                                    <th></th>
+
+                                                    <th>@L("Name")</th>
+                                                    <th>@L("skillsets")</th>
+
+                                                    <th>@L("Expiry")</th>
+                                                    <th>@L("Notes")</th>
+                                                    <th>@L("Booking")</th>
+                                                    <th>@L("Action")</th>
+
+                                            </tr>
+                                            <thead>
+                                        </table>
+
+
+                                            </div>
+                                        </div>
+                                    </div>
+
+                            <div class="tab-pane fade" id="tab_direction-3" role="tabpanel">
+                                <div id="panel-2" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+                                    <button id="CreateNewTrainingRequiredButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewTraining")</button>
+
+                                    <div class="panel-content">
+                                        <table id="TrainingRequiredsTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
+                                            <thead>
+                                                <tr>
+                                                    <th>@L("Name")</th>
+                                                   
+                                                    <th>@L("Action")</th>
+
+                                                </tr>
+                                            <thead>
+                                        </table>
+
+
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="tab-pane fade" id="tab_direction-4" role="tabpanel">
+                                <div id="panel-2" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+
+                                    <div class="panel-content">
+                                         <table id="FileHistoryVersion1" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>@L("FileName")</th>
+
+                                                                <th>@L("Actions")</th>
+
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody class="fw-bold text-gray-600" id="fileExplorer">
+                                                @if (Model.MyFiles.Count > 0)
+                                                {
+                                                    @foreach (var itm in Model.MyFiles)
+                                                    {
+                                                                            <tr>
+                                                                                <td>
+
+                                                                @if (itm.FileExtension == ".docx")
+                                                                {
+
+                                                                                            <span><img width="20px" src="/images/docx.png" />@itm.FileName</span>
+
+                                                                }
+                                                                else if (itm.FileExtension == ".xlsx")
+                                                                {
+                                                                                            <span><img width="20px" src="/images/xlsx.png" />@itm.FileName</span>
+
+                                                                }
+                                                                else if (itm.FileExtension == ".pptx")
+                                                                {
+
+                                                                                            <span><img width="20px" src="/images/pptx.png" />@itm.FileName</span>
+
+                                                                }
+                                                                else if (itm.FileExtension == ".pdf")
+                                                                {
+
+                                                                                            <span><img width="20px" src="/images/pdf.png" />@itm.FileName</span>
+
+                                                                }
+                                                                else
+                                                                {
+
+                                                                                            <span><img width="20px" src="@itm.URL" />@itm.FileName</span>
+
+                                                                }
+
+                                                                                </td>
+
+
+                                                                                <td>
+                                                                                    <a href="@Url.Action("ViewFile", "Incidents", new { url =@itm.URL  ,ext =@itm.FileExtension })" target="_blank" title="@itm.FileName" class="download mr-2"><i class="fas fa-eye"></i></a>
+
+                                                                                    <a href="#" id="@itm.URL" class="delFile"><i class="fas fa-trash-alt"></i></a>
+
+                                                                                </td>
+                                                                                <!--end::Actions-->
+                                                                            </tr>
+
+                                                    }
+
+                                                }
+                                                else
+                                                {
+                                                    <tr><td colspan="4" style="text-align:center">@L("Norecordfound")</td></tr>
+                                                }
+                                                        </tbody>
+
+                                                    </table>
+
+
+
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="tab-pane fade" id="tab_direction-5" role="tabpanel">
+                                <div id="panel-2" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+
+                                    <div class="panel-content">
+                                        <div id="calendar"></div>
+
+
+
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="tab-pane fade" id="tab_direction-6" role="tabpanel">
+                                <div id="panel-2" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+
+                                    <div class="panel-content">
+                                        <table id="FileHistoryVersion" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
+                                            <thead>
+                                                <tr>
+                                                    <th>@L("FileName")</th>
+                                                    <th>@L("Status")</th>
+
+                                                    <th>@L("Actions")</th>
+
+                                                </tr>
+                                            </thead>
+                                            <tbody class="fw-bold text-gray-600" id="fileExplorer">
+                                                @if (Model.UserDocTask.Count > 0)
+                                                {
+                                                    @foreach (var itm in Model.UserDocTask)
+                                                    {
+                                                        <tr>
+                                                            <td>
+
+                                                                @if (itm.FileExtension == ".docx")
+                                                                {
+
+                                                                    <span><img width="20px" class="mr-2" src="/images/docx.png" />@itm.FileName</span>
+
+                                                                }
+                                                                else if (itm.FileExtension == ".xlsx")
+                                                                {
+                                                                    <span><img width="20px" class="mr-2" src="/images/xlsx.png" />@itm.FileName</span>
+
+                                                                }
+                                                                else if (itm.FileExtension == ".pptx")
+                                                                {
+
+                                                                    <span><img width="20px" class="mr-2" src="/images/pptx.png" />@itm.FileName</span>
+
+                                                                }
+                                                                else if (itm.FileExtension == ".pdf")
+                                                                {
+
+                                                                    <span><img width="20px" class="mr-2" src="/images/pdf.png" />@itm.FileName</span>
+
+                                                                }
+                                                              @*   else
+                                                                {
+
+                                                                    <span><img width="20px" src="@itm.URL" />@itm.FileName</span>
+
+                                                                } *@
+
+                                                            </td>
+                                                            <td>
+
+                                                            </td>
+
+                                                            <td>
+                                                                <a asp-controller="Trainings" asp-action="ViewFile" asp-route-id="@itm.Id" target="_blank" title="@itm.FilePath" class="btn btn-outline-dark waves-effect waves-themed mr-2">@L("View")</a>
+                                                                @if(itm.IsValidJson)
+                                                                {
+                                                                    <button id="@itm.FilePath" title="@itm.FileName" data-id="@itm.Id" class="btn btn-primary quiz mr-2">@L("Quiz")</button>
+                                                                }
+
+                                                            </td>
+                                                            <!--end::Actions-->
+                                                        </tr>
+
+                                                    }
+
+                                                }
+                                                else
+                                                {
+                                                    <tr><td colspan="4" style="text-align:center">@L("Norecordfound")</td></tr>
+                                                }
+                                            </tbody>
+
+                                        </table>
+
+
+
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+               
+            </div>
+        </div>
+   
+    </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+
+
+

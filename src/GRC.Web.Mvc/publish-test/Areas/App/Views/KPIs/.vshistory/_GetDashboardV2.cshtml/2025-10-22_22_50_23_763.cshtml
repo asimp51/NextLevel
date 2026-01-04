@@ -1,0 +1,575 @@
+@using GRC.Localization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Startup
+@using GRC.Web.Areas.App.Models.CustomizableDashboard
+@using GRC.Web.DashboardCustomization
+@using GRC.Web.Resources
+@using GRC;
+@using GRC.Web.Areas.App.Views.Shared.Components.KPIDashboardFilter
+
+@inject IWebResourceManager WebResourceManager
+@inject DashboardViewConfiguration DashboardViewConfiguration
+@model CustomizableDashboardViewModel
+
+@*
+    KPI Dashboard V2 - Highcharts Implementation
+    This is the new Highcharts-based dashboard matching SimpleKPI.com functionality
+    Features:
+    - Interactive drill-down charts
+    - Line, Column, and Gauge charts
+    - Professional styling and color palette
+    - Target/Average plot lines
+    - Export functionality
+*@
+
+@* Include Highcharts Libraries *@
+<script src="https://code.highcharts.com/highcharts.js"></script>
+<script src="https://code.highcharts.com/highcharts-more.js"></script>
+<script src="https://code.highcharts.com/modules/drilldown.js"></script>
+<script src="https://code.highcharts.com/modules/exporting.js"></script>
+<script src="https://code.highcharts.com/modules/export-data.js"></script>
+
+@* Include Test Data (for development/demo) *@
+<script abp-src="/view-resources/Areas/App/Views/KPIs/TestData.js" asp-append-version="true"></script>
+
+@* Include KPIChartService *@
+<script abp-src="/view-resources/Areas/App/Views/KPIs/KPIChartService.js" asp-append-version="true"></script>
+
+@* Include Widget Implementations *@
+<script abp-src="/view-resources/Areas/App/Views/KPIs/LineChartWidget.js" asp-append-version="true"></script>
+<script abp-src="/view-resources/Areas/App/Views/KPIs/ColumnChartWidget.js" asp-append-version="true"></script>
+<script abp-src="/view-resources/Areas/App/Views/KPIs/GaugeWidget.js" asp-append-version="true"></script>
+
+@* Original Dashboard Styles *@
+<link abp-href="/assets/jquery-ui-1.12.1/jquery-ui.css" rel="stylesheet" asp-append-version="true" />
+<link rel="stylesheet" abp-href="/view-resources/Areas/App/Views/_Bundles/customizable-dashboard-libs.css" asp-append-version="true" />
+
+<script abp-src="/assets/jquery-ui-1.12.1/jquery-ui.js" asp-append-version="true"></script>
+<script abp-src="/view-resources/Areas/App/Views/_Bundles/customizable-dashboard-libs.js" asp-append-version="true"></script>
+@WebResourceManager.RenderScripts()
+
+@* Custom V2 Styles *@
+<style>
+    .dashboard-v2-badge {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+    }
+
+    .widget-card-v2 {
+        border-radius: 12px;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+        background: white;
+        margin-bottom: 20px;
+    }
+
+    .widget-card-v2:hover {
+        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12);
+        transform: translateY(-2px);
+    }
+
+    .widget-header-v2 {
+        padding: 20px;
+        border-bottom: 1px solid #e5e7eb;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .widget-title-v2 {
+        font-size: 18px;
+        font-weight: 600;
+        color: #1f2937;
+        margin: 0;
+    }
+
+    .widget-actions-v2 {
+        display: flex;
+        gap: 8px;
+    }
+
+    .btn-widget-action {
+        padding: 6px 12px;
+        border-radius: 6px;
+        border: 1px solid #e5e7eb;
+        background: white;
+        color: #6b7280;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .btn-widget-action:hover {
+        background: #f9fafb;
+        border-color: #3b82f6;
+        color: #3b82f6;
+    }
+
+    .widget-body-v2 {
+        padding: 20px;
+        min-height: 400px;
+    }
+
+    .dashboard-header-v2 {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        border-radius: 12px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
+    }
+
+    .dashboard-title-v2 {
+        font-size: 28px;
+        font-weight: 700;
+        margin: 0 0 8px 0;
+    }
+
+    .dashboard-subtitle-v2 {
+        font-size: 14px;
+        opacity: 0.9;
+        margin: 0;
+    }
+</style>
+
+<input hidden id="DashboardName" value="@Model.DashboardOutput.Name" />
+
+<div id="panel-15" class="panel">
+    <div class="panel-hdr text-primary">
+        @* Dashboard Header with V2 Badge *@
+        <div class="d-flex align-items-center">
+            <h2 class="mr-2 mb-0">@L("KPIDashboard")</h2>
+            <span class="dashboard-v2-badge">V2 Highcharts</span>
+        </div>
+
+        @* Page Tabs (if multiple pages) *@
+        @if (Model.UserDashboard.Pages.Count > 1)
+        {
+            <div class="kt-portlet kt-portlet--tabs">
+                <div class="kt-portlet__head">
+                    <div class="kt-portlet__head-toolbar">
+                        <ul class="nav nav-tabs nav-tabs-line nav-tabs-line-danger nav-tabs-line-2x nav-tabs-line-right border-bottom-0" role="tablist">
+                            @for (int i = 0; i < Model.UserDashboard.Pages.Count; i++)
+                            {
+                                var pageDto = Model.UserDashboard.Pages[i];
+                                <li class="nav-item">
+                                    <a class="nav-link @Html.Raw(i == 0 ? " active" : "")" data-toggle="tab" href="#@pageDto.Id" role="tab" aria-selected="@(i == 0)">
+                                        @pageDto.Name
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @* Toolbar *@
+        <div class="panel-toolbar ml-auto p-2">
+            <label class="switch">
+                <input type="checkbox" id="EditableCheckbox">
+                <span class="slider round"></span>
+            </label>
+            <strong class="p-1 d-inline-block dashboard-header-text-edit-mode">
+                @L("EditMode")
+            </strong>
+
+            <button class="btn btn-sm btn-success mr-2" onclick="switchToV1Dashboard()">
+                <i class="fas fa-exchange-alt mr-1"></i> Switch to Legacy Dashboard
+            </button>
+
+            <button class="btn btn-panel bg-transparent fs-xl w-auto h-auto rounded-0 waves-effect waves-themed"
+                    data-action="panel-fullscreen" data-toggle="tooltip" data-offset="0,10"
+                    data-original-title="Fullscreen">
+                <i class="fal fa-expand"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="panel-container show">
+        <div class="panel-content p-4">
+            @* Dashboard Header Card *@
+            <div class="dashboard-header-v2">
+                <h1 class="dashboard-title-v2">
+                    <i class="fas fa-chart-line mr-3"></i>KPI Dashboard V2
+                </h1>
+                <p class="dashboard-subtitle-v2">
+                    Powered by Highcharts • Interactive Drill-Down • Professional Analytics
+                </p>
+            </div>
+
+            @* Tab Content *@
+            <div class="tab-content">
+                @for (int pageIndex = 0; pageIndex < Model.UserDashboard.Pages.Count; pageIndex++)
+                {
+                    var page = Model.UserDashboard.Pages[pageIndex];
+                    <div class="tab-pane fade @Html.Raw(pageIndex == 0 ? "show active" : "")" id="@page.Id" role="tabpanel">
+                        <div class="row">
+                            @* Sample Line Chart Widget *@
+                            <div class="col-lg-6 col-md-12">
+                                <div class="widget-card-v2">
+                                    <div class="widget-header-v2">
+                                        <h3 class="widget-title-v2" id="LineChartTitle">Line Chart Widget</h3>
+                                        <div class="widget-actions-v2">
+                                            <button class="btn-widget-action" onclick="refreshLineChart()" title="Refresh">
+                                                <i class="fas fa-sync-alt"></i>
+                                            </button>
+                                            <button class="btn-widget-action" onclick="configureLineChart()" title="Configure">
+                                                <i class="fas fa-cog"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="widget-body-v2">
+                                        <div id="LineChartContainer" style="width: 100%; height: 400px;"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            @* Sample Column Chart Widget *@
+                            <div class="col-lg-6 col-md-12">
+                                <div class="widget-card-v2">
+                                    <div class="widget-header-v2">
+                                        <h3 class="widget-title-v2" id="ColumnChartTitle">Column Chart Widget</h3>
+                                        <div class="widget-actions-v2">
+                                            <button class="btn-widget-action" onclick="refreshColumnChart()" title="Refresh">
+                                                <i class="fas fa-sync-alt"></i>
+                                            </button>
+                                            <button class="btn-widget-action" onclick="configureColumnChart()" title="Configure">
+                                                <i class="fas fa-cog"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="widget-body-v2">
+                                        <div id="ColumnChartContainer" style="width: 100%; height: 400px;"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            @* Sample Gauge Widget *@
+                            <div class="col-lg-6 col-md-12">
+                                <div class="widget-card-v2">
+                                    <div class="widget-header-v2">
+                                        <h3 class="widget-title-v2" id="GaugeTitle">Gauge Widget</h3>
+                                        <div class="widget-actions-v2">
+                                            <button class="btn-widget-action" onclick="refreshGauge()" title="Refresh">
+                                                <i class="fas fa-sync-alt"></i>
+                                            </button>
+                                            <button class="btn-widget-action" onclick="configureGauge()" title="Configure">
+                                                <i class="fas fa-cog"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="widget-body-v2">
+                                        <div id="GaugeContainer" style="width: 100%; height: 350px;"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            @* Info Card *@
+                            <div class="col-lg-6 col-md-12">
+                                <div class="widget-card-v2">
+                                    <div class="widget-header-v2">
+                                        <h3 class="widget-title-v2">
+                                            <i class="fas fa-info-circle text-primary mr-2"></i>About V2 Dashboard
+                                        </h3>
+                                    </div>
+                                    <div class="widget-body-v2">
+                                        <div class="alert alert-info mb-3">
+                                            <strong>Welcome to KPI Dashboard V2!</strong>
+                                        </div>
+
+                                        <h5 class="mb-3"><i class="fas fa-star text-warning mr-2"></i>New Features:</h5>
+                                        <ul class="list-unstyled">
+                                            <li class="mb-2"><i class="fas fa-check text-success mr-2"></i> Interactive drill-down (Year → Quarter → Month → Week → Day)</li>
+                                            <li class="mb-2"><i class="fas fa-check text-success mr-2"></i> Professional Highcharts integration</li>
+                                            <li class="mb-2"><i class="fas fa-check text-success mr-2"></i> Target and average plot lines</li>
+                                            <li class="mb-2"><i class="fas fa-check text-success mr-2"></i> Export to PNG/PDF/Excel</li>
+                                            <li class="mb-2"><i class="fas fa-check text-success mr-2"></i> Comparison charts</li>
+                                            <li class="mb-2"><i class="fas fa-check text-success mr-2"></i> Real-time gauge displays</li>
+                                            <li class="mb-2"><i class="fas fa-check text-success mr-2"></i> Responsive design</li>
+                                        </ul>
+
+                                        <hr class="my-4">
+
+                                        <h5 class="mb-3"><i class="fas fa-tools text-primary mr-2"></i>Quick Actions:</h5>
+                                        <div class="d-grid gap-2">
+                                            <button class="btn btn-primary btn-block mb-2" onclick="loadSampleData()">
+                                                <i class="fas fa-database mr-2"></i>Load Sample Data (Test)
+                                            </button>
+                                            <button class="btn btn-success btn-block mb-2" onclick="promptLoadRealData()">
+                                                <i class="fas fa-chart-line mr-2"></i>Load Real KPI Data
+                                            </button>
+                                            <button class="btn btn-outline-primary btn-block" onclick="switchToV1Dashboard()">
+                                                <i class="fas fa-exchange-alt mr-2"></i>Switch to Legacy Dashboard
+                                            </button>
+                                        </div>
+
+                                        <hr class="my-4">
+
+                                        <p class="text-muted small mb-0">
+                                            <i class="fas fa-lightbulb text-warning mr-1"></i>
+                                            <strong>Tip:</strong> This is a preview of the new dashboard. You can switch back to the legacy dashboard at any time.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Dashboard V2 JavaScript *@
+<script>
+    (function() {
+        'use strict';
+
+        var _kpiService = abp.services.app.kPIs;
+        var lineChart = null;
+        var columnChart = null;
+        var gaugeChart = null;
+
+        // Initialize dashboard on load
+        $(document).ready(function() {
+            initializeDashboard();
+        });
+
+        function initializeDashboard() {
+            console.log('Initializing KPI Dashboard V2...');
+
+            // Show welcome message
+            abp.notify.info('Welcome to KPI Dashboard V2 (Highcharts)');
+
+            // Load sample data for demonstration
+            loadSampleData();
+        }
+
+        // Load sample data for all widgets
+        window.loadSampleData = function() {
+            abp.ui.setBusy($('#panel-15'));
+
+            try {
+                // Use data from TestData.js file
+                if (typeof KPITestData !== 'undefined') {
+                    // Create line chart with test data
+                    if (lineChart) lineChart.destroy();
+                    lineChart = KPIChartService.createLineChart('LineChartContainer', KPITestData.lineChart);
+
+                    // Create column chart with test data
+                    if (columnChart) columnChart.destroy();
+                    columnChart = KPIChartService.createColumnChart('ColumnChartContainer', KPITestData.columnChart);
+
+                    // Create gauge with test data
+                    if (gaugeChart) gaugeChart.destroy();
+                    gaugeChart = KPIChartService.createGaugeChart('GaugeContainer', KPITestData.gauge);
+
+                    abp.notify.success('Sample data loaded from TestData.js');
+                } else {
+                    // Fallback to inline sample data
+                    var sampleLineData = {
+                        kpiName: 'Sales Revenue',
+                        metric: '$',
+                        categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                        series: [{
+                            name: 'Actual',
+                            data: [15000, 18000, 22000, 19000, 25000, 28000],
+                            color: '#3B82F6'
+                        }],
+                        targetValue: 20000,
+                        averageValue: 21167,
+                        showTarget: true,
+                        showAverage: true,
+                        yAxisMax: 35000
+                    };
+
+                    if (lineChart) lineChart.destroy();
+                    lineChart = KPIChartService.createLineChart('LineChartContainer', sampleLineData);
+
+                    abp.notify.success('Sample data loaded (fallback)');
+                }
+            } catch (error) {
+                console.error('Error loading sample data:', error);
+                abp.notify.error('Failed to load sample data: ' + error.message);
+            } finally {
+                abp.ui.clearBusy($('#panel-15'));
+            }
+        };
+
+        // Load real KPI data from backend
+        window.loadRealKPIData = function(kpiId, chartType, startDate, endDate) {
+            abp.ui.setBusy($('#panel-15'));
+
+            var input = {
+                kpiId: kpiId,
+                chartType: chartType || 'line',
+                startDate: startDate || moment().subtract(6, 'months').format('YYYY-MM-DD'),
+                endDate: endDate || moment().format('YYYY-MM-DD'),
+                frequency: 'Monthly',
+                drilldownLevel: 'Month',
+                showTarget: true,
+                showAverage: true,
+                showCumulative: false,
+                showDataLabels: false
+            };
+
+            _kpiService.getKPIChartDataV2(input).done(function(result) {
+                try {
+                    var containerId = chartType === 'line' ? 'LineChartContainer' :
+                                    chartType === 'column' ? 'ColumnChartContainer' :
+                                    'GaugeContainer';
+
+                    var chart = null;
+                    switch(chartType) {
+                        case 'line':
+                            if (lineChart) lineChart.destroy();
+                            lineChart = KPIChartService.createLineChart(containerId, result);
+                            chart = lineChart;
+                            break;
+                        case 'column':
+                            if (columnChart) columnChart.destroy();
+                            columnChart = KPIChartService.createColumnChart(containerId, result);
+                            chart = columnChart;
+                            break;
+                        case 'gauge':
+                            // For gauge, we need to transform the data
+                            var gaugeData = {
+                                kpiName: result.kpiName,
+                                currentValue: result.series && result.series[0] && result.series[0].data && result.series[0].data.length > 0
+                                    ? result.series[0].data[result.series[0].data.length - 1][1]
+                                    : 0,
+                                targetValue: result.targetValue || 100,
+                                maxValue: result.yAxisMax || (result.targetValue * 1.5) || 100,
+                                metric: result.metric
+                            };
+                            if (gaugeChart) gaugeChart.destroy();
+                            gaugeChart = KPIChartService.createGaugeChart(containerId, gaugeData);
+                            chart = gaugeChart;
+                            break;
+                    }
+
+                    abp.notify.success('Real KPI data loaded: ' + result.kpiName);
+                } catch (error) {
+                    console.error('Error rendering chart:', error);
+                    abp.notify.error('Failed to render chart: ' + error.message);
+                }
+            }).fail(function(error) {
+                console.error('Failed to load KPI data:', error);
+                abp.notify.error('Failed to load KPI data: ' + (error.message || 'Unknown error'));
+            }).always(function() {
+                abp.ui.clearBusy($('#panel-15'));
+            });
+        };
+
+        // Refresh functions
+        window.refreshLineChart = function() {
+            abp.notify.info('Refreshing line chart...');
+            loadSampleData();
+        };
+
+        window.refreshColumnChart = function() {
+            abp.notify.info('Refreshing column chart...');
+            loadSampleData();
+        };
+
+        window.refreshGauge = function() {
+            abp.notify.info('Refreshing gauge...');
+            loadSampleData();
+        };
+
+        // Prompt user to load real KPI data
+        window.promptLoadRealData = function() {
+            // Simple prompt for KPI ID (can be replaced with a modal later)
+            abp.message.prompt(
+                'Enter KPI ID to load:',
+                'Load Real KPI Data',
+                function(result) {
+                    if (result) {
+                        var kpiId = parseInt(result);
+                        if (!isNaN(kpiId) && kpiId > 0) {
+                            // Load into all three charts
+                            loadRealKPIData(kpiId, 'line');
+                            setTimeout(function() { loadRealKPIData(kpiId, 'column'); }, 500);
+                            setTimeout(function() { loadRealKPIData(kpiId, 'gauge'); }, 1000);
+                        } else {
+                            abp.notify.error('Please enter a valid KPI ID');
+                        }
+                    }
+                }
+            );
+        };
+
+        // Configure functions (placeholder - will be implemented with filter modals)
+        window.configureLineChart = function() {
+            abp.message.prompt(
+                'Enter KPI ID for Line Chart:',
+                'Configure Line Chart',
+                function(result) {
+                    if (result) {
+                        var kpiId = parseInt(result);
+                        if (!isNaN(kpiId) && kpiId > 0) {
+                            loadRealKPIData(kpiId, 'line');
+                        } else {
+                            abp.notify.error('Please enter a valid KPI ID');
+                        }
+                    }
+                }
+            );
+        };
+
+        window.configureColumnChart = function() {
+            abp.message.prompt(
+                'Enter KPI ID for Column Chart:',
+                'Configure Column Chart',
+                function(result) {
+                    if (result) {
+                        var kpiId = parseInt(result);
+                        if (!isNaN(kpiId) && kpiId > 0) {
+                            loadRealKPIData(kpiId, 'column');
+                        } else {
+                            abp.notify.error('Please enter a valid KPI ID');
+                        }
+                    }
+                }
+            );
+        };
+
+        window.configureGauge = function() {
+            abp.message.prompt(
+                'Enter KPI ID for Gauge:',
+                'Configure Gauge',
+                function(result) {
+                    if (result) {
+                        var kpiId = parseInt(result);
+                        if (!isNaN(kpiId) && kpiId > 0) {
+                            loadRealKPIData(kpiId, 'gauge');
+                        } else {
+                            abp.notify.error('Please enter a valid KPI ID');
+                        }
+                    }
+                }
+            );
+        };
+
+        // Switch to V1 dashboard
+        window.switchToV1Dashboard = function() {
+            abp.message.confirm(
+                'Switch back to the legacy dashboard?',
+                'Confirm Switch',
+                function(isConfirmed) {
+                    if (isConfirmed) {
+                        window.location.href = abp.appPath + 'App/KPIs/Index';
+                    }
+                }
+            );
+        };
+
+    })();
+</script>

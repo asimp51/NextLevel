@@ -1,0 +1,462 @@
+﻿@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.Todolists
+@using GRC.Web.Areas.App.Startup
+@using GRC.Web.Areas.App.Views.Shared.Components.TodoStats
+@using DevExpress.AspNetCore
+@using GRC.Web.Areas.App.DataSources
+@model GRC.Web.Areas.App.PredefinedReports.TaskTodoReport;
+@using DevExpress.AspNetCore.Reporting
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.Todolists;
+}
+
+@section Scripts
+{
+    <script src="/lib/kanban/kanban.js" asp-append-version="true"></script>
+
+    <script abp-src="/view-resources/Areas/App/Views/Todolists/Index.js" asp-append-version="true"></script>
+    <script src="/lib/ion.rangeSlider/js/ion.rangeSlider.js" asp-append-version="true"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.2/rollups/aes.js"></script>
+
+
+}
+@section Styles
+{
+     <link href="~/SmartAdmin1/css/dx-reporting-skeleton-screen.css" rel="stylesheet" />
+    <link rel="stylesheet" abp-href="/view-resources/Areas/App/Views/_Bundles/sample-report.css" asp-append-version="true" />
+
+ 
+    <link rel="stylesheet" href="/lib/kanban/kanban.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/lib/kanban/kanban-dashlite.css" asp-append-version="true" />
+
+    <link rel="stylesheet" href="/lib/ion.rangeSlider/css/ion.rangeSlider.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdn.syncfusion.com/ej2/19.4.38/bootstrap.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@syncfusion/ej2-icons@@19.4.38/styles/bootstrap4.css" />
+
+    
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.1/themes/base/jquery-ui.css">
+    <link rel="stylesheet" href="/lib/stopwatch-countdown-app/css/style.css" asp-append-version="true" />
+
+
+    <style>
+       .custom-image-item {
+            background-image: url(data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz48c3ZnIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHg9IjBweCIgeT0iMHB4IiB2aWV3Qm94PSIwIDAgMjYgMjYiIHN0eWxlPSJlbmFibGUtYmFja2dyb3VuZDpuZXcgMCAwIDI2IDI2OyIgeG1sOnNwYWNlPSJwcmVzZXJ2ZSI+PHN0eWxlIHR5cGU9InRleHQvY3NzIj4uc3Qwe2ZpbGw6IzNEM0QzRDt9PC9zdHlsZT48Zz48cGF0aCBjbGFzcz0ic3QwIiBkPSJNMjUsN2MwLTAuMi0wLjEtMC42LTAuMy0wLjdDMjQuNiw2LjEsMjQuNCw2LDI0LjIsNkgxNnY1LjdsMS45LDEuN0wyNSw3eiIvPjxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik0xLDIybDE0LDNWMUwxLDRWMjJ6IE04LDEwYzEuNywwLDMsMS44LDMsNGMwLDIuMi0xLjMsNC0zLDRzLTMtMS44LTMtNEM1LDExLjgsNi4zLDEwLDgsMTB6Ii8+PHBhdGggY2xhc3M9InN0MCIgZD0iTTE4LDE1bC0yLTJsMCw4bDguMiwwYzAuMiwwLDAuNC0wLjEsMC42LTAuM2MwLjItMC4yLDAuMi0wLjQsMC4yLTAuNkwyNSw5TDE4LDE1TDE4LDE1eiIvPjxlbGxpcHNlIGNsYXNzPSJzdDAiIGN4PSI4IiBjeT0iMTQiIHJ4PSIyIiByeT0iMyIvPjwvZz48L3N2Zz4NCg==);
+            background-repeat: no-repeat;
+        } 
+        .weekDays-selector input {
+            display: none !important;
+        }
+
+        .kanban-item {
+            padding: .5rem .5rem
+        }
+
+        .kanban-board {
+            padding: 0px !important
+        }
+
+        .kanban-board-header {
+            border: none;
+            border-top: none
+        }
+
+        .weekDays-selector input[type=radio] + label {
+            display: inline-block;
+            border-radius: 6px;
+            background: #dddddd;
+            padding-right: 10px;
+            padding-left: 10px;
+            margin-right: 3px;
+            line-height: 40px;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .weekDays-selector input[type=radio]:checked + label {
+            background: #341F97;
+            color: #ffffff;
+        }
+
+        .full-height {
+            min-height: 100%;
+            height: 100%;
+            max-height: 100%;
+        }
+
+        .board-full-height {
+            min-height: 100%;
+            /*             height: 100%;
+         */ max-height: 100%;
+            overflow-y: hidden;
+        }
+
+        .drag-full-height {
+            min-height: 100%;
+            height: 100%;
+            max-height: 100%;
+            overflow-y: auto;
+        }
+    </style>
+}
+@section HeaderScripts
+{
+     <script src="~/SmartAdmin1/js/vendors.bundle.js" asp-append-version="true"></script>
+    <script abp-src="/view-resources/Areas/App/Views/_Bundles/sample-report.js" asp-append-version="true"></script> 
+    <script abp-src="/view-resources/Areas/App/Views/Todolists/Index.js" asp-append-version="true"></script>
+     <script>
+
+        function CustomizeMenuActions(s, e) {
+            var itemDisabled = ko.observable(true);
+            // Access the report preview directly
+            var reportPreview = s.GetReportPreview();
+
+            // Subscribe to the exportDisabled observable
+            if (reportPreview) {
+                reportPreview.exportDisabled.subscribe(function (newValue) {
+                    itemDisabled(newValue);
+                });
+
+                // Initialize the itemDisabled observable
+                itemDisabled(reportPreview.exportDisabled());
+
+                var sendViaEmailItem = {
+                    id: 'sendEmail',
+                    imageClassName: 'custom-image-item',
+                    text: 'Send via Email',
+                    visible: true,
+                    disabled: itemDisabled,
+                    clickAction: function () {
+                        abp.event.trigger('app.SendEmail');
+
+                        // debugger
+                        // s.PerformCustomDocumentOperation('someone@test.com')
+                        //     .done((arg) => alert('Document ' + arg.documentId + " : " + arg.message));
+                    }
+                };
+                e.Actions.push(sendViaEmailItem);
+            }
+        }
+       
+    </script> 
+
+} 
+
+ <div id="AdvacedAuditFiltersArea" style="display: none" class="mb-4">
+    <form  method="get" id="formclear">
+    <div class="row ">
+          @*   <div class="col-md-6 mb-3">
+                <label for="organization_UnitIds" class="form-label">@L("Company")*</label>
+                @Html.DropDownList("organization_UnitIds", new SelectList(ViewData["Company"] as List<SelectListItem>, "Value", "Text"), @L("SelectACompany"), new { @class = "form-control select2-employee1",@multiple = "multiple", })
+            </div>
+            <div class="col-md-6 mb-3">
+                <label for="departmentUserID" class="form-label">@L("Department")*</label>
+
+ @Html.DropDownList("departmentUserID", new SelectList(ViewData["Department"] as List<SelectListItem>, "Value", "Text"), @L("SelectPlease"), new { @class = "form-control select2-employee1", @multiple = "multiple"})
+
+                </div> *@
+           
+         <div class="col-md-6 mb-3">
+                <label class="form-label" for="assignedTo1">@L("AssignedTo")</label>
+                @Html.DropDownList("assignedTo1", new SelectList(ViewData["AssignedTo"] as List<SelectListItem>, "Value", "Text"), @L("SelectAUser"), new { @class = "form-control select2-employee1", @multiple = "multiple" })
+        </div>
+           @*  <div class="col-md-6 mb-3">
+                <label class="form-label" for="Assignedby">@L("AssignedBy")</label>
+                @Html.DropDownList("Assignedby", new SelectList(ViewData["AssignedBy"] as List<SelectListItem>, "Value", "Text"), @L("SelectAUser"), new { @class = "form-control select2-employee1", @multiple = "multiple" })
+            </div> *@
+        <div class="col-md-6 mb-3">
+            <label class="form-label" for="ManagementReview_StartTime">@L("TaskStatus")</label>
+                @Html.DropDownList("status", new SelectList(ViewData["TaskStatus"] as List<SelectListItem>, "Value", "Text"), @L("SelectPlease"), new { @class = "form-control status-input", @multiple = "multiple" })
+        </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label" for="ManagementReview_MeetingLocation">@L("TaskPriority")</label>
+                @Html.DropDownList("priority", new SelectList(ViewData["TaskPriority"] as List<SelectListItem>, "Value", "Text"), @L("SelectPlease"), new { @class = "form-control priority-input", @multiple = "multiple" })
+
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label" for="ManagementReview_StartTime">@L("From")</label>
+                <input type="text" class="form-control date-picker" name="from" id="From">
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label" for="ManagementReview_StartTime">@L("To")</label>
+                <input type="text" class="form-control date-picker" name="to" id="To">
+
+            </div>
+    </div>
+    <div class="row ">
+            
+        
+        <div class="col-md-3 mb-3">
+                <label class="form-label" for="ManagementReview_StartTime">@L("TaskTitle")</label>
+            <input type="text" class="form-control" name="Title" id="Title">
+
+
+        </div>
+    </div>
+    <div class="form-group align-items-center mt-4">
+        <div class="input-group">
+            <button  type="submit" class="btn btn-sm btn-primary waves-effect waves-themed">
+                <span class="fal fa-search mr-1"></span>
+                Search
+            </button>
+                <button class="btn btn-sm ms-2 btn-primary waves-effect waves-themed" type="button" id="clear">Clear All</button>
+
+        </div>
+    </div>
+
+    </form>
+</div>
+<div class="row mb-4">
+    <div class="col-xl-12">
+        <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+        <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+</div>
+</div> 
+        <br />
+<br />
+
+
+
+
+ <div class="content d-flex flex-column flex-column-fluid">
+    
+    <div class="@(await GetContainerClass())">
+        <div class="card card-custom gutter-b">
+            <div class="card-body">
+
+
+
+                @{
+                    var documentViewer = Html.DevExpress().WebDocumentViewer("DocumentViewer")
+                    .Height("1000px")
+                    .Bind(Model)
+                    .ClientSideEvents(configure => { configure.CustomizeMenuActions("CustomizeMenuActions"); });
+                }
+                @documentViewer
+
+
+            </div>
+        </div>
+    </div>
+</div> 
+
+<script type="module">
+    
+    async function main() {
+       
+    $('#organization_UnitIds').select2({
+        
+    });
+        $('#departmentUserID').select2({
+           
+        });
+        $('#assignedTo1').select2({
+            
+        });
+        $('#Assignedby').select2({
+            
+        });
+           // Parse URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        let isInitialLoad = true;
+        debugger
+        // Set initial values for non-dependent fields
+        $('#From').val(urlParams.get('From'));
+        $('#To').val(urlParams.get('To'));
+        $('#Title').val(urlParams.get('Title'));
+        setSelectValues('#status', 'Status');
+        setSelectValues('#priority', 'Priority');
+        setSelectValues('#Assignedby', 'Assignedby');
+
+        // Handle dependent dropdown initialization
+        handleDependentDropdowns();
+
+        function setSelectValues(selector, paramName) {
+            const values = urlParams.get(paramName);
+            if (values) $(selector).val(values.split(',')).trigger('change');
+        }
+
+        async function handleDependentDropdowns() {
+            debugger
+            // Set company if exists
+            const companyID = urlParams.get('companyID');
+            if (companyID) {
+                await setDropdownValue('#organization_UnitIds', companyID, 'GetDataCompanyofDeparment');
+                debugger
+                // Set department after company loads
+                const deptID = urlParams.get('departmentID');
+                debugger
+                if (deptID) {
+                    await setDropdownValue('#departmentUserID', deptID, 'GetDeparmentofUserM');
+
+                    // Set assignedTo after department loads
+                    const assignedTo = urlParams.get('assignedTo1');
+                    if (assignedTo) {
+                        setSelectValues('#assignedTo1', 'assignedTo1');
+                    }
+                }
+            }
+            isInitialLoad = false;
+        }
+
+        function setDropdownValue(selector, value, endpoint) {
+            return new Promise((resolve) => {
+                $(selector).val(value.split(',')).trigger('change');
+
+                // Wait for AJAX completion
+                $(document).one('ajaxSuccess', function(e, xhr, settings) {
+                    if (settings.url.includes(endpoint)) resolve();
+                });
+            });
+        }
+        $(document).on('click', '#sendBtn', function () {
+            debugger
+
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('UserIds'), 'dropdowntree');
+
+            var selectedIds = dropDownTreeInstance.value;
+            var transformedValues = selectedIds.map(function (val) {
+                var parts = val.split('-');
+                return parts.length > 1 ? parts[1] : null;
+            }).filter(function (val) {
+                return val !== null;
+            });
+            var currentUrl = window.location.href;
+            var segments = currentUrl.split('/');
+            var id = segments.pop();
+            var Customdata = {
+                UserIds: transformedValues,
+                Type: "TaskReport",
+                Body: CKEDITOR.instances.description.getData(),
+        //         //Id: id
+            }
+            DocumentViewer.PerformCustomDocumentOperation(JSON.stringify(Customdata));
+
+        });
+    $(document).on('change', '#organization_UnitIds', function (e) {
+        debugger
+        var selectedValues = $(this).val();
+        var selectedIds = $(this).find('option:selected').map(function () {
+            return this.id;
+        }).get();
+            var companyId = selectedValues ? selectedValues.join(', ') : '';
+            // if (!companyId || companyId.length === 0) {
+            //     return;
+            // }
+        abp.ajax({
+            url: abp.appPath + 'App/Todolists/GetDataCompanyofDeparment',
+            type: 'GET',
+            data: { companyId: companyId },
+            contentType: 'application/json',
+            success: function (response) {
+
+                debugger
+                var $listBoxDepartment = $('#departmentUserID');
+               
+                $listBoxDepartment.empty();
+                var groupedUsersDepartment = response.deparment;
+                
+                $.each(groupedUsersDepartment, function (index, dep) {
+                        var option = new Option(dep.displayName, dep.id);
+                    $listBoxDepartment.append(option);
+                    
+                });
+               
+            },
+            error: function (xhr, status, error) {
+                abp.notify.error("Error: " + error);
+            }
+        });
+    });
+        $(document).on('change', '#departmentUserID', function (e) {
+            debugger
+            var selectdepartment = $(this).val();
+            var departmentselectedIds = $(this).find('option:selected').map(function () {
+                return this.id;
+            }).get();
+            var department = selectdepartment ? selectdepartment.join(', ') : '';
+            // var department =  parseInt($(this).val(), 10);
+            // if (isNaN(department)) {
+            //     return;
+            // }
+            // var selectedIds = $(this).find('option:selected').map(function () {
+            //     return this.id;
+            // }).get();
+            var selectedValues = $("#organization_UnitIds").val();
+            var companyId = selectedValues.join(', ');
+            // if (!companyId || companyId.length === 0) {
+            //     return;
+            // }
+            abp.ajax({
+                url: abp.appPath + 'App/Todolists/GetDeparmentofUserM',
+                type: 'GET',
+                data: { companyId: companyId, department: department },
+                contentType: 'application/json',
+                success: function (response) {
+
+                    debugger
+                    var $listBoxUser = $('#assignedTo1');
+                   
+                      $listBoxUser.empty();
+                  
+                    var users = response.user;
+
+                    $.each(users, function (index, item) {
+                        var option = new Option(item.displayName, item.id);
+                        $listBoxUser.append(option);
+                  
+                     });
+
+
+                },
+                error: function (xhr, status, error) {
+                    abp.notify.error("Error: " + error);
+                }
+            });
+        });
+        $('#formclear').on('submit', function (e) {
+            e.preventDefault(); // Prevent default form submission
+            debugger
+            // Convert multiple selections into comma-separated values
+            var assignedBy = $('#Assignedby').val() ? $('#Assignedby').val().join(',') : '';
+            var assignedTo = $('#assignedTo1').val() ? $('#assignedTo1').val().join(',') : '';
+            var status = $('#status').val() ? $('#status').val().join(',') : '';
+            var priority = $('#priority').val() ? $('#priority').val().join(',') : '';
+            var companyID = $('#organization_UnitIds').val() ? $('#organization_UnitIds').val().join(',') : '';
+            var departmentID = $('#departmentUserID').val() ? $('#departmentUserID').val().join(',') : '';
+
+            // Construct the query string
+            var queryString = $.param({
+                Assignedby: assignedBy,
+                assignedTo1: assignedTo,
+                Status: status,
+                Priority: priority,
+                From: $('#From').val(),
+                To: $('#To').val(),
+                Title: $('#Title').val(),
+                companyID: companyID,
+                departmentID: departmentID
+            });
+
+            // Redirect to the Report method with query parameters
+            window.location.href = '/App/Todolists/Report?' + queryString;
+           
+           
+     
+        });
+       
+        $(document).on("click", '#clear', function () {
+            debugger
+            $('select').val(null).trigger('change');
+            $('#organization_UnitIds').val(null).trigger('change');
+            $('#departmentUserID').val(null).trigger('change');
+            $('#assignedTo1').val(null).trigger('change');
+            $('input[type="text"], input[type="password"], textarea').val('');
+            $('input[type="date"]').val('');
+        });
+    }
+    main();
+</script>
+
+

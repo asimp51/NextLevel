@@ -1543,6 +1543,24 @@ namespace GRC.Web.Areas.App.Controllers
             });
         }
 
+        /// <summary>
+        /// Modal: Risk Type Exposure Detail
+        /// Shows individual Risks filtered by RiskType with calculated exposure metrics
+        /// Access via: /App/RiskHazards/RiskTypeExposureDetailModal?riskTypeId=X
+        /// </summary>
+        [HttpGet]
+        public async Task<PartialViewResult> RiskTypeExposureDetailModal(int riskTypeId, string riskTypeName = null)
+        {
+            // Get individual risks for this risk type
+            var risks = await _riskHazardsAppService.GetRiskExposureDetailByRiskTypeAsync(riskTypeId);
+
+            // Pass data to view via ViewBag
+            ViewBag.RiskTypeId = riskTypeId;
+            ViewBag.RiskTypeName = riskTypeName ?? "Risk Category";
+
+            return PartialView("_RiskTypeExposureDetailModal", risks);
+        }
+
         #endregion
 
 

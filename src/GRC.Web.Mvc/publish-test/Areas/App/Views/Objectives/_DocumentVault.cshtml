@@ -1,0 +1,216 @@
+@using GRC.Inspection.Dtos
+@model List<IncidentFileDto>
+
+<div id="objectiveDocumentVault" class="document-vault-container">
+    <!-- Document Upload Section -->
+    <div class="document-upload-section mb-3">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <div class="upload-area border-dashed border-2 p-3 text-center">
+                    <input type="file" id="objectiveFileInput" multiple class="d-none" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png,.gif,.bmp">
+                    <i class="fas fa-cloud-upload-alt fa-2x text-muted mb-2"></i>
+                    <p class="mb-1">@L("DropFilesHereOr") <a href="#" id="browseFiles" class="text-primary">@L("BrowseFiles")</a></p>
+                    <small class="text-muted">@L("SupportedFormats"): PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX, Images</small>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <button type="button" id="uploadObjectiveFiles" class="btn btn-primary btn-block" disabled>
+                    <i class="fas fa-upload mr-2"></i>@L("UploadFiles")
+                </button>
+                <button type="button" id="refreshObjectiveFiles" class="btn btn-secondary btn-block mt-2">
+                    <i class="fas fa-sync mr-2"></i>@L("Refresh")
+                </button>
+            </div>
+        </div>
+        
+        <!-- Upload Progress -->
+        <div id="uploadProgress" class="mt-3" style="display: none;">
+            <div class="progress">
+                <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar"></div>
+            </div>
+            <small class="text-muted mt-1 d-block" id="uploadStatus">@L("UploadingFiles")...</small>
+        </div>
+    </div>
+
+    <!-- Document List Section -->
+    <div class="document-list-section">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="mb-0">
+                <i class="fas fa-folder-open mr-2"></i>@L("Documents") 
+                <span class="badge badge-secondary" id="documentCount">0</span>
+            </h6>
+            <div class="view-options">
+                <div class="btn-group btn-group-sm" role="group">
+                    <button type="button" class="btn btn-outline-secondary active" id="gridView">
+                        <i class="fas fa-th"></i>
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary" id="listView">
+                        <i class="fas fa-list"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Documents Container -->
+        <div id="documentsContainer" class="documents-grid">
+            <div class="container-fluid">
+                <ul class="file-list" id="fileList">
+                    <!-- Files will be loaded here dynamically -->
+                </ul>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="text-center py-4" style="display: none;">
+            <i class="fas fa-folder-open fa-3x text-muted mb-3"></i>
+            <h6 class="text-muted">@L("NoDocumentsFound")</h6>
+            <p class="text-muted">@L("UploadFirstDocument")</p>
+        </div>
+    </div>
+</div>
+
+<style>
+    .document-vault-container {
+        padding: 15px;
+    }
+
+    .upload-area {
+        border: 2px dashed #dee2e6;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .upload-area:hover {
+        border-color: #007bff;
+        background-color: #f8f9ff;
+    }
+
+    .upload-area.dragover {
+        border-color: #007bff;
+        background-color: #e3f2fd;
+    }
+
+    .documents-grid .file-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 15px;
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .documents-list .file-list {
+        display: block;
+    }
+
+    .documents-list .file-item {
+        display: flex;
+        align-items: center;
+        padding: 10px;
+        margin-bottom: 10px;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+    }
+
+    .documents-list .file-preview {
+        width: 40px;
+        height: 40px;
+        margin-right: 15px;
+        margin-bottom: 0;
+    }
+
+    .documents-list .file-name {
+        flex: 1;
+        white-space: normal;
+        overflow: visible;
+        text-overflow: initial;
+    }
+
+    .file-item {
+        position: relative;
+        background: #fff;
+        border-radius: 6px;
+        padding: 15px;
+        text-align: center;
+        box-shadow: 0 1px 15px 1px rgba(69,65,78,.08);
+        transition: all 0.3s ease;
+        border: 1px solid #f0f0f0;
+    }
+
+    .file-item:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 20px rgba(0,0,0,.1);
+    }
+
+    .file-preview {
+        height: 120px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f8f9fa;
+        border-radius: 4px;
+        margin-bottom: 10px;
+    }
+
+    .file-preview i {
+        font-size: 40px;
+        color: #5d78ff;
+    }
+
+    .preview-img {
+        max-width: 100%;
+        max-height: 120px;
+        border-radius: 4px;
+        object-fit: cover;
+    }
+
+    .file-name {
+        font-size: 14px;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: #575962;
+    }
+
+    .file-item .dropdown {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        z-index: 10;
+    }
+
+    .dropdown-toggle.btn-icon {
+        width: 26px;
+        height: 26px;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        background: rgba(255,255,255,0.8);
+        border: 1px solid #dee2e6;
+    }
+
+    .file-item:hover .dropdown-toggle.btn-icon {
+        opacity: 1;
+    }
+
+    .dropdown-menu {
+        min-width: 150px;
+    }
+
+    .border-dashed {
+        border-style: dashed !important;
+    }
+
+    .view-options .btn {
+        padding: 0.25rem 0.5rem;
+    }
+
+    #uploadProgress .progress {
+        height: 6px;
+    }
+</style>

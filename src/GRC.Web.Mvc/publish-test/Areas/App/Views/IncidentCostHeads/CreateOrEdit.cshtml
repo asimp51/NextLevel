@@ -1,0 +1,170 @@
+﻿
+@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.IncidentEstimators
+@using GRC.Web.Areas.App.Startup
+@model CreateOrEditIncidentEstimatorModalViewModel
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.IncidentCostHeads;
+}
+@section Scripts
+{
+    <script src="~/lib/digaev-jquery-time-duration-picker-2578b86/src/jquery-time-duration-picker.js" asp-append-version="true"></script>
+
+    <script abp-src="/view-resources/Areas/App/Views/IncidentCostHeads/CreateOrEdit.js" asp-append-version="true"></script>
+}
+@section Styles
+{
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.12.0/themes/smoothness/jquery-ui.css">
+
+}
+
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fal fa-calculator-alt"></i>@L("IncidentCostEstimator")
+
+    </h1>
+
+</div>
+<div class="row">
+    <div class="col-lg-12">
+        <div id="panel-1" class="panel">
+            <div class="panel-hdr">
+                <h2>
+                    @L("IncidentCostEstimator") <span class="fw-300">@*<i>Table</i>*@</span>
+                </h2>
+
+            </div>
+            <div class="panel-container show">
+                <div class="panel-content">
+
+
+
+
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="card border mb-g">
+                                <!-- notice the additions of utility paddings and display properties on .card-header -->
+                                <div class="card-header bg-primary-700 py-2 pr-2 d-flex align-items-center flex-wrap">
+                                    <!-- we wrap header title inside a span tag with utility padding -->
+                                    <div class="card-title">
+                                        <i class="fal fa-file-alt"></i>
+                                        @L("CARInvestigationReason")
+                                    </div>
+
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-6 col-xl-2 d-sm-flex align-items-center mt-2">
+                                            <a href="#" id="1" class="addcost">
+                                                <div class="p-2 mr-3 bg-warning-700 rounded">
+                                                    <i class="fal fa-money-check-alt fa-3x"></i>
+                                                </div>
+                                            </a>
+                                            <div>
+                                                <label class="form-label fs-sm mb-0">@L("IncidentCost")</label>
+                                                <h4 class="font-weight-bold mb-0">
+                                                    <span class="badge bg-dark badge-pill" style="color:white"></span>
+
+                                                </h4>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-6 col-xl-2 d-sm-flex align-items-center mt-2">
+                                            <a href="#" id="2" class="addcost">
+
+                                                <div class="p-2 mr-3 bg-warning-700 rounded">
+                                                    <i class="fal fa-print-search fa-3x"></i>
+                                                </div>
+                                            </a>
+                                            <div>
+                                                <label class="form-label fs-sm mb-0">@L("InvestigationCost")</label>
+                                                <h4 class="font-weight-bold mb-0">
+                                                    <span class="badge bg-dark badge-pill" style="color:white"></span>
+
+                                                </h4>
+                                            </div>
+                                        </div>
+                                        <div class="col-6 col-xl-2 d-sm-flex align-items-center mt-2">
+                                            <a href="#" id="3" class="addcost">
+
+                                                <div class="p-2 mr-3 bg-warning-700 rounded">
+                                                    <i class="fal fa-house-damage fa-3x"></i>
+                                                </div>
+                                            </a>
+                                            <div>
+                                                <label class="form-label fs-sm mb-0">@L("DamageandReplacementCost")</label>
+                                                <h4 class="font-weight-bold mb-0">
+                                                    <span class="badge bg-dark badge-pill" style="color:white"></span>
+
+                                                </h4>
+                                            </div>
+                                        </div>
+                                        <div class="col-6 col-xl-2 d-sm-flex align-items-center mt-2">
+                                            <a href="#" id="4" class="addcost">
+
+                                                <div class="p-2 mr-3 bg-warning-700 rounded">
+                                                    <i class="fal fa-window-close fa-3x"></i>
+                                                </div>
+                                            </a>
+                                            <div>
+                                                <label class="form-label fs-sm mb-0">@L("LostProductivityCost")</label>
+                                                <h4 class="font-weight-bold mb-0">
+                                                    <span class="badge bg-dark badge-pill" style="color:white"></span>
+
+                                                </h4>
+                                            </div>
+                                        </div>
+                                        <div class="col-6 col-xl-2 d-sm-flex align-items-center mt-2">
+                                            <a href="#" id="5" class="addcost">
+
+                                                <div class="p-2 mr-3 bg-warning-700 rounded">
+                                                    <i class="fal fa-balance-scale fa-3x"></i>
+                                                </div>
+                                            </a>
+                                            <div>
+                                                <label class="form-label fs-sm mb-0">@L("LegalCost")</label>
+                                                <h4 class="font-weight-bold mb-0">
+                                                    <span class="badge bg-dark badge-pill" style="color:white"></span>
+
+                                                </h4>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row mt-4">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="IncidentEstimator_Description">@L("Description")</label>
+                                                <textarea class="form-control" id="IncidentEstimator_Description" value="@Model.IncidentEstimator.Description" type="text" name="description">@Model.IncidentEstimator.Description</textarea>
+
+                                            </div>
+                                        </div>
+
+                                     
+
+
+                                    </div>
+
+
+                                </div>
+                            </div>
+
+
+                        </div>
+                    </div>
+
+                    <div class="row" id="CostTable">
+
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+

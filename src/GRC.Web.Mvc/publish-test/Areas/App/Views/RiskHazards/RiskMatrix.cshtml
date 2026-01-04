@@ -1,0 +1,402 @@
+﻿@using GRC.Web.Areas.App.Models.Common.Modals
+
+<style>
+    .modal-content2 .modal-body {
+        padding-bottom: 0;
+    }
+
+    .modal-content2 {
+        border-radius: 20px;
+        box-shadow: 0px 0px 20px 0px rgba(0, 0, 0, 0.24);
+    }
+
+    .modal-backdrop {
+        background-color: #fff !important;
+    }
+
+        .modal-backdrop.show {
+            opacity: .85 !important;
+        }
+
+    .modal-header1 {
+/*         background-color: #1dd1a1;
+ */        border-top-left-radius: 20px;
+        border-top-right-radius: 20px;
+        text-align: center;
+        align-items: center;
+        padding: 1.0rem 1.25rem;
+    }
+
+        .modal-header1 .modal-title {
+            color: #000;
+            width: 100%;
+            text-align: center;
+            font-size: 25px;
+        }
+
+    .risk-links h4 {
+        font-size: 20px;
+        margin: 0 0 10px 0;
+        text-align: center;
+        font-weight: 500;
+        color: #1b1151;
+    }
+
+    .risk-links ul {
+        padding: 0;
+        margin: 0;
+    }
+
+        .risk-links ul li a p {
+            font-size: 15px;
+            margin-bottom: 0;
+        }
+
+        .risk-links ul li a:hover {
+            background-color: #1a104d;
+            color: #fff;
+        }
+
+        .risk-links ul li a h3 {
+            font-size: 22px;
+            margin-bottom: 5px;
+        }
+
+        .risk-links ul li a {
+            border-radius: 10px;
+            background-color: rgb(255, 255, 255);
+            box-shadow: 0px 0px 10px 0px rgba(0, 0, 0, 0.24);
+            color: #1f135b;
+            padding: 15px 10px;
+            text-align: center;
+            display: block;
+            overflow: hidden;
+            min-height: 108px;
+        }
+
+        .risk-links ul li {
+            padding: 0;
+            margin: 0;
+            display: block;
+            margin-bottom: 20px;
+        }
+
+    .risk-links {
+        width: 100%;
+    }
+
+    .risk-links1 ul li a:hover {
+        background-color: #1dd1a1;
+        color: #1a104d;
+    }
+
+
+
+
+
+    /* check box */
+    .riskwrapper {
+        clear: both;
+        margin-bottom: 10px;
+        overflow: hidden;
+        display: block;
+        padding: 5px 5px 0 5px;
+    }
+
+    .risks p {
+        font-size: 15px;
+        margin-bottom: 0;
+    }
+
+    .risks h3 {
+        font-size: 20px;
+        margin-bottom: 5px;
+    }
+
+    .risks {
+        position: relative;
+        /*  padding-left: 35px;*/
+        cursor: pointer;
+        /*  font-size: 22px;*/
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+        user-select: none;
+        border-radius: 10px;
+        background-color: rgb(255, 255, 255);
+        box-shadow: 0px 0px 7px 0px rgb(0 0 0 / 24%);
+        color: #1f135b;
+        padding: 15px 10px;
+        text-align: center;
+        display: block;
+        overflow: hidden;
+        min-height: 108px;
+        width: 100%;
+    }
+
+        .risks input {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+            height: 0;
+            width: 0;
+        }
+
+    .checkmarks {
+        position: absolute;
+        top: 0;
+        left: 0;
+        /*
+      height: 25px;
+      width: 25px;
+    */
+        min-height: 108px;
+        width: 100%;
+        /*  background-color: #eee;*/
+    }
+
+    .risks:hover::before {
+        left: 75px;
+        top: 23px;
+        width: 20px;
+        height: 40px;
+        border: solid white;
+        border-width: 0 3px 3px 0;
+        -webkit-transform: rotate(45deg);
+        -ms-transform: rotate(45deg);
+        transform: rotate(45deg);
+    }
+
+    .risks:hover input ~ .checkmarks {
+        /*  background-color: #1f135b;*/
+        background-color: rgba(26,16,75,0.05);
+    }
+
+    .risks input:checked ~ .checkmarks {
+        /*  background-color: #1dd1a1;*/
+        background-color: rgba(29,206,161,0.90);
+    }
+
+    .checkmarks:after {
+        content: "";
+        position: absolute;
+        display: none;
+    }
+
+    .risks input:checked ~ .checkmarks:after {
+        display: block;
+    }
+
+    .risks .checkmarks:after {
+        left: 45%;
+        top: 23px;
+        width: 20px;
+        height: 40px;
+        border: solid white;
+        border-width: 0 3px 3px 0;
+        -webkit-transform: rotate(45deg);
+        -ms-transform: rotate(45deg);
+        transform: rotate(45deg);
+    }
+    /* new model- checkbox */
+
+    .modal-body-wrp {
+        max-height: 446px;
+        overflow-y: auto;
+    }
+
+    .ks-cboxtags {
+        list-style: none;
+        /*    padding: 20px;*/
+        display: block;
+        margin-bottom: 10px;
+    }
+
+        .ks-cboxtags label {
+            color: #adadad;
+            /*    white-space: nowrap;*/
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            transition: all .2s;
+            border-radius: 10px;
+            background-color: rgb(255, 255, 255);
+            box-shadow: 0px 0px 7px 0px rgb(0 0 0 / 24%);
+            color: #1f135b;
+            padding: 15px 10px;
+            text-align: center;
+            display: block;
+            overflow: hidden;
+/*             min-height: 108px;
+ */            width: 100%;
+        }
+
+        .ks-cboxtags label {
+            padding: 10px 12px;
+            cursor: pointer;
+        }
+
+    .ks-cboxtags1 {
+        list-style: none;
+        /*    padding: 20px;*/
+        display: block;
+/*        margin-bottom: 18px;
+*/    }
+
+        .ks-cboxtags1 label {
+            color: #adadad;
+            /*    white-space: nowrap;*/
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            transition: all .2s;
+            border-radius: 10px;
+            background-color: rgb(255, 255, 255);
+            box-shadow: 0px 0px 7px 0px rgb(0 0 0 / 24%);
+            color: #1f135b;
+/*            padding: 15px 10px;
+*/            text-align: center;
+            display: block;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .ks-cboxtags1 label {
+/*            padding: 10px 12px;
+*/            cursor: pointer;
+        }
+
+    .ks-cboxtags input[type="checkbox"]:checked + label {
+        /*    border: 2px solid #1bdbf8;*/
+        background-color: #1dd1a1;
+        color: #fff;
+        transition: all .2s;
+    }
+
+    .ks-cboxtags input[type="checkbox"]:hover + label {
+        /*    border: 2px solid #1bdbf8;*/
+        background-color: #1dd1a1;
+        color: #fff;
+        transition: all .2s;
+    }
+
+    .ks-cboxtags input[type="checkbox"] {
+        display: absolute;
+    }
+
+    .ks-cboxtags input[type="checkbox"] {
+        position: absolute;
+        opacity: 0;
+    }
+
+        .ks-cboxtags input[type="checkbox"]:focus + label {
+            /*  border: 2px solid #e9a1ff;*/
+        }
+
+    .ks-cboxtags p {
+        font-size: 13px;
+        margin-bottom: 0;
+    }
+
+    .ks-cboxtags h3 {
+        font-size: 16px;
+        margin-bottom: 5px;
+    }
+
+
+
+
+
+    .ks-cboxtags input[type="radio"]:checked + label {
+        /*    border: 2px solid #1bdbf8;*/
+        background-color: #1dd1a1;
+        color: #fff;
+        transition: all .2s;
+    }
+
+    .ks-cboxtags input[type="radio"] {
+        display: absolute;
+    }
+
+    .ks-cboxtags input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+    }
+
+        .ks-cboxtags input[type="radio"]:hover + label {
+            /*    border: 2px solid #1bdbf8;*/
+            background-color: #1dd1a1;
+            color: #fff;
+            transition: all .2s;
+        }
+</style>
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader1.cshtml", new ModalHeaderViewModel(L("RiskMatrixTool")))
+<div class="modal-body px-4">
+    @*@Html.DropDownList("SelectedMatrix", ViewData["Matrix"] as List<SelectListItem>, new { @class = "form-control mb-1" })*@
+    <div id="matrixTool">
+
+    </div>
+</div>
+<script>
+    function GetVisualization() {
+        debugger;
+        var id = $("#riskMatrixToolId").val();
+        abp.ui.setBusy();
+
+        $.ajax({
+            type: "POST",
+            url: abp.appPath + 'App/RiskHazards/GetTool',
+            dataType: "html",
+            data: { Id: id },
+            async: false,
+            success: function (data) {
+                debugger
+                abp.ui.clearBusy();
+
+                $("#matrixTool").html("");
+                $("#matrixTool").html(data);
+
+
+            },
+            error: function (data) {
+                console.log(data)
+            },
+        });
+    }
+
+    GetVisualization();
+
+
+    //$("#SelectedMatrix").change(function () {
+    //    var id = this.value;
+    //    abp.ui.setBusy();
+
+    //    $.ajax({
+    //        type: "POST",
+    //        url: abp.appPath + 'App/RiskHazards/GetTool',
+    //        dataType: "html",
+    //        data: { Id: id },
+    //        async: false,
+    //        success: function (data) {
+    //            debugger
+    //            abp.ui.clearBusy();
+
+    //            $("#matrixTool").html("");
+    //            $("#matrixTool").html(data);
+
+
+    //        },
+    //        error: function (data) {
+    //            console.log(data)
+    //        },
+    //    });
+    //})
+
+</script>
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")

@@ -1,0 +1,109 @@
+﻿@using GRC.Authorization
+@using GRC.InternalAudit.Dtos
+@using GRC.Web.Areas.App.Startup
+@using Abp.Application.Services.Dto
+@using GRC.Status
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.ProjectSetup;
+}
+
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/Projects/Setup.js" asp-append-version="true"></script>
+    <script src="/lib/ion.rangeSlider/js/ion.rangeSlider.js" asp-append-version="true"></script>
+    <script src="https://code.jquery.com/ui/1.13.1/jquery-ui.js"></script>
+}
+@section Styles
+{
+    <link rel="stylesheet" href="/lib/ion.rangeSlider/css/ion.rangeSlider.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.1/themes/base/jquery-ui.css">
+}
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fal fa-wrench"></i>@L("Setup") @*<span class="fw-300">@L("ItStartsWithUs")</span>*@
+    </h1>
+
+</div>
+<div class="row border">
+    <div class="col-lg-12">
+
+
+        <ul class="nav nav-tabs mt-3" role="tablist">
+            <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#tab_direction-2" role="tab" aria-selected="false">@L("Priority")</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-1" role="tab" aria-selected="true">@L("HolidayCalender")</a></li>
+
+        </ul>
+        <div class="tab-content p-3">
+            <div class="tab-pane fade" id="tab_direction-1" role="tabpanel">
+                <div id="panel-3" class="">
+                  
+                    <div class="panel-container show">
+                        <div class="panel-content">
+                            <div id="calendar"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <div class="tab-pane fade active show" id="tab_direction-2" role="tabpanel">
+                <div id="panel-2" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+
+                    <div class="panel-container show">
+                        <div class="panel-content">
+                            @*<div class="form-group row">
+            <div class="col-md-3">
+                <div class="input-group">
+                    <input type="text" id="DocumentCategoriesTableFilter" class="form-control m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
+                    <div class="input-group-btn">
+                        <button id="GetDocumentCategoriesButton" class="btn btn-default btn-primary" type="submit">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>*@
+                            <!-- datatable start -->
+                            @*<div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
+
+
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label for="DocumentCategoryNameFilterId">@L("DocumentCategoryName")</label>
+                    <input type="text" class="form-control" name="documentCategoryNameFilter" id="DocumentCategoryNameFilterId">
+                </div>
+            </div>
+        </div>
+        <div class="row mb-4">
+            <div class="col-xl-12">
+                <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+            </div>
+        </div>*@
+                            @if (IsGranted(AppPermissions.Pages_TaskPriorities_Create))
+                            {
+                                <button style="float:left" id="CreateNewTaskPriorityButton" class="btn btn-sm btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewTaskPriority")</button>
+                            }
+                     
+                            <table id="TaskPrioritiesTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap">
+                                <thead>
+                                    <tr>
+                                        <th>@L("Priority")</th>
+                                        <th>@L("Color")</th>
+                                        <th>@L("Actions")</th>
+
+                                    </tr>
+                                </thead>
+                            </table>
+
+                            <!-- datatable end -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+</div>

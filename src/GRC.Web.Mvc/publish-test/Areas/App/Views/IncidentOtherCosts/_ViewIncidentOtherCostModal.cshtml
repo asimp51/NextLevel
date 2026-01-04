@@ -1,0 +1,32 @@
+﻿
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.IncidentOtherCosts
+@model IncidentOtherCostViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("Details")))
+
+<div class="modal-body">
+    <div id="IncidentOtherCostInformationsTab">
+        
+        <div class="row">
+            <div class="col-6 mb-3">
+                <h6>@L("Cost") :</h6>
+                @Model.IncidentOtherCost.Cost
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("Description") :</h6>
+                @Model.IncidentOtherCost.Description
+            </div>
+
+            <div class="col-6 mb-3">
+                <h6>(@L("IncidentCostHead")) @L("HeadName") :</h6>
+                @Model.IncidentCostHeadHeadName
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+

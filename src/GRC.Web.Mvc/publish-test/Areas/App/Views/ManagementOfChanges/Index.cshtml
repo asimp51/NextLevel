@@ -1,0 +1,372 @@
+﻿@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.ManagementOfChanges
+@using GRC.Web.Areas.App.Startup
+@model ManagementOfChangesViewModel
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.ManagementOfChanges;
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/ManagementOfChanges/Index.js" asp-append-version="true"></script>
+	<script src="https://unpkg.com/json-form-data@('@')^1.7.0/dist/jsonToFormData.min.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/jquery-ui-sortable@1.0.0/jquery-ui.min.js"></script>
+
+}
+@section Styles
+{
+
+    <link rel="stylesheet" href="/lib/kanban/kanban-dashlite.css" asp-append-version="true" />
+}
+
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fas fa-repeat"></i>@L("ManagementOfChanges")
+    </h1>
+    @if (IsGranted(AppPermissions.Pages_ManagementOfChanges_Create))
+    {
+       <button id="CreateNewManagementOfChangeButton" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fa fa-plus"></i> @L("CreateNewManagementOfChange")</button>                
+    }
+</div>
+
+
+
+<div class="row border">
+    <div class="col-lg-12">
+
+      
+
+
+                                      <div id="panel-1" class="mt-3">
+
+                            <div class="panel-container show">
+                                <div class="panel-content">
+
+ <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
+                    <div class="col-md-12">
+						<div class="kt-separator kt-separator--border-dashed"></div>
+					</div>
+
+                         
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="UserNameFilterId">(@L("User")) @L("Name")</label>
+									<input type="text" class="form-control" name="userNameFilter" id="UserNameFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="UserName2FilterId">(@L("User")) @L("Name")</label>
+									<input type="text" class="form-control" name="userName2Filter" id="UserName2FilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="TypeOfChangeTitleFilterId">(@L("TypeOfChange")) @L("Title")</label>
+									<input type="text" class="form-control" name="typeOfChangeTitleFilter" id="TypeOfChangeTitleFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="OrganizationUnitDisplayNameFilterId">(@L("OrganizationUnit")) @L("DisplayName")</label>
+									<input type="text" class="form-control" name="organizationUnitDisplayNameFilter" id="OrganizationUnitDisplayNameFilterId">
+								</div>
+                            </div>
+
+							  <div class="form-group align-items-center mt-4">
+                                                <div class="input-group">
+                                                    <button id="Search" type="button" class="btn btn-sm btn-primary waves-effect waves-themed">
+                                                        <span class="fal fa-search mr-1"></span>
+									@L("Search")
+                                                    </button>
+
+                                                </div>
+                                            </div>
+
+                </div>
+                <div class="row my-4">
+                    <div class="col-xl-12">
+                        <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                        <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                    </div>
+                </div>
+                                    <table id="ManagementOfChangesTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100">
+                                        <thead>
+                                            <tr>
+								<th>@L("MOCCode")</th>
+								<th>@L("TypeOfChange")</th>
+								<th>@L("Description")</th>
+								<th>@L("Status")</th>
+								<th>@L("CreatedBy")</th>
+								<th>@L("CreationTime")</th>
+                                <th>@L("Actions")</th>
+                                                
+                                            </tr>
+                                        </thead>
+                                    </table>
+                                    <!-- datatable end -->
+                                </div>
+                            </div>
+                        </div>
+                 
+
+
+
+
+
+
+    </div>
+</div>
+
+
+
+@*<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+
+
+                <div class="kt-subheader kt-grid__item">
+                  <div class="@(await GetContainerClass())">
+                    <div class="kt-subheader__main">
+                        <h3 class="kt-subheader__title">
+                            <span>@L("ManagementOfChanges")</span>
+                        </h3>
+                        <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                        <span class="kt-subheader__desc">
+                            @L("ManagementOfChangesHeaderInfo")
+                        </span>
+                    </div>
+                    <div class="kt-subheader__toolbar">
+                        <div class="kt-subheader__wrapper">
+                            <button id="ExportToExcelButton" class="btn btn-outline btn-outline-success btn-active-light-success me-1"><i class="fa fa-file-excel"></i> @L("ExportToExcel")</button>
+            @if (IsGranted(AppPermissions.Pages_ManagementOfChanges_Create))
+                            {
+                                <button id="CreateNewManagementOfChangeButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewManagementOfChange")</button>                
+                            }
+                        </div>
+                    </div>
+                  </div>
+                </div>
+            
+<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">   
+    <div class="kt-portlet kt-portlet--mobile">
+        <div class="kt-portlet__body">
+            <div class="kt-form">
+                <div class="row align-items-center mb-4">
+                    <div class="col-xl-12">                        
+                        
+                <div class="form-group align-items-center">
+                    <div class="input-group">
+                        <input type="text" id="ManagementOfChangesTableFilter" class="form-control m-input" placeholder='@L("SearchWithThreeDot")' value="@Model.FilterText">
+                        <span class="input-group-btn">
+                            <button id="GetManagementOfChangesButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
+                        </span>
+                    </div>
+                </div>
+            
+                        
+                    </div>
+                </div>
+			</div>
+                <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
+                    <div class="col-md-12">
+						<div class="kt-separator kt-separator--border-dashed"></div>
+					</div>
+
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinChangeSourceFilterId">@L("MinMax") @L("ChangeSource")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minChangeSourceFilter" id="MinChangeSourceFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxChangeSourceFilter"  id="MaxChangeSourceFilterId"/>
+									</div>
+                                </div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="DescriptionFilterId">@L("Description")</label>
+									<input type="text" class="form-control" name="descriptionFilter" id="DescriptionFilterId">
+								</div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinIsRiskFilterId">@L("MinMax") @L("IsRisk")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minIsRiskFilter" id="MinIsRiskFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxIsRiskFilter"  id="MaxIsRiskFilterId"/>
+									</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinModuleIdFilterId">@L("MinMax") @L("ModuleId")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minModuleIdFilter" id="MinModuleIdFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxModuleIdFilter"  id="MaxModuleIdFilterId"/>
+									</div>
+                                </div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="ModuleNameFilterId">@L("ModuleName")</label>
+									<input type="text" class="form-control" name="moduleNameFilter" id="ModuleNameFilterId">
+								</div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinRecordIdFilterId">@L("MinMax") @L("RecordId")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minRecordIdFilter" id="MinRecordIdFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxRecordIdFilter"  id="MaxRecordIdFilterId"/>
+									</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinIsApprovedFilterId">@L("MinMax") @L("IsApproved")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minIsApprovedFilter" id="MinIsApprovedFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxIsApprovedFilter"  id="MaxIsApprovedFilterId"/>
+									</div>
+                                </div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="SignatureFilterId">@L("Signature")</label>
+									<input type="text" class="form-control" name="signatureFilter" id="SignatureFilterId">
+								</div>
+                            </div>
+                            <div class="col-md-3">
+                                    <div class="form-group">
+										<label for="MinImplementationDateFilterId">@L("ImplementationDateRange")</label>
+										<div class="input-group">
+											<input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")"  id="MinImplementationDateFilterId">
+											<span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
+											<input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")"  id="MaxImplementationDateFilterId">
+										</div>
+									</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="ImplementeeSignatureFilterId">@L("ImplementeeSignature")</label>
+									<input type="text" class="form-control" name="implementeeSignatureFilter" id="ImplementeeSignatureFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="MOCCodeFilterId">@L("MOCCode")</label>
+									<input type="text" class="form-control" name="mocCodeFilter" id="MOCCodeFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="MitigationActionFilterId">@L("MitigationAction")</label>
+									<input type="text" class="form-control" name="mitigationActionFilter" id="MitigationActionFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<label for="IsCustomerFilterId">@L("IsCustomer")</label>
+								<select class="form-select" name="IsCustomerFilter" id="IsCustomerFilterId">
+									<option value="-1">@L("All")</option>
+									<option value="0">@L("False")</option>
+									<option value="1">@L("True")</option>
+								</select>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="CustomerEmailsFilterId">@L("CustomerEmails")</label>
+									<input type="text" class="form-control" name="customerEmailsFilter" id="CustomerEmailsFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<label for="IsDocumentModifiedFilterId">@L("IsDocumentModified")</label>
+								<select class="form-select" name="IsDocumentModifiedFilter" id="IsDocumentModifiedFilterId">
+									<option value="-1">@L("All")</option>
+									<option value="0">@L("False")</option>
+									<option value="1">@L("True")</option>
+								</select>
+                            </div>
+							<div class="col-md-3">
+								<label for="IsPersonnelTrainedFilterId">@L("IsPersonnelTrained")</label>
+								<select class="form-select" name="IsPersonnelTrainedFilter" id="IsPersonnelTrainedFilterId">
+									<option value="-1">@L("All")</option>
+									<option value="0">@L("False")</option>
+									<option value="1">@L("True")</option>
+								</select>
+                            </div>
+							<div class="col-md-3">
+								<label for="IsCustomerNotifiedFilterId">@L("IsCustomerNotified")</label>
+								<select class="form-select" name="IsCustomerNotifiedFilter" id="IsCustomerNotifiedFilterId">
+									<option value="-1">@L("All")</option>
+									<option value="0">@L("False")</option>
+									<option value="1">@L("True")</option>
+								</select>
+                            </div>
+
+
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="UserNameFilterId">(@L("User")) @L("Name")</label>
+									<input type="text" class="form-control" name="userNameFilter" id="UserNameFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="UserName2FilterId">(@L("User")) @L("Name")</label>
+									<input type="text" class="form-control" name="userName2Filter" id="UserName2FilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="TypeOfChangeTitleFilterId">(@L("TypeOfChange")) @L("Title")</label>
+									<input type="text" class="form-control" name="typeOfChangeTitleFilter" id="TypeOfChangeTitleFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="OrganizationUnitDisplayNameFilterId">(@L("OrganizationUnit")) @L("DisplayName")</label>
+									<input type="text" class="form-control" name="organizationUnitDisplayNameFilter" id="OrganizationUnitDisplayNameFilterId">
+								</div>
+                            </div>
+
+                </div>
+                <div class="row my-4">
+                    <div class="col-xl-12">
+                        <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                        <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                    </div>
+                </div>
+            <div class="row align-items-center">
+                <table id="ManagementOfChangesTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            
+                            <th>@L("Actions")</th>
+								<th>@L("ChangeSource")</th>
+								<th>@L("Description")</th>
+								<th>@L("IsRisk")</th>
+								<th>@L("ModuleId")</th>
+								<th>@L("ModuleName")</th>
+								<th>@L("RecordId")</th>
+								<th>@L("IsApproved")</th>
+								<th>@L("Signature")</th>
+								<th>@L("ImplementationDate")</th>
+								<th>@L("ImplementeeSignature")</th>
+								<th>@L("MOCCode")</th>
+								<th>@L("MitigationAction")</th>
+								<th>@L("IsCustomer")</th>
+								<th>@L("CustomerEmails")</th>
+								<th>@L("IsDocumentModified")</th>
+								<th>@L("IsPersonnelTrained")</th>
+								<th>@L("IsCustomerNotified")</th>
+								<th>@L("UserName")</th>
+								<th>@L("UserName")</th>
+								<th>@L("TypeOfChangeTitle")</th>
+								<th>@L("OrganizationUnitDisplayName")</th>                            
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </div>
+    </div>
+  </div>
+</div>
+*@

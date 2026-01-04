@@ -1,0 +1,36 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.DocumentViewRights
+@model CreateOrEditDocumentViewRightModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditDocumentViewRight")) : L("CreateNewDocumentViewRight")))
+
+<div class="modal-body">
+        <div id="DocumentViewRightInformationsTab">
+            <form name="DocumentViewRightInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.DocumentViewRight.Id" />
+                }
+
+				
+
+				
+								<div class="form-group">
+									<label for="DocumentViewRight_DocumentManagementId">@L("DocumentManagementId")</label>
+									<input class="form-control m-input" id="DocumentViewRight_DocumentManagementId" value="@Model.DocumentViewRight.DocumentManagementId.ToString(CultureInfo.InvariantCulture)" type="number" name="documentManagementId"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="DocumentViewRight_UserId">@L("UserId")</label>
+									<input class="form-control m-input" id="DocumentViewRight_UserId" value="@Model.DocumentViewRight.UserId.ToString(CultureInfo.InvariantCulture)" type="number" name="userId"  />
+								</div>
+					
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

@@ -1,0 +1,223 @@
+﻿
+@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.Risks
+@using GRC.Web.Areas.App.Startup
+@model RiskAppetiteViewModel
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.RiskAppetite;
+        int i = 1;
+        int j = 1;
+
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/Risks/RiskAppetite.js" asp-append-version="true"></script>
+
+}
+
+@section Styles
+{
+   
+        <link href="~/SmartAdmin1/css/custom.css" />
+
+}
+
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fas fa-table"></i> @L("RiskAppetite"))
+
+       
+    </h1>
+    <a href="\App\Risks\Index" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fal fa-arrow-left"></i> @L("Dashboard")</a>
+
+</div>
+<div class="row border">
+    <div class="col-lg-12 mt-4 mb-4">
+        <div id="panel-1" class="">
+
+            <div class="row">
+                <div class="col-auto">
+                    <div class="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+
+                        @foreach (var itm in Model.RiskHazardRiskTypeList)
+                        {
+                            if (i == 1)
+                            {
+                                <a class="nav-link active" id="@itm.Id" data-toggle="pill" href="#v-pills-home@(itm.Id)" role="tab" aria-controls="v-pills-home" aria-selected="true">
+                                    @*<i class="fal fa-home"></i>*@
+                                    <span class="hidden-sm-down ml-1" > @itm.DisplayName</span>
+                                </a>
+                            }
+                            else
+                            {
+                                <a class="nav-link" id="@itm.Id" data-toggle="pill" href="#v-pills-home@(itm.Id)" role="tab" aria-controls="v-pills-home" aria-selected="true">
+                                    @*<i class="fal fa-home"></i>*@
+                                    <span class="hidden-sm-down ml-1"> @itm.DisplayName</span>
+                                </a>
+                            }
+                            i++;
+                        }
+
+
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="tab-content" id="v-pills-tabContent">
+                        @foreach (var itm in Model.RiskHazardRiskTypeList)
+                        {
+                            if (j == 1)
+                            {
+                                <div class="tab-pane fade show active" id="v-pills-home@(itm.Id)" role="tabpanel" aria-labelledby="v-pills-home-tab">
+                                    <table class="table m-0 table-sm table-striped  table-bordered table-hover w-100 table-responsive-sm">
+                                        <tr>
+                                            <th>
+                                                <b>@L("HighRiskAppetite")</b><br />
+                                                @L("DefinitionHighriskappetitesignifiesanorganizationwillingnessandreadinesstoacceptasignificantlevelofriskinpursuitofitsstrategicobjectivesItindicatesaproactiveapproachtorisktakingandatoleranceforhigherlevelsofuncertainty")
+</th>
+                                            <th>
+                                                <b>@L("ModerateRiskAppetite")</b><br />
+                                                @L("DefinitionModerateriskappetitereflectsabalancedapproachtoriskmanagementOrganizationsatthislevelarewillingtoacceptacertaindegreeofriskbutexerciseprudenceandcautionintheirdecisionmakingprocessesTheyaimtostrikeabalancebetweenriskandreward")
+</th>
+                                            <th>
+                                                <b>@L("LowRiskAppetite")</b><br />
+Definition: Low risk appetite indicates an organization's preference for minimizing risk exposure and prioritizing stability and security. It signifies a conservative approach to decision-making, where risk avoidance and protection of assets take precedence.</th>
+                                        </tr>
+                                                                                <tr>
+                                            <td>
+                                                @L("Characteristics")
+
+</td>
+ <td>
+                                                @L("CharacteristicsEntitieswithmoderaterisk")
+
+</td>
+                                            <td>
+                                                @L("CharacteristicsOrganizationswithlowrisk")
+
+                                               </td>
+                                        </tr>
+
+                                    </table>
+
+                                    <div class="grid mt-4">
+                                        <label class="card">
+                                            <input name="plan" class="radio" type="radio" checked>
+
+                                            <span class="plan-details">
+                                                <span class="plan-type"> @L("High")</span>
+@*                                                 <span class="plan-cost">$0<span class="slash">/</span><abbr class="plan-cycle" title="month">mo</abbr></span>
+ *@                                                <span>@L("Pursueaggressiveexpansionintoemergingmarkets")</span>
+                                            </span>
+                                        </label>
+                                        <label class="card">
+                                            <input name="plan" class="radio" type="radio">
+@*                                             <span class="hidden-visually">Pro - $50 per month, 5 team members, 500 GB per month, 5 concurrent builds</span>
+ *@                                            <span class="plan-details" aria-hidden="true">
+                                                <span class="plan-type">@L("Moderate")</span>
+@*                                                 <span class="plan-cost">$50<span class="slash">/</span><span class="plan-cycle">mo</span></span>
+ *@                                                <span>@L("Carefullyassessrisksbeforeexpandingintonewmarkets")</span>
+                                               
+                                            </span>
+                                        </label>
+                                        <label class="card">
+                                            <input name="plan" class="radio" type="radio">
+@*                                             <span class="hidden-visually">Business - $200 per month, 5+ team members, 1000 GB per month, Unlimited builds</span>
+ *@                                            <span class="plan-details" aria-hidden="true">
+                                                <span class="plan-type"> @L("Low")</span>
+@*                                                 <span class="plan-cost">$200<span class="slash">/</span><span class="plan-cycle">mo</span></span>
+ *@                                                <span>@L("Focusonexistingmarketsandavoidinternationalexpansion")</span>
+                                               @*  <span>1000 GB/mo</span>
+                                                <span>Unlimited builds</span> *@
+                                            </span>
+                                        </label>
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="tab-pane fade" id="v-pills-home@(itm.Id)" role="tabpanel" aria-labelledby="v-pills-home-tab">
+
+                                    <table class="table m-0 table-sm table-striped  table-bordered table-hover w-100 table-responsive-sm">
+                                        <tr>
+                                            <th>
+                                                <b>@L("HighRiskAppetite")</b><br />
+                                                
+                                                @L("DefinitionHighriskappetitesignifiesanorganizationwillingnessandreadinesstoacceptasignificantlevelofriskinpursuitofitsstrategicobjectivesItindicatesaproactiveapproachtorisktakingandatoleranceforhigherlevelsofuncertainty")
+                                            </th>
+                                            <th>
+                                                <b>@L("ModerateRiskAppetite")</b><br />
+                                                @L("DefinitionModerateriskappetitereflectsabalancedapproachtoriskmanagementOrganizationsatthislevelarewillingtoacceptacertaindegreeofriskbutexerciseprudenceandcautionintheirdecisionmakingprocessesTheyaimtostrikeabalancebetweenriskandreward")
+                                            </th>
+                                            <th>
+                                                <b>@L("LowRiskAppetite")</b><br />
+                                                @L("DefinitionLowriskappetiteindicatesanorganizationpreferenceforminimizingriskexposureandprioritizingstabilityandsecurityItsignifiesaconservativeapproachtodecisionmakingwhereriskavoidanceandprotectionofassetstakeprecedence")
+                                            </th>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                @L("Characteristics")
+                                            </td>
+                                            <td>
+                                                @L("CharacteristicsEntitieswithmoderaterisk")
+                                            </td>
+                                            <td>
+                                               @L("CharacteristicsOrganizationswithlowrisk")
+
+                                            </td>
+                                        </tr>
+
+                                    </table>
+
+                                    <div class="grid mt-4">
+                                        <label class="card">
+                                            <input name="plan" class="radio" type="radio" checked>
+
+                                            <span class="plan-details">
+                                                <span class="plan-type">High</span>
+                                                @*                                                 <span class="plan-cost">$0<span class="slash">/</span><abbr class="plan-cycle" title="month">mo</abbr></span>
+                                        *@                                                <span>@L("Pursueaggressiveexpansionintoemergingmarkets")</span>
+                                            </span>
+                                        </label>
+                                        <label class="card">
+                                            <input name="plan" class="radio" type="radio">
+                                            @*                                             <span class="hidden-visually">Pro - $50 per month, 5 team members, 500 GB per month, 5 concurrent builds</span>
+                                    *@                                            <span class="plan-details" aria-hidden="true">
+                                                <span class="plan-type">Moderate</span>
+                                                @*                                                 <span class="plan-cost">$50<span class="slash">/</span><span class="plan-cycle">mo</span></span>
+                                        *@                                                <span> @L("Carefullyassessrisksbeforeexpandingintonewmarkets")  </span>
+
+                                            </span>
+                                        </label>
+                                        <label class="card">
+                                            <input name="plan" class="radio" type="radio">
+                                            @*                                             <span class="hidden-visually">Business - $200 per month, 5+ team members, 1000 GB per month, Unlimited builds</span>
+                                    *@                                            <span class="plan-details" aria-hidden="true">
+                                                <span class="plan-type">@L("Low")</span>
+                                                @*                                                 <span class="plan-cost">$200<span class="slash">/</span><span class="plan-cycle">mo</span></span>
+                                        *@                                                <span>@L("Focusonexistingmarketsandavoidinternationalexpansion")</span>
+                                                @*  <span>1000 GB/mo</span>
+                                        <span>Unlimited builds</span> *@
+                                            </span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                            }
+                            j++;
+                        }
+
+
+
+                    </div>
+                </div>
+        
+
+
+            </div>
+
+        </div>
+    </div>
+
+</div>

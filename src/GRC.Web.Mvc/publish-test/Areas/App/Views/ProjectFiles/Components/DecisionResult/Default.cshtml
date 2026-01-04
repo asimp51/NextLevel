@@ -1,0 +1,27 @@
+﻿@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.ProjectFileWorkflows
+@model ProjectFileWorkflowViewModel
+
+<div class="d-flex flex-column justify-content-center p-4">
+
+    <h3 class="text-info mb-0 fw-700">
+        @L("YourDecision")
+    </h3>
+    <h4><strong>@L("Comment")</strong></h4>
+    <p class="resolution-text" id="comment">@Model.ProjectFileWorkflow.Comment</p>
+    <h4><strong>@L("Status")</strong></h4>
+    @if (@Model.ProjectFileWorkflow.Status == 1)
+    {
+        <div class="resolution-status">
+            <img src="~/Images/resolution-approved.svg" alt="@L("Approved")" class="logo">
+            <div class="resolution-status-text pl-2">@L("Approved")</div>
+        </div>
+    }
+    else
+    {
+        <div class="resolution-status">
+            <img src="~/Images/resolution-denied.svg" alt="@L("Rejected")" class="logo">
+            <div class="resolution-status-text pl-2">@L("Rejected")</div>
+        </div>
+    }
+</div>

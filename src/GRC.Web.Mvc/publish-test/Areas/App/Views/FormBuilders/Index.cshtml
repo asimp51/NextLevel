@@ -1,0 +1,374 @@
+﻿@using GRC.Authorization
+@using GRC.DocumentControl.Dtos;
+@using GRC.Web.Areas.App.Models.FormBuilders
+@using GRC.Web.Areas.App.Startup
+@model FormBuildersViewModel
+
+@* @model List<RecordGroupTypeDto>
+ *@@{
+    ViewBag.CurrentPageName = AppPageNames.Common.FormBuilders;
+    int i = 1;
+}
+@section Scripts
+{
+
+   @* <script src="https://formbuilder.online/assets/js/form-builder.min.js"></script>
+
+    <script src="https://formbuilder.online/assets/js/form-render.min.js"></script>*@
+
+  @* 	<script src="~/lib/formBuilder/form-builder1.min.js" asp-append-version="true"></script>
+	<script src="~/lib/formBuilder/form-render1.min.js" asp-append-version="true"></script>
+	<script src="~/lib/formBuilder/media.js" asp-append-version="true"></script> *@
+    <!-- Default V2 theme -->
+    <link href="https://unpkg.com/survey-jquery/defaultV2.min.css" type="text/css" rel="stylesheet">
+    <link href="https://unpkg.com/survey-core@1.9.2/defaultV2.min.css" type="text/css" rel="stylesheet">
+
+    <!-- Modern theme -->
+    <!-- <link href="https://unpkg.com/survey-jquery/modern.min.css" type="text/css" rel="stylesheet"> -->
+     <script src="https://unpkg.com/jspdf@latest/dist/jspdf.umd.min.js"></script>
+
+    <!-- SurveyJS PDF Generator library -->
+    <script type="text/javascript" src="https://unpkg.com/survey-jquery/survey.jquery.min.js"></script>
+            <script src="~/Plugins/SurveyJs/survey.pdf.min.js"></script>
+
+    	<script src="~/SmartAdmin1/js/miscellaneous/lightgallery/lightgallery.bundle.js" asp-append-version="true"></script>
+
+    <script abp-src="/view-resources/Areas/App/Views/FormBuilders/Index.js" asp-append-version="true"></script>
+}
+<style>
+
+    td.details-control {
+        background: url('https://raw.githubusercontent.com/DataTables/DataTables/1.10.7/examples/resources/details_open.png') no-repeat center center;
+        cursor: pointer;
+    }
+
+    tr.shown td.details-control {
+        background: url('https://raw.githubusercontent.com/DataTables/DataTables/1.10.7/examples/resources/details_close.png') no-repeat center center;
+    }
+</style>
+@section Styles
+{
+    <link rel="stylesheet" href="~/SmartAdmin1/css/miscellaneous/lightgallery/lightgallery.bundle.css">
+        <link rel="stylesheet" href="/lib/kanban/kanban-dashlite.css" asp-append-version="true" />
+
+}
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fas fa-cabinet-filing"></i>@L("FormBuilder")
+    </h1>
+    @if (IsGranted(AppPermissions.Pages_FormBuilders_Create))
+    {
+        <a href="\App\FormBuilders\CreateOrEdit" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fa fa-plus"></i> @L("CreateNewFormBuilder")</a>
+    }
+</div>
+
+@* <input type="hidden" id="categoryId" value="@Model.FirstOrDefault().Id" />
+ *@<input type="hidden" id="fbId" value="=" />
+ <div id="AdvacedAuditFiltersArea" style="display: none" class="mb-4">
+    <div class="row ">
+        @* <div class="col-md-2 mb-3">
+            <label class="form-label" for="ManagementReview_StartTime">@L("OrganizationUnits")</label>
+            @Html.DropDownList("department", new SelectList(Model.FormBuilderOrganizationUnitList, "Id", "DisplayName", ""), @L("PleaseSelect"), new { @class = "form-control select2-employee1" })
+        </div> *@
+        <div class="col-md-2 mb-3">
+            <label class="form-label" for="ManagementReview_StartTime">@L("RecordGroup")</label>
+            @Html.DropDownList("recordGroup", new SelectList(Model.FormBuilderRecordGroupList, "Id", "DisplayName", ""), @L("PleaseSelect"), new { @class = "form-control select2-employee1" })
+
+
+
+        </div>
+       
+        <div class="col-md-4 mb-3">
+            <label class="form-label" for="ManagementReview_MeetingLocation">@L("Search")</label>
+             <input type="text" class="form-control" name="description" id="description">
+
+
+        </div>
+        <div class="col-md-4 mt-5">
+        <div class="frame-wrap">
+                                                <div class="custom-control custom-radio custom-control-inline">
+                                                    <input type="radio" class="custom-control-input" value="1" id="defaultInline1Radio" name="isCreated" checked>
+                    <label class="custom-control-label" for="defaultInline1Radio">@L("CreatedBy")</label>
+                                                </div>
+                                                <div class="custom-control custom-radio custom-control-inline">
+                                                    <input type="radio" class="custom-control-input" value="2" id="defaultInline2Radio" name="isCreated">
+                    <label class="custom-control-label" for="defaultInline2Radio">@L("FilledBy")</label>
+                                                </div>
+                                               
+                                            </div>
+                                             </div>
+    </div>
+    <div class="row ">
+         <div class="col-md-2 mb-3">
+            <label class="form-label" for="ManagementReview_StartTime">@L("PickUser")</label>
+            						@Html.DropDownList("NameFilterId", new SelectList(Model.UserList, "Value", "Text"), @L("SelectAUser"), new { @class = "form-control" })
+
+
+
+        </div>
+        <div class="col-md-2 mb-3">
+            <label class="form-label" for="ManagementReview_StartTime">@L("From")</label>
+            <input type="text" class="form-control date-picker" name="from" id="From">
+        </div>
+        <div class="col-md-2 mb-3">
+            <label class="form-label" for="ManagementReview_StartTime">@L("To")</label>
+            <input type="text" class="form-control date-picker" name="to" id="To">
+
+        </div>
+      
+    </div>
+    <div class="form-group align-items-center mt-4">
+        <div class="input-group">
+            <button id="Search" type="button" class="btn btn-sm btn-primary waves-effect waves-themed">
+                <span class="fal fa-search mr-1"></span>
+                Search
+            </button>
+
+        </div>
+    </div>
+
+
+</div>
+<div class="row mb-4">
+    <div class="col-xl-12">
+        <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+        <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+  
+    </div>
+
+</div>
+<div class="row">
+    <div class="col-lg-12">
+
+      
+
+
+              
+                        <div id="panel-1" class="mt-3">
+
+                            <div class="panel-container show">
+                                <div class="panel-content">
+
+                                    <!-- datatable start -->
+                        <table id="FormBuildersTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100">
+                        <thead>
+                            <tr>
+                                <th width="20px"></th>
+                                <th>@L("AutoID")</th>
+                                <th>@L("Name")</th>
+@*                                 <th>@L("Description")</th>
+                                <th>@L("Approved")</th> *@
+                                <th>@L("OrganizationUnitDisplayName")</th>
+                                <th>@L("RecordGroup")</th>
+                                <th>@L("Favorite")</th>
+                                <th>@L("Actions")</th>
+
+                            </tr>
+                        </thead>
+                    </table> 
+                                    <!-- datatable end -->
+                                </div>
+                            </div>
+                        </div>
+                 
+                     @*    <div class="nk-content-inner">
+  <div class="nk-content-body">
+    <div class="nk-fmg">
+      <div class="nk-fmg-aside toggle-screen-lg" data-content="files-aside" data-toggle-overlay="true" data-toggle-body="true" data-toggle-screen="lg" data-simplebar="init">
+        <div class="simplebar-wrapper" style="margin: 0px;">
+          <div class="simplebar-height-auto-observer-wrapper">
+            <div class="simplebar-height-auto-observer"></div>
+          </div>
+          <div class="simplebar-mask">
+            <div class="simplebar-offset" style="right: 0px; bottom: 0px;">
+              <div class="simplebar-content-wrapper" tabindex="0" role="region" aria-label="scrollable content" style="height: 100%; overflow: hidden scroll;">
+                <div class="simplebar-content" style="padding: 0px;">
+                  <div class="nk-fmg-aside-wrap">
+                    <div class="nk-fmg-aside-top" data-simplebar="init">
+                      <div class="simplebar-wrapper" style="margin: 0px;">
+                        <div class="simplebar-height-auto-observer-wrapper">
+                          <div class="simplebar-height-auto-observer"></div>
+                        </div>
+                        <div class="simplebar-mask">
+                          <div class="simplebar-offset" style="right: 0px; bottom: 0px;">
+                            <div class="simplebar-content-wrapper" tabindex="0" role="region" aria-label="scrollable content" style="height: auto; overflow: hidden;">
+                              <div class="simplebar-content" style="padding: 0px;">
+                                <ul class="nk-fmg-menu">
+                                    @foreach(var itm in Model)
+                                    {
+                                    @if(i==1)
+                                    {
+                                                                                    <li class="active">
+                                                                                        <a class="nk-fmg-menu-item" href="#" id="@itm.Id">
+<em class="fas fa-folder-open"></em>                                                                                            <span class="nk-fmg-menu-text ml-2">@itm.Name</span>
+                                                                                        </a>
+                                                                                    </li>
+                                                                                    i++;
+                                                                                }
+                                     else
+                                        {
+                                           <li>
+                                                                                        <a class="nk-fmg-menu-item" href="#" id="@itm.Id">
+                                        <em class="fas fa-folder"></em>
+                                                                                            <span class="nk-fmg-menu-text ml-2">@itm.Name</span>
+                                    </a>
+                                  </li>                                          
+                                         }
+                                    }
+                                 
+                                
+                                </ul>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="simplebar-placeholder" style="width: auto; height: 374px;"></div>
+                      </div>
+                      <div class="simplebar-track simplebar-horizontal" style="visibility: hidden;">
+                        <div class="simplebar-scrollbar" style="width: 0px; display: none;"></div>
+                      </div>
+                      <div class="simplebar-track simplebar-vertical" style="visibility: hidden;">
+                        <div class="simplebar-scrollbar" style="height: 0px; display: none;"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="simplebar-placeholder" style="width: auto; height: 715px;"></div>
+        </div>
+        <div class="simplebar-track simplebar-horizontal" style="visibility: hidden;">
+          <div class="simplebar-scrollbar" style="width: 0px; display: none;"></div>
+        </div>
+        <div class="simplebar-track simplebar-vertical" style="visibility: visible;">
+          <div class="simplebar-scrollbar" style="height: 660px; display: block; transform: translate3d(0px, 0px, 0px);"></div>
+        </div>
+      </div>
+      <div class="nk-fmg-body">
+      
+        <div class="nk-fmg-body-content">
+          
+         
+        </div>
+      </div>
+    </div>
+  </div>
+</div> *@
+
+
+
+
+
+    </div>
+</div>
+
+
+@*<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+
+
+                <div class="kt-subheader kt-grid__item">
+                  <div class="@(await GetContainerClass())">
+                    <div class="kt-subheader__main">
+                        <h3 class="kt-subheader__title">
+                            <span>@L("FormBuilders")</span>
+                        </h3>
+                        <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                        <span class="kt-subheader__desc">
+                            @L("FormBuildersHeaderInfo")
+                        </span>
+                    </div>
+                    <div class="kt-subheader__toolbar">
+                        <div class="kt-subheader__wrapper">
+                            <button id="ExportToExcelButton" class="btn btn-outline btn-outline-success btn-active-light-success me-1"><i class="fa fa-file-excel"></i> @L("ExportToExcel")</button>
+            @if (IsGranted(AppPermissions.Pages_FormBuilders_Create))
+                            {
+                                <a href="\App\FormBuilders\CreateOrEdit" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewFormBuilder")</a>                
+                            }
+                        </div>
+                    </div>
+                  </div>
+                </div>
+            
+<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">   
+    <div class="kt-portlet kt-portlet--mobile">
+        <div class="kt-portlet__body">
+            <div class="kt-form">
+                <div class="row align-items-center mb-4">
+                    <div class="col-xl-12">                        
+                        
+                <div class="form-group align-items-center">
+                    <div class="input-group">
+                        <input type="text" id="FormBuildersTableFilter" class="form-control m-input" placeholder='@L("SearchWithThreeDot")' value="@Model.FilterText">
+                        <span class="input-group-btn">
+                            <button id="GetFormBuildersButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
+                        </span>
+                    </div>
+                </div>
+            
+                        
+                    </div>
+                </div>
+			</div>
+                <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
+                    <div class="col-md-12">
+						<div class="kt-separator kt-separator--border-dashed"></div>
+					</div>
+
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="NameFilterId">@L("Name")</label>
+									<input type="text" class="form-control" name="nameFilter" id="NameFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="DescriptionFilterId">@L("Description")</label>
+									<input type="text" class="form-control" name="descriptionFilter" id="DescriptionFilterId">
+								</div>
+                            </div>
+							
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinIsApprovedFilterId">@L("MinMax") @L("IsApproved")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minIsApprovedFilter" id="MinIsApprovedFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxIsApprovedFilter"  id="MaxIsApprovedFilterId"/>
+									</div>
+                                </div>
+                            </div>
+
+
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="OrganizationUnitDisplayNameFilterId">(@L("OrganizationUnit")) @L("DisplayName")</label>
+									<input type="text" class="form-control" name="organizationUnitDisplayNameFilter" id="OrganizationUnitDisplayNameFilterId">
+								</div>
+                            </div>
+
+                </div>
+                <div class="row my-4">
+                    <div class="col-xl-12">
+                        <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                        <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                    </div>
+                </div>
+            <div class="row align-items-center">
+                <table id="FormBuildersTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100">
+                    <thead>
+                        <tr>
+                            
+								<th>@L("Name")</th>
+								<th>@L("Description")</th>
+								<th>@L("IsApproved")</th>
+								<th>@L("OrganizationUnitDisplayName")</th>     
+                                <th>@L("Actions")</th>
+
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </div>
+    </div>
+  </div>
+</div>*@

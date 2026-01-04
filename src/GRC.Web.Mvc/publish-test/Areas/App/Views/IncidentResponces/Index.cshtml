@@ -1,0 +1,239 @@
+﻿@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.IncidentResponces
+@using GRC.Web.Areas.App.Startup
+@model IncidentResponcesViewModel
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.IncidentResponces;
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/IncidentResponces/Index.js" asp-append-version="true"></script>
+}
+<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+
+
+                <div class="kt-subheader kt-grid__item">
+                  <div class="@(await GetContainerClass())">
+                    <div class="kt-subheader__main">
+                        <h3 class="kt-subheader__title">
+                            <span>@L("IncidentResponces")</span>
+                        </h3>
+                        <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                        <span class="kt-subheader__desc">
+                            @L("IncidentResponcesHeaderInfo")
+                        </span>
+                    </div>
+                    <div class="kt-subheader__toolbar">
+                        <div class="kt-subheader__wrapper">
+                            <button id="ExportToExcelButton" class="btn btn-outline-success"><i class="fa fa-file-excel"></i> @L("ExportToExcel")</button>
+            @if (IsGranted(AppPermissions.Pages_IncidentResponces_Create))
+                            {
+                                <button id="CreateNewIncidentResponceButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewIncidentResponce")</button>                
+                            }
+                        </div>
+                    </div>
+                  </div>
+                </div>
+            
+<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">   
+    <div class="kt-portlet kt-portlet--mobile">
+        <div class="kt-portlet__body">
+            <div class="kt-form">
+                <div class="row align-items-center mb-4">
+                    <div class="col-xl-12">
+                        <div class="form-group align-items-center">
+                            <div class="input-group">
+                                <input type="text" id="IncidentResponcesTableFilter" class="form-control m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
+                                <span class="input-group-btn">
+                                    <button id="GetIncidentResponcesButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+			</div>
+                <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
+                    <div class="col-md-12">
+						<div class="kt-separator kt-separator--border-dashed"></div>
+					</div>
+
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinReportableFilterId">@L("MinMax") @L("Reportable")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minReportableFilter" id="MinReportableFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxReportableFilter"  id="MaxReportableFilterId"/>
+									</div>
+                                </div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="ExternalOrganizationFilterId">@L("ExternalOrganization")</label>
+									<input type="text" class="form-control" name="externalOrganizationFilter" id="ExternalOrganizationFilterId">
+								</div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinWhoNoifiedFilterId">@L("MinMax") @L("WhoNoified")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minWhoNoifiedFilter" id="MinWhoNoifiedFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxWhoNoifiedFilter"  id="MaxWhoNoifiedFilterId"/>
+									</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                    <div class="form-group">
+										<label for="MinNotifiedDateFilterId">@L("NotifiedDateRange")</label>
+										<div class="input-group">
+											<input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")"  id="MinNotifiedDateFilterId">
+											<span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
+											<input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")"  id="MaxNotifiedDateFilterId">
+										</div>
+									</div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinPriorIncidentFilterId">@L("MinMax") @L("PriorIncident")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minPriorIncidentFilter" id="MinPriorIncidentFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxPriorIncidentFilter"  id="MaxPriorIncidentFilterId"/>
+									</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinIncidentConditionFilterId">@L("MinMax") @L("IncidentCondition")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minIncidentConditionFilter" id="MinIncidentConditionFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxIncidentConditionFilter"  id="MaxIncidentConditionFilterId"/>
+									</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinIncidentRiskFilterId">@L("MinMax") @L("IncidentRisk")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minIncidentRiskFilter" id="MinIncidentRiskFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxIncidentRiskFilter"  id="MaxIncidentRiskFilterId"/>
+									</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinDirectCauseFilterId">@L("MinMax") @L("DirectCause")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minDirectCauseFilter" id="MinDirectCauseFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxDirectCauseFilter"  id="MaxDirectCauseFilterId"/>
+									</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinRCAFilterId">@L("MinMax") @L("RCA")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minRCAFilter" id="MinRCAFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxRCAFilter"  id="MaxRCAFilterId"/>
+									</div>
+                                </div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="RCADescriptionFilterId">@L("RCADescription")</label>
+									<input type="text" class="form-control" name="rcaDescriptionFilter" id="RCADescriptionFilterId">
+								</div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinLWDFilterId">@L("MinMax") @L("LWD")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minLWDFilter" id="MinLWDFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxLWDFilter"  id="MaxLWDFilterId"/>
+									</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinIncidentCostIdFilterId">@L("MinMax") @L("IncidentCostId")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minIncidentCostIdFilter" id="MinIncidentCostIdFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxIncidentCostIdFilter"  id="MaxIncidentCostIdFilterId"/>
+									</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinInvestigationRequiredFilterId">@L("MinMax") @L("InvestigationRequired")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minInvestigationRequiredFilter" id="MinInvestigationRequiredFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxInvestigationRequiredFilter"  id="MaxInvestigationRequiredFilterId"/>
+									</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                    <div class="form-group">
+										<label for="MinTargetDateFilterId">@L("TargetDateRange")</label>
+										<div class="input-group">
+											<input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")"  id="MinTargetDateFilterId">
+											<span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
+											<input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")"  id="MaxTargetDateFilterId">
+										</div>
+									</div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinIncidentCalculatorIdFilterId">@L("MinMax") @L("IncidentCalculatorId")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minIncidentCalculatorIdFilter" id="MinIncidentCalculatorIdFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxIncidentCalculatorIdFilter"  id="MaxIncidentCalculatorIdFilterId"/>
+									</div>
+                                </div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="UserNameFilterId">(@L("User")) @L("Name")</label>
+									<input type="text" class="form-control" name="userNameFilter" id="UserNameFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="IncidentIncidentCodeFilterId">(@L("Incident")) @L("IncidentCode")</label>
+									<input type="text" class="form-control" name="incidentIncidentCodeFilter" id="IncidentIncidentCodeFilterId">
+								</div>
+                            </div>
+                </div>
+                <div class="row mb-4">
+                    <div class="col-xl-12">
+                        <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                        <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                    </div>
+                </div>
+            <div class="row align-items-center">
+                <table id="IncidentResponcesTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
+                    <thead>
+                        <tr>
+                            <th>@L("Actions")</th>
+								<th>@L("Reportable")</th>
+								<th>@L("ExternalOrganization")</th>
+								<th>@L("WhoNoified")</th>
+								<th>@L("NotifiedDate")</th>
+								<th>@L("PriorIncident")</th>
+								<th>@L("IncidentCondition")</th>
+								<th>@L("IncidentRisk")</th>
+								<th>@L("DirectCause")</th>
+								<th>@L("RCA")</th>
+								<th>@L("RCADescription")</th>
+								<th>@L("LWD")</th>
+								<th>@L("IncidentCostId")</th>
+								<th>@L("InvestigationRequired")</th>
+								<th>@L("TargetDate")</th>
+								<th>@L("IncidentCalculatorId")</th>
+								<th>@L("UserName")</th>
+								<th>@L("IncidentIncidentCode")</th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </div>
+    </div>
+  </div>
+</div>

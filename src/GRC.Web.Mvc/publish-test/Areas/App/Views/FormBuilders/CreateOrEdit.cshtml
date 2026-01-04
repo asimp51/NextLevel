@@ -1,0 +1,249 @@
+﻿@using Newtonsoft.Json;
+@using GRC.Features;
+@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.FormBuilders
+@using GRC.Web.Areas.App.Startup
+@model CreateOrEditFormBuilderViewModel
+@using Abp.Extensions
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.FormBuilders;
+	    var jsonData =Model.FormBuilder.JsonData==null? null : JsonConvert.DeserializeObject(Model.FormBuilder.JsonData);
+
+}
+@section Scripts
+{
+	@*<script src ="https://code.jquery.com/ui/1.12.1/jquery-ui.js" integrity="sha256-T0Vest3yCU7pafRw9r+settMBX6JkKN06dqBnpQ8d30=" crossorigin="anonymous">
+		</script>*@
+
+	      @*<script src="https://formbuilder.online/assets/js/form-builder.min.js"></script>
+		  
+		<script src="https://formbuilder.online/assets/js/form-render.min.js"></script>*@
+@* 	<script src="~/lib/formBuilder/form-builder1.min.js" asp-append-version="true"></script>
+	<script src="~/lib/formBuilder/form-render1.min.js" asp-append-version="true"></script>
+	<script src="~/lib/formBuilder/media.js" asp-append-version="true"></script> *@
+
+	  <script type="text/javascript" src="~/Plugins/SurveyJs/knockout-latest.js"></script>
+
+    <script src="~/Plugins/SurveyJs/survey.core.min.js"></script>
+    <script src="~/Plugins/SurveyJs/survey-knockout-ui.min.js"></script>
+    
+    <script src="~/Plugins/SurveyJs/survey-creator-core.min.js"></script>
+    <script src="~/Plugins/SurveyJs/survey-creator-knockout.min.js"></script>
+@* 	    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.4.0/jspdf.umd.min.js"></script>  
+ *@
+    <script abp-src="/view-resources/Areas/App/Views/FormBuilders/CreateOrEdit.js" asp-append-version="true"></script>
+
+<script>
+	
+
+
+
+
+
+
+	
+		//	var formData = '[{"type":"text","label":"Full Name","subtype":"text","className":"form-control","name":"text-1476748004559"},{"type":"select","label":"Occupation","className":"form-control","name":"select-1476748006618","values":[{"label":"Street Sweeper","value":"option-1","selected":true},{"label":"Moth Man","value":"option-2"},{"label":"Chemist","value":"option-3"}]},{"type":"textarea","label":"Short Bio","rows":"5","className":"form-control","name":"textarea-1476748007461"}]';
+
+			 // formBuilder.actions.setData(formData);
+			      //fb.actions.setLang(lang)
+
+     //  var formRenderOptions = { formData };
+	  // 			$('#fb-editor').formBuilder('setData', $('#fb-editor').formRender(formRenderOptions))
+
+  //      var formRenderInstance = $('#fb-editor').formRender(formRenderOptions);
+		</script>
+}
+
+@section Styles
+{
+
+       <link  href="~/Plugins/SurveyJs/defaultV2.min.css" type="text/css" rel="stylesheet">
+	       <link  href="~/Plugins/SurveyJs/survey-creator-core.min.css" type="text/css" rel="stylesheet">
+
+
+}
+
+<div class="subheader">
+    <h1 class="subheader-title">
+		<i class="subheader-icon fas fa-cabinet-filing"></i>@L("FormBuilder")
+		@if (!Model.IsEditMode)
+		{
+			@if (IsFeatureEnabled(AppFeatures.AIFeature))
+			{
+                   <div class="AIbutton btn btn-sm  btn-pills waves-effect waves-themed">
+					<span><img height="50px" src="/Images/robot2.gif"></span> <b><u> Ask 'Zaki'</u></b>
+                   </div>
+		    }
+		}
+        <small>
+            @(Model.IsEditMode ? (L("EditFormBuilder")) : L("CreateNewFormBuilder"))
+        </small>
+    </h1>
+	
+	<a href="\App\FormBuilders\Index" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fal fa-arrow-left"></i> @L("Home")</a>
+	                                <input type="hidden" id="json" name="json" value="" />
+
+</div>
+<div class="panel-container show row border">
+    <div class="col-lg-12 mt-3">
+		<div class="panel-content p-0">
+		<form id="form-builder-pages" name="FormBuilderInformationsForm" role="form" novalidate class="form-validation">
+
+			<div class="panel-content">
+
+         			<input  id="FormBuilder_JsonData"  type="hidden" name="jsonData" value="@jsonData"    />
+
+                     <div id="FormBuilderInformationsTab">   
+                            @if (Model.IsEditMode)
+                            {
+                                <input type="hidden" name="id" value="@Model.FormBuilder.Id" />
+                            }
+							<div class="row">
+							
+							
+								<div class="col-md-6">
+<div class="form-group">
+									<label for="FormBuilder_Name">@L("Name")</label>
+									<input class="form-control" id="FormBuilder_Name" value="@Model.FormBuilder.FormName" type="text" name="formName"  required   />
+								</div>
+								</div>
+								@* <div class="col-md-3">
+									<div class="form-group">
+									<label for="FormBuilder_Description">@L("Description")</label>
+									<input class="form-control" id="FormBuilder_Description" value="@Model.FormBuilder.FormDescription" type="text" name="formDescription"   required  />
+								</div>
+								</div> *@
+									<div class="col-md-3">
+<div class="form-group">
+							<label for="organizationUnitId">@L("Department")*</label>
+@* 							@Html.DropDownList("organizationUnitId", new SelectList(Model.FormBuilderOrganizationUnitList,"Id","DisplayName", (Model.IsEditMode ? Model.FormBuilder.OrganizationUnitId.ToString() : "")),@L("SelectAOrganizationUnit"), new { @class = "form-control" ,@required="required"  })
+									*@						  @Html.DropDownListFor(c => c.FormBuilder.OrganizationUnitId, (IEnumerable<SelectListItem>)Model.FormBuilderOrganizationUnitList, @L("SelectAOrganizationUnit"), new { @class = "form-control", @id = "organizationUnitId", @required = "required" })
+</div>
+							</div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="organizationUnitId">@L("RecordGroup")*</label>
+									@Html.DropDownList("recordGroupTypeId", new SelectList(Model.FormBuilderRecordGroupList,"Id","DisplayName", (Model.IsEditMode ? Model.FormBuilder.RecordGroupTypeId.ToString() : "")),@L("SelectPlease"), new { @class = "form-control" ,@required="required"  })
+								</div>
+							</div>
+				         	</div>
+
+				@*	<ul id="tabs" class="nav nav-tabs mt-4 mb-3">
+						<li class="nav-item"><a class="nav-link" contenteditable="true" href="#page-1">Page 1</a></li>
+						<li class="nav-item" id="add-page-tab"><a class="nav-link" href="#new-page">+ Page</a></li>
+					</ul>*@
+					    <div id="surveyCreator" style="height: 100vh;"></div>
+
+@* 					<div id="page-1" class="fb-editor mt-4 mb-3"></div>
+ *@@*					<div id="new-page"></div>
+*@
+				            
+            </div>
+@*            <div class="kt-portlet__foot">
+			    <div class="row align-items-center">
+				    <div class="col-lg-12">
+					    <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+					  
+				    </div>
+			   </div>
+		 </div>
+*@         
+
+
+            </div>
+		<div class="panel-content border-faded border-left-0 border-right-0 border-bottom-0 d-flex flex-row">
+@*			<button class="btn btn-primary ml-auto waves-effect waves-themed" type="submit">Submit form</button>
+
+					            <button id="generatePDF">Generate PDF</button>  *@	
+            <a href="#" id="saveBtn" class="btn btn-success ml-auto waves-effect waves-themed mb-4 mt-4"><i class="fa fa-save"></i> @L("Save")</a>
+
+</div>
+		</form>
+		</div>
+        </div>
+</div>
+
+  
+
+@*<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor"> 
+
+
+                <div class="kt-subheader kt-grid__item">
+                  <div class="@(await GetContainerClass())">
+                    <div class="kt-subheader__main">
+                        <h3 class="kt-subheader__title">
+                            <span>@(Model.IsEditMode ? (L("EditFormBuilder")) : L("CreateNewFormBuilder"))</span>
+                        </h3>
+                        <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                        <div class="kt-subheader__breadcrumbs">
+                            <a href="/App/FormBuilders" class="kt-subheader__breadcrumbs-home"><i class="flaticon2-shelter"></i>&thinsp;@L("FormBuilders")</a>
+                            <span class="kt-subheader__breadcrumbs-separator"></span>
+                            <a href="javascript:;" class="kt-subheader__breadcrumbs-link kt-subheader__breadcrumbs-link--active">
+                               @(Model.IsEditMode ? (L("Edit")) : L("Create"))
+                            </a>
+                        </div>
+                    </div>
+                  </div>
+                </div>
+            
+
+<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
+    <div class="kt-portlet kt-portlet--mobile">
+        <form name="FormBuilderInformationsForm" role="form" novalidate class="form-validation">
+            <div class="kt-portlet__body">
+                <div class="kt-form">
+                     <div id="FormBuilderInformationsTab">   
+                            @if (Model.IsEditMode)
+                            {
+                                <input type="hidden" name="id" value="@Model.FormBuilder.Id" />
+                            }
+
+				                        
+						<div class="form-group">
+							<label for="organizationUnitId">@L("OrganizationUnit")</label>
+							@Html.DropDownList("organizationUnitId", new SelectList(Model.FormBuilderOrganizationUnitList,"Id","DisplayName", (Model.IsEditMode ? Model.FormBuilder.OrganizationUnitId.ToString() : "")),@L("SelectAOrganizationUnit"), new { @class = "form-control"   })
+						</div>
+
+                            
+				            
+								<div class="form-group">
+									<label for="FormBuilder_Name">@L("Name")</label>
+									<input class="form-control" id="FormBuilder_Name" value="@Model.FormBuilder.Name" type="text" name="name"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="FormBuilder_Description">@L("Description")</label>
+									<input class="form-control" id="FormBuilder_Description" value="@Model.FormBuilder.Description" type="text" name="description"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="FormBuilder_JsonData">@L("JsonData")</label>
+									<input class="form-control" id="FormBuilder_JsonData" value="@Model.FormBuilder.JsonData" type="text" name="jsonData"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="FormBuilder_IsApproved">@L("IsApproved")</label>
+									<input class="form-control m-input" id="FormBuilder_IsApproved" value="@Model.FormBuilder.IsApproved?.ToString(CultureInfo.InvariantCulture)" type="number" name="isApproved"   />
+								</div>
+					
+                            
+                    </div>
+			    </div>            
+            </div>
+            <div class="kt-portlet__foot">
+			    <div class="row align-items-center">
+				    <div class="col-lg-12">
+					    <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+					    @if (!Model.IsEditMode)
+                        {
+					        <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
+					    }
+				    </div>
+			    </div>
+		    </div>
+         </form>
+    </div>
+  </div>
+</div>*@

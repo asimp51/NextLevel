@@ -1,0 +1,85 @@
+﻿@using Newtonsoft.Json;
+
+@{
+
+    var ByDocCategoryCount = ViewBag.ByDocCategoryCount == null ? null : JsonConvert.DeserializeObject(ViewBag.ByDocCategoryCount);
+        var ByDocCategoryCountField = ViewBag.ByDocCategoryCountField == null ? null : JsonConvert.DeserializeObject(ViewBag.ByDocCategoryCountField);
+
+
+}
+
+
+<div id="barChart11">
+    
+                                <div class="card">
+                                    <div class="card-body row row-bordered g-0">
+                                        <div class="col-md-12">
+                                            <div id="chart4">
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+   
+                                           
+
+                                       
+
+</div>
+
+
+
+<script>
+
+     var options4 = {
+          series: @Html.Raw(ByDocCategoryCount),
+          chart: {
+          width: 380,
+          type: 'pie',
+        },
+         title: {
+          text: "Document Category Count"
+        },
+        labels: @Html.Raw(ByDocCategoryCountField),
+       legend: {
+            show: !0,
+            position: "bottom",
+            horizontalAlign: "center",
+            verticalAlign: "middle",
+            floating: !1,
+            fontSize: "14px",
+            offsetX: 0,
+            offsetY: 6
+        },
+        responsive: [{
+            breakpoint: 600,
+            options: {
+                chart: {
+                    height: 240
+                },
+                legend: {
+                    show: !1
+                }
+            }
+        }]
+        };
+
+        var chart4 = new ApexCharts(document.querySelector("#chart4"), options4);
+        chart4.render();
+    function drawChart27() {
+       
+        
+
+    }
+
+    $(window).resize(function () {
+
+        drawChart27();
+    });
+    $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+
+
+        drawChart27();
+
+    });
+</script>

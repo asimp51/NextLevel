@@ -1,0 +1,176 @@
+﻿@using Newtonsoft.Json;
+
+@{
+
+    var DepartmentData = ViewBag.DepartmentData == null ? null : JsonConvert.DeserializeObject(ViewBag.DepartmentData);
+
+    var DepartmentField = ViewBag.DepartmentField == null ? null : JsonConvert.DeserializeObject(ViewBag.DepartmentField);
+    var Title = ViewBag.Title;
+
+}
+
+
+
+
+<div id="chart"></div>
+
+
+
+
+
+
+@* <script type="text/javascript">
+
+
+
+
+         var options2 = {
+          series:[
+      {
+        "name": "Maximum",
+        "data": [
+          30000,
+          40000,
+          35000
+        ]
+      },
+      {
+        "name": "Minimum",
+        "data": [
+          20000,
+          30000,
+          25000
+        ]
+      },
+      {
+        "name": "Average",
+        "data": [
+          10000,
+          20000,
+          15000
+        ]
+      }
+    ],
+          chart: {
+          type: 'bar',
+          height: 350,
+                toolbar: {
+                    show: false
+                },
+                zoom: {
+                    enabled: true
+                }
+        },
+        markers: {
+          size: 1
+        },
+        dataLabels: {
+          enabled: true
+        },
+        stroke: {
+         curve: 'smooth'
+        },
+        xaxis: {
+          categories:[
+      "Inherent",
+      "Current",
+      "Residual"
+    ] ,
+        },
+        yaxis: {
+          title: {
+            text: 'Count'
+          }
+        },
+        fill: {
+          opacity: 1
+        },
+
+        tooltip: {
+          y: {
+            //formatter: function (val) {
+            //  return "$ " + val + " thousands"
+            //}
+          }
+        }
+        };
+
+        var chart2 = new ApexCharts(document.querySelector("#chart"), options2);
+        chart2.render();
+
+        // $(window).resize(function () {
+        //     drawChart();
+
+        // });
+        // $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+
+        //         drawChart();
+
+
+
+        // });
+</script>
+ *@
+<script type="text/javascript">
+
+ 
+
+
+     var options2 = {
+      series:@Html.Raw(DepartmentField),
+      chart: {
+      type: 'bar',
+      height: 350,
+            toolbar: {
+                show: false
+            },
+            zoom: {
+                enabled: true
+            }
+    },
+    markers: {
+      size: 1
+    },
+    dataLabels: {
+      enabled: true
+    },
+    stroke: {
+     curve: 'smooth'
+    },
+    xaxis: {
+      categories:@Html.Raw(DepartmentData) ,
+    },
+    yaxis: {
+      title: {
+        text: 'Amount'
+      }
+    },
+    fill: {
+      opacity: 1
+    },
+
+    title: {
+          text: '@Title',
+          floating: true,
+          align: 'center',
+          style: {
+            color: '#444'
+          }
+        }
+    };
+
+    var chart2 = new ApexCharts(document.querySelector("#chart"), options2);
+    chart2.render();
+
+    // $(window).resize(function () {
+    //     drawChart();
+
+    // });
+    // $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+
+    //         drawChart();
+
+           
+
+    // });
+</script>

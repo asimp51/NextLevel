@@ -1,0 +1,36 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.TodoAssignees
+@model CreateOrEditTodoAssigneeModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditTodoAssignee")) : L("CreateNewTodoAssignee")))
+
+<div class="modal-body">
+        <div id="TodoAssigneeInformationsTab">
+            <form name="TodoAssigneeInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.TodoAssignee.Id" />
+                }
+
+				            
+						<div class="form-group">
+							<label for="todolistId">@L("Todolist")</label>
+							@Html.DropDownList("todolistId", new SelectList(Model.TodoAssigneeTodolistList,"Id","DisplayName", (Model.IsEditMode ? Model.TodoAssignee.TodolistId.ToString() : "")),@L("SelectATodolist"), new { @class = "form-control"   })
+						</div>
+            
+						<div class="form-group">
+							<label for="userId">@L("User")</label>
+							@Html.DropDownList("userId", new SelectList(Model.TodoAssigneeUserList,"Id","DisplayName", (Model.IsEditMode ? Model.TodoAssignee.UserId.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
+						</div>
+
+
+				
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

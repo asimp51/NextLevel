@@ -1,0 +1,36 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.RiskImpacts
+@model CreateOrEditRiskImpactModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditRiskImpact")) : L("CreateNewRiskImpact")))
+
+<div class="modal-body">
+        <div id="RiskImpactInformationsTab">
+            <form name="RiskImpactInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.RiskImpact.Id" />
+                }
+
+				
+
+				
+								<div class="form-group">
+									<label for="RiskImpact_Title">@L("RiskImpact")</label>
+									<input class="form-control form-control-sm" id="RiskImpact_Title" value="@Model.RiskImpact.Title" type="text" name="title"     />
+								</div>
+					
+								@*<div class="form-group">
+									<label for="RiskImpact_Description">@L("Description")</label>
+									<input class="form-control" id="RiskImpact_Description" value="@Model.RiskImpact.Description" type="text" name="description"     />
+								</div>*@
+					
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

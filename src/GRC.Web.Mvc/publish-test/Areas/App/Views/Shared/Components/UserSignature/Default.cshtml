@@ -1,0 +1,79 @@
+﻿@using Abp.Authorization.Users
+@using Abp.Configuration
+@using Abp.Json
+@using Abp.Zero.Configuration
+@using GRC.Authorization.Users.Dto;
+@using Newtonsoft.Json;
+@model UserEditDto
+
+
+@if (Model.Signature != null)
+{
+    if (Model.Signature != null && Model.Signature.Contains(Model.Name))
+    {
+        <div class="sigPad signed">
+            <div class="sigWrapper">
+                <div class="typed">@Model.Signature</div>
+                <canvas class="pad" width="200" height="55"></canvas>
+            </div>
+            <p>@Model.Name @Model.Surname<br>@*@DateTime.Now.ToString("MMMM, dd yyyy hh:mm tt")*@</p>
+        </div>
+        @section Scripts
+{
+            <script>
+                $('.sigPad').signaturePad({ displayOnly: true });
+            </script>
+
+        }
+
+    }
+    else
+    {
+        <div class="sigPad signed">
+            <div class="sigWrapper">
+                <div class="typed">@Model.Signature</div>
+                <canvas class="pad" width="200" height="55"></canvas>
+            </div>
+            <p>@Model.Name @Model.Surname<br>@*July 1, 1867*@</p>
+        </div>
+      
+        @section Scripts
+         {
+            <script>
+                            $('.sigPad').signaturePad({
+                                displayOnly: true,
+                                autoscale: true
+                            }).regenerate(@Html.Raw(Model.Signature));
+            </script>
+
+        }
+      
+    }
+}
+else
+{
+    <div class="sigPad">
+        <label for="name">@L("Signature")</label>
+        <input type="text" name="sign" id="Sign" class="form-control">
+        <p class="typeItDesc" style="display: block;">Review your signature</p>
+        <p class="drawItDesc" style="display: none;">Draw your signature</p>
+        <ul class="sigNav" style="display: block;">
+            <li class="typeIt"><a href="#type-it" class="current">Type It</a></li>
+            <li class="drawIt"><a href="#draw-it">Draw It</a></li>
+            <li class="clearButton" style="display: none;"><a href="#clear">Clear</a></li>
+        </ul>
+        <div class="sig sigWrapper" style="display: block;">
+            <div class="typed"></div>
+            <canvas class="pad" width="198" height="55"></canvas>
+            <input type="hidden" name="output-2" class="output" value="">
+        </div>
+    </div>
+
+        <script>
+            $('.sigPad').signaturePad();
+        </script>
+
+    
+
+
+}

@@ -1,0 +1,25 @@
+﻿<div class="modal-header">
+
+    <h3 class="modal-title">
+        <span><b>@L("RiskChangeReason")</b></span>
+    </h3>
+
+    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">x</button>
+
+</div>
+<div class="modal-body">
+    <input type="hidden" id="crid" value="@ViewBag.Id" />
+
+    <div class="row">
+        <div class="col-lg-12">
+
+            @Html.DropDownList("ChangeReason", new SelectList(ViewBag.ChangeReasonList, "Id", "DisplayName", ""),@L("SelectPlease"), new { @class = "form-control status-input", @required = "required" })
+
+
+        </div>
+    </div>
+
+
+
+</div>
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSave.cshtml")

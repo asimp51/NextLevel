@@ -1,0 +1,81 @@
+﻿@using Newtonsoft.Json;
+
+@{
+
+  var ByMeetingTypeCount = ViewBag.ByMeetingTypeCount == null ? null : JsonConvert.DeserializeObject(ViewBag.ByMeetingTypeCount);
+    var ByMeetingTypeCountField = ViewBag.ByMeetingTypeCountField == null ? null : JsonConvert.DeserializeObject(ViewBag.ByMeetingTypeCountField);
+
+
+}
+
+
+<div id="barChart15">
+    
+                                <div class="card">
+                                    <div class="card-body row row-bordered g-0">
+                                        <div class="col-md-12">
+                                            <div id="chart6">
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+
+</div>
+
+
+
+<script>
+       var options6 = {
+          series: @Html.Raw(ByMeetingTypeCount),
+          chart: {
+          width: 380,
+          type: 'pie',
+        },
+         title: {
+          text: "Meeting Type Count"
+        },
+        labels: @Html.Raw(ByMeetingTypeCountField),
+       legend: {
+            show: !0,
+            position: "bottom",
+            horizontalAlign: "center",
+            verticalAlign: "middle",
+            floating: !1,
+            fontSize: "14px",
+            offsetX: 0,
+            offsetY: 6
+        },
+        responsive: [{
+            breakpoint: 600,
+            options: {
+                chart: {
+                    height: 240
+                },
+                legend: {
+                    show: !1
+                }
+            }
+        }]
+        };
+
+        var chart6 = new ApexCharts(document.querySelector("#chart6"), options6);
+        chart6.render();
+                              
+    function drawChart32() {
+         
+
+
+        }
+
+    $(window).resize(function () {
+
+        drawChart32();
+    });
+    $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+
+
+        drawChart32();
+
+    });
+</script>

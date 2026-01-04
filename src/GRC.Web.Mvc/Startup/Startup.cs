@@ -232,9 +232,9 @@ namespace GRC.Web.Startup
             {
                 options.Filters.Add(new AbpAutoValidateAntiforgeryTokenAttribute());
             })
-//#if DEBUG
+#if DEBUG
                 .AddRazorRuntimeCompilation()
-//#endif
+#endif
            
                 .AddNewtonsoftJson(options=> {
                     options.SerializerSettings.PreserveReferencesHandling = Newtonsoft.Json.PreserveReferencesHandling.None;

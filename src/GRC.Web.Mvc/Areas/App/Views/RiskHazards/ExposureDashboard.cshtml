@@ -2,18 +2,21 @@
 @using GRC.RiskManagement.Dtos
 @model List<CategoryExposureDto>
 
-@{
+@* @{
     ViewBag.CurrentPageName = AppPageNames.App.RiskManagement.RiskHazards;
-}
+} *@
 
 @section Styles {
     <link href="~/view-resources/Areas/App/Views/RiskHazards/ExposureDashboard.css" rel="stylesheet" />
 }
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fal fa-calendar"></i>@L("EnterpriseRiskExposureDashboard") <span class="fw-300">@L("RiskExposureDashboardDescription")</span>
+    </h1>
 
-<div class="content d-flex flex-column flex-column-fluid">
-    <abp-page-subheader title="@L("EnterpriseRiskExposureDashboard")" description="@L("RiskExposureDashboardDescription")"></abp-page-subheader>
+</div>
 
-    <div class="@(await GetContainerClass())">
+    <div class="row border">
         <div class="card card-custom gutter-b">
             <div class="card-header">
                 <div class="card-title">
@@ -73,9 +76,7 @@
                     <div class="col-xl-3 col-md-6">
                         <div class="card card-custom bg-light-info">
                             <div class="card-body">
-                                <span class="svg-icon svg-icon-3x svg-icon-info">
-                                    <i class="la la-chart-line la-3x"></i>
-                                </span>
+                                <i class="la la-chart-line la-3x text-info"></i>
                                 <div class="text-info font-weight-bold font-size-h2 mt-3">
                                     @Math.Round(Model.Average(c => c.ExposureScore), 1)
                                 </div>
@@ -87,7 +88,7 @@
 
                 <!-- Heatmap Table -->
                 <div class="table-responsive">
-                    <table class="table table-bordered table-hover risk-exposure-table">
+                    <table class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100">
                         <thead>
                             <tr>
                                 <th>@L("RiskCategory")</th>
@@ -108,7 +109,7 @@
                                         <strong>@category.CategoryName</strong>
                                         @if (category.EscalatedRisks > 0)
                                         {
-                                            <span class="badge badge-danger ml-2">@category.EscalatedRisks Escalated</span>
+                                            <span class="badge badge-danger ml-2">@category.EscalatedRisks @L("Escalated")</span>
                                         }
                                     </td>
                                     <td class="text-center">
@@ -144,7 +145,10 @@
                                         <span class="badge badge-secondary">@category.TotalRisks</span>
                                     </td>
                                     <td class="text-center">
-                                        <a href="/App/Risks?riskTypeId=@category.CategoryId" class="btn btn-sm btn-primary">
+                                        <a href="#"
+                                           class="btn btn-sm btn-primary btn-view-risk-details"
+                                           data-category-id="@category.CategoryId"
+                                           data-category-name="@category.CategoryName">
                                             <i class="la la-eye"></i> @L("ViewDetails")
                                         </a>
                                     </td>
@@ -163,7 +167,7 @@
             </div>
         </div>
     </div>
-</div>
+
 
 @section Scripts {
     <script src="~/view-resources/Areas/App/Views/RiskHazards/ExposureDashboard.js"></script>

@@ -1,0 +1,47 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.RiskIdentifications
+@model CreateOrEditRiskIdentificationModalViewModel
+@using Abp.Extensions
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditRiskIdentification")) : L("CreateNewRiskIdentification")))
+
+<div class="modal-body">
+        <div id="RiskIdentificationInformationsTab">
+            <form name="RiskIdentificationInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.RiskIdentification.Id" />
+                }
+
+				            
+						<div class="form-group">
+							<label for="riskCategoryId">@L("RiskCategory")</label>
+							@Html.DropDownList("riskCategoryId", new SelectList(Model.RiskIdentificationRiskCategoryList,"Id","DisplayName", (Model.IsEditMode ? Model.RiskIdentification.RiskCategoryId.ToString() : "")),@L("SelectARiskCategory"), new { @class = "form-control"   })
+						</div>
+            
+						<div class="form-group">
+							<label for="managementOfChangeId">@L("ManagementOfChange")</label>
+							@Html.DropDownList("managementOfChangeId", new SelectList(Model.RiskIdentificationManagementOfChangeList,"Id","DisplayName", (Model.IsEditMode ? Model.RiskIdentification.ManagementOfChangeId.ToString() : "")),@L("SelectAManagementOfChange"), new { @class = "form-control"   })
+						</div>
+
+                
+				
+								<div class="form-group">
+									<label for="RiskIdentification_ControlLimit">@L("ControlLimit")</label>
+									<input class="form-control m-input" id="RiskIdentification_ControlLimit" value="@Model.RiskIdentification.ControlLimit?.ToString(CultureInfo.InvariantCulture)" type="number" name="controlLimit"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="RiskIdentification_Remarks">@L("Remarks")</label>
+									<input class="form-control" id="RiskIdentification_Remarks" value="@Model.RiskIdentification.Remarks" type="text" name="remarks"     />
+								</div>
+					
+                
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

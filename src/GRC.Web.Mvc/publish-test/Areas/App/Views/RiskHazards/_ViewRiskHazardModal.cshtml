@@ -1,0 +1,88 @@
+﻿
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.RiskHazards
+@model RiskHazardViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("Details")))
+
+<div class="modal-body">
+    <div id="RiskHazardInformationsTab">
+        
+        <div class="row">
+            <div class="col-6 mb-3">
+                <h6>@L("Description") :</h6>
+                @Model.RiskHazard.Description
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("IsLegelConcern") :</h6>
+                @Model.RiskHazard.IsLegelConcern
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("ExistingControls") :</h6>
+                @Model.RiskHazard.ExistingControls
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("BaseRiskRatingName") :</h6>
+                @Model.RiskHazard.BaseRiskRatingName
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("BaseRiskRatingColor") :</h6>
+                @Model.RiskHazard.BaseRiskRatingColor
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("BaseRiskMatrixToolId") :</h6>
+                @Model.RiskHazard.BaseRiskMatrixToolId
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("IsBaseRiskAcceptable") :</h6>
+                @Model.RiskHazard.IsBaseRiskAcceptable
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("IsContigencyPlan") :</h6>
+                @Model.RiskHazard.IsContigencyPlan
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("FilePath") :</h6>
+                @Model.RiskHazard.FilePath
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("ContigencyPlan") :</h6>
+                @Model.RiskHazard.ContigencyPlan
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("ResidualRiskRatingName") :</h6>
+                @Model.RiskHazard.ResidualRiskRatingName
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("ResidualRiskRatingColor") :</h6>
+                @Model.RiskHazard.ResidualRiskRatingColor
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("ResidualRiskMatrixToolId") :</h6>
+                @Model.RiskHazard.ResidualRiskMatrixToolId
+            </div>
+            <div class="col-6 mb-3">
+                <h6>@L("IsResidualRiskAcceptable") :</h6>
+                @Model.RiskHazard.IsResidualRiskAcceptable
+            </div>
+
+            <div class="col-6 mb-3">
+                <h6>(@L("RiskImpact")) @L("Title") :</h6>
+                @Model.RiskImpactTitle
+            </div>
+            <div class="col-6 mb-3">
+                <h6>(@L("RiskType")) @L("Title") :</h6>
+                @Model.RiskTypeTitle
+            </div>
+            <div class="col-6 mb-3">
+                <h6>(@L("RiskActivity")) @L("Activity") :</h6>
+                @Model.RiskActivityActivity
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+

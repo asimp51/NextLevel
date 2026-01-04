@@ -1,0 +1,79 @@
+﻿@using Newtonsoft.Json;
+
+@{
+
+    var SourceData = ViewBag.SourceData == null ? null : JsonConvert.DeserializeObject(ViewBag.SourceData);
+        var SourceDataField = ViewBag.SourceDataField == null ? null : JsonConvert.DeserializeObject(ViewBag.SourceDataField);
+
+
+}
+
+
+<div id="barChart4">
+     <div class="card">
+                                    <div class="card-body row row-bordered g-0">
+                                        <div class="col-md-12">
+                                            <div id="chart20">
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+
+</div>
+
+
+
+<script>
+    var options20 = {
+          series: @Html.Raw(SourceData),
+          chart: {
+          width: 380,
+          type: 'pie',
+        },
+         title: {
+          text: "CAR Source Count"
+        },
+        labels: @Html.Raw(SourceDataField),
+       legend: {
+            show: !0,
+            position: "bottom",
+            horizontalAlign: "center",
+            verticalAlign: "middle",
+            floating: !1,
+            fontSize: "14px",
+            offsetX: 0,
+            offsetY: 6
+        },
+        responsive: [{
+            breakpoint: 600,
+            options: {
+                chart: {
+                    height: 240
+                },
+                legend: {
+                    show: !1
+                }
+            }
+        }]
+        };
+
+        var chart20= new ApexCharts(document.querySelector("#chart20"), options20);
+        chart20.render();
+    
+    function drawChart22() {
+       
+      
+    }
+
+     $(window).resize(function () {
+      
+        drawChart22();
+    });
+    $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+
+       
+        drawChart22();
+
+    });
+</script>

@@ -1,0 +1,139 @@
+﻿@model IEnumerable<GRC.MRM.Dtos.CreateOrEditAgendaTaskDto>
+
+@if (Model != null && Model.Count() > 0)
+{
+
+    <table class="table table-condensed m-b-0">
+        <thead>
+            <tr>
+                <td class="text-left" width="15%"><strong>@L("TaskTitle")</strong></td>
+                <td class="text-left" width="15%"><strong>@L("TaskDetail") </strong></td>
+                <td class="text-left" width="15%"><strong>@L("TargetDate")</strong></td>
+                <td class="text-left" width="15%"><strong>@L("AssignedTo") </strong></td>
+                <td class="text-left" width="15%"><strong>@L("TaskStatus")</strong></td>
+                <td class="text-left" width="15%"><strong>@L("TaskPriority") </strong></td>
+                <td class="text-left" width="15%"><strong>@L("Attachment")</strong></td>
+                <td class="text-left" width="15%"><strong>@L("Progress") </strong></td>
+
+                @*@if (Model.PurchaseHeader != null && Model.PurchaseHeader.isPosted != true && Model.PurchaseHeader.LF_PurchaseOrderStatusID != 3)
+        {
+            <td class="text-center" width="15%"><strong>Actions</strong></td>
+        }*@
+            </tr>
+        </thead>
+        @{ 
+            int i=0;
+        }
+        <tbody class="purchase-item-list-main-div">
+            
+            @foreach (var item in Model)
+            {
+
+            @*<input type="hidden" id="Stockmain@(i)" value="@Model._StockMainItemList[i].Value" />*@
+
+            <tr data-id=@(i) style="display:none" id="_row_order_item@(i)0" class="purchaseitemlisttrs">
+                <td>
+                    <input type="hidden" id="ModuleId@(i)" value="@item.ModuleId" name="moduleId" />
+                    <input type="hidden" id="Id@(i)" value="@item.Id" name="id" />
+
+                    <input type="hidden" id="MasterRecordId@(i)" value="@item.MasterRecordId" name="moduleId" />
+                    <input type="hidden" id="IsFile@(i)" name="isFile@(i)" value="@item.IsFile" />
+                    <input type="hidden" id="TaskTitle@(i)" name="taskTitle@(i)" value="@item.TaskTitle" />
+                    <input type="hidden" id="TaskDetail@(i)" name="taskDetail@(i)" value="@item.TaskDetail" />
+                    <input type="hidden" id="TargetDate@(i)" name="targetDate@(i)" value="@item.TargetDate" />
+                    <input type="hidden" id="AssignedTo@(i)" name="assignedTo@(i)" value="@item.AssignedTo" />
+                    <input type="hidden" id="TaskStatus@(i)" name="taskStatus@(i)" value="@item.TaskStatus" />
+                    <input type="hidden" id="TaskPriority@(i)" name="taskPriority@(i)" value="@item.TaskPriority" />
+                    <input type="hidden" id="FilePath@(i)" name="filePath@(i)" value="@item.FilePath" />
+                    <input type="hidden" id="Progress@(i)" name="progress@(i)" value="@item.Progress" />
+                    <input type="hidden" id="FileExt@(i)" name="fileExt@(i)" value="@item.FileExt" />
+                    <input type="hidden" id="FileName@(i)" name="fileName@(i)" value="@item.FileName" />
+
+
+                </td>
+
+            </tr>
+            <tr id="_row_order_item@(i)" class="purchaseitemlisttr">
+                <td class="text-center" id="taskTitle@(i)">
+                    @item.TaskTitle
+
+                </td>
+
+                <td id="taskDetail@(i)">
+                    @item.TaskDetail
+                </td>
+                <td class="text-center" id="targetDate@(i)">
+                    @item.TargetDate.ToString("dd'/'MM'/'yyyy")
+
+                </td>
+
+                <td id="assignedTo@(i)">
+                    @item.AssignedToName
+                </td>
+                <td class="text-center" id="taskStatus@(i)">
+                    @item.TaskStatusName
+
+                </td>
+
+                <td id="taskPriority@(i)">
+                    @item.TaskPriorityName
+                </td>
+                <td class="text-center" id="filePath@(i)">
+                    @if(item.FileExt == ".xls" || item.FileExt == ".xlsx")
+                    {
+                    <a href='@Url.Content(item.FilePath + "/" + item.FileName)'> <img src="~/Images/Excelicon.png" /></a>
+                    }
+                    else if (item.FileExt == ".doc" || item.FileExt == ".docx")
+                    {
+                    <a href='@Url.Content(item.FilePath + "/" +item.FileName)'>                          <img src="~/Images/Wordicon.png" /></a>
+                    }
+                    else if (item.FileExt == ".pdf" || item.FileExt == ".PDF")
+                    {
+                    <a href='@Url.Content(item.FilePath + "/" + item.FileName)'>
+                        <img src="~/Images/PDFicon.png" />
+                    </a>
+                    }
+                    else if (item.FileExt == ".jpg" || item.FileExt == ".jpeg")
+                    {
+                    <a href='@Url.Content(item.FilePath + "/" + item.FileName)'>              <img src='@Url.Content(item.FilePath + "/" + item.FileName)' /></a>
+                    }
+                    else
+                    {
+                    <a href='@Url.Content(item.FilePath + "/" + item.FileName)'>                  <img style="width:90px;height:60px" src="~/Images/NoImage.jpg" /></a>
+                    }
+
+                </td>
+
+                <td id="progress@(i)">
+                <div class='progress progress-xs' data-progressbar-value='@item.Progress' %><div class='progress-bar'></div></div>
+
+                   
+                </td>
+
+                @*@if (Model.PurchaseHeader != null && Model.PurchaseHeader.isPosted != true && Model.PurchaseHeader.LF_PurchaseOrderStatusID != 3)
+        {
+            <td class="text-center">
+                <button type='button' class='btn btn-xs  btn-danger deleteorderitem' data-id="@Model.PurchaseItemList[i].ID" data-template-id="#_row_order_item@(i)" data-hidden-id="#_row_order_item@(i)0"> <span class='fa fa-ban'></span></button>
+                <a class='btn btn-xs btn-info' id="editpo@(i)" onclick="edit_row(@(i))">
+                    <span class='glyphicon glyphicon-edit'></span>
+                </a>
+                <a class='btn btn-xs btn-info savenewpurchaseitems' id="savepo@(i)" onclick="save_row(@(i))" style="display:none">
+                    <span class='glyphicon glyphicon-floppy-disk'></span>
+                </a>
+            </td>
+        }*@
+            </tr>
+                i = i + 1;
+            }
+            @*<tr>
+            @if (Model.PurchaseHeader != null && Model.PurchaseHeader.isPosted == true && Model.PurchaseHeader.LF_PurchaseOrderStatusID == 3)
+            {
+                ViewContext.Writer.Write("<Script>$('#itmsummary').hide()</Script>");
+                ViewContext.Writer.Write("<Script>$('#add-purchase-Item-main-div').hide()</Script>");
+
+            }
+
+        </tr>*@
+        </tbody>
+    </table>
+}

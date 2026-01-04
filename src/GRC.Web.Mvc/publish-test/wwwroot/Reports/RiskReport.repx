@@ -1,0 +1,488 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<XtraReportsLayoutSerializer SerializerVersion="22.1.3.0" Ref="1" ControlType="DevExpress.XtraReports.UI.XtraReport, DevExpress.XtraReports.v22.1, Version=22.1.3.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a" Name="Report1" DisplayName="RiskReport" Margins="100, 100, 28, 100" PageWidth="850" PageHeight="1100" Version="22.1" DataSource="#Ref-0" Font="Arial, 9pt">
+  <CalculatedFields>
+    <Item1 Ref="2" Name="calculatedField1" DataMember="Items.Result.LikelihoodList" />
+  </CalculatedFields>
+  <Bands>
+    <Item1 Ref="3" ControlType="TopMarginBand" Name="TopMargin1" HeightF="28" />
+    <Item2 Ref="4" ControlType="ReportHeaderBand" Name="ReportHeader1" Expanded="false" HeightF="977.569">
+      <Controls>
+        <Item1 Ref="5" ControlType="XRTable" Name="table5" SizeF="650,25" LocationFloat="0,239.305">
+          <Rows>
+            <Item1 Ref="6" ControlType="XRTableRow" Name="tableRow5" Weight="1">
+              <Cells>
+                <Item1 Ref="7" ControlType="XRTableCell" Name="tableCell8" Weight="3" Multiline="true" Text="tableCell3" TextAlignment="MiddleCenter" Font="Calibri, 18pt, style=Bold" Padding="2,2,0,0,100">
+                  <ExpressionBindings>
+                    <Item1 Ref="8" EventName="BeforePrint" PropertyName="Text" Expression="'Department: '+ [Items.Result.OrganizationUnitDisplayName]" />
+                  </ExpressionBindings>
+                  <StylePriority Ref="9" UseFont="false" UseTextAlignment="false" />
+                </Item1>
+              </Cells>
+            </Item1>
+          </Rows>
+        </Item1>
+        <Item2 Ref="10" ControlType="XRLabel" Name="label2" Multiline="true" Text="This document contains confidential information about the organization’s operations and controls. Neither this document, nor the information contained herein may be reproduced or disclosed to any unauthorized party without the consent of the management" TextAlignment="TopCenter" SizeF="650,106.266" LocationFloat="0,843.75" Font="Calibri Light, 11pt" Padding="2,2,0,0,100">
+          <StylePriority Ref="11" UseFont="false" UseTextAlignment="false" />
+        </Item2>
+        <Item3 Ref="12" ControlType="XRTable" Name="table2" SizeF="650,25" LocationFloat="0,188.021">
+          <Rows>
+            <Item1 Ref="13" ControlType="XRTableRow" Name="tableRow2" Weight="1">
+              <Cells>
+                <Item1 Ref="14" ControlType="XRTableCell" Name="tableCell4" Weight="3" Multiline="true" Text="tableCell1" TextAlignment="MiddleCenter" Font="Calibri, 18pt, style=Bold" Padding="2,2,0,0,100">
+                  <ExpressionBindings>
+                    <Item1 Ref="15" EventName="BeforePrint" PropertyName="Text" Expression="'Title: '+ [Items.Result.Title]" />
+                  </ExpressionBindings>
+                  <StylePriority Ref="16" UseFont="false" UseTextAlignment="false" />
+                </Item1>
+              </Cells>
+            </Item1>
+          </Rows>
+        </Item3>
+        <Item4 Ref="17" ControlType="XRTable" Name="table1" SizeF="650,25" LocationFloat="0,213.541">
+          <Rows>
+            <Item1 Ref="18" ControlType="XRTableRow" Name="tableRow1" Weight="1">
+              <Cells>
+                <Item1 Ref="19" ControlType="XRTableCell" Name="tableCell3" Weight="3" Multiline="true" Text="tableCell3" TextAlignment="MiddleCenter" Font="Calibri, 18pt, style=Bold" Padding="2,2,0,0,100">
+                  <ExpressionBindings>
+                    <Item1 Ref="20" EventName="BeforePrint" PropertyName="Text" Expression="Iif([Items.Result.RiskType]==1,'Project Risk' , &#xA;Iif([Items.Result.RiskType]==2, 'Departmental Risk','Enterprise Risk' )) +': '+[Items.Result.AutoCode]" />
+                  </ExpressionBindings>
+                  <StylePriority Ref="21" UseFont="false" UseTextAlignment="false" />
+                </Item1>
+              </Cells>
+            </Item1>
+          </Rows>
+        </Item4>
+        <Item5 Ref="22" ControlType="XRLabel" Name="label1" Multiline="true" Text="Risk Assessment Report" TextAlignment="MiddleCenter" SizeF="650,69.792" LocationFloat="0,117.708" Font="Calibri, 32pt, style=Bold" Padding="2,2,0,0,100">
+          <StylePriority Ref="23" UseFont="false" UseTextAlignment="false" />
+        </Item5>
+        <Item6 Ref="24" ControlType="XRPictureBox" Name="pictureBox2" ImageUrl="https://mynextlevel.online/Images/Picture1.jpg" SizeF="650,533.333" LocationFloat="0,286.455" />
+        <Item7 Ref="25" ControlType="XRPictureBox" Name="pictureBox1" Sizing="StretchImage" SizeF="316.667,78.125" LocationFloat="166.667,39.583">
+          <ExpressionBindings>
+            <Item1 Ref="26" EventName="BeforePrint" PropertyName="ImageUrl" Expression="'https://mynextlevel.online/TenantCustomization/GetLogo?tenantId='+[Items.Result.TenantId]" />
+          </ExpressionBindings>
+        </Item7>
+      </Controls>
+    </Item2>
+    <Item3 Ref="27" ControlType="PageHeaderBand" Name="PageHeader1" HeightF="64.598">
+      <Controls>
+        <Item1 Ref="28" ControlType="XRTable" Name="table3" SizeF="402.083,19.727" LocationFloat="0,20.833" Font="Calibri Light, 12pt">
+          <Rows>
+            <Item1 Ref="29" ControlType="XRTableRow" Name="tableRow3" Weight="1">
+              <Cells>
+                <Item1 Ref="30" ControlType="XRTableCell" Name="tableCell1" Weight="3" Multiline="true" Text="tableCell3" TextAlignment="TopLeft" Font="Calibri Light, 8pt" Padding="2,2,0,0,100">
+                  <ExpressionBindings>
+                    <Item1 Ref="31" EventName="BeforePrint" PropertyName="Text" Expression="Iif([Items.Result.RiskType]==1,'Project Risk' , &#xA;Iif([Items.Result.RiskType]==2, 'Departmental Risk','Enterprise Risk' )) +': '+[Items.Result.AutoCode]" />
+                  </ExpressionBindings>
+                  <StylePriority Ref="32" UseFont="false" UsePadding="false" UseTextAlignment="false" />
+                </Item1>
+              </Cells>
+            </Item1>
+          </Rows>
+          <StylePriority Ref="33" UseFont="false" />
+        </Item1>
+        <Item2 Ref="34" ControlType="XRLabel" Name="label7" Multiline="true" Text="Risk Assessment Report" TextAlignment="BottomLeft" SizeF="204.167,20.833" LocationFloat="0,0" Font="Calibri Light, 8pt" Padding="2,2,0,0,100">
+          <StylePriority Ref="35" UseFont="false" UseTextAlignment="false" />
+        </Item2>
+        <Item3 Ref="36" ControlType="XRPictureBox" Name="pictureBox3" Sizing="StretchImage" SizeF="166.667,64.583" LocationFloat="483.333,0">
+          <ExpressionBindings>
+            <Item1 Ref="37" EventName="BeforePrint" PropertyName="ImageUrl" Expression="'https://mynextlevel.online/TenantCustomization/GetLogo?tenantId='+[Items.Result.TenantId]" />
+          </ExpressionBindings>
+        </Item3>
+      </Controls>
+    </Item3>
+    <Item4 Ref="38" ControlType="DetailBand" Name="Detail1" HeightF="1.042" />
+    <Item5 Ref="39" ControlType="DetailReportBand" Name="DetailReport1" Level="0" DataMember="Items.Result.RiskActivities" DataSource="#Ref-0">
+      <Bands>
+        <Item1 Ref="40" ControlType="DetailBand" Name="Detail2" HeightF="60.465">
+          <Controls>
+            <Item1 Ref="41" ControlType="XRLabel" Name="label3" Multiline="true" Text="label3" TextAlignment="MiddleLeft" SizeF="650,60.465" LocationFloat="0,0" Font="Calibri, 18pt, style=Bold" ForeColor="255,255,252,252" BackColor="Black" Padding="2,2,0,0,100">
+              <ExpressionBindings>
+                <Item1 Ref="42" EventName="BeforePrint" PropertyName="Text" Expression="'Activity: '+[Activity]" />
+              </ExpressionBindings>
+              <StylePriority Ref="43" UseFont="false" UseForeColor="false" UseBackColor="false" UseTextAlignment="false" />
+            </Item1>
+          </Controls>
+        </Item1>
+        <Item2 Ref="44" ControlType="DetailReportBand" Name="DetailReport2" Level="0" DataMember="Items.Result.RiskActivities.RiskHazards" DataSource="#Ref-0">
+          <Bands>
+            <Item1 Ref="45" ControlType="DetailBand" Name="Detail3" HeightF="215.546" Font="Calibri Light, 10pt">
+              <Controls>
+                <Item1 Ref="46" ControlType="XRLabel" Name="label33" Multiline="true" Text="Trend" TextAlignment="MiddleCenter" SizeF="64.209,33.415" LocationFloat="551.04,81.25" ForeColor="255,8,0,0" Padding="2,2,0,0,100">
+                  <StylePriority Ref="47" UseForeColor="false" UseTextAlignment="false" />
+                </Item1>
+                <Item2 Ref="48" ControlType="XRLabel" Name="label32" Multiline="true" Text="label32" TextAlignment="MiddleCenter" SizeF="100,23" LocationFloat="548.956,40.689" ForeColor="255,235,16,16" Padding="2,2,0,0,100">
+                  <ExpressionBindings>
+                    <Item1 Ref="49" EventName="BeforePrint" PropertyName="Text" Expression="'Open Tasks: '+Iif([Todolists].Count() &gt; 0,[Todolists].Count() ,0 )" />
+                    <Item2 Ref="50" EventName="BeforePrint" PropertyName="Visible" Expression="Iif([Todolists].Count() &gt; 0,true ,false )" />
+                  </ExpressionBindings>
+                  <StylePriority Ref="51" UseForeColor="false" UseTextAlignment="false" />
+                </Item2>
+                <Item3 Ref="52" ControlType="XRPictureBox" Name="pictureBox4" ImageAlignment="MiddleCenter" SizeF="38.411,34.44" LocationFloat="607.943,5.208">
+                  <ExpressionBindings>
+                    <Item1 Ref="53" EventName="BeforePrint" PropertyName="ImageUrl" Expression="'https://cdn-icons-png.flaticon.com/512/14090/14090276.png' " />
+                    <Item2 Ref="54" EventName="BeforePrint" PropertyName="Visible" Expression="Iif([Todolists].Count()&gt;0, true, false)" />
+                  </ExpressionBindings>
+                </Item3>
+                <Item4 Ref="55" ControlType="XRLabel" Name="label29" Multiline="true" Text="label26" TextAlignment="MiddleLeft" SizeF="87.467,23" LocationFloat="266.682,130.127" Font="Calibri Light, 10pt" Padding="2,2,0,0,100">
+                  <ExpressionBindings>
+                    <Item1 Ref="56" EventName="BeforePrint" PropertyName="Text" Expression="'Controls Effectiveness'" />
+                  </ExpressionBindings>
+                  <StylePriority Ref="57" UseFont="false" UseTextAlignment="false" />
+                </Item4>
+                <Item5 Ref="58" ControlType="XRLabel" Name="label28" Multiline="true" Text="label28" TextAlignment="MiddleCenter" SizeF="34.245,22.152" LocationFloat="87.467,130.141" ForeColor="255,8,7,7" BackColor="255,250,250,250" Padding="2,2,0,0,100" Borders="All" BorderWidth="1">
+                  <ExpressionBindings>
+                    <Item1 Ref="59" EventName="BeforePrint" PropertyName="Text" Expression="([RiskControls].Count()+ [RiskMitigations].Count())" />
+                  </ExpressionBindings>
+                  <StylePriority Ref="60" UseForeColor="false" UseBackColor="false" UseBorderColor="false" UseBorders="false" UseBorderWidth="false" UseTextAlignment="false" />
+                </Item5>
+                <Item6 Ref="61" ControlType="XRGauge" Name="gauge1" ViewStyle="Horizontal" ViewType="Linear" Minimum="0" Maximum="100" SizeF="220,58.529" LocationFloat="354.827,116.769">
+                  <ExpressionBindings>
+                    <Item1 Ref="62" EventName="BeforePrint" PropertyName="ActualValue" Expression="[Progress]" />
+                  </ExpressionBindings>
+                </Item6>
+                <Item7 Ref="63" ControlType="XRLabel" Name="label26" Multiline="true" Text="label26" TextAlignment="MiddleLeft" SizeF="87.467,23" LocationFloat="0,129.27" Font="Calibri Light, 10pt" Padding="2,2,0,0,100">
+                  <ExpressionBindings>
+                    <Item1 Ref="64" EventName="BeforePrint" PropertyName="Text" Expression="'Total Controls'" />
+                  </ExpressionBindings>
+                  <StylePriority Ref="65" UseFont="false" UseTextAlignment="false" />
+                </Item7>
+                <Item8 Ref="66" ControlType="XRLabel" Name="label27" Multiline="true" Text="label4" TextAlignment="MiddleLeft" SizeF="345.313,27.555" LocationFloat="266.667,177.093" Font="Calibri Light, 10pt" Padding="2,2,0,0,100">
+                  <ExpressionBindings>
+                    <Item1 Ref="67" EventName="BeforePrint" PropertyName="Text" Expression="'Next Review Date: '+ FormatString('{0:dd/MM/yyyy}', [NextRiskDate])" />
+                  </ExpressionBindings>
+                  <StylePriority Ref="68" UseFont="false" UseTextAlignment="false" />
+                </Item8>
+                <Item9 Ref="69" ControlType="XRShape" Name="shape5" Angle="270" FillColor="191,137,136,143" SizeF="32.292,32.292" LocationFloat="611.457,82.291" ForeColor="8,0,0,0" BorderColor="255,5,5,5">
+                  <Shape Ref="70" ShapeName="Arrow" />
+                  <ExpressionBindings>
+                    <Item1 Ref="71" EventName="BeforePrint" PropertyName="Visible" Expression="Iif([ResidualMatrixScore] == [BaseMatrixScore],true , false)" />
+                  </ExpressionBindings>
+                  <StylePriority Ref="72" UseForeColor="false" UseBorderColor="false" />
+                </Item9>
+                <Item10 Ref="73" ControlType="XRShape" Name="shape4" Angle="180" FillColor="255,34,189,70" SizeF="36.458,36.458" LocationFloat="609.375,81.25" ForeColor="8,0,0,0" BorderColor="0,0,0,0">
+                  <Shape Ref="74" ShapeName="Arrow" />
+                  <ExpressionBindings>
+                    <Item1 Ref="75" EventName="BeforePrint" PropertyName="Visible" Expression="Iif([ResidualMatrixScore] &lt; [BaseMatrixScore],true , false)" />
+                  </ExpressionBindings>
+                  <StylePriority Ref="76" UseForeColor="false" UseBorderColor="false" />
+                </Item10>
+                <Item11 Ref="77" ControlType="XRShape" Name="shape3" FillColor="255,235,52,52" SizeF="36.458,36.458" LocationFloat="609.375,80.208" ForeColor="8,0,0,0" BorderColor="0,0,0,0">
+                  <Shape Ref="78" ShapeName="Arrow" />
+                  <ExpressionBindings>
+                    <Item1 Ref="79" EventName="BeforePrint" PropertyName="Visible" Expression="Iif([ResidualMatrixScore] &gt; [BaseMatrixScore],true , false)" />
+                  </ExpressionBindings>
+                  <StylePriority Ref="80" UseForeColor="false" UseBorderColor="false" />
+                </Item11>
+                <Item12 Ref="81" ControlType="XRTable" Name="table7" SizeF="292.741,38.086" LocationFloat="267.492,80.687">
+                  <Rows>
+                    <Item1 Ref="82" ControlType="XRTableRow" Name="tableRow7" Weight="1">
+                      <Cells>
+                        <Item1 Ref="83" ControlType="XRTableCell" Name="tableCell6" Weight="0.8805554263658173" Multiline="true" Text="Residual Risk Rating " TextAlignment="MiddleLeft" Font="Calibri Light, 10pt" Padding="2,2,0,0,100">
+                          <StylePriority Ref="84" UseFont="false" UseTextAlignment="false" />
+                        </Item1>
+                        <Item2 Ref="85" ControlType="XRTableCell" Name="tableCell7" Weight="1.167241871592982" Multiline="true" Text="tableCell5" TextAlignment="MiddleRight" Font="Calibri, 12pt" Padding="2,2,0,0,100">
+                          <Controls>
+                            <Item1 Ref="86" ControlType="XRShape" Name="shape2" LineWidth="0" SizeF="39.16,35" LocationFloat="0,0" ForeColor="0,0,0,0" BorderColor="0,0,0,0">
+                              <ExpressionBindings>
+                                <Item1 Ref="87" EventName="BeforePrint" PropertyName="FillColor" Expression="[ResidualRiskRatingColor]" />
+                              </ExpressionBindings>
+                              <StylePriority Ref="88" UseForeColor="false" UseBorderColor="false" />
+                            </Item1>
+                            <Item2 Ref="89" ControlType="XRLabel" Name="label17" Multiline="true" Text="label18" TextAlignment="MiddleLeft" SizeF="116.667,28.19" LocationFloat="39.182,4.166" Font="Calibri Light, 10pt, style=Bold" Padding="2,2,0,0,100">
+                              <ExpressionBindings>
+                                <Item1 Ref="90" EventName="BeforePrint" PropertyName="Text" Expression="[ResidualRiskRatingName]" />
+                              </ExpressionBindings>
+                              <StylePriority Ref="91" UseFont="false" UseTextAlignment="false" />
+                            </Item2>
+                          </Controls>
+                          <StylePriority Ref="92" UseFont="false" UseTextAlignment="false" />
+                        </Item2>
+                      </Cells>
+                    </Item1>
+                  </Rows>
+                </Item12>
+                <Item13 Ref="93" ControlType="XRTable" Name="table4" SizeF="292.741,38.086" LocationFloat="0,79.647">
+                  <Rows>
+                    <Item1 Ref="94" ControlType="XRTableRow" Name="tableRow4" Weight="1">
+                      <Cells>
+                        <Item1 Ref="95" ControlType="XRTableCell" Name="tableCell2" Weight="0.7286744977180314" Multiline="true" Text="Base Risk Rating " TextAlignment="MiddleLeft" Font="Calibri Light, 10pt" Padding="2,2,0,0,100">
+                          <StylePriority Ref="96" UseFont="false" UseTextAlignment="false" />
+                        </Item1>
+                        <Item2 Ref="97" ControlType="XRTableCell" Name="tableCell5" Weight="1.3191228002407678" Multiline="true" Text="tableCell5" TextAlignment="MiddleRight" Font="Calibri, 12pt" Padding="2,2,0,0,100">
+                          <Controls>
+                            <Item1 Ref="98" ControlType="XRShape" Name="shape1" LineWidth="0" SizeF="39.16,35" LocationFloat="0,1.042" ForeColor="0,0,0,0" BorderColor="0,0,0,0">
+                              <ExpressionBindings>
+                                <Item1 Ref="99" EventName="BeforePrint" PropertyName="FillColor" Expression="[BaseRiskRatingColor]" />
+                              </ExpressionBindings>
+                              <StylePriority Ref="100" UseForeColor="false" UseBorderColor="false" />
+                            </Item1>
+                            <Item2 Ref="101" ControlType="XRLabel" Name="label18" Multiline="true" Text="label18" TextAlignment="MiddleLeft" SizeF="116.667,32.34" LocationFloat="39.181,4.166" Font="Calibri Light, 10pt, style=Bold" Padding="2,2,0,0,100">
+                              <ExpressionBindings>
+                                <Item1 Ref="102" EventName="BeforePrint" PropertyName="Text" Expression="[BaseRiskRatingName]" />
+                              </ExpressionBindings>
+                              <StylePriority Ref="103" UseFont="false" UseTextAlignment="false" />
+                            </Item2>
+                          </Controls>
+                          <StylePriority Ref="104" UseFont="false" UseTextAlignment="false" />
+                        </Item2>
+                      </Cells>
+                    </Item1>
+                  </Rows>
+                </Item13>
+                <Item14 Ref="105" ControlType="XRLabel" Name="label25" Multiline="true" Text="label4" TextAlignment="MiddleLeft" SizeF="221.101,35.319" LocationFloat="0,39.648" Font="Calibri, 14pt, style=Bold" ForeColor="White" BackColor="Black" Padding="11,2,0,0,100">
+                  <ExpressionBindings>
+                    <Item1 Ref="106" EventName="BeforePrint" PropertyName="Text" Expression="[RiskTypeFk.Title]" />
+                  </ExpressionBindings>
+                  <StylePriority Ref="107" UseFont="false" UseForeColor="false" UseBackColor="false" UsePadding="false" UseTextAlignment="false" />
+                </Item14>
+                <Item15 Ref="108" ControlType="XRLabel" Name="label6" Multiline="true" Text="label4" TextAlignment="MiddleLeft" SizeF="292.725,27.555" LocationFloat="0,177.093" Font="Calibri Light, 10pt" Padding="2,2,0,0,100">
+                  <ExpressionBindings>
+                    <Item1 Ref="109" EventName="BeforePrint" PropertyName="Text" Expression="'Risk Owner: '+[UserFk.FullName]" />
+                  </ExpressionBindings>
+                  <StylePriority Ref="110" UseFont="false" UseTextAlignment="false" />
+                </Item15>
+                <Item16 Ref="111" ControlType="XRLabel" Name="label4" Multiline="true" Text="label4" TextAlignment="TopLeft" SizeF="603.125,34.44" LocationFloat="0,5.208" Font="Calibri, 16pt, style=Bold" Padding="2,2,0,0,100">
+                  <ExpressionBindings>
+                    <Item1 Ref="112" EventName="BeforePrint" PropertyName="Text" Expression="'Risk: '+[Description]" />
+                  </ExpressionBindings>
+                  <StylePriority Ref="113" UseFont="false" UseTextAlignment="false" />
+                </Item16>
+              </Controls>
+              <StylePriority Ref="114" UseFont="false" UseForeColor="false" />
+            </Item1>
+            <Item2 Ref="115" ControlType="DetailReportBand" Name="DetailReport4" Level="0" DataMember="Items.Result.RiskActivities.RiskHazards.RiskPostMitigations" DataSource="#Ref-0">
+              <Bands>
+                <Item1 Ref="116" ControlType="GroupHeaderBand" Name="GroupHeader1" HeightF="29.167">
+                  <Controls>
+                    <Item1 Ref="117" ControlType="XRLabel" Name="label8" Multiline="true" Text="Possible Causes" TextAlignment="MiddleCenter" SizeF="650,29.167" LocationFloat="0,0" Font="Calibri, 10pt, style=Bold" ForeColor="255,0,0,8" BackColor="255,222,219,211" Padding="2,2,0,0,100" BorderColor="255,222,219,211">
+                      <StylePriority Ref="118" UseFont="false" UseForeColor="false" UseBackColor="false" UseBorderColor="false" UseTextAlignment="false" />
+                    </Item1>
+                  </Controls>
+                </Item1>
+                <Item2 Ref="119" ControlType="DetailBand" Name="Detail4" HeightF="30.16">
+                  <Controls>
+                    <Item1 Ref="120" ControlType="XRLabel" Name="label22" Multiline="true" SizeF="141.667,30.16" LocationFloat="0,0" Font="Calibri, 12pt" ForeColor="Blue" BackColor="255,222,219,211" Padding="2,2,0,0,100" BorderColor="255,222,219,211" BorderWidth="0" BorderDashStyle="Dot">
+                      <ExpressionBindings>
+                        <Item1 Ref="121" EventName="BeforePrint" PropertyName="Visible" Expression="Iif([Type]==1,true,false)" />
+                      </ExpressionBindings>
+                      <StylePriority Ref="122" UseFont="false" UseForeColor="false" UseBackColor="false" UseBorderColor="false" UseBorderWidth="false" UseBorderDashStyle="false" />
+                    </Item1>
+                    <Item2 Ref="123" ControlType="XRLabel" Name="label9" Multiline="true" Text="label9" TextAlignment="MiddleLeft" SizeF="508.333,30.16" LocationFloat="141.667,0" Font="Calibri Light, 10pt" Padding="2,2,0,0,100" BorderColor="255,235,236,237" Borders="Left, Top, Bottom">
+                      <ExpressionBindings>
+                        <Item1 Ref="124" EventName="BeforePrint" PropertyName="Text" Expression="Iif([Type]==1,'•  '+[Description],'')" />
+                        <Item2 Ref="125" EventName="BeforePrint" PropertyName="Visible" Expression="Iif([Type]==1,true,false)" />
+                      </ExpressionBindings>
+                      <StylePriority Ref="126" UseFont="false" UseBorderColor="false" UseBorders="false" UseTextAlignment="false" />
+                    </Item2>
+                  </Controls>
+                </Item2>
+                <Item3 Ref="127" ControlType="GroupFooterBand" Name="GroupFooter3" HeightF="14.688">
+                  <Controls>
+                    <Item1 Ref="128" ControlType="XRLabel" Name="label24" Multiline="true" SizeF="100,14.665" LocationFloat="104.167,0" Padding="2,2,0,0,100" />
+                  </Controls>
+                </Item3>
+              </Bands>
+              <ExpressionBindings>
+                <Item1 Ref="129" EventName="BeforePrint" PropertyName="Visible" Expression="Iif([RiskPostMitigations].Count()==0,false ,&#xA;Iif([RiskPostMitigations.Type]==2,false,&#xA;Iif([RiskPostMitigations.Type]==3,false,true)))" />
+              </ExpressionBindings>
+            </Item2>
+            <Item3 Ref="130" ControlType="DetailReportBand" Name="DetailReport5" Level="1" DataMember="Items.Result.RiskActivities.RiskHazards.RiskPostMitigations" DataSource="#Ref-0">
+              <Bands>
+                <Item1 Ref="131" ControlType="GroupHeaderBand" Name="GroupHeader2" HeightF="32.292">
+                  <Controls>
+                    <Item1 Ref="132" ControlType="XRLabel" Name="label10" Multiline="true" Text="Possible Consequences" TextAlignment="MiddleCenter" SizeF="650,32.292" LocationFloat="0,0" Font="Calibri, 10pt, style=Bold" ForeColor="255,0,0,8" BackColor="255,222,219,211" Padding="2,2,0,0,100">
+                      <StylePriority Ref="133" UseFont="false" UseForeColor="false" UseBackColor="false" UseTextAlignment="false" />
+                    </Item1>
+                  </Controls>
+                </Item1>
+                <Item2 Ref="134" ControlType="DetailBand" Name="Detail6" HeightF="30.208">
+                  <Controls>
+                    <Item1 Ref="135" ControlType="XRLabel" Name="label23" Multiline="true" SizeF="142.025,30.208" LocationFloat="0,0" Font="Calibri, 12pt" ForeColor="Blue" BackColor="255,222,219,211" Padding="2,2,0,0,100">
+                      <ExpressionBindings>
+                        <Item1 Ref="136" EventName="BeforePrint" PropertyName="Visible" Expression="Iif([Type]==2,true,false)" />
+                      </ExpressionBindings>
+                      <StylePriority Ref="137" UseFont="false" UseForeColor="false" UseBackColor="false" />
+                    </Item1>
+                    <Item2 Ref="138" ControlType="XRLabel" Name="label11" Multiline="true" Text="label11" TextAlignment="MiddleLeft" SizeF="506.836,30.208" LocationFloat="142.128,0" Font="Calibri Light, 10pt" Padding="2,2,0,0,100" BorderColor="255,235,236,237" Borders="Left, Top, Bottom">
+                      <ExpressionBindings>
+                        <Item1 Ref="139" EventName="BeforePrint" PropertyName="Text" Expression="Iif([Type]==2,'•  '+[Description],'')" />
+                        <Item2 Ref="140" EventName="BeforePrint" PropertyName="Visible" Expression="Iif([Type]==2,true,false)" />
+                      </ExpressionBindings>
+                      <StylePriority Ref="141" UseFont="false" UseBackColor="false" UseBorderColor="false" UseBorders="false" UseTextAlignment="false" />
+                    </Item2>
+                  </Controls>
+                </Item2>
+              </Bands>
+              <ExpressionBindings>
+                <Item1 Ref="142" EventName="BeforePrint" PropertyName="Visible" Expression="Iif([RiskPostMitigations].Count()==0,false ,&#xA;Iif([RiskPostMitigations.Type]==1,false,&#xA;Iif([RiskPostMitigations.Type]==3,false,true)))" />
+              </ExpressionBindings>
+            </Item3>
+            <Item4 Ref="143" ControlType="DetailReportBand" Name="DetailReport6" Level="2" DataMember="Items.Result.RiskActivities.RiskHazards.RiskControls" DataSource="#Ref-0">
+              <Bands>
+                <Item1 Ref="144" ControlType="GroupHeaderBand" Name="GroupHeader5" Level="1" HeightF="15.625">
+                  <Controls>
+                    <Item1 Ref="145" ControlType="XRLabel" Name="label16" Multiline="true" SizeF="100,14.665" LocationFloat="275,0.48" Padding="2,2,0,0,100" />
+                  </Controls>
+                </Item1>
+                <Item2 Ref="146" ControlType="GroupHeaderBand" Name="GroupHeader3" HeightF="27.718">
+                  <Controls>
+                    <Item1 Ref="147" ControlType="XRLabel" Name="label12" Multiline="true" Text="Existing Controls" TextAlignment="MiddleCenter" SizeF="650,27.718" LocationFloat="0,0" Font="Calibri, 10pt, style=Bold" ForeColor="255,0,0,8" BackColor="255,222,219,211" Padding="2,2,0,0,100" BorderColor="0,0,0,0">
+                      <StylePriority Ref="148" UseFont="false" UseForeColor="false" UseBackColor="false" UseBorderColor="false" UseTextAlignment="false" />
+                    </Item1>
+                  </Controls>
+                </Item2>
+                <Item3 Ref="149" ControlType="DetailBand" Name="Detail7" HeightF="56.51">
+                  <Controls>
+                    <Item1 Ref="150" ControlType="XRShape" Name="shape7" SizeF="11.768,56.283" LocationFloat="0.798,0" ForeColor="0,0,0,0">
+                      <Shape Ref="151" ShapeName="Rectangle" />
+                      <ExpressionBindings>
+                        <Item1 Ref="152" EventName="BeforePrint" PropertyName="BackColor" Expression="Iif([ControlLimit]==1,'#18a499' ,&#xA;Iif([ControlLimit]==2,'#fec142' , '#d36969'))" />
+                      </ExpressionBindings>
+                      <StylePriority Ref="153" UseForeColor="false" />
+                    </Item1>
+                    <Item2 Ref="154" ControlType="XRLabel" Name="label5" Multiline="true" SizeF="141.667,56.51" LocationFloat="0,0" Font="Calibri, 10pt, style=Bold" ForeColor="255,0,0,8" BackColor="255,222,219,211" Padding="2,2,0,0,100" BorderColor="0,0,0,0">
+                      <StylePriority Ref="155" UseFont="false" UseForeColor="false" UseBackColor="false" UseBorderColor="false" />
+                    </Item2>
+                    <Item3 Ref="156" ControlType="XRLabel" Name="label13" Multiline="true" Text="label11" TextAlignment="MiddleLeft" SizeF="505.786,56.283" LocationFloat="141.667,0" Font="Calibri Light, 10pt" Padding="2,2,0,0,100" BorderColor="255,235,236,237" Borders="Left, Top, Bottom">
+                      <ExpressionBindings>
+                        <Item1 Ref="157" EventName="BeforePrint" PropertyName="Text" Expression="[Description]" />
+                      </ExpressionBindings>
+                      <StylePriority Ref="158" UseFont="false" UseBorderColor="false" UseBorders="false" UseTextAlignment="false" />
+                    </Item3>
+                  </Controls>
+                </Item3>
+              </Bands>
+              <ExpressionBindings>
+                <Item1 Ref="159" EventName="BeforePrint" PropertyName="Visible" Expression="Iif([RiskControls].Count()==0,false ,true )" />
+              </ExpressionBindings>
+            </Item4>
+            <Item5 Ref="160" ControlType="DetailReportBand" Name="DetailReport7" Level="3" DataMember="Items.Result.RiskActivities.RiskHazards.RiskMitigations" DataSource="#Ref-0">
+              <Bands>
+                <Item1 Ref="161" ControlType="GroupHeaderBand" Name="GroupHeader6" Level="1" HeightF="15.145">
+                  <Controls>
+                    <Item1 Ref="162" ControlType="XRLabel" Name="label20" Multiline="true" SizeF="100,14.665" LocationFloat="275,0.24" Padding="2,2,0,0,100" />
+                  </Controls>
+                </Item1>
+                <Item2 Ref="163" ControlType="GroupHeaderBand" Name="GroupHeader4" HeightF="31.254">
+                  <Controls>
+                    <Item1 Ref="164" ControlType="XRLabel" Name="label14" Multiline="true" Text="Mitigation Controls" TextAlignment="MiddleCenter" SizeF="650,31.234" LocationFloat="0,0" Font="Calibri, 10pt, style=Bold" ForeColor="255,7,7,8" BackColor="255,222,219,211" Padding="2,2,0,0,100" BorderColor="0,0,0,0">
+                      <StylePriority Ref="165" UseFont="false" UseForeColor="false" UseBackColor="false" UseBorderColor="false" UseTextAlignment="false" />
+                    </Item1>
+                  </Controls>
+                </Item2>
+                <Item3 Ref="166" ControlType="DetailBand" Name="Detail8" HeightF="56.263">
+                  <Controls>
+                    <Item1 Ref="167" ControlType="XRShape" Name="shape6" Angle="180" SizeF="11.702,56.25" LocationFloat="0.878,0" ForeColor="0,0,0,0" BackColor="0,214,32,32" BorderColor="0,0,0,0" Borders="None">
+                      <Shape Ref="168" ShapeName="Rectangle" />
+                      <ExpressionBindings>
+                        <Item1 Ref="169" EventName="BeforePrint" PropertyName="BackColor" Expression="Iif([ControlLimit]==1,'#18a499' ,&#xA;Iif([ControlLimit]==2,'#fec142' , '#d36969'))" />
+                      </ExpressionBindings>
+                      <StylePriority Ref="170" UseForeColor="false" UseBackColor="false" UseBorderColor="false" UseBorders="false" />
+                    </Item1>
+                    <Item2 Ref="171" ControlType="XRLabel" Name="label19" Multiline="true" Text="label11" TextAlignment="MiddleLeft" SizeF="142.122,56.25" LocationFloat="0,0" Font="Calibri Light, 10pt" BackColor="255,222,219,211" Padding="38,2,0,0,100" BorderColor="255,222,219,211">
+                      <ExpressionBindings>
+                        <Item1 Ref="172" EventName="BeforePrint" PropertyName="Text" Expression="Iif([ControlId]==1,'Elimination' ,&#xA;Iif([ControlId]==2,'Substitution' ,&#xA;Iif([ControlId]==3,'Engineering/ Maint. Controls' ,&#xA;Iif([ControlId]==4,'Administrative Controls' ,'PPEs'))))" />
+                      </ExpressionBindings>
+                      <StylePriority Ref="173" UseFont="false" UseBackColor="false" UsePadding="false" UseBorderColor="false" UseTextAlignment="false" />
+                    </Item2>
+                    <Item3 Ref="174" ControlType="XRLabel" Name="label15" Multiline="true" Text="label11" TextAlignment="MiddleLeft" SizeF="507.308,56.25" LocationFloat="142.708,0" Font="Calibri Light, 10pt" Padding="2,2,0,0,100" BorderColor="255,235,236,237" Borders="Left, Top, Bottom">
+                      <ExpressionBindings>
+                        <Item1 Ref="175" EventName="BeforePrint" PropertyName="Text" Expression="[Description]" />
+                      </ExpressionBindings>
+                      <StylePriority Ref="176" UseFont="false" UseBorderColor="false" UseBorders="false" UseTextAlignment="false" />
+                    </Item3>
+                  </Controls>
+                </Item3>
+                <Item4 Ref="177" ControlType="GroupFooterBand" Name="GroupFooter2" HeightF="14.676" BorderColor="0,0,0,0">
+                  <Controls>
+                    <Item1 Ref="178" ControlType="XRLabel" Name="label31" Multiline="true" SizeF="100,14.665" LocationFloat="275,0" Padding="2,2,0,0,100" />
+                  </Controls>
+                  <StylePriority Ref="179" UseBorderColor="false" />
+                </Item4>
+              </Bands>
+              <ExpressionBindings>
+                <Item1 Ref="180" EventName="BeforePrint" PropertyName="Visible" Expression="Iif([RiskControls].Count()==0,false , true)" />
+              </ExpressionBindings>
+            </Item5>
+            <Item6 Ref="181" ControlType="DetailReportBand" Name="DetailReport3" Level="4" DataMember="Items.Result.RiskActivities.RiskHazards.Todolists" DataSource="#Ref-0" PageBreak="AfterBand">
+              <Bands>
+                <Item1 Ref="182" ControlType="GroupHeaderBand" Name="GroupHeader8" Level="1" HeightF="33.398">
+                  <Controls>
+                    <Item1 Ref="183" ControlType="XRLabel" Name="label30" Multiline="true" Text="Tasks Summary" TextAlignment="MiddleCenter" SizeF="650,33.398" LocationFloat="0,0" Font="Calibri, 10pt, style=Bold" BackColor="255,222,219,211" Padding="2,2,0,0,100">
+                      <StylePriority Ref="184" UseFont="false" UseBackColor="false" UseTextAlignment="false" />
+                    </Item1>
+                  </Controls>
+                </Item1>
+                <Item2 Ref="185" ControlType="GroupHeaderBand" Name="GroupHeader7" HeightF="25.065">
+                  <Controls>
+                    <Item1 Ref="186" ControlType="XRTable" Name="table6" TextAlignment="MiddleLeft" SizeF="645.931,25" LocationFloat="3.612,0" Font="Calibri Light, 10pt, style=Bold">
+                      <Rows>
+                        <Item1 Ref="187" ControlType="XRTableRow" Name="tableRow6" Weight="1">
+                          <Cells>
+                            <Item1 Ref="188" ControlType="XRTableCell" Name="tableCell9" Weight="1.3312707467277507" Multiline="true" Text="Task Details" Padding="2,2,0,0,100" />
+                            <Item2 Ref="189" ControlType="XRTableCell" Name="tableCell12" Weight="0.630850960583051" Multiline="true" Text="Priority" Padding="2,2,0,0,100" />
+                            <Item3 Ref="190" ControlType="XRTableCell" Name="tableCell10" Weight="0.630850960583051" Multiline="true" Text="Responsibility" Padding="2,2,0,0,100" />
+                            <Item4 Ref="191" ControlType="XRTableCell" Name="tableCell11" Weight="0.630850960583051" Multiline="true" Text="Status" Padding="2,2,0,0,100" />
+                          </Cells>
+                        </Item1>
+                      </Rows>
+                      <StylePriority Ref="192" UseFont="false" UseTextAlignment="false" />
+                    </Item1>
+                  </Controls>
+                </Item2>
+                <Item3 Ref="193" ControlType="DetailBand" Name="Detail5" HeightF="35.326">
+                  <Controls>
+                    <Item1 Ref="194" ControlType="XRTable" Name="table8" TextAlignment="MiddleLeft" SizeF="648.438,35.319" LocationFloat="0,0" Font="Calibri Light, 10pt">
+                      <Rows>
+                        <Item1 Ref="195" ControlType="XRTableRow" Name="tableRow8" Weight="1">
+                          <Cells>
+                            <Item1 Ref="196" ControlType="XRTableCell" Name="tableCell13" Weight="1.3312707467277507" Multiline="true" Text="Task Details" Padding="2,2,0,0,100">
+                              <ExpressionBindings>
+                                <Item1 Ref="197" EventName="BeforePrint" PropertyName="Text" Expression="[Description]" />
+                              </ExpressionBindings>
+                            </Item1>
+                            <Item2 Ref="198" ControlType="XRTableCell" Name="tableCell14" Weight="0.630850960583051" Multiline="true" Text="Priority" Padding="2,2,0,0,100">
+                              <ExpressionBindings>
+                                <Item1 Ref="199" EventName="BeforePrint" PropertyName="Text" Expression="Iif([Priority]==1, 'Low',&#xA;Iif([Priority]==2, 'Medium',&#xA;Iif([Priority]==3, 'High' ,&#xA;Iif([Priority]==4,'Urgent' ,'' ))))" />
+                              </ExpressionBindings>
+                            </Item2>
+                            <Item3 Ref="200" ControlType="XRTableCell" Name="tableCell15" Weight="0.630850960583051" Multiline="true" Padding="2,2,0,0,100" />
+                            <Item4 Ref="201" ControlType="XRTableCell" Name="tableCell16" Weight="0.630850960583051" Multiline="true" Text="Status" Padding="2,2,0,0,100">
+                              <ExpressionBindings>
+                                <Item1 Ref="202" EventName="BeforePrint" PropertyName="Text" Expression="Iif([Status]==1, 'New',&#xD;&#xA;Iif([Status]==2, 'In Progress',&#xD;&#xA;Iif([Status]==3, 'On Hold' ,&#xD;&#xA;Iif([Status]==4,'Completed',&#xD;&#xA;Iif([Status]==5,'Overdue','')))))&#xD;&#xA;" />
+                              </ExpressionBindings>
+                            </Item4>
+                          </Cells>
+                        </Item1>
+                      </Rows>
+                      <StylePriority Ref="203" UseFont="false" UseTextAlignment="false" />
+                    </Item1>
+                  </Controls>
+                </Item3>
+              </Bands>
+            </Item6>
+          </Bands>
+        </Item2>
+      </Bands>
+    </Item5>
+    <Item6 Ref="204" ControlType="BottomMarginBand" Name="BottomMargin1">
+      <Controls>
+        <Item1 Ref="205" ControlType="XRLabel" Name="label21" Multiline="true" Text="label21" TextAlignment="MiddleLeft" SizeF="72.917,23" LocationFloat="0,53.125" Font="Calibri, 9pt" Padding="2,2,0,0,100">
+          <ExpressionBindings>
+            <Item1 Ref="206" EventName="BeforePrint" PropertyName="Text" Expression="'Printed on:'" />
+          </ExpressionBindings>
+          <StylePriority Ref="207" UseFont="false" UseTextAlignment="false" />
+        </Item1>
+        <Item2 Ref="208" ControlType="XRPageInfo" Name="pageInfo2" PageInfo="DateTime" TextFormatString="{0:dd/MM/yy / HH:mm}" TextAlignment="MiddleLeft" SizeF="100,23" LocationFloat="65.892,53.125" Padding="2,2,0,0,100">
+          <StylePriority Ref="209" UseTextAlignment="false" />
+        </Item2>
+        <Item3 Ref="210" ControlType="XRPageInfo" Name="pageInfo1" TextAlignment="MiddleCenter" SizeF="125,23" LocationFloat="262.5,53.125" Font="Calibri, 9pt" Padding="2,2,0,0,100">
+          <StylePriority Ref="211" UseFont="false" UseTextAlignment="false" />
+        </Item3>
+      </Controls>
+    </Item6>
+  </Bands>
+  <ComponentStorage>
+    <Item1 Ref="0" ObjectType="DevExpress.DataAccess.ObjectBinding.ObjectDataSource,DevExpress.DataAccess.v22.1" Name="objectDataSource1" Base64="PE9iamVjdERhdGFTb3VyY2UgTmFtZT0ib2JqZWN0RGF0YVNvdXJjZTEiPjxEYXRhU291cmNlIFR5cGU9IkdSQy5XZWIuQXJlYXMuQXBwLkRhdGFTb3VyY2VzLlJpc2tEYXRhU291cmNlLCBHUkMuV2ViLk12YywgVmVyc2lvbj04LjkuMC4wLCBDdWx0dXJlPW5ldXRyYWwsIFB1YmxpY0tleVRva2VuPW51bGwiIC8+PENvbnN0cnVjdG9yIC8+PC9PYmplY3REYXRhU291cmNlPg==" />
+  </ComponentStorage>
+</XtraReportsLayoutSerializer>

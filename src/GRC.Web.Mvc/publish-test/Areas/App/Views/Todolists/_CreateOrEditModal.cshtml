@@ -1,0 +1,1250 @@
+﻿@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Features;
+@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.Todolists
+@using GRC.Web.Areas.App.Startup
+@using GRC.Web.Areas.App.Views.Shared.Components.AppTodo
+@using GRC.Web.Areas.App.Views.Shared.Components.AppComments
+@using Syncfusion.EJ2.Base
+@using Syncfusion.EJ2.DropDowns
+@model CreateOrEditTodolistViewModel
+
+
+<style>
+
+    .apextree-node-content {
+        padding: 10px;
+        text-align: center;
+        color: black;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .apextree-node-title {
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+
+    .apextree-node-detail {
+        font-size: 0.8em;
+        margin-bottom: 3px;
+    }
+
+    .apextree-progress-bar {
+        height: 6px;
+        background: #ecf0f1;
+        border-radius: 3px;
+        margin: 5px 0;
+    }
+
+    .apextree-progress-value {
+        height: 100%;
+        border-radius: 3px;
+    }
+
+    .completed {
+        background: #2ecc71;
+    }
+
+    .in-progress {
+        background: #f39c12;
+    }
+
+    .not-started {
+        background: #e74c3c;
+    }
+
+    .ribbon.ribbon-top .ribbon-target {
+    border-bottom-right-radius: 0.42rem;
+    border-bottom-left-radius: 0.42rem;
+    }
+
+
+
+
+
+
+    .modal-content2 .modal-body {
+    padding-bottom: 0;
+    }
+
+    .modal-content2 {
+    border-radius: 20px;
+    box-shadow: 0px 0px 20px 0px rgba(0, 0, 0, 0.24);
+    }
+
+    .modal-backdrop {
+    background-color: #fff !important;
+    }
+
+    .modal-backdrop.show {
+    opacity: .85 !important;
+    }
+
+    .modal-header1 {
+    background-color: #fff;
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+    text-align: center;
+    align-items: center;
+    padding: 0.2rem 1.25rem;
+    }
+
+    .modal-header1 .modal-title {
+    margin-top: 25px;
+    color: #000;
+    width: 100%;
+    text-align: center;
+    font-size: 25px;
+    }
+
+
+
+
+
+    .modal-body-wrp {
+    max-height: 446px;
+    overflow-y: auto;
+    }
+
+    :root {
+    --primary: #341F97;
+    --primary-light: #5f27cd;
+    --primary-lighter: #7d5fff;
+    --primary-lightest: #e0d2ff;
+    }
+
+    .task-title-input {
+    font-size: 1.2rem;
+    font-weight: 700;
+    border: none;
+    background: transparent;
+    padding: 0;
+    width: 100%;
+    color: var(--primary);
+    border-bottom: 1px dashed #ddd;
+    }
+
+    .task-title-input:focus {
+    outline: none;
+    box-shadow: none;
+    border-bottom: 2px solid var(--primary-lightest);
+    }
+
+    .task-title-input:placeholder-shown {
+    border-bottom: 1px dashed #ddd;
+    }
+
+    .task-description-textarea {
+    background-color: #f1f3ff;
+    border-radius: 8px;
+    padding: 1.25rem;
+    margin-bottom: 1.5rem;
+    min-height: 100px;
+    width: 100%;
+    /*         border: 2px dashed #ddd;
+    */        font-family: inherit;
+    resize: vertical;
+    }
+
+    /*  .task-description-textarea:empty {
+    border: 2px dashed #ddd;
+    } */
+
+    .task-description-textarea::placeholder {
+    color: #999;
+    }
+
+    .task-description-textarea:focus {
+    outline: none;
+    border: 2px solid var(--primary-lightest);
+    }
+
+    
+
+    .irs--flat .irs-bar {
+    background: var(--primary);
+    }
+
+    .irs--flat .irs-handle {
+    border-color: var(--primary);
+    }
+
+    .irs--flat .irs-from,
+    .irs--flat .irs-to,
+    .irs--flat .irs-single {
+    background: var(--primary);
+    }
+
+    .embossed-progress-panel {
+    background: #f5f7fa;
+    border-radius: 8px;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.1), 0 1px 0 rgba(255,255,255,0.8);
+    border: 1px solid rgba(0,0,0,0.05);
+    padding: 12px 20px;
+    margin: 15px 0;
+    }
+
+    .progress-bar-embossed {
+    height: 12px;
+    background: #e0e0e0;
+    border-radius: 6px;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.2);
+    overflow: hidden;
+    }
+
+    .progress-fill {
+    height: 100%;
+    background: linear-gradient(to right, #5c6bc0, #341F97);
+    border-radius: 6px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.4);
+    transition: width 0.3s ease;
+    }
+
+    .progress-percentage {
+    font-size: 16px;
+    font-weight: 700;
+    color: #341F97;
+    background: white;
+    padding: 2px 10px;
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+</style>
+
+
+
+<script src="https://code.jquery.com/ui/1.13.1/jquery-ui.js"></script>
+
+<input type="hidden" id="subTCount" value="@(Model.Todolist.Children ==null ? 0 :Model.Todolist.Children.Count())" />
+
+<div class="modal-header">
+    <div class="ribbon ribbon-top">
+        @if(Model.IsEditMode && Model.Todolist.DueDate.HasValue && Model.Todolist.Status!=4)
+        {
+            @if ((Model.Todolist.DueDate.Value.Date - DateTime.Today).Days == 0)
+            {
+                <div class="ribbon-target" style="top: -2px;right: 99px;">
+                    <span class="ribbon-inner bg-warning"></span>
+                    Due Today
+                </div>
+            }
+            else if ((Model.Todolist.DueDate.Value.Date - DateTime.Today).Days > 0)
+            {
+                <div class="ribbon-target" style="top: -2px;right: 99px;">
+                    <span class="ribbon-inner bg-success"></span>
+                    @($"{(Model.Todolist.DueDate.Value.Date - DateTime.Today).Days} days left")
+                </div>
+            }
+            else if ((Model.Todolist.DueDate.Value.Date - DateTime.Today).Days < 0)
+            {
+                <div class="ribbon-target" style="top: -2px;right: 99px;">
+                    <span class="ribbon-inner bg-danger"></span>
+                    @($"{Math.Abs((Model.Todolist.DueDate.Value.Date - DateTime.Today).Days)} days overdue")
+                </div>
+            }
+
+        }
+        else if (Model.IsEditMode && Model.Todolist.Status==4)
+        {
+            <div class="ribbon-target" style="top: -2px;right: 99px;">
+
+                <span class="ribbon-inner bg-success"></span>
+                Completed
+            </div>
+        }
+    </div>
+    <h2 class="modal-title">
+        @*   @if (@Model.Todolist.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Incident)
+        {
+            <span><b>@Html.Raw(L("IncidentInvestigation"))</b></span>
+        }
+        else if (@Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.KeyResult)
+        {
+            <span><b>@Html.Raw(L("TaskTracker"))</b></span>
+        }
+        else
+        {
+            <span><b>@Html.Raw(L("ActionPlanTracker"))</b></span>
+        } *@
+        <span><img src="~/Images/checklist.png" width="35px" class="mr-2" /><b style="color: #341F97;">@Html.Raw(L("TaskTracker"))</b></span>
+    </h2>
+
+    @if (Model.IsEditMode && @Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document)
+    {
+        <div class="embossed-progress-panel ml-3" style="margin: 18px 0; padding: 0px 20px; background: #f5f7fa; border-radius: 8px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.1), 0 1px 0 rgba(255,255,255,0.8); border: 1px solid rgba(0,0,0,0.05);">
+            <div style=" justify-content: space-between; align-items: center;">
+                <span style="color: #909197;">@L("Progresstask")</span>
+                <span class="progress-percentage ml-2" style="font-size: 16px; font-weight: 700; color: #341F97; background: white; padding: 2px 10px; border-radius: 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.1);">
+                    @(Model.IsEditMode ? Model.Todolist.Progress : 0)%
+                </span>
+            </div>
+
+        </div>
+        <script>
+            $(".js-range-slider").ionRangeSlider({
+            type: "single",
+            min: 0,
+            max: 100,
+            from: @Model.Todolist.Progress,
+            grid: true,
+            step:1,
+            // hide_min_max: true,
+            //  hide_from_to: true,
+            skin: "flat",
+
+            onFinish: function (data) {
+            $('.progress-percentage').text(data.from + '% ');
+            $('#Progress').val(data.from);
+
+            }
+            });
+        </script>
+
+        @* 
+        <div id="gaugeArea" style="margin-top:20px;display: inline-block;"></div>
+        <div id="slider" style="-webkit-box-sizing: border-box;-moz-box-sizing: border-box;box-sizing: border-box;margin-top: 107px;zoom: 1;display: inline-block;height: 23px; margin: 100px -17px 0px -139px;width: 233px;height: 9px;">
+
+        </div>
+
+        <script type="module">
+            import * as GaugeChart from 'https://unpkg.com/gauge-chart@next/dist/bundle.mjs'
+            let gauge;
+            let element = document.querySelector('#gaugeArea')
+
+            // Properties of the gauge
+            let gaugeOptions = {
+            hasNeedle: true,
+            needleColor: 'black',
+            needleUpdateSpeed: 2000,
+            // arcPadding: 6,
+            // arcPaddingColor: '#f7f9fa',
+            arcColors: ['rgb(255,84,84)','rgb(239,214,19)','rgb(61,204,91)'],
+            arcDelimiters: ['33','66'],
+            rangeLabel: ['0%','100%'],
+            centralLabel: '@Model.Todolist.Progress%',
+            arcOverEffect:true,
+            rangeLabelFontSize: 12,
+
+                    }
+
+            // Drawing and updating the chart
+            gauge = GaugeChart.gaugeChart(element, 150, gaugeOptions)
+            gauge.updateNeedle(@Model.Todolist.Progress);
+            $("#slider").slider({
+            value: @Model.Todolist.Progress,
+            min: 0,
+            max:100
+            });
+
+            $("#slider").on( "slidestop", function( event, ui ) {
+            debugger
+            gauge.removeGauge();
+            let gaugeOptions1 = {
+            hasNeedle: true,
+            needleColor: 'black',
+            needleUpdateSpeed: 2000,
+            // arcPadding: 6,
+            // arcPaddingColor: '#f7f9fa',
+            arcColors: ['rgb(255,84,84)','rgb(239,214,19)','rgb(61,204,91)'],
+            arcDelimiters: ['33','66'],
+            rangeLabel: ['0%','100%'],
+            centralLabel: ui.value.toString().replace(/%22/g, '"') + "%",
+            arcOverEffect:true,
+            rangeLabelFontSize: 12,
+
+                   }
+            gauge = GaugeChart.gaugeChart(element, 150, gaugeOptions1);
+            // var option=    document.getElementById('input-centralLabel');
+            //   const optionVal = ui.value.replace(/%22/g, '"')
+            gauge.updateNeedle(ui.value);
+            $("#Progress").val(ui.value).trigger("change")
+            });
+
+        </script> *@
+
+    }
+
+    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">x</button>
+    <div class="panel-toolbar mt-1">
+        <button id="toggle_fullscreen" class="btn btn-panel bg-transparent fs-xl w-auto h-auto rounded-0 waves-effect waves-themed" data-action="panel-fullscreen" data-toggle="tooltip" data-original-title="Fullscreen"><i class="fal fa-expand"></i></button>
+    </div>
+</div>
+@* <img src="~/Images/3d-stopwatch.png" id="timekeeper-trigger" alt="Description" class="modal-image" style=".modal-image:hover {
+            transform: scale(1.1);
+        };.modal-image {transition: transform 0.2s;cursor: pointer;position: absolute;top: 10px;right: 10px;width: 50px;height: auto;
+};width: 30px;height: auto;position: absolute;top: 4px;right: 233px;"> *@
+<div class="modal-body" id="AuditReportScroll">
+    <ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#Home" role="tab" aria-selected="true">@L("Home")</a></li>
+        @if (Model.IsEditMode && (@Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document))
+        {
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#ActionPlan" role="tab" aria-selected="false">@L("ActionPlan") <span class="badge1 border ml-2" id="taskscounts">0</span></a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#TaskList" role="tab" aria-selected="false">@L("TaskList")</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#Comments" role="tab" aria-selected="false">@L("Comments")</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#DocumentVault" role="tab" aria-selected="false">@L("DocumentVault")</a></li>
+
+            <li class="nav-item" id="weightli" @(Model.Todolist.Children.Count() == 0 ? "style=display:none" : "")><a class="nav-link" data-toggle="tab" href="#Weight" role="tab" aria-selected="false">@L("SubtaskWeightManagement")</a></li>
+            <li class="nav-item" id="treeview" @(Model.Todolist.Children.Count() == 0 ? "style=display:none" : "")><a class="nav-link" data-toggle="tab" href="#Tree" role="tab" aria-selected="false">@L("DependencyDiagram")</a></li>
+            <li class="nav-item" id="timer" @(Model.Todolist.Children.Count() == 0 ? "style=display:none" : "")><a class="nav-link" data-toggle="tab" href="#Timer" role="tab" aria-selected="false"><img width="20px" src="~/Images/stopwatch.png"/></a></li>
+
+        }
+
+    </ul>
+    <div class="tab-content p-3">
+        <div class="tab-pane fade active show" id="Home" role="tabpanel">
+            @if (@Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document && @Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.Incident)
+            {
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div id="panel-1" class="">
+
+                            <div class="panel-container show">
+                                <div class="panel-content">
+                                    <form id="TodolistInformationsForm" name="TodolistInformationsForm" role="form" novalidate class="form-validation" enctype="multipart/form-data" method="post" action="~/App/AgendaTasks/AddTasks">
+
+                                        @if (Model.IsEditMode)
+                                        {
+                                            <input type="hidden" name="Id" id="Id" value="@Model.Todolist.Id" />
+                                            <input type="hidden" name="Progress" id="Progress" value="@Model.Todolist.Progress" />
+                                            <input type="hidden" name="Favorite" id="Favorite" value="@(Model.Todolist.Favorite ? "true" : "false")" />
+
+                                            <input type="hidden" name="OldProgress" id="OldProgress" value="@Model.Todolist.Progress" />
+                                            <input type="hidden" name="Weightage" id="Weightage" value="@Model.Todolist.Weightage" />
+                                            <input type="hidden" name="WeightagePercentage" id="WeightagePercentage" value="@Model.Todolist.WeightagePercentage" />
+
+                                        }
+                                        <input type="hidden" name="ParentId" value="@Model.Todolist.ParentId" />
+                                        <input type="hidden" id="IsEditMode" value="@(Model.IsEditMode ? "true" : "false")" />
+
+                                        <input type="hidden" id="MasterRecordId" name="MasterRecordId" value="@((Model.Todolist.MasterRecordId==0||Model.Todolist.MasterRecordId==null) ? Model.Todolist.Id: Model.Todolist.MasterRecordId)" />
+                                        <input type="hidden" id="ModuleId" value="@(Model.Todolist.ModuleId==0 ? 10 : Model.Todolist.ModuleId)" name="ModuleId" />
+                                        <div class="panel-content">
+                                            @if (Model.IsEditMode && Model.Todolist.Children.Count() == 0 && @Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document)
+                                            {
+                                                <div class="">
+
+                                                    <input type="text" class="js-range-slider" name="progress" value="@Model.Todolist.Progress" />
+                                                </div>
+                                            }
+
+
+                                            <div class="form-row">
+
+                                                <div class="col-md-12 mb-3">
+                                                    @*                                                     <label for="Todolist_Title">@(Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.KeyResult ? @L("TaskTitle") : @L("ActionPlanTitle"))*</label>
+ *@                                                    <input class="form-control task-title-input" id="Todolist_Title" placeholder="Enter task title here..." value="@Model.Todolist.Title" type="text" name="title" required maxlength="80" />
+                                                    <div class="valid-feedback">
+                                                        @L("Looksgood")
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            @if (Model.IsEditMode || (!Model.IsEditMode && Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.Task))
+                                            {
+
+                                                <div class="form-row">
+
+                                                    <div class="col-md-12">
+                                                        @*                                                 <label class="form-label" for="ManagementReview_MeetingType">@(Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.KeyResult ? @L("Description") : @L("ActionPlanDescription"))</label>
+ *@                                                <textarea placeholder="@(Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.KeyResult ? @L("Description") : @L("ActionPlanDescription"))" rows="3" class="form-control task-description-textarea" id="AgendaTask_TaskDetail" value="@Model.Todolist.Description" type="text" name="description">@Model.Todolist.Description</textarea>
+
+
+                                                    </div>
+                                                </div>
+                                                <div class="form-row detail-card">
+
+                                                    <div class="col-md-12 mb-3">
+                                                        <label class="form-label" for="ManagementReview_StartTime">@L("AssignedTo")</label>
+                                                        <div id="dropdownTree"></div>
+                                                        <ejs-dropdowntree showCheckBox="true" select="AssigneeNodeChecked" id="assigned" name="assigned[]" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                                        itemTemplate="${conditionalTemplate(data)}"
+                                                        valueTemplate="${valueTemplate(data)}">
+                                                            <e-dropdowntree-treeSettings autoCheck="true"></e-dropdowntree-treeSettings>
+                                                            <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.TodolistUserList" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selected="selected" selectable="selectable"></e-dropdowntree-fields>
+                                                        </ejs-dropdowntree>
+
+
+                                                    </div>
+
+                                                </div>
+
+                                                <div class="form-row detail-card">
+                                                    <div class="col-md-4 mb-3">
+                                                        <label class="" for="ManagementReview_Department">@L("DueDate")<span class="text-danger">*</span></label>
+                                                        <div class="input-group">
+                                                            <div class="input-group-prepend">
+                                                                <span class="input-group-text fs-xl">
+                                                                    <i class="fal fa-calendar"></i>
+                                                                </span>
+                                                            </div>
+                                                            <input class="form-control m-input date-picker" id="AgendaTask_TargetDate" required type="text" name="dueDate" value="@(Model.Todolist.DueDate != null ? Model.Todolist.DueDate.Value.ToString() : "")" />
+
+                                                        </div>
+
+                                                        @*, @required = "required",@disabled = @Model.IsEditMode ? "disabled" : ""*@
+                                                        <div class="invalid-feedback">
+                                                            @L("PleaseprovideaDepartment")
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-4 mb-3">
+                                                        <label class="" for="ManagementReview_StartTime">@L("Status")</label>
+                                                        @Html.DropDownList("status", new SelectList(Model.TaskStatus, "Value", "Text", (Model.IsEditMode ? Model.Todolist.Status.ToString() : "")), new { @class = "form-control status-input", @required = "required" })
+
+
+
+                                                    </div>
+                                                    <div class="col-md-4 mb-3">
+                                                        <label class="" for="ManagementReview_MeetingLocation">@L("Priority")</label>
+                                                        @Html.DropDownList("priority", new SelectList(Model.TaskPriority, "Value", "Text", (Model.IsEditMode ? Model.Todolist.Priority.ToString() : "")), new { @class = "form-control priority-input", @required = "required" })
+
+
+                                                    </div>
+
+                                                </div>
+
+
+                                            }
+                                        </div>
+
+
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+
+
+            }
+            else if (@Model.Todolist.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document)
+            {
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div id="panel-1" class="">
+
+                            <div class="panel-container show">
+                                <div class="panel-content">
+                                    <form id="TodolistInformationsForm" name="TodolistInformationsForm" role="form" novalidate class="form-validation" enctype="multipart/form-data" method="post" action="~/App/AgendaTasks/AddTasks">
+
+                                        @if (Model.IsEditMode)
+                                        {
+                                            <input type="hidden" name="Id" id="Id" value="@Model.Todolist.Id" />
+
+                                        }
+                                        <input type="hidden" name="ParentId" value="@Model.Todolist.ParentId" />
+
+                                        <input type="hidden" name="MasterRecordId" value="@Model.Todolist.MasterRecordId" />
+                                        <input type="hidden" id="ModuleId" value="@Model.Todolist.ModuleId" name="ModuleId" />
+                                        <div class="panel-content">
+                                            <div class="form-row">
+
+                                                <div class="col-md-12 mb-3">
+                                                    @*                                                     <label for="Todolist_Title">@(Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.KeyResult ? @L("TaskTitle") : @L("ActionPlanTitle"))*</label>
+ *@                                                    <input class="form-control task-title-input" id="Todolist_Title" placeholder="Enter task title here..." value="@Model.Todolist.Title" type="text" name="title" required maxlength="80" />
+                                                    <div class="valid-feedback">
+                                                        @L("Looksgood")
+                                                    </div>
+                                                </div>
+                                            </div>
+
+
+
+                                            <div class="form-row">
+
+                                                <div class="col-md-12">
+                                                    @*                                                 <label class="form-label" for="ManagementReview_MeetingType">@(Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.KeyResult ? @L("Description") : @L("ActionPlanDescription"))</label>
+ *@                                                <textarea placeholder="@(Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.KeyResult ? @L("Description") : @L("ActionPlanDescription"))" rows="3" class="form-control task-description-textarea" id="AgendaTask_TaskDetail" value="@Model.Todolist.Description" type="text" name="description">@Model.Todolist.Description</textarea>
+
+
+                                                </div>
+                                            </div>
+
+
+                                            <input type="hidden" id="status" name="status" value="@Model.Todolist.Status" />
+                                            <input type="hidden" id="oldStatus" value="@Model.Todolist.Status" />
+
+                                            @*                                     <input type="hidden" name="assignedTo" id="assignedTo" value="@Model.Todolist.AssignedTo" />
+ *@                                    <div class="form-row">
+                                                <div class="col-md-6 mb-3">
+                                                    <a asp-controller="ProjectFiles" asp-action="ViewFile" asp-route-id="@Model.Todolist.MasterRecordId" target="_blank">
+                                                        <img height="50px" src="~/Images/view.gif" alt="">
+                                                    </a>
+                                                </div>
+                                            </div>
+                                            <div class="row mb-3">
+                                                <div class="col-md-12 mb-3">
+                                                    <div class="custom-control custom-checkbox">
+
+                                                        <input type="checkbox" class="custom-control-input" id="isCompleted" name="isCompleted" value="true" @Html.Raw(Model.Todolist.Status == 4 ? "checked=\"checked\"" : "")>
+                                                        <label class="custom-control-label" for="isCompleted">@L("Consent")</label>
+                                                    </div>
+                                                </div>
+
+                                            </div>
+                                            <div class="row mb-3">
+                                                <div class="col-md-12">
+                                            <div class="panel-tag">
+                                                        @L("Inordertosubmittheacknowledgementyourfeedbackismandatoryandwillhelpusimprovethisdocumentforallusers")
+                                                    </div>
+                                             </div>
+                                            </div>
+                                            <div class="row row-backgroud mb-3">
+                                                <div class="col-md-4">
+                                                    <label class="form-label">How clear and well-organized is this document?</label>
+                                                    @Html.DropDownList("usability", new SelectList(Model.UsabilityList, "Value", "Text", (Model.IsEditMode ? Model.Todolist.Usability.ToString() : "")), new { @class = "form-control", @required = "required" })
+
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <label class="form-label">How easy is this document to implement in your work?</label>
+                                                    @Html.DropDownList("practicality", new SelectList(Model.PracticalityList, "Value", "Text", (Model.IsEditMode ? Model.Todolist.Practicality.ToString() : "")), new { @class = "form-control", @required = "required" })
+
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <label class="form-label">How relevant is this document to you daily tasks or role?</label>
+                                                    @Html.DropDownList("purpose", new SelectList(Model.PurposeList, "Value", "Text", (Model.IsEditMode ? Model.Todolist.Purpose.ToString() : "")), new { @class = "form-control", @required = "required" })
+
+                                                </div>
+                                            </div>
+                                           
+
+
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            }
+            else
+            {
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div id="panel-1" class="">
+
+                            <div class="panel-container show">
+                                <div class="panel-content">
+                                    <form id="TodolistInformationsForm" name="TodolistInformationsForm" role="form" novalidate class="form-validation" enctype="multipart/form-data" method="post" action="~/App/AgendaTasks/AddTasks">
+
+                                        @if (Model.IsEditMode)
+                                        {
+                                            <input type="hidden" name="Id" id="Id" value="@Model.Todolist.Id" />
+                                            <input type="hidden" name="Progress" id="Progress" value="@Model.Todolist.Progress" />
+                                            <input type="hidden" name="Favorite" id="Favorite" value="@(Model.Todolist.Favorite ? "true" : "false")" />
+
+                                            <input type="hidden" name="OldProgress" id="OldProgress" value="@Model.Todolist.Progress" />
+
+                                        }
+                                        <input type="hidden" name="ParentId" value="@Model.Todolist.ParentId" />
+                                        <input type="hidden" id="IsEditMode" value="@(Model.IsEditMode ? "true" : "false")" />
+
+                                        <input type="hidden" id="MasterRecordId" name="MasterRecordId" value="@((Model.Todolist.MasterRecordId==0||Model.Todolist.MasterRecordId==null) ? Model.Todolist.Id: Model.Todolist.MasterRecordId)" />
+                                        <input type="hidden" id="ModuleId" value="@(Model.Todolist.ModuleId==0 ? 10 : Model.Todolist.ModuleId)" name="ModuleId" />
+                                        <div class="panel-content">
+                                            @if (Model.IsEditMode && (Model.Todolist.Children !=null && Model.Todolist.Children.Count() == 0) && @Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document)
+                                            {
+                                                <div class="">
+
+                                                    <input type="text" class="js-range-slider" name="progress" value="@Model.Todolist.Progress" />
+                                                </div>
+                                            }
+                                            <div class="form-row">
+
+                                                <div class="col-md-12 mb-3">
+                                                    @*                                                     <label for="Todolist_Title">@(Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.KeyResult ? @L("TaskTitle") : @L("ActionPlanTitle"))*</label>
+ *@                                                    <input class="form-control task-title-input" id="Todolist_Title" placeholder="Enter task title here..." value="@Model.Todolist.Title" type="text" name="title" required maxlength="80" />
+                                                    <div class="valid-feedback">
+                                                        @L("Looksgood")
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            @if (Model.IsEditMode || (!Model.IsEditMode && Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.Task))
+                                            {
+
+                                                <div class="form-row">
+
+                                                    <div class="col-md-12">
+                                                        @*                                                 <label class="form-label" for="ManagementReview_MeetingType">@(Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.KeyResult ? @L("Description") : @L("ActionPlanDescription"))</label>
+ *@                                                <textarea placeholder="@(Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.KeyResult ? @L("Description") : @L("ActionPlanDescription"))" rows="3" class="form-control task-description-textarea" id="AgendaTask_TaskDetail" value="@Model.Todolist.Description" type="text" name="description">@Model.Todolist.Description</textarea>
+
+
+                                                    </div>
+                                                </div>
+                                                <div class="form-row detail-card">
+
+                                                    <div class="col-md-12 mb-3">
+                                                        <label class="form-label" for="ManagementReview_StartTime">@L("AssignedTo")</label>
+                                                        <div id="dropdownTree"></div>
+                                                        <ejs-dropdowntree showCheckBox="true" select="AssigneeNodeChecked" id="assigned" name="assigned[]" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                                        itemTemplate="${conditionalTemplate(data)}"
+                                                        valueTemplate="${valueTemplate(data)}">
+                                                            <e-dropdowntree-treeSettings autoCheck="true"></e-dropdowntree-treeSettings>
+                                                            <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.TodolistUserList" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selected="selected" selectable="selectable"></e-dropdowntree-fields>
+                                                        </ejs-dropdowntree>
+
+
+                                                    </div>
+
+                                                </div>
+
+                                                <div class="form-row detail-card">
+                                                    <div class="col-md-4 mb-3">
+                                                        <label class="form-label" for="ManagementReview_Department">@L("DueDate")<span class="text-danger">*</span></label>
+                                                        <div class="input-group">
+                                                            <div class="input-group-prepend">
+                                                                <span class="input-group-text fs-xl">
+                                                                    <i class="fal fa-calendar"></i>
+                                                                </span>
+                                                            </div>
+                                                            <input class="form-control m-input date-picker" id="AgendaTask_TargetDate" required type="text" name="dueDate" value="@(Model.Todolist.DueDate != null ? Model.Todolist.DueDate.Value.ToString() : "")" />
+
+                                                        </div>
+
+                                                        @*, @required = "required",@disabled = @Model.IsEditMode ? "disabled" : ""*@
+                                                        <div class="invalid-feedback">
+                                                            @L("PleaseprovideaDepartment")
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-4 mb-3">
+                                                        <label class="form-label" for="ManagementReview_StartTime">@L("Status")</label>
+                                                        @Html.DropDownList("status", new SelectList(Model.TaskStatus, "Value", "Text", (Model.IsEditMode ? Model.Todolist.Status.ToString() : "")), new { @class = "form-control status-input", @required = "required" })
+
+
+
+                                                    </div>
+                                                    <div class="col-md-4 mb-3">
+                                                        <label class="form-label" for="ManagementReview_MeetingLocation">@L("Priority")</label>
+                                                        @Html.DropDownList("priority", new SelectList(Model.TaskPriority, "Value", "Text", (Model.IsEditMode ? Model.Todolist.Priority.ToString() : "")), new { @class = "form-control priority-input", @required = "required" })
+
+
+                                                    </div>
+
+                                                </div>
+
+
+                                            }
+                                        </div>
+
+
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            }
+
+
+        </div>
+        @if (Model.IsEditMode && (@Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document))
+        {
+            <div class="tab-pane fade" id="ActionPlan" role="tabpanel">
+                <div class="form-group detail-card">
+                    @*<label class="form-label" for="drop-w-action-left">Button from right</label>*@
+                    <div class="input-group">
+                        <input type="text" class="form-control" aria-label="Text input with segmented dropdown button" id="TodoTitle">
+                        <div class="input-group-append">
+                            <button id="@Model.Todolist.Id" type="button" class="btn btn-secondary waves-effect waves-themed addKR">@L("AddtoMyTodolist")</button>
+
+
+                        </div>
+                    </div>
+                </div>
+                @if (IsFeatureEnabled(AppFeatures.AIFeature))
+                {
+                    <div id="@Model.Todolist.Title" data-id="@Model.Todolist.Id" class="btn btn-sm  btn-pills waves-effect waves-themed AIbutton">
+                        <span><img height="50px" src="~/Images/robot2.gif" /></span> <b><u>@L("AskZaki")</u></b>
+                    </div>
+                }
+                <div id="taskManagement">
+                    @await Component.InvokeAsync(typeof(AppTodoViewComponent), new { TaskId = Model.Todolist.Id, ModuleId = Model.Todolist.ModuleId })
+
+                </div>
+            </div>
+            <div class="tab-pane fade" id="TaskList" role="tabpanel">
+                <table id="SubTasklistsTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100">
+                    <thead>
+                        <tr>
+                            <th>@L("TaskTitle")</th>
+                            <th>@L("TaskDescription")</th>
+
+                            <th>@L("DueDate")</th>
+
+                            <th>@L("Status")</th>
+                            <th>@L("Priority")</th>
+
+                            <th>@L("AssignedTo")</th>
+                            <th>@L("Progress")</th>
+
+                            @*  <th>@L("Actions")</th> *@
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+            <div class="tab-pane fade" id="Comments" role="tabpanel">
+                @await Component.InvokeAsync(typeof(AppCommentsViewComponent), new { MasterRecordId = ((@Model.Todolist.MasterRecordId == 0 || @Model.Todolist.MasterRecordId == null) ? @Model.Todolist.Id : @Model.Todolist.MasterRecordId), ModuleId = Model.Todolist.ModuleId ,DocController=(long)-1})
+            </div>
+            <div class="tab-pane fade" id="DocumentVault" role="tabpanel">
+                <table id="Attachement" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl">
+                    <thead>
+                        <tr>
+                            <th>@L("FileName")</th>
+                            <th>@L("Action")</th>
+
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+            <div class="tab-pane fade" id="Timer" role="tabpanel">
+                <div id="TimerHistoryList">
+                </div>
+            </div>
+            <div class="tab-pane fade" id="Weight" role="tabpanel">
+                <div id="SubTaskList">
+                <div class="container">
+
+
+                    <div class="task-info">
+                        <div class="task-title">@Model.Todolist.Title</div>
+                        <div class="task-description">@Model.Todolist.Description</div>
+                    </div>
+
+                   @*  <div class="instructions">
+                        <p>Set importance multipliers for each subtask. The system will automatically calculate weights totaling 100%.</p>
+                    </div> *@
+
+                    <div class="subtasks-container">
+                        <h2>Subtasks</h2>
+
+                        <ul class="subtask-list">
+                                @if(Model.Todolist.Children != null && Model.Todolist.Children.Count() > 0)
+                                {
+                            @foreach(var itm in Model.Todolist.Children)
+                            {
+
+                                <li class="subtask-item">
+                                    <div class="subtask-details">
+                                        <div class="subtask-title">@itm.Description</div>
+                                        @if(itm.TodoAssignees.Count == 1 && itm.TodoAssignees.Any(c => c.UserId == itm.CreatorUserId))
+                                        {
+                                            <div class="subtask-assignee"><span class="badge self"></span> Self (To-do)</div>
+                                        }
+                                        else
+                                        {
+                                            string commaSeparatedNames = string.Join(", ", itm.TodoAssignees.Select(ta => ta.UserFk?.FullName));
+
+                                        <div class="subtask-assignee"><span class="badge others"></span> Assigned to @commaSeparatedNames</div>
+
+                                        }
+                                    </div>
+                                <div class="weight-controls">
+                                    <div class="multiplier-buttons">
+                                                <button data-id="@itm.Id" @(itm.IsCompleted ? "disabled" : "") class="multiplier-btn @(itm.Weightage == 1 ? "active" : "" )" data-value="1">1x</button>
+                                                <button data-id="@itm.Id" @(itm.IsCompleted ? "disabled" : "") class="multiplier-btn @(itm.Weightage == 2 ? "active" : "" )" data-value="2">2x</button>
+                                                <button data-id="@itm.Id" @(itm.IsCompleted ? "disabled" : "") class="multiplier-btn @(itm.Weightage == 3 ? "active" : "")" data-value="3">3x</button>
+                                                <button data-id="@itm.Id" @(itm.IsCompleted ? "disabled" : "") class="multiplier-btn @(itm.Weightage == 4 ? "active" : "")" data-value="4">4x</button>
+                                    </div>
+                                            <span data-id="@itm.Id" class="weight-value">0%</span>
+                                </div>
+                            </li>
+                            }
+                          }
+                        </ul>
+
+                        <div class="total-weight">
+                            <span>Total Weight:</span>
+                            <span class="total-weight-value success">100%</span>
+                        </div>
+                    </div>
+
+                    <div class="progress-container">
+                        <div class="progress-header">
+                            <span>Overall Progress</span>
+                            <span>0%</span>
+                        </div>
+                        <div class="progress-bar1">
+                            <div class="progress-fill" style="width: 0%;"></div>
+                        </div>
+                        <div class="progress-explanation">
+                            Progress updates automatically based on completed subtasks in the main task view.
+                            This percentage reflects the weighted completion of all subtasks.
+                        </div>
+                    </div>
+
+            </div>
+              @if(Model.Todolist.Children!=null)
+              {
+                  <script>
+                                        var multiplierBtns = document.querySelectorAll('.multiplier-btn');
+                        var weightValues = document.querySelectorAll('.weight-value');
+                        var totalWeightValue = document.querySelector('.total-weight-value');
+                        var progressFill = document.querySelector('.progress-fill');
+                        var progressPercent = document.querySelector('.progress-header span:last-child');
+
+                        // Initialize multiplier buttons
+                        multiplierBtns.forEach(btn => {
+                            btn.addEventListener('click', function () {
+                                // Remove active class from all buttons in this group
+                                const parent = this.parentElement;
+                                parent.querySelectorAll('.multiplier-btn').forEach(b => {
+                                    b.classList.remove('active');
+                                });
+
+                                // Add active class to clicked button
+                                this.classList.add('active');
+                                debugger
+                                const buttonId = this.dataset.id; // Gets the button's ID
+                            const buttonValue = this.dataset.value; // Gets the data-value attribut
+
+                                         abp.event.trigger('app.UpdateWeightage', { id: buttonId, weightage: buttonValue });
+
+                                debugger
+                                // Recalculate weights
+                                calculateWeights();
+                            });
+                        });
+
+                        // Calculate weights based on multipliers
+                        function calculateWeights() {
+                            const subtaskItems = document.querySelectorAll('.subtask-item');
+                            let totalMultipliers = 0;
+                                                                debugger
+
+                            // Calculate total of all multipliers
+                            subtaskItems.forEach(item => {
+                                const activeBtn = item.querySelector('.multiplier-btn.active');
+                                const multiplier = parseInt(activeBtn.dataset.value);
+                                totalMultipliers += multiplier;
+                            });
+
+                                let jsonData = [];
+
+                            // Calculate and display weights
+                            subtaskItems.forEach((item, index) => {
+                                const activeBtn = item.querySelector('.multiplier-btn.active');
+                                const multiplier = parseInt(activeBtn.dataset.value);
+                                 const id = activeBtn.dataset.id;
+                               const weight = (multiplier / totalMultipliers) * 100;
+                                const roundedWeight = Math.round(weight * 10) / 10; // Round to 1 decimal
+
+                                weightValues[index].textContent = roundedWeight + '%';
+
+                           @*   jsonData.push({
+                                    id: id,
+                                    Weightage: multiplier,
+                                    WeightageProgress: roundedWeight
+                            }); *@
+
+                            });
+
+@*                             abp.event.trigger('app.UpdateWeightage', jsonData);
+ *@                                                        // Verify total is 100%
+                            verifyTotalWeight();
+                        }
+
+                        // Verify total weight is 100% (with rounding accounted for)
+                        function verifyTotalWeight() {
+                            const subtaskItems = document.querySelectorAll('.subtask-item');
+                            let total = 0;
+
+                            subtaskItems.forEach((item, index) => {
+                                const weightText = weightValues[index].textContent;
+                                const weight = parseFloat(weightText);
+                                total += weight;
+                            });
+
+                            // Round to account for floating point precision
+                            total = Math.round(total * 10) / 10;
+                            totalWeightValue.textContent = total + '%';
+
+                            if (total === 100) {
+                                totalWeightValue.classList.remove('error');
+                                totalWeightValue.classList.add('success');
+                            } else {
+                                totalWeightValue.classList.remove('success');
+                                totalWeightValue.classList.add('error');
+                            }
+                        }
+                        debugger
+                        // Initialize with default weights
+                        calculateWeights();
+
+                        // Progress tracking explanation:
+                        // In a real implementation, this would connect to your backend
+                        // to get the actual completion status of subtasks.
+                        // The progress would be calculated as:
+                        // (Sum of weights of completed subtasks) / (Total weight)
+
+                        // Example: Simulate progress update from backend
+                        // This would come from your actual task completion data
+                        function updateProgress(completedPercent) {
+                            progressFill.style.width = completedPercent + '%';
+                            progressPercent.textContent = completedPercent + '%';
+                        }
+
+                        // Initialize with 0% progress
+                        updateProgress(0);
+
+                        // Example: Simulate progress update after 2 seconds
+                        // In real usage, this would come from your backend
+                        // when subtasks are marked complete in the main interface
+                        setTimeout(() => updateProgress(35), 2000);
+
+                    </script>
+              }
+           
+          </div>
+            </div>
+            <div class="tab-pane fade" id="Tree" role="tabpanel">
+                <div id="toolbar">
+                    <button id="layoutTop">&uarr;</button>
+                    <button id="layoutBottom">&darr;</button>
+                    <button id="layoutLeft">&larr;</button>
+                    <button id="layoutRight">&rarr;</button>
+                </div>
+                <div id="chart">
+                </div>
+            </div>
+        }
+    </div>
+</div>
+@if (!Model.Todolist.IsCompleted || (Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document && Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.Incident))
+{
+    <div class="modal-footer">
+        @if (Model.IsEditMode && !Model.Todolist.IsCompleted && (Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.Document && Model.Todolist.ModuleId != (int)GRC.Status.ModuleStatusNames.ChatModuleName.Incident))
+        {
+@*         <p><i class="fas fa-bell mr-2"></i> Please dont forget to update the progress   </p>
+ *@}
+    <button type="button" class="btn btn-sm btn-secondary close-button" data-dismiss="modal">@L("Cancel")</button>
+    <button type="button" class="btn btn-sm btn-success save-button"><i class="fa fa-save"></i> <span>@L("Save")</span></button>
+</div>
+}
+ @{
+    var MasterRecordId=((Model.Todolist.MasterRecordId==0 || Model.Todolist.MasterRecordId==null) ? Model.Todolist.Id: Model.Todolist.MasterRecordId);
+    var ModuleId =(Model.Todolist.ModuleId==0 ? 10 : Model.Todolist.ModuleId);
+    }   
+    <script type="text/javascript">
+    var _todoAssigneesService = abp.services.app.todoAssignees;
+
+    var data = @Html.Raw(Json.Serialize(Model.TodolistUserList));
+
+   
+        debugger;
+    // var dropdownTree = new ej.dropdowns.DropDownTree({
+    //     fields: {
+    //         dataSource: data,
+    //         value: 'id',
+    //         parentValue:"parentId",
+    //         text: 'fullname',
+    //         hasChildren:"hasTeam",
+    //         expanded:"expanded",
+    //         selectable:"selectable",
+    //         selected:"selected",
+    //         iconCss:"icon" ,
+    //         imageURL:"/Profile/GetProfilePictureByUser?userId=${userId}",
+    //         headerTemplate: function () { return '<div class="head">Employee List</div>'; },
+    //         itemTemplate: function (data) { return conditionalTemplate(data); },
+    //         valueTemplate: function (data) { return valueTemplate(data); }
+    //     },
+    //     placeholder: 'Select Please',
+    //     popupHeight: '350px',
+    //     width:"100%",
+    //     showCheckBox: true, // Ensures multi-select functionality
+    //     allowFiltering:true,
+    //     cssClass:"ddt-template",
+    //     placeholder:"Select an employee"
+    // });
+
+  //  dropdownTree.appendTo('#assigned');
+
+    //          function onNodeSelecting(args) {  
+    //              debugger;
+
+    //     // Check if the node has children  
+    //     if (args.itemData.id) {  
+    //         // Cancel the selection  
+    //         args.cancel = true;  
+    //     }  
+    // }  
+    //   window.onload = function () {
+    //     debugger;
+    //     var dropDownTreeInstance = ej.base.getComponent(document.getElementById('assigned'), 'dropdowntree');
+    //     dropDownTreeInstance.nodeSelecting = onNodeSelecting;
+    // }
+
+      function AssigneeNodeChecked(args) {
+        debugger;
+        var Id = $("#Id").val();
+        var selectedItem = args.itemData.id.split("-");
+      
+                                                                    if (args.action === 'un-select') {
+
+                                                                          if ($("#IsEditMode").val() == "true" && selectedItem.lenghth==2) {
+                                                                                        deleteTodoAssignee(selectedItem[1], Id)
+
+                                                                        }
+                                                                    }
+                                                                    else if (args.action === 'select') {
+                                                                          if ($("#IsEditMode").val() == "true") {
+                                                                           
+                                                                        }
+                                                                    }
+
+    }
+    function deleteTodoAssignee(Id, TodolistId) {
+
+        _todoAssigneesService.delete({
+            userId: Id,
+            todolistId: TodolistId
+        }).done(function () {
+          //  getTodoAssignees(true);
+            abp.notify.success(app.localize('SuccessfullyDeleted'));
+        });
+
+    }
+  
+     $(document).ready(function () {
+        debugger;
+        var dropDownTreeInstance = ej.base.getComponent(document.getElementById('assigned'), 'dropdowntree');
+
+            var dataSource = @Html.Raw(Json.Serialize(Model.Users));
+            var str_array = dataSource.map(String);
+
+        var selectedIds = data.filter(item => str_array.includes(item.userId))  
+                                .map(item => item.id); 
+
+        if (selectedIds) {
+            // Set the selected value based on the id of the matched item
+            dropDownTreeInstance.value = selectedIds;
+      dropDownTreeInstance.removeEventListener('select', AssigneeNodeChecked);
+                                                                                                                           dropDownTreeInstance.dataBind();
+                                                                 dropDownTreeInstance.addEventListener('select', AssigneeNodeChecked);           }
+
+       
+        
+    });
+ 
+    $('#AuditReportScroll').slimScroll(
+            {
+                position: 'right',
+                height: '500px',
+                railVisible: true,
+                alwaysVisible: false,
+                //    start:'bottom'
+            });
+</script>
+    
+ <script>
+    
+
+
+
+    var _applicationCommentsesService = abp.services.app.applicationCommentses;
+            $("#CId").val("@MasterRecordId")
+
+        var url = abp.appPath + 'App/ApplicationCommentses/UploadFile';
+
+        //image upload
+        $('#commentImageUpload@(MasterRecordId)').fileupload({
+            url: url,
+            dataType: 'json',
+            maxFileSize: 999000,
+            dropZone: null,
+            formData: {
+                masterRecordId: @MasterRecordId,
+                moduleId: @ModuleId,
+                comment: '[image]'
+            },
+            done: function (e, response) {
+                //  var jsonResult = response.result;
+                debugger;
+            abp.event.trigger('app.updateDocVaultModalSaved');
+
+                chat.sendAllMessage();
+                //$('#CommentMessage').val('[image]{"id":"' + jsonResult.result.id + '", "name":"' + jsonResult.result.name + '", "contentType":"' + jsonResult.result.contentType + '"}');
+                //_applicationCommentsesService.createOrEdit({
+                //    comment: $('#CommentMessage').val(),
+                //    masterRecordId: $("#MasterRecordId").val(),
+                //    moduleId: 4,
+
+                //}).done(function (data) {
+
+                //    //abp.event.trigger('app.UpdateCommentVC', {
+                //    //    MasterRecordId: $("#MasterRecordId").val(),
+                //    //    ModuleId: 2
+
+                //    //});
+                //})
+                $('.chat-progress-bar').hide();
+            },
+            progressall: function (e, data) {
+                var progress = parseInt(data.loaded / data.total * 100, 10);
+                $('.chat-progress-bar').show();
+                $('#chatFileUploadProgress .progress-bar').css(
+                    'width',
+                    progress + '%'
+                );
+            }
+        }).prop('disabled', !$.support.fileInput)
+            .parent()
+            .addClass($.support.fileInput ? undefined : 'disabled');
+
+        //file upload
+        $('#commentFileUpload@(MasterRecordId)').fileupload({
+            url: url,
+            dataType: 'json',
+            maxFileSize: 999000,
+            dropZone: null,
+            formData: {
+                masterRecordId: @MasterRecordId,
+                moduleId: @ModuleId,
+                comment: '[file]'
+            },
+
+            done: function (e, response) {
+                //var jsonResult = response.result;
+                debugger;
+            abp.event.trigger('app.updateDocVaultModalSaved');
+
+                chat.sendAllMessage();
+
+                //$('#CommentMessage').val('[file]{"id":"' + jsonResult.result.id + '", "name":"' + jsonResult.result.name + '", "contentType":"' + jsonResult.result.contentType + '"}');
+                //_applicationCommentsesService.createOrEdit({
+                //    comment: $('#CommentMessage').val(),
+                //    masterRecordId: $("#MasterRecordId").val(),
+                //    moduleId: 4,
+
+                //}).done(function (data) {
+
+                //    //abp.event.trigger('app.UpdateCommentVC', {
+                //    //    MasterRecordId: $("#MasterRecordId").val(),
+                //    //    ModuleId: 2
+
+                //    //});
+                //})
+                $('.chat-progress-bar').hide();
+            },
+            progressall: function (e, data) {
+                var progress = parseInt(data.loaded / data.total * 100, 10);
+                $('.chat-progress-bar').show();
+                $('#chatFileUploadProgress .progress-bar').css(
+                    'width',
+                    progress + '%'
+                );
+            }
+        }).prop('disabled', !$.support.fileInput)
+            .parent()
+            .addClass($.support.fileInput ? undefined : 'disabled');
+
+            </script>
+<ejs-scripts></ejs-scripts>

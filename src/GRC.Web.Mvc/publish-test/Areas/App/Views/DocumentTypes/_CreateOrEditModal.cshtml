@@ -1,0 +1,29 @@
+﻿@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.DocumentTypes
+@using GRC.Web.Areas.App.Startup
+@model CreateOrEditDocumentTypeViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditDocumentType")) : L("CreateNewDocumentType")))
+
+<div class="modal-body">
+    <form name="DocumentTypeInformationsForm" role="form" novalidate class="smart-form">
+        @if (Model.IsEditMode)
+        {
+            <input type="hidden" name="id" value="@Model.DocumentType.Id" />
+        }
+    <div class="form-group">
+        <label for="DocumentCategory_DocumentCategoryName">@L("DocumentTypeName")</label>
+        <input class="form-control form-control-sm" id="DocumentType_DocumentTypeName" value="@Model.DocumentType.DocumentTypeName" type="text" name="documentTypeName" />
+    </div>
+        
+
+
+
+    </form>
+
+
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

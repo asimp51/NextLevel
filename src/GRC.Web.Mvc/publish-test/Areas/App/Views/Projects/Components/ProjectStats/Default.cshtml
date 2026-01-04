@@ -1,0 +1,248 @@
+﻿@using Newtonsoft.Json;
+@{
+
+  //  var UserData = ViewBag.UserData == null ? null : JsonConvert.DeserializeObject(ViewBag.UserData);
+    var StatusData = ViewBag.StatusData == null ? null : JsonConvert.DeserializeObject(ViewBag.StatusData);
+    var StatusCount = ViewBag.StatusCount == null ? null : ViewBag.StatusCount;
+    
+}
+
+
+<div class="row">
+    <div class="col-lg-6">
+        <div id="barChart12" style="width:100%; height:400px;">
+            <div id="dashboard_div">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div id="slider_div" style="padding-left: 15px"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <div id="categoryPicker_div"></div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <div id="chart_div231" style="padding-left: 15px"></div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-6">
+        <div id="barChart13" style="width:100%; height:400px;">
+            <div id="dashboard_div1">
+                <table class="columns">
+                    <tbody>
+                        <tr>
+                            <td>
+                                <div id="slider_div1" style="padding-left: 15px"></div>
+                            </td>
+                            <td>
+                                <div id="categoryPicker_div1"></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div id="chart_div1" style="padding-top: 15px"></div>
+                            </td>
+                            <td>
+                                <div id="table_div1" style="padding-top: 30px"></div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+
+    </div>
+              
+
+          
+
+
+</div>
+<script type="text/javascript">
+        debugger;
+    var ByTypeData =  @Html.Raw(StatusData);
+    if (ByTypeData != null) {
+        google.charts.load('current', { packages: ['corechart', 'table', 'gauge', 'controls'] });
+            google.charts.setOnLoadCallback(drawChart);
+        }
+    function drawChart() {
+
+        var data = google.visualization.arrayToDataTable(ByTypeData);
+
+
+
+        var dashboard = new google.visualization.Dashboard(
+            document.getElementById('dashboard_div'));
+
+
+
+
+        var slider = new google.visualization.ControlWrapper({
+            'controlType': 'NumberRangeFilter',
+            'containerId': 'slider_div',
+            'options': {
+                'filterColumnIndex': 1,
+                'ui': {
+                    'labelStacking': 'vertical',
+                    'label': 'Count Filter:'
+                }
+            }
+        });
+        var categoryPicker = new google.visualization.ControlWrapper({
+            'controlType': 'CategoryFilter',
+            'containerId': 'categoryPicker_div',
+            'options': {
+                'filterColumnIndex': 0,
+                'ui': {
+                    'labelStacking': 'vertical',
+                    'label': 'Status Selection:',
+                    'allowTyping': false,
+                    'allowMultiple': false
+                }
+            }
+        });
+        var pie = new google.visualization.ChartWrapper({
+            'chartType': 'PieChart',
+            'containerId': 'chart_div231',
+            'options': {
+                title: 'Count By Status',
+                height: '300',
+                'pieSliceText': 'value',
+                //backgroundColor: {
+                //fill: '#f2f2f2'
+                //          },
+                is3D: true,
+            },
+          //  'view': { 'columns': [0, 1] }
+        });
+        //var table = new google.visualization.ChartWrapper({
+        //    'chartType': 'Table',
+        //    'containerId': 'table_div',
+        //    'options': {
+        //    }
+        //});
+
+        dashboard.bind([slider, categoryPicker], [pie]);
+        dashboard.draw(data);
+
+       
+
+        }
+
+
+        @*var ByCategoryData =   @Html.Raw(CategoryData);
+        if (ByCategoryData != null) {
+            google.charts.load('current', { packages: ['corechart', 'bar', 'table', 'gauge', 'controls'] });
+            google.charts.setOnLoadCallback(drawChart1);
+        }
+    function drawChart1() {
+        var data = google.visualization.arrayToDataTable(ByCategoryData);
+
+        var dashboard = new google.visualization.Dashboard(
+            document.getElementById('dashboard_div4'));
+
+
+
+        var slider = new google.visualization.ControlWrapper({
+            'controlType': 'NumberRangeFilter',
+            'containerId': 'slider_div4',
+            'options': {
+                'filterColumnIndex': 1,
+                'ui': {
+                    'labelStacking': 'vertical',
+                    'label': 'Progress Filter:'
+                }
+            }
+        });
+        var categoryPicker = new google.visualization.ControlWrapper({
+            'controlType': 'CategoryFilter',
+            'containerId': 'categoryPicker_div4',
+            'options': {
+                'filterColumnIndex': 0,
+                'ui': {
+                    'labelStacking': 'vertical',
+                    'label': 'Type Selection:',
+                    'allowTyping': false,
+                    'allowMultiple': false
+                }
+            }
+        });
+        var bar = new google.visualization.ChartWrapper({
+            'chartType': 'ComboChart',
+            'containerId': 'chart_div4',
+            'options': {
+                title: 'Category By Department',
+                vAxis: { title: 'No Of Document by Category' },
+                hAxis: { title: 'Departments' },
+                seriesType: 'bars',
+                height: '300'
+            }
+                //backgroundColor: {
+                //    fill: '#f2f2f2'
+                //},
+           // 'view': { 'columns': [0, 1] }
+        });
+        //var table = new google.visualization.ChartWrapper({
+        //    'chartType': 'Table',
+        //    'containerId': 'table_div2',
+        //    'options': {
+        //    }
+        //});
+
+        dashboard.bind([slider, categoryPicker], [bar]);
+        dashboard.draw(data);
+
+
+      
+
+        }*@
+
+   
+     
+
+        $(window).resize(function () {
+            drawChart();
+       //     drawChart1();
+          
+         //   drawChart2();
+        });
+        $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+
+            drawChart();
+        //    drawChart1();
+          
+
+        });
+</script>
+@section Scripts
+{
+    <script>
+        $(document).ready(function () {
+
+            $('#slimtest3').slimScroll(
+                {
+                    color: color.primary._700,
+                    size: '20px',
+                    height: '300px',
+                    alwaysVisible: true
+                });
+
+            $('#slimtest2').slimScroll(
+                {
+                    position: 'left',
+                    //   height: '300px',
+                    railVisible: true,
+                    alwaysVisible: true
+                });
+
+        });
+    </script>
+}

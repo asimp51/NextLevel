@@ -1,0 +1,219 @@
+﻿@using Newtonsoft.Json;
+@{
+
+    bool IsChart = ViewBag.IsChart;
+    var ByRiskTypeCountField = ViewBag.ByRiskTypeCountField == null ? null : JsonConvert.DeserializeObject(ViewBag.ByRiskTypeCountField);
+    var ByRiskTypeCount = ViewBag.ByRiskTypeCount == null ? null : JsonConvert.DeserializeObject(ViewBag.ByRiskTypeCount);
+    var RiskTypeCount = ViewBag.RiskTypeCount;
+
+   
+}
+
+@if(!IsChart)
+{
+<div class="row">
+        @if (RiskTypeCount != null)
+        {
+            foreach (var itm in RiskTypeCount)
+            {
+                <div class="col-sm-2 col-xl-3" title="@L("New")">
+                    <div class="p-3 bg-primary-300 rounded overflow-hidden position-relative text-white mb-g top-box">
+                    <div class="">
+                        <h3 class="display-4 d-block l-h-n m-0 fw-500">
+                            @itm.Count
+                                <small class="m-0 l-h-n">@itm.Title</small>
+                        </h3>
+                    </div>
+                    @*<i class="@(itm.Icon) position-absolute pos-right pos-bottom opacity-15 mb-n1 mr-n1" style="font-size:6rem"></i>*@
+                </div>
+            </div>
+            }
+        }
+
+
+</div>
+}
+else{
+    <div class="row">
+            <div class="col-lg-6 sortable-grid ui-sortable">
+                <div id="panel-6" class="" role="widget">
+
+                    <div class="panel-container show" role="content">
+
+                        <div class="panel-content">
+                            <div id="barChart4">
+                                 <div class="card">
+                                    <div class="card-body row row-bordered g-0">
+                                        <div class="col-md-12">
+                                            <div id="chart18">
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            
+        
+
+        </div>
+                    <div class="col-lg-6 sortable-grid ui-sortable">
+                <div id="panel-7" class="" role="widget">
+
+                    <div class="panel-container show" role="content">
+
+                        <div class="panel-content">
+                            <div id="barChart7">
+                                 <div class="card">
+                                    <div class="card-body row row-bordered g-0">
+                                        <div class="col-md-12">
+                                            <div id="chart19">
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            
+        
+
+        </div>
+
+    </div>
+    <script type="text/javascript">
+         var options18 = {
+             series: [{
+            data:@Html.Raw(ByRiskTypeCount)
+        }],
+          
+          chart: {
+          type: 'bar',
+          height: 350,
+                toolbar: {
+                    show: true
+                },
+                zoom: {
+                    enabled: true
+                }
+        },
+        plotOptions: {
+          bar: {
+            horizontal: true,
+            columnWidth: '55%',
+            endingShape: 'rounded'
+          },
+        },
+        dataLabels: {
+          enabled: true
+        },
+        stroke: {
+          show: true,
+          width: 2,
+          colors: ['transparent']
+        },
+        xaxis: {
+          categories:@Html.Raw(ByRiskTypeCountField) ,
+        },
+        yaxis: {
+          title: {
+            text: 'Count'
+          }
+        },
+        fill: {
+          opacity: 1
+        },
+
+        tooltip: {
+          y: {
+            //formatter: function (val) {
+            //  return "$ " + val + " thousands"
+            //}
+          }
+        }
+        };
+
+        var chart18 = new ApexCharts(document.querySelector("#chart18"), options18);
+        chart18.render();
+
+    // var options17 = {
+    //     series: [{
+    //         data: 
+    //     }],
+
+    //     chart: {
+    //         height: 350,
+    //         type: 'bar',
+    //         events: {
+    //             click: function (chart, w, e) {
+    //                 // console.log(chart, w, e)
+    //             }
+    //         }
+    //     },
+    //     plotOptions: {
+    //         bar: {
+    //             columnWidth: '45%',
+    //             distributed: true,
+    //         }
+    //     },
+    //     dataLabels: {
+    //         enabled: false
+    //     },
+    //     legend: {
+    //         show: false
+    //     },
+    //     xaxis: {
+    //         categories:  ,
+    //     }
+    // };
+    var options19 = {
+        series: @Html.Raw(ByRiskTypeCount),
+        chart: {
+            width: 380,
+                type: 'polarArea',
+            height: 350,
+        },
+        labels: @Html.Raw(ByRiskTypeCountField),
+       
+        responsive: [{
+            breakpoint: 480,
+            options: {
+                chart: {
+                    width: 200
+                },
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }]
+    };
+    var chart19 = new ApexCharts(document.querySelector("#chart19"), options19);
+    chart19.render();
+
+    function drawChart() {
+     
+          }
+
+
+       
+
+        $(window).resize(function () {
+            drawChart();
+
+         //   drawChart2();
+        });
+        $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+
+            drawChart();
+
+          //  drawChart2();
+
+        });
+    </script>
+    }

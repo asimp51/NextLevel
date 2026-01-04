@@ -1,0 +1,37 @@
+﻿@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.AgendaTasks
+@using GRC.Web.Areas.App.Startup
+@model AgendaTasksViewModel
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.AgendaTasks;
+}
+@section Scripts
+{
+    <script src="~/lib/kanban/kanban.js" asp-append-version="true"></script>
+
+    <script abp-src="/view-resources/Areas/App/Views/AgendaTasks/Index.js" asp-append-version="true"></script>
+
+}
+@section Styles
+{
+    <link rel="stylesheet" href="/lib/kanban/kanban.css" asp-append-version="true" />
+
+}
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fas fa-tasks"></i>@L("TaskManagement") 
+    </h1>
+  
+</div>
+
+
+        <div class="row border">
+            <div class="col-lg-12">
+                   
+                        <div id="kt_kanban_4" class="mt-3">
+                        </div>
+                    
+            </div>
+
+        </div>
+  

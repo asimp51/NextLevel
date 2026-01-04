@@ -1,0 +1,180 @@
+﻿
+@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.InternalIssues
+@using GRC.Web.Areas.App.Startup
+@model CreateOrEditInternalIssueViewModel
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.InternalIssues;
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/InternalIssues/CreateOrEdit.js" asp-append-version="true"></script>
+}
+
+
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fal fa-wrench"></i>@L("InternalIssues") <span class="fw-300"> @L("InternalIssuesHeaderInfo")</span>
+    </h1>
+    @*<div class="subheader-block d-lg-flex align-items-center">
+            <div class="d-inline-flex flex-column justify-content-center mr-3">
+                <span class="fw-300 fs-xs d-block opacity-50">
+                    <small>EXPENSES</small>
+                </span>
+                <span class="fw-500 fs-xl d-block color-primary-500">
+                    $47,000
+                </span>
+            </div>
+            <span class="sparklines hidden-lg-down" sparktype="bar" sparkbarcolor="#886ab5" sparkheight="32px" sparkbarwidth="5px" values="3,4,3,6,7,3,3,6,2,6,4"><canvas width="85" height="32" style="display: inline-block; width: 85px; height: 32px; vertical-align: top;"></canvas></span>
+        </div>
+        <div class="subheader-block d-lg-flex align-items-center border-faded border-right-0 border-top-0 border-bottom-0 ml-3 pl-3">
+            <div class="d-inline-flex flex-column justify-content-center mr-3">
+                <span class="fw-300 fs-xs d-block opacity-50">
+                    <small>MY PROFITS</small>
+                </span>
+                <span class="fw-500 fs-xl d-block color-danger-500">
+                    $38,500
+                </span>
+            </div>
+            <span class="sparklines hidden-lg-down" sparktype="bar" sparkbarcolor="#fe6bb0" sparkheight="32px" sparkbarwidth="5px" values="1,4,3,6,5,3,9,6,5,9,7"><canvas width="85" height="32" style="display: inline-block; width: 85px; height: 32px; vertical-align: top;"></canvas></span>
+        </div>*@
+</div>
+<div class="row">
+    <div class="col-lg-12">
+        <div id="panel-1" class="panel">
+            <div class="panel-hdr">
+                <h2>
+                    @L("InternalIssues") <span class="fw-300">@*<i>Table</i>*@</span>
+                </h2>
+
+                <div class="panel-toolbar">
+
+                </div>
+            </div>
+            <div class="panel-container show">
+                <div class="panel-content">
+                    <ul class="nav nav-pills" role="tablist">
+                        <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#js_change_pill_justified-1">@L("PositiveInternalIssues")</a></li>
+                        <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_change_pill_justified-2">@L("NegativeInternalIssues")</a></li>
+
+                    </ul>
+                    <form name="InternalIssueInformationsForm" role="form" novalidate class="form-validation">
+                        @if (Model.IsEditMode)
+                        {
+                            <input type="hidden" name="id" value="@Model.InternalIssue.Id" />
+                        }
+                        <div class="tab-content py-3">
+                            <div class="tab-pane fade active show" id="js_change_pill_justified-1" role="tabpanel">
+                                <div class="col-xl-6">
+                                    @foreach (var itm in Model.InternalIssueIssueCategoryList)
+                                    {
+                                        int i = 10;
+                                        foreach (var itm1 in Model.ContextIssueList)
+                                        {
+                                            if (itm1.IssueTypeId == 1)
+                                            {
+                                                if (itm.Id == itm1.IssueCategoryId)
+                                                {
+                                                    <div id="cp-@(i)" class="card border my-3">
+                                                        <div class="card-header  pr-3 d-flex align-items-center flex-wrap">
+                                                            <button class="btn btn-xs btn-icon width-1 fs-xl btn-primary ml-1 waves-effect waves-themed" data-toggle="collapse" data-target="#cp-@(i) > .card-body" aria-expanded="true">
+                                                                <span class="collapsed-hidden">+</span>
+                                                                <span class="collapsed-reveal">-</span>
+                                                            </button>
+                                                            <div class="card-title ml-2">@itm.DisplayName</div>
+                                                            <button id="O@(itm1.Id)" class="btn btn-xs btn-default ml-auto waves-effect waves-themed">
+                                                                @L("AddnewIssue")
+                                                            </button>
+                                                        </div>
+                                                        <div class="card-body p-0 collapse show" style="">
+                                                            <!-- notice we place the padding inside another div and remove the padding from the card body -->
+                                                            <div class="p-4">
+                                                                <div class="demo ml-4">
+                                                                    @foreach (var itm2 in Model.ContextImpactList)
+                                                                    {
+                                                                        if (itm1.Id == itm2.ContextIssueId)
+                                                                        {
+                                                                            <div class="custom-control custom-checkbox">
+                                                                                <input type="checkbox" value="@itm2.Id" class="custom-control-input" id="defaultUnchecked@(itm2.Id)">
+                                                                                <label class="custom-control-label" for="defaultUnchecked@(itm2.Id)">@itm2.PositiveImapct</label>
+                                                                            </div>
+
+                                                                        }
+                                                                    }
+
+
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                }
+                                                i = i + 1;
+                                            }
+                                        }
+                                    }
+                                </div>
+                            </div>
+                                <div class="tab-pane fade" id="js_change_pill_justified-2" role="tabpanel">
+                                    <div class="col-xl-6">
+
+                                        @foreach (var itm in Model.InternalIssueIssueCategoryList)
+                                        {
+                                            int j = 5000;
+                                            foreach (var itm1 in Model.ContextIssueList)
+                                            {
+                                                if (itm1.IssueTypeId == 1)
+                                                {
+                                                    if (itm.Id == itm1.IssueCategoryId)
+                                                    {
+                                                        <div id="cp-@(j)" class="card border my-3">
+                                                            <div class="card-header  pr-3 d-flex align-items-center flex-wrap">
+                                                                <button class="btn btn-xs btn-icon width-1 fs-xl btn-primary ml-1 waves-effect waves-themed" data-toggle="collapse" data-target="#cp-@(j) > .card-body" aria-expanded="true">
+                                                                    <span class="collapsed-hidden">+</span>
+                                                                    <span class="collapsed-reveal">-</span>
+                                                                </button>
+                                                                <div class="card-title ml-2">@itm.DisplayName</div>
+                                                                <button id="T@(itm1.Id)" class="btn btn-xs btn-default ml-auto waves-effect waves-themed">
+                                                                    @L("AddnewIssue")
+                                                                </button>
+                                                            </div>
+                                                            <div class="card-body p-0 collapse show" style="">
+                                                                <!-- notice we place the padding inside another div and remove the padding from the card body -->
+                                                                <div class="p-4">
+                                                                    <div class="demo ml-4">
+                                                                        @foreach (var itm2 in Model.ContextImpactList)
+                                                                        {
+                                                                            if (itm1.Id == itm2.ContextIssueId)
+                                                                            {
+                                                                                <div class="custom-control custom-checkbox">
+                                                                                    <input type="checkbox" value="@itm2.Id" class="custom-control-input" id="defaultUnchecked@(itm2.Id)">
+                                                                                    <label class="custom-control-label" for="defaultUnchecked@(itm2.Id)">@itm2.NegativeImpact</label>
+                                                                                </div>
+
+                                                                            }
+                                                                        }
+
+
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                    }
+                                                    j = j + 1;
+                                                }
+                                            }
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+

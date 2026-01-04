@@ -1,0 +1,65 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+	<title>SelectBeauty</title>
+	<link rel="stylesheet" href="../dist/css/select-beauty.css">
+</head>
+<body>
+	<h2>Demo of Select Beauty</h2>
+	<hr />
+
+	<h3>Without Select Beauty</h3>
+	<select>
+		<option value="1" icon="iw-way">Remote Location</option>
+		<option value="2" icon="iw-crane">Work From Height</option>
+		<option value="3" icon="iw-scope">Field Visit</option>
+		<option value="4" icon="iw-excavator">Active Machinery</option>
+		<option value="5" icon="iw-key">Some Overtime Required</option>
+		<option value="6" icon="iw-warning">Hazardous Conditions</option>
+		<option value="7" icon="iw-bag">Office Based</option>
+		<option value="8" icon="iw-dozer">Active Machinery</option>
+		<option value="9" icon="iw-pickup">Driving Required</option>
+		<option value="10" icon="iw-hammer">Physical Demanding</option>
+		<option value="11" icon="iw-drill">High Stress Situation</option>
+		<option value="12" icon="iw-note">Shift Work</option>
+		<option value="13" icon="iw-head">Long Shift</option>
+		<option value="14" icon="iw-hammer-o">Heavy Lifting</option>
+		<option value="15" icon="iw-hat">Inclement Weather</option>
+		<option value="16" icon="iw-building">Relocation</option>
+		<option value="17" icon="iw-tools">Demanding Deadline</option>
+	</select>
+	<h3>With Select Beauty</h3>
+	<select name="work-condition" id="work-condition" class="form-control">
+		<option value="1" icon="iw-way">Remote Location</option>
+		<option value="2" icon="iw-crane">Work From Height</option>
+		<option value="3" icon="iw-scope">Field Visit</option>
+		<option value="4" icon="iw-excavator">Active Machinery</option>
+		<option value="5" icon="iw-key">Some Overtime Required</option>
+		<option value="6" icon="iw-warning">Hazardous Conditions</option>
+		<option value="7" icon="iw-bag">Office Based</option>
+		<option value="8" icon="iw-dozer">Active Machinery</option>
+		<option value="9" icon="iw-pickup">Driving Required</option>
+		<option value="10" icon="iw-hammer">Physical Demanding</option>
+		<option value="11" icon="iw-drill">High Stress Situation</option>
+		<option value="12" icon="iw-note">Shift Work</option>
+		<option value="13" icon="iw-head">Long Shift</option>
+		<option value="14" icon="iw-hammer-o">Heavy Lifting</option>
+		<option value="15" icon="iw-hat">Inclement Weather</option>
+		<option value="16" icon="iw-building">Relocation</option>
+		<option value="17" icon="iw-tools">Demanding Deadline</option>
+	</select>
+	<script src="https://code.jquery.com/jquery-1.12.4.min.js" integrity="sha384-nvAa0+6Qg9clwYCGGPpDQLVpLNn0fRaROjHqs13t4Ggj3Ez50XnGQqc/r8MhnRDZ" crossorigin="anonymous"></script>
+	<script src="../dist/js/select-beauty.stable.min.js"></script>
+	<script>
+		var beauty = new SelectBeauty({
+			el: '#work-condition',
+			length: 5,
+			max: 10,
+			selected: [7,11,17,1]
+		});
+	</script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+﻿
+@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.KeyResults
+@using GRC.Web.Areas.App.Startup
+@model CreateOrEditKeyResultViewModel
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.KeyResults;
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/KeyResults/CreateOrEdit.js" asp-append-version="true"></script>
+}
+<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor"> 
+
+
+                <div class="kt-subheader kt-grid__item">
+                  <div class="@(await GetContainerClass())">
+                    <div class="kt-subheader__main">
+                        <h3 class="kt-subheader__title">
+                            <span>@(Model.IsEditMode ? (L("EditKeyResult")) : L("CreateNewKeyResult"))</span>
+                        </h3>
+                        <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                        <div class="kt-subheader__breadcrumbs">
+                            <a href="/App/KeyResults" class="kt-subheader__breadcrumbs-home"><i class="flaticon2-shelter"></i>&thinsp;@L("KeyResults")</a>
+                            <span class="kt-subheader__breadcrumbs-separator"></span>
+                            <a href="javascript:;" class="kt-subheader__breadcrumbs-link kt-subheader__breadcrumbs-link--active">
+                               @(Model.IsEditMode ? (L("Edit")) : L("Create"))
+                            </a>
+                        </div>
+                    </div>
+                  </div>
+                </div>
+            
+
+<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
+    <div class="kt-portlet kt-portlet--mobile">
+        <form name="KeyResultInformationsForm" role="form" novalidate class="form-validation">
+            <div class="kt-portlet__body">
+                <div class="kt-form">
+                     <div id="KeyResultInformationsTab">   
+                            @if (Model.IsEditMode)
+                            {
+                                <input type="hidden" name="id" value="@Model.KeyResult.Id" />
+                            }
+
+				                        
+						<div class="form-group">
+							<label for="assignedTo">@L("User")</label>
+							@Html.DropDownList("assignedTo", new SelectList(Model.KeyResultUserList,"Id","DisplayName", (Model.IsEditMode ? Model.KeyResult.UserId.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
+						</div>
+            
+						<div class="form-group">
+							<label for="objectiveId">@L("Objective")</label>
+							@Html.DropDownList("objectiveId", new SelectList(Model.KeyResultObjectiveList,"Id","DisplayName", (Model.IsEditMode ? Model.KeyResult.ObjectiveId.ToString() : "")),@L("SelectAObjective"), new { @class = "form-control"   })
+						</div>
+
+
+				            
+								<div class="form-group">
+									<label for="KeyResult_Title">@L("Title")</label>
+									<input class="form-control" id="KeyResult_Title" value="@Model.KeyResult.Title" type="text" name="title"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="KeyResult_ResultType">@L("ResultType")</label>
+									<input class="form-control m-input" id="KeyResult_ResultType" value="@Model.KeyResult.ResultType?.ToString(CultureInfo.InvariantCulture)" type="number" name="resultType"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="KeyResult_ResultTypeName">@L("ResultTypeName")</label>
+									<input class="form-control" id="KeyResult_ResultTypeName" value="@Model.KeyResult.ResultTypeName" type="text" name="resultTypeName"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="KeyResult_StartValue">@L("StartValue")</label>
+									<input class="form-control" id="KeyResult_StartValue" value="@Model.KeyResult.StartValue" type="text" name="startValue"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="KeyResult_TargetValue">@L("TargetValue")</label>
+									<input class="form-control" id="KeyResult_TargetValue" value="@Model.KeyResult.TargetValue" type="text" name="targetValue"     />
+								</div>
+					                   
+                    </div>
+			    </div>            
+            </div>
+            <div class="kt-portlet__foot">
+			    <div class="row align-items-center">
+				    <div class="col-lg-12">
+					    <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+					    @if (!Model.IsEditMode)
+                        {
+					        <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
+					    }
+				    </div>
+			    </div>
+		    </div>
+         </form>
+    </div>
+  </div>
+</div>

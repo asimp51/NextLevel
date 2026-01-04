@@ -1,0 +1,67 @@
+@using GRC.Web.Areas.App.Models.RiskHazards
+@model CreateOrEditRiskHazardModalViewModel
+
+@* Risk Treatment Plan - 4 Card Options *@
+
+<div class="card-stack" id="cardStack">
+
+    <div class="option-cards">
+        <!-- Mitigate Option -->
+        <input type="radio"
+               name="isBaseRiskAcceptable"
+               id="opt1"
+               class="card-option"
+               data-BId=""
+               value="1"
+               @Html.Raw(Model.RiskHazard.IsBaseRiskAcceptable == 1 ? "checked=\"checked\"" : "")>
+        <label for="opt1" class="card-label" title="@L("MitigateDescription")">
+            <div class="card-icon">🛡️</div>
+            <div class="card-title">@L("Mitigate")</div>
+            <div class="card-description">@L("MitigateDescription")</div>
+        </label>
+
+        <!-- Transfer Option -->
+        <input type="radio"
+               name="isBaseRiskAcceptable"
+               id="opt2"
+               class="card-option"
+               data-BId=""
+               value="2"
+               @Html.Raw(Model.RiskHazard.IsBaseRiskAcceptable == 2 ? "checked=\"checked\"" : "")>
+        <label for="opt2" class="card-label" title="@L("TransferDescription")">
+            <div class="card-icon">🔁</div>
+            <div class="card-title">@L("Transfer")</div>
+            <div class="card-description">@L("TransferDescription")</div>
+        </label>
+
+        <!-- Avoid Option -->
+        <input type="radio"
+               name="isBaseRiskAcceptable"
+               id="opt3"
+               class="card-option"
+               data-BId=""
+               value="3"
+               @Html.Raw(Model.RiskHazard.IsBaseRiskAcceptable == 3 ? "checked=\"checked\"" : "")>
+        <label for="opt3" class="card-label" title="@L("AvoidDescription")">
+            <div class="card-icon">🚫</div>
+            <div class="card-title">@L("Avoid")</div>
+            <div class="card-description">@L("AvoidDescription")</div>
+        </label>
+
+        <!-- Accept Option -->
+        <input type="radio"
+               name="isBaseRiskAcceptable"
+               id="opt4"
+               class="card-option"
+               data-BId=""
+               value="4"
+               @Html.Raw(Model.RiskHazard.IsBaseRiskAcceptable == 4 ? "checked=\"checked\"" : "")>
+        <label for="opt4" class="card-label" title="@L("AcceptDescription")">
+            <div class="card-icon">✅</div>
+            <div class="card-title">@L("Accept")</div>
+            <div class="card-description">@L("AcceptDescription")</div>
+        </label>
+    </div>
+</div>
+
+@* Note: Styles are in _RiskHazard.css, JavaScript is in _RiskHazard.js *@

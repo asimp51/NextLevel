@@ -1,0 +1,419 @@
+﻿@using GRC.Web.Areas.App.Models.KPIs
+@using Abp.Timing
+@using Abp.Configuration
+@using Abp.Extensions
+@using CultureHelper = GRC.Localization.CultureHelper
+@using System.Globalization;
+@model KPIDataViewModel
+
+
+<link rel="stylesheet" href="~/SmartAdmin1/SimpleKPI/SimpleKPI.css" asp-append-version="true" />
+
+<input type="hidden" id="SW" value="@Model.startOfWeek"/>
+<input type="hidden" id="FY" value="@Model.financialYear" />
+
+<div class="kpi-entries-header" style="">
+    <table class="kpi-entry">
+        <tbody>
+            <tr>
+                <th colspan="3" class="kpi" style="vertical-align: top; padding-right: 0px;">
+                   @* <select class="form-control" id="WidgetSelect">
+                        @for (int i = 0; i < Model.Widgets.Count; i++)
+                        {
+                            var widget = Model.Widgets[i];
+                            <option value="@widget.Id">@L(widget.Name)</option>
+                        }
+                    </select>                                      <input type="text" id="imgCalender">
+                    *@
+                                @Html.ListBox("kpiCategory", (IEnumerable<SelectListItem>)ViewBag.KPIWithCategory, new { @class = "form-control" })
+
+                        @* <select id="example-templates-button" multiple="multiple" tabindex="-1">
+                            <option value="1">Option 1</option>
+                            <option value="2">Option 2</option>
+                            <option value="3">Option 3</option>
+                            <option value="4">Option 4</option>
+                            <option value="5">Option 5</option>
+                            <option value="6">Option 6</option>
+                        </select> *@
+                    
+                    <a id="imgCalender" href="#" class="calendar-button date-button screen" style=""><svg viewBox="0 0 24 24" class="init"><path d="M21,4h-2v2h-3V4H9v2H6V4H4L3,5v16l1,1h17l1-1V5L21,4z M20,20H5V8h15V20z" xmlns="http://www.w3.org/2000/svg"></path><rect x="7" y="2" width="1" height="3" xmlns="http://www.w3.org/2000/svg"></rect><rect x="17" y="2" width="1" height="3" xmlns="http://www.w3.org/2000/svg"></rect></svg></a>
+                    <div class="ui-single-selector" style="display: none; min-width: 0px; top: 18px; left: 0px;" data-selector="true"><ul class="ui-widget-content"><li class="ui-corner-all">All KPIs</li><li class="ui-corner-all">Default</li></ul></div>
+                </th>
+                <th class="left-arrow">
+                    <a id="aPast" href="#" class="date-button screen" style="margin-right: 3px;"><svg viewBox="-8 -7 26 26" class="init"><path d="M1,4.9L1,4.9C1,4.9,1,4.9,1,4.9c0-0.3,0.2-0.6,0.4-0.8l3.8-3.8C5.4,0.1,5.7,0,6,0c0.3,0,0.6,0.1,0.8,0.3       c0.4,0.4,0.4,1.2,0,1.6L3.8,4.9l2.9,2.9c0.4,0.4,0.4,1.2,0,1.6c-0.4,0.4-1.2,0.4-1.6,0L1.4,5.7C1.2,5.5,1,5.2,1,4.9z" xmlns="http://www.w3.org/2000/svg"></path></svg></a>
+                </th>
+                @for(int i= 0;i<=6; i++)
+                {
+                  <th title="The actual KPI value for the selected date" data-date="@(Model.entryDates[i])" id="thEntry@(i)" class="actual @(Model.dateClasess[i])">@Model.dateLabel[i]</th>
+
+                }
+               @* <th title="The actual KPI value for the selected date" id="thEntry0" class="actual past">18 Jul 2023</th>
+                <th title="The actual KPI value for the selected date" id="thEntry1" class="actual past">19 Jul 2023</th>
+                <th title="The actual KPI value for the selected date" id="thEntry2" class="actual past">20 Jul 2023</th>
+                <th title="The actual KPI value for the selected date" id="thEntry3" class="actual past">21 Jul 2023</th>
+                <th title="The actual KPI value for the selected date" id="thEntry4" class="actual past">Yesterday</th>
+                <th title="The actual KPI value for the selected date" id="thEntry5" class="actual today">Today</th>
+                <th title="The actual KPI value for the selected date" id="thEntry6" class="actual future">24 Jul 2023</th>*@
+                <th class="right-arrow screen">
+                    <a id="aFuture" href="#" class="date-button screen" style="margin-left: 3px;"><svg viewBox="-9 -7 26 26" class="init"><path d="M7,4.9L7,4.9C7,4.9,7,4.9,7,4.9c0,0.3-0.1,0.6-0.3,0.8L2.9,9.5C2.7,9.7,2.4,9.8,2.1,9.8S1.5,9.7,1.3,9.5       c-0.4-0.4-0.4-1.2,0-1.6l2.9-2.9L1.3,2c-0.4-0.4-0.4-1.2,0-1.6c0.4-0.4,1.2-0.4,1.6,0l3.7,3.8C6.9,4.3,7,4.6,7,4.9z" xmlns="http://www.w3.org/2000/svg"></path></svg></a>
+                </th>
+                <th title="The actual as a percentage of your target for the selected date. Blank if the KPI doesn't have a target" class="performance media-hide" style="display: none;">Target%</th>
+                <th title="The graph shows the last 7 entries and how they are performing against their targets" class="trend media-hide" style="display: none;">Trend</th>
+                <th title="Add a note to your entry" class="note" style="display: none;">Notes</th>
+            </tr>
+            <tr class="arrows">
+                <td class="kpi-id">&nbsp;</td>
+                <td class="icon">&nbsp;</td>
+                <td class="kpi">&nbsp;</td>
+                <td class="left-arrow">&nbsp;</td>
+                 @for(int i= 0;i<=6; i++)
+                {
+      <td data-index="@i" class="actual @(Model.dateClasess[i])"><svg><polygon points="0,0 63,12 125,0"></polygon></svg></td>
+                }
+               
+                
+
+                <td class="right-arrow screen">&nbsp;</td>
+                <td class="performance media-hide" style="display: none;">&nbsp;</td>
+                <td class="trend media-hide" style="display: none;">&nbsp;</td>
+                <td class="note" style="display: none;">&nbsp;</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="kpi-entries-scroll" style="">
+    <table class="kpi-entry" id="dataTR">
+        <tbody id="tbKPIEntries" class="ui-sortable" style="">
+            @foreach(var itm in Model.Entries)
+            {
+@*                <input type="hidden" id="targetValue@(itm.Id)" value="@itm.TargetValue" />
+ *@
+               <tr data-kpi-id="@itm.Id" id="K@(itm.Id)" class="">
+                <td title="The id number is used for your excel imports and is unique to the KPI" class="kpi-id">
+@*                     @itm.Id
+ *@                </td>
+                <td title="Drag the icon to change the order of your KPIs" class="icon">
+                    <img src="~/Images/kpi.png" class="kpi-icon" style="cursor: move;">
+                </td>
+                <td class="kpi">
+                    @itm.KPIName
+                    <!---->
+                </td>  
+                 <td class="left-arrow">
+                    <span class="actual" @(itm.TargetValue==null ? "style=display:none;" :"")>Actual</span>
+                    <span class="target" @(itm.TargetValue==null ? "style=display:none;" :"")>Target</span>
+                </td>
+@*                @foreach(var itm1 in itm.KPIEntries)
+*@                
+                             @for(int i= 0;i<=6; i++)
+                
+                
+                           {
+                        <td class="actual @(Model.dateClasess[i])">
+                            @{
+                                var date = DateTime.ParseExact(Model.entryDates[i], "yyyy-MM-dd", CultureInfo.InvariantCulture);
+                            }
+                            @if (Model.frequency == "1")
+                            {
+                                @if (itm.KPIEntries != null && itm.KPIEntries.Where(c => c.EntryDate == date).Count() > 0)
+                                {
+                                    <input type="number" data-freq="@itm.Frequency" data-kpiId="@itm.Id" data-date="@Model.entryDates[i]" value="@itm.KPIEntries.Where(c => c.EntryDate ==date ).FirstOrDefault().DataValue" autocomplete="off" maxlength="15" class="actual">
+
+                                    <!---->
+                                    if (itm.TargetValue != null && @itm.KPIEntries.Where(c => c.EntryDate == date).FirstOrDefault().TargetValue == null)
+                                    {
+                                        <input type="number" data-freq="@itm.Frequency" data-kpiId="@itm.Id" data-date="@Model.entryDates[i]" value="@itm.TargetValue" maxlength="15" autocomplete="off" class="target" style="margin-top: 5px;">
+
+                                    }
+                                    else if (itm.TargetValue != null && @itm.KPIEntries.Where(c => c.EntryDate == date).FirstOrDefault().TargetValue != null)
+
+                                    {
+                                        <input type="number" data-freq="@itm.Frequency" data-kpiId="@itm.Id" data-date="@Model.entryDates[i]" value="@itm.KPIEntries.Where(c => c.EntryDate == date).FirstOrDefault().TargetValue" maxlength="15" autocomplete="off" class="target" style="margin-top: 5px;">
+
+                                    }
+
+                                    <!---->
+                                }
+                                else
+                                {
+                                    <input type="number" data-freq="@itm.Frequency" data-kpiId="@itm.Id" data-date="@Model.entryDates[i]" autocomplete="off" maxlength="15" class="actual">
+
+                                    <!---->
+                                    if (itm.TargetValue != null)
+                                    {
+                                        <input type="number" data-freq="@itm.Frequency" data-kpiId="@itm.Id" data-date="@Model.entryDates[i]" value="@itm.TargetValue" maxlength="15" autocomplete="off" class="target" style="margin-top: 5px;">
+
+                                    }
+                                    @*else if (itm.TargetValue != null && itm.KPIEntries[i].TargetValue != null)
+
+                                {
+                                    <input type="number" value="@itm.KPIEntries[i].TargetValue" maxlength="15" autocomplete="off" class="target" style="margin-top: 5px;">
+
+                                }*@
+                                }
+                            }
+
+                            else if (Model.frequency == "2")
+                            {
+                                const int daysInWeek = 7;
+                                int days = 0;
+                                if(Model.startOfWeek==7)
+                                {
+                                    days = (daysInWeek - (int)DayOfWeek.Sunday + (int)date.DayOfWeek) % daysInWeek;
+                                }
+                                else if (Model.startOfWeek == 1)
+                                {
+                                    days = (daysInWeek - (int)DayOfWeek.Monday + (int)date.DayOfWeek) % daysInWeek;
+                                }
+                                else
+                                {
+                                    days = (daysInWeek - (int)DayOfWeek.Saturday + (int)date.DayOfWeek) % daysInWeek;
+
+                                }
+                                @if (itm.KPIEntries != null && itm.KPIEntries.Where(c => c.EntryDate >= date.AddDays(-days) && c.EntryDate < date.AddDays(-days).AddDays(daysInWeek)).Count() > 0)
+                                {
+                                    <input type="number" data-freq="@itm.Frequency" data-kpiId="@itm.Id" data-date="@Model.entryDates[i]" value="@itm.KPIEntries.Where(c => c.EntryDate >= date.AddDays(-days) && c.EntryDate < date.AddDays(-days).AddDays(daysInWeek)).FirstOrDefault().DataValue" autocomplete="off" maxlength="15" class="actual">
+
+                                    <!---->
+                                    if (itm.TargetValue != null && @itm.KPIEntries.Where(c => c.EntryDate >= date.AddDays(-days) && c.EntryDate < date.AddDays(-days).AddDays(daysInWeek)).FirstOrDefault().TargetValue == null)
+                                    {
+                                        <input type="number" data-freq="@itm.Frequency" data-kpiId="@itm.Id" data-date="@Model.entryDates[i]" value="@itm.TargetValue" maxlength="15" autocomplete="off" class="target" style="margin-top: 5px;">
+
+                                    }
+                                    else if (itm.TargetValue != null && @itm.KPIEntries.Where(c => c.EntryDate >= date.AddDays(-days) && c.EntryDate < date.AddDays(-days).AddDays(daysInWeek)).FirstOrDefault().TargetValue != null)
+
+                                    {
+                                        <input type="number" data-freq="@itm.Frequency" data-kpiId="@itm.Id" data-date="@Model.entryDates[i]" value="@itm.KPIEntries.Where(c => c.EntryDate >= date.AddDays(-days) && c.EntryDate < date.AddDays(-days).AddDays(daysInWeek)).FirstOrDefault().TargetValue" maxlength="15" autocomplete="off" class="target" style="margin-top: 5px;">
+
+                                    }
+
+                                    <!---->
+                                }
+                                else
+                                {
+                                    <input type="number" data-freq="@itm.Frequency" data-kpiId="@itm.Id" data-date="@Model.entryDates[i]" autocomplete="off" maxlength="15" class="actual">
+
+                                    <!---->
+                                    if (itm.TargetValue != null)
+                                    {
+                                        <input type="number" data-freq="@itm.Frequency" data-kpiId="@itm.Id" data-date="@Model.entryDates[i]" value="@itm.TargetValue" maxlength="15" autocomplete="off" class="target" style="margin-top: 5px;">
+
+                                    }
+                                    @*else if (itm.TargetValue != null && itm.KPIEntries[i].TargetValue != null)
+
+                    {
+                    <input type="number" value="@itm.KPIEntries[i].TargetValue" maxlength="15" autocomplete="off" class="target" style="margin-top: 5px;">
+
+                    }*@
+                                }
+                            }
+
+                            else if (Model.frequency == "3")
+                            {
+                               
+                                @if (itm.KPIEntries != null && itm.KPIEntries.Where(c => c.EntryDate.Month == date.Month && c.EntryDate.Year == date.Year).Count() > 0)
+                                {
+                                    <input type="number" data-freq="@itm.Frequency" data-kpiId="@itm.Id" data-date="@Model.entryDates[i]" value="@itm.KPIEntries.Where(c => c.EntryDate.Month == date.Month && c.EntryDate.Year == date.Year).FirstOrDefault().DataValue" autocomplete="off" maxlength="15" class="actual">
+
+                                    <!---->
+                                    if (itm.TargetValue != null && @itm.KPIEntries.Where(c => c.EntryDate.Month == date.Month && c.EntryDate.Year == date.Year).FirstOrDefault().TargetValue == null)
+                                    {
+                                        <input type="number" data-freq="@itm.Frequency" data-kpiId="@itm.Id" data-date="@Model.entryDates[i]" value="@itm.TargetValue" maxlength="15" autocomplete="off" class="target" style="margin-top: 5px;">
+
+                                    }
+                                    else if (itm.TargetValue != null && @itm.KPIEntries.Where(c => c.EntryDate.Month == date.Month && c.EntryDate.Year == date.Year).FirstOrDefault().TargetValue != null)
+
+                                    {
+                                        <input type="number" data-freq="@itm.Frequency" data-kpiId="@itm.Id" data-date="@Model.entryDates[i]" value="@itm.KPIEntries.Where(c => c.EntryDate.Month == date.Month && c.EntryDate.Year == date.Year).FirstOrDefault().TargetValue" maxlength="15" autocomplete="off" class="target" style="margin-top: 5px;">
+
+                                    }
+
+                                    <!---->
+                                }
+                                else
+                                {
+                                    <input type="number" data-freq="@itm.Frequency" data-kpiId="@itm.Id" data-date="@Model.entryDates[i]" autocomplete="off" maxlength="15" class="actual">
+
+                                    <!---->
+                                    if (itm.TargetValue != null)
+                                    {
+                                        <input type="number" data-freq="@itm.Frequency" data-kpiId="@itm.Id" data-date="@Model.entryDates[i]" value="@itm.TargetValue" maxlength="15" autocomplete="off" class="target" style="margin-top: 5px;">
+
+                                    }
+                                    @*else if (itm.TargetValue != null && itm.KPIEntries[i].TargetValue != null)
+
+                    {
+                    <input type="number" value="@itm.KPIEntries[i].TargetValue" maxlength="15" autocomplete="off" class="target" style="margin-top: 5px;">
+
+                    }*@
+                                }
+                            }
+
+                            else if (Model.frequency == "4")
+                            {
+                                @* var year = date.Year;
+                                var quarter = (int)Math.Ceiling((int)Model.financialYear / 3d);
+ *@
+                                var start = getStartOfFinancialQtr(date, (int)Model.financialYear);
+                                var end = start.AddMonths(3).AddDays(-1); //GetEndDateOfQuarter(year, quarter);
+
+                                static DateTime getStartOfFinancialQtr(DateTime date, int monthFinancialYearStartsOn)
+                                {
+                                    var actualMonth = date.Month;
+                                    var financialYear = date.Year;
+                                    var difference = actualMonth - monthFinancialYearStartsOn;
+                                    if (difference < 0)
+                                    {
+                                        --financialYear;
+                                        difference += 12;
+                                    }
+                                    var quarter = difference / 3;
+
+                                    return new DateTime(financialYear, monthFinancialYearStartsOn, 1).AddMonths(quarter * 3);
+                                }
+
+                                @* static DateTime GetStartDateOfQuarter(int year, int quarter)
+                                {
+                                    var month = quarter * 3 - 2;
+                                    return new DateTime(year, month, 1);
+                                }
+
+                                static DateTime GetEndDateOfQuarter(int year, int quarter)
+                                {
+                                    var month = quarter * 3;
+                                    var daysInMonth = DateTime.DaysInMonth(year, month);
+                                    return new DateTime(year, month, daysInMonth);
+                                } *@
+                                //  var lastQEndDate = new DateTime(date.Year, (int)Model.financialYear * 3, 1).AddMonths(-2).AddDays(-1);                                
+
+                                @if (itm.KPIEntries != null && itm.KPIEntries.Where(c => (c.EntryDate >= start && c.EntryDate <= end) && c.EntryDate.Year == date.Year).Count() > 0)
+                                {
+                                    <input type="number" data-freq="@itm.Frequency" data-kpiId="@itm.Id" data-date="@Model.entryDates[i]" value="@itm.KPIEntries.Where(c => (c.EntryDate >= start && c.EntryDate <= end) && c.EntryDate.Year == date.Year).FirstOrDefault().DataValue" autocomplete="off" maxlength="15" class="actual">
+
+                                    <!---->
+                                    if (itm.TargetValue != null && @itm.KPIEntries.Where(c => (c.EntryDate >= start && c.EntryDate <= end) && c.EntryDate.Year == date.Year).FirstOrDefault().TargetValue == null)
+                                    {
+                                        <input type="number" data-freq="@itm.Frequency" data-kpiId="@itm.Id" data-date="@Model.entryDates[i]" value="@itm.TargetValue" maxlength="15" autocomplete="off" class="target" style="margin-top: 5px;">
+
+                                    }
+                                    else if (itm.TargetValue != null && @itm.KPIEntries.Where(c => (c.EntryDate >= start && c.EntryDate <= end) && c.EntryDate.Year == date.Year).FirstOrDefault().TargetValue != null)
+
+                                    {
+                                        <input type="number" data-freq="@itm.Frequency" data-kpiId="@itm.Id" data-date="@Model.entryDates[i]" value="@itm.KPIEntries.Where(c => (c.EntryDate >= start && c.EntryDate <= end) && c.EntryDate.Year == date.Year).FirstOrDefault().TargetValue" maxlength="15" autocomplete="off" class="target" style="margin-top: 5px;">
+
+                                    }
+
+                                    <!---->
+                                }
+                                else
+                                {
+                                    <input type="number" data-freq="@itm.Frequency" data-kpiId="@itm.Id" data-date="@Model.entryDates[i]" autocomplete="off" maxlength="15" class="actual">
+
+                                    <!---->
+                                    if (itm.TargetValue != null)
+                                    {
+                                        <input type="number" data-freq="@itm.Frequency" data-kpiId="@itm.Id" data-date="@Model.entryDates[i]" value="@itm.TargetValue" maxlength="15" autocomplete="off" class="target" style="margin-top: 5px;">
+
+                                    }
+                                    @*else if (itm.TargetValue != null && itm.KPIEntries[i].TargetValue != null)
+
+                    {
+                    <input type="number" value="@itm.KPIEntries[i].TargetValue" maxlength="15" autocomplete="off" class="target" style="margin-top: 5px;">
+
+                    }*@
+                                }
+                            }
+
+                            else
+                            {
+
+                                @if (itm.KPIEntries != null && itm.KPIEntries.Where(c => c.EntryDate.Year == date.Year).Count() > 0)
+                                {
+                                    <input type="number" data-freq="@itm.Frequency" data-kpiId="@itm.Id" data-date="@Model.entryDates[i]" value="@itm.KPIEntries.Where(c => c.EntryDate.Year == date.Year).FirstOrDefault().DataValue" autocomplete="off" maxlength="15" class="actual">
+
+                                    <!---->
+                                    if (itm.TargetValue != null && @itm.KPIEntries.Where(c => c.EntryDate.Year == date.Year).FirstOrDefault().TargetValue == null)
+                                    {
+                                        <input type="number" data-freq="@itm.Frequency" data-kpiId="@itm.Id" data-date="@Model.entryDates[i]" value="@itm.TargetValue" maxlength="15" autocomplete="off" class="target" style="margin-top: 5px;">
+
+                                    }
+                                    else if (itm.TargetValue != null && @itm.KPIEntries.Where(c => c.EntryDate.Year == date.Year).FirstOrDefault().TargetValue != null)
+
+                                    {
+                                        <input type="number" data-freq="@itm.Frequency" data-kpiId="@itm.Id" data-date="@Model.entryDates[i]" value="@itm.KPIEntries.Where(c => c.EntryDate.Year == date.Year).FirstOrDefault().TargetValue" maxlength="15" autocomplete="off" class="target" style="margin-top: 5px;">
+
+                                    }
+
+                                    <!---->
+                                }
+                                else
+                                {
+                                    <input type="number" data-freq="@itm.Frequency" data-kpiId="@itm.Id" data-date="@Model.entryDates[i]" autocomplete="off" maxlength="15" class="actual">
+
+                                    <!---->
+                                    if (itm.TargetValue != null)
+                                    {
+                                        <input type="number" data-freq="@itm.Frequency" data-kpiId="@itm.Id" data-date="@Model.entryDates[i]" value="@itm.TargetValue" maxlength="15" autocomplete="off" class="target" style="margin-top: 5px;">
+
+                                    }
+                                    @*else if (itm.TargetValue != null && itm.KPIEntries[i].TargetValue != null)
+
+                    {
+                    <input type="number" value="@itm.KPIEntries[i].TargetValue" maxlength="15" autocomplete="off" class="target" style="margin-top: 5px;">
+
+                    }*@
+                                }
+                            }
+
+                        </td>
+                        
+                    }
+
+                <td class="right-arrow screen">&nbsp;</td>
+                <td class="performance media-hide" style="display: none;"><i></i></td>
+                <td class="trend media-hide" style="display: none;"></td>
+                <td class="note" style="display: none;">
+                    <a href="#" class="notes no-notes-icon"></a>
+                </td>
+            </tr>
+
+            }
+            
+        </tbody>
+    </table>
+</div>
+<script>
+    $('#kpiCategory').multiselect({
+          buttonContainer : '<div id="aFilterBy" class="screen single-selector" /><svg viewBox="0 -4 16 16"><path d="M1.8,0c0.2,0,0.4,0.1,0.6,0.2L7.2,5l4.7-4.7c0.3-0.3,0.9-0.3,1.2,0c0.2,0.2,0.2,0.4,0.2,0.6s-0.1,0.4-0.2,0.6L7.8,6.8c-0.3,0.3-0.9,0.3-1.2,0L1.2,1.5c-0.3-0.3-0.3-0.9,0-1.2C1.4,0.1,1.6,0,1.8,0z"></path></svg>',
+          buttonClass: '',
+           onChange: function(option, checked, select) {
+               // Get all currently selected KPI IDs
+               var selectedKPIs = $('#kpiCategory').val();
+
+               // If no selections, show all KPIs
+               if (!selectedKPIs || selectedKPIs.length === 0) {
+                   $('#tbKPIEntries tr').removeClass('d-none');
+               }
+               else {
+                   // Hide all KPIs first
+                   $('#tbKPIEntries tr').addClass('d-none');
+
+                   // Show only selected KPIs
+                   selectedKPIs.forEach(function(kpiId) {
+                       $('#K' + kpiId).removeClass('d-none');
+                   });
+               }
+            },
+            templates: {
+                button: '<span class="multiselect dropdown-toggle" data-toggle="dropdown">All KPIs </span> '
+            },
+            enableClickableOptGroups: true
+
+      });
+</script>
+@*<a id="aSaveEntries" class="button-green sprite screen" style="position: relative; top: 181px; left: 808.828px;">
+    <span>
+        Save
+    </span>
+</a>*@

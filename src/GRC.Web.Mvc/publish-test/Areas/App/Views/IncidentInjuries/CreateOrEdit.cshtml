@@ -1,0 +1,133 @@
+﻿
+@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.IncidentInjuries
+@using GRC.Web.Areas.App.Startup
+@model CreateOrEditIncidentInjuryViewModel
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.IncidentInjuries;
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/IncidentInjuries/CreateOrEdit.js" asp-append-version="true"></script>
+}
+<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor"> 
+
+
+                <div class="kt-subheader kt-grid__item">
+                  <div class="@(await GetContainerClass())">
+                    <div class="kt-subheader__main">
+                        <h3 class="kt-subheader__title">
+                            <span>@(Model.IsEditMode ? (L("EditIncidentInjury")) : L("CreateNewIncidentInjury"))</span>
+                        </h3>
+                        <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                        <div class="kt-subheader__breadcrumbs">
+                            <a href="/App/IncidentInjuries" class="kt-subheader__breadcrumbs-home"><i class="flaticon2-shelter"></i>&thinsp;@L("IncidentInjuries")</a>
+                            <span class="kt-subheader__breadcrumbs-separator"></span>
+                            <a href="javascript:;" class="kt-subheader__breadcrumbs-link kt-subheader__breadcrumbs-link--active">
+                               @(Model.IsEditMode ? (L("Edit")) : L("Create"))
+                            </a>
+                        </div>
+                    </div>
+                  </div>
+                </div>
+            
+
+<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
+    <div class="kt-portlet kt-portlet--mobile">
+        <form name="IncidentInjuryInformationsForm" role="form" novalidate class="form-validation">
+            <div class="kt-portlet__body">
+                <div class="kt-form">
+                     <div id="IncidentInjuryInformationsTab">   
+                            @if (Model.IsEditMode)
+                            {
+                                <input type="hidden" name="id" value="@Model.IncidentInjury.Id" />
+                            }
+
+				                        
+						<div class="form-group">
+							<label for="userId">@L("User")</label>
+							@Html.DropDownList("userId", new SelectList(Model.IncidentInjuryUserList,"Id","DisplayName", (Model.IsEditMode ? Model.IncidentInjury.UserId.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"   })
+						</div>
+            
+						<div class="form-group">
+							<label for="organizationUnitId">@L("OrganizationUnit")</label>
+							@Html.DropDownList("organizationUnitId", new SelectList(Model.IncidentInjuryOrganizationUnitList,"Id","DisplayName", (Model.IsEditMode ? Model.IncidentInjury.OrganizationUnitId.ToString() : "")),@L("SelectAOrganizationUnit"), new { @class = "form-control"   })
+						</div>
+            
+						<div class="form-group">
+							<label for="ltDesignationId">@L("LTDesignation")</label>
+							@Html.DropDownList("ltDesignationId", new SelectList(Model.IncidentInjuryLTDesignationList,"Id","DisplayName", (Model.IsEditMode ? Model.IncidentInjury.LTDesignationId.ToString() : "")),@L("SelectALTDesignation"), new { @class = "form-control"   })
+						</div>
+            
+						<div class="form-group">
+							<label for="bodyPartId">@L("BodyPart")</label>
+							@Html.DropDownList("bodyPartId", new SelectList(Model.IncidentInjuryBodyPartList,"Id","DisplayName", (Model.IsEditMode ? Model.IncidentInjury.BodyPartId.ToString() : "")),@L("SelectABodyPart"), new { @class = "form-control"   })
+						</div>
+            
+						<div class="form-group">
+							<label for="injuryNatureId">@L("InjuryNature")</label>
+							@Html.DropDownList("injuryNatureId", new SelectList(Model.IncidentInjuryInjuryNatureList,"Id","DisplayName", (Model.IsEditMode ? Model.IncidentInjury.InjuryNatureId.ToString() : "")),@L("SelectAInjuryNature"), new { @class = "form-control"   })
+						</div>
+            
+						<div class="form-group">
+							<label for="incidentTreatmentId">@L("IncidentTreatment")</label>
+							@Html.DropDownList("incidentTreatmentId", new SelectList(Model.IncidentInjuryIncidentTreatmentList,"Id","DisplayName", (Model.IsEditMode ? Model.IncidentInjury.IncidentTreatmentId.ToString() : "")),@L("SelectAIncidentTreatment"), new { @class = "form-control"   })
+						</div>
+            
+						<div class="form-group">
+							<label for="injuryClassificationId">@L("InjuryClassification")</label>
+							@Html.DropDownList("injuryClassificationId", new SelectList(Model.IncidentInjuryInjuryClassificationList,"Id","DisplayName", (Model.IsEditMode ? Model.IncidentInjury.InjuryClassificationId.ToString() : "")),@L("SelectAInjuryClassification"), new { @class = "form-control"   })
+						</div>
+            
+						<div class="form-group">
+							<label for="incidentId">@L("Incident")</label>
+							@Html.DropDownList("incidentId", new SelectList(Model.IncidentInjuryIncidentList,"Id","DisplayName", (Model.IsEditMode ? Model.IncidentInjury.IncidentId.ToString() : "")),@L("SelectAIncident"), new { @class = "form-control"   })
+						</div>
+
+
+				            
+								<div class="form-group">
+									<label for="IncidentInjury_EmployeeName">@L("EmployeeName")</label>
+									<input class="form-control" id="IncidentInjury_EmployeeName" value="@Model.IncidentInjury.EmployeeName" type="text" name="employeeName"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="IncidentInjury_Sex">@L("Sex")</label>
+									<input class="form-control m-input" id="IncidentInjury_Sex" value="@Model.IncidentInjury.Sex?.ToString(CultureInfo.InvariantCulture)" type="number" name="sex"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="IncidentInjury_Age">@L("Age")</label>
+									<input class="form-control m-input" id="IncidentInjury_Age" value="@Model.IncidentInjury.Age?.ToString(CultureInfo.InvariantCulture)" type="number" name="age"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="IncidentInjury_Organizationname">@L("Organizationname")</label>
+									<input class="form-control" id="IncidentInjury_Organizationname" value="@Model.IncidentInjury.Organizationname" type="text" name="organizationname"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="IncidentInjury_Description">@L("Description")</label>
+									<input class="form-control" id="IncidentInjury_Description" value="@Model.IncidentInjury.Description" type="text" name="description"     />
+								</div>
+					                   
+                    </div>
+			    </div>            
+            </div>
+            <div class="kt-portlet__foot">
+			    <div class="row align-items-center">
+				    <div class="col-lg-12">
+					    <button type="button" id="saveBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("Save")</button>
+					    @if (!Model.IsEditMode)
+                        {
+					        <button type="button" id="saveAndNewBtn" class="btn btn-success float-right"><i class="fa fa-save"></i> @L("SaveAndNew")</button>
+					    }
+				    </div>
+			    </div>
+		    </div>
+         </form>
+    </div>
+  </div>
+</div>

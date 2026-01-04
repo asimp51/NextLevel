@@ -1,0 +1,35 @@
+﻿@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.LTAuditCriterias
+@using GRC.Web.Areas.App.Startup
+
+
+@* @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("AIGeneratedActionPlan")))
+ *@
+<div class="modal-header">
+    <img src="~/Images/microchip.png" class="mr-3" />
+    <h3 class="modal-title">
+        <span><b>@Html.Raw(L("AIGeneratedActionPlan"))</b></span>
+    </h3>
+
+    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">x</button>
+
+</div>
+
+@{
+    int MasterId = ViewBag.MasterId;
+}
+<input type="hidden" value="@MasterId" id="MasterId" />
+<div class="modal-body">
+
+
+    <div id="actionplan">
+    </div>
+
+</div>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-sm btn-secondary close-button" data-dismiss="modal">@L("Cancel")</button>
+    <button type="button" class="btn btn-sm btn-success save-plan"><i class="fa fa-save"></i> <span>@L("Save")</span></button>
+</div>

@@ -1,0 +1,61 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.ObjectiveLevels
+@model CreateOrEditObjectiveLevelModalViewModel
+
+@if(Model.ObjectiveLevel.Type==1)
+            {
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditInitiative")) : L("CreateNewInitiative")))
+            }
+            else if(Model.ObjectiveLevel.Type==2)
+            {
+    @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditObjectiveLevel")) : L("CreateNewObjectiveLevel")))
+
+            }
+            else
+            {
+    @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditProject")) : L("CreateNewProject")))
+
+            }
+<div class="modal-body">
+        <div id="ObjectiveLevelInformationsTab">
+            <form name="ObjectiveLevelInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.ObjectiveLevel.Id" />
+                }
+            <input type="hidden" name="type" value="@Model.ObjectiveLevel.Type" />
+
+
+
+            @if(Model.ObjectiveLevel.Type==1)
+            {
+								<div class="form-group">
+									<label for="ObjectiveLevel_LevelName">@L("Initiative")</label>
+									<input class="form-control" id="ObjectiveLevel_LevelName"  value="@Model.ObjectiveLevel.LevelName" type="text" name="levelName"     />
+								</div>
+            }
+            else if (Model.ObjectiveLevel.Type == 2)
+            {
+            <div class="form-group">
+                <label for="ObjectiveLevel_LevelName">@L("ObjectiveLevel")</label>
+                <input class="form-control" id="ObjectiveLevel_LevelName" value="@Model.ObjectiveLevel.LevelName" type="text" name="levelName" />
+            </div>
+
+            }
+            else
+            {
+                <div class="form-group">
+                    <label for="ObjectiveLevel_LevelName">@L("Project")</label>
+                    <input class="form-control" id="ObjectiveLevel_LevelName" value="@Model.ObjectiveLevel.LevelName" type="text" name="levelName" />
+                </div>
+            }
+					
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

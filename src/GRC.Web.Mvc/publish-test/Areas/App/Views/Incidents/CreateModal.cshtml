@@ -1,0 +1,361 @@
+﻿@using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.IncidentFiles
+@using GRC.Web.Areas.App.Models.Common.Modals
+
+@using GRC.Web.Areas.App.Startup
+@model CreateOrEditIncidentFileViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("Incident")))
+
+<div class="modal-body">
+
+    <div class="panel-container show">
+        <div class="panel-content">
+
+            <ul class="nav nav-tabs" role="tablist">
+                <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#js_change_pill_justified-1">@L("PositionEvidence")</a></li>
+                <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_change_pill_justified-2">@L("PeopleEvidence")</a></li>
+                <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_change_pill_justified-3">@L("PartEvidence")</a></li>
+                <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_change_pill_justified-4">@L("PaperEvidence")</a></li>
+                <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_change_pill_justified-5">@L("IncidentCosting")</a></li>
+                <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_change_pill_justified-6">@L("RouteCauseAnalysis")</a></li>
+
+            </ul>
+                <div class="tab-content py-3">
+                    <div class="tab-pane fade show active" id="js_change_pill_justified-1" role="tabpanel">
+                        <div class="row">
+
+
+                            <div class="col-md-6">
+                                <div class="card border mb-g">
+
+                                    <div class="card-body">
+
+
+
+                                        @*<label class="form-label"> Upload evidence </label>*@
+
+                                        <div class="row">
+                                            <div class="col-md-12">
+                                                <textarea class="form-control" id="Incident_ObservationSituation" value="" name="observationSituation"></textarea>
+                                            </div>
+
+
+                                        </div>
+
+
+
+
+                                    </div>
+
+
+                                </div>
+                            </div>
+
+
+
+                            <div class="col-md-6">
+                                <div class="card border mb-g">
+
+                                    <div class="card-body">
+
+                                        @*<label class="form-label"> Upload evidence </label>*@
+
+                                        <div class="row">
+                                            <div class="col-md-12">
+                                                <div class="dropzoneI needsclick" id="myDropzone1">
+                                                    <div class="dz-message needsclick">
+                                                        <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
+                                                        <span class="text-uppercase">Drop files here or click to upload.</span>
+                                                        <br>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+
+                                        </div>
+
+
+
+                                    </div>
+                                </div>
+
+                            </div>
+
+
+
+                        </div>
+
+                    </div>
+                    <div class="tab-pane fade" id="js_change_pill_justified-2" role="tabpanel">
+                        <div class="row">
+
+
+                            <div class="col-md-6">
+                                <div class="card border mb-g">
+
+                                    <div class="card-body">
+
+
+
+                                        @*<label class="form-label">@L("PosEvidence")</label>*@
+
+                                        <div class="row">
+                                            <div class="col-md-12">
+                                                <div id="kt_repeater_1">
+                                                    @foreach (var itm in Model.IncidentInjury)
+                                                    {
+                                                        <div data-repeater-list="Repeated" class="repeat">
+
+
+
+                                                            <div data-repeater-item="">
+                                                                <div class="row mb-4">
+                                                                    <div class="col-lg-6 col-md-12 col-sm-12">
+                                                                        <div class="form-group">
+@*                                                                             @Html.DropDownList("userId", new SelectList(Model.IncidentUserList, "Id", "FullName", itm.UserId.ToString()), @L("SelectAUser"), new { @class = "form-control select2-employee" })
+ *@                                                                        </div>
+
+
+
+
+                                                                    </div>
+                                                                    <div class="col-lg-6 col-md-12 col-sm-12">
+
+
+                                                                        <div class="form-group">
+                                                                            <input class="form-control" id="IncidentInjury_EmployeeName" value="" type="text" name="employeeName" />
+                                                                        </div>
+
+
+
+                                                                    </div>
+                                                                </div>
+
+
+                                                            </div>
+                                                        </div>
+                                                    }
+                                                    <div class="form-row">
+                                                        <div class="col-md-4 mb-3">
+                                                            <div data-repeater-create="" class="deletebutton btn btn-primary">
+                                                                <i class="la la-plus"></i>Add Another
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+
+
+
+                                            </div>
+
+
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="card border mb-g">
+
+                                    <div class="card-body">
+
+                                        <div class="row">
+                                            <div class="col-md-12">
+                                                <div class="dropzoneI needsclick" id="myDropzone2">
+                                                    <div class="dz-message needsclick">
+                                                        <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
+                                                        <span class="text-uppercase">Drop files here or click to upload.</span>
+                                                        <br>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+
+                                        </div>
+
+
+
+                                    </div>
+                                </div>
+
+                            </div>
+
+
+
+                        </div>
+                    </div>
+                      
+
+                    <div class="tab-pane fade" id="js_change_pill_justified-3" role="tabpanel">
+                        <div class="row">
+
+
+                            <div class="col-md-6">
+                                <div class="card border mb-g">
+
+                                    <div class="card-body">
+
+
+
+                                        @*<label class="form-label"> Upload evidence </label>*@
+
+                                        <div class="row">
+                                            <div class="col-md-12">
+                                                <textarea class="form-control" id="Incident_ObservationSituation" value="" name="observationSituation"></textarea>
+                                            </div>
+
+
+                                        </div>
+
+
+
+
+                                    </div>
+
+
+                                </div>
+                            </div>
+
+
+
+                            <div class="col-md-6">
+                                <div class="card border mb-g">
+
+                                    <div class="card-body">
+
+                                        @*<label class="form-label"> Upload evidence </label>*@
+
+                                        <div class="row">
+                                            <div class="col-md-12">
+                                                <div class="dropzoneI needsclick" id="myDropzone3">
+                                                    <div class="dz-message needsclick">
+                                                        <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
+                                                        <span class="text-uppercase">Drop files here or click to upload.</span>
+                                                        <br>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+
+                                        </div>
+
+
+
+                                    </div>
+                                </div>
+
+                            </div>
+
+
+
+                        </div>
+
+                    </div>
+                    <div class="tab-pane fade" id="js_change_pill_justified-4" role="tabpanel">
+                        <div class="row">
+
+
+                            <div class="col-md-6">
+                                <div class="card border mb-g">
+
+                                    <div class="card-body">
+
+
+
+                                        @*<label class="form-label"> Upload evidence </label>*@
+
+                                        <div class="row">
+                                            <div class="col-md-12">
+                                                <textarea class="form-control" id="Incident_ObservationSituation" value="" name="observationSituation"></textarea>
+                                            </div>
+
+
+                                        </div>
+
+
+
+
+                                    </div>
+
+
+                                </div>
+                            </div>
+
+
+
+                            <div class="col-md-6">
+                                <div class="card border mb-g">
+
+                                    <div class="card-body">
+
+                                        @*<label class="form-label"> Upload evidence </label>*@
+
+                                        <div class="row">
+                                            <div class="col-md-12">
+                                                <div class="dropzoneI needsclick" id="myDropzone4">
+                                                    <div class="dz-message needsclick">
+                                                        <i class="fal fa-cloud-upload text-muted mb-3"></i> <br>
+                                                        <span class="text-uppercase">Drop files here or click to upload.</span>
+                                                        <br>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+
+                                        </div>
+
+
+
+                                    </div>
+                                </div>
+
+                            </div>
+
+
+
+                        </div>
+
+                    </div>
+
+                    <div class="tab-pane fade" id="js_change_pill_justified-5" role="tabpanel">
+
+
+                    </div>
+
+                    <div class="tab-pane fade" id="js_change_pill_justified-6" role="tabpanel">
+                        <div class="form-row mb-3">
+                         
+                            <div class="col-md-3 mt-4 viewDiv" @(Model.FiveId != null ? ("style=display:block") : ("style=display:none"))>
+                                <div class="form-group">
+                                    <button type="button" id="@Model.FiveId" class="btn btn-sm btn-outline-primary waves-effect waves-themed viewRCA">
+                                        <i class="fal fa-eye mr-1"></i>Open
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="col-md-12">
+                                <button type="button" @(Model.FiveId != null ? ("style=display:block") : ("style=display:none")) class="btn btn-sm btn-outline-primary waves-effect waves-themed mb-3 downloadRCA">
+                                    <i class="fal fa-download mr-1"></i>Download
+                                </button>
+                                <div id="WhysTables">
+
+                                    </div>
+
+
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+        </div>
+    </div>
+
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

@@ -1,0 +1,124 @@
+﻿@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.BIVendors
+@using GRC.Web.Areas.App.Startup
+@model BIVendorsViewModel
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.BIVendors;
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/BIVendors/Index.js" asp-append-version="true"></script>
+}
+<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+
+
+                <div class="kt-subheader kt-grid__item">
+                  <div class="@(await GetContainerClass())">
+                    <div class="kt-subheader__main">
+                        <h3 class="kt-subheader__title">
+                            <span>@L("BIVendors")</span>
+                        </h3>
+                        <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                        <span class="kt-subheader__desc">
+                            @L("BIVendorsHeaderInfo")
+                        </span>
+                    </div>
+                    <div class="kt-subheader__toolbar">
+                        <div class="kt-subheader__wrapper">
+                            @if (IsGranted(AppPermissions.Pages_BIVendors_Create))
+                            {
+                                <button id="CreateNewBIVendorButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewBIVendor")</button>                
+                            }
+                        </div>
+                    </div>
+                  </div>
+                </div>
+            
+<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">   
+    <div class="kt-portlet kt-portlet--mobile">
+        <div class="kt-portlet__body">
+            <div class="kt-form">
+                <div class="row align-items-center mb-4">
+                    <div class="col-xl-12">                        
+                        
+                <div class="form-group align-items-center">
+                    <div class="input-group">
+                        <input type="text" id="BIVendorsTableFilter" class="form-control m-input" placeholder='@L("SearchWithThreeDot")' value="@Model.FilterText">
+                        <span class="input-group-btn">
+                            <button id="GetBIVendorsButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
+                        </span>
+                    </div>
+                </div>
+            
+                        
+                    </div>
+                </div>
+			</div>
+                <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
+                    <div class="col-md-12">
+						<div class="kt-separator kt-separator--border-dashed"></div>
+					</div>
+
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="NondeliveryConsequencesFilterId">@L("NondeliveryConsequences")</label>
+									<input type="text" class="form-control" name="nondeliveryConsequencesFilter" id="NondeliveryConsequencesFilterId">
+								</div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinSLAFilterId">@L("MinMax") @L("SLA")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minSLAFilter" id="MinSLAFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxSLAFilter"  id="MaxSLAFilterId"/>
+									</div>
+                                </div>
+                            </div>
+
+
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="BIProcessTitleFilterId">(@L("BIProcess")) @L("Title")</label>
+									<input type="text" class="form-control" name="biProcessTitleFilter" id="BIProcessTitleFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="VendorSupplierNameFilterId">(@L("Vendor")) @L("SupplierName")</label>
+									<input type="text" class="form-control" name="vendorSupplierNameFilter" id="VendorSupplierNameFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="VendorSupplierName2FilterId">(@L("Vendor")) @L("SupplierName")</label>
+									<input type="text" class="form-control" name="vendorSupplierName2Filter" id="VendorSupplierName2FilterId">
+								</div>
+                            </div>
+
+                </div>
+                <div class="row my-4">
+                    <div class="col-xl-12">
+                        <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                        <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                    </div>
+                </div>
+            <div class="row align-items-center">
+                <table id="BIVendorsTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            
+                            <th>@L("Actions")</th>
+								<th>@L("NondeliveryConsequences")</th>
+								<th>@L("SLA")</th>
+								<th>@L("BIProcessTitle")</th>
+								<th>@L("VendorSupplierName")</th>
+								<th>@L("VendorSupplierName")</th>                            
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,56 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.HSESites
+@model CreateOrEditHSESiteModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditHSESite")) : L("CreateNewHSESite")))
+
+    <div class="modal-body">
+        <div id="HSESiteInformationsTab">
+            <form name="HSESiteInformationsForm" id="HSESiteInformationsForm" role="form" novalidate class="form-validation" enctype="multipart/form-data" action="~/App/HSESites/AddFile">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.HSESite.Id" />
+                }
+                else
+                {
+                    <input type="hidden" id="id" value="" />
+
+                }
+                <input type="hidden" name="latitude" id="Latitude" value="@Model.HSESite.Latitude" />
+                <input type="hidden" name="longitude" id="Longitude" value="@Model.HSESite.Longitude" />
+                <input type="hidden" id="FilePath" value="@Model.HSESite.FilePath" />
+
+
+
+
+                <div class="form-group">
+                    <label for="HSESite_SiteName">@L("SiteName")</label>
+                    <input class="form-control form-control-sm" id="HSESite_SiteName" value="@Model.HSESite.SiteName" type="text" name="siteName" />
+                </div>
+
+                <div class="form-group">
+                    <label for="HSESite_Location">@L("Location")</label>
+                    <input class="form-control form-control-sm" id="HSESite_Location" value="@Model.HSESite.Location" type="text" name="location" />
+                </div>
+
+
+
+                <div class="form-group">
+                    <label for="HSESite_FilePath">@L("FilePath")</label>
+                    <div class="input-images-1" name="filePath" id="HSESite_FilePath" style="padding-top: .5rem;"></div>
+
+                </div>
+                <a class="btn btn-secondary close-button" onclick="getLocation()">Get Location</a>
+                <div class="form-group" id="location">
+
+                </div>
+
+
+            </form>
+        </div>
+    </div>
+
+    @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

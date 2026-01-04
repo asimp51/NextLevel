@@ -1,0 +1,142 @@
+﻿@using Newtonsoft.Json;
+
+@{
+
+    var ByObjectiveLevelCount = ViewBag.ByObjectiveLevelCount == null ? null : JsonConvert.DeserializeObject(ViewBag.ByObjectiveLevelCount);
+
+
+}
+
+
+<div id="barChart15" style="width:100%; height:400px;">
+    <div id="dashboard_div15">
+        <div class="row">
+            <div class="col-md-6">
+                <div id="slider_div15" style="padding-left: 15px"></div>
+            </div>
+            <div class="col-md-6">
+                <div id="categoryPicker_div15"></div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div id="chart_div15" style="padding-left: 15px"></div>
+            </div>
+            <div class="col-md-6">
+                <div id="table_div15" class="mt-6"></div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<script>
+
+                                var ByObjectiveLevelCount =   @Html.Raw(ByObjectiveLevelCount);
+    if (ByObjectiveLevelCount != null) {
+        google.charts.load('current', { packages: ['corechart', 'bar', 'table', 'gauge', 'controls'] });
+            google.charts.setOnLoadCallback(drawChart5);
+        }
+    function drawChart5() {
+        var data = google.visualization.arrayToDataTable(ByObjectiveLevelCount);
+        var dashboard = new google.visualization.Dashboard(
+            document.getElementById('dashboard_div7'));
+        var slider = new google.visualization.ControlWrapper({
+            'controlType': 'NumberRangeFilter',
+            'containerId': 'slider_div7',
+            'options': {
+                'filterColumnIndex': 1,
+                'ui': {
+                    'labelStacking': 'vertical',
+                    'label': 'Count Filter:'
+                }
+            }
+        });
+        var categoryPicker = new google.visualization.ControlWrapper({
+            'controlType': 'CategoryFilter',
+            'containerId': 'categoryPicker_div7',
+            'options': {
+                'filterColumnIndex': 0,
+                'ui': {
+                    'labelStacking': 'vertical',
+                    'label': 'Level Selection:',
+                    'allowTyping': true,
+                    'allowMultiple': true
+                }
+            }
+        });
+        var pie = new google.visualization.ChartWrapper({
+            'chartType': 'PieChart',
+            'containerId': 'chart_div7',
+            'options': {
+                'width': 300,
+                'height': 300,
+                'legend': 'Document By Category',
+                'chartArea': { 'left': 15, 'top': 15, 'right': 0, 'bottom': 0 },
+                'pieSliceText': 'value',
+                //backgroundColor: {
+                //fill: '#f2f2f2'
+                //          },
+                is3D: true,
+            },
+            'view': { 'columns': [0, 1] }
+        });
+        var table = new google.visualization.ChartWrapper({
+            'chartType': 'Table',
+            'containerId': 'table_div7',
+            'options': {
+            }
+        });
+
+        dashboard.bind([slider, categoryPicker], [pie, table]);
+        dashboard.draw(data);
+
+
+        var options = {
+            title: 'Count By Level',        //    vAxis: { title: 'No Of Document by Category' },
+        //    hAxis: { title: 'Departments' },
+        //    seriesType: 'bars',
+            backgroundColor: {
+                fill: '#f2f2f2'
+            },
+            pieSliceText: 'value',
+            pieHole: 0.4,
+
+          //  title: 'YTD No Of Audit',
+         //   vAxis: { title: 'No Of Audits' },
+          //  hAxis: { title: 'Departments' },
+         //   seriesType: 'bars',
+           // chartArea: { left: 0, top: 0, width: "100%", height: "100%" }
+            //'width': 650,
+            //'height': 300,
+            //chartArea: {
+            //    left: 40,
+            //    width: '60%'
+            //},
+            //legend: {
+            //    position: 'top'
+            //},
+            //width: '100%'
+          //  series: { 5: { type: 'line' } }
+        };
+
+        var chart = new google.visualization.PieChart(document.getElementById('barChart5'));
+
+
+
+        }
+
+    $(window).resize(function () {
+
+        drawChart5();
+    });
+    $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+
+
+        drawChart5();
+
+    });
+</script>
