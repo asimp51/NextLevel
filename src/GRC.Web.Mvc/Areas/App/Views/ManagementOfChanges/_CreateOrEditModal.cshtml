@@ -695,7 +695,7 @@
                                             @Html.DropDownList("impact-category-" + item.CategoryId, new SelectList(Model.ManagementOfChangeMOCCategoryList, "Id", "DisplayName", item.CategoryId), "Select MOC Category", new { @class = "form-control impact-category", name = "impactItems[].categoryId", data_categoryid = item.CategoryId })
                                         </div>
                                         <div class="col-md-6">
-                                                <label class="form-label">@L(SubCategory)</label>
+                                                <label class="form-label">@L("SubCategory")</label>
                                             @Html.DropDownList("impact-subcategory-" + item.SubCategoryId, new SelectList(Model.ManagementOfChangeMOCSubCategoryList, "Id", "DisplayName", item.SubCategoryId), "Select MOC Sub-Category", new { @class = "form-control impact-subcategory", name = "impactItems[].subCategoryId", data_categoryid = item.CategoryId, data_selectedsubcat = item.SubCategoryId })
                                         </div>
                                     </div>

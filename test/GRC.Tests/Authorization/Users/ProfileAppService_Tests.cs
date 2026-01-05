@@ -28,7 +28,7 @@ namespace GRC.Tests.Authorization.Users
             currentUser.GoogleAuthenticatorKey.ShouldBeNull();
 
             //Act
-            await _profileAppService.UpdateGoogleAuthenticatorKey();
+            await _profileAppService.UpdateGoogleAuthenticatorKey(new UpdateGoogleAuthenticatorKeyInput());
 
             currentUser = await GetCurrentUserAsync();
 

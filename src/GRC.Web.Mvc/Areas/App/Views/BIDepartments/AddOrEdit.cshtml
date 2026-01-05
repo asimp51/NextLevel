@@ -1,4 +1,4 @@
-﻿@using System.Globalization
+﻿@* @using System.Globalization
 @using GRC.Authorization
 @using GRC.Web.Areas.App.Models.Common.Modals
 @using GRC.Features;
@@ -69,13 +69,7 @@
                                                 </div>
                                             </div>
 
-                                            @*<div class="col-md-1 mb-3">
-                                                    <div class="form-group">
-                                                        <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
-                                                            <strong><i class="fal fa-trash-alt"></i></strong>
-                                                        </a>
-                                                    </div>
-                                                </div>*@
+                                       
 
                                         </div>
                                     </div>
@@ -111,13 +105,6 @@
                                             </div>
                                         </div>
 
-                                        @*<div class="col-md-1 mb-3">
-                                                <div class="form-group">
-                                                    <a class="btn btn-outline-default waves-effect waves-themed" href="javascript:void(0);" data-repeater-delete="" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
-                                                        <strong><i class="fal fa-trash-alt"></i></strong>
-                                                    </a>
-                                                </div>
-                                            </div>*@
 
                                     </div>
                                 </div>
@@ -149,4 +136,4 @@
     </div>
 </div>
 
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml") *@

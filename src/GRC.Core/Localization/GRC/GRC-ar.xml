@@ -3270,7 +3270,6 @@
 
 				<text name="PlannedNotified">تم إشعار خطة التدقيق</text>
 				<text name="Cancelled">ملغى</text>
-				<text name="Completed">مكتمل</text>
 				<text name="Day">اليوم</text>
 				<text name="StandardItems">العناصر القياسية</text>
 				<text name="ProvideMoreDetail">تقديم المزيد من التفاصيل</text>
@@ -8349,7 +8348,6 @@
 			<text name="InPlanning">في التخطيط</text>
 			<text name="InProgress">قيد التنفيذ</text>
 			<text name="OnHold">معلق</text>
-			<text name="Overdue">متأخر</text>
 			<text name="Open">مفتوح</text>
 			<text name="Closed">مغلق</text>
 			<text name="CurrentRisk">المخاطر الحالية</text>
@@ -9537,24 +9535,20 @@
 		<text name="TotalOpenTasks">إجمالي المهام المفتوحة</text>
 		<text name="AverageMitigationProgress">متوسط تقدم التخفيف</text>
 		<text name="AverageExposureScore">متوسط درجة التعرض</text>
-		<text name="RiskCategory">فئة المخاطر</text>
 		<text name="ExposureScore">درجة التعرض</text>
 		<text name="Trend">الاتجاه</text>
 		<text name="MitigationProgress">تقدم التخفيف</text>
-		<text name="OpenTasks">المهام المفتوحة</text>
 		<text name="TotalRisks">إجمالي المخاطر</text>
 		<text name="NoRiskCategoriesFound">لم يتم العثور على فئات المخاطر. قم بإنشاء أنواع المخاطر لرؤية بيانات التعرض.</text>
 		<text name="Escalated">تصعيد</text>
+		<text name="ViewDetails">عرض التفاصيل</text>
 
 		<!-- Risk Exposure Detail Modal -->
 		<text name="RiskExposureDetails">تفاصيل التعرض للمخاطر</text>
 		<text name="RiskName">اسم المخاطرة</text>
 		<text name="AllComplete">مكتمل بالكامل</text>
-		<text name="Completed">مكتمل</text>
 		<text name="OnTrack">على المسار الصحيح</text>
 		<text name="AtRisk">في خطر</text>
-		<text name="Overdue">متأخر</text>
-		<text name="TotalHazards">إجمالي المخاطر</text>
 		<text name="RiskExposureDetailNote">يتم حساب درجات التعرض وتقدم التخفيف بناءً على المخاطر التي تنتمي إلى فئة المخاطر هذه فقط.</text>
 		<text name="NoRisksFound">لم يتم العثور على مخاطر</text>
 		<text name="NoRisksFoundInThisCategory">لم يتم العثور على مخاطر في هذه الفئة. ستظهر المخاطر هنا بمجرد تعيين المخاطر لهذه الفئة.</text>

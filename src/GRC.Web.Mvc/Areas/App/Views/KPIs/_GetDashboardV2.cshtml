@@ -209,7 +209,7 @@
                 @for (int pageIndex = 0; pageIndex < Model.UserDashboard.Pages.Count; pageIndex++)
                 {
                     var page = Model.UserDashboard.Pages[pageIndex];
-                    <div class="tab-pane fade @Html.Raw(pageIndex == 0 ? "show active" : "")" id="@page.Id" role="tabpanel">
+                    <div class="tab-pane fade @Html.Raw(pageIndex == 0 ? "show active" : "")" id="@(page.Id)" role="tabpanel">
                         <div class="row">
                             @* Sample Line Chart Widget *@
                             <div class="col-lg-6 col-md-12">

@@ -1,4 +1,4 @@
-﻿@using System.Globalization
+﻿@* @using System.Globalization
 @using GRC.Authorization
 @using GRC.Web.Areas.App.Models.AuditQuestions
 @using GRC.Web.Areas.App.Startup
@@ -7,14 +7,7 @@
 @{
     ViewBag.CurrentPageName = AppPageNames.Common.AuditQuestions;
 }
-@*@section Scripts
-    {
-        <script abp-src="/view-resources/Areas/App/Views/AuditQuestions/CreateOrEdit.js" asp-append-version="true"></script>
-    }*@
-@*@{ 
-    TempData.Keep();
 
-}*@
 <div id="panel-8" class="">
     <div id="chkqProg">
 
@@ -110,10 +103,7 @@
                             <div class="button-row d-flex mt-4 mb-2">
                                 @await Component.InvokeAsync("GetPrevAndNextProcess", new { Id = @Model.QuestionId, ChecklistSubClauseId = @Model.ChecklistSubClauseId, OrganizationProcessId = @Model.OrganizationProessId })
 
-                                @*<button class="btn btn-primary js-btn-prev" type="button" title="Prev" id="btnPrevious">@L("Previous")</button>
-            <button class="btn btn-primary ml-auto js-btn-next" type="button" title="Save" id="btnNext">@L("Next")</button>
-
-            <button class="btn btn-success" type="button" title="Save" id="btnNext" style="display:none">Save</button>*@
+                            
 
 
                             </div>
@@ -148,8 +138,8 @@
         </div>
     </div>
 </div>
-
-<script>
+ *@
+@* <script>
     var IsView = $("#isView").val()
     if (IsView != "1") {
         $(function () {
@@ -249,16 +239,7 @@
                 });
             };
 
-    @*      CKEDITOR.instances.description.on("blur", function (e) {
-                if (!e) var e = window.event
-                e.cancelBubble = true;
-                if (e.stopImmediatePropagation) e.stopImmediatePropagation();
-                var id = $("input[name='findingId']:checked").val();
-                if (id != undefined) {
-                    save@(Model.QuestionId)(id);
-
-                }
-            }); *@
+  
             var _createOrEditModal = new app.ModalManager({
                 viewUrl: abp.appPath + 'App/AuditFindings/CreateOrEditModal',
                 scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AuditFindings/_CreateOrEditModal.js',
@@ -658,6 +639,6 @@
         });
 
     }
-</script>
+</script> *@
 
 

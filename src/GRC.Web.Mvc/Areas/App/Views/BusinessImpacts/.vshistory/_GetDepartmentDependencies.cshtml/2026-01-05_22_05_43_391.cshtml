@@ -1,0 +1,65 @@
+﻿@* @using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.BusinessImpacts
+@using GRC.Web.Areas.App.Startup
+@model BusinessImpactsViewModel
+
+@{
+    int i = 1;
+    int j = 1;
+}
+
+<div class="row">
+    <div class="col-auto">
+        <div id="departmentNavigation" class="nav flex-column nav-pills" role="tablist" aria-orientation="vertical">
+            @if (Model.DepartmentList != null)
+            {
+                @foreach (var dept in Model.DepartmentList)
+                {
+                    if (i == 1)
+                    {
+                        <a class="nav-link active" id="@dept.Id" data-title="@dept.DisplayName" data-toggle="pill" href="#v-pills-home@(dept.Id)" role="tab" aria-controls="v-pills-home" aria-selected="true">
+                            <span class="hidden-sm-down ml-1">@dept.DisplayName</span>
+                            <span class="badge1 badge-pill badge-warning fw-400 l-h-n">
+                                @dept.ProcessCount
+                            </span>
+                        </a>
+                    }
+                    else
+                    {
+                        <a class="nav-link" id="@dept.Id" data-title="@dept.DisplayName" data-toggle="pill" href="#v-pills-home@(dept.Id)" role="tab" aria-controls="v-pills-home" aria-selected="false">
+                            <span class="hidden-sm-down ml-1">@dept.DisplayName</span>
+                            <span class="badge1 badge-pill badge-warning fw-400 l-h-n">
+                                @dept.ProcessCount
+                            </span>
+                        </a>
+                    }
+                    i++;
+                }
+            }
+        </div>
+    </div>
+    <div class="col">
+        <div id="departmentContent" class="tab-content">
+            @if (Model.DepartmentList != null)
+            {
+                @foreach (var dept in Model.DepartmentList)
+                {
+                    if (j == 1)
+                    {
+                        <div class="tab-pane fade show active" id="v-pills-home@(dept.Id)" role="tabpanel" aria-labelledby="v-pills-home-tab">
+                            <!-- Content will be loaded dynamically -->
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="tab-pane fade" id="v-pills-home@(dept.Id)" role="tabpanel" aria-labelledby="v-pills-home-tab">
+                            <!-- Content will be loaded dynamically -->
+                        </div>
+                    }
+                    j++;
+                }
+            }
+        </div>
+    </div>
+</div> *@

@@ -9,6 +9,11 @@ namespace GRC.Test.Base.Url
             return "http://test.com/";
         }
 
+        public string CreateEmailChangeRequestUrlFormat(int? tenantId)
+        {
+            return "http://test.com/";
+        }
+
         public string CreatePasswordResetUrlFormat(int? tenantId)
         {
             return "http://test.com/";

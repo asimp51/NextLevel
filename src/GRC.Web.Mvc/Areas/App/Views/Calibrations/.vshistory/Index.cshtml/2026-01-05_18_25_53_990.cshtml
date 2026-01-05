@@ -1,0 +1,211 @@
+﻿@* @using GRC.Authorization
+@using GRC.Web.Areas.App.Models.Calibrations
+@using GRC.Web.Areas.App.Startup
+@model CalibrationsViewModel
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.Calibrations;
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/Calibrations/Index.js" asp-append-version="true"></script>
+}
+<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+
+
+                <div class="kt-subheader kt-grid__item">
+                  <div class="@(await GetContainerClass())">
+                    <div class="kt-subheader__main">
+                        <h3 class="kt-subheader__title">
+                            <span>@L("Calibrations")</span>
+                        </h3>
+                        <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                        <span class="kt-subheader__desc">
+                            @L("CalibrationsHeaderInfo")
+                        </span>
+                    </div>
+                    <div class="kt-subheader__toolbar">
+                        <div class="kt-subheader__wrapper">
+                            <button id="ExportToExcelButton" class="btn btn-outline-success"><i class="fa fa-file-excel"></i> @L("ExportToExcel")</button>
+            @if (IsGranted(AppPermissions.Pages_Calibrations_Create))
+                            {
+                                <a href="\App\Calibrations\CreateOrEdit" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewCalibration")</a>                
+                            }
+                        </div>
+                    </div>
+                  </div>
+                </div>
+            
+<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">   
+    <div class="kt-portlet kt-portlet--mobile">
+        <div class="kt-portlet__body">
+            <div class="kt-form">
+                <div class="row align-items-center mb-4">
+                    <div class="col-xl-12">
+                        <div class="form-group align-items-center">
+                            <div class="input-group">
+                                <input type="text" id="CalibrationsTableFilter" class="form-control m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
+                                <span class="input-group-btn">
+                                    <button id="GetCalibrationsButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+			</div>
+                <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
+                    <div class="col-md-12">
+						<div class="kt-separator kt-separator--border-dashed"></div>
+					</div>
+
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="DescriptionFilterId">@L("Description")</label>
+									<input type="text" class="form-control" name="descriptionFilter" id="DescriptionFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="ModelNoFilterId">@L("ModelNo")</label>
+									<input type="text" class="form-control" name="modelNoFilter" id="ModelNoFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="ManufacturerFilterId">@L("Manufacturer")</label>
+									<input type="text" class="form-control" name="manufacturerFilter" id="ManufacturerFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="ManufacturerSerialFilterId">@L("ManufacturerSerial")</label>
+									<input type="text" class="form-control" name="manufacturerSerialFilter" id="ManufacturerSerialFilterId">
+								</div>
+                            </div>
+                            <div class="col-md-3">
+                                    <div class="form-group">
+										<label for="MinDateReceivedFilterId">@L("DateReceivedRange")</label>
+										<div class="input-group">
+											<input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")"  id="MinDateReceivedFilterId">
+											<span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
+											<input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")"  id="MaxDateReceivedFilterId">
+										</div>
+									</div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinCurrentLocationFilterId">@L("MinMax") @L("CurrentLocation")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minCurrentLocationFilter" id="MinCurrentLocationFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxCurrentLocationFilter"  id="MaxCurrentLocationFilterId"/>
+									</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinUsageFrequencyFilterId">@L("MinMax") @L("UsageFrequency")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minUsageFrequencyFilter" id="MinUsageFrequencyFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxUsageFrequencyFilter"  id="MaxUsageFrequencyFilterId"/>
+									</div>
+                                </div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="CalibrationFrequencyFilterId">@L("CalibrationFrequency")</label>
+									<input type="text" class="form-control" name="calibrationFrequencyFilter" id="CalibrationFrequencyFilterId">
+								</div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="CalibrationMethodFilterId">@L("CalibrationMethod")</label>
+									<input type="text" class="form-control" name="calibrationMethodFilter" id="CalibrationMethodFilterId">
+								</div>
+                            </div>
+                            <div class="col-md-3">
+                                    <div class="form-group">
+										<label for="MinVerificationDateFilterId">@L("VerificationDateRange")</label>
+										<div class="input-group">
+											<input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")"  id="MinVerificationDateFilterId">
+											<span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
+											<input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")"  id="MaxVerificationDateFilterId">
+										</div>
+									</div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinVerificationDoneByFilterId">@L("MinMax") @L("VerificationDoneBy")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minVerificationDoneByFilter" id="MinVerificationDoneByFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxVerificationDoneByFilter"  id="MaxVerificationDoneByFilterId"/>
+									</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinResultFilterId">@L("MinMax") @L("Result")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minResultFilter" id="MinResultFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxResultFilter"  id="MaxResultFilterId"/>
+									</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                 <div class="form-group">
+									<label  for="MinCurrentStatusFilterId">@L("MinMax") @L("CurrentStatus")</label>
+									<div class="input-group">
+										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minCurrentStatusFilter" id="MinCurrentStatusFilterId"/>
+                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxCurrentStatusFilter"  id="MaxCurrentStatusFilterId"/>
+									</div>
+                                </div>
+                            </div>
+							<div class="col-md-3">
+								<div class="form-group">
+									<label for="CommentsFilterId">@L("Comments")</label>
+									<input type="text" class="form-control" name="commentsFilter" id="CommentsFilterId">
+								</div>
+                            </div>
+                            <div class="col-md-3">
+                                    <div class="form-group">
+										<label for="MinNextCalibrationDateFilterId">@L("NextCalibrationDateRange")</label>
+										<div class="input-group">
+											<input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")"  id="MinNextCalibrationDateFilterId">
+											<span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
+											<input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")"  id="MaxNextCalibrationDateFilterId">
+										</div>
+									</div>
+                            </div>
+                </div>
+                <div class="row mb-4">
+                    <div class="col-xl-12">
+                        <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
+                        <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
+                    </div>
+                </div>
+            <div class="row align-items-center">
+                <table id="CalibrationsTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
+                    <thead>
+                        <tr>
+                            <th>@L("Actions")</th>
+								<th>@L("Description")</th>
+								<th>@L("ModelNo")</th>
+								<th>@L("Manufacturer")</th>
+								<th>@L("ManufacturerSerial")</th>
+								<th>@L("DateReceived")</th>
+								<th>@L("CurrentLocation")</th>
+								<th>@L("UsageFrequency")</th>
+								<th>@L("CalibrationFrequency")</th>
+								<th>@L("CalibrationMethod")</th>
+								<th>@L("VerificationDate")</th>
+								<th>@L("VerificationDoneBy")</th>
+								<th>@L("Result")</th>
+								<th>@L("CurrentStatus")</th>
+								<th>@L("Comments")</th>
+								<th>@L("NextCalibrationDate")</th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </div>
+    </div>
+  </div>
+</div> *@

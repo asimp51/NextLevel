@@ -1546,9 +1546,9 @@ namespace GRC.Web.Areas.App.Controllers
         /// <summary>
         /// Modal: Risk Type Exposure Detail
         /// Shows individual Risks filtered by RiskType with calculated exposure metrics
-        /// Access via: /App/RiskHazards/RiskTypeExposureDetailModal?riskTypeId=X
+        /// Access via: POST /App/RiskHazards/RiskTypeExposureDetailModal
         /// </summary>
-        [HttpGet]
+        [HttpPost]
         public async Task<PartialViewResult> RiskTypeExposureDetailModal(int riskTypeId, string riskTypeName = null)
         {
             // Get individual risks for this risk type

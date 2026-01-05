@@ -8,6 +8,12 @@
 
 @section Styles {
     <link href="~/view-resources/Areas/App/Views/RiskHazards/ExposureDashboard.css" rel="stylesheet" />
+    <style>
+        .card-custom .card-header {
+            min-height: auto;
+            padding: 1rem 2.25rem;
+        }
+    </style>
 }
 <div class="subheader">
     <h1 class="subheader-title">
@@ -16,22 +22,21 @@
 
 </div>
 
-    <div class="row border">
-        <div class="card card-custom gutter-b">
-            <div class="card-header">
-                <div class="card-title">
-                    <h3 class="card-label">
+    <div class="row">
+        <div class="col-12">
+            <div class="card border mb-g">
+                <div class="card-header custcard pr-2 d-flex align-items-center flex-wrap">
+                    <div class="card-title py-2 px-3 text-white">
                         <i class="la la-chart-area"></i> @L("TimeBasedEnterpriseRiskHeatmap")
-                    </h3>
+                    </div>
+                    <div class="ml-auto">
+                        <button type="button" class="btn btn-sm btn-light-primary" onclick="window.location.reload()">
+                            <i class="la la-refresh"></i> @L("Refresh")
+                        </button>
+                    </div>
                 </div>
-                <div class="card-toolbar">
-                    <button type="button" class="btn btn-sm btn-light-primary" onclick="window.location.reload()">
-                        <i class="la la-refresh"></i> @L("Refresh")
-                    </button>
-                </div>
-            </div>
 
-            <div class="card-body">
+                <div class="card-body">
                 <!-- Executive Summary -->
                 <div class="row mb-5">
                     <div class="col-xl-3 col-md-6">
@@ -76,7 +81,7 @@
                     <div class="col-xl-3 col-md-6">
                         <div class="card card-custom bg-light-info">
                             <div class="card-body">
-                                <i class="la la-chart-line la-3x text-info"></i>
+                                <i class="fal fa-chart-line fa-3x text-info"></i>
                                 <div class="text-info font-weight-bold font-size-h2 mt-3">
                                     @Math.Round(Model.Average(c => c.ExposureScore), 1)
                                 </div>
@@ -164,6 +169,7 @@
                         <i class="la la-info-circle"></i> @L("NoRiskCategoriesFound")
                     </div>
                 }
+                </div>
             </div>
         </div>
     </div>

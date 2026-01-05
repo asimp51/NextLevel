@@ -1,0 +1,107 @@
+@using GRC.Features
+@using GRC.Web.Areas.App.Models.RiskHazards
+@model CreateOrEditRiskHazardModalViewModel
+
+@* Possible Consequences Repeater - Data from Model.RiskHazard.Consequence *@
+
+<div id="kt_repeater_9">
+
+    <div data-repeater-list="Repeated9" class="repeat2">
+
+        <label class="form-label" for="RiskHazard_ExistingControls">@L("PossibleConsequences")</label>
+        @if (IsFeatureEnabled(AppFeatures.AIFeature))
+        {
+            <div class="AIbutton9 btn btn-sm  btn-pills waves-effect waves-themed" id="@Model.RiskHazard.Id">
+                <span><img height="50px" src="/Images/robot2.gif"></span> <b><u> Ask 'Zaki'</u></b>
+            </div>
+        }
+
+        @if (Model.RiskHazard.Consequence.Count() > 0)
+        {
+            int k = 1;
+            @foreach (var it in Model.RiskHazard.Consequence)
+            {
+
+                <div data-repeater-item="" class="mt-2">
+                    <input type="hidden" id="ConsequenceId" name="ConsequenceId" value="@it.Id" />
+                    <div class="form-row con">
+
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
+                                            <span class="icon-stack fs-xxl">
+                                                <i class="base-2 icon-stack-3x color-warning-500"></i>
+                                                <span id="incrementC2" name="incrementC2" class="icon-stack-1x text-white">@k</span>
+                                            </span>
+                                        </span>
+                                    </div>
+                                    <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" id="consequence" type="text" name="consequence">@it.Description</textarea>
+                                    <div class="input-group-append" id="@it.Id" data-repeater-delete="">
+                                        <span class="input-group-text bg-transparent border-left-0">
+                                            <i class="fal fa-trash"></i>
+                                        </span>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+
+                    </div>
+                </div>
+
+                k++;
+            }
+        }
+        else
+        {
+            <div data-repeater-item="" class="mt-2">
+                <input type="hidden" id="ConsequenceId" name="ConsequenceId" value="" />
+                <div class="form-row con">
+
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
+                                        <span class="icon-stack fs-xxl">
+                                            <i class="base-2 icon-stack-3x color-warning-500"></i>
+                                            <span id="incrementC2" name="incrementC2" class="icon-stack-1x text-white">1</span>
+                                        </span>
+                                    </span>
+                                </div>
+                                <textarea rows="1" class="form-control border-right-0 bg-transparent pr-0" id="consequence" type="text" name="consequence"></textarea>
+                                <div class="input-group-append" id="" data-repeater-delete="">
+                                    <span class="input-group-text bg-transparent border-left-0">
+                                        <i class="fal fa-trash"></i>
+                                    </span>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+
+
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="row mt-2">
+        <div class="col-lg-4">
+            <div data-repeater-create="" id="addConsequence-" class="deletebutton btn btn-sm btn-primary">
+                <i class="la la-plus"></i>@L("AddConsequences")
+            </div>
+        </div>
+        <div class="col-lg-5">
+        </div>
+
+    </div>
+
+
+</div>
+
+@* Note: JavaScript for repeater initialization is in _RiskHazard.js *@

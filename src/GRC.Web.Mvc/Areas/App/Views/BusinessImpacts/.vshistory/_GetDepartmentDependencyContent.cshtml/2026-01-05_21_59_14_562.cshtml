@@ -1,0 +1,124 @@
+﻿@* @using System.Globalization
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.BusinessImpacts
+@using GRC.Web.Areas.App.Startup
+@model BusinessImpactsViewModel
+
+<div class="modal-body">
+    <div class="row mb-3">
+        <div class="col-md-12">
+            <h5><i class="fas fa-cogs mr-2"></i>@Model.SelectedDepartmentName - Process Dependencies</h5>
+            <p class="text-muted">Manage dependencies for processes in this department</p>
+        </div>
+    </div>
+    
+    <div id="ProcessDependencyInformationsTab">
+        <div id="kt_repeater_dependency">
+            <div data-repeater-list="ProcessDependencies" class="repeat">
+                <h6 style="color:#666"><i class="fas fa-project-diagram pr-2 mb-3"></i>@L("ProcessesAndDependencies")</h6>
+
+                @if (Model.ProcessesList != null && Model.ProcessesList.Count > 0)
+                {
+                    int i = 1;
+                    @foreach (var process in Model.ProcessesList)
+                    {
+                        <div data-repeater-item="">
+                            <input type="hidden" id="ProcessId" name="ProcessId" value="@process.Id" />
+                            <div class="form-row">
+                                <div class="col-md-10 mb-3">
+                                    <div class="form-group">
+                                        <div class="input-group">
+                                            <div class="input-group-prepend">
+                                                <span class="input-group-text bg-transparent border-right-0 py-1 px-3">
+                                                    <span class="icon-stack fs-xxl">
+                                                        <i class="base-2 icon-stack-3x color-primary-500"></i>
+                                                        <span id="incrementH" name="incrementH" class="icon-stack-1x text-white">@i</span>
+                                                    </span>
+                                                </span>
+                                            </div>
+                                            <input readonly class="form-control border-right-0 bg-light" 
+                                                   id="ProcessTitle_@process.Id" 
+                                                   type="text" 
+                                                   value="@process.DisplayName" 
+                                                   name="ProcessTitle"/>
+                                            <div class="input-group-append">
+                                                <button type="button" 
+                                                        class="btn btn-outline-primary add-dependency-btn" 
+                                                        data-process-id="@process.Id" 
+                                                        data-process-name="@process.DisplayName"
+                                                        data-department-id="@Model.SelectedDepartmentId"
+                                                        data-department-name="@Model.SelectedDepartmentName">
+                                                    <i class="fas fa-plus-circle mr-1"></i>Add Dependency
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-2 mb-3">
+                                    <div class="form-group">
+                                        <button type="button" 
+                                                class="btn btn-outline-info view-dependencies-btn w-100" 
+                                                data-process-id="@process.Id" 
+                                                data-process-name="@process.DisplayName">
+                                            <i class="fas fa-eye mr-1"></i>View
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        i++;
+                    }
+                }
+                else
+                {
+                    <div class="text-center py-4">
+                        <div class="empty-state">
+                            <i class="fas fa-project-diagram fa-3x text-muted mb-3"></i>
+                            <h6 class="text-muted">No processes found</h6>
+                            <p class="text-muted">No processes are available for this department.</p>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .add-dependency-btn {
+        border-color: #007bff;
+        color: #007bff;
+        transition: all 0.3s ease;
+    }
+    
+    .add-dependency-btn:hover {
+        background-color: #007bff;
+        color: white;
+        border-color: #007bff;
+    }
+    
+    .view-dependencies-btn {
+        border-color: #17a2b8;
+        color: #17a2b8;
+        transition: all 0.3s ease;
+    }
+    
+    .view-dependencies-btn:hover {
+        background-color: #17a2b8;
+        color: white;
+        border-color: #17a2b8;
+    }
+    
+    .color-primary-500 {
+        color: #007bff;
+    }
+    
+    .empty-state {
+        padding: 2rem;
+    }
+    
+    .base-2 {
+        background: #f8f9fa;
+        border-radius: 50%;
+    }
+</style> *@

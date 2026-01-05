@@ -172,7 +172,7 @@
 }
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("RiskDetailDashboard")))
 
-<div class="modal-body" id="AuditReportScroll">
+@* <div class="modal-body" id="AuditReportScroll">
 
     <button type="button" class="btn btn-success ml-2" id="btnExportPDF">
         <i class="fa fa-file-pdf"></i> @L("ExportToPDF")
@@ -395,7 +395,7 @@
         </div>
     </div>
 
-</div>
+</div> *@
 
 @* <div class="content d-flex flex-column flex-column-fluid">
     <abp-page-subheader title="@L("RiskDetailDashboard")" description="@Model.RiskTypeName > @Model.RiskActivityName @(Model.RiskHazard != null ? " > " + Model.RiskHazard.Description  : "")">
