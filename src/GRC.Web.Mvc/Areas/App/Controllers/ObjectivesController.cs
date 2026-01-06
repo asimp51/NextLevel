@@ -44,6 +44,7 @@ using GRC.Web.Controllers;
 using GRC.WorkManagement;
 using GRC.WorkManagement.Dtos;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
@@ -59,6 +60,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Linq.Dynamic.Core;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace GRC.Web.Areas.App.Controllers
@@ -1265,6 +1267,7 @@ namespace GRC.Web.Areas.App.Controllers
                 {
                     var subReport = new ObjectiveKeyResultSubReport();
                     subReport.Parameters["objId"].Value = selectedId;
+                    report.Parameters["culture"].Value = Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName;
                     subReport.RequestParameters = false;
                     subReport.DataSource = new List<ObjectiveDto> { filteredObjective };
                     var allTaskStatusCounts = filteredObjective.KeyResults
@@ -1321,7 +1324,7 @@ namespace GRC.Web.Areas.App.Controllers
                 }
                
             }
-
+           
             return View(report);
         }
         
@@ -1335,6 +1338,7 @@ namespace GRC.Web.Areas.App.Controllers
 
             report.Parameters["TenantId"].Value = tenantId;
             report.Parameters["UserId"].Value = userId;
+            report.Parameters["culture"].Value = Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName;
 
             // Get objectives for dropdown
             var allObjectives = await _objectivesAppService.GetAllObjective();
@@ -1388,7 +1392,30 @@ namespace GRC.Web.Areas.App.Controllers
             {
                  UpdateReportData(report, null);
             }
+            //var toc1 = report.Bands.SelectMany(b => b.Controls.OfType<XRTableCell>()).FirstOrDefault();
+            //toc1.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
+            //var table = report.Bands.SelectMany(b => b.Controls.OfType<XRTable>()).FirstOrDefault();
+            //table.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
+            //var pannel = report.Bands.SelectMany(b => b.Controls.OfType<XRPanel>()).FirstOrDefault();
+            //pannel.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
+            //var shape = report.Bands.SelectMany(b => b.Controls.OfType<XRShape>()).FirstOrDefault();
+            //shape.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
+            var toc = report.Bands.SelectMany(b => b.Controls.OfType<XRTableOfContents>()).FirstOrDefault();
+            toc.LevelTitle.Text = "فهرس المحتويات";
+            toc.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
+            var requestCulture = HttpContext.Features.Get<Microsoft.AspNetCore.Localization.IRequestCultureFeature>();
+            var culture = requestCulture?.RequestCulture.Culture.Name;         // e.g. "ar"
+            var uiCulture = requestCulture?.RequestCulture.UICulture.Name;
 
+            if (uiCulture == "ar")
+            {
+                report.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
+                report.RightToLeftLayout = DevExpress.XtraReports.UI.RightToLeftLayout.Yes;
+                Thread.CurrentThread.CurrentUICulture = new CultureInfo("ar-SA");
+                Thread.CurrentThread.CurrentCulture = new CultureInfo("ar-SA");
+                report.ApplyLocalization(Thread.CurrentThread.CurrentUICulture);
+                return View(report);
+            }
             return View(report);
         }
 
@@ -1426,6 +1453,7 @@ namespace GRC.Web.Areas.App.Controllers
                     var subReport = new ObjectiveKeyResultSubReport();
                   
                     subReport.Parameters["objId"].Value = selectedId;
+                    report.Parameters["culture"].Value = Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName;
                     subReport.RequestParameters = false;
                     subReport.DataSource = new List<ObjectiveDto> { objective };
                   
