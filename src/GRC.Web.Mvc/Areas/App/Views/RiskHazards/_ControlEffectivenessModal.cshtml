@@ -64,6 +64,15 @@
                         }
                     </select>
                 </div>
+                <div class="form-group">
+                    <label>Control Impact</label>
+                    <select id="controlImpact" class="form-control">
+                        @foreach (var item in Model.ImpactList)
+                        {
+                            <option value="@item.Value" selected="@(item.Value == Model.ControlImpact)">@item.Text</option>
+                        }
+                    </select>
+                </div>
                  <div class="form-group">
                             <label>Responsibility</label>
                             <ejs-dropdowntree name="responsibility" id="responsibility" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"

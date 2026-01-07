@@ -349,6 +349,7 @@ namespace GRC.Web.Areas.App.Controllers
                     viewModel.ControlType = mitigation.ControlType ?? "preventive";
                     viewModel.ControlFrequency = mitigation.ControlFrequency ?? "monthly";
                     viewModel.Responsibility = mitigation.Responsibility;
+                    viewModel.ControlImpact = mitigation.ControlImpact ?? "1";
                     viewModel.AssessmentMode = mitigation.AssessmentMode ?? "quick";
                     viewModel.Question1Answer = mitigation.Question1Answer ?? "0";
                     viewModel.Question2Answer = mitigation.Question2Answer ?? "0";
@@ -364,6 +365,7 @@ namespace GRC.Web.Areas.App.Controllers
                     viewModel.ControlType = control.ControlType ?? "preventive";
                     viewModel.ControlFrequency = control.ControlFrequency ?? "monthly";
                     viewModel.Responsibility = control.Responsibility;
+                    viewModel.ControlImpact = control.ControlImpact ?? "1";
                     viewModel.AssessmentMode = control.AssessmentMode ?? "quick";
                     viewModel.Question1Answer = control.Question1Answer ?? "0";
                     viewModel.Question2Answer = control.Question2Answer ?? "0";
@@ -378,6 +380,7 @@ namespace GRC.Web.Areas.App.Controllers
                 viewModel.ControlCategory = "physical";   // Default value
                 viewModel.ControlType = "preventive";     // Default value
                 viewModel.ControlFrequency = "monthly";   // Default value
+                viewModel.ControlImpact = "1";            // Default to Likelihood
                 viewModel.AssessmentMode = "quick";       // Default to Quick Assessment
                 viewModel.Question1Answer = "0";
                 viewModel.Question2Answer = "0";
@@ -390,6 +393,7 @@ namespace GRC.Web.Areas.App.Controllers
             viewModel.CategoryList = GetCategoryList();
             viewModel.TypeList = GetTypeList();
             viewModel.FrequencyList = GetFrequencyList();
+            viewModel.ImpactList = GetImpactList();
 
             return PartialView("_ControlEffectivenessModal", viewModel);
         }
@@ -425,6 +429,16 @@ namespace GRC.Web.Areas.App.Controllers
         new SelectListItemDto { Value = "monthly", Text = "Monthly" },
         new SelectListItemDto { Value = "quarterly", Text = "Quarterly" },
         new SelectListItemDto { Value = "annually", Text = "Annually" }
+    };
+        }
+
+        private List<SelectListItemDto> GetImpactList()
+        {
+            return new List<SelectListItemDto>
+    {
+        new SelectListItemDto { Value = "1", Text = "Decreases the likelihood of risk" },
+        new SelectListItemDto { Value = "2", Text = "Decreases consequences of risk" },
+        new SelectListItemDto { Value = "3", Text = "Decreases both likelihood and consequences" }
     };
         }
 

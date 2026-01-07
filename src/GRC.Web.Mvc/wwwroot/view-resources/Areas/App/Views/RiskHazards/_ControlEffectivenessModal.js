@@ -202,6 +202,7 @@
             var controlCategory = $('#controlCategory').val();
             var controlType = $('#controlType').val();
             var controlFrequency = $('#controlFrequency').val();
+            var controlImpact = $('#controlImpact').val();
             debugger;
             // Get responsibility from Syncfusion dropdown
             var responsibilityTree = ej.base.getComponent(document.getElementById('responsibility'), 'dropdowntree');
@@ -221,6 +222,7 @@
             row.find('.control-effectiveness-category').val(controlCategory);
             row.find('.control-effectiveness-type').val(controlType);
             row.find('.control-effectiveness-frequency').val(controlFrequency);
+            row.find('.control-effectiveness-impact').val(controlImpact);
             row.find('.control-effectiveness-responsibility').val(responsibilityValue);
             row.find('.control-effectiveness-assessmentmode').val(assessmentMode);
             row.find('.control-effectiveness-q1').val($('[data-question="1"]').val() || '0');
@@ -232,6 +234,10 @@
             // UPDATE BADGE in UI
             var badgeColor = score == 4 ? 'success' : score == 3 ? 'warning' : score == 2 ? 'orange' : 'danger';
             var ratingText = score == 4 ? 'Strong' : score == 3 ? 'Moderate' : score == 2 ? 'Weak' : 'Ineffective';
+
+            // UPDATE IMPACT ICON in UI
+            var impactIcon = controlImpact == '1' ? '↓ L' : controlImpact == '2' ? '↓ C' : '↓ B';
+            var impactColor = 'badge border border-secondary text-secondary';
 
             // Find the badge element
             var badgeElement;
@@ -245,13 +251,19 @@
             if (badgeElement.is('div')) {
                 // Default.cshtml structure: div.effectivenessBadge contains span.badge
                 var badgeHtml = '<span class="badge badge-' + badgeColor + '" style="font-size: 0.85rem; padding: 0.4rem 0.6rem;">' +
-                                ratingText + '</span>';
+                                ratingText + '</span> ' +
+                                '<span class="badge badge-' + impactColor + '" style="font-size: 0.85rem; padding: 0.4rem 0.6rem; margin-left: 4px;">' +
+                                impactIcon + '</span>';
                 badgeElement.html(badgeHtml);
             } else if (badgeElement.is('span')) {
                 // GetExistingControl/GetMitigationControl structure: span.badge.effectivenessBadge
                 badgeElement.removeClass('badge-secondary badge-success badge-warning badge-orange badge-danger')
                             .addClass('badge-' + badgeColor)
                             .text(ratingText);
+
+                // Add impact icon badge after effectiveness badge
+                var impactBadge = '<span class="badge badge-' + impactColor + 'style="font-size: 0.85rem;padding: 0.35rem 0.6rem; ml-1">' + impactIcon + '</span>';
+                badgeElement.after(impactBadge);
             }
 
             // Update ExistingControl display with weakest control

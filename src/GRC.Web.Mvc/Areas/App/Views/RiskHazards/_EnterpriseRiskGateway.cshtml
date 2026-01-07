@@ -1,6 +1,6 @@
 <div class="enterprise-risk-gateway-container">
     <div class="card mb-4">
-        <div class="card-header bg-primary text-white">
+        <div class="card-header card-header bg-white text-black">
             <h5 class="mb-0">
                 <i class="fas fa-layer-group mr-2"></i>
                 Enterprise Risk Gateway Assessment
@@ -9,7 +9,7 @@
         <div class="card-body">
             <!-- Layer 1: Initial Screening -->
             <div id="layer1Section" class="mb-4">
-                <h6 class="font-weight-bold text-primary mb-3">
+                <h6 class="font-weight-bold text-primary mb-1">
                     <i class="fas fa-filter mr-2"></i>Layer 1: Initial Screening
                 </h6>
                 <p class="text-muted small mb-3">Answer the following questions to determine if enterprise risk escalation is needed:</p>
@@ -67,15 +67,15 @@
 
             <!-- Layer 2: Detailed Assessment (Hidden by default) -->
             <div id="layer2Section" class="d-none">
-                <hr class="my-4">
-                <h6 class="font-weight-bold text-info mb-3">
+                <hr class="my-6">
+                <h6 class="font-weight-bold text-primary mb-1">
                     <i class="fas fa-tasks mr-2"></i>Layer 2: Detailed Assessment
                 </h6>
                 <p class="text-muted small mb-3">Check all applicable escalation triggers:</p>
 
                 <!-- General Categories Section -->
                 <div class="card mb-3">
-                    <div class="card-header bg-success text-white">
+                    <div class="card-header card-header bg-white text-black">
                         <h6 class="mb-0">
                             <i class="fas fa-list-ul mr-2"></i>
                             General Categories
@@ -92,7 +92,7 @@
 
                 <!-- Category-Specific Triggers Section -->
                 <div class="card mb-3">
-                    <div class="card-header bg-info text-white">
+                    <div class="card-header card-header bg-white text-black">
                         <h6 class="mb-0">
                             <i class="fas fa-bullseye mr-2"></i>
                             Category-Specific Triggers
@@ -218,14 +218,13 @@
     }
 
     .layer1-questions .row {
-        border-bottom: 1px solid #e9ecef;
-        padding: 15px 0;
+   /*      border-bottom: 1px solid #e9ecef;
+        padding: 15px 0; */
     }
 
         .layer1-questions .row:last-child {
             border-bottom: none;
         }
-
     /* ========================
        CAN-TOGGLE STYLING
        Exact CodePen Implementation
@@ -258,25 +257,25 @@
 
             .can-toggle input[type="checkbox"]:focus ~ label .can-toggle__switch,
             .can-toggle input[type="checkbox"]:hover ~ label .can-toggle__switch {
-                background-color: #ea0030;
+                background-color: #70c767; /* Changed from red to green */
             }
 
                 .can-toggle input[type="checkbox"]:focus ~ label .can-toggle__switch:after,
                 .can-toggle input[type="checkbox"]:hover ~ label .can-toggle__switch:after {
-                    color: #c1002a;
+                    color: #4fb043; /* Changed from red to green */
                     box-shadow: 0 3px 3px rgba(0, 0, 0, 0.4);
                 }
 
             .can-toggle input[type="checkbox"]:hover ~ label {
-                color: #e0002e;
+                color: #55a049; /* Changed from red to green */
             }
 
             .can-toggle input[type="checkbox"]:checked ~ label:hover {
-                color: #55a049;
+                color: #e0002e; /* Changed from green to red */
             }
 
             .can-toggle input[type="checkbox"]:checked ~ label .can-toggle__switch {
-                background-color: #70c767;
+                background-color: #f25065; /* Changed from green to red */
             }
 
                 .can-toggle input[type="checkbox"]:checked ~ label .can-toggle__switch:before {
@@ -286,17 +285,17 @@
 
                 .can-toggle input[type="checkbox"]:checked ~ label .can-toggle__switch:after {
                     content: attr(data-checked);
-                    color: #4fb043;
+                    color: #ea0030; /* Changed from green to red */
                 }
 
             .can-toggle input[type="checkbox"]:checked:focus ~ label .can-toggle__switch,
             .can-toggle input[type="checkbox"]:checked:hover ~ label .can-toggle__switch {
-                background-color: #5fc054;
+                background-color: #ea0030; /* Changed from green to red */
             }
 
                 .can-toggle input[type="checkbox"]:checked:focus ~ label .can-toggle__switch:after,
                 .can-toggle input[type="checkbox"]:checked:hover ~ label .can-toggle__switch:after {
-                    color: #47a83d;
+                    color: #c1002a; /* Changed from green to red */
                     box-shadow: 0 3px 3px rgba(0, 0, 0, 0.4);
                 }
 
@@ -316,7 +315,7 @@
 
             .can-toggle label .can-toggle__switch {
                 transition: background-color 0.3s cubic-bezier(0, 1, 0.5, 1);
-                background: #f25065;
+                background: #70c767; /* Changed from red to green */
                 height: 28px;
                 flex: 0 0 90px;
                 border-radius: 2px;
@@ -340,7 +339,7 @@
                 .can-toggle label .can-toggle__switch:after {
                     -webkit-transition: -webkit-transform 0.3s cubic-bezier(0, 1, 0.5, 1);
                     transition: transform 0.3s cubic-bezier(0, 1, 0.5, 1);
-                    color: #ea0030;
+                    color: #70c767; /* Changed from red to green */
                     content: attr(data-unchecked);
                     position: absolute;
                     z-index: 5;
@@ -360,19 +359,19 @@
                     box-shadow: 0 2px 2px rgba(0, 0, 0, 0.4);
                 }
 
-            .can-toggle input[type="checkbox"]:checked ~ label .can-toggle__switch:after {
-                transform: translate3d(44px, 0, 0);
-            }
+        .can-toggle input[type="checkbox"]:checked ~ label .can-toggle__switch:after {
+            transform: translate3d(44px, 0, 0);
+        }
 
-            .can-toggle input[type="checkbox"]:checked:focus ~ label .can-toggle__switch:after,
-            .can-toggle input[type="checkbox"]:checked:hover ~ label .can-toggle__switch:after {
-                box-shadow: 0 2px 2px rgba(0, 0, 0, 0.4);
-            }
+        .can-toggle input[type="checkbox"]:checked:focus ~ label .can-toggle__switch:after,
+        .can-toggle input[type="checkbox"]:checked:hover ~ label .can-toggle__switch:after {
+            box-shadow: 0 2px 2px rgba(0, 0, 0, 0.4);
+        }
 
-    /* Remove size-small variant - all toggles use same size now */
-    .can-toggle label {
-        font-size: 13px;
-    }
+        /* Remove size-small variant - all toggles use same size now */
+        .can-toggle label {
+            font-size: 13px;
+        }
 
     /* General Categories Table Styling */
     .general-categories-table {
@@ -382,8 +381,8 @@
     }
 
         .general-categories-table td {
-            padding: 10px;
-/*             border-bottom: 1px solid #e9ecef;
+            /*          padding: 10px;
+             border-bottom: 1px solid #e9ecef;
  */        }
 
         .general-categories-table tr:last-child td {
@@ -578,7 +577,7 @@
                 }
 
                 // Add risk type header with icon
-                var headerHtml = '<div class="p-3 bg-light border-bottom"><h6 class="font-weight-bold text-primary mb-0">';
+                var headerHtml = '<div class="p-3 bg-light"><h6 class="font-weight-bold text-primary mb-0">';
                 headerHtml += '<img width="35" src="/Images/' + riskType.title + '.png" alt="' + riskType.title + '" class="mr-2">';
                 headerHtml += riskType.title + '</h6></div>';
 

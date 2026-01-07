@@ -16986,6 +16986,9 @@ namespace GRC.Migrations
                     b.Property<string>("ControlFrequency")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("ControlImpact")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("ControlLimit")
                         .HasColumnType("int");
 
@@ -17544,6 +17547,9 @@ namespace GRC.Migrations
 
                     b.Property<int?>("ControlId")
                         .HasColumnType("int");
+
+                    b.Property<string>("ControlImpact")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("ControlLimit")
                         .HasColumnType("int");

@@ -952,6 +952,7 @@
                             <input type="hidden" class="control-effectiveness-type" name="controlType" value="@it.ControlType" />
                             <input type="hidden" class="control-effectiveness-frequency" name="controlFrequency" value="@it.ControlFrequency" />
                             <input type="hidden" class="control-effectiveness-responsibility" name="responsibility" value="@it.Responsibility" />
+                            <input type="hidden" class="control-effectiveness-impact" name="controlImpact" value="@it.ControlImpact" />
                             <input type="hidden" class="control-effectiveness-assessmentmode" name="assessmentMode" value="@it.AssessmentMode" />
                             <input type="hidden" class="control-effectiveness-q1" name="question1Answer" value="@(it.Question1Answer ?? "0")" />
                             <input type="hidden" class="control-effectiveness-q2" name="question2Answer" value="@(it.Question2Answer ?? "0")" />
@@ -1201,6 +1202,7 @@
                         <input type="hidden" class="control-effectiveness-type" name="controlType" value="" />
                         <input type="hidden" class="control-effectiveness-frequency" name="controlFrequency" value="" />
                         <input type="hidden" class="control-effectiveness-responsibility" name="responsibility" value="" />
+                        <input type="hidden" class="control-effectiveness-impact" name="controlImpact" value="" />
                         <input type="hidden" class="control-effectiveness-assessmentmode" name="assessmentMode" value="" />
                         <input type="hidden" class="control-effectiveness-q1" name="question1Answer" value="0" />
                         <input type="hidden" class="control-effectiveness-q2" name="question2Answer" value="0" />
@@ -1269,6 +1271,7 @@
                                         $(this).find('.control-effectiveness-type').val('');
                                         $(this).find('.control-effectiveness-frequency').val('');
                                         $(this).find('.control-effectiveness-responsibility').val('');
+                                        $(this).find('.control-effectiveness-impact').val('');
                                         $(this).find('.control-effectiveness-assessmentmode').val('');
                                         $(this).find('.control-effectiveness-q1').val('0');
                                         $(this).find('.control-effectiveness-q2').val('0');
@@ -1432,6 +1435,7 @@
                             <input type="hidden" class="control-effectiveness-type" name="controlType" value="@it.ControlType" />
                             <input type="hidden" class="control-effectiveness-frequency" name="controlFrequency" value="@it.ControlFrequency" />
                             <input type="hidden" class="control-effectiveness-responsibility" name="responsibility" value="@it.Responsibility" />
+                            <input type="hidden" class="control-effectiveness-impact" name="controlImpact" value="@it.ControlImpact" />
                             <input type="hidden" class="control-effectiveness-assessmentmode" name="assessmentMode" value="@it.AssessmentMode" />
                             <input type="hidden" class="control-effectiveness-q1" name="question1Answer" value="@(it.Question1Answer ?? "0")" />
                             <input type="hidden" class="control-effectiveness-q2" name="question2Answer" value="@(it.Question2Answer ?? "0")" />
@@ -1675,6 +1679,7 @@
                         <input type="hidden" class="control-effectiveness-type" name="controlType" value="" />
                         <input type="hidden" class="control-effectiveness-frequency" name="controlFrequency" value="" />
                         <input type="hidden" class="control-effectiveness-responsibility" name="responsibility" value="" />
+                        <input type="hidden" class="control-effectiveness-impact" name="controlImpact" value="" />
                         <input type="hidden" class="control-effectiveness-assessmentmode" name="assessmentMode" value="" />
                         <input type="hidden" class="control-effectiveness-q1" name="question1Answer" value="0" />
                         <input type="hidden" class="control-effectiveness-q2" name="question2Answer" value="0" />
@@ -2124,7 +2129,8 @@ else
                         <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js8" data-id="8" href="#js_pill_border_icon-8">@L("EstimatedLossValues")</a></li>
                         <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js9" data-id="9" href="#js_pill_border_icon-9">@L("RiskSimulator")</a></li>
                         <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js10" data-id="10" href="#js_pill_border_icon-10">@L("EnterpriseRiskGateway")</a></li>
-
+@*                         <li class="nav-item"><a class="nav-link" data-toggle="tab" id="js11" data-id="11" href="#js_pill_border_icon-11">@L("ActivityHistory")</a></li>
+ *@
                     </ul>
                     <form name="RiskHazardInformationsForm" role="form" novalidate class="form">
                         <input type="hidden" name="id" id="RiskHazardId" value="@Model.RiskHazard.Id" />
@@ -3009,6 +3015,36 @@ else
                                 @await Html.PartialAsync("_EnterpriseRiskGateway")
 
                             </div>
+
+                            <!-- Activity History Tab -->
+                            <div class="tab-pane fade" id="js_pill_border_icon-11" role="tabpanel">
+                                <div class="panel-content">
+                                    <div class="panel">
+                                        <div class="panel-container show">
+                                            <div class="panel-content">
+                                                <h3 class="text-primary mb-3">
+                                                    <i class="fa fa-history mr-2"></i>@L("ActivityHistory")
+                                                </h3>
+
+                                                <!-- Activity Timeline -->
+                                                <div id="riskActivityTimeline" style="max-height: 600px; overflow-y: auto;">
+                                                    <div class="text-center py-5">
+                                                        <i class="fa fa-spinner fa-spin fa-2x mr-2 text-primary"></i>
+                                                        <p class="text-muted mt-2">@L("LoadingActivityHistory")...</p>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Empty State (hidden by default) -->
+                                                <div id="riskActivityEmpty" class="text-center py-5" style="display: none;">
+                                                    <i class="fa fa-history fa-3x text-muted mb-3"></i>
+                                                    <p class="text-muted">@L("NoActivityHistoryFound")</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
                     </form>
 
                 </div>
@@ -6125,6 +6161,7 @@ else
                                 json["ControlName"] = riskHazard.Repeated[i].controlName || '';
                                 json["ControlCategory"] = riskHazard.Repeated[i].controlCategory || '';
                                 json["ControlType"] = riskHazard.Repeated[i].controlType || '';
+                                json["ControlImpact"] = riskHazard.Repeated[i].controlImpact || '';
                                 json["ControlFrequency"] = riskHazard.Repeated[i].controlFrequency || '';
                                 json["Responsibility"] = riskHazard.Repeated[i].responsibility || null;
                                 json["AssessmentMode"] = riskHazard.Repeated[i].assessmentMode || '';
@@ -6147,6 +6184,7 @@ else
                                 json["ControlName"] = riskHazard.Repeated1[i].controlName || '';
                                 json["ControlCategory"] = riskHazard.Repeated1[i].controlCategory || '';
                                 json["ControlType"] = riskHazard.Repeated1[i].controlType || '';
+                                json["ControlImpact"] = riskHazard.Repeated1[i].controlImpact || '';
                                 json["ControlFrequency"] = riskHazard.Repeated1[i].controlFrequency || '';
                                 json["Responsibility"] = riskHazard.Repeated1[i].responsibility || null;
                                 json["AssessmentMode"] = riskHazard.Repeated1[i].assessmentMode || '';
@@ -6661,6 +6699,254 @@ else
                         setTimeout(function() {
                             window.updateExistingControl();
                         }, 1000);
+
+                        // ===================================================================
+                        // Activity History Module
+                        // ===================================================================
+
+                        /**
+                         * Activity History Configuration
+                         */
+                        var ActivityHistory = {
+                            riskId: @Model.RiskHazard.Id,
+                            entityTypeName: 'GRC.RiskManagement.RiskHazard',
+                            activities: [],
+                            loading: false
+                        };
+
+                        /**
+                         * Load Activity History from ASP.NET Zero Entity History
+                         */
+                        function loadActivityHistory() {
+                            if (ActivityHistory.loading) {
+                                console.log('[ActivityHistory] Already loading...');
+                                return;
+                            }
+
+                            ActivityHistory.loading = true;
+
+                            // Show loading state
+                            showActivityLoadingState();
+
+                            console.log('[ActivityHistory] Loading for Risk ID:', ActivityHistory.riskId);
+
+                            // Call ASP.NET Zero's Entity History API
+                            abp.services.app.auditLog.getEntityHistoryObjectChanges({
+                                entityTypeFullName: ActivityHistory.entityTypeName,
+                                entityId: ActivityHistory.riskId.toString(),
+                                maxResultCount: 100
+                            })
+                            .done(function (result) {
+                                console.log('[ActivityHistory] Loaded successfully:', result);
+
+                                ActivityHistory.activities = result.items || [];
+                                displayActivityTimeline(ActivityHistory.activities);
+                                ActivityHistory.loading = false;
+                            })
+                            .fail(function (error) {
+                                console.error('[ActivityHistory] Failed to load:', error);
+
+                                showActivityErrorState();
+                                ActivityHistory.loading = false;
+                            });
+                        }
+
+                        /**
+                         * Show loading state
+                         */
+                        function showActivityLoadingState() {
+                            var html = '<div class="text-center py-5">';
+                            html += '<i class="fa fa-spinner fa-spin fa-2x mr-2 text-primary"></i>';
+                            html += '<p class="text-muted mt-2">@L("LoadingActivityHistory")...</p>';
+                            html += '</div>';
+
+                            $('#riskActivityTimeline').html(html);
+                            $('#riskActivityEmpty').hide();
+                        }
+
+                        /**
+                         * Show error state
+                         */
+                        function showActivityErrorState() {
+                            var html = '<div class="text-center py-5">';
+                            html += '<i class="fa fa-exclamation-triangle fa-3x text-danger mb-3"></i>';
+                            html += '<p class="text-muted">@L("FailedToLoadActivityHistory")</p>';
+                            html += '<button class="btn btn-primary btn-sm" onclick="loadActivityHistory()">';
+                            html += '<i class="fa fa-refresh mr-1"></i>@L("Retry")';
+                            html += '</button>';
+                            html += '</div>';
+
+                            $('#riskActivityTimeline').html(html);
+                            $('#riskActivityEmpty').hide();
+                        }
+
+                        /**
+                         * Show empty state
+                         */
+                        function showActivityEmptyState() {
+                            $('#riskActivityTimeline').empty();
+                            $('#riskActivityEmpty').show();
+                        }
+
+                        /**
+                         * Display Activity Timeline
+                         */
+                        function displayActivityTimeline(activities) {
+                            if (!activities || activities.length === 0) {
+                                showActivityEmptyState();
+                                return;
+                            }
+
+                            var html = '<div class="activity-timeline" style="position: relative; padding-left: 40px;">';
+
+                            activities.forEach(function (activity, index) {
+                                var changeTime = moment(activity.changeTime);
+                                var dateStr = changeTime.format('MMM DD, YYYY');
+                                var timeStr = changeTime.format('HH:mm');
+                                var fromNow = changeTime.fromNow();
+
+                                // Determine activity type
+                                var activityType = getActivityType(activity.changeType);
+
+                                // Build timeline item
+                                html += '<div class="timeline-item mb-4" style="position: relative;">';
+
+                                // Timeline marker (icon on left)
+                                html += '<div class="timeline-marker" style="position: absolute; left: -40px; width: 32px; height: 32px; border-radius: 50%; background: white; border: 3px solid; display: flex; align-items: center; justify-content: center; border-color: ' + activityType.borderColor + ';">';
+                                html += '<i class="' + activityType.icon + '" style="color: ' + activityType.color + '; font-size: 14px;"></i>';
+                                html += '</div>';
+
+                                // Timeline content
+                                html += '<div class="timeline-content" style="background: #f8f9fa; border-left: 3px solid ' + activityType.borderColor + '; padding: 15px; border-radius: 4px;">';
+
+                                // Header
+                                html += '<div class="timeline-header mb-2">';
+                                html += '<h5 class="mb-1" style="color: ' + activityType.color + '; font-size: 16px; font-weight: 600;">' + activityType.label + '</h5>';
+                                html += '<small class="text-muted">';
+                                html += '<i class="fa fa-user mr-1"></i>' + (activity.userName || app.localize('System'));
+                                html += ' <span class="mx-2">•</span> ';
+                                html += '<i class="fa fa-clock-o mr-1"></i><strong>' + fromNow + '</strong> (' + dateStr + ' ' + timeStr + ')';
+                                html += '</small>';
+                                html += '</div>';
+
+                                // Property changes
+                                if (activity.propertyChanges && activity.propertyChanges.length > 0) {
+                                    html += '<div class="timeline-changes mt-2">';
+                                    activity.propertyChanges.forEach(function (change) {
+                                        html += formatPropertyChange(change);
+                                    });
+                                    html += '</div>';
+                                }
+
+                                html += '</div>';
+                                html += '</div>';
+                            });
+
+                            html += '</div>';
+
+                            $('#riskActivityTimeline').html(html);
+                            $('#riskActivityEmpty').hide();
+                        }
+
+                        /**
+                         * Get activity type metadata based on change type
+                         */
+                        function getActivityType(changeType) {
+                            var types = {
+                                0: { // Created
+                                    label: app.localize('Created'),
+                                    icon: 'fa fa-plus-circle',
+                                    color: '#28a745',
+                                    borderColor: '#28a745'
+                                },
+                                1: { // Updated
+                                    label: app.localize('Updated'),
+                                    icon: 'fa fa-edit',
+                                    color: '#007bff',
+                                    borderColor: '#007bff'
+                                },
+                                2: { // Deleted
+                                    label: app.localize('Deleted'),
+                                    icon: 'fa fa-trash',
+                                    color: '#dc3545',
+                                    borderColor: '#dc3545'
+                                }
+                            };
+
+                            return types[changeType] || {
+                                label: app.localize('Changed'),
+                                icon: 'fa fa-circle',
+                                color: '#6c757d',
+                                borderColor: '#6c757d'
+                            };
+                        }
+
+                        /**
+                         * Format property change for display
+                         */
+                        function formatPropertyChange(change) {
+                            var html = '<div class="property-change mb-2 p-2 bg-white rounded border">';
+                            html += '<strong class="text-primary">' + formatPropertyName(change.propertyName) + ':</strong> ';
+
+                            if (change.originalValue && change.newValue) {
+                                // Both old and new values (update)
+                                html += '<span class="text-muted"><del>' + escapeHtml(change.originalValue) + '</del></span> ';
+                                html += '<i class="fa fa-arrow-right mx-2 text-muted"></i> ';
+                                html += '<span class="text-dark font-weight-bold">' + escapeHtml(change.newValue) + '</span>';
+                            } else if (change.newValue) {
+                                // Only new value (created/set)
+                                html += '<span class="text-success font-weight-bold">' + escapeHtml(change.newValue) + '</span>';
+                            } else if (change.originalValue) {
+                                // Only old value (deleted/cleared)
+                                html += '<span class="text-danger"><del>' + escapeHtml(change.originalValue) + '</del></span>';
+                            }
+
+                            html += '</div>';
+                            return html;
+                        }
+
+                        /**
+                         * Format property name (camelCase to Title Case)
+                         */
+                        function formatPropertyName(propertyName) {
+                            // Try to localize first
+                            var localized = app.localize(propertyName);
+                            if (localized !== propertyName) {
+                                return localized;
+                            }
+
+                            // Convert camelCase to Title Case
+                            return propertyName
+                                .replace(/([A-Z])/g, ' $1')
+                                .replace(/^./, function (str) { return str.toUpperCase(); })
+                                .trim();
+                        }
+
+                        /**
+                         * HTML escape to prevent XSS
+                         */
+                        function escapeHtml(text) {
+                            if (!text) return '';
+                            var div = document.createElement('div');
+                            div.textContent = text;
+                            return div.innerHTML;
+                        }
+
+                        // ===================================================================
+                        // Setup Event Listeners for Activity History Tab
+                        // ===================================================================
+
+                        $(document).ready(function() {
+                            // Load activity history when tab is clicked
+                            $('a[href="#js_pill_border_icon-11"]').on('shown.bs.tab', function (e) {
+                                console.log('[ActivityHistory] Tab activated');
+
+                                // Load data if not already loaded
+                                if (ActivityHistory.activities.length === 0 && !ActivityHistory.loading) {
+                                    loadActivityHistory();
+                                }
+                            });
+                        });
 
         </script>
 

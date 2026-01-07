@@ -1,0 +1,437 @@
+================================================================================
+EXCLUDED FILES REPORT - GRC.Web.Mvc Project
+================================================================================
+Total Excluded Files: 223
+Generated: January 6, 2026
+File Path: src/GRC.Web.Mvc/GRC.Web.Mvc.csproj
+Status: <None Include> (Excluded from compilation)
+================================================================================
+
+SUMMARY BY CATEGORY:
+--------------------
+1. Missing AppPermissions........... 31 files (Index views with removed permissions)
+2. HSEMains Module.................. 8 files (Namespace commented out)
+3. HSE/Food Safety/QMS Tables....... 182 files (Tbl* prefix - lookup tables)
+4. Other Exclusions................. 2 files (ViewModel issues)
+
+TOTAL: 223 files
+
+
+================================================================================
+CATEGORY 1: MISSING APPPERMISSIONS (31 files)
+================================================================================
+These Index.cshtml files reference AppPermissions constants that were removed:
+
+ 1. ActionPlanResposibilities\Index.cshtml
+ 2. ActionPlans\Index.cshtml
+ 3. AgendaMinutes\Index.cshtml
+ 4. AnalyticReportDetails\Index.cshtml
+ 5. AnalyticReports\Index.cshtml
+ 6. AnalyticsTwelveDetails\Index.cshtml
+ 7. AnalyticsTwelves\Setup.cshtml
+ 8. AnayticsCategories\Index.cshtml
+ 9. ApplicationCommentses\Index.cshtml
+10. IncidentResponces\Index.cshtml
+11. InternalAuditActivities\Index.cshtml
+12. InternalAuditActivityAuditors\Index.cshtml
+13. InternalAuditActivityAuditTeams\Index.cshtml
+14. InternalAuditPlanAuditors\Index.cshtml
+15. InternalAuditPlanAuditTeams\Index.cshtml
+16. InternalAuditScheduleAuditCriteriases\Index.cshtml
+17. InternalAuditScheduleDepartmentses\Index.cshtml
+18. InternalIssueImpacts\Index.cshtml
+19. InternalIssues\Index.cshtml
+20. LinkedCorporateObjectives\Index.cshtml
+21. LinkedObjectives\Index.cshtml
+22. LTProcesses\Index.cshtml
+
+
+================================================================================
+CATEGORY 2: HSEMAINS MODULE (8 files)
+================================================================================
+Entire module excluded - ViewComponents commented out in C# files:
+
+ 1. HSEMains\Components\HSEReport\Default.cshtml
+ 2. HSEMains\Components\HSEStats\Default.cshtml
+ 3. HSEMains\CreateOrEdit.cshtml
+ 4. HSEMains\Index.cshtml
+ 5. HSEMains\Setup.cshtml
+ 6. HSEMains\ViewHSEMain.cshtml
+ 7. HSEMains\_Filter.cshtml
+ 8. HSEMains\_SelectIcon.cshtml
+
+
+================================================================================
+CATEGORY 3: OTHER EXCLUSIONS (2 files)
+================================================================================
+Excluded due to missing ViewModel properties:
+
+ 1. IncidentInjuries\CreateOrEdit.cshtml (Missing: IsEditMode property)
+ 2. Todolists\ViewTodolist.cshtml (Missing: TaskId property)
+
+
+================================================================================
+CATEGORY 4: HSE/FOOD SAFETY/QMS TABLE MODULES (182 files)
+================================================================================
+Large collection of lookup/master tables (Tbl* prefix):
+
+ASSET MANAGEMENT (6 files):
+ - TblAssetSubCategories (3 files: CreateOrEdit, Index, View)
+ - TblITAssetCategories (3 files)
+ - TblITAssetRegisters (3 files)
+ - TblITAssetSubCategories (3 files)
+
+FOOD SAFETY (18 files):
+ - TblFSCompositionUnits (3 files)
+ - TblFSConditions (3 files)
+ - TblFSItems (3 files)
+ - TblFSPRPCategories (3 files)
+ - TblFSUnits (3 files)
+ - TblPreRequisitePrograms (3 files)
+
+HSE - AIR EMISSIONS (9 files):
+ - TblHSEAirEmissionAdditionalControls (3 files)
+ - TblHSEAirEmissionCompositions (3 files)
+ - TblHSEAirEmissionUnits (3 files)
+
+HSE - ASPECTS (12 files):
+ - TblHSEAspectConditions (3 files)
+ - TblHSEAspectSituations (3 files)
+ - TblHSEAspectSources (3 files)
+ - TblHSEEnvironmentalAspects (3 files)
+
+HSE - EMERGENCY (24 files):
+ - TblHSEEmergencyContactCategories (3 files)
+ - TblHSEEmergencyContactLists (3 files)
+ - TblHSEEmergencyControlTypes (3 files)
+ - TblHSEEmergencyImpactMagnitudes (3 files)
+ - TblHSEEmergencyProbableConsequences (3 files)
+ - TblHSEEmergencyProbableOccurrences (3 files)
+ - TblHSEEmergencyResponseTeams (3 files)
+ - TblHSEEmergencyTypes (3 files)
+
+HSE - HAZARDS (18 files):
+ - TblHSEHazardCategories (3 files)
+ - TblHSEHazardConditions (3 files)
+ - TblHSEHazardSituations (3 files)
+ - TblHSEHazardSources (3 files)
+ - TblHSEHazardSubCategories (3 files)
+ - TblHSEHealthRisks (3 files)
+
+HSE - ENVIRONMENTAL (6 files):
+ - TblHSEEnvironmentalImpacts (3 files)
+ - TblHSEEmployeeCategories (3 files)
+
+HSE - WASTE MANAGEMENT (18 files):
+ - TblHSESolidWasteTypes (3 files)
+ - TblHSESolidWasteUnits (3 files)
+ - TblHSEWaterWasteAdditionalControls (3 files)
+ - TblHSEWaterWasteCompositions (3 files)
+ - TblHSEWaterWasteUnits (3 files)
+ - TblHSESpecialInstructions (3 files)
+
+HSE - WORK PERMITS (9 files):
+ - TblHSEWorkPermitStatuses (3 files)
+ - TblHSEWorkPermitTypes (3 files)
+ - TblHSEOperationControlTypes (3 files)
+
+HSE - OTHER (15 files):
+ - TblHSEIncidentCategories (3 files)
+ - TblHSEMSDSTypes (3 files)
+ - TblHSEProposedControlTypes (3 files)
+ - TblPostOperationalChecks (3 files)
+ - TblPreOperationalChecks (3 files)
+
+IT MODULES (6 files):
+ - TblITIncidentCategories (3 files)
+ - TblITIncidentSubCategories (3 files)
+
+QMS - QUALITY MANAGEMENT (42 files):
+ - TblQMSAuditCriterias (3 files)
+ - TblQMSAuditTypes (3 files)
+ - TblQMSBreakdownCategories (3 files)
+ - TblQMSChangeTypes (3 files)
+ - TblQMSDisposalMethods (3 files)
+ - TblQMSDocumentCategories (5 files - includes modals)
+ - TblQMSDocumentTypes (5 files - includes modals)
+ - TblQMSIncomingMaterialCategories (3 files)
+ - TblQMSIssueCategories (5 files - includes modals)
+ - TblQMSIssueTypes (5 files - includes modals)
+ - TblQMSMediaTypes (3 files)
+ - TblQMSProductCategories (3 files)
+
+
+================================================================================
+COMPLETE ALPHABETICAL LIST (ALL 223 FILES)
+================================================================================
+
+  1. ActionPlanResposibilities\Index.cshtml
+  2. ActionPlans\Index.cshtml
+  3. AgendaMinutes\Index.cshtml
+  4. AnalyticReportDetails\Index.cshtml
+  5. AnalyticReports\Index.cshtml
+  6. AnalyticsTwelveDetails\Index.cshtml
+  7. AnalyticsTwelves\Setup.cshtml
+  8. AnayticsCategories\Index.cshtml
+  9. ApplicationCommentses\Index.cshtml
+ 10. HSEMains\Components\HSEReport\Default.cshtml
+ 11. HSEMains\Components\HSEStats\Default.cshtml
+ 12. HSEMains\CreateOrEdit.cshtml
+ 13. HSEMains\Index.cshtml
+ 14. HSEMains\Setup.cshtml
+ 15. HSEMains\ViewHSEMain.cshtml
+ 16. HSEMains\_Filter.cshtml
+ 17. HSEMains\_SelectIcon.cshtml
+ 18. IncidentInjuries\CreateOrEdit.cshtml
+ 19. IncidentResponces\Index.cshtml
+ 20. InternalAuditActivities\Index.cshtml
+ 21. InternalAuditActivityAuditTeams\Index.cshtml
+ 22. InternalAuditActivityAuditors\Index.cshtml
+ 23. InternalAuditPlanAuditTeams\Index.cshtml
+ 24. InternalAuditPlanAuditors\Index.cshtml
+ 25. InternalAuditScheduleAuditCriteriases\Index.cshtml
+ 26. InternalAuditScheduleDepartmentses\Index.cshtml
+ 27. InternalIssueImpacts\Index.cshtml
+ 28. InternalIssues\Index.cshtml
+ 29. LTProcesses\Index.cshtml
+ 30. LinkedCorporateObjectives\Index.cshtml
+ 31. LinkedObjectives\Index.cshtml
+ 32. TblAssetSubCategories\CreateOrEdit.cshtml
+ 33. TblAssetSubCategories\Index.cshtml
+ 34. TblAssetSubCategories\ViewTblAssetSubCategory.cshtml
+ 35. TblFSCompositionUnits\CreateOrEdit.cshtml
+ 36. TblFSCompositionUnits\Index.cshtml
+ 37. TblFSCompositionUnits\ViewTblFSCompositionUnit.cshtml
+ 38. TblFSConditions\CreateOrEdit.cshtml
+ 39. TblFSConditions\Index.cshtml
+ 40. TblFSConditions\ViewTblFSCondition.cshtml
+ 41. TblFSItems\CreateOrEdit.cshtml
+ 42. TblFSItems\Index.cshtml
+ 43. TblFSItems\ViewTblFSItem.cshtml
+ 44. TblFSPRPCategories\CreateOrEdit.cshtml
+ 45. TblFSPRPCategories\Index.cshtml
+ 46. TblFSPRPCategories\ViewTblFSPRPCategory.cshtml
+ 47. TblFSUnits\CreateOrEdit.cshtml
+ 48. TblFSUnits\Index.cshtml
+ 49. TblFSUnits\ViewTblFSUnit.cshtml
+ 50. TblHSEAirEmissionAdditionalControls\CreateOrEdit.cshtml
+ 51. TblHSEAirEmissionAdditionalControls\Index.cshtml
+ 52. TblHSEAirEmissionAdditionalControls\ViewTblHSEAirEmissionAdditionalControl.cshtml
+ 53. TblHSEAirEmissionCompositions\CreateOrEdit.cshtml
+ 54. TblHSEAirEmissionCompositions\Index.cshtml
+ 55. TblHSEAirEmissionCompositions\ViewTblHSEAirEmissionComposition.cshtml
+ 56. TblHSEAirEmissionUnits\CreateOrEdit.cshtml
+ 57. TblHSEAirEmissionUnits\Index.cshtml
+ 58. TblHSEAirEmissionUnits\ViewTblHSEAirEmissionUnit.cshtml
+ 59. TblHSEAspectConditions\CreateOrEdit.cshtml
+ 60. TblHSEAspectConditions\Index.cshtml
+ 61. TblHSEAspectConditions\ViewTblHSEAspectCondition.cshtml
+ 62. TblHSEAspectSituations\CreateOrEdit.cshtml
+ 63. TblHSEAspectSituations\Index.cshtml
+ 64. TblHSEAspectSituations\ViewTblHSEAspectSituation.cshtml
+ 65. TblHSEAspectSources\CreateOrEdit.cshtml
+ 66. TblHSEAspectSources\Index.cshtml
+ 67. TblHSEAspectSources\ViewTblHSEAspectSource.cshtml
+ 68. TblHSEEmergencyContactCategories\CreateOrEdit.cshtml
+ 69. TblHSEEmergencyContactCategories\Index.cshtml
+ 70. TblHSEEmergencyContactCategories\ViewTblHSEEmergencyContactCategory.cshtml
+ 71. TblHSEEmergencyContactLists\CreateOrEdit.cshtml
+ 72. TblHSEEmergencyContactLists\Index.cshtml
+ 73. TblHSEEmergencyContactLists\ViewTblHSEEmergencyContactList.cshtml
+ 74. TblHSEEmergencyControlTypes\CreateOrEdit.cshtml
+ 75. TblHSEEmergencyControlTypes\Index.cshtml
+ 76. TblHSEEmergencyControlTypes\ViewTblHSEEmergencyControlType.cshtml
+ 77. TblHSEEmergencyImpactMagnitudes\CreateOrEdit.cshtml
+ 78. TblHSEEmergencyImpactMagnitudes\Index.cshtml
+ 79. TblHSEEmergencyImpactMagnitudes\ViewTblHSEEmergencyImpactMagnitude.cshtml
+ 80. TblHSEEmergencyProbableConsequences\CreateOrEdit.cshtml
+ 81. TblHSEEmergencyProbableConsequences\Index.cshtml
+ 82. TblHSEEmergencyProbableConsequences\ViewTblHSEEmergencyProbableConsequence.cshtml
+ 83. TblHSEEmergencyProbableOccurrences\CreateOrEdit.cshtml
+ 84. TblHSEEmergencyProbableOccurrences\Index.cshtml
+ 85. TblHSEEmergencyProbableOccurrences\ViewTblHSEEmergencyProbableConsequence.cshtml
+ 86. TblHSEEmergencyResponseTeams\CreateOrEdit.cshtml
+ 87. TblHSEEmergencyResponseTeams\Index.cshtml
+ 88. TblHSEEmergencyResponseTeams\ViewTblHSEEmergencyResponseTeam.cshtml
+ 89. TblHSEEmergencyTypes\CreateOrEdit.cshtml
+ 90. TblHSEEmergencyTypes\Index.cshtml
+ 91. TblHSEEmergencyTypes\ViewTblHSEEmergencyType.cshtml
+ 92. TblHSEEmployeeCategories\CreateOrEdit.cshtml
+ 93. TblHSEEmployeeCategories\Index.cshtml
+ 94. TblHSEEmployeeCategories\ViewTblHSEEmployeeCategory.cshtml
+ 95. TblHSEEnvironmentalAspects\CreateOrEdit.cshtml
+ 96. TblHSEEnvironmentalAspects\Index.cshtml
+ 97. TblHSEEnvironmentalAspects\ViewTblHSEEnvironmentalAspect.cshtml
+ 98. TblHSEEnvironmentalImpacts\CreateOrEdit.cshtml
+ 99. TblHSEEnvironmentalImpacts\Index.cshtml
+100. TblHSEEnvironmentalImpacts\ViewTblHSEEnvironmentalImpact.cshtml
+101. TblHSEHazardCategories\CreateOrEdit.cshtml
+102. TblHSEHazardCategories\Index.cshtml
+103. TblHSEHazardCategories\ViewTblHSEHazardCategory.cshtml
+104. TblHSEHazardConditions\CreateOrEdit.cshtml
+105. TblHSEHazardConditions\Index.cshtml
+106. TblHSEHazardConditions\ViewTblHSEHazardCondition.cshtml
+107. TblHSEHazardSituations\CreateOrEdit.cshtml
+108. TblHSEHazardSituations\Index.cshtml
+109. TblHSEHazardSituations\ViewTblHSEHazardSituation.cshtml
+110. TblHSEHazardSources\CreateOrEdit.cshtml
+111. TblHSEHazardSources\Index.cshtml
+112. TblHSEHazardSources\ViewTblHSEHazardSource.cshtml
+113. TblHSEHazardSubCategories\CreateOrEdit.cshtml
+114. TblHSEHazardSubCategories\Index.cshtml
+115. TblHSEHazardSubCategories\ViewTblHSEHazardSubCategory.cshtml
+116. TblHSEHealthRisks\CreateOrEdit.cshtml
+117. TblHSEHealthRisks\Index.cshtml
+118. TblHSEHealthRisks\ViewTblHSEHealthRisk.cshtml
+119. TblHSEIncidentCategories\CreateOrEdit.cshtml
+120. TblHSEIncidentCategories\Index.cshtml
+121. TblHSEIncidentCategories\ViewTblHSEIncidentCategory.cshtml
+122. TblHSEMSDSTypes\CreateOrEdit.cshtml
+123. TblHSEMSDSTypes\Index.cshtml
+124. TblHSEMSDSTypes\ViewTblHSEMSDSType.cshtml
+125. TblHSEOperationControlTypes\CreateOrEdit.cshtml
+126. TblHSEOperationControlTypes\Index.cshtml
+127. TblHSEOperationControlTypes\ViewTblHSEOperationControlType.cshtml
+128. TblHSEProposedControlTypes\CreateOrEdit.cshtml
+129. TblHSEProposedControlTypes\Index.cshtml
+130. TblHSEProposedControlTypes\ViewTblHSEProposedControlType.cshtml
+131. TblHSESolidWasteTypes\CreateOrEdit.cshtml
+132. TblHSESolidWasteTypes\Index.cshtml
+133. TblHSESolidWasteTypes\ViewTblHSESolidWasteType.cshtml
+134. TblHSESolidWasteUnits\CreateOrEdit.cshtml
+135. TblHSESolidWasteUnits\Index.cshtml
+136. TblHSESolidWasteUnits\ViewTblHSESolidWasteUnit.cshtml
+137. TblHSESpecialInstructions\CreateOrEdit.cshtml
+138. TblHSESpecialInstructions\Index.cshtml
+139. TblHSESpecialInstructions\ViewTblHSESpecialInstruction.cshtml
+140. TblHSEWaterWasteAdditionalControls\CreateOrEdit.cshtml
+141. TblHSEWaterWasteAdditionalControls\Index.cshtml
+142. TblHSEWaterWasteAdditionalControls\ViewTblHSEWaterWasteAdditionalControl.cshtml
+143. TblHSEWaterWasteCompositions\CreateOrEdit.cshtml
+144. TblHSEWaterWasteCompositions\Index.cshtml
+145. TblHSEWaterWasteCompositions\ViewTblHSEWaterWasteComposition.cshtml
+146. TblHSEWaterWasteUnits\CreateOrEdit.cshtml
+147. TblHSEWaterWasteUnits\Index.cshtml
+148. TblHSEWaterWasteUnits\ViewTblHSEWaterWasteUnit.cshtml
+149. TblHSEWorkPermitStatuses\CreateOrEdit.cshtml
+150. TblHSEWorkPermitStatuses\Index.cshtml
+151. TblHSEWorkPermitStatuses\ViewTblHSEWorkPermitStatus.cshtml
+152. TblHSEWorkPermitTypes\CreateOrEdit.cshtml
+153. TblHSEWorkPermitTypes\Index.cshtml
+154. TblHSEWorkPermitTypes\ViewTblHSEWorkPermitType.cshtml
+155. TblITAssetCategories\CreateOrEdit.cshtml
+156. TblITAssetCategories\Index.cshtml
+157. TblITAssetCategories\ViewTblITAssetCategory.cshtml
+158. TblITAssetRegisters\CreateOrEdit.cshtml
+159. TblITAssetRegisters\Index.cshtml
+160. TblITAssetRegisters\ViewTblITAssetRegister.cshtml
+161. TblITAssetSubCategories\CreateOrEdit.cshtml
+162. TblITAssetSubCategories\Index.cshtml
+163. TblITAssetSubCategories\ViewTblITAssetSubCategory.cshtml
+164. TblITIncidentCategories\CreateOrEdit.cshtml
+165. TblITIncidentCategories\Index.cshtml
+166. TblITIncidentCategories\ViewTblITIncidentCategory.cshtml
+167. TblITIncidentSubCategories\CreateOrEdit.cshtml
+168. TblITIncidentSubCategories\Index.cshtml
+169. TblITIncidentSubCategories\ViewTblITIncidentSubCategory.cshtml
+170. TblPostOperationalChecks\CreateOrEdit.cshtml
+171. TblPostOperationalChecks\Index.cshtml
+172. TblPostOperationalChecks\ViewTblPostOperationalCheck.cshtml
+173. TblPreOperationalChecks\CreateOrEdit.cshtml
+174. TblPreOperationalChecks\Index.cshtml
+175. TblPreOperationalChecks\ViewTblPreOperationalCheck.cshtml
+176. TblPreRequisitePrograms\CreateOrEdit.cshtml
+177. TblPreRequisitePrograms\Index.cshtml
+178. TblPreRequisitePrograms\ViewTblPreRequisiteProgram.cshtml
+179. TblQMSAuditCriterias\CreateOrEdit.cshtml
+180. TblQMSAuditCriterias\Index.cshtml
+181. TblQMSAuditCriterias\ViewTblQMSAuditCriteria.cshtml
+182. TblQMSAuditTypes\CreateOrEdit.cshtml
+183. TblQMSAuditTypes\Index.cshtml
+184. TblQMSAuditTypes\ViewTblQMSAuditType.cshtml
+185. TblQMSBreakdownCategories\CreateOrEdit.cshtml
+186. TblQMSBreakdownCategories\Index.cshtml
+187. TblQMSBreakdownCategories\ViewTblQMSBreakdownCategory.cshtml
+188. TblQMSChangeTypes\CreateOrEdit.cshtml
+189. TblQMSChangeTypes\Index.cshtml
+190. TblQMSChangeTypes\ViewTblQMSChangeType.cshtml
+191. TblQMSDisposalMethods\CreateOrEdit.cshtml
+192. TblQMSDisposalMethods\Index.cshtml
+193. TblQMSDisposalMethods\ViewTblQMSDisposalMethod.cshtml
+194. TblQMSDocumentCategories\CreateOrEdit.cshtml
+195. TblQMSDocumentCategories\Index.cshtml
+196. TblQMSDocumentCategories\ViewTblQMSDocumentCategory.cshtml
+197. TblQMSDocumentCategories\_CreateOrEditModal.cshtml
+198. TblQMSDocumentCategories\_ViewTblQMSDocumentCategoryModal.cshtml
+199. TblQMSDocumentTypes\CreateOrEdit.cshtml
+200. TblQMSDocumentTypes\Index.cshtml
+201. TblQMSDocumentTypes\ViewTblQMSDocumentType.cshtml
+202. TblQMSDocumentTypes\_CreateOrEditModal.cshtml
+203. TblQMSDocumentTypes\_ViewTblQMSDocumentTypeModal.cshtml
+204. TblQMSIncomingMaterialCategories\CreateOrEdit.cshtml
+205. TblQMSIncomingMaterialCategories\Index.cshtml
+206. TblQMSIncomingMaterialCategories\ViewTblQMSIncomingMaterialCategory.cshtml
+207. TblQMSIssueCategories\CreateOrEdit.cshtml
+208. TblQMSIssueCategories\Index.cshtml
+209. TblQMSIssueCategories\ViewTblQMSIssueCategory.cshtml
+210. TblQMSIssueCategories\_CreateOrEditModal.cshtml
+211. TblQMSIssueCategories\_ViewTblQMSIssueCategoryModal.cshtml
+212. TblQMSIssueTypes\CreateOrEdit.cshtml
+213. TblQMSIssueTypes\Index.cshtml
+214. TblQMSIssueTypes\ViewTblQMSIssueType.cshtml
+215. TblQMSIssueTypes\_CreateOrEditModal.cshtml
+216. TblQMSIssueTypes\_ViewTblQMSIssueTypeModal.cshtml
+217. TblQMSMediaTypes\CreateOrEdit.cshtml
+218. TblQMSMediaTypes\Index.cshtml
+219. TblQMSMediaTypes\ViewTblQMSMediaType.cshtml
+220. TblQMSProductCategories\CreateOrEdit.cshtml
+221. TblQMSProductCategories\Index.cshtml
+222. TblQMSProductCategories\ViewTblQMSProductCategory.cshtml
+223. Todolists\ViewTodolist.cshtml
+
+
+================================================================================
+HOW TO INCLUDE A FILE BACK
+================================================================================
+
+Step 1: Find the file in GRC.Web.Mvc.csproj
+Step 2: Change from:   <None Include="Areas\App\Views\..." />
+        Change to:     <Content Include="Areas\App\Views\..." />
+
+Example:
+  BEFORE: <None Include="Areas\App\Views\TblHSEHazards\Index.cshtml" />
+  AFTER:  <Content Include="Areas\App\Views\TblHSEHazards\Index.cshtml" />
+
+
+================================================================================
+RECOMMENDATIONS
+================================================================================
+
+KEEP EXCLUDED:
+--------------
+✗ Category 1 (AppPermissions) - Unless you restore permission constants
+✗ Category 2 (HSEMains) - Unless you uncomment ViewComponent code
+✗ Category 3 (ViewModel issues) - Unless you add missing properties
+
+REVIEW FOR INCLUSION:
+---------------------
+? Category 4 (Tbl* files) - Based on your module requirements:
+  - If you use HSE module → Include TblHSE* files
+  - If you use Food Safety → Include TblFS* files
+  - If you use QMS module → Include TblQMS* files
+  - If you don't use these → Keep excluded
+
+
+================================================================================
+NOTES
+================================================================================
+
+- This report was auto-generated from the .csproj file
+- All 223 files are currently excluded (<None Include>)
+- Excluded files won't be compiled in Release builds
+- To verify: Search ".csproj" for "<None Include="
+
+Report Location: src/GRC.Web.Mvc/EXCLUDED_FILES_REPORT.txt
+Generated: January 6, 2026
+
+================================================================================

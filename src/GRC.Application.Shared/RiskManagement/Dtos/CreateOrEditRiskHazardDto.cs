@@ -301,6 +301,8 @@ namespace GRC.RiskManagement.Dtos
         public string Question2Answer { get; set; }
         public string Question3Answer { get; set; }
         public string Question4Answer { get; set; }
+        public string ControlImpact { get; set; }
+
     }
 
     public class SaveEffectivenessInput
@@ -326,6 +328,8 @@ namespace GRC.RiskManagement.Dtos
         public string Question2Answer { get; set; }
         public string Question3Answer { get; set; }
         public string Question4Answer { get; set; }
+        public string ControlImpact { get; set; }
+
     }
 
 

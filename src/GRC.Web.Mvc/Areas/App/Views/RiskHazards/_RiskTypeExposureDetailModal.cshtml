@@ -115,13 +115,27 @@
                                 }
                             </td>
                             <td>
-                                <span class="exposure-badge @risk.ExposureColor">
+                                @{
+                                    var exposureBadgeClass = "";
+                                    if (risk.ExposureScore >= 80) exposureBadgeClass = "exposure-critical";
+                                    else if (risk.ExposureScore >= 60) exposureBadgeClass = "exposure-high";
+                                    else if (risk.ExposureScore >= 40) exposureBadgeClass = "exposure-medium";
+                                    else exposureBadgeClass = "exposure-low";
+                                }
+                                <span class="exposure-badge @exposureBadgeClass">
                                     @risk.ExposureScore.ToString("F1")
                                 </span>
                             </td>
                             <td>
+                                @{
+                                    var progressClass = "";
+                                    if (risk.MitigationProgress >= 100) progressClass = "progress-complete";
+                                    else if (risk.MitigationProgress >= 75) progressClass = "progress-high";
+                                    else if (risk.MitigationProgress >= 40) progressClass = "progress-medium";
+                                    else progressClass = "progress-low";
+                                }
                                 <div class="progress-bar-container">
-                                    <div class="progress-bar-fill @risk.ProgressBarVisual" style="width: @(risk.MitigationProgress)%;">
+                                    <div class="progress-bar-fill @progressClass" style="width: @(risk.MitigationProgress)%;">
                                         @risk.ProgressText
                                     </div>
                                 </div>

@@ -905,6 +905,8 @@
     <text name="RejectedStage">Rejected in {0}</text>
     <text name="ReminderAdded">Reminder added</text>
     <text name="NoActivityHistory">No activity history found</text>
+    <text name="LoadingActivityHistory">Loading Activity History</text>
+    <text name="FailedToLoadActivityHistory">Failed to load activity history</text>
     <text name="RecentActivity">Recent Activity</text>
     <text name="ProjectFileFileName">Project file file name</text>
     <text name="PickProjectFile">Pick project file</text>
@@ -3324,6 +3326,10 @@
 	    <text name="Success">Success</text>
 	    <text name="Created">Created</text>
 	    <text name="Updated">Updated</text>
+	    <text name="Deleted">Deleted</text>
+	    <text name="Changed">Changed</text>
+	    <text name="System">System</text>
+	    <text name="Retry">Retry</text>
 	    <text name="Skipped">Skipped</text>
 	    <text name="Errors">Errors</text>
 	    <text name="ErrorDetails">Error Details</text>

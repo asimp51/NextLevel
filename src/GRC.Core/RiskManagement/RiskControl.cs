@@ -26,6 +26,7 @@ namespace GRC.RiskManagement
         public string ControlType { get; set; }
         public string ControlFrequency { get; set; }
         public string ControlResponsibility { get; set; }
+        public string ControlImpact { get; set; }
         public virtual long? Responsibility { get; set; }
 
         [ForeignKey("Responsibility")]

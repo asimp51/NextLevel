@@ -1,10 +1,13 @@
 @using GRC.Web.Areas.App.Models.Common.Modals
 @using GRC.RiskManagement.Dtos
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Startup
+@using Abp.Application.Services.Dto
 @model List<CategoryExposureDto>
 
-@* @{
-    ViewBag.CurrentPageName = AppPageNames.App.RiskManagement.RiskHazards;
-} *@
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.Risks;
+}
 
 @section Styles {
     <link href="~/view-resources/Areas/App/Views/RiskHazards/ExposureDashboard.css" rel="stylesheet" />
@@ -17,7 +20,7 @@
 }
 <div class="subheader">
     <h1 class="subheader-title">
-        <i class="subheader-icon fal fa-calendar"></i>@L("EnterpriseRiskExposureDashboard") <span class="fw-300">@L("RiskExposureDashboardDescription")</span>
+        <i class="subheader-icon fal fa-calendar"></i>@L("EnterpriseRiskExposureDashboard") @* <span class="fw-300">@L("RiskExposureDashboardDescription")</span> *@
     </h1>
 
 </div>
@@ -25,7 +28,7 @@
     <div class="row">
         <div class="col-12">
             <div class="card border mb-g">
-                <div class="card-header custcard pr-2 d-flex align-items-center flex-wrap">
+               @*  <div class="card-header custcard pr-2 d-flex align-items-center flex-wrap">
                     <div class="card-title py-2 px-3 text-white">
                         <i class="la la-chart-area"></i> @L("TimeBasedEnterpriseRiskHeatmap")
                     </div>
@@ -34,7 +37,7 @@
                             <i class="la la-refresh"></i> @L("Refresh")
                         </button>
                     </div>
-                </div>
+                </div> *@
 
                 <div class="card-body">
                 <!-- Executive Summary -->
@@ -103,8 +106,8 @@
                                 <th class="text-center">@L("OpenTasks")</th>
                                 <th class="text-center">@L("Status")</th>
                                 <th class="text-center">@L("TotalRisks")</th>
-                                <th class="text-center">@L("Actions")</th>
-                            </tr>
+@*                                 <th class="text-center">@L("Actions")</th>
+ *@                            </tr>
                         </thead>
                         <tbody>
                             @foreach (var category in Model)
@@ -128,7 +131,7 @@
                                         <span class="trend-indicator">@category.TrendDisplay</span>
                                     </td>
                                     <td class="text-center">
-                                        <div class="progress-container">
+                                        <div class="">
                                             <span class="progress-bar-visual">@category.ProgressBarVisual</span>
                                             <span class="progress-text ml-2">@category.ProgressText</span>
                                         </div>
@@ -149,14 +152,14 @@
                                     <td class="text-center">
                                         <span class="badge badge-secondary">@category.TotalRisks</span>
                                     </td>
-                                    <td class="text-center">
+                                   @*  <td class="text-center">
                                         <a href="#"
                                            class="btn btn-sm btn-primary btn-view-risk-details"
                                            data-category-id="@category.CategoryId"
                                            data-category-name="@category.CategoryName">
                                             <i class="la la-eye"></i> @L("ViewDetails")
                                         </a>
-                                    </td>
+                                    </td> *@
                                 </tr>
                             }
                         </tbody>

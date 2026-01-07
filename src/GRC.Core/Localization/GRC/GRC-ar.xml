@@ -864,6 +864,8 @@
 		<text name="RejectedStage">تم الرفض في {0}</text>
 		<text name="ReminderAdded">تم إضافة تذكير</text>
 		<text name="NoActivityHistory">لم يتم العثور على سجل نشاط</text>
+		<text name="LoadingActivityHistory">جاري تحميل سجل النشاط</text>
+		<text name="FailedToLoadActivityHistory">فشل تحميل سجل النشاط</text>
 		<text name="RecentActivity">النشاط الحديث</text>
 		<text name="ProjectFileFileName">اسم ملف المشروع</text>
 		<text name="PickProjectFile">اختر ملف المشروع</text>
@@ -3224,6 +3226,10 @@
 				<text name="Success">نجح</text>
 				<text name="Created">تم الإنشاء</text>
 				<text name="Updated">تم التحديث</text>
+				<text name="Deleted">تم الحذف</text>
+				<text name="Changed">تم التغيير</text>
+				<text name="System">النظام</text>
+				<text name="Retry">إعادة المحاولة</text>
 				<text name="Skipped">تم التخطي</text>
 				<text name="Errors">الأخطاء</text>
 				<text name="ErrorDetails">تفاصيل الخطأ</text>

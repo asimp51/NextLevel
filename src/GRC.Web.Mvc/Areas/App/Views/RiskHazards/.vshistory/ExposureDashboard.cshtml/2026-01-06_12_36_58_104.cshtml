@@ -1,0 +1,180 @@
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.RiskManagement.Dtos
+@model List<CategoryExposureDto>
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.Risks;
+}
+
+@section Styles {
+    <link href="~/view-resources/Areas/App/Views/RiskHazards/ExposureDashboard.css" rel="stylesheet" />
+    <style>
+        .card-custom .card-header {
+            min-height: auto;
+            padding: 1rem 2.25rem;
+        }
+    </style>
+}
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fal fa-calendar"></i>@L("EnterpriseRiskExposureDashboard") <span class="fw-300">@L("RiskExposureDashboardDescription")</span>
+    </h1>
+
+</div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card border mb-g">
+                <div class="card-header custcard pr-2 d-flex align-items-center flex-wrap">
+                    <div class="card-title py-2 px-3 text-white">
+                        <i class="la la-chart-area"></i> @L("TimeBasedEnterpriseRiskHeatmap")
+                    </div>
+                    <div class="ml-auto">
+                        <button type="button" class="btn btn-sm btn-light-primary" onclick="window.location.reload()">
+                            <i class="la la-refresh"></i> @L("Refresh")
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                <!-- Executive Summary -->
+                <div class="row mb-5">
+                    <div class="col-xl-3 col-md-6">
+                        <div class="card card-custom bg-light-danger">
+                            <div class="card-body">
+                                <span class="svg-icon svg-icon-3x svg-icon-danger">
+                                    <i class="la la-exclamation-triangle la-3x"></i>
+                                </span>
+                                <div class="text-danger font-weight-bold font-size-h2 mt-3">
+                                    @Model.Count(c => c.ExposureScore >= 80)
+                                </div>
+                                <div class="text-dark-50 font-weight-bold mt-1">@L("HighRiskCategories")</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6">
+                        <div class="card card-custom bg-light-warning">
+                            <div class="card-body">
+                                <span class="svg-icon svg-icon-3x svg-icon-warning">
+                                    <i class="la la-tasks la-3x"></i>
+                                </span>
+                                <div class="text-warning font-weight-bold font-size-h2 mt-3">
+                                    @Model.Sum(c => c.OpenTasks)
+                                </div>
+                                <div class="text-dark-50 font-weight-bold mt-1">@L("TotalOpenTasks")</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6">
+                        <div class="card card-custom bg-light-success">
+                            <div class="card-body">
+                                <span class="svg-icon svg-icon-3x svg-icon-success">
+                                    <i class="la la-check-circle la-3x"></i>
+                                </span>
+                                <div class="text-success font-weight-bold font-size-h2 mt-3">
+                                    @Math.Round(Model.Average(c => c.MitigationProgress), 0)%
+                                </div>
+                                <div class="text-dark-50 font-weight-bold mt-1">@L("AverageMitigationProgress")</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6">
+                        <div class="card card-custom bg-light-info">
+                            <div class="card-body">
+                                <i class="fal fa-chart-line fa-3x text-info"></i>
+                                <div class="text-info font-weight-bold font-size-h2 mt-3">
+                                    @Math.Round(Model.Average(c => c.ExposureScore), 1)
+                                </div>
+                                <div class="text-dark-50 font-weight-bold mt-1">@L("AverageExposureScore")</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Heatmap Table -->
+                <div class="table-responsive">
+                    <table class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100">
+                        <thead>
+                            <tr>
+                                <th>@L("RiskCategory")</th>
+                                <th class="text-center">@L("ExposureScore")</th>
+                                <th class="text-center">@L("Trend")</th>
+                                <th class="text-center">@L("MitigationProgress")</th>
+                                <th class="text-center">@L("OpenTasks")</th>
+                                <th class="text-center">@L("Status")</th>
+                                <th class="text-center">@L("TotalRisks")</th>
+                                <th class="text-center">@L("Actions")</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var category in Model)
+                            {
+                                <tr class="category-row" data-category-id="@category.CategoryId">
+                                    <td>
+                                        <strong>@category.CategoryName</strong>
+                                        @if (category.EscalatedRisks > 0)
+                                        {
+                                            <span class="badge badge-danger ml-2">@category.EscalatedRisks @L("Escalated")</span>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="exposure-score">
+                                            <span class="score-value font-weight-bold font-size-h5">@category.ExposureScore</span>
+                                            <span class="score-max">/100</span>
+                                            <span class="ml-2">@category.Color</span>
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="trend-indicator">@category.TrendDisplay</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="progress-container">
+                                            <span class="progress-bar-visual">@category.ProgressBarVisual</span>
+                                            <span class="progress-text ml-2">@category.ProgressText</span>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        @if (category.OpenTasks > 0)
+                                        {
+                                            <span class="badge badge-warning font-size-h6">@category.OpenTasks</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-success">0</span>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="status-badge">@category.StatusIcon @category.Status</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge badge-secondary">@category.TotalRisks</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <a href="#"
+                                           class="btn btn-sm btn-primary btn-view-risk-details"
+                                           data-category-id="@category.CategoryId"
+                                           data-category-name="@category.CategoryName">
+                                            <i class="la la-eye"></i> @L("ViewDetails")
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                @if (!Model.Any())
+                {
+                    <div class="alert alert-info mt-3">
+                        <i class="la la-info-circle"></i> @L("NoRiskCategoriesFound")
+                    </div>
+                }
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+@section Scripts {
+    <script src="~/view-resources/Areas/App/Views/RiskHazards/ExposureDashboard.js"></script>
+}

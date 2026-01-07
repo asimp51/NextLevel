@@ -22,6 +22,7 @@ namespace GRC.RiskManagement.Dtos
         public string ControlType { get; set; }
         public string ControlFrequency { get; set; }
         public string ControlResponsibility { get; set; }
+        public string ControlImpact { get; set; }
 
         // NEW: Assessment Data                                                                                                                                                                                    
         public string AssessmentMode { get; set; }

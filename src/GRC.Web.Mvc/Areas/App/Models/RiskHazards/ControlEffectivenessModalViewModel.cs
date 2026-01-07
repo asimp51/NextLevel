@@ -16,6 +16,7 @@ namespace GRC.Web.Areas.App.Models.RiskHazards
         public string ControlType { get; set; }
         public string ControlFrequency { get; set; }
         public long? Responsibility { get; set; }  // UserId
+        public string ControlImpact { get; set; }  // 1=Likelihood, 2=Consequences, 3=Both
 
         // Assessment Data
         public string AssessmentMode { get; set; }  // 'quick' or 'advanced'
@@ -29,6 +30,7 @@ namespace GRC.Web.Areas.App.Models.RiskHazards
         public List<SelectListItemDto> CategoryList { get; set; }
         public List<SelectListItemDto> TypeList { get; set; }
         public List<SelectListItemDto> FrequencyList { get; set; }
+        public List<SelectListItemDto> ImpactList { get; set; }
 
         public ControlEffectivenessModalViewModel()
         {
@@ -36,6 +38,7 @@ namespace GRC.Web.Areas.App.Models.RiskHazards
             CategoryList = new List<SelectListItemDto>();
             TypeList = new List<SelectListItemDto>();
             FrequencyList = new List<SelectListItemDto>();
+            ImpactList = new List<SelectListItemDto>();
         }
     }
 

@@ -26,6 +26,7 @@ using GRC.RiskManagement.Dtos;
 using GRC.RiskManagement.Exporting;
 using GRC.Status;
 using GRC.StoreProcedure;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
@@ -35,6 +36,7 @@ using System;
 					using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Dynamic.Core;
+using System.Security.Claims;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
@@ -67,10 +69,12 @@ namespace GRC.RiskManagement
         private readonly IRepository<ApplicationComments> _applicationCommentsRepository;
         private readonly ICacheManager _cacheManager;
         private readonly IRepository<Todolist> _todolistRepository;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
-        public RiskHazardsAppService(IRepository<Todolist> todolistRepository,IRepository<ApplicationComments> applicationCommentsRepository,IApplicationCommentsesAppService applicationCommentsesAppService,IRepository<EstimatedLossValue> estimatedLossValueRepository,IRepository<OrganizationUnit, long> organizationUnitRepository,IRepository<RiskActivity> riskActivityRepository,IRepository<Risk> riskRepository,IRepository<RiskPostMitigation> riskPostMitigationRepository,IRepository<RiskConsequence> riskConsequenceRepository,IRepository<RiskCause> riskCauseRepository,IUnitOfWorkManager unitOfWorkManager,IRepository<RiskChangeReason> riskChangeReasonRepository,IRepository<RiskControl> riskControlRepository,IRepository<RiskMatrix> riskMatrixRepository,IStoreProcedureRepository storeProcedureRepository,UserManager userManager, IAppNotifier appNotifier, IUserEmailer userEmailer, IRepository<RiskHazardResponsibilty> riskHazardResponsibiltyRepository, IRepository<RiskMitigation> riskMitigationRepository,IRepository<RiskHazard> riskHazardRepository, IRiskHazardsExcelExporter riskHazardsExcelExporter , IRepository<RiskImpact, int> lookup_riskImpactRepository, IRepository<RiskType, int> lookup_riskTypeRepository, ICacheManager cacheManager) 
+        public RiskHazardsAppService(IHttpContextAccessor httpContextAccessor,IRepository<Todolist> todolistRepository,IRepository<ApplicationComments> applicationCommentsRepository,IApplicationCommentsesAppService applicationCommentsesAppService,IRepository<EstimatedLossValue> estimatedLossValueRepository,IRepository<OrganizationUnit, long> organizationUnitRepository,IRepository<RiskActivity> riskActivityRepository,IRepository<Risk> riskRepository,IRepository<RiskPostMitigation> riskPostMitigationRepository,IRepository<RiskConsequence> riskConsequenceRepository,IRepository<RiskCause> riskCauseRepository,IUnitOfWorkManager unitOfWorkManager,IRepository<RiskChangeReason> riskChangeReasonRepository,IRepository<RiskControl> riskControlRepository,IRepository<RiskMatrix> riskMatrixRepository,IStoreProcedureRepository storeProcedureRepository,UserManager userManager, IAppNotifier appNotifier, IUserEmailer userEmailer, IRepository<RiskHazardResponsibilty> riskHazardResponsibiltyRepository, IRepository<RiskMitigation> riskMitigationRepository,IRepository<RiskHazard> riskHazardRepository, IRiskHazardsExcelExporter riskHazardsExcelExporter , IRepository<RiskImpact, int> lookup_riskImpactRepository, IRepository<RiskType, int> lookup_riskTypeRepository, ICacheManager cacheManager) 
 		  {
-			_estimatedLossValueRepository = estimatedLossValueRepository;
+            _httpContextAccessor = httpContextAccessor;
+            _estimatedLossValueRepository = estimatedLossValueRepository;
             _organizationUnitRepository = organizationUnitRepository;
             _riskActivityRepository = riskActivityRepository;
             _riskRepository = riskRepository;
@@ -855,6 +859,7 @@ namespace GRC.RiskManagement
                 ControlName = control.Description,
                 ControlCategory = control.ControlCategory,
                 ControlType = control.ControlType,
+                ControlImpact = control.ControlImpact,
                 ControlFrequency = control.ControlFrequency,
                 Responsibility = control.Responsibility,
                 AssessmentMode = control.AssessmentMode,
@@ -877,6 +882,7 @@ namespace GRC.RiskManagement
                 ControlName = mitigation.Description,
                 ControlCategory = mitigation.ControlCategory,
                 ControlType = mitigation.ControlType,
+                ControlImpact = mitigation.ControlImpact,
                 ControlFrequency = mitigation.ControlFrequency,
                 Responsibility = mitigation.Responsibility,
                 AssessmentMode = mitigation.AssessmentMode,
@@ -896,6 +902,7 @@ namespace GRC.RiskManagement
                 mitigation.ControlName = input.Description;
                 mitigation.ControlCategory = input.ControlCategory;
                 mitigation.ControlType = input.ControlType;
+                mitigation.ControlImpact = input.ControlImpact;
                 mitigation.ControlFrequency = input.ControlFrequency;
                 mitigation.Responsibility = input.Responsibility;
                 mitigation.AssessmentMode = input.AssessmentMode;
@@ -914,6 +921,7 @@ namespace GRC.RiskManagement
                 control.ControlName = input.Description;
                 control.ControlCategory = input.ControlCategory;
                 control.ControlType = input.ControlType;
+                control.ControlImpact = input.ControlImpact;
                 control.ControlFrequency = input.ControlFrequency;
                 control.Responsibility = input.Responsibility;
                 control.AssessmentMode = input.AssessmentMode;
@@ -1850,9 +1858,15 @@ namespace GRC.RiskManagement
         public async Task<List<CategoryExposureDto>> GetCategoryExposureHeatmapAsync()
         {
             var heatmap = new List<CategoryExposureDto>();
+            var claims = _httpContextAccessor.HttpContext.User.Claims;
+
+            long parentOrgUnitId = claims
+    .Where(c => c.Type == "Application_UserParentOrganizationUnit")
+    .Select(c => Convert.ToInt64(c.Value))
+    .FirstOrDefault();
 
             // Get all active RiskTypes (Categories)
-            var allRiskTypes = await _lookup_riskTypeRepository.GetAll()
+            var allRiskTypes = await _lookup_riskTypeRepository.GetAll().Where(c => c.OrganizationUnitId == parentOrgUnitId)
                 //.Where(rt => rt.IsActive && rt.IsPublish)
                 .OrderBy(rt => rt.Title)
                 .ToListAsync();
@@ -1908,8 +1922,7 @@ namespace GRC.RiskManagement
                     .ThenInclude(a => a.RiskFk)
                 .Include(h => h.RiskActivityFk)
                     .ThenInclude(a => a.RiskFk.UserFk)
-                .Where(h => h.RiskTypeId == riskTypeId
-                    && h.TenantId == AbpSession.TenantId)
+                .Where(h => h.RiskTypeId == riskTypeId)
                 .ToListAsync();
 
             if (!hazards.Any())
@@ -1919,8 +1932,7 @@ namespace GRC.RiskManagement
             var hazardIds = hazards.Select(h => h.Id).ToList();
             var allTasks = await _todolistRepository.GetAll()
                 .Where(t => hazardIds.Contains(t.MasterRecordId.Value)
-                    && t.ModuleId == (int)ModuleStatusNames.ChatModuleName.Risk
-                    && t.TenantId == AbpSession.TenantId)
+                    && t.ModuleId == (int)ModuleStatusNames.ChatModuleName.Risk)
                 .AsNoTracking()
                 .ToListAsync();
 
@@ -2062,6 +2074,8 @@ namespace GRC.RiskManagement
         {
             // 1. GET ALL RISK HAZARDS FOR THIS CATEGORY
             var hazards = await _riskHazardRepository.GetAll()
+                .Include(h => h.RiskActivityFk)
+                    .ThenInclude(a => a.RiskFk)
                 .Where(h => h.RiskTypeId == riskTypeId)
                   //  && h.TenantId == AbpSession.TenantId)
                 .ToListAsync();
@@ -2222,6 +2236,9 @@ namespace GRC.RiskManagement
             // 5. GET TREND (compare with last month - placeholder for now)
             string trend = "Stable"; // TODO: Implement historical tracking
 
+            // 6. COUNT ALL RISK HAZARDS - must match sum of TotalHazardsInCategory in modal
+            int totalRiskHazardsCount = hazards.Count;
+
             return new CategoryExposureDto
             {
                 CategoryId = riskTypeId,
@@ -2233,7 +2250,7 @@ namespace GRC.RiskManagement
                 OpenTasks = totalOpenTasks,
                 Status = status,
                 StatusIcon = statusIcon,
-                TotalRisks = hazards.Count,
+                TotalRisks = totalRiskHazardsCount,  // Total RiskHazards count (sum of modal's TotalHazardsInCategory)
                 EscalatedRisks = escalatedCount,
                 TotalTasks = totalTasks,
                 CompletedTasks = totalCompletedTasks
