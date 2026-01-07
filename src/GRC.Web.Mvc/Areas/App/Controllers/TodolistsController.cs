@@ -1174,12 +1174,17 @@ IWebHostEnvironment hostingEnvironment, IAbpSession session, IHttpContextAccesso
                 Thread.CurrentThread.CurrentUICulture = new CultureInfo("ar-SA");
                 Thread.CurrentThread.CurrentCulture = new CultureInfo("ar-SA");
                 report.ApplyLocalization(Thread.CurrentThread.CurrentUICulture);
-
+                foreach (var param in report.Parameters)
+                {
+                    param.Description = ConvertToArabic(param.Description);
+                    
+                }
                 // Page Info localization
                 var pageInfo = report.Bands.SelectMany(b => b.Controls.OfType<XRPageInfo>()).FirstOrDefault();
                 if (pageInfo != null)
                 {
                     pageInfo.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
+                    
                     // Use custom text format with Arabic words and digits
                     //pageInfo.TextFormatString = "صفحة {0} من {1}";
                     // Convert numbers to Arabic digits (٠١٢٣٤٥٦٧٨٩)
@@ -1210,6 +1215,11 @@ IWebHostEnvironment hostingEnvironment, IAbpSession session, IHttpContextAccesso
 
             // report.DataSource = viewModel;
             return View(report);
+        }
+        string ConvertToArabic(string input)
+        {
+            // optional: translate words to Arabic
+            return input; // implement if needed
         }
         public async Task<ActionResult> TestssReport()
         {
