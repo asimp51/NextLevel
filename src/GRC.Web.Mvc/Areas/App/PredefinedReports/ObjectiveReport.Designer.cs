@@ -156,8 +156,6 @@
             // 
             // label21
             // 
-            this.label21.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "\'Printed on:\'")});
             this.label21.Multiline = true;
             this.label21.Name = "label21";
             this.label21.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
@@ -269,9 +267,10 @@
             new DevExpress.XtraReports.Localization.LocalizationItem(this.culture, "Default", "Description", "Culture"),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.Detail, "Default", "HeightF", 246.912F),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.label21, "Default", "Font", new System.Drawing.Font("Calibri", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)))),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.label21, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(24.16667F, 22.03389F)),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.label21, "Default", "SizeF", new System.Drawing.SizeF(84.02811F, 23F)),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.label21, "Default", "Text", "label21"),
+            new DevExpress.XtraReports.Localization.LocalizationItem(this.label21, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(24.16667F, 22.03386F)),
+            new DevExpress.XtraReports.Localization.LocalizationItem(this.label21, "Default", "SizeF", new System.Drawing.SizeF(95.13924F, 23F)),
+            new DevExpress.XtraReports.Localization.LocalizationItem(this.label21, "Default", "Text", "Printed Date:"),
+            new DevExpress.XtraReports.Localization.LocalizationItem(this.label21, "ar", "Text", " تاريخ الطباعة:"),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.objDescriptionId, "Default", "Description", "Title"),
             new DevExpress.XtraReports.Localization.LocalizationItem(this, "Default", "Font", new System.Drawing.Font("Calibri", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)))),
             new DevExpress.XtraReports.Localization.LocalizationItem(this, "Default", "Margins", new System.Drawing.Printing.Margins(100, 100, 49, 7)),
@@ -281,10 +280,11 @@
             new DevExpress.XtraReports.Localization.LocalizationItem(this.pageInfo1, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(640.023F, 22.03389F)),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.pageInfo1, "Default", "SizeF", new System.Drawing.SizeF(61.11115F, 23F)),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.pageInfo2, "Default", "Font", new System.Drawing.Font("Calibri", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)))),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.pageInfo2, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(108.1948F, 22.03389F)),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.pageInfo2, "Default", "SizeF", new System.Drawing.SizeF(120.1389F, 23F)),
+            new DevExpress.XtraReports.Localization.LocalizationItem(this.pageInfo2, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(119.3059F, 22.03386F)),
+            new DevExpress.XtraReports.Localization.LocalizationItem(this.pageInfo2, "Default", "SizeF", new System.Drawing.SizeF(109.0278F, 23F)),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.pageInfo2, "Default", "TextFormatString", "{0:dd/MM/yy / HH:mm}"),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.ReportHeader, "Default", "HeightF", 1643.118F),
+            new DevExpress.XtraReports.Localization.LocalizationItem(this.ReportHeader, "Default", "HeightF", 1050.757F),
+            new DevExpress.XtraReports.Localization.LocalizationItem(this.ReportHeader, "ar", "HeightF", 1034.785F),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.TenantId, "Default", "Description", "TenantId"),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.TopMargin, "Default", "HeightF", 48.61111F),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.UserId, "Default", "Description", "UserId"),

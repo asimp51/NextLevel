@@ -1219,115 +1219,6 @@ namespace GRC.Web.Areas.App.Controllers
             return series;
         }
      
-
-        public async Task<IActionResult> Report1()
-        {
-            var report = new ObjectiveReport();
-            report.Parameters["TenantId"].Value = AbpSession.TenantId ?? 0;
-            report.Parameters["UserId"].Value = AbpSession.UserId ?? 0;
-
-            // Get objectives for dropdown
-            var allObjectives = await _objectivesAppService.GetAllObjective();
-
-            // Configure the parameter with lookup settings
-            var objParam = report.Parameters["objDescriptionId"];
-            if (objParam != null)
-            {
-                objParam.LookUpSettings = new DynamicListLookUpSettings
-                {
-                    DataSource = allObjectives,
-                    DisplayMember = "Description",
-                    ValueMember = "Id"
-                };
-                objParam.Visible = true; // Ensure parameter is visible
-                objParam.MultiValue = false; // Ensure single selection
-                objParam.Description = "Select Objective"; // Optional: Friendly name
-
-                // Set default value
-                if (allObjectives.Any())
-                {
-                    objParam.Value = allObjectives.First().Id;
-                }
-            }
-            report.RequestParameters = true;
-
-            report.DataSourceDemanded += async (s, e) =>
-            {
-                var reportInstance = (ObjectiveReport)s;
-                var selectedId = Convert.ToInt32(reportInstance.Parameters["objDescriptionId"].Value);
-
-                var filteredObjective = await _objectivesAppService.GetObjectiveTree1(selectedId);
-
-                // Update main report data
-                reportInstance.DataSource = new List<ObjectiveDto> { filteredObjective };
-
-                // Update subreport
-                var subreportControl = reportInstance.FindControl("xrSubreport1", true) as XRSubreport;
-                if (subreportControl != null)
-                {
-                    var subReport = new ObjectiveKeyResultSubReport();
-                    subReport.Parameters["objId"].Value = selectedId;
-                    report.Parameters["culture"].Value = Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName;
-                    subReport.RequestParameters = false;
-                    subReport.DataSource = new List<ObjectiveDto> { filteredObjective };
-                    var allTaskStatusCounts = filteredObjective.KeyResults
-    .Where(k => k.TasksWithCount != null)
-    .SelectMany(k => k.TasksWithCount)
-    .ToList();
-                    subreportControl.ReportSource = subReport;
-                    var chart = subReport.FindControl("xrChart3", true) as XRChart;
-                    if (chart != null)
-                    {
-                        chart.DataSource =  allTaskStatusCounts ;
-                        chart.DataMember = "";
-
-                        if (chart.Series.Count > 0)
-                        {
-                            chart.Series[0].ArgumentDataMember = "StatusName";
-                            chart.Series[0].ValueDataMembers[0] = "Count";
-                        }
-                    }
-                }
-            };
-
-           
-
-            // Handle initial load
-            var initialObjectiveId = objParam?.Value != null ? Convert.ToInt32(objParam.Value) : (allObjectives.Any() ? allObjectives.First().Id : 0);
-            if (initialObjectiveId > 0)
-            {
-                var initialObjective = await _objectivesAppService.GetObjectiveTree1(initialObjectiveId);
-                report.DataSource = new List<ObjectiveDto> { initialObjective };
-
-
-                // Configure initial subreport
-                var subreportControl = report.FindControl("xrSubreport1", true) as XRSubreport;
-                if (subreportControl != null)
-                {
-                    var subReport = new ObjectiveKeyResultSubReport();
-                    subReport.Parameters["objId"].Value = initialObjectiveId;
-                    subReport.RequestParameters = false;
-                    subReport.DataSource = new List<ObjectiveDto> { initialObjective };
-                    subreportControl.ReportSource = subReport;
-                    var chart = subReport.FindControl("xrChart1", true) as XRChart;
-                    if (chart != null)
-                    {
-                        chart.DataSource = new List<ObjectiveDto> { initialObjective };
-                        chart.DataMember = "TasksWithCount";
-
-                        if (chart.Series.Count > 0)
-                        {
-                            chart.Series[0].ArgumentDataMember = "StatusName";
-                            chart.Series[0].ValueDataMembers[0] = "Count";
-                        }
-                    }
-                }
-               
-            }
-           
-            return View(report);
-        }
-        
         public async Task<IActionResult> Report()
         {
             var report = new ObjectiveReport();
@@ -1392,17 +1283,8 @@ namespace GRC.Web.Areas.App.Controllers
             {
                  UpdateReportData(report, null);
             }
-            //var toc1 = report.Bands.SelectMany(b => b.Controls.OfType<XRTableCell>()).FirstOrDefault();
-            //toc1.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
-            //var table = report.Bands.SelectMany(b => b.Controls.OfType<XRTable>()).FirstOrDefault();
-            //table.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
-            //var pannel = report.Bands.SelectMany(b => b.Controls.OfType<XRPanel>()).FirstOrDefault();
-            //pannel.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
-            //var shape = report.Bands.SelectMany(b => b.Controls.OfType<XRShape>()).FirstOrDefault();
-            //shape.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
-            var toc = report.Bands.SelectMany(b => b.Controls.OfType<XRTableOfContents>()).FirstOrDefault();
-            toc.LevelTitle.Text = "فهرس المحتويات";
-            toc.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
+            
+           
             var requestCulture = HttpContext.Features.Get<Microsoft.AspNetCore.Localization.IRequestCultureFeature>();
             var culture = requestCulture?.RequestCulture.Culture.Name;         // e.g. "ar"
             var uiCulture = requestCulture?.RequestCulture.UICulture.Name;
@@ -1414,53 +1296,115 @@ namespace GRC.Web.Areas.App.Controllers
                 Thread.CurrentThread.CurrentUICulture = new CultureInfo("ar-SA");
                 Thread.CurrentThread.CurrentCulture = new CultureInfo("ar-SA");
                 report.ApplyLocalization(Thread.CurrentThread.CurrentUICulture);
+                var toc = report.Bands.SelectMany(b => b.Controls.OfType<XRTableOfContents>()).FirstOrDefault();
+                toc.LevelTitle.Text = "فهرس المحتويات";
+                toc.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
+                var pageInfo = report.Bands.SelectMany(b => b.Controls.OfType<XRPageInfo>()).FirstOrDefault();
+                if (pageInfo != null)
+                {
+                    pageInfo.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;                    
+                    pageInfo.BeforePrint += (sender, e) =>
+                    {
+                        var info = sender as XRPageInfo;
+                        if (info != null)
+                        {
+                            string ConvertToArabicDigits(string input)
+                            {
+                                return input.Replace('0', '٠')
+                                            .Replace('1', '١')
+                                            .Replace('2', '٢')
+                                            .Replace('3', '٣')
+                                            .Replace('4', '٤')
+                                            .Replace('5', '٥')
+                                            .Replace('6', '٦')
+                                            .Replace('7', '٧')
+                                            .Replace('8', '٨')
+                                            .Replace('9', '٩');
+                            }
+                            info.Text = ConvertToArabicDigits(info.Text);
+                        }
+                    };
+                }
                 return View(report);
             }
             return View(report);
         }
 
-
-
-         private  void UpdateReportData(ObjectiveReport report, ParametersRequestEventArgs e)
-         {
+        private void UpdateReportData(ObjectiveReport report, ParametersRequestEventArgs e)
+        {
             int selectedId = 0;
 
-            // Get the selected ID either from event args or from report parameter
             if (e != null)
             {
-                var parameter = e.ParametersInformation.FirstOrDefault(p => p.Parameter.Name == "objDescriptionId");
+                var parameter = e.ParametersInformation
+                    .FirstOrDefault(p => p.Parameter.Name == "objDescriptionId");
+
                 if (parameter != null)
-                {
                     selectedId = Convert.ToInt32(parameter.Parameter.Value);
-                }
             }
             else if (report.Parameters["objDescriptionId"]?.Value != null)
             {
                 selectedId = Convert.ToInt32(report.Parameters["objDescriptionId"].Value);
             }
 
-            if (selectedId > 0)
+            if (selectedId <= 0)
+                return;
+
+            ObjectiveDto objective =
+                _objectivesAppService.GetObjectiveTree1(selectedId)
+                    .GetAwaiter().GetResult();
+
+            // Main report datasource
+            report.DataSource = new List<ObjectiveDto> { objective };
+
+            var subreportControl = report.FindControl("xrSubreport1", true) as XRSubreport;
+            if (subreportControl == null)
+                return;
+
+            var subReport = new ObjectiveKeyResultSubReport();
+
+            subReport.Parameters["objId"].Value = selectedId;
+            subReport.Parameters["culture"].Value = Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName;
+            subReport.RequestParameters = false;
+            subReport.DataSource = new List<ObjectiveDto> { objective };
+
+            // 🔴 CRITICAL: Apply RTL & Culture explicitly to subreport
+            var culture = Thread.CurrentThread.CurrentUICulture;
+
+            if (culture.TwoLetterISOLanguageName == "ar")
             {
-                ObjectiveDto objective =  _objectivesAppService.GetObjectiveTree1(selectedId).GetAwaiter().GetResult();
+                subReport.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
+                subReport.RightToLeftLayout = DevExpress.XtraReports.UI.RightToLeftLayout.Yes;
 
-                // Update main report
-                report.DataSource = new List<ObjectiveDto> { objective };
+                Thread.CurrentThread.CurrentCulture = new CultureInfo("ar-SA");
+                Thread.CurrentThread.CurrentUICulture = new CultureInfo("ar-SA");
 
-                // Update subreport
-                var subreportControl = report.FindControl("xrSubreport1", true) as XRSubreport;
-                if (subreportControl != null)
+                subReport.ApplyLocalization(Thread.CurrentThread.CurrentUICulture);
+                subReport.Parameters["culture"].Value = Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName;
+
+                // Apply RTL to all controls inside subreport
+                foreach (var table in subReport.Bands
+                             .SelectMany(b => b.Controls.OfType<XRTable>()))
                 {
-                    var subReport = new ObjectiveKeyResultSubReport();
-                  
-                    subReport.Parameters["objId"].Value = selectedId;
-                    report.Parameters["culture"].Value = Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName;
-                    subReport.RequestParameters = false;
-                    subReport.DataSource = new List<ObjectiveDto> { objective };
-                  
-                    subreportControl.ReportSource = subReport;
+                    table.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
+                }
+
+                foreach (var panel in subReport.Bands
+                             .SelectMany(b => b.Controls.OfType<XRPanel>()))
+                {
+                    panel.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
+                }
+
+                foreach (var cell in subReport.Bands
+                             .SelectMany(b => b.Controls.OfType<XRTableCell>()))
+                {
+                    cell.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleRight;
                 }
             }
+
+            subreportControl.ReportSource = subReport;
         }
+
 
     }
 }
