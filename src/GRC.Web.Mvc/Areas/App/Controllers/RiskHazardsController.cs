@@ -436,9 +436,10 @@ namespace GRC.Web.Areas.App.Controllers
         {
             return new List<SelectListItemDto>
     {
-        new SelectListItemDto { Value = "1", Text = "Decreases the likelihood of risk" },
-        new SelectListItemDto { Value = "2", Text = "Decreases consequences of risk" },
-        new SelectListItemDto { Value = "3", Text = "Decreases both likelihood and consequences" }
+        new SelectListItemDto { Value = "1", Text = "None" },
+        new SelectListItemDto { Value = "2", Text = "Decreases the likelihood of risk" },
+        new SelectListItemDto { Value = "3", Text = "Decreases consequences of risk" },
+        new SelectListItemDto { Value = "4", Text = "Decreases both likelihood and consequences" }
     };
         }
 

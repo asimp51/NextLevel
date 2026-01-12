@@ -11,8 +11,8 @@ namespace GRC.Web.Areas.App.Models.InternalAuditSchedules
     public class ByAuditViewModel
     {
         // Compliance percentages
-        public int CompliantPercentage { get; set; }
-        public int NonCompliantPercentage { get; set; }
+        public decimal CompliantPercentage { get; set; }
+        public decimal NonCompliantPercentage { get; set; }
 
         // Chart data (serialized JSON strings for JavaScript)
         public string ChartDataJson { get; set; }

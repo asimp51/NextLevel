@@ -824,13 +824,13 @@
                                 @(ChecklistType == 1 ? "Clause Checklist" : "Process Checklist")
                             </h5>
                             <div class="action-buttons" style="float:inline-end">
-                                <button type="button" id="select-all-btn" class="btn btn-outline-primary btn-sm">
+                                <button type="button" id="select-all-btn" class="btn btn-outline-primary btn-sm mr-2">
                                     <i class="fa fa-check-square mr-1"></i>Select All
                                 </button>
-                                <button type="button" id="deselect-all-btn" class="btn btn-outline-secondary btn-sm">
+                                <button type="button" id="deselect-all-btn" class="btn btn-outline-secondary btn-sm mr-2">
                                     <i class="fa fa-square mr-1"></i>Deselect All
                                 </button>
-                                <button type="button" id="get-selected-btn" class="btn btn-success btn-sm">
+                                <button type="button" id="get-selected-btn" class="btn btn-success btn-sm mr-2">
                                     <i class="fa fa-list mr-1"></i>Start Communication
                                 </button>
                                 <span class="float-end text-muted">
@@ -851,9 +851,49 @@
                             initializeChecklistTree();
                         });
 
-                        function initializeChecklistTree() {
-                            var treeData = [];
-                            var checklistType = @ChecklistType;
+                                           function initializeChecklistTree() {
+                            // Use const/let instead of var
+                            const treeData = [];
+                            const checklistType = @ChecklistType;
+
+                            // Extract common functionality to avoid duplication
+                            function createQuestionNode(question) {
+                                let questionTextWithIcon = question.Question;
+
+                                if (question.Communications?.length > 0) {
+                                    const comm = question.Communications[0];
+                                    const messageCount = comm.Attachments?.length || 0;
+                                    let colorClass = "text-warning"; // Default: In Discussion (orange)
+
+                                    // Determine color based on resolution status
+                                    if (question.ResolutionType) {
+                                        if (question.ResolutionType === "Accepted" || question.FindingId === 1) {
+                                            colorClass = "text-success"; // Green for Compliant
+                                        } else if (question.ResolutionType === "Rejected" || question.FindingId === 2) {
+                                            colorClass = "text-danger"; // Red for Non-Compliant
+                                        }
+                                    }
+
+                                    questionTextWithIcon = `${question.Question} <i class="fa fa-comment ${colorClass}" style="margin-left: 5px;"></i> <span class="badge1 badge-secondary" style="font-size: 10px;">${messageCount}</span>`;
+                                }
+
+                                return {
+                                    id: question.QuestionGuid,
+                                    text: questionTextWithIcon, // Note: Still needs HTML encoding at data level
+                                    type: 'question',
+                                    questionGuid: question.QuestionGuid,
+                                    state: { selected: false }
+                                };
+                            }
+
+                            // Function to safely add nodes only if they have children
+                            function addNodeIfHasChildren(parentArray, node) {
+                                if (node.children?.length > 0) {
+                                    parentArray.push(node);
+                                    return true;
+                                }
+                                return false;
+                            }
 
                             @if (ChecklistType == 1)
                             {
@@ -861,7 +901,7 @@
                                     @foreach (var clause in Checklist.Clauses)
                                     {
                                             <text>
-                                            var clauseNode = {
+                                            const clauseNode = {
                                                 id: '@clause.MasterGuid',
                                                 text: '@Html.Raw(clause.MasterName)',
                                                 children: []
@@ -870,7 +910,7 @@
                                             @foreach (var subClause in clause.Clauses)
                                             {
                                                     <text>
-                                                    var subClauseNode = {
+                                                    const subClauseNode = {
                                                         id: '@subClause.ClauseGuid',
                                                         text: '@Html.Raw(subClause.ClauseName)',
                                                         children: []
@@ -880,56 +920,34 @@
                                                     {
                                                             @if (question.IsClauseSelected == null || question.IsClauseSelected == true)
                                                             {
-                                                                    var questionTextWithIcon = question.Question;
+                                                                    <text>
+                                                                    const questionNode = createQuestionNode({
+                                                                        QuestionGuid: '@question.QuestionGuid',
+                                                                        Question: '@question.Question',
+                                                                        Communications: @Html.Raw(Json.Serialize(question.Communications)),
+                                                                        ResolutionType: '@question.ResolutionType',
+                                                                        FindingId: @(question.FindingId ?? 0)
+                                                                    });
 
-                                                                    // ✅ Now using LINQ properly with strong typing (no RuntimeBinderException!)
-                                                                    if (question.Communications != null && question.Communications.Any())
-                                                                    {
-                                                                        var comm = question.Communications.First();
-                                                                        var messageCount = comm.Attachments?.Count ?? 0;
-                                                                        var colorClass = "text-warning"; // Default: In Discussion (orange)
-
-                                                                        // Determine color based on resolution status
-                                                                        if (!string.IsNullOrEmpty(question.ResolutionType))
-                                                                        {
-                                                                            if (question.ResolutionType == "Accepted" || question.FindingId == 1)
-                                                                            {
-                                                                                colorClass = "text-success"; // Green for Compliant
-                                                                            }
-                                                                            else if (question.ResolutionType == "Rejected" || question.FindingId == 2)
-                                                                            {
-                                                                                colorClass = "text-danger"; // Red for Non-Compliant
-                                                                            }
-                                                                        }
-
-                                                                        questionTextWithIcon = question.Question + " <i class=\"fa fa-comment " + colorClass + "\" style=\"margin-left: 5px;\"></i> <span class=\"badge1 badge-secondary\" style=\"font-size: 10px;\">" + messageCount + "</span>";
+                                                                    // HTML encode at the data level instead of in the template
+                                                                    if (questionNode.text.includes('fa-comment')) {
+                                                                        // The icon HTML is already in the string, just need to escape the text
+                                                                        questionNode.text = questionNode.text.replace('@question.Question',
+                                                                            '@Html.Raw(question.Question.Replace("'", "\\'"))');
                                                                     }
 
-                                                                    <text>
-                                                                    subClauseNode.children.push({
-                                                                        id: '@question.QuestionGuid',
-                                                                        text: '@Html.Raw(questionTextWithIcon)',
-                                                                        type: 'question',
-                                                                        questionGuid: '@question.QuestionGuid',
-                                                                        state: {
-                                                                            selected: false
-                                                                        }
-                                                                    });
+                                                                    subClauseNode.children.push(questionNode);
                                                                     </text>
                                                             }
                                                     }
 
                                                     // Only add subclause if it has at least one selected question
-                                                    if (subClauseNode.children.length > 0) {
-                                                        clauseNode.children.push(subClauseNode);
-                                                    }
+                                                    addNodeIfHasChildren(clauseNode.children, subClauseNode);
                                                     </text>
                                             }
 
                                             // Only add clause if it has at least one subclause with selected questions
-                                            if (clauseNode.children.length > 0) {
-                                                treeData.push(clauseNode);
-                                            }
+                                            addNodeIfHasChildren(treeData, clauseNode);
                                             </text>
                                     }
                                     </text>
@@ -940,8 +958,8 @@
                                     @foreach (var department in Checklist.Departments)
                                     {
                                             <text>
-                                            var departmentNode = {
-                                                id: 'dept-@department.DepartmentId',
+                                            const departmentNode = {
+                                                id: `dept-@department.DepartmentId`,
                                                 text: '@department.DepartmentName',
                                                 children: []
                                             };
@@ -949,49 +967,30 @@
                                             @foreach (var process in department.Processes)
                                             {
                                                     <text>
-                                                    var processNode = {
-                                                        id: 'process-@process.ProcessId',
+                                                    const processNode = {
+                                                        id: `process-@process.ProcessId`,
                                                         text: '@process.ProcessName',
                                                         children: []
                                                     };
 
                                                     @foreach (var question in process.Questions)
                                                     {
-                                                            var questionTextWithIcon = question.Question;
+                                                            <text>
+                                                            const questionNode = createQuestionNode({
+                                                                QuestionGuid: '@question.QuestionGuid',
+                                                                Question: '@question.Question',
+                                                                Communications: @Html.Raw(Json.Serialize(question.Communications)),
+                                                                ResolutionType: '@question.ResolutionType',
+                                                                FindingId: @(question.FindingId ?? 0)
+                                                            });
 
-                                                            // ✅ Now using LINQ properly with strong typing (no RuntimeBinderException!)
-                                                            if (question.Communications != null && question.Communications.Any())
-                                                            {
-                                                                var comm = question.Communications.First();
-                                                                var messageCount = comm.Attachments?.Count ?? 0;
-                                                                var colorClass = "text-warning"; // Default: In Discussion (orange)
-
-                                                                // Determine color based on resolution status
-                                                                if (!string.IsNullOrEmpty(question.ResolutionType))
-                                                                {
-                                                                    if (question.ResolutionType == "Accepted" || question.FindingId == 1)
-                                                                    {
-                                                                        colorClass = "text-success"; // Green for Compliant
-                                                                    }
-                                                                    else if (question.ResolutionType == "Rejected" || question.FindingId == 2)
-                                                                    {
-                                                                        colorClass = "text-danger"; // Red for Non-Compliant
-                                                                    }
-                                                                }
-
-                                                                questionTextWithIcon = question.Question + " <i class=\"fa fa-comment " + colorClass + "\" style=\"margin-left: 5px;\"></i> <span class=\"badge1 badge-secondary\" style=\"font-size: 10px;\">" + messageCount + "</span>";
+                                                            // HTML encode at the data level
+                                                            if (questionNode.text.includes('fa-comment')) {
+                                                                questionNode.text = questionNode.text.replace('@question.Question',
+                                                                    '@Html.Raw(question.Question.Replace("'", "\\'"))');
                                                             }
 
-                                                            <text>
-                                                            processNode.children.push({
-                                                                id: '@question.QuestionGuid',
-                                                                text: '@Html.Raw(questionTextWithIcon)',
-                                                                type: 'question',
-                                                                questionGuid: '@question.QuestionGuid',
-                                                                state: {
-                                                                    selected: false
-                                                                }
-                                                            });
+                                                            processNode.children.push(questionNode);
                                                             </text>
                                                     }
 
@@ -1005,68 +1004,83 @@
                                     </text>
                             }
 
-                            $('#checklist-tree').jstree({
-                                'core': {
-                                    'data': treeData,
-                                    'themes': {
-                                        'responsive': false,
-                                        'variant': 'large'
+                            // Initialize tree with better configuration
+                            const treeConfig = {
+                                core: {
+                                    data: treeData,
+                                    themes: {
+                                        responsive: false,
+                                        variant: 'large'
                                     }
                                 },
-                                'types': {
-                                    'default': {
-                                        'icon': 'fa fa-folder text-warning'
+                                types: {
+                                    default: {
+                                        icon: 'fa fa-folder text-warning'
                                     },
-                                    'question': {
-                                        'icon': 'fa fa-question-circle text-info'
+                                    question: {
+                                        icon: 'fa fa-question-circle text-info'
                                     }
                                 },
-                                'checkbox': {
-                                    'keep_selected_style': false,
-                                    'three_state': true,  // Enable three-state for parent-child relationship
-                                    'cascade': 'up+down'  // Cascade selection both up and down
+                                checkbox: {
+                                    keep_selected_style: false,
+                                    three_state: true,
+                                    cascade: 'up+down'
                                 },
-                                'plugins': ['checkbox', 'types']
-                            });
+                                plugins: ['checkbox', 'types']
+                            };
 
-                            // Custom event handler for checkbox selection
-                            $('#checklist-tree').on('select_node.jstree', function (e, data) {
-                                // Get all descendants of the selected node
-                                var descendants = data.instance.get_node(data.node, true).children_d.filter(function (d) {
-                                    return d !== data.node.id;
-                                });
+                            const $tree = $('#checklist-tree');
+                            $tree.jstree(treeConfig);
 
-                                // Select all descendants
+                            // Event handlers
+                            function handleNodeSelection(event, data) {
+                                const descendants = data.instance.get_node(data.node, true).children_d
+                                    .filter(d => d !== data.node.id);
                                 data.instance.select_node(descendants);
-                            }).on('deselect_node.jstree', function (e, data) {
-                                // Get all descendants of the deselected node
-                                var descendants = data.instance.get_node(data.node, true).children_d.filter(function (d) {
-                                    return d !== data.node.id;
-                                });
+                            }
 
-                                // Deselect all descendants
+                            function handleNodeDeselection(event, data) {
+                                const descendants = data.instance.get_node(data.node, true).children_d
+                                    .filter(d => d !== data.node.id);
                                 data.instance.deselect_node(descendants);
-                            });
+                            }
 
-                            // Event handler for checkbox changes (for getting selected nodes)
-                            $('#checklist-tree').on('changed.jstree', function(e, data) {
-                                updateSelectedCount();
-                            });
+                            function updateSelectedCount() {
+                                const selectedNodes = $tree.jstree().get_selected();
+                                // Update UI with selected count
+                                console.log(`${selectedNodes.length} questions selected`);
+                                // Add your UI update logic here
+                            }
 
-                            $('#select-all-btn').click(function() {
-                                $('#checklist-tree').jstree().check_all();
-                            });
+                            function getSelectedQuestions() {
+                                const selectedNodes = $tree.jstree().get_selected();
+                                const questionGuids = selectedNodes
+                                    .map(nodeId => {
+                                        const node = $tree.jstree().get_node(nodeId);
+                                        return node.type === 'question' ? node.questionGuid : null;
+                                    })
+                                    .filter(guid => guid !== null);
 
-                            $('#deselect-all-btn').click(function() {
-                                $('#checklist-tree').jstree().uncheck_all();
-                            });
+                                console.log('Selected question GUIDs:', questionGuids);
+                                // Add your logic to process selected questions
+                            }
 
-                            $('#get-selected-btn').click(function() {
-                                getSelectedQuestions();
-                            });
+                            // Attach event handlers
+                            $tree
+                                .on('select_node.jstree', handleNodeSelection)
+                                .on('deselect_node.jstree', handleNodeDeselection)
+                                .on('changed.jstree', updateSelectedCount);
+
+                            // Button handlers
+                            $('#select-all-btn').on('click', () => $tree.jstree().check_all());
+                            $('#deselect-all-btn').on('click', () => $tree.jstree().uncheck_all());
+                            $('#get-selected-btn').on('click', getSelectedQuestions);
 
                             // Initial count
                             updateSelectedCount();
+
+                            // Return tree instance for external access if needed
+                            return $tree.data('jstree');
                         }
 
                         function updateSelectedCount() {
@@ -1370,7 +1384,7 @@
                 <div class="row ml-6 mt-5">
                     <h6 class="ui-sortable-handle ml-3">@L("OverallCompliance")</h6>
 
-                    <div class="col-2 col-xl-1 d-sm-flex align-items-center">
+                    <div class="col-2 col-xl-2 d-sm-flex align-items-center">
                         <div class="p-2 mr-1 bg-success-300 rounded">
                             <span class="peity-bar" data-peity="{&quot;fill&quot;: [&quot;#fff&quot;], &quot;width&quot;: 20, &quot;height&quot;: 20 }" style="display: none;">3,4,3,5</span><svg class="peity" height="20" width="20"><rect data-value="3" fill="#fff" x="0.54" y="10.8" width="4.32" height="16.2"></rect><rect data-value="4" fill="#fff" x="5.94" y="5.399999999999999" width="4.319999999999999" height="21.6"></rect><rect data-value="3" fill="#fff" x="11.34" y="10.8" width="4.32" height="16.2"></rect><rect data-value="5" fill="#fff" x="16.740000000000002" y="0" width="4.319999999999997" height="27"></rect></svg>
                         </div>
@@ -1379,7 +1393,7 @@
                             <h4 class="font-weight-bold mb-0">@f1 %</h4>
                         </div>
                     </div>
-                    <div class="col-2 col-xl-1 d-sm-flex align-items-center">
+                    <div class="col-2 col-xl-2 d-sm-flex align-items-center">
                         <div class="p-2 mr-1 bg-danger-200 rounded">
                             <span class="peity-bar" data-peity="{&quot;fill&quot;: [&quot;#fff&quot;], &quot;width&quot;: 20, &quot;height&quot;: 20 }" style="display: none;">3,4,5,8</span><svg class="peity" height="20" width="20"><rect data-value="3" fill="#fff" x="0.54" y="16.875" width="4.32" height="10.125"></rect><rect data-value="4" fill="#fff" x="5.94" y="13.5" width="4.319999999999999" height="13.5"></rect><rect data-value="5" fill="#fff" x="11.34" y="10.125" width="4.32" height="16.875"></rect><rect data-value="8" fill="#fff" x="16.740000000000002" y="0" width="4.319999999999997" height="27"></rect></svg>
                         </div>
@@ -1434,13 +1448,13 @@
                                 <div id="checklist-tree"></div>
                             </div>
                             <div class="action-buttons" style="float:inline-end">
-                                <button type="button" id="select-all-btn" class="btn btn-outline-primary btn-sm">
+                                <button type="button" id="select-all-btn" class="btn btn-outline-primary btn-sm mr-2">
                                     <i class="fa fa-check-square mr-1"></i>Select All
                                 </button>
-                                <button type="button" id="deselect-all-btn" class="btn btn-outline-secondary btn-sm">
+                                <button type="button" id="deselect-all-btn" class="btn btn-outline-secondary btn-sm mr-2">
                                     <i class="fa fa-square mr-1"></i>Deselect All
                                 </button>
-                                <button type="button" id="get-selected-btn" class="btn btn-success btn-sm">
+                                <button type="button" id="get-selected-btn" class="btn btn-success btn-sm mr-2">
                                     <i class="fa fa-list mr-1"></i>Start Communication
                                 </button>
                                 <span class="float-end text-muted">
@@ -1455,106 +1469,164 @@
                             initializeChecklistTree();
                         });
 
-                        function initializeChecklistTree() {
+                                            function initializeChecklistTree() {
                             var treeData = [];
                             var checklistType = @ChecklistType;
 
-                                                    @if (ChecklistType == 1)
-                        {
+                            @if (ChecklistType == 1)
+                            {
                                     <text>
                                     @foreach (var clause in Checklist.Clauses)
                                     {
-                                                <text>
-                                                var clauseNode = {
-                                                    id: '@clause.MasterId',
-                                                    text: '@Html.Raw(clause.MasterName)',
-                                                    children: []
-                                                };
+                                            <text>
+                                            var clauseNode = {
+                                                id: '@clause.MasterGuid',
+                                                text: '@Html.Raw(clause.MasterName.Replace("'", "\\'"))',
+                                                children: []
+                                            };
 
-                                                @foreach (var subClause in clause.Clauses)
-                                                {
-                                                            <text>
-                                                            var subClauseNode = {
-                                                                id: '@subClause.ClauseId',
-                                                                text: '@Html.Raw(subClause.ClauseName)',
-                                                                children: []
-                                                            };
-
-                                                            @foreach (var question in subClause.Questions)
-                                                            {
-                                                                        @if (question.IsClauseSelected == true)
-                                                                        {
-                                                                                    <text>
-                                                                                    subClauseNode.children.push({
-                                                                                        id: '@question.QuestionGuid',
-                                                                                        text: '@Html.Raw(question.Question)',
-                                                                                        type: 'question',
-                                                                                        questionGuid: '@question.QuestionGuid',
-
-                                                                                    });
-                                                                                    </text>
-                                                                        }
-                                                            }
-
-                                                            // Only add subclause if it has at least one selected question
-                                                            if (subClauseNode.children.length > 0) {
-                                                                clauseNode.children.push(subClauseNode);
-                                                            }
-                                                            </text>
-                                                }
-
-                                                // Only add clause if it has at least one subclause with selected questions
-                                                if (clauseNode.children.length > 0) {
-                                                    treeData.push(clauseNode);
-                                                }
-                                                </text>
-                                    }
-                                    </text>
-                        }
-                            else
-                            {
-                                        <text>
-                                        @foreach (var department in Checklist.Departments)
-                                        {
+                                            @foreach (var subClause in clause.Clauses)
+                                            {
                                                     <text>
-                                                    var departmentNode = {
-                                                        id: 'dept-@department.DepartmentId',
-                                                        text: '@department.DepartmentName',
+                                                    var subClauseNode = {
+                                                        id: '@subClause.ClauseGuid',
+                                                        text: '@Html.Raw(subClause.ClauseName.Replace("'", "\\'"))',
                                                         children: []
                                                     };
 
-                                                    @foreach (var process in department.Processes)
+                                                    @foreach (var question in subClause.Questions)
                                                     {
-                                                                <text>
-                                                                var processNode = {
-                                                                    id: 'process-@process.ProcessId',
-                                                                    text: '@process.ProcessName',
-                                                                    children: []
-                                                                };
+                                                            @if (question.IsClauseSelected == null || question.IsClauseSelected == true)
+                                                            {
+                                                                    // Escape the question text
+                                                                    var escapedQuestion = question.Question.Replace("'", "\\'");
 
-                                                                @foreach (var question in process.Questions)
-                                                                {
-                                                                            <text>
-                                                                            processNode.children.push({
-                                                                                id: '@question.QuestionGuid',
-                                                                                text: '@Html.Raw(question.Question)',
-                                                                                type: 'question',
-                                                                                questionGuid: '@question.QuestionGuid',
-                                                                                state: {
-                                                                                    selected: false
-                                                                                }
-                                                                            });
-                                                                            </text>
-                                                                }
+                                                                    // Build the question text with or without icon
+                                                                    string questionTextWithIcon = escapedQuestion;
 
-                                                                departmentNode.children.push(processNode);
-                                                                </text>
+                                                                    @if (question.Communications != null && question.Communications.Any())
+                                                                    {
+                                                                            var comm = question.Communications.First();
+                                                                            var messageCount = comm.Attachments?.Count ?? 0;
+                                                                            var colorClass = "text-warning";
+
+                                                                            if (!string.IsNullOrEmpty(question.ResolutionType))
+                                                                            {
+                                                                                    if (question.ResolutionType == "Accepted" || question.FindingId == 1)
+                                                                                    {
+                                                                                            colorClass = "text-success";
+                                                                                    }
+                                                                                    else if (question.ResolutionType == "Rejected" || question.FindingId == 2)
+                                                                                    {
+                                                                                            colorClass = "text-danger";
+                                                                                    }
+                                                                            }
+
+                                                                            questionTextWithIcon = escapedQuestion +
+                                                                                    " <i class=\"fa fa-comment " + colorClass + "\" style=\"margin-left: 5px;\"></i> <span class=\"badge1 badge-secondary\" style=\"font-size: 10px;\">" + messageCount + "</span>";
+                                                                    }
+
+                                                                    <text>
+                                                                    subClauseNode.children.push({
+                                                                        id: '@question.QuestionGuid',
+                                                                        text: '@Html.Raw(questionTextWithIcon)',
+                                                                        type: 'question',
+                                                                        questionGuid: '@question.QuestionGuid',
+                                                                        state: {
+                                                                            selected: false
+                                                                        }
+                                                                    });
+                                                                    </text>
+                                                            }
                                                     }
 
-                                                    treeData.push(departmentNode);
+                                                    // Only add subclause if it has at least one selected question
+                                                    if (subClauseNode.children.length > 0) {
+                                                        clauseNode.children.push(subClauseNode);
+                                                    }
                                                     </text>
-                                        }
-                                        </text>
+                                            }
+
+                                            // Only add clause if it has at least one subclause with selected questions
+                                            if (clauseNode.children.length > 0) {
+                                                treeData.push(clauseNode);
+                                            }
+                                            </text>
+                                    }
+                                    </text>
+                            }
+                            else
+                            {
+                                    <text>
+                                    @foreach (var department in Checklist.Departments)
+                                    {
+                                            <text>
+                                            var departmentNode = {
+                                                id: 'dept-@department.DepartmentId',
+                                                text: '@Html.Raw(department.DepartmentName.Replace("'", "\\'"))',
+                                                children: []
+                                            };
+
+                                            @foreach (var process in department.Processes)
+                                            {
+                                                    <text>
+                                                    var processNode = {
+                                                        id: 'process-@process.ProcessId',
+                                                        text: '@Html.Raw(process.ProcessName.Replace("'", "\\'"))',
+                                                        children: []
+                                                    };
+
+                                                    @foreach (var question in process.Questions)
+                                                    {
+                                                            // Escape the question text
+                                                            var escapedQuestion = question.Question.Replace("'", "\\'");
+
+                                                            // Build the question text with or without icon
+                                                            string questionTextWithIcon = escapedQuestion;
+
+                                                            @if (question.Communications != null && question.Communications.Any())
+                                                            {
+                                                                    var comm = question.Communications.First();
+                                                                    var messageCount = comm.Attachments?.Count ?? 0;
+                                                                    var colorClass = "text-warning";
+
+                                                                    if (!string.IsNullOrEmpty(question.ResolutionType))
+                                                                    {
+                                                                            if (question.ResolutionType == "Accepted" || question.FindingId == 1)
+                                                                            {
+                                                                                    colorClass = "text-success";
+                                                                            }
+                                                                            else if (question.ResolutionType == "Rejected" || question.FindingId == 2)
+                                                                            {
+                                                                                    colorClass = "text-danger";
+                                                                            }
+                                                                    }
+
+                                                                    questionTextWithIcon = escapedQuestion +
+                                                                            " <i class=\"fa fa-comment " + colorClass + "\" style=\"margin-left: 5px;\"></i> <span class=\"badge1 badge-secondary\" style=\"font-size: 10px;\">" + messageCount + "</span>";
+                                                            }
+
+                                                            <text>
+                                                            processNode.children.push({
+                                                                id: '@question.QuestionGuid',
+                                                                text: '@Html.Raw(questionTextWithIcon)',
+                                                                type: 'question',
+                                                                questionGuid: '@question.QuestionGuid',
+                                                                state: {
+                                                                    selected: false
+                                                                }
+                                                            });
+                                                            </text>
+                                                    }
+
+                                                    departmentNode.children.push(processNode);
+                                                    </text>
+                                            }
+
+                                            treeData.push(departmentNode);
+                                            </text>
+                                    }
+                                    </text>
                             }
 
                             $('#checklist-tree').jstree({
@@ -1575,13 +1647,26 @@
                                 },
                                 'checkbox': {
                                     'keep_selected_style': false,
-                                    'three_state': false,
-                                    'cascade': ''
+                                    'three_state': true,
+                                    'cascade': 'up+down'
                                 },
                                 'plugins': ['checkbox', 'types']
                             });
 
-                            // Event handlers
+                            // Custom event handler for checkbox selection
+                            $('#checklist-tree').on('select_node.jstree', function (e, data) {
+                                var descendants = data.instance.get_node(data.node, true).children_d.filter(function (d) {
+                                    return d !== data.node.id;
+                                });
+                                data.instance.select_node(descendants);
+                            }).on('deselect_node.jstree', function (e, data) {
+                                var descendants = data.instance.get_node(data.node, true).children_d.filter(function (d) {
+                                    return d !== data.node.id;
+                                });
+                                data.instance.deselect_node(descendants);
+                            });
+
+                            // Event handler for checkbox changes
                             $('#checklist-tree').on('changed.jstree', function(e, data) {
                                 updateSelectedCount();
                             });
@@ -1600,6 +1685,26 @@
 
                             // Initial count
                             updateSelectedCount();
+                        }
+
+                        function updateSelectedCount() {
+                            var selectedNodes = $('#checklist-tree').jstree().get_selected();
+                            // Update your UI with the count here
+                            console.log('Selected count:', selectedNodes.length);
+                        }
+
+                        function getSelectedQuestions() {
+                            var selectedNodes = $('#checklist-tree').jstree().get_selected();
+                            var questionGuids = [];
+
+                            selectedNodes.forEach(function(nodeId) {
+                                var node = $('#checklist-tree').jstree().get_node(nodeId);
+                                if (node && node.type === 'question') {
+                                    questionGuids.push(node.questionGuid);
+                                }
+                            });
+
+                            console.log('Selected question GUIDs:', questionGuids);
                         }
 
                         function updateSelectedCount() {

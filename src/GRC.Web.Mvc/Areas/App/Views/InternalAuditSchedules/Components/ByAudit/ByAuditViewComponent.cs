@@ -53,15 +53,35 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.ByAudit
 
             if (auditPlanId != 0)
             {
-                List<dynamic> data = await _internalAuditSchedulesAppService.GetByAudit(auditPlanId);
+                List<object> data = await _internalAuditSchedulesAppService.GetByAudit(auditPlanId);
 
-                if (data.Count() != 0 && data.Count() == 2)
+                if (data.Count == 2)
                 {
-                    model.CompliantPercentage = data.Select(c => c.Percentage).FirstOrDefault();
-                    model.NonCompliantPercentage = data.Select(c => c.Percentage).LastOrDefault();
-                    model.ChartDataJson = JsonConvert.SerializeObject(data);
-                    model.AuditCountFieldJson = JsonConvert.SerializeObject(data.Select(c => c.Finding).ToArray());
-                    model.AuditCountJson = JsonConvert.SerializeObject(data.Select(c => c.Percentage).ToArray());
+                    // Use reflection to access properties
+                    var compliantType = data[0].GetType();
+                    var compliantPercentageProp = compliantType.GetProperty("Percentage");
+                    var compliantFindingProp = compliantType.GetProperty("Finding");
+
+                    var nonCompliantType = data[1].GetType();
+                    var nonCompliantPercentageProp = nonCompliantType.GetProperty("Percentage");
+                    var nonCompliantFindingProp = nonCompliantType.GetProperty("Finding");
+
+                    if (compliantPercentageProp != null && nonCompliantPercentageProp != null)
+                    {
+                        model.CompliantPercentage = Convert.ToDecimal(compliantPercentageProp.GetValue(data[0]));
+                        model.NonCompliantPercentage = Convert.ToDecimal(nonCompliantPercentageProp.GetValue(data[1]));
+                        model.ChartDataJson = JsonConvert.SerializeObject(data);
+                        model.AuditCountFieldJson = JsonConvert.SerializeObject(new[]
+                        {
+            compliantFindingProp?.GetValue(data[0])?.ToString(),
+            nonCompliantFindingProp?.GetValue(data[1])?.ToString()
+        });
+                        model.AuditCountJson = JsonConvert.SerializeObject(new[]
+                        {
+            compliantPercentageProp.GetValue(data[0]),
+            nonCompliantPercentageProp.GetValue(data[1])
+        });
+                    }
                 }
 
                 var Auditor = (from u in await _userRepository.GetAllListAsync()

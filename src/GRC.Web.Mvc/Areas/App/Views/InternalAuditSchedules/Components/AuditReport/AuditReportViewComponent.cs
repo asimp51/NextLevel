@@ -101,6 +101,7 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
             var allOrgProcessesTask = _lookup_organizationProcessRepository.GetAllListAsync();
             var allOrgUnitsTask = _organizationUnitRepository.GetAllListAsync();
             var allAuditCriteriaTask = _ltAuditCriteriaRepository.GetAllListAsync();
+            var allAuditTypesTask = _ltAuditTypeRepository.GetAllListAsync();
 
             // Only load findings from database if NOT JSON-based (for backward compatibility)
             Task<List<AuditFinding>> allFindingsTask = null;
@@ -117,7 +118,8 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
                 allChecklistQuestionsTask,
                 allOrgProcessesTask,
                 allOrgUnitsTask,
-                allAuditCriteriaTask
+                allAuditCriteriaTask,
+                allAuditTypesTask
             };
 
             if (allFindingsTask != null)
@@ -134,6 +136,7 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
             var allOrgProcesses = allOrgProcessesTask.Result;
             var allOrgUnits = allOrgUnitsTask.Result;
             var allAuditCriteria = allAuditCriteriaTask.Result;
+            var allAuditTypes = allAuditTypesTask.Result;
 
             // For JSON-based, findings will be built from JSON later
             var allFindings = allFindingsTask?.Result ?? new List<AuditFinding>();
@@ -144,6 +147,9 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
                 return View();
 
             var schedule = allSchedules.FirstOrDefault(s => s.Id == plan.InternalAuditScheduleId);
+
+            // Get audit type name
+            var auditType = schedule != null ? allAuditTypes.FirstOrDefault(at => at.Id == schedule.AuditTypeId) : null;
 
             var internalAuditSchedules = new GetInternalAuditScheduleForViewDto()
             {
@@ -157,6 +163,7 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
                     SupplierId = schedule.SupplierId,
                     Id = schedule.Id,
                     AuditTypeId = schedule.AuditTypeId,
+                    AuditType = auditType?.DefaultAuditTypeName ?? "Unknown", // Fix: Add audit type name
                     Status = schedule.Status,
                     CancelReason = schedule.CancelReason,
                     Confidentiality = schedule.Confidentiality,
@@ -492,11 +499,11 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
                             Description = question.Description ?? "",
                             QuestionId = question.QId,
                             Compliant = findingStatus,
-                            AuditfindingId = (int)question.FindingId // JSON-based doesn't use database ID
+                            AuditfindingId = question.FindingId ?? 0 // JSON-based doesn't use database ID, handle null
                         });
 
-                        // Build finding DTO from JSON if it's a non-compliant
-                        if (findingStatus == 2 && (question.Finding != null || (question.Findings != null && question.Findings.Any()))) // Non-Compliant with finding data
+                        // Build finding DTO from JSON if it's a non-compliant and should be reported
+                        if (findingStatus == 2 && question.ReportFinding) // Non-Compliant that should be reported as finding
                         {
                             var checklistQuestion = checklistQuestionDict.GetValueOrDefault(question.QId);
 
@@ -504,6 +511,22 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
                             var findingsToProcess = question.Findings != null && question.Findings.Any()
                                 ? question.Findings
                                 : (question.Finding != null ? new List<AuditFindingDataDto> { question.Finding } : new List<AuditFindingDataDto>());
+
+                            // If no finding data exists yet but ReportFinding is true, create a placeholder entry
+                            if (!findingsToProcess.Any())
+                            {
+                                findingsToProcess.Add(new AuditFindingDataDto
+                                {
+                                    Standard = null,
+                                    Requirement = null,
+                                    NCStatement = null,
+                                    Finding = question.Description ?? "",
+                                    Evidence = null,
+                                    Classification = 2, // Default to Minor NC
+                                    OrganizationUnitId = null,
+                                    FilePath = question.FilePath ?? ""
+                                });
+                            }
 
                             foreach (var findingData in findingsToProcess)
                             {
@@ -609,8 +632,8 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
                             AuditfindingId = 0 // JSON-based doesn't use database ID
                         });
 
-                        // Build finding DTO from JSON if it's a non-compliant
-                        if (findingStatus == 2 && (question.Finding != null || (question.Findings != null && question.Findings.Any())))
+                        // Build finding DTO from JSON if it's a non-compliant and should be reported
+                        if (findingStatus == 2 && question.ReportFinding) // Non-Compliant that should be reported as finding
                         {
                             var checklistQuestion = checklistQuestionDict.GetValueOrDefault(question.QId);
 
@@ -618,6 +641,22 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
                             var findingsToProcess = question.Findings != null && question.Findings.Any()
                                 ? question.Findings
                                 : (question.Finding != null ? new List<AuditFindingDataDto> { question.Finding } : new List<AuditFindingDataDto>());
+
+                            // If no finding data exists yet but ReportFinding is true, create a placeholder entry
+                            if (!findingsToProcess.Any())
+                            {
+                                findingsToProcess.Add(new AuditFindingDataDto
+                                {
+                                    Standard = null,
+                                    Requirement = null,
+                                    NCStatement = null,
+                                    Finding = question.Description ?? "",
+                                    Evidence = null,
+                                    Classification = 2, // Default to Minor NC
+                                    OrganizationUnitId = null,
+                                    FilePath = null
+                                });
+                            }
 
                             foreach (var findingData in findingsToProcess)
                             {

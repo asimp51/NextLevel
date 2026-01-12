@@ -1,0 +1,124 @@
+﻿@using GRC.Authorization
+@using GRC.InternalAudit.Dtos
+@using GRC.Web.Areas.App.Startup
+@using Abp.Application.Services.Dto
+@using GRC.Status
+@using GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.ByAudit
+@using GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats
+
+@model PagedResultDto<GetInternalAuditScheduleForViewDto>
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.InternalAuditSchedules;
+    bool Auditor = ViewBag.Auditor == false ? false : ViewBag.Auditor;
+}
+@section Scripts
+{
+       <script src="https://cdn.syncfusion.com/ej2/21.1.35/dist/ej2.min.js"></script>
+
+    <script abp-src="/view-resources/Areas/App/Views/InternalAuditSchedules/Index.js" asp-append-version="true"></script>
+
+}
+
+@section Styles
+{
+        <link rel="stylesheet" href="https://cdn.syncfusion.com/ej2/21.1.35/material.css" />
+
+    <link rel="stylesheet" href="~/SmartAdmin1/css/notifications/sweetalert2/sweetalert2.bundle.css" asp-append-version="true" />
+    <style>
+        /* Badge2 class with larger font size and round border */
+        .badge2 {
+            font-size: 100% !important;
+            padding: 0.5em 0.75em;
+            border-radius: 50rem !important;
+        }
+        td.details-control {
+            background: url('https://raw.githubusercontent.com/DataTables/DataTables/1.10.7/examples/resources/details_open.png') no-repeat center center;
+            cursor: pointer;
+        }
+
+        tr.shown td.details-control {
+            background: url('https://raw.githubusercontent.com/DataTables/DataTables/1.10.7/examples/resources/details_close.png') no-repeat center center;
+        }
+    </style>
+}
+
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fal fa-calendar"></i>@L("AuditDashboard") @*<span class="fw-300">@L("ItStartsWithUs")</span>*@
+    </h1>
+    @if (IsGranted(AppPermissions.Pages_InternalAuditSchedules_Create))
+    {
+        <a href="\App\InternalAuditSchedules\CreateOrEdit" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fal fa-pen"></i> @L("CreateNewInternalAuditSchedule")</a>
+
+    }
+
+</div>
+@await Component.InvokeAsync(typeof(AuditStatsViewComponent), new { IsFavorite = true })
+
+<input type="hidden" id="clType" />
+
+<div class="row">
+    <div class="col-lg-12">
+
+        <div class="panel-content">
+
+            <div class="px-3 pt-3 pb-0 rounded">
+                <ul class="nav nav-pills" role="tablist">
+                    <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#js_pill_border_icon-1"><i class="fal fa-calendar mr-1"></i>@L("InternalAuditSchedules")</a></li>
+                    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-2"><i class="fal fa-chart-area mr-1"></i>@L("AuditStats")</a></li>
+                    @*<li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-3"><i class="fal fa-clock mr-1"></i>Time</a></li>*@
+                </ul>
+                <div class="tab-content">
+                    <div class="tab-pane fade active show" id="js_pill_border_icon-1" role="tabpanel">
+                        <div id="panel-1">
+
+
+                            @*<div class="panel-hdr">
+                                    <h2>
+                                        @L("InternalAuditSchedules")
+                                    </h2>
+                                    <div class="panel-toolbar">
+
+                                    </div>
+                                </div>*@
+                            <div class="panel-container show">
+                                <div class="panel-content">
+                                    <table id="InternalAuditSchedulesTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl">
+                                        <thead>
+                                            <tr>
+                                                <th width="20px"></th>
+
+                                                <th>@L("AuditTypeId")</th>
+
+                                                <th>@L("Date")</th>
+                                                <th>@L("Departments")</th>
+
+                                                <th>@L("LTAuditCriterias")</th>
+                                                <th>@L("Status")</th>
+                                                @*<th>@L("CompliantMeter")</th>*@
+
+                                                <th>@L("Actions")</th>
+
+                                                @*<th>@L("OrganizationName")</th>*@
+                                                @*<th>@L("SupplierId")</th>*@
+                                            </tr>
+                                        </thead>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="js_pill_border_icon-2" role="tabpanel">
+
+
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
