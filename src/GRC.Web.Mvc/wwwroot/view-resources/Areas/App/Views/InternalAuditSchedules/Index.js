@@ -579,25 +579,25 @@
                     name: "status",
                     render: function (data, type, full, meta) {
                         if (full.internalAuditSchedule.status == 1) {
-                            return '<span class="badge1 badge-info">' + app.localize("New") + '</span>';
+                            return '<span class="badge2 badge-info">' + app.localize("New") + '</span>';
                         }
                         else if (full.internalAuditSchedule.status == 2) {
-                            return '<span class="badge1 badge-primary">' + app.localize("InPlanning") + '</span>';
+                            return '<span class="badge2 badge-primary">' + app.localize("InPlanning") + '</span>';
                         }
                         else if (full.internalAuditSchedule.status == 3) {
-                            return '<span class="badge1 badge-secondary">' + app.localize("PlannedNotified") + '</span>';
+                            return '<span class="badge2 badge-secondary">' + app.localize("PlannedNotified") + '</span>';
                         }
                         else if (full.internalAuditSchedule.status == 4) {
-                            return '<span class="badge1 badge-danger">' + app.localize("Cancelled") + '</span><div class="text-muted small mt-1">(' + full.internalAuditSchedule.cancelReason + ')</div>';
+                            return '<span class="badge2 badge-danger">' + app.localize("Cancelled") + '</span><div class="text-muted small mt-1">(' + full.internalAuditSchedule.cancelReason + ')</div>';
                         }
                         else if (full.internalAuditSchedule.status == 5) {
-                            return '<span class="badge1 badge-warning">' + app.localize("InProgress") + '</span>';
+                            return '<span class="badge2 badge-warning">' + app.localize("InProgress") + '</span>';
                         }
                         else if (full.internalAuditSchedule.status == 6) {
-                            return '<span class="badge1 badge-success">' + app.localize("Completed") + '</span>';
+                            return '<span class="badge2 badge-success">' + app.localize("Completed") + '</span>';
                         }
                         else {
-                            return '<span class="badge1 badge-success">' + app.localize("Reported") + '</span>';
+                            return '<span class="badge2 badge-success">' + app.localize("Reported") + '</span>';
                         }
                     }
                 },

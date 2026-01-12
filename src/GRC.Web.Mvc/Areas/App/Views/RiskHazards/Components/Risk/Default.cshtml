@@ -1004,13 +1004,24 @@
                                                  if (!string.IsNullOrEmpty(ratingText))
                                                  {
                                                      <span class="badge badge-@badgeColor" style="font-size: 0.85rem; padding: 0.4rem 0.6rem;">
-                                                         @ratingText 
+                                                         @ratingText
                                                      </span>
                                                  }
                                                  else
                                                  {
                                                      <span class="badge badge-secondary" style="font-size: 0.85rem; padding: 0.4rem 0.6rem;">
                                                          Not Evaluated
+                                                     </span>
+                                                 }
+
+                                                 @* Impact Badge *@
+                                                 @if (!string.IsNullOrEmpty(it.ControlImpact))
+                                                 {
+                                                     var impactIcon = it.ControlImpact == "1" ? "⊘ N" :
+                                                                     it.ControlImpact == "2" ? "↓ L" :
+                                                                     it.ControlImpact == "3" ? "↓ C" : "↓ B";
+                                                     <span class="badge border border-secondary text-secondary" style="font-size: 0.85rem; padding: 0.4rem 0.6rem; margin-left: 4px;">
+                                                         @impactIcon
                                                      </span>
                                                  }
                                              }
@@ -1499,6 +1510,17 @@
                                                 {
                                                     <span class="badge badge-secondary" style="font-size: 0.85rem; padding: 0.4rem 0.6rem;">
                                                         Not Evaluated
+                                                    </span>
+                                                }
+
+                                                @* Impact Badge *@
+                                                @if (!string.IsNullOrEmpty(it.ControlImpact))
+                                                {
+                                                    var impactIcon = it.ControlImpact == "1" ? "⊘ N" :
+                                                                    it.ControlImpact == "2" ? "↓ L" :
+                                                                    it.ControlImpact == "3" ? "↓ C" : "↓ B";
+                                                    <span class="badge border border-secondary text-secondary" style="font-size: 0.85rem; padding: 0.4rem 0.6rem; margin-left: 4px;">
+                                                        @impactIcon
                                                     </span>
                                                 }
                                             }

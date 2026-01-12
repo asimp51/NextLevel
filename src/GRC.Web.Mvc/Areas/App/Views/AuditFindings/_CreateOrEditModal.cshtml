@@ -165,8 +165,8 @@
                     </div>
                     <div class="col-md-4">
                         <div class="form-group mt-4">
-                            <label class="form-label" for="AuditFinding_Classification">@L("Classification")</label>
-                            @Html.DropDownList("classification", new SelectList(Model.AuditFinding.ClassificationList, "Value", "Text", (Model.IsEditMode ? Model.AuditFinding.Classification.ToString() : "")), @L("SelectPlease"), new { @class = "form-control mt-3" })
+                            <label class="form-label" for="AuditFinding_Classification">@L("Classification") *</label>
+                            @Html.DropDownList("classification", new SelectList(Model.AuditFinding.ClassificationList, "Value", "Text", (Model.IsEditMode ? Model.AuditFinding.Classification.ToString() : "")), @L("SelectPlease"), new { @class = "form-control mt-3", @required="required" })
 
 
                         </div>

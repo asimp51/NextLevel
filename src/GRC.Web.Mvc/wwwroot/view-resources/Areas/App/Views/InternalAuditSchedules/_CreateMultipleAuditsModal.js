@@ -104,8 +104,21 @@
         function _populateSourceAuditFields(auditData) {
             $(SOURCE_FIELDS.AUTO_CODE).text(auditData.autoCode);
             $(SOURCE_FIELDS.AUDIT_TYPE).text(auditData.auditTypeName);
-            $(SOURCE_FIELDS.DEPARTMENT_COUNT).text(auditData.departmentCount);
-            $(SOURCE_FIELDS.CRITERIA_COUNT).text(auditData.criteriaCount);
+
+            // Format: "Departments (5): Dept1, Dept2, Dept3"
+            var departmentDisplay = auditData.departmentCount +
+                (auditData.departmentNames && auditData.departmentNames.length > 0
+                    ? ': ' + auditData.departmentNames.join(', ')
+                    : '');
+            $(SOURCE_FIELDS.DEPARTMENT_COUNT).text(departmentDisplay);
+
+            // Format: "Audit Criteria (3): Criteria1, Criteria2, Criteria3"
+            var criteriaDisplay = auditData.criteriaCount +
+                (auditData.criteriaNames && auditData.criteriaNames.length > 0
+                    ? ': ' + auditData.criteriaNames.join(', ')
+                    : '');
+            $(SOURCE_FIELDS.CRITERIA_COUNT).text(criteriaDisplay);
+
             $(SOURCE_FIELDS.AUDIT_LOCATION).text(auditData.auditLocation || '-');
             $(SOURCE_FIELDS.AUDIT_PURPOSE).text(auditData.auditPurpose || '-');
         }
@@ -141,10 +154,17 @@
         }
 
         function _initializeDateRangePicker(dateRangeId) {
-            // Initialize using Flatpickr
+            // Initialize using Flatpickr with same-day selection allowed
             app.initFlatpickr('#' + dateRangeId, {
                 allowFutureDate: true,
-                dateFormat: 'd/m/Y'
+                dateFormat: 'd/m/Y',
+                mode: 'range',
+                // Allow selecting same date for from and to (single-day audits)
+                minDate: null,
+                onReady: function(selectedDates, dateStr, instance) {
+                    // Ensure clicking the same date twice is allowed
+                    instance.config.minRangeDate = 0;
+                }
             }, function(selectedDates, dateStr, instance) {
                 // Update summary when dates are selected
                 _updateSummary();
@@ -193,8 +213,13 @@
                 return null;
             }
 
+            // Extract the actual ID - _sourceAuditId is the object passed to init
+            var auditId = typeof _sourceAuditId === 'object' && _sourceAuditId.sourceAuditId
+                ? _sourceAuditId.sourceAuditId
+                : _sourceAuditId;
+
             return {
-                sourceAuditId: _sourceAuditId,
+                sourceAuditId: auditId,
                 tentativeDates: tentativeDates
             };
         }
@@ -204,7 +229,21 @@
             $(SELECTORS.DATE_RANGE_PICKER).each(function () {
                 var dateValue = $(this).val().trim();
                 if (dateValue) {
-                    dates.push(dateValue);
+                    // Check if it's a range or single date
+                    // Flatpickr range mode returns "dd/mm/yyyy to dd/mm/yyyy"
+                    if (dateValue.includes(' to ')) {
+                        var dateParts = dateValue.split(' to ');
+                        // If both dates are the same, only add once (single-day audit)
+                        if (dateParts[0].trim() === dateParts[1].trim()) {
+                            dates.push(dateParts[0].trim());
+                        } else {
+                            // Different dates, keep as range
+                            dates.push(dateValue);
+                        }
+                    } else {
+                        // Single date, add as is
+                        dates.push(dateValue);
+                    }
                 }
             });
             return dates;

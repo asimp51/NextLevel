@@ -46,7 +46,7 @@
         </div>
         <div class="row">
             <div class="col-md-6">
-                <div class="form-group">
+                <div class="form-group mt-3">
                     <label>Control Type</label>
                     <select id="controlType" class="form-control">
                         @foreach (var item in Model.TypeList)
@@ -65,26 +65,6 @@
                     </select>
                 </div>
                 <div class="form-group">
-                    <label>Control Impact</label>
-                    <select id="controlImpact" class="form-control">
-                        @foreach (var item in Model.ImpactList)
-                        {
-                            <option value="@item.Value" selected="@(item.Value == Model.ControlImpact)">@item.Text</option>
-                        }
-                    </select>
-                </div>
-                 <div class="form-group">
-                            <label>Responsibility</label>
-                            <ejs-dropdowntree name="responsibility" id="responsibility" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
-                                              itemTemplate="${conditionalTemplate(data)}"
-                                              valueTemplate="${valueTemplate(data)}">
-                                <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.UserList" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
-                            </ejs-dropdowntree>
-                           
-                        </div>
-            </div>
-                        <div class="col-md-6">
-                <div class="form-group">
                     <label>Control Category</label>
                     <select id="controlCategory" class="form-control">
                         @foreach (var item in Model.CategoryList)
@@ -95,6 +75,19 @@
                 </div>
 
                 <div class="form-group">
+                    <label>Control Impact</label>
+                    <select id="controlImpact" class="form-control">
+                        @foreach (var item in Model.ImpactList)
+                        {
+                            <option value="@item.Value" selected="@(item.Value == Model.ControlImpact)">@item.Text</option>
+                        }
+                    </select>
+                </div>
+            </div>
+                        <div class="col-md-6">
+
+
+                <div class="form-group mt-6">
                     <div style="padding: 15px; background: #f8f9fa; border-radius: 8px; text-align: center;">
                         <div style="font-size: 1.2em;">Effectiveness Score</div>
                         <div style="font-size: 2em; font-weight: bold;">
@@ -114,6 +107,17 @@
                         </div>
                     </div>
                 </div>
+
+                <div class="form-group">
+                    <label>Responsibility</label>
+                    <ejs-dropdowntree name="responsibility" id="responsibility" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                      itemTemplate="${conditionalTemplate(data)}"
+                                      valueTemplate="${valueTemplate(data)}">
+                        <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.UserList" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
+                    </ejs-dropdowntree>
+
+                </div>
+
                 </div>
             </div>
         </div>

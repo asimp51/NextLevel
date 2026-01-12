@@ -1,11 +1,16 @@
 (function ($) {
     app.modals.StartCommunicationModal = function () {
         var _modalManager;
+        var modalId;
         var _auditQuestionJsonService = abp.services.app.auditQuestionJson;
         var _$form = null;
 
         this.init = function (modalManager) {
             _modalManager = modalManager;
+            modalId = _modalManager.getModalId();
+            $('#' + modalId).on('shown.bs.modal', function () {
+                $(document).off('focusin.modal');
+            });
             _$form = _modalManager.getModal().find('form');
         };
 

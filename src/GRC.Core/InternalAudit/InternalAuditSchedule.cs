@@ -48,7 +48,9 @@ namespace GRC.InternalAudit
 		public virtual string SupplierName { get; set; }
 
 		public virtual bool? IsCancel { get; set; }
-		public virtual bool? IsFinish { get; set; }
+        public virtual bool IsArchive { get; set; }
+
+        public virtual bool? IsFinish { get; set; }
 
 		public virtual string CancelReason { get; set; }
      //   [NotMapped]

@@ -18,8 +18,8 @@
                     <p class="mb-1"><strong>@L("AuditType"):</strong> <span id="SourceAuditType"></span></p>
                 </div>
                 <div class="col-md-6">
-                    <p class="mb-1"><strong>@L("Departments"):</strong> <span id="SourceDepartmentCount"></span></p>
-                    <p class="mb-1"><strong>@L("AuditCriteria"):</strong> <span id="SourceCriteriaCount"></span></p>
+                    <p class="mb-1"><strong>@L("Departments"):</strong> (<span id="SourceDepartmentCount"></span>)</p>
+                    <p class="mb-1"><strong>@L("AuditCriteria"):</strong> (<span id="SourceCriteriaCount"></span>)</p>
                 </div>
             </div>
             @if (!string.IsNullOrEmpty(Model?.InternalAuditSchedule?.AuditLocation))

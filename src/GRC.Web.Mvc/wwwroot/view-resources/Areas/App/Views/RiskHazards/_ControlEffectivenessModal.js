@@ -236,7 +236,7 @@
             var ratingText = score == 4 ? 'Strong' : score == 3 ? 'Moderate' : score == 2 ? 'Weak' : 'Ineffective';
 
             // UPDATE IMPACT ICON in UI
-            var impactIcon = controlImpact == '1' ? '↓ L' : controlImpact == '2' ? '↓ C' : '↓ B';
+            var impactIcon = controlImpact == '1' ? '⊘ N' : controlImpact == '2' ? '↓ L' : controlImpact == '3' ? '↓ C' : '↓ B';
             var impactColor = 'badge border border-secondary text-secondary';
 
             // Find the badge element
@@ -252,7 +252,7 @@
                 // Default.cshtml structure: div.effectivenessBadge contains span.badge
                 var badgeHtml = '<span class="badge badge-' + badgeColor + '" style="font-size: 0.85rem; padding: 0.4rem 0.6rem;">' +
                                 ratingText + '</span> ' +
-                                '<span class="badge badge-' + impactColor + '" style="font-size: 0.85rem; padding: 0.4rem 0.6rem; margin-left: 4px;">' +
+                                '<span class="' + impactColor + '" style="font-size: 0.85rem; padding: 0.4rem 0.6rem; margin-left: 4px;">' +
                                 impactIcon + '</span>';
                 badgeElement.html(badgeHtml);
             } else if (badgeElement.is('span')) {
@@ -262,7 +262,7 @@
                             .text(ratingText);
 
                 // Add impact icon badge after effectiveness badge
-                var impactBadge = '<span class="badge badge-' + impactColor + 'style="font-size: 0.85rem;padding: 0.35rem 0.6rem; ml-1">' + impactIcon + '</span>';
+                var impactBadge = '<span class="' + impactColor + '" style="font-size: 0.85rem; padding: 0.35rem 0.6rem; margin-left: 4px;">' + impactIcon + '</span>';
                 badgeElement.after(impactBadge);
             }
 

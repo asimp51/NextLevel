@@ -41,6 +41,7 @@ using GRC.EntityFrameworkCore.StoreProcedure;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using GRC.LookUps.Dtos;
 using System.Globalization;
+using Newtonsoft.Json;
 
 namespace GRC.InternalAudit
 {
@@ -953,17 +954,164 @@ namespace GRC.InternalAudit
 
         public async Task<dynamic> GetByAudit(int? planId)
 		{
-			var parameters = new SqlParameter[] {
-				new  SqlParameter("@PlanId", planId),
-				new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
-			};
+			// Check if this is a JSON-based checklist
+			var checklist = await _internalAuditPlanChecklistRepository.GetAll()
+				.FirstOrDefaultAsync(c => c.InternalAuditPlanId == planId);
 
-			var data = await _storeProcedureRepository.GetStoreProcedureService("ByAudit", parameters);
+			bool isJsonBased = checklist != null && !string.IsNullOrWhiteSpace(checklist.JsonData);
 
-			return data;
+            if (isJsonBased)
+            {
+                // Calculate compliance from JSON data
+                return await GetComplianceFromJson(checklist);
+            }
+            else
+            {
+                // Convert dynamic to List<object> with anonymous types
+                var result = new List<object>();
+                // Use stored procedure for database-based checklists
+                var parameters = new SqlParameter[] {
+                    new  SqlParameter("@PlanId", planId),
+                    new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+                };
 
-		}
-		public async Task<dynamic> GetByClause(int? planId)
+                var spData = await _storeProcedureRepository.GetStoreProcedureService("ByAudit", parameters);
+                if (spData != null && spData.Any())
+                {
+                   
+
+                    foreach (var item in spData)
+                    {
+                        result.Add(new
+                        {
+                            Finding = item.Finding?.ToString() ?? string.Empty,
+                            Percentage = Convert.ToDecimal(item.Percentage ?? 0),
+                            Count = Convert.ToInt32(item.Count ?? 0)
+                        });
+                    }
+
+                }
+                return result;
+
+            }
+        }
+
+        private async Task<List<object>> GetComplianceFromJson(InternalAuditPlanChecklist checklist)
+        {
+            int compliantCount = 0;
+            int nonCompliantCount = 0;
+            int totalCount = 0;
+
+            try
+            {
+                // Determine checklist type (1 = Clause-based, 2 = Process-based)
+                if (checklist.Type == 1)
+                {
+                    // Clause-based checklist
+                    var masters = JsonConvert.DeserializeObject<List<MastersDto>>(checklist.JsonData);
+                    if (masters != null)
+                    {
+                        foreach (var master in masters)
+                        {
+                            if (master.Clauses != null)
+                            {
+                                foreach (var subClause in master.Clauses)
+                                {
+                                    if (subClause.Questions != null)
+                                    {
+                                        foreach (var question in subClause.Questions)
+                                        {
+                                            // Only count answered questions (FindingId 1 or 2)
+                                            if (question.FindingId.HasValue)
+                                            {
+                                                if (question.FindingId == 1) // Compliant
+                                                {
+                                                    compliantCount++;
+                                                    totalCount++;
+                                                }
+                                                else if (question.FindingId == 2) // Non-Compliant
+                                                {
+                                                    nonCompliantCount++;
+                                                    totalCount++;
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                else if (checklist.Type == 2)
+                {
+                    // Process-based checklist
+                    var departments = JsonConvert.DeserializeObject<List<DepartmentDto>>(checklist.JsonData);
+                    if (departments != null)
+                    {
+                        foreach (var dept in departments)
+                        {
+                            if (dept.Processes != null)
+                            {
+                                foreach (var process in dept.Processes)
+                                {
+                                    if (process.Questions != null)
+                                    {
+                                        foreach (var question in process.Questions)
+                                        {
+                                            // Only count answered questions (FindingId 1 or 2)
+                                            if (question.FindingId.HasValue)
+                                            {
+                                                if (question.FindingId == 1) // Compliant
+                                                {
+                                                    compliantCount++;
+                                                    totalCount++;
+                                                }
+                                                else if (question.FindingId == 2) // Non-Compliant
+                                                {
+                                                    nonCompliantCount++;
+                                                    totalCount++;
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                // Return empty result if JSON parsing fails
+                return new List<object>();
+            }
+
+            // Calculate percentages - use decimal for more precision
+            decimal compliantPercentage = totalCount > 0 ?
+                Math.Round((decimal)compliantCount * 100 / totalCount, 2) : 0;
+            decimal nonCompliantPercentage = totalCount > 0 ?
+                Math.Round((decimal)nonCompliantCount * 100 / totalCount, 2) : 0;
+
+            // Return data using anonymous types
+            var result = new List<object>
+    {
+        new
+        {
+            Finding = "Compliant",
+            Percentage = compliantPercentage,
+            Count = compliantCount
+        },
+        new
+        {
+            Finding = "Non-Compliant",
+            Percentage = nonCompliantPercentage,
+            Count = nonCompliantCount
+        }
+    };
+
+            return result;
+        }
+        public async Task<dynamic> GetByClause(int? planId)
 		{
 			var parameters = new SqlParameter[] {
 				new  SqlParameter("@PlanId", planId),
@@ -1679,21 +1827,36 @@ namespace GRC.InternalAudit
             // Get audit type name
             var auditType = await _ltAuditTypeRepository.FirstOrDefaultAsync(sourceAudit.AuditTypeId);
 
-            // Query junction tables separately for counts
-            var departmentCount = await _internalAuditScheduleDepartmentsRepository.GetAll()
+            // Get department IDs and names
+            var departmentIds = await _internalAuditScheduleDepartmentsRepository.GetAll()
                 .Where(d => d.InternalAuditScheduleId == input.Id)
-                .CountAsync();
+                .Select(d => d.OrganizationUnitId)
+                .ToListAsync();
 
-            var criteriaCount = await _internalAuditScheduleAuditCriteriasRepository.GetAll()
+            var departmentNames = await _organizationUnitRepository.GetAll()
+                .Where(ou => departmentIds.Contains(ou.Id))
+                .Select(ou => ou.DisplayName)
+                .ToListAsync();
+
+            // Get criteria IDs and names
+            var criteriaIds = await _internalAuditScheduleAuditCriteriasRepository.GetAll()
                 .Where(c => c.InternalAuditScheduleId == input.Id)
-                .CountAsync();
+                .Select(c => c.LTAuditCriteriaId)
+                .ToListAsync();
+
+            var criteriaNames = await _ltAuditCriteriaRepository.GetAll()
+                .Where(ac => criteriaIds.Contains(ac.Id))
+                .Select(ac => ac.AuditCriteriaName)
+                .ToListAsync();
 
             return new AuditTemplateDataDto
             {
                 AutoCode = sourceAudit.AutoCode,
                 AuditTypeName = auditType?.DefaultAuditTypeName ?? "Unknown",
-                DepartmentCount = departmentCount,
-                CriteriaCount = criteriaCount,
+                DepartmentCount = departmentNames.Count,
+                DepartmentNames = departmentNames,
+                CriteriaCount = criteriaNames.Count,
+                CriteriaNames = criteriaNames,
                 AuditLocation = sourceAudit.AuditLocation,
                 AuditPurpose = sourceAudit.AuditPurpose
             };
