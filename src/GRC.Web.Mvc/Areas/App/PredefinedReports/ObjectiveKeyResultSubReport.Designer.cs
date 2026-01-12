@@ -687,9 +687,8 @@
             // 
             // objId
             // 
+            this.objId.MultiValue = true;
             this.objId.Name = "objId";
-            this.objId.Type = typeof(int);
-            this.objId.ValueInfo = "0";
             this.objId.Visible = false;
             // 
             // DetailReport
