@@ -1443,6 +1443,7 @@ namespace GRC.Web.Areas.App.Controllers
             var objParam = report.Parameters["objDescriptionId"];
             if (objParam != null)
             {
+                objParam.Value = null;
                 objParam.LookUpSettings = new DynamicListLookUpSettings
                 {
                     DataSource = allObjectives,
@@ -1453,12 +1454,13 @@ namespace GRC.Web.Areas.App.Controllers
                 objParam.MultiValue = true;
                 objParam.Type = typeof(string);
                 objParam.Description = "Select Objective";
-
                 // Set default selection
-                if (allObjectives.Any())
-                {
-                    objParam.Value = allObjectives.Take(1).Select(x => x.Id.ToString()).ToArray();
-                }
+                objParam.AllowNull = true;
+                
+                //if (allObjectives.Any())
+                //{
+                //    objParam.Value = allObjectives.Take(1).Select(x => x.Id.ToString()).ToArray();
+                //}
             }
 
             report.RequestParameters = true;
