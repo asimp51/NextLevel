@@ -90,9 +90,11 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRepository<InternalAuditActivityDepartment> _internalAuditActivityDepartmentRepository;
         private readonly IRepository<AuditFinding> _auditFindingRepository;
         private readonly AuditQuestionJsonAppService _auditQuestionJsonAppService;
+        private readonly IAuditQuestionsAppService _auditQuestionsAppService;
 
-        public InternalAuditPlansController(AuditQuestionJsonAppService auditQuestionJsonAppService, IRepository<AuditFinding> auditFindingRepository,UserManager userManager, IRepository<InternalAuditActivityDepartment> internalAuditActivityDepartmentRepository, IRepository<InternalAuditActivity> internalAuditActivityRepository, IRepository<InternalAuditActivityAuditTeam> internalAuditActivityAuditTeamRepository, IPerRequestSessionCache sessionCache, IUnitOfWorkManager unitOfWorkManager, IRepository<OrganizationProcess> organizationProcessRepository, IRepository<ChecklistQuestionOrganizationProcess> checklistQuestionOrganizationProcessRepository, IRepository<Role> roleRepository, IRepository<UserRole, long> userRoleRepository, IRepository<AuditQuestion> auditQuestionRepository, IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository, IRepository<ChecklistDetail> checklistDetailRepository, IRepository<ChecklistQuestion> checklistQuestionRepository, IRepository<ChecklistSubClause> checklistSubClauseRepository, IRepository<ManagementSystemType> managementSystemTypeRepository, IRepository<ChecklistMaster> checklistMastersRepository, IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository, IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository, IRepository<User, long> userRepository, IRepository<LTAuditType> ltAuditTypeRepository, IRepository<InternalAuditSchedule> internalAuditScheduleRepository, IRepository<InternalAuditPlan> internalAuditPlanRepository, IInternalAuditPlansAppService internalAuditPlansAppService, IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriasRepository, IInternalAuditSchedulesAppService internalAuditSchedulesAppService, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository, IRepository<LTAuditCriteria> ltAuditCriteriaRepository, IRepository<LTAuditType, int> lookup_ltAuditTypeRepository, IManagementReviewsAppService managementReviewsAppService)
+        public InternalAuditPlansController(IAuditQuestionsAppService auditQuestionsAppService, AuditQuestionJsonAppService auditQuestionJsonAppService, IRepository<AuditFinding> auditFindingRepository,UserManager userManager, IRepository<InternalAuditActivityDepartment> internalAuditActivityDepartmentRepository, IRepository<InternalAuditActivity> internalAuditActivityRepository, IRepository<InternalAuditActivityAuditTeam> internalAuditActivityAuditTeamRepository, IPerRequestSessionCache sessionCache, IUnitOfWorkManager unitOfWorkManager, IRepository<OrganizationProcess> organizationProcessRepository, IRepository<ChecklistQuestionOrganizationProcess> checklistQuestionOrganizationProcessRepository, IRepository<Role> roleRepository, IRepository<UserRole, long> userRoleRepository, IRepository<AuditQuestion> auditQuestionRepository, IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository, IRepository<ChecklistDetail> checklistDetailRepository, IRepository<ChecklistQuestion> checklistQuestionRepository, IRepository<ChecklistSubClause> checklistSubClauseRepository, IRepository<ManagementSystemType> managementSystemTypeRepository, IRepository<ChecklistMaster> checklistMastersRepository, IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository, IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository, IRepository<User, long> userRepository, IRepository<LTAuditType> ltAuditTypeRepository, IRepository<InternalAuditSchedule> internalAuditScheduleRepository, IRepository<InternalAuditPlan> internalAuditPlanRepository, IInternalAuditPlansAppService internalAuditPlansAppService, IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriasRepository, IInternalAuditSchedulesAppService internalAuditSchedulesAppService, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository, IRepository<LTAuditCriteria> ltAuditCriteriaRepository, IRepository<LTAuditType, int> lookup_ltAuditTypeRepository, IManagementReviewsAppService managementReviewsAppService)
         {
+            _auditQuestionsAppService = auditQuestionsAppService;
             _auditQuestionJsonAppService = auditQuestionJsonAppService;
             _auditFindingRepository = auditFindingRepository;
             _userManager = userManager;
@@ -244,6 +246,111 @@ namespace GRC.Web.Areas.App.Controllers
 
             return File(fileBytes, contentType, fileName);
         }
+
+        [HttpPost]
+        public async Task<JsonResult> DeleteAuditPlanFile(int id)
+        {
+            await _internalAuditPlansAppService.DeleteAuditPlanFile(id);
+            return Json(new { success = true });
+        }
+
+        [HttpGet]
+        public async Task<ActionResult> DownloadQuestionEvidenceFile(int questionId)
+        {
+            var question = await _auditQuestionRepository.FirstOrDefaultAsync(questionId);
+
+            if (question == null || string.IsNullOrEmpty(question.FilePath))
+            {
+                throw new UserFriendlyException(L("FileNotFound"));
+            }
+
+            // Download from Azure Blob
+            var fileBytes = await _auditQuestionsAppService.DownloadQuestionEvidenceFile(question.FilePath);
+
+            var fileName = question.FileName + question.FileExtension;
+            var contentType = "application/octet-stream";
+
+            return File(fileBytes, contentType, fileName);
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> DeleteQuestionEvidenceFile(int questionId)
+        {
+            await _auditQuestionsAppService.DeleteQuestionEvidenceFile(questionId);
+            return Json(new { success = true });
+        }
+
+        #region Multiple Evidence Files Endpoints
+
+        /// <summary>
+        /// Upload multiple evidence files
+        /// </summary>
+        [HttpPost]
+        public async Task<JsonResult> UploadMultipleEvidenceFiles(List<IFormFile> files, int? auditQuestionId, string questionGuid, int? internalAuditPlanChecklistId, bool isJsonBased)
+        {
+            var input = new UploadMultipleEvidenceFilesInput
+            {
+                AuditQuestionId = auditQuestionId,
+                QuestionGuid = questionGuid,
+                InternalAuditPlanChecklistId = internalAuditPlanChecklistId,
+                IsJsonBased = isJsonBased
+            };
+
+            var uploadedPaths = await _auditQuestionsAppService.UploadMultipleEvidenceFiles(files, input);
+            return Json(new { success = true, filePaths = uploadedPaths });
+        }
+
+        /// <summary>
+        /// Get evidence files list
+        /// </summary>
+        [HttpGet]
+        public async Task<JsonResult> GetEvidenceFiles(int? auditQuestionId, string questionGuid, int? internalAuditPlanChecklistId, bool isJsonBased)
+        {
+            var input = new GetEvidenceFilesInput
+            {
+                AuditQuestionId = auditQuestionId,
+                QuestionGuid = questionGuid,
+                InternalAuditPlanChecklistId = internalAuditPlanChecklistId,
+                IsJsonBased = isJsonBased
+            };
+
+            var output = await _auditQuestionsAppService.GetEvidenceFiles(input);
+            return Json(output);
+        }
+
+        /// <summary>
+        /// Download evidence file by file path
+        /// </summary>
+        [HttpGet]
+        public async Task<ActionResult> DownloadEvidenceFile(string filePath, string fileName)
+        {
+            // Download from Azure Blob
+            var fileBytes = await _auditQuestionsAppService.DownloadQuestionEvidenceFile(filePath);
+
+            var contentType = "application/octet-stream";
+            return File(fileBytes, contentType, fileName);
+        }
+
+        /// <summary>
+        /// Delete evidence file
+        /// </summary>
+        [HttpPost]
+        public async Task<JsonResult> DeleteEvidenceFile(int? auditQuestionId, string questionGuid, int? internalAuditPlanChecklistId, bool isJsonBased, string filePath)
+        {
+            var input = new DeleteEvidenceFileInput
+            {
+                AuditQuestionId = auditQuestionId,
+                QuestionGuid = questionGuid,
+                InternalAuditPlanChecklistId = internalAuditPlanChecklistId,
+                IsJsonBased = isJsonBased,
+                FilePath = filePath
+            };
+
+            await _auditQuestionsAppService.DeleteEvidenceFile(input);
+            return Json(new { success = true });
+        }
+
+        #endregion
 
         public async Task<ActionResult> GetPlan(int id)
         {

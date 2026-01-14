@@ -11177,6 +11177,9 @@ namespace GRC.Migrations
                     b.Property<int?>("Improvement")
                         .HasColumnType("int");
 
+                    b.Property<bool>("IsArchive")
+                        .HasColumnType("bit");
+
                     b.Property<bool?>("IsCancel")
                         .HasColumnType("bit");
 

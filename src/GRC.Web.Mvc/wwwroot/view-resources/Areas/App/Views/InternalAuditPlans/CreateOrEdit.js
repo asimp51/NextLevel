@@ -171,6 +171,57 @@
                 window.location = abp.appPath + 'App/InternalAuditPlans/DownloadAuditPlanFile?id=' + planId;
             }
         });
+
+        // File delete handling
+        $('#deletePlanFile').click(function () {
+            var planId = $('#id').val();
+
+            if (!planId || planId == '0') {
+                abp.notify.error(app.localize('PleaseCreatePlanFirst'));
+                return;
+            }
+
+            abp.message.confirm(
+                app.localize('AreYouSureToDeleteFile'),
+                app.localize('AreYouSure'),
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        abp.ui.setBusy();
+
+                        // Call backend to delete from Azure Blob and database
+                        $.ajax({
+                            url: abp.appPath + 'App/InternalAuditPlans/DeleteAuditPlanFile',
+                            type: 'POST',
+                            data: { id: planId },
+                            success: function (result) {
+                                if (result.success) {
+                                    // Clear file information from UI
+                                    $('#uploadedFileName').val('');
+                                    $('#uploadedFilePath').val('');
+                                    $('#uploadedFileExtension').val('');
+                                    $('#uploadedFileSize').val('');
+                                    $('#uploadedContentType').val('');
+
+                                    // Hide current file alert
+                                    $('#currentFileAlert').hide();
+
+                                    // Reset file input
+                                    $('#auditPlanFile').val('');
+                                    $('#auditPlanFile').next('.custom-file-label').html(app.localize('ChooseFile'));
+
+                                    abp.notify.success(app.localize('FileDeletedSuccessfully'));
+                                }
+                                abp.ui.clearBusy();
+                            },
+                            error: function (xhr, status, error) {
+                                abp.notify.error(app.localize('ErrorOccurred'));
+                                abp.ui.clearBusy();
+                            }
+                        });
+                    }
+                }
+            );
+        });
         function formatState1(state) {
             if (!state.id) {
                 return state.text;
@@ -321,6 +372,24 @@
                 // File upload mode - use FormData like CorrectiveActions
                 var formData = new FormData($('form[name=InternalAuditPlanInformationsForm]')[0]);
 
+                // Convert dates from dd/MM/yyyy to ISO DateTime format (yyyy-MM-ddTHH:mm:ss)
+                var parseDate = function (dateStr) {
+                    if (!dateStr) return null;
+                    var parts = dateStr.split('/');
+                    return parts[2] + '-' + parts[1] + '-' + parts[0] + 'T00:00:00';
+                };
+
+                // Fix StartDate and EndDate in FormData
+                var startDate = $('#InternalAuditPlan_StartDate').val();
+                var endDate = $('#InternalAuditPlan_EndDate').val();
+
+                if (startDate) {
+                    formData.set('startDate', parseDate(startDate));
+                }
+                if (endDate) {
+                    formData.set('endDate', parseDate(endDate));
+                }
+
                 // Add auditor and team selections
                 $("#MemberedAuditor :selected").each(function () {
                     formData.append('MemberedAuditor', this.value);
@@ -341,6 +410,24 @@
                         abp.notify.info(app.localize('SavedSuccessfully'));
                         abp.event.trigger('app.createOrEditInternalAuditPlanModalSaved');
                         $("#id").val(data);
+
+                        // Update current file alert if file was uploaded
+                        var uploadedFile = $('#auditPlanFile')[0].files[0];
+                        if (uploadedFile) {
+                            var fileSizeKB = Math.round(uploadedFile.size / 1024);
+
+                            // Update alert content
+                            $('#currentFileName').text(uploadedFile.name);
+                            $('#currentFileSize').text('(' + fileSizeKB + ' KB)');
+
+                            // Update hidden fields
+                            $('#uploadedFileName').val(uploadedFile.name);
+                            $('#uploadedFileSize').val(uploadedFile.size);
+
+                            // Show the current file alert
+                            $('#currentFileAlert').show();
+                        }
+
                         if (typeof (successCallback) === 'function') {
                             successCallback();
                         }
@@ -364,6 +451,22 @@
                 });
 
                 var internalAuditPlan = _$internalAuditPlanInformationForm.serializeFormToObject();
+
+                // Convert dates from dd/MM/yyyy to ISO DateTime format (yyyy-MM-ddTHH:mm:ss)
+                var parseDate = function (dateStr) {
+                    if (!dateStr) return null;
+                    var parts = dateStr.split('/');
+                    return parts[2] + '-' + parts[1] + '-' + parts[0] + 'T00:00:00';
+                };
+
+                // Fix StartDate and EndDate if they exist
+                if (internalAuditPlan && internalAuditPlan.startDate) {
+                    internalAuditPlan.startDate = parseDate(internalAuditPlan.startDate);
+                }
+                if (internalAuditPlan && internalAuditPlan.endDate) {
+                    internalAuditPlan.endDate = parseDate(internalAuditPlan.endDate);
+                }
+
                 internalAuditPlan.MemberedAuditor = MemberedAuditor;
                 internalAuditPlan.MemberedAuditTeam = MemberedAuditTeam;
 
@@ -398,12 +501,13 @@
             var enddate = $('#InternalAuditPlan_EndDate').val();
             var id = $('#id').val();
 
-            // Convert dates from dd/MM/yyyy to ISO format (yyyy-MM-dd) for proper server parsing
+            // Convert dates from dd/MM/yyyy to ISO DateTime format (yyyy-MM-ddTHH:mm:ss) for proper server parsing
             var parseDate = function (dateStr) {
                 if (!dateStr) return null;
                 var parts = dateStr.split('/');
                 // parts[0] = day, parts[1] = month, parts[2] = year
-                return parts[2] + '-' + parts[1] + '-' + parts[0]; // yyyy-MM-dd format
+                // Return ISO format with time component (00:00:00)
+                return parts[2] + '-' + parts[1] + '-' + parts[0] + 'T00:00:00';
             };
 
             var startDateISO = parseDate(startdate);
@@ -569,12 +673,13 @@
         $('#MemberedAuditor').change(function () {
             var startdate = $('#InternalAuditPlan_StartDate').val()
             var enddate = $('#InternalAuditPlan_EndDate').val()
-            // Convert dates from dd/MM/yyyy to ISO format (yyyy-MM-dd) for proper server parsing
+            // Convert dates from dd/MM/yyyy to ISO DateTime format (yyyy-MM-ddTHH:mm:ss) for proper server parsing
             var parseDate = function (dateStr) {
                 if (!dateStr) return null;
                 var parts = dateStr.split('/');
                 // parts[0] = day, parts[1] = month, parts[2] = year
-                return parts[2] + '-' + parts[1] + '-' + parts[0]; // yyyy-MM-dd format
+                // Return ISO format with time component (00:00:00)
+                return parts[2] + '-' + parts[1] + '-' + parts[0] + 'T00:00:00';
             };
 
             var startDateISO = parseDate(startdate);
@@ -704,6 +809,17 @@
                             abp.notify.success(app.localize('SuccessfullyDeleted'));
                             var startdate = $('#InternalAuditPlan_StartDate').val();
                             var enddate = $('#InternalAuditPlan_EndDate').val();
+
+                            // Convert dates from dd/MM/yyyy to ISO DateTime format (yyyy-MM-ddTHH:mm:ss)
+                            var parseDate = function (dateStr) {
+                                if (!dateStr) return null;
+                                var parts = dateStr.split('/');
+                                // Return ISO format with time component (00:00:00)
+                                return parts[2] + '-' + parts[1] + '-' + parts[0] + 'T00:00:00';
+                            };
+
+                            var startDateISO = parseDate(startdate);
+                            var endDateISO = parseDate(enddate);
 
                             $.ajax({
                                 url: abp.appPath + "App/InternalAuditPlans/GetDays",

@@ -71,6 +71,8 @@ namespace GRC.InternalAudit
 
         Task<byte[]> DownloadAuditPlanDocument(string fileUrl);
 
+        Task DeleteAuditPlanFile(int planId);
+
         Task<object> GetChecklistViewData(int checklistId, int chklistType);
 
         Task<string> GetMemberedAuditCriteriaNamesForPlan(int scheduleId);

@@ -1,5 +1,8 @@
 (function ($) {
     app.modals.CreateMultipleAuditsModal = function () {
+        // Store reference to 'this' for use in closures
+        var _this = this;
+
         // Services
         var _internalAuditSchedulesService = abp.services.app.internalAuditSchedules;
 
@@ -52,7 +55,7 @@
             if (!_modalForm.valid()) {
                 return;
             }
-
+            debugger
             var input = _prepareSaveData();
             if (!input) {
                 return;
@@ -76,6 +79,12 @@
         }
 
         function _initializeEventHandlers() {
+            // Form submit event - prevent default and call save method
+            _modalForm.off('submit').on('submit', function(e) {
+                e.preventDefault();
+                _this.save(); // Call the modal's save method using stored reference
+            });
+
             // Add date range button
             $(SELECTORS.ADD_DATE_RANGE_BUTTON).off('click').on('click', _addDateRange);
 
@@ -229,21 +238,11 @@
             $(SELECTORS.DATE_RANGE_PICKER).each(function () {
                 var dateValue = $(this).val().trim();
                 if (dateValue) {
-                    // Check if it's a range or single date
-                    // Flatpickr range mode returns "dd/mm/yyyy to dd/mm/yyyy"
-                    if (dateValue.includes(' to ')) {
-                        var dateParts = dateValue.split(' to ');
-                        // If both dates are the same, only add once (single-day audit)
-                        if (dateParts[0].trim() === dateParts[1].trim()) {
-                            dates.push(dateParts[0].trim());
-                        } else {
-                            // Different dates, keep as range
-                            dates.push(dateValue);
-                        }
-                    } else {
-                        // Single date, add as is
-                        dates.push(dateValue);
-                    }
+                    // Keep the entire date range string as-is
+                    // Backend will parse it and store in TentativeDate field
+                    // "15/01/2026 to 20/01/2026" = 1 audit with from/to dates
+                    // "15/01/2026 to 15/01/2026" = 1 audit with same from/to dates
+                    dates.push(dateValue);
                 }
             });
             return dates;

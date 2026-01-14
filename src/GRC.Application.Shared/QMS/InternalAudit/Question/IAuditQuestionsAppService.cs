@@ -22,6 +22,19 @@ namespace GRC.QMS.InternalAudit.Question
 
 		Task Delete(EntityDto input);
 
-		
+        Task<string> UploadQuestionEvidenceFile(Microsoft.AspNetCore.Http.IFormFile file, string folderName);
+
+        Task<byte[]> DownloadQuestionEvidenceFile(string fileUrl);
+
+        Task DeleteQuestionEvidenceFile(int questionId);
+
+        // Multiple evidence files methods
+        Task<List<string>> UploadMultipleEvidenceFiles(List<Microsoft.AspNetCore.Http.IFormFile> files, UploadMultipleEvidenceFilesInput input);
+
+        Task<GetEvidenceFilesOutput> GetEvidenceFiles(GetEvidenceFilesInput input);
+
+        Task DeleteEvidenceFile(DeleteEvidenceFileInput input);
+
+
     }
 }

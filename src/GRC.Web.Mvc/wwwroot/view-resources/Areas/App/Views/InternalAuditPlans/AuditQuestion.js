@@ -26,6 +26,205 @@
             console.log('âœ… Clause-based audit initialized:', { currentSubClauseId, previousSubClauseId });
         });
 
+        // ===== Multiple Evidence Files Event Handlers =====
+
+        // File input change handler - show selected files count
+        $(document).on('change', '#evidenceFiles', function() {
+            var filesCount = this.files ? this.files.length : 0;
+            var label = filesCount > 0 ? filesCount + ' ' + app.localize('FilesSelected') : app.localize('ChooseFiles');
+            $(this).next('.custom-file-label').html(label);
+        });
+
+        // Upload files button click handler
+        $(document).on('click', '#uploadFilesBtn', function(e) {
+            e.preventDefault();
+            var fileInput = document.getElementById('evidenceFiles');
+
+            if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
+                abp.notify.warn(app.localize('PleaseSelectFiles'));
+                return;
+            }
+
+            // Validate files
+            var maxSize = 10 * 1024 * 1024; // 10MB
+            var allowedTypes = ['.pdf', '.doc', '.docx', '.xls', '.xlsx', '.jpg', '.jpeg', '.png'];
+
+            for (var i = 0; i < fileInput.files.length; i++) {
+                var file = fileInput.files[i];
+                var fileExtension = '.' + file.name.split('.').pop().toLowerCase();
+
+                if (file.size > maxSize) {
+                    abp.notify.error(file.name + ': ' + app.localize('FileSizeExceeds10MB'));
+                    return;
+                }
+
+                if (allowedTypes.indexOf(fileExtension) === -1) {
+                    abp.notify.error(file.name + ': ' + app.localize('InvalidFileType'));
+                    return;
+                }
+            }
+
+            // Prepare FormData
+            var formData = new FormData();
+            for (var i = 0; i < fileInput.files.length; i++) {
+                formData.append('files', fileInput.files[i]);
+            }
+
+            // Get tracking info
+            var auditQuestionId = $("#currentAuditQuestionId").val();
+            var questionGuid = $("#QuestionGuid").val() || $("#currentQuestionGuid").val();
+            var checklistId = $("#InternalAuditPlanChecklistId").val() || $("#currentInternalAuditPlanChecklistId").val();
+            var isJsonBased = $("#isJsonBasedChecklist").val() === "true" || (questionGuid && questionGuid.length > 0);
+
+            formData.append('auditQuestionId', auditQuestionId || '');
+            formData.append('questionGuid', questionGuid || '');
+            formData.append('internalAuditPlanChecklistId', checklistId || '');
+            formData.append('isJsonBased', isJsonBased);
+
+            // Upload files
+            abp.ui.setBusy();
+            $.ajax({
+                url: abp.appPath + 'App/InternalAuditPlans/UploadMultipleEvidenceFiles',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function(result) {
+                    if (result.success) {
+                        abp.notify.success(app.localize('FilesUploadedSuccessfully'));
+
+                        // Clear file input
+                        $('#evidenceFiles').val('');
+                        $('#evidenceFiles').next('.custom-file-label').html(app.localize('ChooseFiles'));
+
+                        // Reload files list
+                        loadEvidenceFiles();
+                    }
+                },
+                error: function() {
+                    abp.notify.error(app.localize('FileUploadFailed'));
+                },
+                complete: function() {
+                    abp.ui.clearBusy();
+                }
+            });
+        });
+
+        // Load evidence files list
+        function loadEvidenceFiles() {
+            var auditQuestionId = $("#currentAuditQuestionId").val();
+            var questionGuid = $("#QuestionGuid").val() || $("#currentQuestionGuid").val();
+            var checklistId = $("#InternalAuditPlanChecklistId").val() || $("#currentInternalAuditPlanChecklistId").val();
+            var isJsonBased = $("#isJsonBasedChecklist").val() === "true" || (questionGuid && questionGuid.length > 0);
+
+            if (!auditQuestionId && !questionGuid) {
+                return;
+            }
+
+            $.ajax({
+                url: abp.appPath + 'App/InternalAuditPlans/GetEvidenceFiles',
+                type: 'GET',
+                data: {
+                    auditQuestionId: auditQuestionId || null,
+                    questionGuid: questionGuid || null,
+                    internalAuditPlanChecklistId: checklistId || null,
+                    isJsonBased: isJsonBased
+                },
+                success: function(result) {
+                    renderEvidenceFilesList(result.files);
+                }
+            });
+        }
+
+        // Render evidence files list
+        function renderEvidenceFilesList(files) {
+            var $filesList = $('#evidenceFilesList');
+            $filesList.empty();
+
+            if (!files || files.length === 0) {
+                $('#uploadedFilesCard').hide();
+                return;
+            }
+
+            $('#uploadedFilesCard').show();
+
+            files.forEach(function(file) {
+                var uploadedDate = new Date(file.uploadedDate).toLocaleDateString();
+                var fileItem = `
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="fal fa-file-alt mr-2"></i>
+                            <strong>${file.fileName}${file.fileExtension}</strong>
+                            <br>
+                            <small class="text-muted">${app.localize('UploadedOn')}: ${uploadedDate}</small>
+                        </div>
+                        <div>
+                            <button type="button" class="btn btn-sm btn-primary download-file-btn" data-filepath="${file.filePath}" data-filename="${file.fileName}${file.fileExtension}">
+                                <i class="fal fa-download"></i> ${app.localize('Download')}
+                            </button>
+                            <button type="button" class="btn btn-sm btn-danger delete-file-btn" data-filepath="${file.filePath}">
+                                <i class="fal fa-trash-alt"></i> ${app.localize('Delete')}
+                            </button>
+                        </div>
+                    </div>
+                `;
+                $filesList.append(fileItem);
+            });
+        }
+
+        // Download file button click handler
+        $(document).on('click', '.download-file-btn', function(e) {
+            e.preventDefault();
+            var filePath = $(this).data('filepath');
+            var fileName = $(this).data('filename');
+            window.location.href = abp.appPath + 'App/InternalAuditPlans/DownloadEvidenceFile?filePath=' + encodeURIComponent(filePath) + '&fileName=' + encodeURIComponent(fileName);
+        });
+
+        // Delete file button click handler
+        $(document).on('click', '.delete-file-btn', function(e) {
+            e.preventDefault();
+            var $btn = $(this);
+            var filePath = $btn.data('filepath');
+
+            abp.message.confirm(
+                app.localize('AreYouSureYouWantToDeleteTheFile'),
+                app.localize('Delete'),
+                function(isConfirmed) {
+                    if (isConfirmed) {
+                        var auditQuestionId = $("#currentAuditQuestionId").val();
+                        var questionGuid = $("#QuestionGuid").val() || $("#currentQuestionGuid").val();
+                        var checklistId = $("#InternalAuditPlanChecklistId").val() || $("#currentInternalAuditPlanChecklistId").val();
+                        var isJsonBased = $("#isJsonBasedChecklist").val() === "true" || (questionGuid && questionGuid.length > 0);
+
+                        abp.ui.setBusy();
+                        $.ajax({
+                            url: abp.appPath + 'App/InternalAuditPlans/DeleteEvidenceFile',
+                            type: 'POST',
+                            data: {
+                                auditQuestionId: auditQuestionId || null,
+                                questionGuid: questionGuid || null,
+                                internalAuditPlanChecklistId: checklistId || null,
+                                isJsonBased: isJsonBased,
+                                filePath: filePath
+                            },
+                            success: function(result) {
+                                if (result.success) {
+                                    abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                    loadEvidenceFiles();
+                                }
+                            },
+                            error: function() {
+                                abp.notify.error(app.localize('AnErrorOccurred'));
+                            },
+                            complete: function() {
+                                abp.ui.clearBusy();
+                            }
+                        });
+                    }
+                }
+            );
+        });
+
         var config = {
             switchBarSimple: 'Basic',
             switchBarReach: 'Full',
@@ -606,6 +805,9 @@
                         } else {
                             console.warn('Form not found in container:', containerId);
                         }
+
+                        // Load evidence files list after form is loaded
+                        loadEvidenceFiles();
                     }, 200);
 
                     // Release navigation lock after a short delay to prevent rapid re-triggering
@@ -849,25 +1051,74 @@
 
                 $descriptionField.val(editorInstance.getData());
                 $("#InternalAuditPlanChecklistId").val($("#InternalAuditPlanChecklistId1").val())
-                var auditQuestion = _$auditQuestionInformationForm.serializeFormToObject();
 
                 abp.ui.setBusy();
-                _auditQuestionsService.createOrEdit(auditQuestion).done(function (data) {
-                    $("#Id").val(data);
-                    abp.notify.success(app.localize('SavedSuccessfully'));
 
-                    // reportFinding is now set BEFORE save (in findingId change handler), so no need to set it here
+                // Check if a new file is selected
+                var fileInput = document.getElementById('evidenceFile');
+                var hasNewFile = fileInput && fileInput.files && fileInput.files.length > 0;
 
-                    //  abp.event.trigger('app.ChecklistProgress', { ChecklistSubClauseId: ChecklistSubClauseId, InternalAuditPlanChecklistId: InternalAuditPlanChecklistId, isProcess: false, isOverall: false });
-                    //  abp.event.trigger('app.AuditQuestionProfile', { Id: data, ChecklistSubClauseId: ChecklistSubClauseId, InternalAuditPlanChecklistId: InternalAuditPlanChecklistId, isProcess: false, isOverall: false });
+                // If there's a new file, upload it first
+                if (hasNewFile) {
+                    var formData = new FormData();
+                    formData.append('file', fileInput.files[0]);
+                    formData.append('folderName', 'AuditQuestions');
 
-                    // Option B: Reload the current page to show saved data fresh from database
-                    // This will update the form, progress bar, and pagination status (green button)
-                    console.log('Save successful - reloading current page:', currentPage);
-                    navigateToPage(currentPage);
-                }).always(function () {
-                    abp.ui.clearBusy();
-                });
+                    $.ajax({
+                        url: abp.appPath + 'api/services/app/AuditQuestions/UploadQuestionEvidenceFile',
+                        type: 'POST',
+                        data: formData,
+                        processData: false,
+                        contentType: false,
+                        success: function(fileUrl) {
+                            // File uploaded successfully, now save the question
+                            var fileName = fileInput.files[0].name;
+                            var fileExtension = '.' + fileName.split('.').pop();
+                            var fileNameWithoutExt = fileName.substring(0, fileName.lastIndexOf('.'));
+
+                            // Update form fields with file info
+                            $('#existingFilePath').val(fileUrl);
+                            $('#existingFileName').val(fileNameWithoutExt);
+                            $('#existingFileExtension').val(fileExtension);
+
+                            // Serialize form and save
+                            var auditQuestion = _$auditQuestionInformationForm.serializeFormToObject();
+                            auditQuestion.filePath = fileUrl;
+                            auditQuestion.fileName = fileNameWithoutExt;
+                            auditQuestion.fileExtension = fileExtension;
+
+                            saveQuestion(auditQuestion);
+                        },
+                        error: function() {
+                            abp.notify.error(app.localize('FileUploadFailed'));
+                            abp.ui.clearBusy();
+                        }
+                    });
+                } else {
+                    // No new file, just save the question
+                    var auditQuestion = _$auditQuestionInformationForm.serializeFormToObject();
+                    saveQuestion(auditQuestion);
+                }
+
+                // Helper function to save question
+                function saveQuestion(auditQuestion) {
+                    _auditQuestionsService.createOrEdit(auditQuestion).done(function (data) {
+                        $("#Id").val(data);
+                        abp.notify.success(app.localize('SavedSuccessfully'));
+
+                        // reportFinding is now set BEFORE save (in findingId change handler), so no need to set it here
+
+                        //  abp.event.trigger('app.ChecklistProgress', { ChecklistSubClauseId: ChecklistSubClauseId, InternalAuditPlanChecklistId: InternalAuditPlanChecklistId, isProcess: false, isOverall: false });
+                        //  abp.event.trigger('app.AuditQuestionProfile', { Id: data, ChecklistSubClauseId: ChecklistSubClauseId, InternalAuditPlanChecklistId: InternalAuditPlanChecklistId, isProcess: false, isOverall: false });
+
+                        // Option B: Reload the current page to show saved data fresh from database
+                        // This will update the form, progress bar, and pagination status (green button)
+                        console.log('Save successful - reloading current page:', currentPage);
+                        navigateToPage(currentPage);
+                    }).always(function () {
+                        abp.ui.clearBusy();
+                    });
+                }
             };
 
             // Finding ID change handler

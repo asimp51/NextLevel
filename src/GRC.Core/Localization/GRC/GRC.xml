@@ -5878,6 +5878,21 @@
 	  <text name="RiskExposureDetailNote">Exposure scores and mitigation progress are calculated based on hazards belonging to this risk category only.</text>
 	  <text name="NoRisksFound">No Risks Found</text>
 	  <text name="NoRisksFoundInThisCategory">No risks found in this category. Risks will appear here once hazards are assigned to this category.</text>
+	  <text name="AreYouSureToDeleteFile">Are you sure you want to delete this file?</text>
+	  <text name="FileDeletedSuccessfully">File deleted successfully</text>
+	  <text name="PleaseCreatePlanFirst">Please save the plan first before deleting files</text>
+	  <text name="AttachEvidenceFile">Attach Evidence File</text>
+	  <text name="QuestionNotFound">Question not found</text>
+	  <text name="AttachEvidenceFiles">Attach Evidence Files</text>
+	  <text name="ChooseFiles">Choose Files</text>
+	  <text name="UploadedEvidenceFiles">Uploaded Evidence Files</text>
+	  <text name="UploadedBy">Uploaded By</text>
+	  <text name="UploadedOn">Uploaded On</text>
+	  <text name="NoFilesUploaded">No files uploaded yet</text>
+	  <text name="FilesUploadedSuccessfully">Files uploaded successfully</text>
+	  <text name="FileUploadFailed">File upload failed</text>
+	  <text name="FilesSelected">files selected</text>
+	  <text name="PleaseSelectFiles">Please select files to upload</text>
 
   </texts>
 </localizationDictionary>

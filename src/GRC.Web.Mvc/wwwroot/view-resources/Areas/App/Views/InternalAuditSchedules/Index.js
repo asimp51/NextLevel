@@ -1517,19 +1517,19 @@
                         });
                         conversationHtml += '</div>';
 
-                        // Show approve/reject buttons based on permission flags from backend
-                        if (msg.canResolve || msg.canApproveEvidence || msg.canRejectEvidence) {
+                        // Show approve/reject buttons ONLY on auditee messages with attachments
+                        if (msg.senderRole === 'Auditee' && msg.canApproveEvidence || msg.canRejectEvidence) {
                             conversationHtml += '<div class="message-actions" style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">';
 
                             if (msg.canApproveEvidence) {
-                                conversationHtml += '  <button type="button" class="btn btn-sm btn-success" onclick="resolveQuestion(\'' + data.activeQuestion.questionGuid + '\', \'Compliant\', \'' + msg.chatGuid + '\')">';
-                                conversationHtml += '    <i class="fas fa-check"></i> Accept & Mark Compliant';
+                                conversationHtml += '  <button type="button" class="btn btn-sm btn-success approve-evidence-btn" data-question-guid="' + data.activeQuestion.questionGuid + '" data-chat-guid="' + msg.chatGuid + '">';
+                                conversationHtml += '    <i class="fas fa-check"></i> Approve Evidence';
                                 conversationHtml += '  </button>';
                             }
 
                             if (msg.canRejectEvidence) {
-                                conversationHtml += '  <button type="button" class="btn btn-sm btn-danger ml-2" onclick="resolveQuestion(\'' + data.activeQuestion.questionGuid + '\', \'NonCompliant\', \'' + msg.chatGuid + '\')">';
-                                conversationHtml += '    <i class="fas fa-times"></i> Reject & Mark Non-Compliant';
+                                conversationHtml += '  <button type="button" class="btn btn-sm btn-danger ml-2 reject-evidence-btn" data-question-guid="' + data.activeQuestion.questionGuid + '" data-chat-guid="' + msg.chatGuid + '">';
+                                conversationHtml += '    <i class="fas fa-times"></i> Reject Evidence';
                                 conversationHtml += '  </button>';
                             }
 
@@ -1537,36 +1537,30 @@
                         }
                     }
 
-                    // Show action buttons based on permission flags
-                    var hasActions = msg.canReply || msg.canUploadEvidence;
-                    if (hasActions) {
-                        conversationHtml += '<div class="message-actions" style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">';
-
-                        if (msg.canReply) {
-                            conversationHtml += '  <button type="button" class="btn btn-sm btn-primary" onclick="showReplyModal(\'' + data.activeQuestion.questionGuid + '\')">';
-                            conversationHtml += '    <i class="fas fa-reply"></i> Reply';
-                            conversationHtml += '  </button>';
-                        }
-
-                        if (msg.canUploadEvidence) {
-                            conversationHtml += '  <button type="button" class="btn btn-sm btn-info ml-2" onclick="showUploadEvidenceModal(\'' + data.activeQuestion.questionGuid + '\')">';
-                            conversationHtml += '    <i class="fas fa-upload"></i> Upload Evidence';
-                            conversationHtml += '  </button>';
-                        }
-
-                        // Add Follow-up button (available to both auditor and auditee)
-                        if (msg.canReply) {
-                            conversationHtml += '  <button type="button" class="btn btn-sm btn-warning ml-2" onclick="showAddFollowUpModal(\'' + data.activeQuestion.questionGuid + '\')">';
-                            conversationHtml += '    <i class="fas fa-plus-circle"></i> Add Follow-up';
-                            conversationHtml += '  </button>';
-                        }
-
-                        conversationHtml += '</div>';
-                    }
-
                     conversationHtml += '  </div>';
                     conversationHtml += '</div>';
                 });
+                conversationHtml += '</div>'; // Close thread
+
+                // Add fixed reply box at bottom (always visible for both auditor and auditee)
+                conversationHtml += '<div class="conversation-reply-section">';
+                conversationHtml += '  <div class="selected-files-preview" id="selectedFilesPreview" style="display:none;"></div>';
+                conversationHtml += '  <div class="reply-input-wrapper">';
+                conversationHtml += '    <textarea class="form-control reply-textarea" ';
+                conversationHtml += '             id="replyMessageBox" ';
+                conversationHtml += '             placeholder="Type your reply here..." ';
+                conversationHtml += '             rows="3" ';
+                conversationHtml += '             data-question-guid="' + data.activeQuestion.questionGuid + '"></textarea>';
+                conversationHtml += '    <div class="reply-actions-bar">';
+                conversationHtml += '      <input type="file" id="replyFilesInput" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" style="display:none;" />';
+                conversationHtml += '      <button type="button" class="btn btn-sm btn-secondary" onclick="$(\'#replyFilesInput\').click()">';
+                conversationHtml += '        <i class="fas fa-paperclip"></i> Attach Files';
+                conversationHtml += '      </button>';
+                conversationHtml += '      <button type="button" class="btn btn-sm btn-primary ml-2 send-reply-btn" data-question-guid="' + data.activeQuestion.questionGuid + '">';
+                conversationHtml += '        <i class="fas fa-paper-plane"></i> Send Reply';
+                conversationHtml += '      </button>';
+                conversationHtml += '    </div>';
+                conversationHtml += '  </div>';
                 conversationHtml += '</div>';
 
                 $conversationPanel.html(conversationHtml);
@@ -1634,6 +1628,48 @@
                     $questions.slideDown(200);
                     $icon.removeClass('fa-chevron-right').addClass('fa-chevron-down');
                 }
+            });
+
+            // ============================================
+            // In-Page Chat Interface Event Handlers
+            // ============================================
+
+            // Handle file selection for reply
+            $('#replyFilesInput').off('change').on('change', function () {
+                var files = this.files;
+                var $preview = $('#selectedFilesPreview');
+
+                if (files && files.length > 0) {
+                    var previewHtml = '<div class="selected-files-list"><strong>Selected Files:</strong><ul>';
+                    for (var i = 0; i < files.length; i++) {
+                        var fileIcon = getFileIcon(files[i].name);
+                        previewHtml += '<li><i class="fas ' + fileIcon + '"></i> ' + htmlEncode(files[i].name) + ' (' + formatFileSize(files[i].size) + ')</li>';
+                    }
+                    previewHtml += '</ul></div>';
+                    $preview.html(previewHtml).show();
+                } else {
+                    $preview.empty().hide();
+                }
+            });
+
+            // Handle Send Reply button click
+            $('.send-reply-btn').off('click').on('click', function () {
+                var questionGuid = $(this).data('question-guid');
+                sendInlineReply(questionGuid);
+            });
+
+            // Handle Approve Evidence button click
+            $(document).off('click', '.approve-evidence-btn').on('click', '.approve-evidence-btn', function () {
+                var questionGuid = $(this).data('question-guid');
+                var chatGuid = $(this).data('chat-guid');
+                approveEvidence(questionGuid, chatGuid);
+            });
+
+            // Handle Reject Evidence button click
+            $(document).off('click', '.reject-evidence-btn').on('click', '.reject-evidence-btn', function () {
+                var questionGuid = $(this).data('question-guid');
+                var chatGuid = $(this).data('chat-guid');
+                rejectEvidence(questionGuid, chatGuid);
             });
         }
 
@@ -1780,6 +1816,230 @@
                     }
                 }
             );
+        };
+
+        // ============================================
+        // In-Page Chat Interface Functions
+        // ============================================
+
+        // Send inline reply with optional file attachments
+        function sendInlineReply(questionGuid) {
+            var message = $('#replyMessageBox').val().trim();
+            var files = $('#replyFilesInput')[0].files;
+
+            // Validate input
+            if (!message && (!files || files.length === 0)) {
+                abp.message.warn('Please enter a message or attach files');
+                return;
+            }
+
+            // Prepare form data for file upload
+            var formData = new FormData();
+            formData.append('InternalAuditPlanChecklistId', window.byAuditCurrentChecklistId);
+            formData.append('QuestionGuid', questionGuid);
+            formData.append('Message', message);
+
+            // Add files if any
+            if (files && files.length > 0) {
+                for (var i = 0; i < files.length; i++) {
+                    formData.append('Files', files[i]);
+                }
+            }
+
+            // Show loading indicator
+            abp.ui.setBusy($('.conversation-reply-section'));
+
+            // Send AJAX request
+            $.ajax({
+                url: abp.appPath + 'App/InternalAuditSchedules/AddCommunication',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function (result) {
+                    abp.notify.success('Reply sent successfully');
+
+                    // Clear inputs
+                    $('#replyMessageBox').val('');
+                    $('#replyFilesInput').val('');
+                    $('#selectedFilesPreview').empty().hide();
+
+                    // Refresh conversation to show new message
+                    loadConversationTimeline(questionGuid);
+
+                    // Scroll to bottom of conversation
+                    setTimeout(function () {
+                        var $conversationThread = $('.conversation-thread');
+                        $conversationThread.scrollTop($conversationThread[0].scrollHeight);
+                    }, 300);
+                },
+                error: function (error) {
+                    var errorMsg = error.message || error.responseJSON?.error?.message || 'Unknown error';
+                    abp.message.error('Failed to send reply: ' + errorMsg);
+                },
+                complete: function () {
+                    abp.ui.clearBusy($('.conversation-reply-section'));
+                }
+            });
+        }
+
+        // Approve evidence from auditee
+        function approveEvidence(questionGuid, chatGuid) {
+            abp.message.confirm(
+                'Are you sure you want to approve this evidence?',
+                'Confirm Approval',
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        abp.ui.setBusy($('#tab_direction-3'));
+
+                        $.ajax({
+                            url: abp.appPath + 'App/InternalAuditSchedules/ApproveEvidence',
+                            type: 'POST',
+                            data: JSON.stringify({
+                                InternalAuditPlanChecklistId: window.byAuditCurrentChecklistId,
+                                QuestionGuid: questionGuid,
+                                ChatGuid: chatGuid
+                            }),
+                            contentType: 'application/json',
+                            success: function (result) {
+                                abp.notify.success('Evidence approved successfully');
+
+                                // Refresh conversation to show updated status
+                                loadConversationTimeline(questionGuid);
+
+                                // Refresh other tabs
+                                if (typeof loadKanbanData === 'function') {
+                                    loadKanbanData();
+                                }
+                                if (typeof loadComplianceMatrix === 'function') {
+                                    loadComplianceMatrix();
+                                }
+                            },
+                            error: function (error) {
+                                var errorMsg = error.message || error.responseJSON?.error?.message || 'Unknown error';
+                                abp.message.error('Failed to approve evidence: ' + errorMsg);
+                            },
+                            complete: function () {
+                                abp.ui.clearBusy($('#tab_direction-3'));
+                            }
+                        });
+                    }
+                }
+            );
+        }
+
+        // Reject evidence from auditee
+        function rejectEvidence(questionGuid, chatGuid) {
+            abp.message.prompt(
+                'Please provide a reason for rejecting this evidence',
+                'Reject Evidence',
+                function (reason) {
+                    if (reason && reason.trim()) {
+                        abp.ui.setBusy($('#tab_direction-3'));
+
+                        $.ajax({
+                            url: abp.appPath + 'App/InternalAuditSchedules/RejectEvidence',
+                            type: 'POST',
+                            data: JSON.stringify({
+                                InternalAuditPlanChecklistId: window.byAuditCurrentChecklistId,
+                                QuestionGuid: questionGuid,
+                                ChatGuid: chatGuid,
+                                Reason: reason.trim()
+                            }),
+                            contentType: 'application/json',
+                            success: function (result) {
+                                abp.notify.success('Evidence rejected successfully');
+
+                                // Refresh conversation to show updated status
+                                loadConversationTimeline(questionGuid);
+
+                                // Refresh other tabs
+                                if (typeof loadKanbanData === 'function') {
+                                    loadKanbanData();
+                                }
+                                if (typeof loadComplianceMatrix === 'function') {
+                                    loadComplianceMatrix();
+                                }
+                            },
+                            error: function (error) {
+                                var errorMsg = error.message || error.responseJSON?.error?.message || 'Unknown error';
+                                abp.message.error('Failed to reject evidence: ' + errorMsg);
+                            },
+                            complete: function () {
+                                abp.ui.clearBusy($('#tab_direction-3'));
+                            }
+                        });
+                    }
+                },
+                true // isHtml parameter
+            );
+        }
+
+        // Helper function to get file icon based on extension
+        function getFileIcon(filename) {
+            var ext = filename.split('.').pop().toLowerCase();
+            var iconMap = {
+                'pdf': 'fa-file-pdf',
+                'doc': 'fa-file-word',
+                'docx': 'fa-file-word',
+                'xls': 'fa-file-excel',
+                'xlsx': 'fa-file-excel',
+                'ppt': 'fa-file-powerpoint',
+                'pptx': 'fa-file-powerpoint',
+                'jpg': 'fa-file-image',
+                'jpeg': 'fa-file-image',
+                'png': 'fa-file-image',
+                'gif': 'fa-file-image',
+                'zip': 'fa-file-archive',
+                'rar': 'fa-file-archive',
+                'txt': 'fa-file-alt',
+                'csv': 'fa-file-csv'
+            };
+            return iconMap[ext] || 'fa-file';
+        }
+
+        // Helper function to format file size
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            var k = 1024;
+            var sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            var i = Math.floor(Math.log(bytes) / Math.log(k));
+            return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+        }
+
+        // Auto-refresh conversation timeline
+        var conversationAutoRefreshInterval = null;
+
+        function startConversationAutoRefresh(questionGuid) {
+            // Clear any existing interval
+            stopConversationAutoRefresh();
+
+            // Set up auto-refresh every 10 seconds
+            conversationAutoRefreshInterval = setInterval(function () {
+                // Only refresh if the tab is still active
+                if ($('#tab_direction-3').hasClass('active')) {
+                    loadConversationTimeline(questionGuid, true); // true = silent refresh (no loading indicator)
+                } else {
+                    stopConversationAutoRefresh();
+                }
+            }, 10000); // 10 seconds
+        }
+
+        function stopConversationAutoRefresh() {
+            if (conversationAutoRefreshInterval) {
+                clearInterval(conversationAutoRefreshInterval);
+                conversationAutoRefreshInterval = null;
+            }
+        }
+
+        // Modify loadConversationTimeline to support auto-refresh
+        var originalLoadConversationTimeline = loadConversationTimeline;
+        loadConversationTimeline = function (questionGuid, silentRefresh) {
+            // Start auto-refresh when loading a conversation
+            startConversationAutoRefresh(questionGuid);
+
+            // Call original function
+            return originalLoadConversationTimeline.apply(this, arguments);
         };
 
         // ============================================

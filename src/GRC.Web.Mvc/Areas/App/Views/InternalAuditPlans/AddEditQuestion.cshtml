@@ -349,6 +349,37 @@
                         <div class="response-area">
                             <div class="evidence-area">
                                 <textarea id="description" name="description" required placeholder="@L("ObjectiveEvidence")" class="form-control evidence-textarea">@Model.AuditQuestion?.Description</textarea>
+
+                                <!-- Multiple File Upload Section -->
+                                <div class="form-group mt-3">
+                                    <label class="form-label">@L("AttachEvidenceFiles") <small class="text-muted">(@L("Optional"))</small></label>
+                                    <div class="custom-file">
+                                        <input type="file" class="custom-file-input" id="evidenceFiles" name="evidenceFiles" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png">
+                                        <label class="custom-file-label" for="evidenceFiles">@L("ChooseFiles")</label>
+                                    </div>
+                                    <small class="form-text text-muted">@L("AllowedFileTypes"): PDF, Word, Excel, Images (Max 10MB each)</small>
+                                    <button type="button" class="btn btn-primary btn-sm mt-2" id="uploadFilesBtn">
+                                        <i class="fal fa-upload"></i> @L("Upload")
+                                    </button>
+                                </div>
+
+                                <!-- Uploaded Files List -->
+                                <div class="card mt-3" id="uploadedFilesCard" style="display:none">
+                                    <div class="card-header">
+                                        <h5 class="mb-0">@L("UploadedEvidenceFiles")</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="list-group" id="evidenceFilesList">
+                                            <!-- Files will be loaded here via JavaScript -->
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Hidden fields for tracking -->
+                                <input type="hidden" id="currentAuditQuestionId" value="@Model.AuditQuestion?.Id" />
+                                <input type="hidden" id="currentQuestionGuid" value="" />
+                                <input type="hidden" id="currentInternalAuditPlanChecklistId" value="" />
+                                <input type="hidden" id="isJsonBasedChecklist" value="false" />
                             </div>
                             <div class="response-buttons">
                                 <label class="btn-response compliant @(Model.AuditQuestion?.FindingId == 1 ? "active" : "")">

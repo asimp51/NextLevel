@@ -1748,6 +1748,51 @@ namespace GRC.InternalAudit
         }
 
         /// <summary>
+        /// Delete audit plan document from Azure Blob Storage and database
+        /// </summary>
+        public async Task DeleteAuditPlanFile(int planId)
+        {
+            var plan = await _internalAuditPlanRepository.GetAsync(planId);
+
+            if (plan == null)
+            {
+                throw new UserFriendlyException(L("PlanNotFound"));
+            }
+
+            // Delete from Azure Blob Storage if file exists
+            if (!string.IsNullOrEmpty(plan.FilePath))
+            {
+                try
+                {
+                    var container = await _blobMethods.SetUpContainer();
+
+                    // Extract blob name from URL
+                    var uri = new Uri(plan.FilePath);
+                    var blobName = uri.AbsolutePath.Substring(uri.AbsolutePath.IndexOf('/', 1) + 1);
+
+                    var blob = container.GetBlockBlobReference(blobName);
+
+                    // Delete the blob
+                    await blob.DeleteIfExistsAsync();
+                }
+                catch (Exception ex)
+                {
+                    // Log error but continue to clear database fields
+                    Logger.Error("Error deleting file from Azure Blob Storage", ex);
+                }
+            }
+
+            // Clear file fields in database
+            plan.FileName = null;
+            plan.FilePath = null;
+            plan.FileExtension = null;
+            plan.ContentType = null;
+            plan.FileSize = null;
+
+            await _internalAuditPlanRepository.UpdateAsync(plan);
+        }
+
+        /// <summary>
         /// Get membered audit criteria names for plan schedule
         /// </summary>
         public async Task<string> GetMemberedAuditCriteriaNamesForPlan(int scheduleId)
@@ -5901,6 +5946,278 @@ namespace GRC.InternalAudit
                 JsonData = checklist.JsonData,
                 Type = checklist.Type
             };
+        }
+
+        #endregion
+
+        #region Communication Methods for In-Page Chat Interface
+
+        /// <summary>
+        /// Add a new communication/reply to a question with optional file attachments
+        /// </summary>
+        public async Task<CommunicationDto> AddCommunication(AddCommunicationInput input)
+        {
+            var planChecklist = await _internalAuditPlanChecklistRepository.FirstOrDefaultAsync(input.InternalAuditPlanChecklistId);
+            if (planChecklist == null)
+            {
+                throw new UserFriendlyException("Audit plan checklist not found");
+            }
+
+            var chatGuid = Guid.NewGuid().ToString();
+            var currentUser = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
+            var senderName = currentUser.FullName;
+
+            // Create communication object
+            var communication = new CommunicationDto
+            {
+                Id = ObjectId.GenerateNewId().ToString(),
+                ChatGuid = chatGuid,
+                SenderId = AbpSession.UserId.Value,
+                SenderName = senderName,
+                ReceiverId = input.ReceiverId,
+                Message = input.Message,
+                SentDate = Clock.Now,
+                CreatedDate = Clock.Now,
+                IsEdited = false,
+                Files = new List<CommunicationFileDto>()
+            };
+
+            // Handle file uploads if any
+            if (input.Files != null && input.Files.Count > 0)
+            {
+                foreach (var file in input.Files)
+                {
+                    if (file.Length > 0)
+                    {
+                        var fileId = Guid.NewGuid().ToString();
+                        var fileName = file.FileName;
+                        var fileExtension = Path.GetExtension(fileName);
+
+                        // Upload to blob storage
+                        using (var stream = file.OpenReadStream())
+                        {
+                            await _binaryObjectManager.SaveAsync(fileId, stream.GetAllBytes());
+                        }
+
+                        communication.Files.Add(new CommunicationFileDto
+                        {
+                            FileId = fileId,
+                            FileName = fileName,
+                            FileExtension = fileExtension,
+                            FileSize = file.Length,
+                            UploadedDate = Clock.Now
+                        });
+                    }
+                }
+            }
+
+            // Add to JSON storage based on checklist type
+            if (planChecklist.Type == 1)
+            {
+                var masters = JsonConvert.DeserializeObject<List<MastersDto>>(planChecklist.JsonData);
+                AddCommunicationToClauseStructure(masters, input.QuestionGuid, communication);
+                planChecklist.JsonData = JsonConvert.SerializeObject(masters);
+            }
+            else if (planChecklist.Type == 2)
+            {
+                var processes = JsonConvert.DeserializeObject<List<DepartmentDto>>(planChecklist.JsonData);
+                AddCommunicationToProcessStructure(processes, input.QuestionGuid, communication);
+                planChecklist.JsonData = JsonConvert.SerializeObject(processes);
+            }
+
+            await _internalAuditPlanChecklistRepository.UpdateAsync(planChecklist);
+
+            // Send notification if receiver specified
+            if (input.ReceiverId.HasValue)
+            {
+                // TODO: Send notification to receiver
+            }
+
+            return communication;
+        }
+
+        /// <summary>
+        /// Approve evidence submitted by auditee
+        /// </summary>
+        public async Task ApproveEvidence(ApproveCommunicationInput input)
+        {
+            var planChecklist = await _internalAuditPlanChecklistRepository.FirstOrDefaultAsync(input.InternalAuditPlanChecklistId);
+            if (planChecklist == null)
+            {
+                throw new UserFriendlyException("Audit plan checklist not found");
+            }
+
+            bool updated = false;
+            if (planChecklist.Type == 1)
+            {
+                var masters = JsonConvert.DeserializeObject<List<MastersDto>>(planChecklist.JsonData);
+                updated = SetCommunicationApprovalInClauseStructure(masters, input.QuestionGuid, input.ChatGuid, true, false);
+                if (updated)
+                {
+                    planChecklist.JsonData = JsonConvert.SerializeObject(masters);
+                }
+            }
+            else if (planChecklist.Type == 2)
+            {
+                var processes = JsonConvert.DeserializeObject<List<DepartmentDto>>(planChecklist.JsonData);
+                updated = SetCommunicationApprovalInProcessStructure(processes, input.QuestionGuid, input.ChatGuid, true, false);
+                if (updated)
+                {
+                    planChecklist.JsonData = JsonConvert.SerializeObject(processes);
+                }
+            }
+
+            if (!updated)
+            {
+                throw new UserFriendlyException($"Communication with GUID {input.ChatGuid} not found");
+            }
+
+            await _internalAuditPlanChecklistRepository.UpdateAsync(planChecklist);
+        }
+
+        /// <summary>
+        /// Reject evidence submitted by auditee
+        /// </summary>
+        public async Task RejectEvidence(RejectCommunicationInput input)
+        {
+            var planChecklist = await _internalAuditPlanChecklistRepository.FirstOrDefaultAsync(input.InternalAuditPlanChecklistId);
+            if (planChecklist == null)
+            {
+                throw new UserFriendlyException("Audit plan checklist not found");
+            }
+
+            bool updated = false;
+            if (planChecklist.Type == 1)
+            {
+                var masters = JsonConvert.DeserializeObject<List<MastersDto>>(planChecklist.JsonData);
+                updated = SetCommunicationApprovalInClauseStructure(masters, input.QuestionGuid, input.ChatGuid, false, true);
+                if (updated)
+                {
+                    planChecklist.JsonData = JsonConvert.SerializeObject(masters);
+                }
+            }
+            else if (planChecklist.Type == 2)
+            {
+                var processes = JsonConvert.DeserializeObject<List<DepartmentDto>>(planChecklist.JsonData);
+                updated = SetCommunicationApprovalInProcessStructure(processes, input.QuestionGuid, input.ChatGuid, false, true);
+                if (updated)
+                {
+                    planChecklist.JsonData = JsonConvert.SerializeObject(processes);
+                }
+            }
+
+            if (!updated)
+            {
+                throw new UserFriendlyException($"Communication with GUID {input.ChatGuid} not found");
+            }
+
+            await _internalAuditPlanChecklistRepository.UpdateAsync(planChecklist);
+        }
+
+        // Helper method to add communication to clause-based structure
+        private void AddCommunicationToClauseStructure(List<MastersDto> masters, string questionGuid, CommunicationDto communication)
+        {
+            foreach (var master in masters)
+            {
+                foreach (var standard in master.Standards ?? new List<StandardDto>())
+                {
+                    foreach (var subClause in standard.SubClauses ?? new List<SubClauseDto>())
+                    {
+                        foreach (var question in subClause.Questions ?? new List<QuestionDto>())
+                        {
+                            if (question.QuestionGuid == questionGuid)
+                            {
+                                question.Communications = question.Communications ?? new List<CommunicationDto>();
+                                question.Communications.Add(communication);
+                                return;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Helper method to add communication to process-based structure
+        private void AddCommunicationToProcessStructure(List<DepartmentDto> departments, string questionGuid, CommunicationDto communication)
+        {
+            foreach (var dept in departments)
+            {
+                foreach (var process in dept.Processes ?? new List<ProcessDto>())
+                {
+                    foreach (var subClause in process.SubClauses ?? new List<SubClauseDto>())
+                    {
+                        foreach (var question in subClause.Questions ?? new List<QuestionDto>())
+                        {
+                            if (question.QuestionGuid == questionGuid)
+                            {
+                                question.Communications = question.Communications ?? new List<CommunicationDto>();
+                                question.Communications.Add(communication);
+                                return;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Helper method to set approval/rejection status in clause-based structure
+        private bool SetCommunicationApprovalInClauseStructure(List<MastersDto> masters, string questionGuid, string chatGuid, bool isApproved, bool isRejected)
+        {
+            foreach (var master in masters)
+            {
+                foreach (var standard in master.Standards ?? new List<StandardDto>())
+                {
+                    foreach (var subClause in standard.SubClauses ?? new List<SubClauseDto>())
+                    {
+                        foreach (var question in subClause.Questions ?? new List<QuestionDto>())
+                        {
+                            if (question.QuestionGuid == questionGuid && question.Communications != null)
+                            {
+                                var communication = question.Communications.FirstOrDefault(c => c.ChatGuid == chatGuid);
+                                if (communication != null)
+                                {
+                                    communication.IsApproved = isApproved;
+                                    communication.IsRejected = isRejected;
+                                    communication.ApprovedDate = isApproved ? Clock.Now : (DateTime?)null;
+                                    communication.RejectedDate = isRejected ? Clock.Now : (DateTime?)null;
+                                    return true;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            return false;
+        }
+
+        // Helper method to set approval/rejection status in process-based structure
+        private bool SetCommunicationApprovalInProcessStructure(List<DepartmentDto> departments, string questionGuid, string chatGuid, bool isApproved, bool isRejected)
+        {
+            foreach (var dept in departments)
+            {
+                foreach (var process in dept.Processes ?? new List<ProcessDto>())
+                {
+                    foreach (var subClause in process.SubClauses ?? new List<SubClauseDto>())
+                    {
+                        foreach (var question in subClause.Questions ?? new List<QuestionDto>())
+                        {
+                            if (question.QuestionGuid == questionGuid && question.Communications != null)
+                            {
+                                var communication = question.Communications.FirstOrDefault(c => c.ChatGuid == chatGuid);
+                                if (communication != null)
+                                {
+                                    communication.IsApproved = isApproved;
+                                    communication.IsRejected = isRejected;
+                                    communication.ApprovedDate = isApproved ? Clock.Now : (DateTime?)null;
+                                    communication.RejectedDate = isRejected ? Clock.Now : (DateTime?)null;
+                                    return true;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            return false;
         }
 
         #endregion

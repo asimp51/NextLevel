@@ -14,6 +14,7 @@ using GRC.BCM.Dtos;
 using GRC.DocumentControl.Dtos;
 using GRC.InternalAudit;
 using GRC.InternalAudit.Dtos;
+using GRC.QMS.InternalAudit.Question;
 using GRC.LookUps;
 using GRC.LookUps.Dtos;
 using GRC.MRM;
@@ -867,6 +868,36 @@ namespace GRC.Web.Areas.App.Controllers
         public async Task<JsonResult> ResolveQuestion([FromBody] ResolveQuestionInput input)
         {
             await _internalAuditPlansAppService.ResolveQuestion(input);
+            return Json(new { success = true });
+        }
+
+        /// <summary>
+        /// Add communication (reply) to a question with optional file attachments
+        /// </summary>
+        [HttpPost]
+        public async Task<JsonResult> AddCommunication([FromForm] AddCommunicationInput input)
+        {
+            var result = await _internalAuditPlansAppService.AddCommunication(input);
+            return Json(result);
+        }
+
+        /// <summary>
+        /// Approve evidence submitted by auditee
+        /// </summary>
+        [HttpPost]
+        public async Task<JsonResult> ApproveEvidence([FromBody] ApproveCommunicationInput input)
+        {
+            await _internalAuditPlansAppService.ApproveEvidence(input);
+            return Json(new { success = true });
+        }
+
+        /// <summary>
+        /// Reject evidence submitted by auditee
+        /// </summary>
+        [HttpPost]
+        public async Task<JsonResult> RejectEvidence([FromBody] RejectCommunicationInput input)
+        {
+            await _internalAuditPlansAppService.RejectEvidence(input);
             return Json(new { success = true });
         }
 	}

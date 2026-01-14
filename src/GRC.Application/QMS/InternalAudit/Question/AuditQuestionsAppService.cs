@@ -16,6 +16,7 @@ using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Linq.Dynamic.Core;
 using System.Threading.Tasks;
@@ -26,14 +27,17 @@ namespace GRC.QMS.InternalAudit.Question
     {
         private readonly IRepository<AuditQuestion> _auditQuestionRepository;
         private readonly IRepository<InternalAuditPlanChecklist> _internalAuditPlanChecklistRepository;
+        private readonly IBlobMethods _blobMethods;
 
 
         public AuditQuestionsAppService(
             IRepository<AuditQuestion> auditQuestionRepository,
-            IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository)
+            IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository,
+            IBlobMethods blobMethods)
         {
             _auditQuestionRepository = auditQuestionRepository;
             _internalAuditPlanChecklistRepository = internalAuditPlanChecklistRepository;
+            _blobMethods = blobMethods;
         }
 
         public async Task<PagedResultDto<GetAuditQuestionForViewDto>> GetAll(GetAllAuditQuestionsInput input)
@@ -295,5 +299,416 @@ namespace GRC.QMS.InternalAudit.Question
         {
             await _auditQuestionRepository.DeleteAsync(input.Id);
         }
+
+        /// <summary>
+        /// Upload audit question evidence file to Azure Blob Storage
+        /// </summary>
+        public async Task<string> UploadQuestionEvidenceFile(Microsoft.AspNetCore.Http.IFormFile file, string folderName)
+        {
+            var URL = "";
+
+            // Connect to Azure Blob Storage
+            var container = await _blobMethods.SetUpContainer();
+
+            if (file.Length > 0)
+            {
+                using (var ms = new MemoryStream())
+                {
+                    var FileName = file.FileName;
+                    var FileNameWithoutExtension = Path.GetFileNameWithoutExtension(FileName);
+                    var Extension = Path.GetExtension(FileName);
+
+                    // Add timestamp to filename to ensure uniqueness
+                    var newFileName = FileNameWithoutExtension + "_" + DateTime.Now.ToString("yyyyMMddHHmmss") + Extension;
+                    var blobName = folderName + "/" + newFileName;
+
+                    // Copy file to memory stream
+                    await file.CopyToAsync(ms);
+                    ms.Position = 0;
+
+                    // Upload to Azure Blob
+                    var blob = container.GetBlockBlobReference(blobName);
+                    await blob.UploadFromStreamAsync(ms);
+
+                    // Return the blob URL
+                    URL = blob.Uri.ToString();
+                }
+            }
+
+            return URL;
+        }
+
+        /// <summary>
+        /// Download audit question evidence file from Azure Blob Storage
+        /// </summary>
+        public async Task<byte[]> DownloadQuestionEvidenceFile(string fileUrl)
+        {
+            var container = await _blobMethods.SetUpContainer();
+
+            // Extract blob name from URL
+            var uri = new Uri(fileUrl);
+            var blobName = uri.AbsolutePath.Substring(uri.AbsolutePath.IndexOf('/', 1) + 1);
+
+            var blob = container.GetBlockBlobReference(blobName);
+
+            using (var ms = new MemoryStream())
+            {
+                await blob.DownloadToStreamAsync(ms);
+                return ms.ToArray();
+            }
+        }
+
+        /// <summary>
+        /// Delete audit question evidence file from Azure Blob Storage and database
+        /// </summary>
+        public async Task DeleteQuestionEvidenceFile(int questionId)
+        {
+            var question = await _auditQuestionRepository.GetAsync(questionId);
+
+            if (question == null)
+            {
+                throw new UserFriendlyException(L("QuestionNotFound"));
+            }
+
+            // Delete from Azure Blob Storage if file exists
+            if (!string.IsNullOrEmpty(question.FilePath))
+            {
+                try
+                {
+                    var container = await _blobMethods.SetUpContainer();
+
+                    // Extract blob name from URL
+                    var uri = new Uri(question.FilePath);
+                    var blobName = uri.AbsolutePath.Substring(uri.AbsolutePath.IndexOf('/', 1) + 1);
+
+                    var blob = container.GetBlockBlobReference(blobName);
+
+                    // Delete the blob
+                    await blob.DeleteIfExistsAsync();
+                }
+                catch (Exception ex)
+                {
+                    // Log error but continue to clear database fields
+                    Logger.Error("Error deleting file from Azure Blob Storage", ex);
+                }
+            }
+
+            // Clear file fields in database
+            question.FileName = null;
+            question.FilePath = null;
+            question.FileExtension = null;
+
+            await _auditQuestionRepository.UpdateAsync(question);
+        }
+
+        #region Multiple Evidence Files Methods
+
+        /// <summary>
+        /// Upload multiple evidence files
+        /// For Database-based: Save to AuditQuestion.JsonData
+        /// For JSON-based: Save to InternalAuditPlanChecklist.JsonData organized by QuestionGuid
+        /// </summary>
+        public async Task<List<string>> UploadMultipleEvidenceFiles(List<Microsoft.AspNetCore.Http.IFormFile> files, UploadMultipleEvidenceFilesInput input)
+        {
+            var uploadedFilePaths = new List<string>();
+            var container = await _blobMethods.SetUpContainer();
+
+            // Upload all files to Azure Blob Storage
+            foreach (var file in files)
+            {
+                if (file.Length > 0)
+                {
+                    using (var ms = new MemoryStream())
+                    {
+                        var fileName = file.FileName;
+                        var fileNameWithoutExtension = Path.GetFileNameWithoutExtension(fileName);
+                        var extension = Path.GetExtension(fileName);
+
+                        // Add timestamp to filename to ensure uniqueness
+                        var newFileName = fileNameWithoutExtension + "_" + DateTime.Now.ToString("yyyyMMddHHmmss") + extension;
+                        var blobName = "AuditQuestions/" + newFileName;
+
+                        await file.CopyToAsync(ms);
+                        ms.Position = 0;
+
+                        // Upload to Azure Blob
+                        var blob = container.GetBlockBlobReference(blobName);
+                        await blob.UploadFromStreamAsync(ms);
+
+                        uploadedFilePaths.Add(blob.Uri.ToString());
+                    }
+                }
+            }
+
+            // Create evidence file DTOs
+            var evidenceFiles = new List<AuditQuestionEvidenceDto>();
+            for (int i = 0; i < files.Count; i++)
+            {
+                var file = files[i];
+                evidenceFiles.Add(new AuditQuestionEvidenceDto
+                {
+                    FileName = Path.GetFileNameWithoutExtension(file.FileName),
+                    FilePath = uploadedFilePaths[i],
+                    FileExtension = Path.GetExtension(file.FileName),
+                    FileSize = file.Length,
+                    UploadedDate = DateTime.Now,
+                    UploadedBy = AbpSession.UserId.ToString()
+                });
+            }
+
+            // Save metadata based on checklist type
+            if (input.IsJsonBased)
+            {
+                // JSON-based: Save to InternalAuditPlanChecklist.JsonData
+                await SaveToChecklistJsonData(input.InternalAuditPlanChecklistId.Value, input.QuestionGuid, evidenceFiles);
+            }
+            else
+            {
+                // Database-based: Save to AuditQuestion.JsonData
+                await SaveToQuestionJsonData(input.AuditQuestionId.Value, evidenceFiles);
+            }
+
+            return uploadedFilePaths;
+        }
+
+        /// <summary>
+        /// Get evidence files list
+        /// </summary>
+        public async Task<GetEvidenceFilesOutput> GetEvidenceFiles(GetEvidenceFilesInput input)
+        {
+            var output = new GetEvidenceFilesOutput();
+
+            if (input.IsJsonBased)
+            {
+                // JSON-based: Get from InternalAuditPlanChecklist.JsonData
+                output.Files = await GetFromChecklistJsonData(input.InternalAuditPlanChecklistId.Value, input.QuestionGuid);
+            }
+            else
+            {
+                // Database-based: Get from AuditQuestion.JsonData
+                output.Files = await GetFromQuestionJsonData(input.AuditQuestionId.Value);
+            }
+
+            return output;
+        }
+
+        /// <summary>
+        /// Delete evidence file
+        /// </summary>
+        public async Task DeleteEvidenceFile(DeleteEvidenceFileInput input)
+        {
+            // Delete from Azure Blob Storage
+            try
+            {
+                var container = await _blobMethods.SetUpContainer();
+                var uri = new Uri(input.FilePath);
+                var blobName = uri.AbsolutePath.Substring(uri.AbsolutePath.IndexOf('/', 1) + 1);
+                var blob = container.GetBlockBlobReference(blobName);
+                await blob.DeleteIfExistsAsync();
+            }
+            catch (Exception ex)
+            {
+                Logger.Error("Error deleting file from Azure Blob Storage", ex);
+            }
+
+            // Remove from JsonData based on checklist type
+            if (input.IsJsonBased)
+            {
+                // JSON-based: Remove from InternalAuditPlanChecklist.JsonData
+                await RemoveFromChecklistJsonData(input.InternalAuditPlanChecklistId.Value, input.QuestionGuid, input.FilePath);
+            }
+            else
+            {
+                // Database-based: Remove from AuditQuestion.JsonData
+                await RemoveFromQuestionJsonData(input.AuditQuestionId.Value, input.FilePath);
+            }
+        }
+
+        #region Helper Methods
+
+        /// <summary>
+        /// Save evidence files to AuditQuestion.JsonData (Database-based)
+        /// </summary>
+        private async Task SaveToQuestionJsonData(int questionId, List<AuditQuestionEvidenceDto> newFiles)
+        {
+            var question = await _auditQuestionRepository.GetAsync(questionId);
+
+            var existingFiles = new List<AuditQuestionEvidenceDto>();
+            if (!string.IsNullOrEmpty(question.JsonData))
+            {
+                var jsonData = JsonConvert.DeserializeObject<Dictionary<string, object>>(question.JsonData);
+                if (jsonData != null && jsonData.ContainsKey("evidenceFiles"))
+                {
+                    existingFiles = JsonConvert.DeserializeObject<List<AuditQuestionEvidenceDto>>(jsonData["evidenceFiles"].ToString());
+                }
+            }
+
+            // Add new files
+            existingFiles.AddRange(newFiles);
+
+            // Save back to JsonData
+            var jsonDataToSave = new Dictionary<string, object>
+            {
+                { "evidenceFiles", existingFiles }
+            };
+
+            question.JsonData = JsonConvert.SerializeObject(jsonDataToSave);
+            await _auditQuestionRepository.UpdateAsync(question);
+        }
+
+        /// <summary>
+        /// Save evidence files to InternalAuditPlanChecklist.JsonData (JSON-based)
+        /// </summary>
+        private async Task SaveToChecklistJsonData(int checklistId, string questionGuid, List<AuditQuestionEvidenceDto> newFiles)
+        {
+            var checklist = await _internalAuditPlanChecklistRepository.GetAsync(checklistId);
+
+            var questions = new List<Dictionary<string, object>>();
+            if (!string.IsNullOrEmpty(checklist.JsonData))
+            {
+                var jsonData = JsonConvert.DeserializeObject<Dictionary<string, object>>(checklist.JsonData);
+                if (jsonData != null && jsonData.ContainsKey("questions"))
+                {
+                    questions = JsonConvert.DeserializeObject<List<Dictionary<string, object>>>(jsonData["questions"].ToString());
+                }
+            }
+
+            // Find or create question entry
+            var questionEntry = questions.FirstOrDefault(q => q.ContainsKey("questionGuid") && q["questionGuid"].ToString() == questionGuid);
+            if (questionEntry == null)
+            {
+                questionEntry = new Dictionary<string, object>
+                {
+                    { "questionGuid", questionGuid },
+                    { "evidenceFiles", new List<AuditQuestionEvidenceDto>() }
+                };
+                questions.Add(questionEntry);
+            }
+
+            // Add new files to existing files
+            var existingFiles = new List<AuditQuestionEvidenceDto>();
+            if (questionEntry.ContainsKey("evidenceFiles"))
+            {
+                existingFiles = JsonConvert.DeserializeObject<List<AuditQuestionEvidenceDto>>(questionEntry["evidenceFiles"].ToString());
+            }
+            existingFiles.AddRange(newFiles);
+            questionEntry["evidenceFiles"] = existingFiles;
+
+            // Save back to JsonData
+            var jsonDataToSave = new Dictionary<string, object>
+            {
+                { "questions", questions }
+            };
+
+            checklist.JsonData = JsonConvert.SerializeObject(jsonDataToSave);
+            await _internalAuditPlanChecklistRepository.UpdateAsync(checklist);
+        }
+
+        /// <summary>
+        /// Get evidence files from AuditQuestion.JsonData (Database-based)
+        /// </summary>
+        private async Task<List<AuditQuestionEvidenceDto>> GetFromQuestionJsonData(int questionId)
+        {
+            var question = await _auditQuestionRepository.GetAsync(questionId);
+
+            if (string.IsNullOrEmpty(question.JsonData))
+            {
+                return new List<AuditQuestionEvidenceDto>();
+            }
+
+            var jsonData = JsonConvert.DeserializeObject<Dictionary<string, object>>(question.JsonData);
+            if (jsonData != null && jsonData.ContainsKey("evidenceFiles"))
+            {
+                return JsonConvert.DeserializeObject<List<AuditQuestionEvidenceDto>>(jsonData["evidenceFiles"].ToString());
+            }
+
+            return new List<AuditQuestionEvidenceDto>();
+        }
+
+        /// <summary>
+        /// Get evidence files from InternalAuditPlanChecklist.JsonData (JSON-based)
+        /// </summary>
+        private async Task<List<AuditQuestionEvidenceDto>> GetFromChecklistJsonData(int checklistId, string questionGuid)
+        {
+            var checklist = await _internalAuditPlanChecklistRepository.GetAsync(checklistId);
+
+            if (string.IsNullOrEmpty(checklist.JsonData))
+            {
+                return new List<AuditQuestionEvidenceDto>();
+            }
+
+            var jsonData = JsonConvert.DeserializeObject<Dictionary<string, object>>(checklist.JsonData);
+            if (jsonData != null && jsonData.ContainsKey("questions"))
+            {
+                var questions = JsonConvert.DeserializeObject<List<Dictionary<string, object>>>(jsonData["questions"].ToString());
+                var questionEntry = questions.FirstOrDefault(q => q.ContainsKey("questionGuid") && q["questionGuid"].ToString() == questionGuid);
+
+                if (questionEntry != null && questionEntry.ContainsKey("evidenceFiles"))
+                {
+                    return JsonConvert.DeserializeObject<List<AuditQuestionEvidenceDto>>(questionEntry["evidenceFiles"].ToString());
+                }
+            }
+
+            return new List<AuditQuestionEvidenceDto>();
+        }
+
+        /// <summary>
+        /// Remove evidence file from AuditQuestion.JsonData (Database-based)
+        /// </summary>
+        private async Task RemoveFromQuestionJsonData(int questionId, string filePath)
+        {
+            var question = await _auditQuestionRepository.GetAsync(questionId);
+
+            if (string.IsNullOrEmpty(question.JsonData))
+            {
+                return;
+            }
+
+            var jsonData = JsonConvert.DeserializeObject<Dictionary<string, object>>(question.JsonData);
+            if (jsonData != null && jsonData.ContainsKey("evidenceFiles"))
+            {
+                var files = JsonConvert.DeserializeObject<List<AuditQuestionEvidenceDto>>(jsonData["evidenceFiles"].ToString());
+                files.RemoveAll(f => f.FilePath == filePath);
+                jsonData["evidenceFiles"] = files;
+
+                question.JsonData = JsonConvert.SerializeObject(jsonData);
+                await _auditQuestionRepository.UpdateAsync(question);
+            }
+        }
+
+        /// <summary>
+        /// Remove evidence file from InternalAuditPlanChecklist.JsonData (JSON-based)
+        /// </summary>
+        private async Task RemoveFromChecklistJsonData(int checklistId, string questionGuid, string filePath)
+        {
+            var checklist = await _internalAuditPlanChecklistRepository.GetAsync(checklistId);
+
+            if (string.IsNullOrEmpty(checklist.JsonData))
+            {
+                return;
+            }
+
+            var jsonData = JsonConvert.DeserializeObject<Dictionary<string, object>>(checklist.JsonData);
+            if (jsonData != null && jsonData.ContainsKey("questions"))
+            {
+                var questions = JsonConvert.DeserializeObject<List<Dictionary<string, object>>>(jsonData["questions"].ToString());
+                var questionEntry = questions.FirstOrDefault(q => q.ContainsKey("questionGuid") && q["questionGuid"].ToString() == questionGuid);
+
+                if (questionEntry != null && questionEntry.ContainsKey("evidenceFiles"))
+                {
+                    var files = JsonConvert.DeserializeObject<List<AuditQuestionEvidenceDto>>(questionEntry["evidenceFiles"].ToString());
+                    files.RemoveAll(f => f.FilePath == filePath);
+                    questionEntry["evidenceFiles"] = files;
+
+                    jsonData["questions"] = questions;
+                    checklist.JsonData = JsonConvert.SerializeObject(jsonData);
+                    await _internalAuditPlanChecklistRepository.UpdateAsync(checklist);
+                }
+            }
+        }
+
+        #endregion
+
+        #endregion
     }
 }

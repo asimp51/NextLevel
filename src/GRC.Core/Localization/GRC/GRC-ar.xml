@@ -5897,6 +5897,18 @@
 			<text name="CreateNewBCDependency">إنشاء تبعية استمرارية أعمال جديدة</text>
 			<text name="EditBCDependency">تحرير تبعية استمرارية الأعمال</text>
 			<text name="DeleteBCDependency">حذف تبعية استمرارية الأعمال</text>
+			<text name="AttachEvidenceFile">إرفاق ملف دليل</text>
+			<text name="QuestionNotFound">السؤال غير موجود</text>
+			<text name="AttachEvidenceFiles">إرفاق ملفات دليل</text>
+			<text name="ChooseFiles">اختر الملفات</text>
+			<text name="UploadedEvidenceFiles">ملفات الدليل المرفوعة</text>
+			<text name="UploadedBy">رفع بواسطة</text>
+			<text name="UploadedOn">تاريخ الرفع</text>
+			<text name="NoFilesUploaded">لم يتم رفع أي ملفات بعد</text>
+			<text name="FilesUploadedSuccessfully">تم رفع الملفات بنجاح</text>
+			<text name="FileUploadFailed">فشل رفع الملف</text>
+			<text name="FilesSelected">ملفات محددة</text>
+			<text name="PleaseSelectFiles">الرجاء تحديد الملفات للرفع</text>
 			<text name="BCDependencies">تبعيات استمرارية الأعمال</text>
 			<text name="BCMSTerm">مصطلح نظام إدارة استمرارية الأعمال</text>
 			<text name="GRC.BCM.BCMSTerm">مصطلح نظام إدارة استمرارية الأعمال</text>
@@ -9558,6 +9570,9 @@
 		<text name="RiskExposureDetailNote">يتم حساب درجات التعرض وتقدم التخفيف بناءً على المخاطر التي تنتمي إلى فئة المخاطر هذه فقط.</text>
 		<text name="NoRisksFound">لم يتم العثور على مخاطر</text>
 		<text name="NoRisksFoundInThisCategory">لم يتم العثور على مخاطر في هذه الفئة. ستظهر المخاطر هنا بمجرد تعيين المخاطر لهذه الفئة.</text>
+		<text name="AreYouSureToDeleteFile">هل أنت متأكد من حذف هذا الملف؟</text>
+		<text name="FileDeletedSuccessfully">تم حذف الملف بنجاح</text>
+		<text name="PleaseCreatePlanFirst">يرجى حفظ الخطة أولاً قبل حذف الملفات</text>
 
 
 	</texts>

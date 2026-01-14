@@ -233,21 +233,23 @@
                             </div>
                         </div>
 
-                        @if (Model.IsEditMode && !string.IsNullOrEmpty(Model.InternalAuditPlan.FileName))
-                        {
-                            <div class="form-row mt-3">
-                                <div class="col-md-8">
-                                    <div class="alert alert-info">
+                        <div class="form-row mt-3" id="currentFileAlert" @Html.Raw(Model.IsEditMode && !string.IsNullOrEmpty(Model.InternalAuditPlan.FileName) ? "" : "style=\"display:none\"")>
+                            <div class="col-md-8">
+                                <div class="alert alert-info d-flex justify-content-between align-items-center">
+                                    <div>
                                         <i class="fal fa-file-alt mr-2"></i>
                                         <strong>@L("CurrentFile"):</strong>
                                         <a href="javascript:void(0);" id="downloadPlanFile" class="alert-link">
-                                            @Model.InternalAuditPlan.FileName
+                                            <span id="currentFileName">@Model.InternalAuditPlan.FileName</span>
                                         </a>
-                                        <small class="ml-2">(@(Model.InternalAuditPlan.FileSize / 1024) KB)</small>
+                                        <small class="ml-2" id="currentFileSize">(@(Model.InternalAuditPlan.FileSize / 1024) KB)</small>
                                     </div>
+                                    <button type="button" class="btn btn-sm btn-danger" id="deletePlanFile">
+                                        <i class="fal fa-trash-alt"></i> @L("Delete")
+                                    </button>
                                 </div>
                             </div>
-                        }
+                        </div>
 
                         <input type="hidden" id="uploadedFileName" name="uploadedFileName" value="@Model.InternalAuditPlan.FileName" />
                         <input type="hidden" id="uploadedFilePath" name="uploadedFilePath" value="@Model.InternalAuditPlan.FilePath" />

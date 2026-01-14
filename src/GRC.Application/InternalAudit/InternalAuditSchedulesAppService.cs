@@ -954,8 +954,10 @@ namespace GRC.InternalAudit
 
         public async Task<dynamic> GetByAudit(int? planId)
 		{
-			// Check if this is a JSON-based checklist
-			var checklist = await _internalAuditPlanChecklistRepository.GetAll()
+            int compliantCount = 0;
+            int nonCompliantCount = 0;
+            // Check if this is a JSON-based checklist
+            var checklist = await _internalAuditPlanChecklistRepository.GetAll()
 				.FirstOrDefaultAsync(c => c.InternalAuditPlanId == planId);
 
 			bool isJsonBased = checklist != null && !string.IsNullOrWhiteSpace(checklist.JsonData);
@@ -986,7 +988,7 @@ namespace GRC.InternalAudit
                         {
                             Finding = item.Finding?.ToString() ?? string.Empty,
                             Percentage = Convert.ToDecimal(item.Percentage ?? 0),
-                            Count = Convert.ToInt32(item.Count ?? 0)
+                            Count=0
                         });
                     }
 
