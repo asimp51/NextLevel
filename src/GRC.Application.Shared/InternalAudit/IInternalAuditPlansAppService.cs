@@ -10,6 +10,7 @@ using GRC.MRM.Dtos;
 using GRC.QMS.InternalAudit.Question.Dtos;
 using GRC.QMS.App.InternalAudit.Dtos;
 using GRC.Authorization.Users.Dto;
+using Microsoft.AspNetCore.Http;
 
 namespace GRC.InternalAudit
 {
@@ -197,5 +198,25 @@ namespace GRC.InternalAudit
         /// Reject evidence submitted by auditee
         /// </summary>
         Task RejectEvidence(RejectCommunicationInput input);
+
+        // ============================================
+        // Finding Evidence Methods for JSON-Based Storage
+        // ============================================
+
+        /// <summary>
+        /// Upload finding evidence file to Azure Blob Storage and save metadata to JSON
+        /// Supports both Type 1 (Clause-based) and Type 2 (Process-based) checklists
+        /// </summary>
+        Task<FindingFileDto> UploadFindingFile(UploadFindingFileInput input);
+
+        /// <summary>
+        /// Upload multiple finding evidence files
+        /// </summary>
+        Task<List<FindingFileDto>> UploadMultipleFindingFiles(int checklistId, string questionGuid, string findingGuid, List<IFormFile> files);
+
+        /// <summary>
+        /// Delete finding file from Azure Blob Storage and JSON
+        /// </summary>
+        Task DeleteFindingFile(int checklistId, string questionGuid, string findingGuid, string filePath);
     }
 }

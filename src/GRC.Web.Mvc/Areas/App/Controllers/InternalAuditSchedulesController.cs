@@ -900,5 +900,29 @@ namespace GRC.Web.Areas.App.Controllers
             await _internalAuditPlansAppService.RejectEvidence(input);
             return Json(new { success = true });
         }
+
+        // ============================================
+        // Finding Evidence Methods for JSON-Based Storage
+        // ============================================
+
+        /// <summary>
+        /// Upload finding evidence file to Azure Blob Storage (JSON-based)
+        /// </summary>
+        [HttpPost]
+        public async Task<JsonResult> UploadFindingFile([FromForm] UploadFindingFileInput input)
+        {
+            var result = await _internalAuditPlansAppService.UploadFindingFile(input);
+            return Json(result);
+        }
+
+        /// <summary>
+        /// Delete finding file from Azure Blob Storage and JSON
+        /// </summary>
+        [HttpPost]
+        public async Task<JsonResult> DeleteFindingFile(int checklistId, string questionGuid, string findingGuid, string filePath)
+        {
+            await _internalAuditPlansAppService.DeleteFindingFile(checklistId, questionGuid, findingGuid, filePath);
+            return Json(new { success = true });
+        }
 	}
 }

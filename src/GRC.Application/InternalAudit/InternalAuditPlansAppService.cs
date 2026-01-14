@@ -43,6 +43,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Hosting;
+using Microsoft.WindowsAzure.Storage.Blob;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
@@ -5970,7 +5971,7 @@ namespace GRC.InternalAudit
             // Create communication object
             var communication = new CommunicationDto
             {
-                Id = ObjectId.GenerateNewId().ToString(),
+                Id = Guid.NewGuid().ToString(),
                 ChatGuid = chatGuid,
                 SenderId = AbpSession.UserId.Value,
                 SenderName = senderName,
@@ -5982,31 +5983,49 @@ namespace GRC.InternalAudit
                 Files = new List<CommunicationFileDto>()
             };
 
-            // Handle file uploads if any
+            // Handle file uploads if any - Upload to Azure Blob Storage
             if (input.Files != null && input.Files.Count > 0)
             {
+                var container = await _blobMethods.SetUpContainer();
+
                 foreach (var file in input.Files)
                 {
                     if (file.Length > 0)
                     {
-                        var fileId = Guid.NewGuid().ToString();
-                        var fileName = file.FileName;
-                        var fileExtension = Path.GetExtension(fileName);
-
-                        // Upload to blob storage
-                        using (var stream = file.OpenReadStream())
+                        using (var ms = new MemoryStream())
                         {
-                            await _binaryObjectManager.SaveAsync(fileId, stream.GetAllBytes());
+                            var fileName = file.FileName;
+                            var fileNameWithoutExtension = Path.GetFileNameWithoutExtension(fileName);
+                            var fileExtension = Path.GetExtension(fileName);
+                            var fileGuid = Guid.NewGuid().ToString();
+
+                            // Add timestamp to filename to ensure uniqueness
+                            var newFileName = fileNameWithoutExtension + "_" + DateTime.Now.ToString("yyyyMMddHHmmss") + fileExtension;
+
+                            // Build blob path: AuditCommunications/{questionGuid}/{chatGuid}/{newFileName}
+                            var blobPath = $"AuditCommunications/{input.QuestionGuid}/{chatGuid}/{newFileName}";
+
+                            // Copy file to memory stream
+                            await file.CopyToAsync(ms);
+                            ms.Position = 0;
+
+                            // Upload to Azure Blob Storage
+                            var blob = container.GetBlockBlobReference(blobPath);
+                            await blob.UploadFromStreamAsync(ms);
+
+                            communication.Files.Add(new CommunicationFileDto
+                            {
+                                FileGuid = fileGuid,
+                                FileName = fileName,
+                                FilePath = blobPath, // Store blob path for retrieval
+                                FileExtension = fileExtension,
+                                FileSize = (int)file.Length,
+                                UploadedDate = Clock.Now,
+                                UploadedBy = AbpSession.UserId.Value,
+                                UploadedByName = senderName,
+                                ApprovalStatus = "Pending" // Initial status
+                            });
                         }
-
-                        communication.Files.Add(new CommunicationFileDto
-                        {
-                            FileId = fileId,
-                            FileName = fileName,
-                            FileExtension = fileExtension,
-                            FileSize = file.Length,
-                            UploadedDate = Clock.Now
-                        });
                     }
                 }
             }
@@ -6211,6 +6230,278 @@ namespace GRC.InternalAudit
                                     communication.ApprovedDate = isApproved ? Clock.Now : (DateTime?)null;
                                     communication.RejectedDate = isRejected ? Clock.Now : (DateTime?)null;
                                     return true;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            return false;
+        }
+
+        #endregion
+
+        #region Finding Evidence Methods for JSON-Based Storage
+
+        /// <summary>
+        /// Upload finding evidence file to Azure Blob Storage and save metadata to JSON
+        /// Supports both Type 1 (Clause-based) and Type 2 (Process-based) checklists
+        /// </summary>
+        public async Task<FindingFileDto> UploadFindingFile(UploadFindingFileInput input)
+        {
+            var planChecklist = await _internalAuditPlanChecklistRepository.FirstOrDefaultAsync(input.InternalAuditPlanChecklistId);
+            if (planChecklist == null)
+            {
+                throw new UserFriendlyException("Audit plan checklist not found");
+            }
+
+            var container = await _blobMethods.SetUpContainer();
+            FindingFileDto uploadedFile = null;
+
+            if (input.File.Length > 0)
+            {
+                using (var ms = new MemoryStream())
+                {
+                    var fileName = input.File.FileName;
+                    var fileNameWithoutExtension = Path.GetFileNameWithoutExtension(fileName);
+                    var fileExtension = Path.GetExtension(fileName);
+                    var fileGuid = Guid.NewGuid().ToString();
+
+                    // Add timestamp to filename to ensure uniqueness
+                    var newFileName = fileNameWithoutExtension + "_" + DateTime.Now.ToString("yyyyMMddHHmmss") + fileExtension;
+
+                    // Build blob path: AuditFindings/{questionGuid}/{findingGuid}/{newFileName}
+                    var blobPath = $"AuditFindings/{input.QuestionGuid}/{input.FindingGuid}/{newFileName}";
+
+                    // Copy file to memory stream
+                    await input.File.CopyToAsync(ms);
+                    ms.Position = 0;
+
+                    // Upload to Azure Blob Storage
+                    var blob = container.GetBlockBlobReference(blobPath);
+                    await blob.UploadFromStreamAsync(ms);
+
+                    // Get current user
+                    var currentUser = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
+
+                    uploadedFile = new FindingFileDto
+                    {
+                        FileGuid = fileGuid,
+                        FileName = fileName,
+                        FilePath = blobPath,
+                        FileExtension = fileExtension,
+                        ContentType = input.File.ContentType,
+                        FileSize = (int)input.File.Length,
+                        UploadedDate = Clock.Now,
+                        UploadedBy = AbpSession.UserId.Value,
+                        UploadedByName = currentUser.FullName
+                    };
+                }
+            }
+
+            // Add file metadata to JSON storage based on checklist type
+            if (planChecklist.Type == 1)
+            {
+                var masters = JsonConvert.DeserializeObject<List<MastersDto>>(planChecklist.JsonData);
+                AddFindingFileToClauseStructure(masters, input.QuestionGuid, input.FindingGuid, uploadedFile);
+                planChecklist.JsonData = JsonConvert.SerializeObject(masters);
+            }
+            else if (planChecklist.Type == 2)
+            {
+                var processes = JsonConvert.DeserializeObject<List<DepartmentDto>>(planChecklist.JsonData);
+                AddFindingFileToProcessStructure(processes, input.QuestionGuid, input.FindingGuid, uploadedFile);
+                planChecklist.JsonData = JsonConvert.SerializeObject(processes);
+            }
+
+            await _internalAuditPlanChecklistRepository.UpdateAsync(planChecklist);
+
+            return uploadedFile;
+        }
+
+        /// <summary>
+        /// Upload multiple finding evidence files
+        /// </summary>
+        public async Task<List<FindingFileDto>> UploadMultipleFindingFiles(int checklistId, string questionGuid, string findingGuid, List<IFormFile> files)
+        {
+            var uploadedFiles = new List<FindingFileDto>();
+
+            foreach (var file in files)
+            {
+                if (file.Length > 0)
+                {
+                    var input = new UploadFindingFileInput
+                    {
+                        InternalAuditPlanChecklistId = checklistId,
+                        QuestionGuid = questionGuid,
+                        FindingGuid = findingGuid,
+                        File = file
+                    };
+
+                    var uploadedFile = await UploadFindingFile(input);
+                    uploadedFiles.Add(uploadedFile);
+                }
+            }
+
+            return uploadedFiles;
+        }
+
+        /// <summary>
+        /// Delete finding file from Azure Blob Storage and JSON
+        /// </summary>
+        public async Task DeleteFindingFile(int checklistId, string questionGuid, string findingGuid, string filePath)
+        {
+            var planChecklist = await _internalAuditPlanChecklistRepository.FirstOrDefaultAsync(checklistId);
+            if (planChecklist == null)
+            {
+                throw new UserFriendlyException("Audit plan checklist not found");
+            }
+
+            // Delete from Azure Blob Storage
+            try
+            {
+                var container = await _blobMethods.SetUpContainer();
+                var blob = container.GetBlockBlobReference(filePath);
+                await blob.DeleteIfExistsAsync();
+            }
+            catch (Exception ex)
+            {
+                Logger.Error("Error deleting finding file from Azure Blob Storage", ex);
+            }
+
+            // Remove from JSON storage based on checklist type
+            bool updated = false;
+            if (planChecklist.Type == 1)
+            {
+                var masters = JsonConvert.DeserializeObject<List<MastersDto>>(planChecklist.JsonData);
+                updated = RemoveFindingFileFromClauseStructure(masters, questionGuid, findingGuid, filePath);
+                if (updated)
+                {
+                    planChecklist.JsonData = JsonConvert.SerializeObject(masters);
+                }
+            }
+            else if (planChecklist.Type == 2)
+            {
+                var processes = JsonConvert.DeserializeObject<List<DepartmentDto>>(planChecklist.JsonData);
+                updated = RemoveFindingFileFromProcessStructure(processes, questionGuid, findingGuid, filePath);
+                if (updated)
+                {
+                    planChecklist.JsonData = JsonConvert.SerializeObject(processes);
+                }
+            }
+
+            if (updated)
+            {
+                await _internalAuditPlanChecklistRepository.UpdateAsync(planChecklist);
+            }
+        }
+
+        // Helper method to add finding file to clause-based structure
+        private void AddFindingFileToClauseStructure(List<MastersDto> masters, string questionGuid, string findingGuid, FindingFileDto file)
+        {
+            foreach (var master in masters)
+            {
+                foreach (var standard in master.Standards ?? new List<StandardDto>())
+                {
+                    foreach (var subClause in standard.SubClauses ?? new List<SubClauseDto>())
+                    {
+                        foreach (var question in subClause.Questions ?? new List<QuestionDto>())
+                        {
+                            if (question.QuestionGuid == questionGuid && question.Findings != null)
+                            {
+                                var finding = question.Findings.FirstOrDefault(f => f.FindingGuid == findingGuid);
+                                if (finding != null)
+                                {
+                                    finding.Files = finding.Files ?? new List<FindingFileDto>();
+                                    finding.Files.Add(file);
+                                    return;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Helper method to add finding file to process-based structure
+        private void AddFindingFileToProcessStructure(List<DepartmentDto> departments, string questionGuid, string findingGuid, FindingFileDto file)
+        {
+            foreach (var dept in departments)
+            {
+                foreach (var process in dept.Processes ?? new List<ProcessDto>())
+                {
+                    foreach (var subClause in process.SubClauses ?? new List<SubClauseDto>())
+                    {
+                        foreach (var question in subClause.Questions ?? new List<QuestionDto>())
+                        {
+                            if (question.QuestionGuid == questionGuid && question.Findings != null)
+                            {
+                                var finding = question.Findings.FirstOrDefault(f => f.FindingGuid == findingGuid);
+                                if (finding != null)
+                                {
+                                    finding.Files = finding.Files ?? new List<FindingFileDto>();
+                                    finding.Files.Add(file);
+                                    return;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Helper method to remove finding file from clause-based structure
+        private bool RemoveFindingFileFromClauseStructure(List<MastersDto> masters, string questionGuid, string findingGuid, string filePath)
+        {
+            foreach (var master in masters)
+            {
+                foreach (var standard in master.Standards ?? new List<StandardDto>())
+                {
+                    foreach (var subClause in standard.SubClauses ?? new List<SubClauseDto>())
+                    {
+                        foreach (var question in subClause.Questions ?? new List<QuestionDto>())
+                        {
+                            if (question.QuestionGuid == questionGuid && question.Findings != null)
+                            {
+                                var finding = question.Findings.FirstOrDefault(f => f.FindingGuid == findingGuid);
+                                if (finding != null && finding.Files != null)
+                                {
+                                    var fileToRemove = finding.Files.FirstOrDefault(f => f.FilePath == filePath);
+                                    if (fileToRemove != null)
+                                    {
+                                        finding.Files.Remove(fileToRemove);
+                                        return true;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            return false;
+        }
+
+        // Helper method to remove finding file from process-based structure
+        private bool RemoveFindingFileFromProcessStructure(List<DepartmentDto> departments, string questionGuid, string findingGuid, string filePath)
+        {
+            foreach (var dept in departments)
+            {
+                foreach (var process in dept.Processes ?? new List<ProcessDto>())
+                {
+                    foreach (var subClause in process.SubClauses ?? new List<SubClauseDto>())
+                    {
+                        foreach (var question in subClause.Questions ?? new List<QuestionDto>())
+                        {
+                            if (question.QuestionGuid == questionGuid && question.Findings != null)
+                            {
+                                var finding = question.Findings.FirstOrDefault(f => f.FindingGuid == findingGuid);
+                                if (finding != null && finding.Files != null)
+                                {
+                                    var fileToRemove = finding.Files.FirstOrDefault(f => f.FilePath == filePath);
+                                    if (fileToRemove != null)
+                                    {
+                                        finding.Files.Remove(fileToRemove);
+                                        return true;
+                                    }
                                 }
                             }
                         }
