@@ -106,6 +106,38 @@ namespace GRC.Web.Areas.App.Controllers
 
 		}
 
+		/// <summary>
+		/// Returns dashboard statistics as JSON for dynamic loading via AJAX
+		/// </summary>
+		[HttpGet]
+		public async Task<JsonResult> GetDashboardStats()
+		{
+			try
+			{
+				// Fetch data using the same methods as ViewComponent
+				var classification = await _internalAuditSchedulesAppService.ByAuditFindingClassification();
+				var auditCountByStatus = await _internalAuditSchedulesAppService.AuditCountByStatus();
+				var auditCount = await _internalAuditSchedulesAppService.AuditCount();
+
+				// Calculate stats
+				var stats = new
+				{
+					Major = classification.Where(c => c.classification == 1).Sum(c => c.classificationCount),
+					Minor = classification.Where(c => c.classification == 2).Sum(c => c.classificationCount),
+					Active = auditCountByStatus.Where(c => c.Status < 6).Sum(c => c.auditCount),
+					Completed = auditCountByStatus.Where(c => c.Status > 5).Sum(c => c.auditCount),
+					Financial = auditCount.Where(c => c.type == 3 || c.type == 5 || c.type == 6).Sum(c => c.auditCount),
+					Operational = auditCount.Where(c => c.type == 2).Sum(c => c.auditCount)
+				};
+
+				return Json(new { success = true, data = stats });
+			}
+			catch (Exception ex)
+			{
+				return Json(new { success = false, message = ex.Message });
+			}
+		}
+
 		public ActionResult Setup()
 		{
 
