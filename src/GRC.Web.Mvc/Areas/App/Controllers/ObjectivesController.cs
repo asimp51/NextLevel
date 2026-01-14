@@ -1,6 +1,7 @@
 ﻿using Abp.Application.Services.Dto;
 using Abp.AspNetCore.Mvc.Authorization;
 using Abp.Domain.Repositories;
+using Abp.Domain.Uow;
 using Abp.Extensions;
 using Abp.Runtime.Security;
 using Abp.Runtime.Session;
@@ -8,6 +9,7 @@ using Abp.UI;
 using Azure;
 using Azure.AI.OpenAI;
 using DevExpress.DashboardWeb;
+using DevExpress.XtraPrinting;
 using DevExpress.XtraPrinting.Native;
 using DevExpress.XtraReports.Native.CodeCompletion;
 using DevExpress.XtraReports.Native.CodeCompletion;
@@ -56,6 +58,7 @@ using OpenAI.Chat;
 using System;
 using System.ClientModel;
 using System.Collections.Generic;
+using System.Drawing.Printing;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -84,8 +87,10 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly TenantManager _tenantManager;
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly IAbpSession _abpSession;
-
-        public ObjectivesController(IAbpSession abpSession,IHttpContextAccessor httpContextAccessor,TenantManager tenantManager, IAppConfigurationAccessor configurationAccessor, IRepository<LinkedObjective> linkedObjectiveRepository, IRepository<KeyResult> keyResultRepository, IRepository<LinkedCorporateObjective> linkedCorporateObjectiveRepository, IRepository<CorporateObjective> corporateObjectiveRepository, ITodolistsAppService todolistsAppService, IApplicationCommentsesAppService applicationCommentsesAppService, IHostEnvironment env, IRepository<User, long> lookup_userRepository, IRepository<ApplicationComments> applicationCommentsRepository, IRepository<AgendaTask> agendaTaskRepository, IObjectivesAppService objectivesAppService)
+        private readonly IUnitOfWorkManager _unitOfWorkManager;
+        private readonly ICurrentUnitOfWorkProvider _currentUnitOfWork;
+        public ObjectivesController(IAbpSession abpSession,IHttpContextAccessor httpContextAccessor,TenantManager tenantManager, IAppConfigurationAccessor configurationAccessor, IRepository<LinkedObjective> linkedObjectiveRepository, IRepository<KeyResult> keyResultRepository, IRepository<LinkedCorporateObjective> linkedCorporateObjectiveRepository, IRepository<CorporateObjective> corporateObjectiveRepository, ITodolistsAppService todolistsAppService, IApplicationCommentsesAppService applicationCommentsesAppService, IHostEnvironment env, IRepository<User, long> lookup_userRepository, IRepository<ApplicationComments> applicationCommentsRepository, IRepository<AgendaTask> agendaTaskRepository, IObjectivesAppService objectivesAppService, IUnitOfWorkManager unitOfWorkManager,
+        ICurrentUnitOfWorkProvider currentUnitOfWork)
         {
             _appConfiguration = configurationAccessor.Configuration;
             _objectivesAppService = objectivesAppService;
@@ -102,6 +107,8 @@ namespace GRC.Web.Areas.App.Controllers
             _linkedObjectiveRepository = linkedObjectiveRepository;
             _httpContextAccessor = httpContextAccessor;
             _abpSession = abpSession;
+            _unitOfWorkManager = unitOfWorkManager;
+            _currentUnitOfWork = currentUnitOfWork;
         }
 
         public async Task<ActionResult> Index()
@@ -1218,73 +1225,250 @@ namespace GRC.Web.Areas.App.Controllers
 
             return series;
         }
-     
+
+        //public async Task<IActionResult> Report()
+        //{
+        //    var report = new ObjectiveReport();
+        //    int tenantId = 0;
+        //    long userId = 0;
+        //    tenantId = (int)_abpSession.TenantId;
+        //    userId = (long)_abpSession.UserId;
+
+        //    report.Parameters["TenantId"].Value = tenantId;
+        //    report.Parameters["UserId"].Value = userId;
+        //    report.Parameters["culture"].Value = Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName;
+
+        //    // Get objectives for dropdown
+        //    var allObjectives = await _objectivesAppService.GetAllObjective();
+        //  //  report.Tag = new { TenantId = tenantId, UserId = userId };
+        //    // Configure the parameter with lookup settings
+        //    var objParam = report.Parameters["objDescriptionId"];
+        //    if (objParam != null)
+        //    {
+        //        objParam.LookUpSettings = new DynamicListLookUpSettings
+        //        {
+        //            DataSource = allObjectives,
+        //            DisplayMember = "Description",
+        //            ValueMember = "Id"
+        //        };
+        //        objParam.Visible = true; // Ensure parameter is visible
+        //        objParam.MultiValue = true; // Ensure single selection
+        //        objParam.Type = typeof(string);
+        //        objParam.Description = "Select Objective"; // Optional: Friendly name
+        //        // Set default value if available
+        //        if (allObjectives.Any())
+        //        {
+        //            //  objParam.Value = allObjectives.First().Id;
+        //           // objParam.Value = allObjectives.Take(1).Select(x => x.Id).ToArray();
+        //            objParam.Value = allObjectives.Take(1).Select(x => x.Id.ToString()).ToArray();
+        //        }
+        //    }
+        //    report.RequestParameters = true;
+
+        //    // Handle parameter submission
+        //    report.ParametersRequestSubmit += async (s, e) =>
+        //    {
+        //        int tenantId = 0;
+        //        long userId = 0;
+        //        tenantId = (int)_abpSession.TenantId;
+        //        userId = (long)_abpSession.UserId;
+
+        //        report.Parameters["TenantId"].Value = tenantId;
+        //        report.Parameters["UserId"].Value = userId;
+        //        UpdateReportData(s as ObjectiveReport, e);
+        //    };
+        //    report.DataSourceDemanded +=  (s, e) =>
+        //    {
+        //        int tenantId = 0;
+        //        long userId = 0;
+        //        tenantId = (int)_abpSession.TenantId;
+        //        userId = (long)_abpSession.UserId;
+
+        //        report.Parameters["TenantId"].Value = tenantId;
+        //        report.Parameters["UserId"].Value = userId;
+        //        UpdateReportData(s as ObjectiveReport, null);
+        //    };
+        //    // Handle initial load
+        //    if (!string.IsNullOrWhiteSpace(objParam?.Value?.ToString()))
+        //    {
+        //        UpdateReportData(report, null);
+        //    }
+
+
+
+        //    var requestCulture = HttpContext.Features.Get<Microsoft.AspNetCore.Localization.IRequestCultureFeature>();
+        //    var culture = requestCulture?.RequestCulture.Culture.Name;         // e.g. "ar"
+        //    var uiCulture = requestCulture?.RequestCulture.UICulture.Name;
+
+        //    if (uiCulture == "ar")
+        //    {
+        //        report.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
+        //        report.RightToLeftLayout = DevExpress.XtraReports.UI.RightToLeftLayout.Yes;
+        //        Thread.CurrentThread.CurrentUICulture = new CultureInfo("ar-SA");
+        //        Thread.CurrentThread.CurrentCulture = new CultureInfo("ar-SA");
+        //        report.ApplyLocalization(Thread.CurrentThread.CurrentUICulture);
+        //        var toc = report.Bands.SelectMany(b => b.Controls.OfType<XRTableOfContents>()).FirstOrDefault();
+        //        toc.LevelTitle.Text = "فهرس المحتويات";
+        //        toc.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
+        //        var pageInfo = report.Bands.SelectMany(b => b.Controls.OfType<XRPageInfo>()).FirstOrDefault();
+        //        if (pageInfo != null)
+        //        {
+        //            pageInfo.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;                    
+        //            pageInfo.BeforePrint += (sender, e) =>
+        //            {
+        //                var info = sender as XRPageInfo;
+        //                if (info != null)
+        //                {
+        //                    string ConvertToArabicDigits(string input)
+        //                    {
+        //                        return input.Replace('0', '٠')
+        //                                    .Replace('1', '١')
+        //                                    .Replace('2', '٢')
+        //                                    .Replace('3', '٣')
+        //                                    .Replace('4', '٤')
+        //                                    .Replace('5', '٥')
+        //                                    .Replace('6', '٦')
+        //                                    .Replace('7', '٧')
+        //                                    .Replace('8', '٨')
+        //                                    .Replace('9', '٩');
+        //                    }
+        //                    info.Text = ConvertToArabicDigits(info.Text);
+        //                }
+        //            };
+        //        }
+        //        return View(report);
+        //    }
+        //    return View(report);
+        //}
+
+        //private void UpdateReportData(ObjectiveReport report, ParametersRequestEventArgs e)
+        //{
+        //    int selectedId = 0;
+
+        //    if (e != null)
+        //    {
+        //        var parameter = e.ParametersInformation
+        //            .FirstOrDefault(p => p.Parameter.Name == "objDescriptionId");
+
+        //        if (parameter != null)
+        //            selectedId = Convert.ToInt32(parameter.Parameter.Value);
+        //    }
+        //    else if (report.Parameters["objDescriptionId"]?.Value != null)
+        //    {
+        //        selectedId = Convert.ToInt32(report.Parameters["objDescriptionId"].Value);
+        //    }
+
+        //    if (selectedId <= 0)
+        //        return;
+
+        //    ObjectiveDto objective =
+        //        _objectivesAppService.GetObjectiveTree1(selectedId)
+        //            .GetAwaiter().GetResult();
+
+        //    // Main report datasource
+        //    report.DataSource = new List<ObjectiveDto> { objective };
+
+        //    var subreportControl = report.FindControl("xrSubreport1", true) as XRSubreport;
+        //    if (subreportControl == null)
+        //        return;
+
+        //    var subReport = new ObjectiveKeyResultSubReport();
+
+        //    subReport.Parameters["objId"].Value = selectedId;
+        //    subReport.Parameters["culture"].Value = Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName;
+        //    subReport.RequestParameters = false;
+        //    subReport.DataSource = new List<ObjectiveDto> { objective };
+
+        //    // 🔴 CRITICAL: Apply RTL & Culture explicitly to subreport
+        //    var culture = Thread.CurrentThread.CurrentUICulture;
+
+        //    if (culture.TwoLetterISOLanguageName == "ar")
+        //    {
+        //        subReport.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
+        //        subReport.RightToLeftLayout = DevExpress.XtraReports.UI.RightToLeftLayout.Yes;
+
+        //        Thread.CurrentThread.CurrentCulture = new CultureInfo("ar-SA");
+        //        Thread.CurrentThread.CurrentUICulture = new CultureInfo("ar-SA");
+
+        //        subReport.ApplyLocalization(Thread.CurrentThread.CurrentUICulture);
+        //        subReport.Parameters["culture"].Value = Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName;
+
+        //        // Apply RTL to all controls inside subreport
+        //        foreach (var table in subReport.Bands
+        //                     .SelectMany(b => b.Controls.OfType<XRTable>()))
+        //        {
+        //            table.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
+        //        }
+
+        //        foreach (var panel in subReport.Bands
+        //                     .SelectMany(b => b.Controls.OfType<XRPanel>()))
+        //        {
+        //            panel.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
+        //        }
+
+        //        foreach (var cell in subReport.Bands
+        //                     .SelectMany(b => b.Controls.OfType<XRTableCell>()))
+        //        {
+        //            cell.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleRight;
+        //        }
+        //    }
+
+        //    subreportControl.ReportSource = subReport;
+        //}
+
         public async Task<IActionResult> Report()
         {
             var report = new ObjectiveReport();
-            int tenantId = 0;
-            long userId = 0;
-            tenantId = (int)_abpSession.TenantId;
-            userId = (long)_abpSession.UserId;
 
+            // Capture current session context
+            var tenantId = _abpSession.TenantId ?? 0;
+            var userId = _abpSession.UserId ?? 0L;
+
+            // Store context in report tag for callbacks
+            report.Tag = new ReportContext
+            {
+                TenantId = tenantId,
+                UserId = userId
+            };
+
+            // Set report parameters
             report.Parameters["TenantId"].Value = tenantId;
             report.Parameters["UserId"].Value = userId;
             report.Parameters["culture"].Value = Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName;
 
-            // Get objectives for dropdown
+            // Get objectives for dropdown (uses controller's UoW)
             var allObjectives = await _objectivesAppService.GetAllObjective();
-          //  report.Tag = new { TenantId = tenantId, UserId = userId };
-            // Configure the parameter with lookup settings
+
+            // Configure multi-select parameter
             var objParam = report.Parameters["objDescriptionId"];
             if (objParam != null)
             {
+                objParam.Value = null;
                 objParam.LookUpSettings = new DynamicListLookUpSettings
                 {
                     DataSource = allObjectives,
                     DisplayMember = "Description",
                     ValueMember = "Id"
                 };
-                objParam.Visible = true; // Ensure parameter is visible
-                objParam.MultiValue = false; // Ensure single selection
-                objParam.Description = "Select Objective"; // Optional: Friendly name
-                // Set default value if available
-                if (allObjectives.Any())
-                {
-                    objParam.Value = allObjectives.First().Id;
-                }
+                objParam.Visible = true;
+                objParam.MultiValue = true;
+                objParam.Type = typeof(string);
+                objParam.Description = "Select Objective";
+                // Set default selection
+                objParam.AllowNull = true;
+                
+                //if (allObjectives.Any())
+                //{
+                //    objParam.Value = allObjectives.Take(1).Select(x => x.Id.ToString()).ToArray();
+                //}
             }
+
             report.RequestParameters = true;
 
-            // Handle parameter submission
-            report.ParametersRequestSubmit += async (s, e) =>
-            {
-                int tenantId = 0;
-                long userId = 0;
-                tenantId = (int)_abpSession.TenantId;
-                userId = (long)_abpSession.UserId;
+            // Synchronous event handlers (DevExpress requirement)
+            report.ParametersRequestSubmit += Report_ParametersRequestSubmit;
+            report.DataSourceDemanded += Report_DataSourceDemanded;
 
-                report.Parameters["TenantId"].Value = tenantId;
-                report.Parameters["UserId"].Value = userId;
-                UpdateReportData(s as ObjectiveReport, e);
-            };
-            report.DataSourceDemanded +=  (s, e) =>
-            {
-                int tenantId = 0;
-                long userId = 0;
-                tenantId = (int)_abpSession.TenantId;
-                userId = (long)_abpSession.UserId;
-
-                report.Parameters["TenantId"].Value = tenantId;
-                report.Parameters["UserId"].Value = userId;
-                UpdateReportData(s as ObjectiveReport, null);
-            };
-            // Handle initial load
-            if (objParam?.Value != null && Convert.ToInt32(objParam.Value) > 0)
-            {
-                 UpdateReportData(report, null);
-            }
-            
-           
             var requestCulture = HttpContext.Features.Get<Microsoft.AspNetCore.Localization.IRequestCultureFeature>();
             var culture = requestCulture?.RequestCulture.Culture.Name;         // e.g. "ar"
             var uiCulture = requestCulture?.RequestCulture.UICulture.Name;
@@ -1302,109 +1486,162 @@ namespace GRC.Web.Areas.App.Controllers
                 var pageInfo = report.Bands.SelectMany(b => b.Controls.OfType<XRPageInfo>()).FirstOrDefault();
                 if (pageInfo != null)
                 {
-                    pageInfo.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;                    
-                    pageInfo.BeforePrint += (sender, e) =>
-                    {
-                        var info = sender as XRPageInfo;
-                        if (info != null)
-                        {
-                            string ConvertToArabicDigits(string input)
-                            {
-                                return input.Replace('0', '٠')
-                                            .Replace('1', '١')
-                                            .Replace('2', '٢')
-                                            .Replace('3', '٣')
-                                            .Replace('4', '٤')
-                                            .Replace('5', '٥')
-                                            .Replace('6', '٦')
-                                            .Replace('7', '٧')
-                                            .Replace('8', '٨')
-                                            .Replace('9', '٩');
-                            }
-                            info.Text = ConvertToArabicDigits(info.Text);
-                        }
-                    };
+                    pageInfo.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
+                    pageInfo.BeforePrint += PageInfo_BeforePrint;
                 }
                 return View(report);
             }
+
             return View(report);
         }
 
-        private void UpdateReportData(ObjectiveReport report, ParametersRequestEventArgs e)
+        private void Report_ParametersRequestSubmit(object sender, ParametersRequestEventArgs e)
         {
-            int selectedId = 0;
+            LoadReportData(sender as ObjectiveReport, e);
+        }
 
-            if (e != null)
+        private void Report_DataSourceDemanded(object sender, EventArgs e)
+        {
+            LoadReportData(sender as ObjectiveReport, null);
+        }
+
+        private void LoadReportData(ObjectiveReport report, ParametersRequestEventArgs e)
+        {
+            if (report?.Tag == null) return;
+
+            var context = (ReportContext)report.Tag;
+
+            // Extract selected objective IDs from parameter
+            List<int> selectedIds = ReadMultiValueIds(
+                e?.ParametersInformation?
+                    .FirstOrDefault(p => p.Parameter.Name == "objDescriptionId")?.Parameter.Value
+                ?? report.Parameters["objDescriptionId"]?.Value);
+
+            if (!selectedIds.Any()) return;
+
+            try
             {
-                var parameter = e.ParametersInformation
-                    .FirstOrDefault(p => p.Parameter.Name == "objDescriptionId");
-
-                if (parameter != null)
-                    selectedId = Convert.ToInt32(parameter.Parameter.Value);
-            }
-            else if (report.Parameters["objDescriptionId"]?.Value != null)
-            {
-                selectedId = Convert.ToInt32(report.Parameters["objDescriptionId"].Value);
-            }
-
-            if (selectedId <= 0)
-                return;
-
-            ObjectiveDto objective =
-                _objectivesAppService.GetObjectiveTree1(selectedId)
-                    .GetAwaiter().GetResult();
-
-            // Main report datasource
-            report.DataSource = new List<ObjectiveDto> { objective };
-
-            var subreportControl = report.FindControl("xrSubreport1", true) as XRSubreport;
-            if (subreportControl == null)
-                return;
-
-            var subReport = new ObjectiveKeyResultSubReport();
-
-            subReport.Parameters["objId"].Value = selectedId;
-            subReport.Parameters["culture"].Value = Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName;
-            subReport.RequestParameters = false;
-            subReport.DataSource = new List<ObjectiveDto> { objective };
-
-            // 🔴 CRITICAL: Apply RTL & Culture explicitly to subreport
-            var culture = Thread.CurrentThread.CurrentUICulture;
-
-            if (culture.TwoLetterISOLanguageName == "ar")
-            {
-                subReport.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
-                subReport.RightToLeftLayout = DevExpress.XtraReports.UI.RightToLeftLayout.Yes;
-
-                Thread.CurrentThread.CurrentCulture = new CultureInfo("ar-SA");
-                Thread.CurrentThread.CurrentUICulture = new CultureInfo("ar-SA");
-
-                subReport.ApplyLocalization(Thread.CurrentThread.CurrentUICulture);
-                subReport.Parameters["culture"].Value = Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName;
-
-                // Apply RTL to all controls inside subreport
-                foreach (var table in subReport.Bands
-                             .SelectMany(b => b.Controls.OfType<XRTable>()))
+                // **CRITICAL**: Use ABP's Use() method for session context
+                using (_abpSession.Use(context.TenantId, context.UserId))
                 {
-                    table.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
-                }
+                    var objectives = new List<ObjectiveDto>();
 
-                foreach (var panel in subReport.Bands
-                             .SelectMany(b => b.Controls.OfType<XRPanel>()))
-                {
-                    panel.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
-                }
+                    // Load selected objectives
+                    foreach (var id in selectedIds)
+                    {
+                        try
+                        {
+                            var obj = _objectivesAppService.GetObjectiveTree1(id).GetAwaiter().GetResult();
+                            if (obj != null)
+                            {
+                                objectives.Add(obj);
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                          //  Logger.LogWarning(ex, $"Failed to load objective {id}");
+                        }
+                    }
 
-                foreach (var cell in subReport.Bands
-                             .SelectMany(b => b.Controls.OfType<XRTableCell>()))
-                {
-                    cell.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleRight;
+                    // Set main report data
+                    report.DataSource = objectives;                  
                 }
             }
+            catch (Exception ex)
+            {
+                //Logger.LogError(ex, "Error loading report data");
+            }
+        }
 
-            subreportControl.ReportSource = subReport;
+        //private void ApplyRtlSupport(XtraReport report)
+        //{
+        //    var requestCulture = HttpContext.Features.Get<Microsoft.AspNetCore.Localization.IRequestCultureFeature>();
+        //    var culture = requestCulture?.RequestCulture.Culture.Name;         // e.g. "ar"
+        //    var uiCulture = requestCulture?.RequestCulture.UICulture.Name;
+
+        //    if (uiCulture == "ar")
+        //    {
+        //        report.RightToLeft = RightToLeft.Yes;
+        //        report.RightToLeftLayout = RightToLeftLayout.Yes;
+
+        //        var arCulture = new CultureInfo("ar-SA");
+        //        Thread.CurrentThread.CurrentUICulture = arCulture;
+        //        Thread.CurrentThread.CurrentCulture = arCulture;
+        //        report.ApplyLocalization(arCulture);
+
+        //        // Table of Contents
+        //        var toc = report.Bands.SelectMany(b => b.Controls.OfType<XRTableOfContents>()).FirstOrDefault();
+        //        if (toc != null)
+        //        {
+        //            toc.LevelTitle.Text = "فهرس المحتويات";
+        //            toc.RightToLeft = RightToLeft.Yes;
+        //        }
+
+        //        // Page Info - Arabic digits
+        //        var pageInfo = report.Bands.SelectMany(b => b.Controls.OfType<XRPageInfo>()).FirstOrDefault();
+        //        if (pageInfo != null)
+        //        {
+        //            pageInfo.RightToLeft = RightToLeft.Yes;
+        //            pageInfo.BeforePrint += PageInfo_BeforePrint;
+        //        }
+
+        //        // RTL for all tables and cells
+        //        foreach (var table in report.Bands.SelectMany(b => b.Controls.OfType<XRTable>()))
+        //        {
+        //            table.RightToLeft = RightToLeft.Yes;
+        //        }
+
+        //        foreach (var cell in report.Bands.SelectMany(b => b.Controls.OfType<XRTableCell>()))
+        //        {
+        //            cell.TextAlignment = TextAlignment.MiddleRight;
+        //        }
+        //    }
+        //}
+
+        private void PageInfo_BeforePrint(object sender, PrintEventArgs e)
+        {
+            var pageInfo = sender as XRPageInfo;
+            if (pageInfo != null)
+            {
+                pageInfo.Text = ConvertToArabicDigits(pageInfo.Text);
+            }
+        }
+
+        private string ConvertToArabicDigits(string input)
+        {
+            if (string.IsNullOrEmpty(input)) return input;
+
+            return input.Replace('0', '٠').Replace('1', '١').Replace('2', '٢').Replace('3', '٣')
+                       .Replace('4', '٤').Replace('5', '٥').Replace('6', '٦').Replace('7', '٧')
+                       .Replace('8', '٨').Replace('9', '٩');
+        }
+
+        private List<int> ReadMultiValueIds(object value)
+        {
+            if (value == null) return new List<int>();
+
+            if (value is IEnumerable<object> array)
+            {
+                return array
+                    .Select(v => v.ToString())
+                    .SelectMany(v => v.Split(',', StringSplitOptions.RemoveEmptyEntries))
+                    .Where(v => int.TryParse(v.Trim(), out _))
+                    .Select(int.Parse)
+                    .ToList();
+            }
+
+            return value.ToString()
+                .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                .Where(v => int.TryParse(v.Trim(), out _))
+                .Select(int.Parse)
+                .ToList();
         }
 
 
+    }
+    public class ReportContext
+    {
+        public int TenantId { get; set; }
+        public long UserId { get; set; }
     }
 }
