@@ -297,6 +297,10 @@ namespace GRC.InternalAudit.Dtos
         public bool? IsRejected { get; set; }
         [JsonProperty("createdDate")]
         public System.DateTime CreatedDate { get; set; }
+        [JsonProperty("approvedDate")]
+        public System.DateTime? ApprovedDate { get; set; }
+        [JsonProperty("rejectedDate")]
+        public System.DateTime? RejectedDate { get; set; }
         [JsonProperty("isEdited")]
         public bool IsEdited { get; set; }
         [JsonProperty("editedDate")]

@@ -38,6 +38,7 @@ using Ical.Net;
 using Ical.Net.CalendarComponents;
 using Ical.Net.DataTypes;
 using Ical.Net.Serialization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Data.SqlClient;
@@ -6138,11 +6139,10 @@ namespace GRC.InternalAudit
         {
             foreach (var master in masters)
             {
-                foreach (var standard in master.Standards ?? new List<StandardDto>())
+                foreach (var clause in master.Clauses ?? new List<ClausesDto>())
                 {
-                    foreach (var subClause in standard.SubClauses ?? new List<SubClauseDto>())
-                    {
-                        foreach (var question in subClause.Questions ?? new List<QuestionDto>())
+                   
+                        foreach (var question in clause.Questions ?? new List<QuesDto>())
                         {
                             if (question.QuestionGuid == questionGuid)
                             {
@@ -6151,7 +6151,7 @@ namespace GRC.InternalAudit
                                 return;
                             }
                         }
-                    }
+                    
                 }
             }
         }
@@ -6163,9 +6163,8 @@ namespace GRC.InternalAudit
             {
                 foreach (var process in dept.Processes ?? new List<ProcessDto>())
                 {
-                    foreach (var subClause in process.SubClauses ?? new List<SubClauseDto>())
-                    {
-                        foreach (var question in subClause.Questions ?? new List<QuestionDto>())
+                   
+                        foreach (var question in process.Questions ?? new List<QuesDto>())
                         {
                             if (question.QuestionGuid == questionGuid)
                             {
@@ -6174,7 +6173,7 @@ namespace GRC.InternalAudit
                                 return;
                             }
                         }
-                    }
+                    
                 }
             }
         }
@@ -6184,11 +6183,10 @@ namespace GRC.InternalAudit
         {
             foreach (var master in masters)
             {
-                foreach (var standard in master.Standards ?? new List<StandardDto>())
-                {
-                    foreach (var subClause in standard.SubClauses ?? new List<SubClauseDto>())
+                
+                    foreach (var subClause in master.Clauses ?? new List<ClausesDto>())
                     {
-                        foreach (var question in subClause.Questions ?? new List<QuestionDto>())
+                        foreach (var question in subClause.Questions ?? new List<QuesDto>())
                         {
                             if (question.QuestionGuid == questionGuid && question.Communications != null)
                             {
@@ -6204,7 +6202,7 @@ namespace GRC.InternalAudit
                             }
                         }
                     }
-                }
+                
             }
             return false;
         }
@@ -6216,9 +6214,8 @@ namespace GRC.InternalAudit
             {
                 foreach (var process in dept.Processes ?? new List<ProcessDto>())
                 {
-                    foreach (var subClause in process.SubClauses ?? new List<SubClauseDto>())
-                    {
-                        foreach (var question in subClause.Questions ?? new List<QuestionDto>())
+                   
+                        foreach (var question in process.Questions ?? new List<QuesDto>())
                         {
                             if (question.QuestionGuid == questionGuid && question.Communications != null)
                             {
@@ -6233,7 +6230,7 @@ namespace GRC.InternalAudit
                                 }
                             }
                         }
-                    }
+                    
                 }
             }
             return false;
@@ -6400,11 +6397,10 @@ namespace GRC.InternalAudit
         {
             foreach (var master in masters)
             {
-                foreach (var standard in master.Standards ?? new List<StandardDto>())
+                foreach (var standard in master.Clauses ?? new List<ClausesDto>())
                 {
-                    foreach (var subClause in standard.SubClauses ?? new List<SubClauseDto>())
-                    {
-                        foreach (var question in subClause.Questions ?? new List<QuestionDto>())
+                   
+                        foreach (var question in standard.Questions ?? new List<QuesDto>())
                         {
                             if (question.QuestionGuid == questionGuid && question.Findings != null)
                             {
@@ -6417,7 +6413,7 @@ namespace GRC.InternalAudit
                                 }
                             }
                         }
-                    }
+                    
                 }
             }
         }
@@ -6429,9 +6425,8 @@ namespace GRC.InternalAudit
             {
                 foreach (var process in dept.Processes ?? new List<ProcessDto>())
                 {
-                    foreach (var subClause in process.SubClauses ?? new List<SubClauseDto>())
-                    {
-                        foreach (var question in subClause.Questions ?? new List<QuestionDto>())
+                   
+                        foreach (var question in process.Questions ?? new List<QuesDto>())
                         {
                             if (question.QuestionGuid == questionGuid && question.Findings != null)
                             {
@@ -6444,7 +6439,7 @@ namespace GRC.InternalAudit
                                 }
                             }
                         }
-                    }
+                    
                 }
             }
         }
@@ -6454,11 +6449,10 @@ namespace GRC.InternalAudit
         {
             foreach (var master in masters)
             {
-                foreach (var standard in master.Standards ?? new List<StandardDto>())
+                foreach (var standard in master.Clauses ?? new List<ClausesDto>())
                 {
-                    foreach (var subClause in standard.SubClauses ?? new List<SubClauseDto>())
-                    {
-                        foreach (var question in subClause.Questions ?? new List<QuestionDto>())
+                  
+                        foreach (var question in standard.Questions ?? new List<QuesDto>())
                         {
                             if (question.QuestionGuid == questionGuid && question.Findings != null)
                             {
@@ -6474,7 +6468,7 @@ namespace GRC.InternalAudit
                                 }
                             }
                         }
-                    }
+                    
                 }
             }
             return false;
@@ -6487,9 +6481,8 @@ namespace GRC.InternalAudit
             {
                 foreach (var process in dept.Processes ?? new List<ProcessDto>())
                 {
-                    foreach (var subClause in process.SubClauses ?? new List<SubClauseDto>())
-                    {
-                        foreach (var question in subClause.Questions ?? new List<QuestionDto>())
+                    
+                        foreach (var question in process.Questions ?? new List<QuesDto>())
                         {
                             if (question.QuestionGuid == questionGuid && question.Findings != null)
                             {
@@ -6505,7 +6498,7 @@ namespace GRC.InternalAudit
                                 }
                             }
                         }
-                    }
+                    
                 }
             }
             return false;
