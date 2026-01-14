@@ -178,5 +178,24 @@ namespace GRC.InternalAudit
         /// Get checklist data for communication modal (lightweight - only JsonData and Type)
         /// </summary>
         Task<ChecklistDataForCommunicationDto> GetChecklistDataForCommunication(int checklistId);
+
+        // ============================================
+        // Communication Methods for In-Page Chat Interface
+        // ============================================
+
+        /// <summary>
+        /// Add a new communication/reply to a question with optional file attachments
+        /// </summary>
+        Task<CommunicationDto> AddCommunication(AddCommunicationInput input);
+
+        /// <summary>
+        /// Approve evidence submitted by auditee
+        /// </summary>
+        Task ApproveEvidence(ApproveCommunicationInput input);
+
+        /// <summary>
+        /// Reject evidence submitted by auditee
+        /// </summary>
+        Task RejectEvidence(RejectCommunicationInput input);
     }
 }

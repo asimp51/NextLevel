@@ -4,6 +4,7 @@ using Abp.Application.Services;
 using Abp.Application.Services.Dto;
 using GRC.QMS.InternalAudit.Question.Dtos;
 using GRC.Dto;
+using System.Collections.Generic;
 
 
 namespace GRC.QMS.InternalAudit.Question
