@@ -852,6 +852,7 @@
 
                     <script>
                         $(document).ready(function() {
+                            debugger
                             initializeChecklistTree();
                         });
 
@@ -1008,6 +1009,17 @@
                                     </text>
                             }
 
+                            // Debug: Log tree data
+                            console.log('Initializing checklist tree...');
+                            console.log('Tree data count:', treeData.length);
+                            console.log('ChecklistType:', checklistType);
+
+                            if (treeData.length === 0) {
+                                console.warn('No tree data available!');
+                                $('#checklist-tree').html('<div class="alert alert-warning">No questions available for selection.</div>');
+                                return;
+                            }
+
                             // Initialize tree with better configuration
                             const treeConfig = {
                                 core: {
@@ -1034,39 +1046,58 @@
                             };
 
                             const $tree = $('#checklist-tree');
+                            console.log('Tree element found:', $tree.length > 0);
                             $tree.jstree(treeConfig);
+                            console.log('jsTree initialized successfully');
 
                             // Event handlers
                             function handleNodeSelection(event, data) {
-                                const descendants = data.instance.get_node(data.node, true).children_d
-                                    .filter(d => d !== data.node.id);
-                                data.instance.select_node(descendants);
+                                const node = data.instance.get_node(data.node, true);
+                                if (node && node.children_d && Array.isArray(node.children_d)) {
+                                    const descendants = node.children_d.filter(d => d !== data.node.id);
+                                    data.instance.select_node(descendants);
+                                }
                             }
 
                             function handleNodeDeselection(event, data) {
-                                const descendants = data.instance.get_node(data.node, true).children_d
-                                    .filter(d => d !== data.node.id);
-                                data.instance.deselect_node(descendants);
+                                const node = data.instance.get_node(data.node, true);
+                                if (node && node.children_d && Array.isArray(node.children_d)) {
+                                    const descendants = node.children_d.filter(d => d !== data.node.id);
+                                    data.instance.deselect_node(descendants);
+                                }
                             }
 
+                            // Define updateSelectedCount function
                             function updateSelectedCount() {
-                                const selectedNodes = $tree.jstree().get_selected();
-                                // Update UI with selected count
-                                console.log(`${selectedNodes.length} questions selected`);
-                                // Add your UI update logic here
+                                var selectedNodes = $('#checklist-tree').jstree().get_selected(true);
+                                var questionCount = selectedNodes.filter(function(node) {
+                                    return node.original && node.original.type === 'question';
+                                }).length;
+
+                                $('#selected-count').text(questionCount);
                             }
 
+                            // Define getSelectedQuestions function
                             function getSelectedQuestions() {
-                                const selectedNodes = $tree.jstree().get_selected();
-                                const questionGuids = selectedNodes
-                                    .map(nodeId => {
-                                        const node = $tree.jstree().get_node(nodeId);
-                                        return node.type === 'question' ? node.questionGuid : null;
-                                    })
-                                    .filter(guid => guid !== null);
+                                var selectedNodes = $('#checklist-tree').jstree().get_selected(true);
+                                var questionGuids = [];
 
-                                console.log('Selected question GUIDs:', questionGuids);
-                                // Add your logic to process selected questions
+                                selectedNodes.forEach(function(node) {
+                                    if (node.original && node.original.type === 'question') {
+                                        questionGuids.push(node.original.questionGuid);
+                                    }
+                                });
+
+                                if (questionGuids.length === 0) {
+                                    abp.message.warn('@L("NoQuestionsSelected")');
+                                    return;
+                                }
+
+                                // Open Start Communication Modal
+                                _startCommunicationModal.open({
+                                    internalAuditPlanChecklistId: @InternalAuditPlanChecklistId,
+                                    selectedQuestionGuids: questionGuids.join(',')
+                                });
                             }
 
                             // Attach event handlers
@@ -1087,43 +1118,12 @@
                             return $tree.data('jstree');
                         }
 
-                        function updateSelectedCount() {
-                            var selectedNodes = $('#checklist-tree').jstree().get_selected(true);
-                            var questionCount = selectedNodes.filter(function(node) {
-                                return node.original && node.original.type === 'question';
-                            }).length;
-
-                            $('#selected-count').text(questionCount);
-                        }
-
-                        // Initialize Start Communication Modal
+                        // Initialize Start Communication Modal (outside initializeChecklistTree)
                         var _startCommunicationModal = new app.ModalManager({
                             viewUrl: abp.appPath + 'App/InternalAuditSchedules/StartCommunicationModal',
                             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/InternalAuditSchedules/_StartCommunicationModal.js',
                             modalClass: 'StartCommunicationModal'
                         });
-
-                        function getSelectedQuestions() {
-                            var selectedNodes = $('#checklist-tree').jstree().get_selected(true);
-                            var questionGuids = [];
-
-                            selectedNodes.forEach(function(node) {
-                                if (node.original && node.original.type === 'question') {
-                                    questionGuids.push(node.original.questionGuid);
-                                }
-                            });
-
-                            if (questionGuids.length === 0) {
-                                abp.message.warn('@L("NoQuestionsSelected")');
-                                return;
-                            }
-
-                            // Open Start Communication Modal
-                            _startCommunicationModal.open({
-                                internalAuditPlanChecklistId: @InternalAuditPlanChecklistId,
-                                selectedQuestionGuids: questionGuids.join(',')
-                            });
-                        }
 
                         // Listen for communication started event to refresh data
                         abp.event.on('app.auditCommunicationStarted', function(data) {
@@ -1633,118 +1633,124 @@
                                     </text>
                             }
 
-                            $('#checklist-tree').jstree({
-                                'core': {
-                                    'data': treeData,
-                                    'themes': {
-                                        'responsive': false,
-                                        'variant': 'large'
+                            // Debug: Log tree data
+                            console.log('Initializing checklist tree...');
+                            console.log('Tree data count:', treeData.length);
+                            console.log('ChecklistType:', checklistType);
+
+                            if (treeData.length === 0) {
+                                console.warn('No tree data available!');
+                                $('#checklist-tree').html('<div class="alert alert-warning">No questions available for selection.</div>');
+                                return;
+                            }
+
+                            // Initialize tree with configuration
+                            var treeConfig = {
+                                core: {
+                                    data: treeData,
+                                    themes: {
+                                        responsive: false,
+                                        variant: 'large'
                                     }
                                 },
-                                'types': {
-                                    'default': {
-                                        'icon': 'fa fa-folder text-warning'
+                                types: {
+                                    default: {
+                                        icon: 'fa fa-folder text-warning'
                                     },
-                                    'question': {
-                                        'icon': 'fa fa-question-circle text-info'
+                                    question: {
+                                        icon: 'fa fa-question-circle text-info'
                                     }
                                 },
-                                'checkbox': {
-                                    'keep_selected_style': false,
-                                    'three_state': true,
-                                    'cascade': 'up+down'
+                                checkbox: {
+                                    keep_selected_style: false,
+                                    three_state: true,
+                                    cascade: 'up+down'
                                 },
-                                'plugins': ['checkbox', 'types']
-                            });
+                                plugins: ['checkbox', 'types']
+                            };
 
-                            // Custom event handler for checkbox selection
-                            $('#checklist-tree').on('select_node.jstree', function (e, data) {
-                                var descendants = data.instance.get_node(data.node, true).children_d.filter(function (d) {
-                                    return d !== data.node.id;
+                            var $tree = $('#checklist-tree');
+                            console.log('Tree element found:', $tree.length > 0);
+                            $tree.jstree(treeConfig);
+                            console.log('jsTree initialized successfully');
+
+                            // Event handlers
+                            function handleNodeSelection(event, data) {
+                                var node = data.instance.get_node(data.node, true);
+                                if (node && node.children_d && Array.isArray(node.children_d)) {
+                                    var descendants = node.children_d.filter(function(d) { return d !== data.node.id; });
+                                    data.instance.select_node(descendants);
+                                }
+                            }
+
+                            function handleNodeDeselection(event, data) {
+                                var node = data.instance.get_node(data.node, true);
+                                if (node && node.children_d && Array.isArray(node.children_d)) {
+                                    var descendants = node.children_d.filter(function(d) { return d !== data.node.id; });
+                                    data.instance.deselect_node(descendants);
+                                }
+                            }
+
+                            // Define updateSelectedCount function
+                            function updateSelectedCount() {
+                                var selectedNodes = $('#checklist-tree').jstree().get_selected(true);
+                                var questionCount = selectedNodes.filter(function(node) {
+                                    return node.original && node.original.type === 'question';
+                                }).length;
+
+                                $('#selected-count').text(questionCount);
+                            }
+
+                            // Define getSelectedQuestions function
+                            function getSelectedQuestions() {
+                                var selectedNodes = $('#checklist-tree').jstree().get_selected(true);
+                                var questionGuids = [];
+
+                                selectedNodes.forEach(function(node) {
+                                    if (node.original && node.original.type === 'question') {
+                                        questionGuids.push(node.original.questionGuid);
+                                    }
                                 });
-                                data.instance.select_node(descendants);
-                            }).on('deselect_node.jstree', function (e, data) {
-                                var descendants = data.instance.get_node(data.node, true).children_d.filter(function (d) {
-                                    return d !== data.node.id;
+
+                                if (questionGuids.length === 0) {
+                                    abp.message.warn('@L("NoQuestionsSelected")');
+                                    return;
+                                }
+
+                                // Open Start Communication Modal
+                                _startCommunicationModal.open({
+                                    internalAuditPlanChecklistId: @InternalAuditPlanChecklistId,
+                                    selectedQuestionGuids: questionGuids.join(',')
                                 });
-                                data.instance.deselect_node(descendants);
-                            });
+                            }
 
-                            // Event handler for checkbox changes
-                            $('#checklist-tree').on('changed.jstree', function(e, data) {
-                                updateSelectedCount();
-                            });
+                            // Attach event handlers
+                            $tree
+                                .on('select_node.jstree', handleNodeSelection)
+                                .on('deselect_node.jstree', handleNodeDeselection)
+                                .on('changed.jstree', updateSelectedCount);
 
-                            $('#select-all-btn').click(function() {
-                                $('#checklist-tree').jstree().check_all();
-                            });
-
-                            $('#deselect-all-btn').click(function() {
-                                $('#checklist-tree').jstree().uncheck_all();
-                            });
-
-                            $('#get-selected-btn').click(function() {
-                                getSelectedQuestions();
-                            });
+                            // Button handlers
+                            $('#select-all-btn').on('click', function() { $tree.jstree().check_all(); });
+                            $('#deselect-all-btn').on('click', function() { $tree.jstree().uncheck_all(); });
+                            $('#get-selected-btn').on('click', getSelectedQuestions);
 
                             // Initial count
                             updateSelectedCount();
                         }
 
-                        function updateSelectedCount() {
-                            var selectedNodes = $('#checklist-tree').jstree().get_selected();
-                            // Update your UI with the count here
-                            console.log('Selected count:', selectedNodes.length);
-                        }
+                        // Initialize Start Communication Modal (outside initializeChecklistTree)
+                        var _startCommunicationModal = new app.ModalManager({
+                            viewUrl: abp.appPath + 'App/InternalAuditSchedules/StartCommunicationModal',
+                            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/InternalAuditSchedules/_StartCommunicationModal.js',
+                            modalClass: 'StartCommunicationModal'
+                        });
 
-                        function getSelectedQuestions() {
-                            var selectedNodes = $('#checklist-tree').jstree().get_selected();
-                            var questionGuids = [];
-
-                            selectedNodes.forEach(function(nodeId) {
-                                var node = $('#checklist-tree').jstree().get_node(nodeId);
-                                if (node && node.type === 'question') {
-                                    questionGuids.push(node.questionGuid);
-                                }
-                            });
-
-                            console.log('Selected question GUIDs:', questionGuids);
-                        }
-
-                        function updateSelectedCount() {
-                            var selectedNodes = $('#checklist-tree').jstree().get_checked(true);
-                            var questionCount = selectedNodes.filter(function(node) {
-                                return node.original && node.original.type === 'question';
-                            }).length;
-
-                            $('#selected-count').text(questionCount);
-                        }
-
-                        function getSelectedQuestions() {
-                            var selectedNodes = $('#checklist-tree').jstree().get_checked(true);
-                            var questions = [];
-
-                            selectedNodes.forEach(function(node) {
-                                if (node.original && node.original.type === 'question') {
-                                    questions.push({
-                                        id: node.id,
-                                        text: node.text,
-                                        questionGuid: node.original.questionGuid
-                                    });
-                                }
-                            });
-
-                            if (questions.length === 0) {
-                                abp.message.warn('No questions selected');
-                                return;
-                            }
-
-                            console.log('Selected Questions:', questions);
-                            abp.message.info('Selected ' + questions.length + ' questions. Check console for details.');
-
-                            // You can process the selected questions here
-                            // For example: send to server, display in modal, etc.
-                        }
+                        // Listen for communication started event to refresh data
+                        abp.event.on('app.auditCommunicationStarted', function(data) {
+                            console.log('Communication started for ' + data.questionCount + ' questions to ' + data.userCount + ' users');
+                            abp.notify.success('All tabs refreshed with new communication data');
+                        });
                     </script>
                 }
                 else

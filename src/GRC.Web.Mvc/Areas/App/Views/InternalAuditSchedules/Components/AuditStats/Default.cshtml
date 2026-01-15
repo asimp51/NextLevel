@@ -23,253 +23,79 @@
 }
 @if (Favorite)
 {
-<style>
-    .dashboard-card {
-        background: white;
-        border-radius: 8px;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        padding: 20px;
-        margin-bottom: 20px;
-        transition: transform 0.2s, box-shadow 0.2s;
-    }
-    .dashboard-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-    }
-    .dashboard-card-title {
-        font-size: 16px;
-        font-weight: 600;
-        color: #495057;
-        margin-bottom: 15px;
-        border-bottom: 2px solid #f0f0f0;
-        padding-bottom: 10px;
-    }
-    .chart-wrapper {
-        min-height: 200px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-    .loading-spinner {
-        text-align: center;
-        color: #6c757d;
-    }
-    .loading-spinner i {
-        font-size: 24px;
-        animation: spin 1s linear infinite;
-    }
-    @@keyframes spin {
-        0% { transform: rotate(0deg); }
-        100% { transform: rotate(360deg); }
-    }
-    .stat-value {
-        font-size: 28px;
-        font-weight: 700;
-        color: #212529;
-        text-align: center;
-    }
-    .stat-label {
-        font-size: 12px;
-        color: #6c757d;
-        text-align: center;
-        margin-top: 5px;
-    }
-    .stats-grid {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 15px;
-        margin-top: 15px;
-    }
-</style>
-
-<div class="row" id="dashboardStatsContainer">
-    <!-- Non-Conformities Card -->
-    <div class="col-lg-4 col-md-6">
-        <div class="dashboard-card">
-            <div class="dashboard-card-title">@L("NonConformities")</div>
-            <div class="chart-wrapper">
-                <div id="ncChart" class="loading-spinner">
-                    <i class="fas fa-spinner"></i>
-                    <p>Loading...</p>
+    <div class="row">
+        <div class="col-sm-2 col-xl-3" title="@L("TotalofmajorNCs")">
+            <div class="p-3 bg-primary-300 rounded overflow-hidden position-relative text-white mb-g top-box">
+                <div class="">
+                    <h3 class="display-4 d-block l-h-n m-0 fw-500">
+                        @Major                                            <small class="m-0 l-h-n">@L("TotalofmajorNCs")</small>
+                    </h3>
                 </div>
-            </div>
-            <div class="stats-grid" id="ncStats" style="display: none;">
-                <div class="stat-box">
-                    <div class="stat-value" id="majorCount">0</div>
-                    <div class="stat-label">@L("TotalofmajorNCs")</div>
-                </div>
-                <div class="stat-box">
-                    <div class="stat-value" id="minorCount">0</div>
-                    <div class="stat-label">@L("TotalofminorNCs")</div>
-                </div>
+                @*<i class="@(itm.Icon) position-absolute pos-right pos-bottom opacity-15 mb-n1 mr-n1" style="font-size:6rem"></i>*@
             </div>
         </div>
-    </div>
 
-    <!-- Audit Status Card -->
-    <div class="col-lg-4 col-md-6">
-        <div class="dashboard-card">
-            <div class="dashboard-card-title">@L("AuditStatus")</div>
-            <div class="chart-wrapper">
-                <div id="statusChart" class="loading-spinner">
-                    <i class="fas fa-spinner"></i>
-                    <p>Loading...</p>
+        <div class="col-sm-2 col-xl-3" title="@L("TotalofminorNCs")">
+            <div class="p-3 bg-primary-300 rounded overflow-hidden position-relative text-white mb-g top-box">
+                <div class="">
+                    <h3 class="display-4 d-block l-h-n m-0 fw-500">
+                        @Minor                                           <small class="m-0 l-h-n">@L("TotalofminorNCs")</small>
+                    </h3>
                 </div>
-            </div>
-            <div class="stats-grid" id="statusStats" style="display: none;">
-                <div class="stat-box">
-                    <div class="stat-value" id="activeCount">0</div>
-                    <div class="stat-label">@L("ActiveAudit")</div>
-                </div>
-                <div class="stat-box">
-                    <div class="stat-value" id="completedCount">0</div>
-                    <div class="stat-label">@L("CompletedAudit")</div>
-                </div>
+                @*<i class="@(itm.Icon) position-absolute pos-right pos-bottom opacity-15 mb-n1 mr-n1" style="font-size:6rem"></i>*@
             </div>
         </div>
-    </div>
 
-    <!-- Audit Types Card -->
-    <div class="col-lg-4 col-md-6">
-        <div class="dashboard-card">
-            <div class="dashboard-card-title">@L("AuditTypes")</div>
-            <div class="chart-wrapper">
-                <div id="typesChart" class="loading-spinner">
-                    <i class="fas fa-spinner"></i>
-                    <p>Loading...</p>
+        <div class="col-sm-2 col-xl-3" title="@L("ActiveAudit")">
+            <div class="p-3 bg-primary-300 rounded overflow-hidden position-relative text-white mb-g top-box">
+                <div class="">
+                    <h3 class="display-4 d-block l-h-n m-0 fw-500">
+                        @Active                                           <small class="m-0 l-h-n">@L("ActiveAudit")</small>
+                    </h3>
                 </div>
-            </div>
-            <div class="stats-grid" id="typesStats" style="display: none;">
-                <div class="stat-box">
-                    <div class="stat-value" id="financialCount">0</div>
-                    <div class="stat-label">@L("FinancialAudit")</div>
-                </div>
-                <div class="stat-box">
-                    <div class="stat-value" id="operationalCount">0</div>
-                    <div class="stat-label">@L("OperationalAudit")</div>
-                </div>
+                @*<i class="@(itm.Icon) position-absolute pos-right pos-bottom opacity-15 mb-n1 mr-n1" style="font-size:6rem"></i>*@
             </div>
         </div>
+
+        <div class="col-sm-2 col-xl-3" title="@L("CompletedAudit")">
+            <div class="p-3 bg-primary-300 rounded overflow-hidden position-relative text-white mb-g top-box">
+                <div class="">
+                    <h3 class="display-4 d-block l-h-n m-0 fw-500">
+                        @Completed                                          <small class="m-0 l-h-n">@L("CompletedAudit")</small>
+                    </h3>
+                </div>
+                @*<i class="@(itm.Icon) position-absolute pos-right pos-bottom opacity-15 mb-n1 mr-n1" style="font-size:6rem"></i>*@
+            </div>
+        </div>
+
+
+        <div class="col-sm-2 col-xl-3" title="@L("FinancialAudit")">
+            <div class="p-3 bg-primary-300 rounded overflow-hidden position-relative text-white mb-g top-box">
+                <div class="">
+                    <h3 class="display-4 d-block l-h-n m-0 fw-500">
+                        @Customer
+
+                        <small class="m-0 l-h-n">@L("FinancialAudit")</small>
+                    </h3>
+                </div>
+                @*<i class="@(itm.Icon) position-absolute pos-right pos-bottom opacity-15 mb-n1 mr-n1" style="font-size:6rem"></i>*@
+            </div>
+        </div>
+
+
+        <div class="col-sm-2 col-xl-3" title="@L("OperationalAudit")">
+            <div class="p-3 bg-primary-300 rounded overflow-hidden position-relative text-white mb-g top-box">
+                <div class="">
+                    <h3 class="display-4 d-block l-h-n m-0 fw-500">
+                        @Supplier    <small class="m-0 l-h-n">@L("OperationalAudit")</small>
+                    </h3>
+                </div>
+                @*<i class="@(itm.Icon) position-absolute pos-right pos-bottom opacity-15 mb-n1 mr-n1" style="font-size:6rem"></i>*@
+            </div>
+        </div>
+
+
     </div>
-</div>
-
-<script>
-    $(document).ready(function() {
-        // Fetch dashboard stats via AJAX
-        $.ajax({
-            url: abp.appPath + 'App/InternalAuditSchedules/GetDashboardStats',
-            type: 'GET',
-            success: function(response) {
-                if (response.success) {
-                    var data = response.data;
-
-                    // Update stat values
-                    $('#majorCount').text(data.major);
-                    $('#minorCount').text(data.minor);
-                    $('#activeCount').text(data.active);
-                    $('#completedCount').text(data.completed);
-                    $('#financialCount').text(data.financial);
-                    $('#operationalCount').text(data.operational);
-
-                    // Show stats
-                    $('#ncStats, #statusStats, #typesStats').show();
-
-                    // Initialize Non-Conformities Donut Chart
-                    var ncOptions = {
-                        series: [data.major, data.minor],
-                        chart: {
-                            type: 'donut',
-                            height: 200
-                        },
-                        labels: ['@L("Major")', '@L("Minor")'],
-                        colors: ['#dc3545', '#ffc107'],
-                        legend: {
-                            position: 'bottom'
-                        },
-                        dataLabels: {
-                            enabled: true,
-                            formatter: function(val, opts) {
-                                return opts.w.config.series[opts.seriesIndex];
-                            }
-                        }
-                    };
-                    $('#ncChart').empty();
-                    var ncChart = new ApexCharts(document.querySelector("#ncChart"), ncOptions);
-                    ncChart.render();
-
-                    // Initialize Audit Status Pie Chart
-                    var statusOptions = {
-                        series: [data.active, data.completed],
-                        chart: {
-                            type: 'pie',
-                            height: 200
-                        },
-                        labels: ['@L("ActiveAudit")', '@L("CompletedAudit")'],
-                        colors: ['#007bff', '#28a745'],
-                        legend: {
-                            position: 'bottom'
-                        },
-                        dataLabels: {
-                            enabled: true,
-                            formatter: function(val, opts) {
-                                return opts.w.config.series[opts.seriesIndex];
-                            }
-                        }
-                    };
-                    $('#statusChart').empty();
-                    var statusChart = new ApexCharts(document.querySelector("#statusChart"), statusOptions);
-                    statusChart.render();
-
-                    // Initialize Audit Types Bar Chart
-                    var typesOptions = {
-                        series: [{
-                            name: '@L("AuditCount")',
-                            data: [data.financial, data.operational]
-                        }],
-                        chart: {
-                            type: 'bar',
-                            height: 200,
-                            toolbar: {
-                                show: false
-                            }
-                        },
-                        plotOptions: {
-                            bar: {
-                                horizontal: false,
-                                columnWidth: '55%',
-                                borderRadius: 4
-                            }
-                        },
-                        dataLabels: {
-                            enabled: true
-                        },
-                        xaxis: {
-                            categories: ['@L("FinancialAudit")', '@L("OperationalAudit")']
-                        },
-                        colors: ['#17a2b8'],
-                        yaxis: {
-                            title: {
-                                text: '@L("Count")'
-                            }
-                        }
-                    };
-                    $('#typesChart').empty();
-                    var typesChart = new ApexCharts(document.querySelector("#typesChart"), typesOptions);
-                    typesChart.render();
-
-                } else {
-                    abp.notify.error('Failed to load dashboard statistics');
-                    console.error('Dashboard stats error:', response.message);
-                }
-            },
-            error: function(xhr, status, error) {
-                abp.notify.error('Failed to load dashboard statistics');
-                console.error('AJAX error:', error);
-                $('#ncChart, #statusChart, #typesChart').html('<p class="text-danger">Failed to load data</p>');
-            }
-        });
-    });
-</script>
 }
 else
 {

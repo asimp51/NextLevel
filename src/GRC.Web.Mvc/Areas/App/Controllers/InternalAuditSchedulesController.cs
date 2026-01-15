@@ -110,33 +110,38 @@ namespace GRC.Web.Areas.App.Controllers
 		/// Returns dashboard statistics as JSON for dynamic loading via AJAX
 		/// </summary>
 		[HttpGet]
-		public async Task<JsonResult> GetDashboardStats()
-		{
-			try
-			{
-				// Fetch data using the same methods as ViewComponent
-				var classification = await _internalAuditSchedulesAppService.ByAuditFindingClassification();
-				var auditCountByStatus = await _internalAuditSchedulesAppService.AuditCountByStatus();
-				var auditCount = await _internalAuditSchedulesAppService.AuditCount();
+        public async Task<JsonResult> GetDashboardStats()
+        {
+            try
+            {
+                // Fetch data using the same methods as ViewComponent
+                var classification = await _internalAuditSchedulesAppService.ByAuditFindingClassification();
+                var auditCountByStatus = await _internalAuditSchedulesAppService.AuditCountByStatus();
+                var auditCount = await _internalAuditSchedulesAppService.AuditCount();
 
-				// Calculate stats
-				var stats = new
-				{
-					Major = classification.Where(c => c.classification == 1).Sum(c => c.classificationCount),
-					Minor = classification.Where(c => c.classification == 2).Sum(c => c.classificationCount),
-					Active = auditCountByStatus.Where(c => c.Status < 6).Sum(c => c.auditCount),
-					Completed = auditCountByStatus.Where(c => c.Status > 5).Sum(c => c.auditCount),
-					Financial = auditCount.Where(c => c.type == 3 || c.type == 5 || c.type == 6).Sum(c => c.auditCount),
-					Operational = auditCount.Where(c => c.type == 2).Sum(c => c.auditCount)
-				};
+                // Fix CS1977: Cast to IEnumerable<dynamic> to allow lambda usage
+                var classificationList = ((IEnumerable<dynamic>)classification).ToList();
+                var auditCountByStatusList = ((IEnumerable<dynamic>)auditCountByStatus).ToList();
+                var auditCountList = ((IEnumerable<dynamic>)auditCount).ToList();
 
-				return Json(new { success = true, data = stats });
-			}
-			catch (Exception ex)
-			{
-				return Json(new { success = false, message = ex.Message });
-			}
-		}
+                // Calculate stats
+                var stats = new
+                {
+                    Major = classificationList.Where((Func<dynamic, bool>)(c => c.classification == 1)).Sum(c => (int)c.classificationCount),
+                    Minor = classificationList.Where((Func<dynamic, bool>)(c => c.classification == 2)).Sum(c => (int)c.classificationCount),
+                    Active = auditCountByStatusList.Where((Func<dynamic, bool>)(c => c.Status < 6)).Sum(c => (int)c.auditCount),
+                    Completed = auditCountByStatusList.Where((Func<dynamic, bool>)(c => c.Status > 5)).Sum(c => (int)c.auditCount),
+                    Financial = auditCountList.Where((Func<dynamic, bool>)(c => c.type == 3 || c.type == 5 || c.type == 6)).Sum(c => (int)c.auditCount),
+                    Operational = auditCountList.Where((Func<dynamic, bool>)(c => c.type == 2)).Sum(c => (int)c.auditCount)
+                };
+
+                return Json(new { success = true, data = stats });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
 
 		public ActionResult Setup()
 		{

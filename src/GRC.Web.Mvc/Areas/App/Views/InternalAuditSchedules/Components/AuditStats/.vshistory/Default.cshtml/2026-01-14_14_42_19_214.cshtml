@@ -1,0 +1,568 @@
+﻿@using Newtonsoft.Json;
+
+@{
+    int Major = ViewBag.Major;
+    int Minor = ViewBag.Minor;
+    int Active = ViewBag.Active;
+    int Completed = ViewBag.Completed;
+    int Supplier = ViewBag.Operational;
+    int Customer = ViewBag.Financial;
+    var DepartmentData = ViewBag.DepartmentData == null ? null : JsonConvert.DeserializeObject(ViewBag.DepartmentData);
+    
+        var DepartmentField = ViewBag.DepartmentField == null ? null : JsonConvert.DeserializeObject(ViewBag.DepartmentField);
+    var CategoryData = ViewBag.CategoryData == null ? null : JsonConvert.DeserializeObject(ViewBag.CategoryData);
+    var AuditData = ViewBag.AuditData == null ? null : JsonConvert.DeserializeObject(ViewBag.AuditData);
+    var ClassificationData = ViewBag.ClassificationData == null ? null : JsonConvert.DeserializeObject(ViewBag.ClassificationData);
+    var ClassificationCategory = ViewBag.ClassificationCategory == null ? null : JsonConvert.DeserializeObject(ViewBag.ClassificationCategory);
+
+
+    bool Favorite = ViewBag.Favorite;
+
+    var Team = ViewBag.Auditor;
+
+}
+@if (Favorite)
+{
+<style>
+    .dashboard-card {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        padding: 20px;
+        margin-bottom: 20px;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .dashboard-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .dashboard-card-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 15px;
+        border-bottom: 2px solid #f0f0f0;
+        padding-bottom: 10px;
+    }
+    .chart-wrapper {
+        min-height: 200px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .loading-spinner {
+        text-align: center;
+        color: #6c757d;
+    }
+    .loading-spinner i {
+        font-size: 24px;
+        animation: spin 1s linear infinite;
+    }
+    @@keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    .stat-value {
+        font-size: 28px;
+        font-weight: 700;
+        color: #212529;
+        text-align: center;
+    }
+    .stat-label {
+        font-size: 12px;
+        color: #6c757d;
+        text-align: center;
+        margin-top: 5px;
+    }
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+        margin-top: 15px;
+    }
+</style>
+
+<div class="row" id="dashboardStatsContainer">
+    <!-- Non-Conformities Card -->
+    <div class="col-lg-4 col-md-6">
+        <div class="dashboard-card">
+            <div class="dashboard-card-title">@L("NonConformities")</div>
+            <div class="chart-wrapper">
+                <div id="ncChart" class="loading-spinner">
+                    <i class="fas fa-spinner"></i>
+                    <p>Loading...</p>
+                </div>
+            </div>
+            <div class="stats-grid" id="ncStats" style="display: none;">
+                <div class="stat-box">
+                    <div class="stat-value" id="majorCount">0</div>
+                    <div class="stat-label">@L("TotalofmajorNCs")</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="minorCount">0</div>
+                    <div class="stat-label">@L("TotalofminorNCs")</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Audit Status Card -->
+    <div class="col-lg-4 col-md-6">
+        <div class="dashboard-card">
+            <div class="dashboard-card-title">@L("AuditStatus")</div>
+            <div class="chart-wrapper">
+                <div id="statusChart" class="loading-spinner">
+                    <i class="fas fa-spinner"></i>
+                    <p>Loading...</p>
+                </div>
+            </div>
+            <div class="stats-grid" id="statusStats" style="display: none;">
+                <div class="stat-box">
+                    <div class="stat-value" id="activeCount">0</div>
+                    <div class="stat-label">@L("ActiveAudit")</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="completedCount">0</div>
+                    <div class="stat-label">@L("CompletedAudit")</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Audit Types Card -->
+    <div class="col-lg-4 col-md-6">
+        <div class="dashboard-card">
+            <div class="dashboard-card-title">@L("AuditTypes")</div>
+            <div class="chart-wrapper">
+                <div id="typesChart" class="loading-spinner">
+                    <i class="fas fa-spinner"></i>
+                    <p>Loading...</p>
+                </div>
+            </div>
+            <div class="stats-grid" id="typesStats" style="display: none;">
+                <div class="stat-box">
+                    <div class="stat-value" id="financialCount">0</div>
+                    <div class="stat-label">@L("FinancialAudit")</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="operationalCount">0</div>
+                    <div class="stat-label">@L("OperationalAudit")</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function() {
+        debugger
+        // Fetch dashboard stats via AJAX
+        $.ajax({
+            url: abp.appPath + 'App/InternalAuditSchedules/GetDashboardStats',
+            type: 'GET',
+            success: function(response) {
+                if (response.success) {
+                    var data = response.data;
+
+                    // Update stat values
+                    $('#majorCount').text(data.major);
+                    $('#minorCount').text(data.minor);
+                    $('#activeCount').text(data.active);
+                    $('#completedCount').text(data.completed);
+                    $('#financialCount').text(data.financial);
+                    $('#operationalCount').text(data.operational);
+
+                    // Show stats
+                    $('#ncStats, #statusStats, #typesStats').show();
+
+                    // Initialize Non-Conformities Donut Chart
+                    var ncOptions = {
+                        series: [data.major, data.minor],
+                        chart: {
+                            type: 'donut',
+                            height: 200
+                        },
+                        labels: ['@L("Major")', '@L("Minor")'],
+                        colors: ['#dc3545', '#ffc107'],
+                        legend: {
+                            position: 'bottom'
+                        },
+                        dataLabels: {
+                            enabled: true,
+                            formatter: function(val, opts) {
+                                return opts.w.config.series[opts.seriesIndex];
+                            }
+                        }
+                    };
+                    $('#ncChart').empty();
+                    var ncChart = new ApexCharts(document.querySelector("#ncChart"), ncOptions);
+                    ncChart.render();
+
+                    // Initialize Audit Status Pie Chart
+                    var statusOptions = {
+                        series: [data.active, data.completed],
+                        chart: {
+                            type: 'pie',
+                            height: 200
+                        },
+                        labels: ['@L("ActiveAudit")', '@L("CompletedAudit")'],
+                        colors: ['#007bff', '#28a745'],
+                        legend: {
+                            position: 'bottom'
+                        },
+                        dataLabels: {
+                            enabled: true,
+                            formatter: function(val, opts) {
+                                return opts.w.config.series[opts.seriesIndex];
+                            }
+                        }
+                    };
+                    $('#statusChart').empty();
+                    var statusChart = new ApexCharts(document.querySelector("#statusChart"), statusOptions);
+                    statusChart.render();
+
+                    // Initialize Audit Types Bar Chart
+                    var typesOptions = {
+                        series: [{
+                            name: '@L("AuditCount")',
+                            data: [data.financial, data.operational]
+                        }],
+                        chart: {
+                            type: 'bar',
+                            height: 200,
+                            toolbar: {
+                                show: false
+                            }
+                        },
+                        plotOptions: {
+                            bar: {
+                                horizontal: false,
+                                columnWidth: '55%',
+                                borderRadius: 4
+                            }
+                        },
+                        dataLabels: {
+                            enabled: true
+                        },
+                        xaxis: {
+                            categories: ['@L("FinancialAudit")', '@L("OperationalAudit")']
+                        },
+                        colors: ['#17a2b8'],
+                        yaxis: {
+                            title: {
+                                text: '@L("Count")'
+                            }
+                        }
+                    };
+                    $('#typesChart').empty();
+                    var typesChart = new ApexCharts(document.querySelector("#typesChart"), typesOptions);
+                    typesChart.render();
+
+                } else {
+                    abp.notify.error('Failed to load dashboard statistics');
+                    console.error('Dashboard stats error:', response.message);
+                }
+            },
+            error: function(xhr, status, error) {
+                abp.notify.error('Failed to load dashboard statistics');
+                console.error('AJAX error:', error);
+                $('#ncChart, #statusChart, #typesChart').html('<p class="text-danger">Failed to load data</p>');
+            }
+        });
+    });
+</script>
+}
+else
+{
+
+    <div class="row">
+        <div class="col-lg-12">
+
+            <ul id="demo_panel-tabs" class="nav nav-tabs nav-tabs-clean" role="tablist">
+                <li class="nav-item">
+                    <a class="nav-link active" data-toggle="tab" href="#tab_default-1" role="tab" aria-selected="true">@L("ByAuditType")</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-toggle="tab" href="#tab_default-2" role="tab" aria-selected="false">@L("ByDepartment")</a>
+                </li>
+            </ul>
+            <div class="tab-content py-3">
+                <div class="tab-pane fade active show" id="tab_default-1" role="tabpanel">
+                    <div class="row">
+                        <div class="col-lg-8">
+                            <div id="panel-6" class="" role="widget">
+
+                                <div class="card">
+                                    <div class="card-body row row-bordered g-0">
+                                        <div class="col-md-12">
+                                            <div id="chart">
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+                               
+                               
+
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div id="panel-5" class="" role="widget">
+                                <div class="panel-hdr" role="heading">
+                                    <h2 class="ui-sortable-handle">@L("ActiveAuditor")</h2>
+                                </div>
+
+
+                                <div class="card mb-g">
+                                    <div class="row row-grid no-gutters">
+                                        @foreach (var itm in Team)
+                                        {
+                                            var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + @itm.Id + "&profilePictureId=" + @itm.ProfilePictureId;
+
+                                            <div class="col-4">
+                                                <a href="javascript:void(0);" class="text-center p-3 d-flex flex-column hover-highlight">
+                                                    <span class="profile-image rounded-circle d-block m-auto" style="background-image: url('@profilePicture'); background-size: cover;"></span>
+                                                    <span class="d-block text-truncate text-muted fs-xs mt-1">@itm.FullName</span>
+                                                </a>
+                                            </div>
+                                        }
+
+
+                                        @*<div class="col-4">
+                                                <a href="javascript:void(0);" class="text-center p-3 d-flex flex-column hover-highlight">
+                                                    <span class="profile-image rounded-circle d-block m-auto" style="background-image:url('img/demo/avatars/avatar-b.png'); background-size: cover;"></span>
+                                                    <span class="d-block text-truncate text-muted fs-xs mt-1">Oliver Kopyov</span>
+                                                </a>
+                                            </div>*@
+
+                                        @*<div class="col-12">
+                                                <div class="p-3 text-center">
+                                                    <a href="javascript:void(0);" class="btn-link font-weight-bold">View all</a>
+                                                </div>
+                                            </div>*@
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+            
+
+                </div>
+                <div class="tab-pane fade" id="tab_default-2" role="tabpanel">
+                    <div class="row">
+                        <div class="col-lg-6 sortable-grid ui-sortable">
+                            <div id="panel-6" class="" role="widget">
+
+                                <div class="card">
+                                    <div class="card-body row row-bordered g-0">
+                                        <div class="col-md-12">
+                                            <div id="chart1">
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                        <div class="col-lg-6 sortable-grid ui-sortable">
+                            <div id="panel-5" class="" role="widget">
+
+                                @*<h2 class="ui-sortable-handle">@L("NoOfFindings")</h2>*@
+
+
+                                <div class="card">
+                                    <div class="card-body row row-bordered g-0">
+                                        <div class="col-md-12">
+                                            <div id="chart2">
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script type="text/javascript">
+      
+           var options = {
+          series:@Html.Raw(AuditData),
+          chart: {
+          type: 'bar',
+          height: 350,
+                toolbar: {
+                    show: true
+                },
+                zoom: {
+                    enabled: true
+                }
+        },
+        plotOptions: {
+          bar: {
+            horizontal: false,
+            columnWidth: '55%',
+            endingShape: 'rounded'
+          },
+        },
+        dataLabels: {
+          enabled: true
+        },
+        stroke: {
+          show: true,
+          width: 2,
+          colors: ['transparent']
+        },
+        xaxis: {
+          categories:@Html.Raw(CategoryData) ,
+        },
+        yaxis: {
+          title: {
+            text: 'Count'
+          }
+        },
+        fill: {
+          opacity: 1
+        },
+
+        tooltip: {
+          y: {
+            //formatter: function (val) {
+            //  return "$ " + val + " thousands"
+            //}
+          }
+        }
+        };
+
+        var chart = new ApexCharts(document.querySelector("#chart"), options);
+        chart.render();
+        
+
+        var options1 = {
+          series:@Html.Raw(ClassificationData),
+          chart: {
+          type: 'bar',
+          height: 350,
+                toolbar: {
+                    show: true
+                },
+                zoom: {
+                    enabled: true
+                }
+        },
+        plotOptions: {
+          bar: {
+            horizontal: false,
+            columnWidth: '55%',
+            endingShape: 'rounded'
+
+          },
+        },
+        dataLabels: {
+          enabled: true
+        },
+        stroke: {
+          show: true,
+          width: 2,
+          colors: ['transparent']
+        },
+        xaxis: {
+          categories:@Html.Raw(ClassificationCategory) ,
+        },
+        yaxis: {
+          title: {
+            text: 'Count'
+          }
+        },
+        fill: {
+          opacity: 1
+        },
+
+        tooltip: {
+          y: {
+            //formatter: function (val) {
+            //  return "$ " + val + " thousands"
+            //}
+          }
+        }
+        };
+
+        var chart1 = new ApexCharts(document.querySelector("#chart1"), options1);
+        chart1.render();
+
+
+
+         var options2 = {
+          series:@Html.Raw(DepartmentData),
+          chart: {
+          type: 'line',
+          height: 350,
+                toolbar: {
+                    show: false
+                },
+                zoom: {
+                    enabled: true
+                }
+        },
+        markers: {
+          size: 1
+        },
+        dataLabels: {
+          enabled: true
+        },
+        stroke: {
+         curve: 'smooth'
+        },
+        xaxis: {
+          categories:@Html.Raw(DepartmentField) ,
+        },
+        yaxis: {
+          title: {
+            text: 'Count'
+          }
+        },
+        fill: {
+          opacity: 1
+        },
+
+        tooltip: {
+          y: {
+            //formatter: function (val) {
+            //  return "$ " + val + " thousands"
+            //}
+          }
+        }
+        };
+
+        var chart2 = new ApexCharts(document.querySelector("#chart2"), options2);
+        chart2.render();
+
+        $(window).resize(function () {
+            drawChart();
+
+            drawChart1();
+            drawChart2();
+        });
+        $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+
+                drawChart();
+
+                drawChart1();
+                drawChart2();
+
+        });
+    </script>
+}
+
+
+
+

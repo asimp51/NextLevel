@@ -70,6 +70,12 @@
             modalClass: 'GetPlanModal'
         });
 
+        //var _startCommunicationModal = new app.ModalManager({
+        //    viewUrl: abp.appPath + 'App/InternalAuditSchedules/StartCommunicationModal',
+        //    scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/InternalAuditSchedules/_StartCommunicationModal.js',
+        //    modalClass: 'StartCommunicationModal'
+        //});
+
         var _$internalAuditSchedulesTable = $('#InternalAuditSchedulesTable');
         var _internalAuditSchedulesService = abp.services.app.internalAuditSchedules;
 
@@ -1183,11 +1189,18 @@
 
         // Action Handlers
         function startCommunication(questionGuid) {
-            abp.modal.open({
-                viewUrl: abp.appPath + 'Audit/StartCommunicationModal?questionGuid=' + questionGuid,
-                modalClass: 'modal-lg'
-            }).done(function () {
-                refreshQuestion(questionGuid);
+            // Get the current checklist ID from the global variable set when loading ByAudit tab
+            var checklistId = window.byAuditCurrentChecklistId;
+
+            if (!checklistId) {
+                abp.message.error('Unable to start communication. Checklist ID not found.');
+                return;
+            }
+
+            // Open Start Communication Modal with proper parameters
+            _startCommunicationModal.open({
+                internalAuditPlanChecklistId: checklistId,
+                selectedQuestionGuids: questionGuid
             });
         }
 
@@ -2573,3 +2586,150 @@
         // END OF CODE
     });
 })();
+
+//$(document).ready(function () {
+//    debugger
+//    // Fetch dashboard stats via AJAX
+//    $.ajax({
+//        url: abp.appPath + 'App/InternalAuditSchedules/GetDashboardStats',
+//        type: 'GET',
+//        success: function (response) {
+//            if (response.success) {
+//                var data = response.result.data;
+
+//                // Update stat values
+//                $('#majorCount').text(data.major);
+//                $('#minorCount').text(data.minor);
+//                $('#activeCount').text(data.active);
+//                $('#completedCount').text(data.completed);
+//                $('#financialCount').text(data.financial);
+//                $('#operationalCount').text(data.operational);
+
+//                // Show stats
+//                $('#ncStats, #statusStats, #typesStats').show();
+
+//                // Initialize Non-Conformities Donut Chart
+//                var ncOptions = {
+//                    series: [data.major, data.minor],
+//                    chart: {
+//                        type: 'donut',
+//                        height: 160
+//                    },
+//                    labels: ['Major', 'Minor'],
+//                    colors: ['#dc3545', '#ffc107'],
+//                    legend: {
+//                        show: false
+//                    },
+//                    dataLabels: {
+//                        enabled: false
+//                    },
+//                    plotOptions: {
+//                        pie: {
+//                            donut: {
+//                                size: '65%'
+//                            }
+//                        }
+//                    },
+//                    tooltip: {
+//                        y: {
+//                            formatter: function (val) {
+//                                return val + ' NCs';
+//                            }
+//                        }
+//                    }
+//                };
+//                $('#ncChart').empty();
+//                var ncChart = new ApexCharts(document.querySelector("#ncChart"), ncOptions);
+//                ncChart.render();
+
+//                // Initialize Audit Status Pie Chart
+//                var statusOptions = {
+//                    series: [data.active, data.completed],
+//                    chart: {
+//                        type: 'pie',
+//                        height: 160
+//                    },
+//                    labels: ['Active', 'Completed'],
+//                    colors: ['#007bff', '#28a745'],
+//                    legend: {
+//                        show: false
+//                    },
+//                    dataLabels: {
+//                        enabled: false
+//                    },
+//                    tooltip: {
+//                        y: {
+//                            formatter: function (val) {
+//                                return val + ' Audits';
+//                            }
+//                        }
+//                    }
+//                };
+//                $('#statusChart').empty();
+//                var statusChart = new ApexCharts(document.querySelector("#statusChart"), statusOptions);
+//                statusChart.render();
+
+//                // Initialize Audit Types Bar Chart
+//                var typesOptions = {
+//                    series: [{
+//                        name: 'Count',
+//                        data: [data.financial, data.operational]
+//                    }],
+//                    chart: {
+//                        type: 'bar',
+//                        height: 160,
+//                        toolbar: {
+//                            show: false
+//                        }
+//                    },
+//                    plotOptions: {
+//                        bar: {
+//                            horizontal: false,
+//                            columnWidth: '50%',
+//                            borderRadius: 4
+//                        }
+//                    },
+//                    dataLabels: {
+//                        enabled: true,
+//                        style: {
+//                            fontSize: '12px',
+//                            colors: ['#fff']
+//                        }
+//                    },
+//                    xaxis: {
+//                        categories: ['Financial', 'Operational'],
+//                        labels: {
+//                            show: false
+//                        }
+//                    },
+//                    colors: ['#17a2b8'],
+//                    yaxis: {
+//                        show: false
+//                    },
+//                    grid: {
+//                        show: false
+//                    },
+//                    tooltip: {
+//                        y: {
+//                            formatter: function (val) {
+//                                return val + ' Audits';
+//                            }
+//                        }
+//                    }
+//                };
+//                $('#typesChart').empty();
+//                var typesChart = new ApexCharts(document.querySelector("#typesChart"), typesOptions);
+//                typesChart.render();
+
+//            } else {
+//                abp.notify.error('Failed to load dashboard statistics');
+//                console.error('Dashboard stats error:', response.message);
+//            }
+//        },
+//        error: function (xhr, status, error) {
+//            abp.notify.error('Failed to load dashboard statistics');
+//            console.error('AJAX error:', error);
+//            $('#ncChart, #statusChart, #typesChart').html('<p class="text-danger">Failed to load data</p>');
+//        }
+//    });
+//});

@@ -1,0 +1,277 @@
+﻿@using GRC.Authorization
+@using GRC.InternalAudit.Dtos
+@using GRC.Web.Areas.App.Startup
+@using Abp.Application.Services.Dto
+@using GRC.Status
+@using GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.ByAudit
+@using GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats
+
+@model PagedResultDto<GetInternalAuditScheduleForViewDto>
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.InternalAuditSchedules;
+    bool Auditor = ViewBag.Auditor == false ? false : ViewBag.Auditor;
+}
+@section Scripts
+{
+       <script src="https://cdn.syncfusion.com/ej2/21.1.35/dist/ej2.min.js"></script>
+
+    <script abp-src="/view-resources/Areas/App/Views/InternalAuditSchedules/Index.js" asp-append-version="true"></script>
+
+}
+
+@section Styles
+{
+        <link rel="stylesheet" href="https://cdn.syncfusion.com/ej2/21.1.35/material.css" />
+
+    <link rel="stylesheet" href="~/SmartAdmin1/css/notifications/sweetalert2/sweetalert2.bundle.css" asp-append-version="true" />
+    <style>
+        /* Badge2 class with larger font size and round border */
+        .badge2 {
+            white-space: nowrap;
+            font-size: 100% !important;
+            padding: 0.3em 0.5em;
+            border-radius: 50rem !important;
+        }
+        td.details-control {
+            background: url('https://raw.githubusercontent.com/DataTables/DataTables/1.10.7/examples/resources/details_open.png') no-repeat center center;
+            cursor: pointer;
+        }
+
+        tr.shown td.details-control {
+            background: url('https://raw.githubusercontent.com/DataTables/DataTables/1.10.7/examples/resources/details_close.png') no-repeat center center;
+        }
+    </style>
+}
+
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fal fa-calendar"></i>@L("AuditDashboard") @*<span class="fw-300">@L("ItStartsWithUs")</span>*@
+    </h1>
+    @if (IsGranted(AppPermissions.Pages_InternalAuditSchedules_Create))
+    {
+        <a href="\App\InternalAuditSchedules\CreateOrEdit" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fal fa-pen"></i> @L("CreateNewInternalAuditSchedule")</a>
+
+    }
+
+</div>
+@* @await Component.InvokeAsync(typeof(AuditStatsViewComponent), new { IsFavorite = true })
+ *@
+<style>
+    .dashboard-card {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        padding: 20px;
+        margin-bottom: 20px;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+        .dashboard-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+    .dashboard-card-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 15px;
+        border-bottom: 2px solid #f0f0f0;
+        padding-bottom: 10px;
+    }
+
+    .chart-wrapper {
+        min-height: 200px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .loading-spinner {
+        text-align: center;
+        color: #6c757d;
+    }
+
+        .loading-spinner i {
+            font-size: 24px;
+            animation: spin 1s linear infinite;
+        }
+
+    @@keyframes spin {
+        0% {
+            transform: rotate(0deg);
+        }
+
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+    .stat-value {
+        font-size: 28px;
+        font-weight: 700;
+        color: #212529;
+        text-align: center;
+    }
+
+    .stat-label {
+        font-size: 12px;
+        color: #6c757d;
+        text-align: center;
+        margin-top: 5px;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+        margin-top: 15px;
+    }
+</style>
+
+<div class="row" id="dashboardStatsContainer">
+    <!-- Non-Conformities Card -->
+    <div class="col-lg-4 col-md-6">
+        <div class="dashboard-card">
+            <div class="dashboard-card-title">Non-Conformities</div>
+            <div class="dashboard-card-content">
+                <div class="chart-wrapper">
+                    <div id="ncChart" class="loading-spinner">
+                        <i class="fas fa-spinner"></i>
+                    </div>
+                </div>
+                <div class="stats-side" id="ncStats" style="display: none;">
+                    <div class="stat-box">
+                        <div class="stat-value" id="majorCount">0</div>
+                        <div class="stat-label">MAJOR NCs</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" id="minorCount">0</div>
+                        <div class="stat-label">MINOR NCs</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Audit Status Card -->
+    <div class="col-lg-4 col-md-6">
+        <div class="dashboard-card">
+            <div class="dashboard-card-title">Audit Status</div>
+            <div class="dashboard-card-content">
+                <div class="chart-wrapper">
+                    <div id="statusChart" class="loading-spinner">
+                        <i class="fas fa-spinner"></i>
+                    </div>
+                </div>
+                <div class="stats-side" id="statusStats" style="display: none;">
+                    <div class="stat-box">
+                        <div class="stat-value" id="activeCount">0</div>
+                        <div class="stat-label">ACTIVE AUDIT</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" id="completedCount">0</div>
+                        <div class="stat-label">COMPLETED AUDIT</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Audit Types Card -->
+    <div class="col-lg-4 col-md-6">
+        <div class="dashboard-card">
+            <div class="dashboard-card-title">Audit Types</div>
+            <div class="dashboard-card-content">
+                <div class="chart-wrapper">
+                    <div id="typesChart" class="loading-spinner">
+                        <i class="fas fa-spinner"></i>
+                    </div>
+                </div>
+                <div class="stats-side" id="typesStats" style="display: none;">
+                    <div class="stat-box">
+                        <div class="stat-value" id="financialCount">0</div>
+                        <div class="stat-label">FINANCIAL AUDIT</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" id="operationalCount">0</div>
+                        <div class="stat-label">OPERATIONAL AUDIT</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+<input type="hidden" id="clType" />
+
+<div class="row">
+    <div class="col-lg-12">
+
+        <div class="panel-content">
+
+            <div class="px-3 pt-3 pb-0 rounded">
+                <ul class="nav nav-pills" role="tablist">
+                    <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#js_pill_border_icon-1"><i class="fal fa-calendar mr-1"></i>@L("InternalAuditSchedules")</a></li>
+                    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-2"><i class="fal fa-chart-area mr-1"></i>@L("AuditStats")</a></li>
+                    @*<li class="nav-item"><a class="nav-link" data-toggle="tab" href="#js_pill_border_icon-3"><i class="fal fa-clock mr-1"></i>Time</a></li>*@
+                </ul>
+                <div class="tab-content">
+                    <div class="tab-pane fade active show" id="js_pill_border_icon-1" role="tabpanel">
+                        <div id="panel-1">
+
+
+                            @*<div class="panel-hdr">
+                                    <h2>
+                                        @L("InternalAuditSchedules")
+                                    </h2>
+                                    <div class="panel-toolbar">
+
+                                    </div>
+                                </div>*@
+                            <div class="panel-container show">
+                                <div class="panel-content">
+                                    <table id="InternalAuditSchedulesTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl">
+                                        <thead>
+                                            <tr>
+                                                <th width="20px"></th>
+
+                                                <th>@L("AuditTypeId")</th>
+
+                                                <th>@L("Date")</th>
+                                                <th>@L("Departments")</th>
+
+                                                <th>@L("LTAuditCriterias")</th>
+                                                <th>@L("Status")</th>
+                                                @*<th>@L("CompliantMeter")</th>*@
+
+                                                <th>@L("Actions")</th>
+
+                                                @*<th>@L("OrganizationName")</th>*@
+                                                @*<th>@L("SupplierId")</th>*@
+                                            </tr>
+                                        </thead>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="js_pill_border_icon-2" role="tabpanel">
+
+
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
