@@ -23,5 +23,37 @@ namespace GRC.Chat
         Task SendAllUnreadMessagesOfUserReadToClients(IReadOnlyList<IOnlineClient> clients, UserIdentifier user);
 
         Task SendReadStateChangeToClients(IReadOnlyList<IOnlineClient> onlineFriendClients, UserIdentifier user);
+
+        /// <summary>
+        /// Send audit communication message to clients for real-time updates
+        /// </summary>
+        Task SendAuditCommunication(IReadOnlyList<IOnlineClient> clients, AuditCommunicationMessageDto message);
+    }
+
+    /// <summary>
+    /// DTO for real-time audit communication messages
+    /// </summary>
+    public class AuditCommunicationMessageDto
+    {
+        public int InternalAuditPlanChecklistId { get; set; }
+        public string QuestionGuid { get; set; }
+        public string ChatGuid { get; set; }
+        public string Message { get; set; }
+        public long SenderId { get; set; }
+        public string SenderName { get; set; }
+        public string SenderRole { get; set; } // "Auditor" or "Auditee"
+        public string TimeAgo { get; set; }
+        public System.DateTime SentDate { get; set; }
+        public List<AuditCommunicationAttachmentDto> Attachments { get; set; }
+    }
+
+    /// <summary>
+    /// DTO for audit communication attachments
+    /// </summary>
+    public class AuditCommunicationAttachmentDto
+    {
+        public string FileGuid { get; set; }
+        public string FileName { get; set; }
+        public string FileIcon { get; set; }
     }
 }

@@ -139,6 +139,11 @@ var app = app || {};
             abp.event.trigger('app.chat.updateApprovalcount', message);
         });
 
+        // Audit Communication - Real-time updates for audit conversation timeline
+        connection.on('getAuditCommunication', function (message) {
+            abp.event.trigger('app.audit.communicationReceived', message);
+        });
+
         connection.on('getAllFriends', function (friends) {
             abp.event.trigger('abp.chat.friendListChanged', friends);
         });

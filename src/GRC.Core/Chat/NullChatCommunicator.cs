@@ -50,5 +50,10 @@ namespace GRC.Chat
         {
             await Task.CompletedTask;
         }
+
+        public async Task SendAuditCommunication(IReadOnlyList<IOnlineClient> clients, AuditCommunicationMessageDto message)
+        {
+            await Task.CompletedTask;
+        }
     }
 }

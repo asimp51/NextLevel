@@ -15,15 +15,34 @@ namespace GRC.InternalAudit.Dtos
     /// </summary>
     public class ConversationTimelineOutput
     {
+        public int InternalAuditPlanChecklistId { get; set; }
         public List<DepartmentConversationDto> Departments { get; set; }
         public QuestionConversationDetailDto ActiveQuestion { get; set; }
         public int TotalQuestions { get; set; }
         public int TotalConversations { get; set; }
 
+        /// <summary>
+        /// List of users available for @mentions (auditors and auditees)
+        /// </summary>
+        public List<MentionUserDto> MentionableUsers { get; set; }
+
         public ConversationTimelineOutput()
         {
             Departments = new List<DepartmentConversationDto>();
+            MentionableUsers = new List<MentionUserDto>();
         }
+    }
+
+    /// <summary>
+    /// User information for @mention functionality
+    /// </summary>
+    public class MentionUserDto
+    {
+        public long UserId { get; set; }
+        public string FullName { get; set; }
+        public string Role { get; set; } // "Auditor" or "Auditee"
+        public string Department { get; set; }
+        public string ProfilePictureUrl { get; set; }
     }
 
     public class DepartmentConversationDto

@@ -165,6 +165,28 @@ namespace GRC.Web.Chat.SignalR
             }
         }
 
+        public async Task SendAuditCommunication(IReadOnlyList<IOnlineClient> clients, AuditCommunicationMessageDto message)
+        {
+            foreach (var client in clients)
+            {
+                var signalRClient = GetSignalRClientOrNull(client);
+                if (signalRClient == null)
+                {
+                    continue;
+                }
+
+                try
+                {
+                    await signalRClient.SendAsync("getAuditCommunication", message);
+                }
+                catch (Exception ex)
+                {
+                    Logger.Warn("Could not send audit communication to client: " + client.ConnectionId);
+                    Logger.Warn(ex.ToString(), ex);
+                }
+            }
+        }
+
         private IClientProxy GetSignalRClientOrNull(IOnlineClient client)
         {
             var signalRClient = _chatHub.Clients.Client(client.ConnectionId);

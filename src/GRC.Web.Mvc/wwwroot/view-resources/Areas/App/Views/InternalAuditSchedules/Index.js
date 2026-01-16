@@ -1434,6 +1434,16 @@
             var $checklistPanel = $('#tab_direction-3 .checklist-panel');
             var $conversationPanel = $('#tab_direction-3 .conversation-panel');
 
+            // Store the checklist ID globally for use in replies and SignalR
+            if (data.internalAuditPlanChecklistId) {
+                window.byAuditCurrentChecklistId = data.internalAuditPlanChecklistId;
+            }
+
+            // Store mentionable users for @mention functionality
+            if (data.mentionableUsers && data.mentionableUsers.length > 0) {
+                mentionableUsers = data.mentionableUsers;
+            }
+
             // Check if there's any data
             if (!data.departments || data.departments.length === 0) {
                 $checklistPanel.html('<div class="text-center" style="padding: 40px; color: #999;"><i class="fas fa-inbox fa-3x" style="opacity: 0.3;"></i><p style="margin-top: 10px;">No conversations started</p></div>');
@@ -1558,12 +1568,15 @@
                 // Add fixed reply box at bottom (always visible for both auditor and auditee)
                 conversationHtml += '<div class="conversation-reply-section">';
                 conversationHtml += '  <div class="selected-files-preview" id="selectedFilesPreview" style="display:none;"></div>';
-                conversationHtml += '  <div class="reply-input-wrapper">';
+                conversationHtml += '  <div class="reply-input-wrapper" style="position: relative;">';
+                conversationHtml += '    <input type="hidden" id="mentionedUserId" value="" />';
                 conversationHtml += '    <textarea class="form-control reply-textarea" ';
                 conversationHtml += '             id="replyMessageBox" ';
-                conversationHtml += '             placeholder="Type your reply here..." ';
+                conversationHtml += '             placeholder="Type your reply here... Use @ to mention a user" ';
                 conversationHtml += '             rows="3" ';
                 conversationHtml += '             data-question-guid="' + data.activeQuestion.questionGuid + '"></textarea>';
+                conversationHtml += '    <div id="mentionDropdown" class="mention-dropdown" style="display: none; position: absolute; bottom: 100%; left: 0; right: 0; max-height: 200px; overflow-y: auto; background: white; border: 1px solid #ced4da; border-radius: 4px; box-shadow: 0 -4px 8px rgba(0,0,0,0.1); z-index: 1000;"></div>';
+                conversationHtml += '    <div id="mentionedUserBadge" style="display: none; margin-bottom: 8px; padding: 5px 10px; background: #e7f3ff; border-radius: 4px; font-size: 0.85rem;"></div>';
                 conversationHtml += '    <div class="reply-actions-bar">';
                 conversationHtml += '      <input type="file" id="replyFilesInput" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" style="display:none;" />';
                 conversationHtml += '      <button type="button" class="btn btn-sm btn-secondary" onclick="$(\'#replyFilesInput\').click()">';
@@ -1665,6 +1678,96 @@
                 }
             });
 
+            // ============================================
+            // @ Mention Functionality
+            // ============================================
+            var mentionSearchText = '';
+            var isMentioning = false;
+
+            // Handle @ detection in textarea
+            $('#replyMessageBox').off('input.mention').on('input.mention', function () {
+                var text = $(this).val();
+                var cursorPos = this.selectionStart;
+                var textBeforeCursor = text.substring(0, cursorPos);
+
+                // Check if there's an @ symbol with text after it
+                var atIndex = textBeforeCursor.lastIndexOf('@');
+                if (atIndex !== -1) {
+                    // Check if @ is at start or preceded by space
+                    if (atIndex === 0 || textBeforeCursor[atIndex - 1] === ' ' || textBeforeCursor[atIndex - 1] === '\n') {
+                        var searchText = textBeforeCursor.substring(atIndex + 1);
+                        // Only show dropdown if search text doesn't contain space (user is still typing the mention)
+                        if (!searchText.includes(' ')) {
+                            isMentioning = true;
+                            mentionSearchText = searchText.toLowerCase();
+                            showMentionDropdown(mentionSearchText);
+                            return;
+                        }
+                    }
+                }
+
+                // Hide dropdown if not mentioning
+                isMentioning = false;
+                $('#mentionDropdown').hide();
+            });
+
+            // Handle keyboard navigation in mention dropdown
+            $('#replyMessageBox').off('keydown.mention').on('keydown.mention', function (e) {
+                if (!isMentioning || !$('#mentionDropdown').is(':visible')) return;
+
+                var $dropdown = $('#mentionDropdown');
+                var $items = $dropdown.find('.mention-item');
+                var $selected = $dropdown.find('.mention-item.selected');
+
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    if ($selected.length === 0) {
+                        $items.first().addClass('selected');
+                    } else {
+                        $selected.removeClass('selected');
+                        var $next = $selected.next('.mention-item');
+                        if ($next.length) {
+                            $next.addClass('selected');
+                        } else {
+                            $items.first().addClass('selected');
+                        }
+                    }
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    if ($selected.length === 0) {
+                        $items.last().addClass('selected');
+                    } else {
+                        $selected.removeClass('selected');
+                        var $prev = $selected.prev('.mention-item');
+                        if ($prev.length) {
+                            $prev.addClass('selected');
+                        } else {
+                            $items.last().addClass('selected');
+                        }
+                    }
+                } else if (e.key === 'Enter' && $selected.length > 0) {
+                    e.preventDefault();
+                    selectMentionUser($selected);
+                } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    isMentioning = false;
+                    $dropdown.hide();
+                }
+            });
+
+            // Handle click on mention item
+            $(document).off('click', '.mention-item').on('click', '.mention-item', function () {
+                selectMentionUser($(this));
+            });
+
+            // Handle click outside to close dropdown
+            $(document).off('click.mentionDropdown').on('click.mentionDropdown', function (e) {
+                if (!$(e.target).closest('#mentionDropdown, #replyMessageBox').length) {
+                    $('#mentionDropdown').hide();
+                    isMentioning = false;
+                }
+            });
+
             // Handle Send Reply button click
             $('.send-reply-btn').off('click').on('click', function () {
                 var questionGuid = $(this).data('question-guid');
@@ -1685,6 +1788,117 @@
                 rejectEvidence(questionGuid, chatGuid);
             });
         }
+
+        // ============================================
+        // @ Mention Helper Functions
+        // ============================================
+
+        // Show mention dropdown with filtered users
+        function showMentionDropdown(searchText) {
+            var $dropdown = $('#mentionDropdown');
+
+            if (mentionableUsers.length === 0) {
+                $dropdown.html('<div style="padding: 10px; color: #999; text-align: center;">No users available</div>').show();
+                return;
+            }
+
+            // Filter users based on search text
+            var filteredUsers = mentionableUsers.filter(function (user) {
+                return user.fullName.toLowerCase().includes(searchText) ||
+                    (user.department && user.department.toLowerCase().includes(searchText)) ||
+                    user.role.toLowerCase().includes(searchText);
+            });
+
+            if (filteredUsers.length === 0) {
+                $dropdown.html('<div style="padding: 10px; color: #999; text-align: center;">No matching users</div>').show();
+                return;
+            }
+
+            // Build dropdown HTML
+            var dropdownHtml = '';
+            filteredUsers.forEach(function (user, index) {
+                var roleClass = user.role === 'Auditor' ? 'badge-primary' : 'badge-success';
+                var isFirst = index === 0 ? ' selected' : '';
+                dropdownHtml += '<div class="mention-item' + isFirst + '" data-user-id="' + user.userId + '" data-user-name="' + htmlEncode(user.fullName) + '">';
+                dropdownHtml += '  <div style="display: flex; align-items: center; padding: 8px 12px; cursor: pointer;">';
+                dropdownHtml += '    <i class="fas ' + (user.role === 'Auditor' ? 'fa-user-tie' : 'fa-user') + '" style="margin-right: 10px; color: ' + (user.role === 'Auditor' ? '#007bff' : '#28a745') + ';"></i>';
+                dropdownHtml += '    <div style="flex: 1;">';
+                dropdownHtml += '      <div style="font-weight: 500;">' + htmlEncode(user.fullName) + '</div>';
+                dropdownHtml += '      <div style="font-size: 0.8rem; color: #6c757d;">';
+                dropdownHtml += '        <span class="badge ' + roleClass + '" style="font-size: 0.7rem;">' + user.role + '</span>';
+                if (user.department) {
+                    dropdownHtml += ' · ' + htmlEncode(user.department);
+                }
+                dropdownHtml += '      </div>';
+                dropdownHtml += '    </div>';
+                dropdownHtml += '  </div>';
+                dropdownHtml += '</div>';
+            });
+
+            $dropdown.html(dropdownHtml).show();
+
+            // Add hover effect
+            $dropdown.find('.mention-item').off('mouseenter').on('mouseenter', function () {
+                $dropdown.find('.mention-item').removeClass('selected');
+                $(this).addClass('selected');
+            });
+        }
+
+        // Select a user from mention dropdown
+        function selectMentionUser($item) {
+            var userId = $item.data('user-id');
+            var userName = $item.data('user-name');
+
+            // Store selected user ID
+            $('#mentionedUserId').val(userId);
+
+            // Replace @searchText with @username in textarea
+            var $textarea = $('#replyMessageBox');
+            var text = $textarea.val();
+            var cursorPos = $textarea[0].selectionStart;
+            var textBeforeCursor = text.substring(0, cursorPos);
+            var textAfterCursor = text.substring(cursorPos);
+
+            // Find the @ position
+            var atIndex = textBeforeCursor.lastIndexOf('@');
+            if (atIndex !== -1) {
+                var newTextBeforeCursor = textBeforeCursor.substring(0, atIndex) + '@' + userName + ' ';
+                var newText = newTextBeforeCursor + textAfterCursor;
+                $textarea.val(newText);
+
+                // Set cursor position after the inserted name
+                var newCursorPos = newTextBeforeCursor.length;
+                $textarea[0].setSelectionRange(newCursorPos, newCursorPos);
+            }
+
+            // Show badge with mentioned user
+            $('#mentionedUserBadge').html(
+                '<i class="fas fa-at" style="margin-right: 5px;"></i>' +
+                'Sending to: <strong>' + htmlEncode(userName) + '</strong>' +
+                ' <button type="button" class="btn btn-sm btn-link p-0 ml-2" onclick="clearMention()" style="color: #dc3545;">' +
+                '<i class="fas fa-times"></i></button>'
+            ).show();
+
+            // Hide dropdown
+            $('#mentionDropdown').hide();
+
+            // Focus back on textarea
+            $textarea.focus();
+        }
+
+        // Clear the mentioned user
+        window.clearMention = function () {
+            $('#mentionedUserId').val('');
+            $('#mentionedUserBadge').hide();
+
+            // Remove @username from textarea
+            var $textarea = $('#replyMessageBox');
+            var text = $textarea.val();
+            // Remove @username pattern (name followed by space)
+            var cleanedText = text.replace(/@[\w\s]+\s?/, '');
+            $textarea.val(cleanedText);
+            $textarea.focus();
+        };
 
         // Resolve question with Approve/Reject decision
         window.resolveQuestion = function (questionGuid, resolution, chatGuid) {
@@ -1839,6 +2053,7 @@
         function sendInlineReply(questionGuid) {
             var message = $('#replyMessageBox').val().trim();
             var files = $('#replyFilesInput')[0].files;
+            var mentionedUserId = $('#mentionedUserId').val();
 
             // Validate input
             if (!message && (!files || files.length === 0)) {
@@ -1851,6 +2066,11 @@
             formData.append('InternalAuditPlanChecklistId', window.byAuditCurrentChecklistId);
             formData.append('QuestionGuid', questionGuid);
             formData.append('Message', message);
+
+            // Add mentioned user ID if present (for targeted messages)
+            if (mentionedUserId) {
+                formData.append('ReceiverId', mentionedUserId);
+            }
 
             // Add files if any
             if (files && files.length > 0) {
@@ -1876,6 +2096,10 @@
                     $('#replyMessageBox').val('');
                     $('#replyFilesInput').val('');
                     $('#selectedFilesPreview').empty().hide();
+
+                    // Clear mention badge and hidden field
+                    $('#mentionedUserId').val('');
+                    $('#mentionedUserBadge').hide();
 
                     // Refresh conversation to show new message
                     loadConversationTimeline(questionGuid);
@@ -2020,40 +2244,106 @@
             return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
         }
 
-        // Auto-refresh conversation timeline
-        var conversationAutoRefreshInterval = null;
+        // ============================================
+        // SignalR Real-time Audit Communication
+        // ============================================
 
-        function startConversationAutoRefresh(questionGuid) {
-            // Clear any existing interval
-            stopConversationAutoRefresh();
+        // Track current active question for SignalR updates
+        var currentActiveQuestionGuid = null;
+        var currentChecklistId = null;
+        var mentionableUsers = []; // Users available for @mention
 
-            // Set up auto-refresh every 10 seconds
-            conversationAutoRefreshInterval = setInterval(function () {
-                // Only refresh if the tab is still active
-                if ($('#tab_direction-3').hasClass('active')) {
-                    loadConversationTimeline(questionGuid, true); // true = silent refresh (no loading indicator)
-                } else {
-                    stopConversationAutoRefresh();
-                }
-            }, 10000); // 10 seconds
-        }
+        // Function to render a single message and append to thread
+        function appendMessageToThread(message) {
+            var isAuditor = message.senderRole === 'Auditor';
+            var messageClass = isAuditor ? 'auditor-message' : 'auditee-message';
+            var senderClass = isAuditor ? 'auditor-sender' : 'auditee-sender';
+            var iconClass = isAuditor ? 'fa-user-tie' : 'fa-user';
 
-        function stopConversationAutoRefresh() {
-            if (conversationAutoRefreshInterval) {
-                clearInterval(conversationAutoRefreshInterval);
-                conversationAutoRefreshInterval = null;
+            var messageHtml = '<div class="message ' + messageClass + '">';
+            messageHtml += '  <div class="message-header">';
+            messageHtml += '    <div class="message-sender ' + senderClass + '">';
+            messageHtml += '      <i class="fas ' + iconClass + '"></i> ';
+            messageHtml += '      ' + message.senderRole + ' (' + htmlEncode(message.senderName) + ')';
+            messageHtml += '    </div>';
+            messageHtml += '    <div class="message-time">' + message.timeAgo + '</div>';
+            messageHtml += '  </div>';
+            messageHtml += '  <div class="message-content">';
+            messageHtml += '    <p>' + htmlEncode(message.message) + '</p>';
+
+            // Show attachments if any
+            if (message.attachments && message.attachments.length > 0) {
+                messageHtml += '<div class="message-attachments" style="margin-top: 10px;">';
+                $.each(message.attachments, function (j, att) {
+                    messageHtml += '<div class="evidence-attachment">';
+                    messageHtml += '  <i class="fas ' + att.fileIcon + '"></i> ' + htmlEncode(att.fileName);
+                    messageHtml += '</div>';
+                });
+                messageHtml += '</div>';
             }
+
+            messageHtml += '  </div>';
+            messageHtml += '</div>';
+
+            return messageHtml;
         }
 
-        // Modify loadConversationTimeline to support auto-refresh
+        // SignalR Event Handler for real-time audit communication
+        abp.event.on('app.audit.communicationReceived', function (message) {
+            console.log('SignalR: Audit communication received', message);
+
+            // Check if this message is for the currently active question
+            if (currentActiveQuestionGuid && message.questionGuid === currentActiveQuestionGuid) {
+                // Append the new message to the thread
+                var $thread = $('#tab_direction-3 .conversation-panel .thread');
+                if ($thread.length > 0) {
+                    var messageHtml = appendMessageToThread(message);
+                    $thread.append(messageHtml);
+
+                    // Scroll to the new message
+                    var $conversationPanel = $('#tab_direction-3 .conversation-panel');
+                    $conversationPanel.animate({
+                        scrollTop: $conversationPanel[0].scrollHeight
+                    }, 300);
+
+                    // Show notification
+                    abp.notify.info(message.senderName + ' sent a message', 'New Message');
+                }
+            } else if (message.internalAuditPlanChecklistId === currentChecklistId) {
+                // Message for a different question in the same checklist - show notification
+                abp.notify.info(message.senderName + ' sent a message for another question', 'New Message');
+
+                // Update the question list to show unread indicator (optional enhancement)
+                var $questionItem = $('#tab_direction-3 .question-item[data-question-guid="' + message.questionGuid + '"]');
+                if ($questionItem.length > 0 && !$questionItem.hasClass('active')) {
+                    $questionItem.addClass('has-new-message');
+                }
+            }
+        });
+
+        // Track when conversation is loaded
         var originalLoadConversationTimeline = loadConversationTimeline;
         loadConversationTimeline = function (questionGuid, silentRefresh) {
-            // Start auto-refresh when loading a conversation
-            startConversationAutoRefresh(questionGuid);
+            // Update current active question for SignalR
+            currentActiveQuestionGuid = questionGuid;
+            currentChecklistId = window.byAuditCurrentChecklistId;
+
+            // Remove new message indicator when viewing
+            var $questionItem = $('#tab_direction-3 .question-item[data-question-guid="' + questionGuid + '"]');
+            if ($questionItem.length > 0) {
+                $questionItem.removeClass('has-new-message');
+            }
 
             // Call original function
             return originalLoadConversationTimeline.apply(this, arguments);
         };
+
+        // Clear active question when leaving the tab
+        $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+            if ($(e.target).attr('href') !== '#tab_direction-3') {
+                currentActiveQuestionGuid = null;
+            }
+        });
 
         // ============================================
         // Tab 4: Compliance Matrix

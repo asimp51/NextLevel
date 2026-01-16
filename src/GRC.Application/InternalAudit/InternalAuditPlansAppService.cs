@@ -1,5 +1,6 @@
 ﻿
 
+using Abp;
 using Abp.Application.Services.Dto;
 using Abp.Authorization;
 using Abp.Authorization.Users;
@@ -10,9 +11,11 @@ using Abp.Linq.Extensions;
 using Abp.Net.Mail;
 using Abp.Notifications;
 using Abp.Organizations;
+using Abp.RealTime;
 using Abp.Runtime.Session;
 using Abp.Timing;
 using Abp.UI;
+using GRC.Chat;
 using DocumentFormat.OpenXml.Bibliography;
 using GRC.Authorization;
 using GRC.Authorization.Roles;
@@ -97,10 +100,14 @@ namespace GRC.InternalAudit
         private readonly IBlobMethods _blobMethods;
         private readonly IRepository<RiskActivity> _riskActivityRepository;
         private readonly IRepository<RiskHazard> _riskHazardRepository;
+        private readonly IChatCommunicator _chatCommunicator;
+        private readonly IOnlineClientManager _onlineClientManager;
 
-        public InternalAuditPlansAppService(IBlobMethods blobMethods, IRepository<ChecklistQuestionOrganizationProcess> checklistQuestionOrganizationProcessRepository,IRepository<ChecklistSubClause> checklistSubClauseRepository,IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository,IRepository<ChecklistQuestion> checklistQuestionRepository,IRepository<AuditQuestion> auditQuestionRepository,IBackgroundJobManager backgroundJobManager,IRepository<InternalAuditActivityAuditTeam> internalAuditActivityAuditTeamRepository,IRepository<InternalAuditActivityAuditor> internalAuditActivityAuditorRepository,IRepository<InternalAuditActivity> internalAuditActivityRepository,IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriasRepository,IRepository<LTAuditCriteria> ltAuditCriteriaRepository,IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository,IRepository<InternalAuditActivityDepartment> internalAuditActivityDepartmentRepository,IRepository<OrganizationUnit, long> organizationUnitRepository,IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IRepository<User, long> userRepository,IHostEnvironment env, TenantManager tenantManager, IEmailSender emailSender, UserManager userManager, IAppNotifier appNotifier, IUserEmailer userEmailer, IStoreProcedureRepository storeProcedureRepository,IRepository<InternalAuditSchedule> internalAuditScheduleRepository,IRepository<InternalAuditPlan> internalAuditPlanRepository , IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository, IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository, IRepository<ChecklistMaster> checklistMastersRepository, IRepository<ChecklistDetail> checklistDetailRepository, IRepository<OrganizationProcess> organizationProcessRepository, IRepository<GRC.BCM.BIProcess> biProcessRepository, IRepository<RiskActivity> riskActivityRepository, IRepository<RiskHazard> riskHazardRepository)
+        public InternalAuditPlansAppService(IBlobMethods blobMethods, IRepository<ChecklistQuestionOrganizationProcess> checklistQuestionOrganizationProcessRepository,IRepository<ChecklistSubClause> checklistSubClauseRepository,IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository,IRepository<ChecklistQuestion> checklistQuestionRepository,IRepository<AuditQuestion> auditQuestionRepository,IBackgroundJobManager backgroundJobManager,IRepository<InternalAuditActivityAuditTeam> internalAuditActivityAuditTeamRepository,IRepository<InternalAuditActivityAuditor> internalAuditActivityAuditorRepository,IRepository<InternalAuditActivity> internalAuditActivityRepository,IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriasRepository,IRepository<LTAuditCriteria> ltAuditCriteriaRepository,IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository,IRepository<InternalAuditActivityDepartment> internalAuditActivityDepartmentRepository,IRepository<OrganizationUnit, long> organizationUnitRepository,IRepository<Role> roleRepository,IRepository<UserRole, long> userRoleRepository,IRepository<User, long> userRepository,IHostEnvironment env, TenantManager tenantManager, IEmailSender emailSender, UserManager userManager, IAppNotifier appNotifier, IUserEmailer userEmailer, IStoreProcedureRepository storeProcedureRepository,IRepository<InternalAuditSchedule> internalAuditScheduleRepository,IRepository<InternalAuditPlan> internalAuditPlanRepository , IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository, IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository, IRepository<ChecklistMaster> checklistMastersRepository, IRepository<ChecklistDetail> checklistDetailRepository, IRepository<OrganizationProcess> organizationProcessRepository, IRepository<GRC.BCM.BIProcess> biProcessRepository, IRepository<RiskActivity> riskActivityRepository, IRepository<RiskHazard> riskHazardRepository, IChatCommunicator chatCommunicator, IOnlineClientManager onlineClientManager)
 		  {
             _blobMethods = blobMethods;
+            _chatCommunicator = chatCommunicator;
+            _onlineClientManager = onlineClientManager;
             _checklistQuestionOrganizationProcessRepository = checklistQuestionOrganizationProcessRepository;
             _checklistSubClauseRepository = checklistSubClauseRepository;
             _internalAuditPlanChecklistRepository = internalAuditPlanChecklistRepository;
@@ -4083,6 +4090,10 @@ namespace GRC.InternalAudit
             var isAuditee = await IsUserAuditee(input.AuditPlanId);
 
             var output = new ConversationTimelineOutput();
+            output.InternalAuditPlanChecklistId = checklist.Id;
+
+            // Load mentionable users (auditors and auditees)
+            output.MentionableUsers = await GetMentionableUsers(input.AuditPlanId, checklist.InternalAuditScheduleId);
 
             // ✅ REFACTORED: Use strongly-typed DTOs instead of dynamic
             if (input.ChecklistType == 1) // Clause-based
@@ -4381,8 +4392,8 @@ namespace GRC.InternalAudit
                         MessageClass = isAuditor ? "auditor-message" : "auditee-message",
                         SenderClass = isAuditor ? "auditor-sender" : "auditee-sender",
                         Message = comm.message?.ToString() ?? "",
-                        SentDate = comm.createdDate != null ? (DateTime)comm.createdDate : DateTime.Now,
-                        TimeAgo = FormatTimeAgo(comm.createdDate != null ? (DateTime)comm.createdDate : DateTime.Now),
+                        SentDate = comm.createdDate != null ? (DateTime)comm.createdDate : Clock.Now,
+                        TimeAgo = FormatTimeAgo(comm.createdDate != null ? (DateTime)comm.createdDate : Clock.Now),
                         Attachments = comm.files != null ? ((IEnumerable<dynamic>)comm.files).Select(f => new AttachmentDto
                         {
                             FileGuid = f.fileGuid?.ToString(),
@@ -5141,7 +5152,7 @@ namespace GRC.InternalAudit
                 {
                     var senderName = comm.SenderName ?? "Unknown";
                     var messageSenderIsAuditor = comm.SenderId.HasValue;
-                    var hasAttachments = comm.Attachments != null && comm.Attachments.Any();
+                    var hasAttachments = comm.Files != null && comm.Files.Any();
 
                     // Get recipient information
                     string recipientName = comm.ReceiverName;
@@ -5185,7 +5196,7 @@ namespace GRC.InternalAudit
                         Message = comm.Message ?? "",
                         SentDate = comm.SentDate,
                         TimeAgo = FormatTimeAgo(comm.SentDate),
-                        Attachments = comm.Attachments != null ? comm.Attachments.Select(f => new AttachmentDto
+                        Attachments = comm.Files != null ? comm.Files.Select(f => new AttachmentDto
                         {
                             FileGuid = f.FileGuid,
                             FileName = f.FileName,
@@ -5238,7 +5249,7 @@ namespace GRC.InternalAudit
                 {
                     var senderName = comm.SenderName ?? "Unknown";
                     var messageSenderIsAuditor = comm.SenderId.HasValue;
-                    var hasAttachments = comm.Attachments != null && comm.Attachments.Any();
+                    var hasAttachments = comm.Files != null && comm.Files.Any();
 
                     // Get recipient information
                     string recipientName = comm.ReceiverName;
@@ -5282,7 +5293,7 @@ namespace GRC.InternalAudit
                         Message = comm.Message ?? "",
                         SentDate = comm.SentDate,
                         TimeAgo = FormatTimeAgo(comm.SentDate),
-                        Attachments = comm.Attachments != null ? comm.Attachments.Select(f => new AttachmentDto
+                        Attachments = comm.Files != null ? comm.Files.Select(f => new AttachmentDto
                         {
                             FileGuid = f.FileGuid,
                             FileName = f.FileName,
@@ -5849,18 +5860,22 @@ namespace GRC.InternalAudit
 
         private string FormatTimeAgo(DateTime date)
         {
-            var diff = DateTime.Now - date;
+            // Use Clock.Now (UTC) to match the saved dates which use Clock.Now
+            var now = Clock.Now;
+            var diff = now - date;
 
+            if (diff.TotalMinutes < 1)
+                return "Just now";
             if (diff.TotalMinutes < 60)
                 return $"{(int)diff.TotalMinutes} minutes ago";
             if (diff.TotalHours < 24)
                 return $"{(int)diff.TotalHours} hours ago";
-            if (diff.TotalDays == 0)
-                return "Today, " + date.ToString("h:mm tt");
+            if (diff.TotalDays < 2)
+                return "Yesterday, " + date.ToString("h:mm tt");
             if (diff.TotalDays < 7)
-                return date.ToString("MMM dd, h:mm tt");
+                return date.ToString("dddd, h:mm tt"); // Day name like "Monday, 3:45 PM"
 
-            return date.ToString("MMM dd, yyyy");
+            return date.ToString("MMM dd, yyyy h:mm tt");
         }
 
         private string GetFileIcon(string fileName)
@@ -6047,14 +6062,207 @@ namespace GRC.InternalAudit
 
             await _internalAuditPlanChecklistRepository.UpdateAsync(planChecklist);
 
-            // Send notification if receiver specified
-            if (input.ReceiverId.HasValue)
-            {
-                // TODO: Send notification to receiver
-            }
+            // Broadcast via SignalR for real-time updates
+            await BroadcastAuditCommunication(input.InternalAuditPlanChecklistId, input.QuestionGuid, communication, planChecklist);
 
             return communication;
         }
+
+        /// <summary>
+        /// Broadcast audit communication via SignalR to relevant users
+        /// If ReceiverId is set, sends only to that user (targeted message)
+        /// Otherwise broadcasts to all auditors and auditees
+        /// </summary>
+        private async Task BroadcastAuditCommunication(int checklistId, string questionGuid, CommunicationDto communication, InternalAuditPlanChecklist planChecklist)
+        {
+            try
+            {
+                // Get the audit plan to find auditors and auditees
+                var plan = await _internalAuditPlanRepository.FirstOrDefaultAsync(p => p.InternalAuditScheduleId == planChecklist.InternalAuditScheduleId);
+                if (plan == null) return;
+
+                // Collect all user IDs who should receive the notification
+                var recipientUserIds = new List<long>();
+
+                // Get all auditors for this plan (needed for sender role determination)
+                var auditors = await _internalAuditPlanAuditorRepository.GetAllListAsync(a => a.InternalAuditPlanId == plan.Id);
+
+                // Check if this is a targeted message (has a specific receiver)
+                if (communication.ReceiverId.HasValue && communication.ReceiverId.Value > 0)
+                {
+                    // Targeted message - only send to the mentioned user
+                    recipientUserIds.Add(communication.ReceiverId.Value);
+                }
+                else
+                {
+                    // Broadcast message - send to all auditors and auditees
+                    recipientUserIds.AddRange(auditors.Select(a => a.AuditorId));
+
+                    // Get auditees (users) from schedule departments via OrganizationUnit
+                    // Join: InternalAuditScheduleDepartments -> OrganizationUnit -> UserOrganizationUnit -> User
+                    var auditeeUserIds = await (from scheduleDept in _internalAuditScheduleDepartmentsRepository.GetAll()
+                                                join orgUnit in _organizationUnitRepository.GetAll()
+                                                    on scheduleDept.OrganizationUnitId equals orgUnit.Id
+                                                join userOrgUnit in _userRepository.GetAll()
+                                                    on orgUnit.Id equals userOrgUnit.OrganizationUnitId
+                                                where scheduleDept.InternalAuditScheduleId == planChecklist.InternalAuditScheduleId
+                                                select userOrgUnit.Id)
+                                                .Distinct()
+                                                .ToListAsync();
+
+                    recipientUserIds.AddRange(auditeeUserIds);
+                }
+
+                // Remove duplicates and the sender (they don't need to receive their own message)
+                recipientUserIds = recipientUserIds.Distinct().Where(id => id != AbpSession.UserId.Value).ToList();
+
+                if (!recipientUserIds.Any()) return;
+
+                // Determine sender role
+                var senderRole = auditors.Any(a => a.AuditorId == AbpSession.UserId.Value) ? "Auditor" : "Auditee";
+
+                // Build SignalR message
+                var signalRMessage = new AuditCommunicationMessageDto
+                {
+                    InternalAuditPlanChecklistId = checklistId,
+                    QuestionGuid = questionGuid,
+                    ChatGuid = communication.ChatGuid,
+                    Message = communication.Message,
+                    SenderId = AbpSession.UserId.Value,
+                    SenderName = communication.SenderName,
+                    SenderRole = senderRole,
+                    TimeAgo = FormatTimeAgo(communication.SentDate),
+                    SentDate = communication.SentDate,
+                    Attachments = communication.Files?.Select(f => new AuditCommunicationAttachmentDto
+                    {
+                        FileGuid = f.FileGuid,
+                        FileName = f.FileName,
+                        FileIcon = GetFileIcon(f.FileExtension)
+                    }).ToList() ?? new List<AuditCommunicationAttachmentDto>()
+                };
+
+                // Get online clients for recipients
+                var onlineClients = new List<IOnlineClient>();
+                foreach (var userId in recipientUserIds)
+                {
+                    var userIdentifier = new UserIdentifier(AbpSession.TenantId, userId);
+                    var clients = _onlineClientManager.GetAllByUserId(userIdentifier);
+                    onlineClients.AddRange(clients);
+                }
+
+                if (onlineClients.Any())
+                {
+                    await _chatCommunicator.SendAuditCommunication(onlineClients, signalRMessage);
+                }
+            }
+            catch (Exception ex)
+            {
+                // Log but don't fail the main operation
+                Logger.Error("Failed to broadcast audit communication via SignalR", ex);
+            }
+        }
+
+        /// <summary>
+        /// Get list of users that can be @mentioned in audit communications
+        /// </summary>
+        private async Task<List<MentionUserDto>> GetMentionableUsers(int auditPlanId, int? scheduleId)
+        {
+            var users = new List<MentionUserDto>();
+
+            try
+            {
+                // Get all auditors for this plan
+                var auditors = await _internalAuditPlanAuditorRepository.GetAllListAsync(a => a.InternalAuditPlanId == auditPlanId);
+                foreach (var auditor in auditors.Select(a => a.AuditorId))
+                {
+                    var user = await _userRepository.FirstOrDefaultAsync(auditor);
+                    if (user != null && !users.Any(u => u.UserId == user.Id))
+                    {
+                        users.Add(new MentionUserDto
+                        {
+                            UserId = user.Id,
+                            FullName = user.FullName,
+                            Role = "Auditor",
+                            Department = "",
+                            ProfilePictureUrl = ""
+                        });
+                    }
+                }
+
+                // Get auditees from schedule departments
+                if (scheduleId.HasValue)
+                {
+                    var scheduleDepartments = await _internalAuditScheduleDepartmentsRepository.GetAllListAsync(sd => sd.InternalAuditScheduleId == scheduleId.Value);
+
+                    // Collect organization unit ids referenced by the schedule
+                    var orgUnitIds = scheduleDepartments
+                        .Select(sd => sd.OrganizationUnitId)
+                        .Distinct()
+                        .ToList();
+
+                    if (orgUnitIds.Any())
+                    {
+                        // Find all users assigned to those organization units via UserOrganizationUnit join table
+                        var userIds = await _userRepository.GetAll()
+                            .Where(uou => orgUnitIds.Contains((long)uou.OrganizationUnitId))
+                            .Select(uou => uou.Id)
+                            .Distinct()
+                            .ToListAsync();
+
+                        foreach (var userId in userIds)
+                        {
+                            var user = await _userRepository.FirstOrDefaultAsync(userId);
+                            if (user == null || users.Any(u => u.UserId == user.Id))
+                                continue;
+
+                            //// find one organization unit for display (prefer one that is part of the schedule)
+                            //var userOrgUnitId = await _userOrganizationUnitRepository.GetAll()
+                            //    .Where(uou => uou.UserId == user.Id && orgUnitIds.Contains(uou.OrganizationUnitId))
+                            //    .Select(uou => uou.OrganizationUnitId)
+                            //    .FirstOrDefaultAsync();
+
+                            var orgUnit = await _organizationUnitRepository.FirstOrDefaultAsync((long)user.OrganizationUnitId);
+                            //    ? 
+                            //    : null;
+
+                            users.Add(new MentionUserDto
+                            {
+                                UserId = user.Id,
+                                FullName = user.FullName,
+                                Role = "Auditee",
+                                Department = orgUnit?.DisplayName ?? "",
+                                ProfilePictureUrl = ""
+                            });
+                        }
+                    }
+                }            }
+            catch (Exception ex)
+            {
+                Logger.Error("Failed to load mentionable users", ex);
+            }
+
+            return users.OrderBy(u => u.FullName).ToList();
+        }
+
+        /// <summary>
+        /// Get file icon class based on file extension
+        /// </summary>
+        //private string GetFileIcon(string extension)
+        //{
+        //    if (string.IsNullOrEmpty(extension)) return "fa-file";
+
+        //    extension = extension.ToLower().TrimStart('.');
+        //    return extension switch
+        //    {
+        //        "pdf" => "fa-file-pdf",
+        //        "doc" or "docx" => "fa-file-word",
+        //        "xls" or "xlsx" => "fa-file-excel",
+        //        "ppt" or "pptx" => "fa-file-powerpoint",
+        //        "jpg" or "jpeg" or "png" or "gif" => "fa-file-image",
+        //        "zip" or "rar" or "7z" => "fa-file-archive",
+        //        _ => "fa-file"
+        //    };
+        //}
 
         /// <summary>
         /// Approve evidence submitted by auditee
