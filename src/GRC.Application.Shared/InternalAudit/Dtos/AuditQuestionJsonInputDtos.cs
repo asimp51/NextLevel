@@ -330,4 +330,27 @@ namespace GRC.InternalAudit.Dtos
         public string Message { get; set; }
     }
 
+    // ============================================
+    // Communication File Download DTOs
+    // ============================================
+
+    /// <summary>
+    /// Output for getting a communication file download URL
+    /// </summary>
+    public class CommunicationFileDownloadOutput
+    {
+        public string Url { get; set; }
+        public string FileName { get; set; }
+    }
+
+    /// <summary>
+    /// Output for downloading communication file content
+    /// </summary>
+    public class CommunicationFileContentOutput
+    {
+        public byte[] FileContent { get; set; }
+        public string FileName { get; set; }
+        public string ContentType { get; set; }
+    }
+
 }

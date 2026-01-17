@@ -1534,8 +1534,9 @@
                     if (msg.attachments && msg.attachments.length > 0) {
                         conversationHtml += '<div class="message-attachments" style="margin-top: 10px;">';
                         $.each(msg.attachments, function (j, att) {
-                            conversationHtml += '<div class="evidence-attachment">';
+                            conversationHtml += '<div class="evidence-attachment" style="cursor: pointer;" onclick="viewCommunicationFile(\'' + encodeURIComponent(att.filePath) + '\', \'' + htmlEncode(att.fileName) + '\')" title="Click to view/download">';
                             conversationHtml += '  <i class="fas ' + att.fileIcon + '"></i> ' + htmlEncode(att.fileName);
+                            conversationHtml += '  <i class="fas fa-external-link-alt" style="margin-left: 5px; font-size: 0.7rem; opacity: 0.6;"></i>';
                             conversationHtml += '</div>';
                         });
                         conversationHtml += '</div>';
@@ -2275,8 +2276,9 @@
             if (message.attachments && message.attachments.length > 0) {
                 messageHtml += '<div class="message-attachments" style="margin-top: 10px;">';
                 $.each(message.attachments, function (j, att) {
-                    messageHtml += '<div class="evidence-attachment">';
+                    messageHtml += '<div class="evidence-attachment" style="cursor: pointer;" onclick="viewCommunicationFile(\'' + encodeURIComponent(att.filePath) + '\', \'' + htmlEncode(att.fileName) + '\')" title="Click to view/download">';
                     messageHtml += '  <i class="fas ' + att.fileIcon + '"></i> ' + htmlEncode(att.fileName);
+                    messageHtml += '  <i class="fas fa-external-link-alt" style="margin-left: 5px; font-size: 0.7rem; opacity: 0.6;"></i>';
                     messageHtml += '</div>';
                 });
                 messageHtml += '</div>';
@@ -2876,6 +2878,52 @@
         // END OF CODE
     });
 })();
+
+// ============================================
+// Global function for viewing/downloading communication files
+// This must be global because it's called from onclick handlers
+// ============================================
+function viewCommunicationFile(encodedFilePath, fileName) {
+    var filePath = decodeURIComponent(encodedFilePath);
+
+    // Show loading indicator
+    abp.ui.setBusy();
+
+    // Get the file URL from the server
+    $.ajax({
+        url: abp.appPath + 'App/InternalAuditSchedules/GetCommunicationFileUrl',
+        type: 'GET',
+        data: { filePath: filePath },
+        success: function (result) {
+            abp.ui.clearBusy();
+
+            if (result && result.result.url) {
+                // Determine file extension to decide how to open
+                var ext = fileName.split('.').pop().toLowerCase();
+                var viewableExtensions = ['pdf', 'png', 'jpg', 'jpeg', 'gif', 'bmp', 'webp', 'txt'];
+
+                if (viewableExtensions.indexOf(ext) !== -1) {
+                    // Open viewable files in new tab
+                    window.open(result.result.url, '_blank');
+                } else {
+                    // Download other file types
+                    var link = document.createElement('a');
+                    link.href = result.result.url;
+                    link.download = fileName;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                }
+            } else {
+                abp.notify.error('Could not get file URL', 'Error');
+            }
+        },
+        error: function (xhr, status, error) {
+            abp.ui.clearBusy();
+            abp.notify.error('Failed to get file: ' + error, 'Error');
+        }
+    });
+}
 
 //$(document).ready(function () {
 //    debugger

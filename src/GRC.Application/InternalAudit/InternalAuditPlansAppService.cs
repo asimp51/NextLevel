@@ -5200,6 +5200,7 @@ namespace GRC.InternalAudit
                         {
                             FileGuid = f.FileGuid,
                             FileName = f.FileName,
+                            FilePath = f.FilePath,
                             FileIcon = GetFileIcon(f.FileName)
                         }).ToList() : new List<AttachmentDto>(),
                         // Recipient information
@@ -5297,6 +5298,7 @@ namespace GRC.InternalAudit
                         {
                             FileGuid = f.FileGuid,
                             FileName = f.FileName,
+                            FilePath = f.FilePath,
                             FileIcon = GetFileIcon(f.FileName)
                         }).ToList() : new List<AttachmentDto>(),
                         // Recipient information
@@ -6137,6 +6139,7 @@ namespace GRC.InternalAudit
                     {
                         FileGuid = f.FileGuid,
                         FileName = f.FileName,
+                        FilePath = f.FilePath,
                         FileIcon = GetFileIcon(f.FileExtension)
                     }).ToList() ?? new List<AuditCommunicationAttachmentDto>()
                 };
@@ -6160,6 +6163,105 @@ namespace GRC.InternalAudit
                 // Log but don't fail the main operation
                 Logger.Error("Failed to broadcast audit communication via SignalR", ex);
             }
+        }
+
+        /// <summary>
+        /// Get download URL for a communication file from Azure Blob Storage
+        /// Returns a SAS URL with 60-minute expiry for secure access
+        /// </summary>
+        public async Task<CommunicationFileDownloadOutput> GetCommunicationFileUrl(string filePath)
+        {
+            if (string.IsNullOrEmpty(filePath))
+            {
+                throw new UserFriendlyException("File path is required");
+            }
+
+            try
+            {
+                var container = await _blobMethods.SetUpContainer();
+
+                // Get SAS URL with 60-minute expiry for secure access
+                var sasUrl = await _blobMethods.GetSharedAccessUri(filePath, container);
+
+                return new CommunicationFileDownloadOutput
+                {
+                    Url = sasUrl,
+                    FileName = Path.GetFileName(filePath)
+                };
+            }
+            catch (Exception ex)
+            {
+                Logger.Error($"Failed to get communication file URL for path: {filePath}", ex);
+                throw new UserFriendlyException("Failed to get file URL. The file may not exist.");
+            }
+        }
+
+        /// <summary>
+        /// Download a communication file from Azure Blob Storage
+        /// Returns file content as byte array with content type
+        /// </summary>
+        public async Task<CommunicationFileContentOutput> DownloadCommunicationFile(string filePath)
+        {
+            if (string.IsNullOrEmpty(filePath))
+            {
+                throw new UserFriendlyException("File path is required");
+            }
+
+            try
+            {
+                var container = await _blobMethods.SetUpContainer();
+                var blob = container.GetBlockBlobReference(filePath);
+
+                if (!await blob.ExistsAsync())
+                {
+                    throw new UserFriendlyException("File not found");
+                }
+
+                await blob.FetchAttributesAsync();
+
+                using (var ms = new MemoryStream())
+                {
+                    await blob.DownloadToStreamAsync(ms);
+
+                    return new CommunicationFileContentOutput
+                    {
+                        FileContent = ms.ToArray(),
+                        FileName = Path.GetFileName(filePath),
+                        ContentType = blob.Properties.ContentType ?? GetContentType(filePath)
+                    };
+                }
+            }
+            catch (UserFriendlyException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                Logger.Error($"Failed to download communication file: {filePath}", ex);
+                throw new UserFriendlyException("Failed to download file");
+            }
+        }
+
+        /// <summary>
+        /// Get content type based on file extension
+        /// </summary>
+        private string GetContentType(string fileName)
+        {
+            var ext = Path.GetExtension(fileName)?.ToLower();
+            return ext switch
+            {
+                ".pdf" => "application/pdf",
+                ".doc" => "application/msword",
+                ".docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                ".xls" => "application/vnd.ms-excel",
+                ".xlsx" => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                ".jpg" => "image/jpeg",
+                ".jpeg" => "image/jpeg",
+                ".png" => "image/png",
+                ".gif" => "image/gif",
+                ".txt" => "text/plain",
+                _ => "application/octet-stream"
+            };
         }
 
         /// <summary>

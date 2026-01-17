@@ -8,12 +8,14 @@ namespace GRC.QMS.InternalAudit.Question.Dtos
     /// </summary>
     public class AuditQuestionEvidenceDto
     {
+        public string FileId { get; set; }
         public string FileName { get; set; }
         public string FilePath { get; set; }
         public string FileExtension { get; set; }
-        public long FileSize { get; set; }
-        public DateTime UploadedDate { get; set; }
+        public long? FileSize { get; set; }
+        public DateTime? UploadedOn { get; set; }
         public string UploadedBy { get; set; }
+        public DateTime UploadedDate { get; set; }
     }
 
     /// <summary>

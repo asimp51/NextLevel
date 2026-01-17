@@ -54,6 +54,7 @@ namespace GRC.Chat
     {
         public string FileGuid { get; set; }
         public string FileName { get; set; }
+        public string FilePath { get; set; }
         public string FileIcon { get; set; }
     }
 }

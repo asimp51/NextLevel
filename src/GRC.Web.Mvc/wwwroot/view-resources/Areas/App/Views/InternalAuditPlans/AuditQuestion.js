@@ -131,7 +131,7 @@
                     isJsonBased: isJsonBased
                 },
                 success: function(result) {
-                    renderEvidenceFilesList(result.files);
+                    renderEvidenceFilesList(result.result.files);
                 }
             });
         }
@@ -149,21 +149,28 @@
             $('#uploadedFilesCard').show();
 
             files.forEach(function(file) {
-                var uploadedDate = new Date(file.uploadedDate).toLocaleDateString();
+                // Get file extension (use stored or derive from filename)
+                var fileExt = file.fileExtension || '';
+                // Display filename (already includes extension from backend)
+                var displayName = file.fileName || 'File';
+                // Get file icon based on extension
+                var fileIcon = getFileIcon(fileExt);
+
                 var fileItem = `
-                    <div class="list-group-item d-flex justify-content-between align-items-center">
-                        <div>
-                            <i class="fal fa-file-alt mr-2"></i>
-                            <strong>${file.fileName}${file.fileExtension}</strong>
-                            <br>
-                            <small class="text-muted">${app.localize('UploadedOn')}: ${uploadedDate}</small>
+                    <div class="list-group-item d-flex justify-content-between align-items-center py-1 px-2">
+                        <div class="d-flex align-items-center" style="min-width: 0;">
+                            <i class="${fileIcon} mr-2 text-primary"></i>
+                            <span class="text-truncate" style="max-width: 200px;" title="${displayName}">${displayName}</span>
                         </div>
-                        <div>
-                            <button type="button" class="btn btn-sm btn-primary download-file-btn" data-filepath="${file.filePath}" data-filename="${file.fileName}${file.fileExtension}">
-                                <i class="fal fa-download"></i> ${app.localize('Download')}
+                        <div class="btn-group btn-group-sm">
+                            <button type="button" class="btn btn-outline-primary view-file-btn" data-filepath="${file.filePath}" data-filename="${displayName}" title="${app.localize('View')}">
+                                <i class="fal fa-eye"></i>
                             </button>
-                            <button type="button" class="btn btn-sm btn-danger delete-file-btn" data-filepath="${file.filePath}">
-                                <i class="fal fa-trash-alt"></i> ${app.localize('Delete')}
+                            <button type="button" class="btn btn-outline-success download-file-btn" data-filepath="${file.filePath}" data-filename="${displayName}" title="${app.localize('Download')}">
+                                <i class="fal fa-download"></i>
+                            </button>
+                            <button type="button" class="btn btn-outline-danger delete-file-btn" data-filepath="${file.filePath}" title="${app.localize('Delete')}">
+                                <i class="fal fa-trash-alt"></i>
                             </button>
                         </div>
                     </div>
@@ -171,6 +178,36 @@
                 $filesList.append(fileItem);
             });
         }
+
+        // Helper function to get file icon based on extension
+        function getFileIcon(extension) {
+            var ext = (extension || '').toLowerCase().replace('.', '');
+            var icons = {
+                'pdf': 'fal fa-file-pdf',
+                'doc': 'fal fa-file-word',
+                'docx': 'fal fa-file-word',
+                'xls': 'fal fa-file-excel',
+                'xlsx': 'fal fa-file-excel',
+                'ppt': 'fal fa-file-powerpoint',
+                'pptx': 'fal fa-file-powerpoint',
+                'jpg': 'fal fa-file-image',
+                'jpeg': 'fal fa-file-image',
+                'png': 'fal fa-file-image',
+                'gif': 'fal fa-file-image',
+                'txt': 'fal fa-file-alt',
+                'zip': 'fal fa-file-archive',
+                'rar': 'fal fa-file-archive'
+            };
+            return icons[ext] || 'fal fa-file';
+        }
+
+        // View file button click handler (opens in new tab)
+        $(document).on('click', '.view-file-btn', function(e) {
+            e.preventDefault();
+            var filePath = $(this).data('filepath');
+            var fileName = $(this).data('filename');
+            window.open(abp.appPath + 'App/InternalAuditPlans/ViewEvidenceFile?filePath=' + encodeURIComponent(filePath) + '&fileName=' + encodeURIComponent(fileName), '_blank');
+        });
 
         // Download file button click handler
         $(document).on('click', '.download-file-btn', function(e) {

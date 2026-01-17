@@ -961,5 +961,46 @@ namespace GRC.Web.Areas.App.Controllers
             await _internalAuditPlansAppService.DeleteFindingFile(checklistId, questionGuid, findingGuid, filePath);
             return Json(new { success = true });
         }
+
+        // ============================================
+        // Communication File Download Methods
+        // ============================================
+
+        /// <summary>
+        /// Get a secure download URL for a communication file
+        /// Returns a SAS URL with 60-minute expiry
+        /// </summary>
+        [HttpGet]
+        public async Task<JsonResult> GetCommunicationFileUrl(string filePath)
+        {
+            var result = await _internalAuditPlansAppService.GetCommunicationFileUrl(filePath);
+            return Json(result);
+        }
+
+        /// <summary>
+        /// Download a communication file directly
+        /// Returns the file content for download/view
+        /// </summary>
+        [HttpGet]
+        public async Task<IActionResult> DownloadCommunicationFile(string filePath)
+        {
+            var result = await _internalAuditPlansAppService.DownloadCommunicationFile(filePath);
+            return File(result.FileContent, result.ContentType, result.FileName);
+        }
+
+        /// <summary>
+        /// View a communication file inline (for images, PDFs)
+        /// Returns the file content with inline disposition
+        /// </summary>
+        [HttpGet]
+        public async Task<IActionResult> ViewCommunicationFile(string filePath)
+        {
+            var result = await _internalAuditPlansAppService.DownloadCommunicationFile(filePath);
+
+            // Set content disposition to inline for viewing in browser
+            Response.Headers.Add("Content-Disposition", $"inline; filename=\"{result.FileName}\"");
+
+            return File(result.FileContent, result.ContentType);
+        }
 	}
 }

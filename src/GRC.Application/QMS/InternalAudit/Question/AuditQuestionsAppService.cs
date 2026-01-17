@@ -449,11 +449,13 @@ namespace GRC.QMS.InternalAudit.Question
                 var file = files[i];
                 evidenceFiles.Add(new AuditQuestionEvidenceDto
                 {
-                    FileName = Path.GetFileNameWithoutExtension(file.FileName),
+                    FileId = Guid.NewGuid().ToString(),
+                    FileName = file.FileName, // Keep full filename with extension
                     FilePath = uploadedFilePaths[i],
                     FileExtension = Path.GetExtension(file.FileName),
                     FileSize = file.Length,
-                    UploadedDate = DateTime.Now,
+                    UploadedOn = Clock.Now,
+                    UploadedDate = Clock.Now,
                     UploadedBy = AbpSession.UserId.ToString()
                 });
             }
@@ -560,50 +562,54 @@ namespace GRC.QMS.InternalAudit.Question
 
         /// <summary>
         /// Save evidence files to InternalAuditPlanChecklist.JsonData (JSON-based)
+        /// Uses the actual checklist structure: List<MastersDto> (Type 1) or List<DepartmentDto> (Type 2)
         /// </summary>
         private async Task SaveToChecklistJsonData(int checklistId, string questionGuid, List<AuditQuestionEvidenceDto> newFiles)
         {
             var checklist = await _internalAuditPlanChecklistRepository.GetAsync(checklistId);
 
-            var questions = new List<Dictionary<string, object>>();
-            if (!string.IsNullOrEmpty(checklist.JsonData))
+            if (string.IsNullOrEmpty(checklist.JsonData))
             {
-                var jsonData = JsonConvert.DeserializeObject<Dictionary<string, object>>(checklist.JsonData);
-                if (jsonData != null && jsonData.ContainsKey("questions"))
+                throw new UserFriendlyException("Checklist JSON data not found");
+            }
+
+            // Convert AuditQuestionEvidenceDto to CommunicationFileDto for storage
+            var filesToAdd = newFiles.Select(f => new CommunicationFileDto
+            {
+                FileGuid = f.FileId ?? Guid.NewGuid().ToString(),
+                FileName = f.FileName,
+                FilePath = f.FilePath,
+                FileExtension = f.FileExtension ?? Path.GetExtension(f.FileName), // Use stored extension or derive from filename
+                FileSize = (int)(f.FileSize ?? 0),
+                UploadedDate = f.UploadedOn ?? f.UploadedDate, // Use UploadedOn first, fallback to UploadedDate
+                UploadedBy = AbpSession.UserId,
+                UploadedByName = f.UploadedBy
+            }).ToList();
+
+            if (checklist.Type == 1) // Clause-based
+            {
+                var masters = JsonConvert.DeserializeObject<List<MastersDto>>(checklist.JsonData);
+                var question = FindQuestionInMasters(masters, questionGuid);
+                if (question != null)
                 {
-                    questions = JsonConvert.DeserializeObject<List<Dictionary<string, object>>>(jsonData["questions"].ToString());
+                    question.Files = question.Files ?? new List<CommunicationFileDto>();
+                    question.Files.AddRange(filesToAdd);
+                    checklist.JsonData = JsonConvert.SerializeObject(masters);
+                    await _internalAuditPlanChecklistRepository.UpdateAsync(checklist);
                 }
             }
-
-            // Find or create question entry
-            var questionEntry = questions.FirstOrDefault(q => q.ContainsKey("questionGuid") && q["questionGuid"].ToString() == questionGuid);
-            if (questionEntry == null)
+            else if (checklist.Type == 2) // Process-based
             {
-                questionEntry = new Dictionary<string, object>
+                var departments = JsonConvert.DeserializeObject<List<DepartmentDto>>(checklist.JsonData);
+                var question = FindQuestionInDepartments(departments, questionGuid);
+                if (question != null)
                 {
-                    { "questionGuid", questionGuid },
-                    { "evidenceFiles", new List<AuditQuestionEvidenceDto>() }
-                };
-                questions.Add(questionEntry);
+                    question.Files = question.Files ?? new List<CommunicationFileDto>();
+                    question.Files.AddRange(filesToAdd);
+                    checklist.JsonData = JsonConvert.SerializeObject(departments);
+                    await _internalAuditPlanChecklistRepository.UpdateAsync(checklist);
+                }
             }
-
-            // Add new files to existing files
-            var existingFiles = new List<AuditQuestionEvidenceDto>();
-            if (questionEntry.ContainsKey("evidenceFiles"))
-            {
-                existingFiles = JsonConvert.DeserializeObject<List<AuditQuestionEvidenceDto>>(questionEntry["evidenceFiles"].ToString());
-            }
-            existingFiles.AddRange(newFiles);
-            questionEntry["evidenceFiles"] = existingFiles;
-
-            // Save back to JsonData
-            var jsonDataToSave = new Dictionary<string, object>
-            {
-                { "questions", questions }
-            };
-
-            checklist.JsonData = JsonConvert.SerializeObject(jsonDataToSave);
-            await _internalAuditPlanChecklistRepository.UpdateAsync(checklist);
         }
 
         /// <summary>
@@ -629,6 +635,7 @@ namespace GRC.QMS.InternalAudit.Question
 
         /// <summary>
         /// Get evidence files from InternalAuditPlanChecklist.JsonData (JSON-based)
+        /// Uses the actual checklist structure: List<MastersDto> (Type 1) or List<DepartmentDto> (Type 2)
         /// </summary>
         private async Task<List<AuditQuestionEvidenceDto>> GetFromChecklistJsonData(int checklistId, string questionGuid)
         {
@@ -639,16 +646,33 @@ namespace GRC.QMS.InternalAudit.Question
                 return new List<AuditQuestionEvidenceDto>();
             }
 
-            var jsonData = JsonConvert.DeserializeObject<Dictionary<string, object>>(checklist.JsonData);
-            if (jsonData != null && jsonData.ContainsKey("questions"))
-            {
-                var questions = JsonConvert.DeserializeObject<List<Dictionary<string, object>>>(jsonData["questions"].ToString());
-                var questionEntry = questions.FirstOrDefault(q => q.ContainsKey("questionGuid") && q["questionGuid"].ToString() == questionGuid);
+            QuesDto question = null;
 
-                if (questionEntry != null && questionEntry.ContainsKey("evidenceFiles"))
+            if (checklist.Type == 1) // Clause-based
+            {
+                var masters = JsonConvert.DeserializeObject<List<MastersDto>>(checklist.JsonData);
+                question = FindQuestionInMasters(masters, questionGuid);
+            }
+            else if (checklist.Type == 2) // Process-based
+            {
+                var departments = JsonConvert.DeserializeObject<List<DepartmentDto>>(checklist.JsonData);
+                question = FindQuestionInDepartments(departments, questionGuid);
+            }
+
+            if (question?.Files != null && question.Files.Any())
+            {
+                // Convert CommunicationFileDto to AuditQuestionEvidenceDto for output
+                return question.Files.Select(f => new AuditQuestionEvidenceDto
                 {
-                    return JsonConvert.DeserializeObject<List<AuditQuestionEvidenceDto>>(questionEntry["evidenceFiles"].ToString());
-                }
+                    FileId = f.FileGuid,
+                    FileName = f.FileName,
+                    FilePath = f.FilePath,
+                    FileExtension = f.FileExtension ?? Path.GetExtension(f.FileName),
+                    FileSize = f.FileSize,
+                    UploadedOn = f.UploadedDate,
+                    UploadedDate = f.UploadedDate ?? Clock.Now, // Also set UploadedDate for JS compatibility
+                    UploadedBy = f.UploadedByName
+                }).ToList();
             }
 
             return new List<AuditQuestionEvidenceDto>();
@@ -680,6 +704,7 @@ namespace GRC.QMS.InternalAudit.Question
 
         /// <summary>
         /// Remove evidence file from InternalAuditPlanChecklist.JsonData (JSON-based)
+        /// Uses the actual checklist structure: List<MastersDto> (Type 1) or List<DepartmentDto> (Type 2)
         /// </summary>
         private async Task RemoveFromChecklistJsonData(int checklistId, string questionGuid, string filePath)
         {
@@ -690,23 +715,84 @@ namespace GRC.QMS.InternalAudit.Question
                 return;
             }
 
-            var jsonData = JsonConvert.DeserializeObject<Dictionary<string, object>>(checklist.JsonData);
-            if (jsonData != null && jsonData.ContainsKey("questions"))
+            if (checklist.Type == 1) // Clause-based
             {
-                var questions = JsonConvert.DeserializeObject<List<Dictionary<string, object>>>(jsonData["questions"].ToString());
-                var questionEntry = questions.FirstOrDefault(q => q.ContainsKey("questionGuid") && q["questionGuid"].ToString() == questionGuid);
-
-                if (questionEntry != null && questionEntry.ContainsKey("evidenceFiles"))
+                var masters = JsonConvert.DeserializeObject<List<MastersDto>>(checklist.JsonData);
+                var question = FindQuestionInMasters(masters, questionGuid);
+                if (question?.Files != null)
                 {
-                    var files = JsonConvert.DeserializeObject<List<AuditQuestionEvidenceDto>>(questionEntry["evidenceFiles"].ToString());
-                    files.RemoveAll(f => f.FilePath == filePath);
-                    questionEntry["evidenceFiles"] = files;
-
-                    jsonData["questions"] = questions;
-                    checklist.JsonData = JsonConvert.SerializeObject(jsonData);
+                    question.Files.RemoveAll(f => f.FilePath == filePath);
+                    checklist.JsonData = JsonConvert.SerializeObject(masters);
                     await _internalAuditPlanChecklistRepository.UpdateAsync(checklist);
                 }
             }
+            else if (checklist.Type == 2) // Process-based
+            {
+                var departments = JsonConvert.DeserializeObject<List<DepartmentDto>>(checklist.JsonData);
+                var question = FindQuestionInDepartments(departments, questionGuid);
+                if (question?.Files != null)
+                {
+                    question.Files.RemoveAll(f => f.FilePath == filePath);
+                    checklist.JsonData = JsonConvert.SerializeObject(departments);
+                    await _internalAuditPlanChecklistRepository.UpdateAsync(checklist);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Find question by GUID in clause-based (MastersDto) structure
+        /// Structure: MastersDto -> Clauses (List<ClausesDto>) -> Questions (List<QuesDto>)
+        /// </summary>
+        private QuesDto FindQuestionInMasters(List<MastersDto> masters, string questionGuid)
+        {
+            if (masters == null || string.IsNullOrEmpty(questionGuid))
+                return null;
+
+            foreach (var master in masters)
+            {
+                if (master.Clauses != null)
+                {
+                    foreach (var clause in master.Clauses)
+                    {
+                        if (clause.Questions != null)
+                        {
+                            var question = clause.Questions.FirstOrDefault(q => q.QuestionGuid == questionGuid);
+                            if (question != null)
+                                return question;
+                        }
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Find question by GUID in process-based (DepartmentDto) structure
+        /// Structure: DepartmentDto -> Processes (List<ProcessDto>) -> Questions (List<QuesDto>)
+        /// </summary>
+        private QuesDto FindQuestionInDepartments(List<DepartmentDto> departments, string questionGuid)
+        {
+            if (departments == null || string.IsNullOrEmpty(questionGuid))
+                return null;
+
+            foreach (var dept in departments)
+            {
+                if (dept.Processes != null)
+                {
+                    foreach (var process in dept.Processes)
+                    {
+                        if (process.Questions != null)
+                        {
+                            var question = process.Questions.FirstOrDefault(q => q.QuestionGuid == questionGuid);
+                            if (question != null)
+                                return question;
+                        }
+                    }
+                }
+            }
+
+            return null;
         }
 
         #endregion

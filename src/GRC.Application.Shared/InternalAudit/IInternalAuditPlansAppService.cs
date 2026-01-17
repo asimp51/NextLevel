@@ -218,5 +218,15 @@ namespace GRC.InternalAudit
         /// Delete finding file from Azure Blob Storage and JSON
         /// </summary>
         Task DeleteFindingFile(int checklistId, string questionGuid, string findingGuid, string filePath);
+
+        /// <summary>
+        /// Get SAS URL for communication file download/view
+        /// </summary>
+        Task<CommunicationFileDownloadOutput> GetCommunicationFileUrl(string filePath);
+
+        /// <summary>
+        /// Download communication file content from Azure Blob Storage
+        /// </summary>
+        Task<CommunicationFileContentOutput> DownloadCommunicationFile(string filePath);
     }
 }

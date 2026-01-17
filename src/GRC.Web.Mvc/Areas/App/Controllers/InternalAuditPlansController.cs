@@ -332,6 +332,37 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
         /// <summary>
+        /// View evidence file inline (opens in browser)
+        /// </summary>
+        [HttpGet]
+        public async Task<ActionResult> ViewEvidenceFile(string filePath, string fileName)
+        {
+            // Download from Azure Blob
+            var fileBytes = await _auditQuestionsAppService.DownloadQuestionEvidenceFile(filePath);
+
+            // Determine content type based on file extension
+            var extension = System.IO.Path.GetExtension(fileName)?.ToLowerInvariant();
+            var contentType = extension switch
+            {
+                ".pdf" => "application/pdf",
+                ".jpg" or ".jpeg" => "image/jpeg",
+                ".png" => "image/png",
+                ".gif" => "image/gif",
+                ".bmp" => "image/bmp",
+                ".txt" => "text/plain",
+                ".doc" => "application/msword",
+                ".docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                ".xls" => "application/vnd.ms-excel",
+                ".xlsx" => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                _ => "application/octet-stream"
+            };
+
+            // Return file for inline viewing
+            Response.Headers.Add("Content-Disposition", $"inline; filename=\"{fileName}\"");
+            return File(fileBytes, contentType);
+        }
+
+        /// <summary>
         /// Delete evidence file
         /// </summary>
         [HttpPost]

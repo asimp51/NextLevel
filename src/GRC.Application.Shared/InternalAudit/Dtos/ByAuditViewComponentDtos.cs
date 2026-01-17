@@ -132,6 +132,7 @@ namespace GRC.InternalAudit.Dtos
     {
         public string FileGuid { get; set; }
         public string FileName { get; set; }
+        public string FilePath { get; set; } // Blob path for download/view
         public string FileIcon { get; set; } // "fa-file-pdf", "fa-file-word"
     }
 
