@@ -345,7 +345,8 @@ namespace GRC.Web.Areas.App.Controllers
             var contentType = extension switch
             {
                 ".pdf" => "application/pdf",
-                ".jpg" or ".jpeg" => "image/jpeg",
+                ".jpg" => "image/jpeg",
+                ".jpeg" => "image/jpeg",
                 ".png" => "image/png",
                 ".gif" => "image/gif",
                 ".bmp" => "image/bmp",
@@ -361,7 +362,6 @@ namespace GRC.Web.Areas.App.Controllers
             Response.Headers.Add("Content-Disposition", $"inline; filename=\"{fileName}\"");
             return File(fileBytes, contentType);
         }
-
         /// <summary>
         /// Delete evidence file
         /// </summary>
