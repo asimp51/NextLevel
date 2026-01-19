@@ -2829,6 +2829,39 @@
     <text name="DescriptionIsRequired">Description is required</text>
     <text name="ByAudit">By Audit</text>
     <text name="AuditStats">Audit Stats</text>
+    <text name="AuditHome">Audit Home</text>
+    <text name="AuditSchedule">Audit Schedule</text>
+    <text name="SelectAuditTypeAndRange">Select Audit Type and Range</text>
+    <text name="AllAuditTypes">All Audit Types</text>
+    <text name="SelectFromDate">Select From Date</text>
+    <text name="SelectToDate">Select To Date</text>
+    <text name="LoadSchedule">Load Schedule</text>
+    <text name="NoScheduleLoaded">No Schedule Loaded</text>
+    <text name="SelectDateRangeAndClickLoadSchedule">Select date range and click Load Schedule to view audits</text>
+    <text name="NoAuditsFound">No Audits Found</text>
+    <text name="NoAuditsScheduledForSelectedCriteria">No audits scheduled for the selected criteria</text>
+    <text name="AuditScope">Audit Scope</text>
+    <text name="NotYetAssigned">Not Yet Assigned</text>
+    <text name="AuditScheduleFor">Audit Schedule For</text>
+    <text name="PleaseSelectDateRange">Please select date range</text>
+    <text name="ApprovalHistory">Approval History</text>
+    <text name="SearchByFileName">Search by file name...</text>
+    <text name="ScheduleSentForApprovalSuccessfully">Schedule sent for approval successfully</text>
+    <text name="EnterReportTitle">Enter report title</text>
+    <text name="CompanyLogoUrl">Company Logo URL</text>
+    <text name="EnterLogoUrl">Enter logo URL</text>
+    <text name="LeaveEmptyForNoLogo">Leave empty for no logo</text>
+    <text name="AddStage">Add Stage</text>
+    <text name="AddUser">Add User</text>
+    <text name="ParallelExecution">Parallel Execution</text>
+    <text name="NoUsersAddedToThisStage">No users added to this stage</text>
+    <text name="AddStagesToSeePreview">Add stages to see preview</text>
+    <text name="AtLeastOneStageRequired">At least one stage is required</text>
+    <text name="PleaseAddAtLeastOneStage">Please add at least one stage</text>
+    <text name="AllStagesMustHaveAtLeastOneUser">All stages must have at least one user</text>
+    <text name="AuditCriteria">Audit Criteria</text>
+    <text name="CreatedDate">Created Date</text>
+    <text name="ApprovalDate">Approval Date</text>
     <text name="YearlyAuditPlan">Yearly Audit Plan</text>
     <text name="TotalNoOfAuditors">Total No Of Auditors</text>
     <text name="NoOfAudits">No Of Audits</text>
@@ -3297,12 +3330,8 @@
 	 <text name="CustomWorkflowBuilder">Custom Workflow Builder</text>                                                                                                                                          │ │
 	 <text name="WorkflowStages">Workflow Stages</text>   
 	 	 <text name="CustomWorkflow">Custom Workflow</text>                                                                                                                                                                     │ │
-	 <text name="AddStage">Add Stage</text>                                                                                                                                                                     │ │
 	 <text name="StageName">Stage Name</text>                                                                                                                                                                   │ │
-	 <text name="ParallelExecution">Parallel Execution</text>                                                                                                                                                   │ │
-	 <text name="NoUsersAddedToThisStage">No users added to this stage</text>                                                                                                                                   │ │
 	 <text name="WorkflowPreview">Workflow Preview</text>                                                                                                                                                       │ │
-	 <text name="AddStagesToSeePreview">Add stages to see preview</text>                                                                                                                                        │ │
 	 <text name="Approval">Approval</text>                                                                                                                                                                      │ │
 	 <text name="Acknowledgement">Acknowledgement</text>                                                                                                                                                        │ │
 	 <text name="Review">Review</text>                                                                                                                                                                          │ │
@@ -3344,13 +3373,9 @@
 
 	  <text name="WorkflowConfigured">Workflow Configured</text>                                                                                                                                                 │ │
 	 <text name="PleaseDesignCustomWorkflow">Please design your custom workflow</text>                                                                                                                          │ │
-	 <text name="PleaseAddAtLeastOneStage">Please add at least one stage</text>                                                                                                                                 │ │
-	 <text name="AllStagesMustHaveAtLeastOneUser">All stages must have at least one user</text>                                                                                                                 │ │
-	 <text name="AtLeastOneStageRequired">At least one stage is required</text>
 	 <text name="AvailableDepartments">Available Departments</text>
 	 <text name="SelectedDepartments">Selected Departments</text>
 	 <text name="SearchDepartmentsPlaceholder">Search departments...</text>
-	 <text name="AuditScope">Audit Scope</text>
 	 <text name="AvailableAuditScopes">Available Audit Scopes</text>
 	 <text name="SelectedAuditScopes">Selected Audit Scopes</text>
 	 <text name="SearchAuditScopesPlaceholder">Search audit scopes...</text>
@@ -3934,7 +3959,6 @@
     <text name="AddRootUnit">Add root unit</text>
     <text name="AddOrganizationUnit">Add organization unit</text>
 
-    <text name="AddUser">Add user</text>
     <text name="NoOrganizationUnitDefinedYet">No organization unit defined yet.</text>
     <text name="OrganizationUnitMoveConfirmMessage">Please confirm to move {0} to under {1}.</text>
     <text name="Root">Root</text>
@@ -4794,7 +4818,6 @@
     <text name="Objective">Objective</text>
     <text name="Department">Department</text>
     <text name="SelectedDepartment">Selected Department</text>
-    <text name="AuditCriteria">Audit Criteria</text>
     <text name="TentativeAuditDate">Tentative Audit Date</text>
     <text name="SupplyChainName">Supply Chain Name</text>
 
@@ -5075,7 +5098,6 @@
 	<text name="AllManagers">All Managers</text>
 	<text name="SelectCompany">Select Company</text>
 	<text name="Phone">Phone</text>
-	<text name="CreatedDate">Created Date</text>
 	<text name="LastModifiedDate">Last Modified Date</text>
 	<text name="Performance">Performance</text>
 	<text name="PerformanceByArea">Performance by Area</text>

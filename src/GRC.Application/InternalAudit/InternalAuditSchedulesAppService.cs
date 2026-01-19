@@ -42,6 +42,11 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using GRC.LookUps.Dtos;
 using System.Globalization;
 using Newtonsoft.Json;
+using GRC.WorkManagement;
+using GRC.WorkManagement.Dtos;
+using PuppeteerSharp;
+using PuppeteerSharp.Media;
+using System.Text;
 
 namespace GRC.InternalAudit
 {
@@ -75,9 +80,13 @@ namespace GRC.InternalAudit
         private readonly IRepository<ChecklistQuestion> _checklistQuestionRepository;
         private readonly IRepository<ChecklistQuestionOrganizationProcess> _checklistQuestionOrganizationProcessRepository;
         private readonly IRepository<OrganizationProcess> _organizationProcessRepository;
+        private readonly IRepository<ProjectFile> _projectFileRepository;
+        private readonly IRepository<ProjectFileWorkflow> _projectFileWorkflowRepository;
 
-        public InternalAuditSchedulesAppService(IRepository<OrganizationProcess> organizationProcessRepository,IRepository<ChecklistQuestionOrganizationProcess> checklistQuestionOrganizationProcessRepository,IRepository<ChecklistQuestion> checklistQuestionRepository,IRepository<ChecklistSubClause> checklistSubClauseRepository,IRepository<ChecklistMaster> checklistMasterRepository,IRepository<Report> reportRepository,IRepository<OrganizationProcess, int> lookup_organizationProcessRepository,IRepository<ChecklistQuestion, int> lookup_checklistQuestionRepository,IBlobMethods blobMethods,IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository,IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository,IRepository<AuditFinding> auditFindingRepository,IRepository<AuditQuestion> auditQuestionRepository,IRepository<Role> roleRepository, IRepository<UserRole, long> userRoleRepository, IRepository<User, long> userRepository, IStoreProcedureRepository storeProcedureRepository,IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository,IRepository<InternalAuditPlan> internalAuditPlanRepository,IRepository<LTAuditCriteria> ltAuditCriteriaRepository, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<LTAuditType> ltAuditTypeRepository, IRepository<AutidTypeTranslate> autidTypeTranslateRepository, IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriasRepository, IRepository<InternalAuditSchedule> internalAuditScheduleRepository, IInternalAuditSchedulesExcelExporter internalAuditSchedulesExcelExporter, IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository)
+        public InternalAuditSchedulesAppService(IRepository<OrganizationProcess> organizationProcessRepository,IRepository<ChecklistQuestionOrganizationProcess> checklistQuestionOrganizationProcessRepository,IRepository<ChecklistQuestion> checklistQuestionRepository,IRepository<ChecklistSubClause> checklistSubClauseRepository,IRepository<ChecklistMaster> checklistMasterRepository,IRepository<Report> reportRepository,IRepository<OrganizationProcess, int> lookup_organizationProcessRepository,IRepository<ChecklistQuestion, int> lookup_checklistQuestionRepository,IBlobMethods blobMethods,IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository,IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository,IRepository<AuditFinding> auditFindingRepository,IRepository<AuditQuestion> auditQuestionRepository,IRepository<Role> roleRepository, IRepository<UserRole, long> userRoleRepository, IRepository<User, long> userRepository, IStoreProcedureRepository storeProcedureRepository,IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository,IRepository<InternalAuditPlan> internalAuditPlanRepository,IRepository<LTAuditCriteria> ltAuditCriteriaRepository, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<LTAuditType> ltAuditTypeRepository, IRepository<AutidTypeTranslate> autidTypeTranslateRepository, IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriasRepository, IRepository<InternalAuditSchedule> internalAuditScheduleRepository, IInternalAuditSchedulesExcelExporter internalAuditSchedulesExcelExporter, IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository, IRepository<ProjectFile> projectFileRepository, IRepository<ProjectFileWorkflow> projectFileWorkflowRepository)
 		{
+            _projectFileRepository = projectFileRepository;
+            _projectFileWorkflowRepository = projectFileWorkflowRepository;
             _organizationProcessRepository = organizationProcessRepository;
             _checklistQuestionOrganizationProcessRepository = checklistQuestionOrganizationProcessRepository;
             _checklistQuestionRepository = checklistQuestionRepository;
@@ -1969,6 +1978,570 @@ namespace GRC.InternalAudit
             }
 
             return reportData;
+        }
+
+        #endregion
+
+        #region Audit Schedule Calendar
+
+        /// <summary>
+        /// Gets audit schedule data for calendar view with team members
+        /// </summary>
+        public async Task<AuditScheduleCalendarOutput> GetScheduleCalendarData(GetScheduleCalendarInput input)
+        {
+            var output = new AuditScheduleCalendarOutput();
+
+            try
+            {
+                // Get current language for audit type translation
+                var currentLanguage = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+
+                // Step 1: Get schedules with basic filtering (simplified query)
+                var schedulesQuery = _internalAuditScheduleRepository.GetAll()
+                    .Where(s => s.IsDeleted == false);
+
+                // Apply audit type filter if specified (handles "All Audit Types" when null or 0)
+                if (input.AuditTypeId.HasValue && input.AuditTypeId.Value > 0)
+                {
+                    schedulesQuery = schedulesQuery.Where(s => s.AuditTypeId == input.AuditTypeId.Value);
+                }
+
+                // Apply basic date filter on schedule date
+                schedulesQuery = schedulesQuery.Where(s => s.Date >= input.FromDate && s.Date <= input.ToDate);
+
+                var schedules = await schedulesQuery.ToListAsync();
+                var scheduleIds = schedules.Select(s => s.Id).ToList();
+
+                if (!scheduleIds.Any())
+                {
+                    return output;
+                }
+
+                // Step 2: Get plans for these schedules (separate query)
+                var plans = await _internalAuditPlanRepository.GetAll()
+                    .Where(p => scheduleIds.Contains(p.InternalAuditScheduleId))
+                    .ToListAsync();
+
+                var plansByScheduleId = plans.ToDictionary(p => p.InternalAuditScheduleId, p => p);
+                var planIds = plans.Select(p => p.Id).ToList();
+
+                // Step 3: Get audit types (separate query, no IgnoreQueryFilters in main query)
+                var auditTypeIds = schedules.Where(s => s.AuditTypeId > 0).Select(s => s.AuditTypeId).Distinct().ToList();
+                var auditTypes = await _ltAuditTypeRepository.GetAll()
+                    .IgnoreQueryFilters()
+                    .Where(at => auditTypeIds.Contains(at.Id))
+                    .ToListAsync();
+
+                // Step 4: Get translations for audit types
+                var translations = await _autidTypeTranslateRepository.GetAll()
+                    .Where(t => auditTypeIds.Contains(t.CoreId) && t.Language == currentLanguage)
+                    .ToListAsync();
+
+                // Create audit type name lookup
+                var auditTypeNameLookup = new Dictionary<int, string>();
+                foreach (var atId in auditTypeIds)
+                {
+                    var translation = translations.FirstOrDefault(t => t.CoreId == atId);
+                    if (translation != null)
+                    {
+                        auditTypeNameLookup[atId] = translation.AuditTypeName;
+                    }
+                    else
+                    {
+                        var auditType = auditTypes.FirstOrDefault(at => at.Id == atId);
+                        auditTypeNameLookup[atId] = auditType?.DefaultAuditTypeName ?? "";
+                    }
+                }
+
+                // Step 5: Bulk load departments
+                var departments = await (from dept in _internalAuditScheduleDepartmentsRepository.GetAll()
+                                         join ou in _organizationUnitRepository.GetAll() on dept.OrganizationUnitId equals ou.Id
+                                         where scheduleIds.Contains(dept.InternalAuditScheduleId)
+                                         select new { dept.InternalAuditScheduleId, ou.DisplayName }).ToListAsync();
+
+                // Step 6: Bulk load audit criteria
+                var criteria = await (from crit in _internalAuditScheduleAuditCriteriasRepository.GetAll()
+                                      join ac in _ltAuditCriteriaRepository.GetAll() on crit.LTAuditCriteriaId equals ac.Id
+                                      where scheduleIds.Contains(crit.InternalAuditScheduleId)
+                                      select new { crit.InternalAuditScheduleId, ac.AuditCriteriaName }).ToListAsync();
+
+                // Step 7: Bulk load audit team members (only if there are plans)
+                var teamMembers = new List<dynamic>();
+                if (planIds.Any())
+                {
+                    teamMembers = await (from team in _internalAuditPlanAuditTeamRepository.GetAll()
+                                         join user in _userRepository.GetAll() on team.AuditTeamId equals user.Id
+                                         where planIds.Contains(team.InternalAuditPlanId)
+                                         select new
+                                         {
+                                             team.InternalAuditPlanId,
+                                             UserId = user.Id,
+                                             user.Name,
+                                             user.Surname
+                                         }).ToListAsync<dynamic>();
+                }
+
+                // Step 8: Build the output DTOs
+                foreach (var schedule in schedules)
+                {
+                    plansByScheduleId.TryGetValue(schedule.Id, out var plan);
+
+                    var calendarDto = new AuditScheduleCalendarDto
+                    {
+                        Id = schedule.Id,
+                        AutoCode = schedule.AutoCode,
+                        Status = schedule.Status,
+                        StatusName = GetStatusName(schedule.Status),
+                        AuditTypeId = schedule.AuditTypeId,
+                        AuditTypeName = schedule.AuditTypeId > 0 && auditTypeNameLookup.ContainsKey(schedule.AuditTypeId)
+                            ? auditTypeNameLookup[schedule.AuditTypeId]
+                            : "",
+                        StartDate = plan?.StartDate ?? schedule.Date,
+                        EndDate = plan?.EndDate ?? schedule.Date
+                    };
+
+                    // Get departments for this schedule
+                    var scheduleDepts = departments.Where(d => d.InternalAuditScheduleId == schedule.Id)
+                                                   .Select(d => d.DisplayName)
+                                                   .ToList();
+                    calendarDto.AuditScope = string.Join(", ", scheduleDepts);
+
+                    // Get criteria for this schedule
+                    var scheduleCriteria = criteria.Where(c => c.InternalAuditScheduleId == schedule.Id)
+                                                   .Select(c => c.AuditCriteriaName)
+                                                   .ToList();
+                    calendarDto.AuditCriteria = string.Join(", ", scheduleCriteria);
+
+                    // Get team members if plan exists
+                    if (plan != null && teamMembers.Any())
+                    {
+                        var planTeam = teamMembers.Where(t => t.InternalAuditPlanId == plan.Id)
+                                                  .Select(t => new AuditTeamMemberDto
+                                                  {
+                                                      UserId = (long)t.UserId,
+                                                      Name = $"{t.Name} {t.Surname}".Trim(),
+                                                      Initials = GetInitials((string)t.Name, (string)t.Surname)
+                                                  })
+                                                  .ToList();
+                        calendarDto.AuditTeam = planTeam;
+                    }
+
+                    output.Schedules.Add(calendarDto);
+                }
+
+                // Sort by start date
+                output.Schedules = output.Schedules.OrderBy(s => s.StartDate).ToList();
+                output.TotalCount = output.Schedules.Count;
+            }
+            catch (Exception ex)
+            {
+                Logger.Error("Error in GetScheduleCalendarData", ex);
+                throw;
+            }
+
+            return output;
+        }
+
+        /// <summary>
+        /// Gets status name based on status ID (matches Audit Module status values)
+        /// Status: 1=New, 2=InPlanning, 3=PlannedNotified, 4=Cancelled, 5=InProgress, 6=Completed, 7+=Reported
+        /// </summary>
+        private string GetStatusName(int? status)
+        {
+            return status switch
+            {
+                1 => L("New"),
+                2 => L("InPlanning"),
+                3 => L("PlannedNotified"),
+                4 => L("Cancelled"),
+                5 => L("InProgress"),
+                6 => L("Completed"),
+                _ => L("Reported")
+            };
+        }
+
+        /// <summary>
+        /// Gets initials from first and last name
+        /// </summary>
+        private string GetInitials(string firstName, string lastName)
+        {
+            var initials = "";
+            if (!string.IsNullOrEmpty(firstName) && firstName.Length > 0)
+                initials += firstName[0].ToString().ToUpper();
+            if (!string.IsNullOrEmpty(lastName) && lastName.Length > 0)
+                initials += lastName[0].ToString().ToUpper();
+            return initials;
+        }
+
+        #endregion
+
+        #region Audit Schedule Approval
+
+        // ModuleId constant for AuditSchedule (16 = next available after BCPlan = 15)
+        private const int AuditScheduleModuleId = 16;
+
+        /// <summary>
+        /// Sends the audit schedule for approval - generates PDF, uploads to Azure Blob, creates ProjectFile with workflow
+        /// </summary>
+        public async Task<GenerateSchedulePdfOutput> SendScheduleForApproval(SendScheduleForApprovalInput input)
+        {
+            var output = new GenerateSchedulePdfOutput();
+
+            try
+            {
+                // Step 1: Get schedule calendar data
+                var calendarData = await GetScheduleCalendarData(new GetScheduleCalendarInput
+                {
+                    AuditTypeId = input.AuditTypeId,
+                    FromDate = input.FromDate,
+                    ToDate = input.ToDate
+                });
+
+                // Step 2: Generate HTML content for PDF
+                var htmlContent = GenerateScheduleHtml(calendarData, input);
+
+                // Step 3: Convert HTML to PDF using PuppeteerSharp
+                var pdfBytes = await GeneratePdfFromHtml(htmlContent);
+
+                // Step 4: Generate unique filename with datetime
+                var fileName = $"AuditSchedule_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
+
+                // Step 5: Upload to Azure Blob Storage
+                var container = await _blobMethods.SetUpContainer();
+                var targetPath = $"AuditSchedule/{fileName}";
+                var blob = await _blobMethods.UploadFromByteArray(pdfBytes, targetPath, "application/pdf");
+                var filePath = blob.Uri.AbsoluteUri;
+
+                // Step 6: Create ProjectFile record with ModuleId for AuditSchedule
+                var projectFile = new ProjectFile
+                {
+                    FileName = fileName,
+                    FilePath = filePath,
+                    FileExtension = ".pdf",
+                    ContentType = "application/pdf",
+                    FileSize = pdfBytes.Length,
+                    ModuleId = AuditScheduleModuleId,
+                    IsApproval = true,
+                    IsApproved = false,
+                    ResolutionStatus = 1, // Pending
+                    FlowType = 3, // Custom workflow
+                    TenantId = AbpSession.TenantId
+                };
+
+                var projectFileId = await _projectFileRepository.InsertAndGetIdAsync(projectFile);
+                await CurrentUnitOfWork.SaveChangesAsync();
+
+                // Step 7: Create workflow records from the workflow definition
+                if (input.WorkflowDefinition != null && input.WorkflowDefinition.Stages != null)
+                {
+                    await CreateWorkflowRecords(projectFileId, input.WorkflowDefinition);
+                }
+
+                output.ProjectFileId = projectFileId;
+                output.FilePath = filePath;
+                output.FileName = fileName;
+            }
+            catch (Exception ex)
+            {
+                Logger.Error("Error in SendScheduleForApproval", ex);
+                throw;
+            }
+
+            return output;
+        }
+
+        /// <summary>
+        /// Creates workflow records for the ProjectFile based on the workflow definition
+        /// </summary>
+        private async Task CreateWorkflowRecords(int projectFileId, WorkflowDefinitionDto definition)
+        {
+            var workflowType = definition.WorkflowType;
+
+            foreach (var stage in definition.Stages)
+            {
+                var isFirstStage = stage.StageNumber == 1;
+
+                foreach (var step in stage.Steps)
+                {
+                    var workflow = new ProjectFileWorkflow
+                    {
+                        ProjectFileId = projectFileId,
+                        UserId = step.UserId,
+                        StageNumber = stage.StageNumber,
+                        StageName = stage.StageName,
+                        StepOrder = step.StepOrder,
+                        IsParallelStep = stage.IsParallelStage,
+                        WorkflowStepType = workflowType,
+                        // Activate first stage users (or first user in serial mode)
+                        ActivateFlow = isFirstStage && (stage.IsParallelStage || step.StepOrder == 1),
+                        TenantId = AbpSession.TenantId
+                    };
+
+                    await _projectFileWorkflowRepository.InsertAsync(workflow);
+                }
+            }
+
+            await CurrentUnitOfWork.SaveChangesAsync();
+        }
+
+        /// <summary>
+        /// Generates HTML content for the Audit Schedule PDF
+        /// </summary>
+        private string GenerateScheduleHtml(AuditScheduleCalendarOutput calendarData, SendScheduleForApprovalInput input)
+        {
+            var html = new StringBuilder();
+
+            html.Append($@"
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset='utf-8'>
+    <style>
+        * {{ margin: 0; padding: 0; box-sizing: border-box; }}
+        body {{ font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; color: #333; line-height: 1.6; }}
+        .container {{ padding: 20px; }}
+        .header {{ text-align: center; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 2px solid #007bff; }}
+        .logo {{ max-height: 60px; margin-bottom: 10px; }}
+        h1 {{ color: #007bff; font-size: 24px; margin-bottom: 10px; }}
+        .date-range {{ color: #666; font-size: 14px; }}
+
+        .calendar-grid {{ margin-top: 20px; }}
+        .month-card {{ margin-bottom: 30px; page-break-inside: avoid; }}
+        .month-header {{ background: #007bff; color: white; padding: 10px 15px; font-size: 16px; font-weight: bold; }}
+
+        .audit-table {{ width: 100%; border-collapse: collapse; margin-top: 10px; }}
+        .audit-table th {{ background: #f8f9fa; color: #333; padding: 10px; text-align: left; font-weight: 600; border: 1px solid #dee2e6; }}
+        .audit-table td {{ padding: 8px 10px; border: 1px solid #dee2e6; vertical-align: top; }}
+        .audit-table tr:nth-child(even) td {{ background: #f8f9fa; }}
+
+        .status-badge {{ display: inline-block; padding: 3px 8px; border-radius: 3px; font-size: 10px; font-weight: 600; color: white; }}
+        .status-new {{ background: #6c757d; }}
+        .status-inplanning {{ background: #17a2b8; }}
+        .status-plannednotified {{ background: #ffc107; color: #333; }}
+        .status-cancelled {{ background: #dc3545; }}
+        .status-inprogress {{ background: #007bff; }}
+        .status-completed {{ background: #28a745; }}
+        .status-reported {{ background: #6610f2; }}
+
+        .team-member {{ display: inline-block; width: 28px; height: 28px; border-radius: 50%; background: #6c757d; color: white; text-align: center; line-height: 28px; font-size: 10px; font-weight: bold; margin-right: 3px; }}
+        .not-assigned {{ color: #dc3545; font-style: italic; font-size: 11px; }}
+
+        .footer {{ margin-top: 30px; padding-top: 20px; border-top: 1px solid #dee2e6; text-align: center; color: #666; font-size: 10px; }}
+    </style>
+</head>
+<body>
+    <div class='container'>
+        <div class='header'>");
+
+            // Add company logo if provided
+            if (!string.IsNullOrEmpty(input.CompanyLogoUrl))
+            {
+                html.Append($"<img src='{input.CompanyLogoUrl}' class='logo' alt='Company Logo' /><br>");
+            }
+
+            html.Append($@"
+            <h1>{input.ReportTitle ?? "Audit Schedule"}</h1>
+            <div class='date-range'>{input.FromDate:MMMM dd, yyyy} - {input.ToDate:MMMM dd, yyyy}</div>
+        </div>
+        <div class='calendar-grid'>");
+
+            // Group schedules by month
+            var schedulesByMonth = calendarData.Schedules
+                .GroupBy(s => new { s.StartDate.Year, s.StartDate.Month })
+                .OrderBy(g => g.Key.Year)
+                .ThenBy(g => g.Key.Month);
+
+            foreach (var monthGroup in schedulesByMonth)
+            {
+                var monthDate = new DateTime(monthGroup.Key.Year, monthGroup.Key.Month, 1);
+                html.Append($@"
+            <div class='month-card'>
+                <div class='month-header'>{monthDate:MMMM yyyy}</div>
+                <table class='audit-table'>
+                    <thead>
+                        <tr>
+                            <th style='width: 10%;'>Code</th>
+                            <th style='width: 15%;'>Status</th>
+                            <th style='width: 15%;'>Dates</th>
+                            <th style='width: 15%;'>Audit Type</th>
+                            <th style='width: 20%;'>Scope</th>
+                            <th style='width: 25%;'>Audit Team</th>
+                        </tr>
+                    </thead>
+                    <tbody>");
+
+                foreach (var schedule in monthGroup.OrderBy(s => s.StartDate))
+                {
+                    var statusClass = GetStatusClass(schedule.Status);
+                    var teamHtml = GetTeamHtml(schedule.AuditTeam);
+
+                    html.Append($@"
+                        <tr>
+                            <td>{schedule.AutoCode}</td>
+                            <td><span class='status-badge {statusClass}'>{schedule.StatusName}</span></td>
+                            <td>{schedule.StartDate:MMM dd} - {schedule.EndDate:MMM dd, yyyy}</td>
+                            <td>{schedule.AuditTypeName}</td>
+                            <td>{schedule.AuditScope}</td>
+                            <td>{teamHtml}</td>
+                        </tr>");
+                }
+
+                html.Append(@"
+                    </tbody>
+                </table>
+            </div>");
+            }
+
+            html.Append($@"
+        </div>
+        <div class='footer'>
+            Generated on {DateTime.Now:MMMM dd, yyyy HH:mm} | Total Schedules: {calendarData.TotalCount}
+        </div>
+    </div>
+</body>
+</html>");
+
+            return html.ToString();
+        }
+
+        /// <summary>
+        /// Gets CSS class for status badge
+        /// </summary>
+        private string GetStatusClass(int? status)
+        {
+            return status switch
+            {
+                1 => "status-new",
+                2 => "status-inplanning",
+                3 => "status-plannednotified",
+                4 => "status-cancelled",
+                5 => "status-inprogress",
+                6 => "status-completed",
+                _ => "status-reported"
+            };
+        }
+
+        /// <summary>
+        /// Generates HTML for audit team display
+        /// </summary>
+        private string GetTeamHtml(List<AuditTeamMemberDto> team)
+        {
+            if (team == null || !team.Any())
+            {
+                return "<span class='not-assigned'>Not Yet Assigned</span>";
+            }
+
+            var html = new StringBuilder();
+            foreach (var member in team)
+            {
+                html.Append($"<span class='team-member' title='{member.Name}'>{member.Initials}</span>");
+            }
+            return html.ToString();
+        }
+
+        /// <summary>
+        /// Converts HTML to PDF using PuppeteerSharp
+        /// </summary>
+        private async Task<byte[]> GeneratePdfFromHtml(string htmlContent)
+        {
+            // Download Chromium browser if not already downloaded
+            var browserFetcher = new BrowserFetcher();
+            await browserFetcher.DownloadAsync();
+
+            // Launch headless browser
+            await using var browser = await Puppeteer.LaunchAsync(new LaunchOptions
+            {
+                Headless = true,
+                Args = new[] { "--no-sandbox", "--disable-setuid-sandbox" }
+            });
+
+            await using var page = await browser.NewPageAsync();
+
+            // Set content
+            await page.SetContentAsync(htmlContent);
+
+            // Wait for content to be fully loaded
+            await page.WaitForNetworkIdleAsync();
+
+            // Generate PDF
+            var pdfOptions = new PdfOptions
+            {
+                Format = PaperFormat.A4,
+                PrintBackground = true,
+                Landscape = true, // Better for calendar view
+                MarginOptions = new MarginOptions
+                {
+                    Top = "20px",
+                    Bottom = "20px",
+                    Left = "15px",
+                    Right = "15px"
+                }
+            };
+
+            return await page.PdfDataAsync(pdfOptions);
+        }
+
+        /// <summary>
+        /// Gets the approval history for Audit Schedule (ProjectFiles with ModuleId = AuditScheduleModuleId)
+        /// </summary>
+        public async Task<PagedResultDto<AuditScheduleApprovalHistoryDto>> GetApprovalHistory(GetAuditScheduleApprovalHistoryInput input)
+        {
+            var query = from pf in _projectFileRepository.GetAll()
+                        join u in _userRepository.GetAll() on pf.CreatorUserId equals u.Id into userJoin
+                        from user in userJoin.DefaultIfEmpty()
+                        where pf.ModuleId == AuditScheduleModuleId
+                        select new AuditScheduleApprovalHistoryDto
+                        {
+                            Id = pf.Id,
+                            FileName = pf.FileName,
+                            FilePath = pf.FilePath,
+                            CreationTime = pf.CreationTime,
+                            CreatorUserId = pf.CreatorUserId,
+                            CreatorUserName = user != null ? user.Name + " " + user.Surname : "",
+                            ResolutionStatus = pf.ResolutionStatus,
+                            ResolutionStatusName = GetResolutionStatusName(pf.ResolutionStatus),
+                            ApprovalDate = pf.ApprovalDate,
+                            ApprovalNote = pf.Resolution
+                        };
+
+            // Apply filter
+            if (!string.IsNullOrWhiteSpace(input.Filter))
+            {
+                query = query.Where(x => x.FileName.Contains(input.Filter) || x.CreatorUserName.Contains(input.Filter));
+            }
+
+            var totalCount = await query.CountAsync();
+
+            // Apply sorting
+            if (!string.IsNullOrWhiteSpace(input.Sorting))
+            {
+                query = query.OrderBy(input.Sorting);
+            }
+            else
+            {
+                query = query.OrderByDescending(x => x.CreationTime);
+            }
+
+            // Apply paging
+            var items = await query.Skip(input.SkipCount).Take(input.MaxResultCount).ToListAsync();
+
+            return new PagedResultDto<AuditScheduleApprovalHistoryDto>(totalCount, items);
+        }
+
+        /// <summary>
+        /// Gets the resolution status name
+        /// </summary>
+        private string GetResolutionStatusName(int? status)
+        {
+            return status switch
+            {
+                1 => L("Pending"),
+                2 => L("Approved"),
+                3 => L("Rejected"),
+                4 => L("Draft"),
+                5 => L("Obsolete"),
+                _ => L("Unknown")
+            };
         }
 
         #endregion

@@ -1,0 +1,622 @@
+﻿@using GRC.Authorization
+@using GRC.InternalAudit.Dtos
+@using GRC.Web.Areas.App.Startup
+@using Abp.Application.Services.Dto
+@using GRC.Status
+@using GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.ByAudit
+@using GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats
+
+@model PagedResultDto<GetInternalAuditScheduleForViewDto>
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.InternalAuditSchedules;
+    bool Auditor = ViewBag.Auditor == false ? false : ViewBag.Auditor;
+}
+@section Scripts
+{
+       <script src="https://cdn.syncfusion.com/ej2/21.1.35/dist/ej2.min.js"></script>
+
+    <script abp-src="/view-resources/Areas/App/Views/InternalAuditSchedules/Index.js" asp-append-version="true"></script>
+
+}
+
+@section Styles
+{
+        <link rel="stylesheet" href="https://cdn.syncfusion.com/ej2/21.1.35/material.css" />
+
+    <link rel="stylesheet" href="~/SmartAdmin1/css/notifications/sweetalert2/sweetalert2.bundle.css" asp-append-version="true" />
+    <style>
+        /* Badge2 class with larger font size and round border */
+        .badge2 {
+            white-space: nowrap;
+            font-size: 100% !important;
+            padding: 0.3em 0.5em;
+            border-radius: 50rem !important;
+        }
+        td.details-control {
+            background: url('https://raw.githubusercontent.com/DataTables/DataTables/1.10.7/examples/resources/details_open.png') no-repeat center center;
+            cursor: pointer;
+        }
+
+        tr.shown td.details-control {
+            background: url('https://raw.githubusercontent.com/DataTables/DataTables/1.10.7/examples/resources/details_close.png') no-repeat center center;
+        }
+
+        /* Audit Schedule Calendar Styles */
+        :root {
+            --calendar-primary-color: #341F97;
+            --calendar-primary-light: #5D3FD3;
+            --calendar-completed-color: #10B981;
+            --calendar-inprogress-color: #F59E0B;
+            --calendar-planning-color: #3B82F6;
+            --calendar-border-color: #E2E8F0;
+            --calendar-light-bg: #F8F9FF;
+        }
+
+        .audit-calendar-control-panel {
+            background-color: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.07);
+            border: 1px solid var(--calendar-border-color);
+        }
+
+        .audit-calendar-control-panel h5 {
+            color: var(--calendar-primary-color);
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .audit-calendar-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .audit-month-card {
+            background-color: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.07);
+            border: 1px solid var(--calendar-border-color);
+            transition: transform 0.3s;
+        }
+
+        .audit-month-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .audit-month-header {
+            background: linear-gradient(to right, var(--calendar-primary-color), var(--calendar-primary-light));
+            color: white;
+            padding: 15px 18px;
+            font-size: 18px;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .audit-count-badge {
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .audit-list-container {
+            padding: 15px;
+        }
+
+        .audit-item-card {
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 10px;
+            background-color: var(--calendar-light-bg);
+            border-left: 5px solid var(--calendar-planning-color);
+            position: relative;
+        }
+
+        .audit-item-card.completed {
+            border-left-color: var(--calendar-completed-color);
+        }
+
+        .audit-item-card.inprogress {
+            border-left-color: var(--calendar-inprogress-color);
+        }
+
+        .audit-item-card.planning {
+            border-left-color: var(--calendar-planning-color);
+        }
+
+        .audit-item-card.cancelled {
+            border-left-color: #EF4444;
+        }
+
+        .audit-item-id {
+            font-weight: 700;
+            color: var(--calendar-primary-color);
+            font-size: 15px;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed var(--calendar-border-color);
+        }
+
+        .audit-field-row {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .audit-field-label {
+            font-weight: 600;
+            color: var(--calendar-primary-color);
+            min-width: 100px;
+            font-size: 13px;
+        }
+
+        .audit-field-value {
+            color: #4A5568;
+            font-size: 14px;
+            flex: 1;
+        }
+
+        .audit-status-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-completed {
+            background-color: rgba(16, 185, 129, 0.15);
+            color: var(--calendar-completed-color);
+        }
+
+        .status-inprogress {
+            background-color: rgba(245, 158, 11, 0.15);
+            color: var(--calendar-inprogress-color);
+        }
+
+        .status-planning {
+            background-color: rgba(59, 130, 246, 0.15);
+            color: var(--calendar-planning-color);
+        }
+
+        .status-cancelled {
+            background-color: rgba(239, 68, 68, 0.15);
+            color: #EF4444;
+        }
+
+        /* Hide risk tags as per requirement */
+        .risk-tag {
+            display: none !important;
+        }
+
+        .audit-team-members {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 5px;
+        }
+
+        .audit-team-member {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 8px;
+            background-color: white;
+            border-radius: 20px;
+            border: 1px solid var(--calendar-border-color);
+            font-size: 12px;
+        }
+
+        .member-avatar {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background-color: var(--calendar-primary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .audit-calendar-legend {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            padding-top: 15px;
+            margin-top: 15px;
+            border-top: 1px solid var(--calendar-border-color);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+        }
+
+        .legend-color {
+            width: 14px;
+            height: 14px;
+            border-radius: 4px;
+        }
+
+        .audit-empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #718096;
+            background-color: #fff;
+            border-radius: 12px;
+            border: 1px dashed var(--calendar-border-color);
+        }
+
+        .audit-empty-state i {
+            font-size: 48px;
+            margin-bottom: 15px;
+            color: var(--calendar-border-color);
+        }
+
+        .not-assigned-tag {
+            color: #718096;
+            font-style: italic;
+            font-size: 12px;
+        }
+
+        @@media (max-width: 768px) {
+            .audit-calendar-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+}
+
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fal fa-calendar"></i>@L("AuditDashboard") @*<span class="fw-300">@L("ItStartsWithUs")</span>*@
+    </h1>
+    @if (IsGranted(AppPermissions.Pages_InternalAuditSchedules_Create))
+    {
+        <a href="\App\InternalAuditSchedules\CreateOrEdit" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fal fa-pen"></i> @L("CreateNewInternalAuditSchedule")</a>
+
+    }
+
+</div>
+@await Component.InvokeAsync(typeof(AuditStatsViewComponent), new { IsFavorite = true })
+
+@* <style>
+    .dashboard-card {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        padding: 20px;
+        margin-bottom: 20px;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+        .dashboard-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+    .dashboard-card-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 15px;
+        border-bottom: 2px solid #f0f0f0;
+        padding-bottom: 10px;
+    }
+
+    .chart-wrapper {
+        min-height: 200px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .loading-spinner {
+        text-align: center;
+        color: #6c757d;
+    }
+
+        .loading-spinner i {
+            font-size: 24px;
+            animation: spin 1s linear infinite;
+        }
+
+    @@keyframes spin {
+        0% {
+            transform: rotate(0deg);
+        }
+
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+    .stat-item {
+        text-align: center;
+        padding: 3px 5px;
+        border-radius: 6px;
+        background-color: rgba(52, 31, 151, 0.05);
+        min-width: 50px;
+    }
+
+    .stats-container {
+        flex: 1;
+        display: flex;
+        flex-direction: row;
+        gap: 10px;
+        height: 100%;
+        justify-content: center;
+    }
+
+    .stat-value {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--primary-color);
+    }
+
+    .stat-label {
+        font-size: 12px;
+        color: var(--light-text);
+        margin-top: 3px;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+        margin-top: 15px;
+    }
+</style>
+
+<div class="row" id="dashboardStatsContainer">
+    <!-- Non-Conformities Card -->
+    <div class="col-lg-4 col-md-6">
+        <div class="dashboard-card">
+            <div class="dashboard-card-title">Non-Conformities</div>
+            <div class="dashboard-card-content">
+                <div class="chart-wrapper">
+                    <div id="ncChart" class="loading-spinner">
+                        <i class="fas fa-spinner"></i>
+                    </div>
+                </div>
+                <div class="stats-container" id="ncStats" style="display: none;">
+                    <div class="stat-item">
+                        <div class="stat-value" id="majorCount">0</div>
+                        <div class="stat-label">MAJOR NCs</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="minorCount">0</div>
+                        <div class="stat-label">MINOR NCs</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Audit Status Card -->
+    <div class="col-lg-4 col-md-6">
+        <div class="dashboard-card">
+            <div class="dashboard-card-title">Audit Status</div>
+            <div class="dashboard-card-content">
+                <div class="chart-wrapper">
+                    <div id="statusChart" class="loading-spinner">
+                        <i class="fas fa-spinner"></i>
+                    </div>
+                </div>
+                <div class="stats-container" id="statusStats" style="display: none;">
+                    <div class="stat-item">
+                        <div class="stat-value" id="activeCount">0</div>
+                        <div class="stat-label">ACTIVE AUDIT</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="completedCount">0</div>
+                        <div class="stat-label">COMPLETED AUDIT</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Audit Types Card -->
+    <div class="col-lg-4 col-md-6">
+        <div class="dashboard-card">
+            <div class="dashboard-card-title">Audit Types</div>
+            <div class="dashboard-card-content">
+                <div class="chart-wrapper">
+                    <div id="typesChart" class="loading-spinner">
+                        <i class="fas fa-spinner"></i>
+                    </div>
+                </div>
+                <div class="stats-container" id="typesStats" style="display: none;">
+                    <div class="stat-item">
+                        <div class="stat-value" id="financialCount">0</div>
+                        <div class="stat-label">FINANCIAL AUDIT</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="operationalCount">0</div>
+                        <div class="stat-label">OPERATIONAL AUDIT</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div> *@
+
+
+
+
+
+
+<input type="hidden" id="clType" />
+
+<div class="row">
+    <div class="col-lg-12">
+
+        <div class="panel-content">
+
+            <div class="px-3 pt-3 pb-0 rounded">
+                <ul class="nav nav-pills" role="tablist">
+                    <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#tab-audit-home"><i class="fal fa-home mr-1"></i>@L("AuditHome")</a></li>
+                    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab-audit-schedule" id="auditScheduleTabLink"><i class="fal fa-calendar-alt mr-1"></i>@L("AuditSchedule")</a></li>
+                    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab-approval-history" id="approvalHistoryTabLink"><i class="fal fa-history mr-1"></i>@L("ApprovalHistory")</a></li>
+                    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab-audit-stats"><i class="fal fa-chart-area mr-1"></i>@L("AuditStats")</a></li>
+                </ul>
+                <div class="tab-content">
+                    <!-- Tab 1: Audit Home (renamed from Audit Schedules) -->
+                    <div class="tab-pane fade active show" id="tab-audit-home" role="tabpanel">
+                        <div id="panel-1">
+                            <div class="panel-container show">
+                                <div class="panel-content">
+                                    <table id="InternalAuditSchedulesTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl">
+                                        <thead>
+                                            <tr>
+                                                <th width="20px"></th>
+                                                <th>@L("AuditTypeId")</th>
+                                                <th>@L("Date")</th>
+                                                <th>@L("Departments")</th>
+                                                <th>@L("LTAuditCriterias")</th>
+                                                <th>@L("Status")</th>
+                                                <th>@L("Actions")</th>
+                                            </tr>
+                                        </thead>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: Audit Schedule (NEW - Calendar View) -->
+                    <div class="tab-pane fade" id="tab-audit-schedule" role="tabpanel">
+                        <div class="p-3">
+                            <!-- Control Panel -->
+                            <div class="audit-calendar-control-panel">
+                                <h5><i class="fas fa-sliders-h mr-2"></i>@L("SelectAuditTypeAndRange")</h5>
+                                <div class="row">
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label fw-600">@L("AuditType")</label>
+                                        <select id="calendarAuditTypeFilter" class="form-control">
+                                            <option value="">@L("AllAuditTypes")</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <label class="form-label fw-600">@L("FromDate")</label>
+                                        <input type="text" id="calendarFromDate" class="form-control flatpickr" placeholder="@L("SelectFromDate")" />
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <label class="form-label fw-600">@L("ToDate")</label>
+                                        <input type="text" id="calendarToDate" class="form-control flatpickr" placeholder="@L("SelectToDate")" />
+                                    </div>
+                                    <div class="col-md-2 mb-3 d-flex align-items-end">
+                                        <button type="button" id="loadScheduleBtn" class="btn btn-primary btn-block">
+                                            <i class="fas fa-calendar-alt mr-1"></i> @L("LoadSchedule")
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Schedule Title -->
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 id="calendarTitle" class="mb-0" style="color: var(--calendar-primary-color);">
+                                    <i class="fas fa-calendar-check mr-2"></i>@L("AuditSchedule")
+                                </h5>
+                                <div>
+                                    <button type="button" id="sendForApprovalBtn" class="btn btn-primary btn-sm mr-2">
+                                        <i class="fas fa-paper-plane mr-1"></i> @L("SendForApproval")
+                                    </button>
+                                    <button type="button" id="printScheduleBtn" class="btn btn-success btn-sm">
+                                        <i class="fas fa-print mr-1"></i> @L("Print")
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Calendar Container -->
+                            <div id="auditCalendarContainer" class="audit-calendar-container">
+                                <div class="audit-empty-state">
+                                    <i class="fas fa-calendar-plus"></i>
+                                    <h5>@L("NoScheduleLoaded")</h5>
+                                    <p>@L("SelectDateRangeAndClickLoadSchedule")</p>
+                                </div>
+                            </div>
+
+                            <!-- Legend -->
+                            <div class="audit-calendar-legend">
+                                <div class="legend-item">
+                                    <div class="legend-color" style="background-color: var(--calendar-completed-color);"></div>
+                                    <span>@L("Completed") / @L("Reported")</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="legend-color" style="background-color: var(--calendar-inprogress-color);"></div>
+                                    <span>@L("InProgress") / @L("PlannedNotified")</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="legend-color" style="background-color: var(--calendar-planning-color);"></div>
+                                    <span>@L("New") / @L("InPlanning")</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="legend-color" style="background-color: #EF4444;"></div>
+                                    <span>@L("Cancelled")</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 3: Approval History -->
+                    <div class="tab-pane fade" id="tab-approval-history" role="tabpanel">
+                        <div class="p-3">
+                            <div class="card">
+                                <div class="card-header d-flex justify-content-between align-items-center">
+                                    <h5 class="mb-0"><i class="fal fa-history mr-2"></i>@L("ApprovalHistory")</h5>
+                                    <div class="input-group" style="max-width: 300px;">
+                                        <input type="text" id="approvalHistoryFilter" class="form-control form-control-sm" placeholder="@L("SearchByFileName")" />
+                                        <div class="input-group-append">
+                                            <button type="button" id="searchApprovalHistoryBtn" class="btn btn-primary btn-sm">
+                                                <i class="fas fa-search"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <table id="ApprovalHistoryTable" class="table table-sm table-striped table-bordered table-hover w-100">
+                                        <thead>
+                                            <tr>
+                                                <th>@L("FileName")</th>
+                                                <th>@L("CreatedBy")</th>
+                                                <th>@L("CreatedDate")</th>
+                                                <th>@L("Status")</th>
+                                                <th>@L("ApprovalDate")</th>
+                                                <th>@L("Actions")</th>
+                                            </tr>
+                                        </thead>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 4: Audit Stats -->
+                    <div class="tab-pane fade" id="tab-audit-stats" role="tabpanel">
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+

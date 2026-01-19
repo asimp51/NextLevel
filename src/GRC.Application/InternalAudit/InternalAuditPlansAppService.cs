@@ -2616,6 +2616,7 @@ namespace GRC.InternalAudit
                     {
                         ChecklistId = checklistId,
                         InternalAuditPlanId = auditPlanId,
+                        InternalAuditScheduleId = auditScheduleId,
                         Type = 1,
                         TenantId = tenantId
                     };
@@ -3017,6 +3018,7 @@ namespace GRC.InternalAudit
                     {
                         ChecklistId = input.ChecklistId.Value,
                         InternalAuditPlanId = input.AuditPlanId.Value,
+                        InternalAuditScheduleId = input.AuditScheduleId,
                         Type = 2,
                         Processes = input.DepartmentIds, // Stores department IDs
                         JsonData = filteredJsonData
@@ -3433,6 +3435,7 @@ namespace GRC.InternalAudit
                     {
                         ChecklistId = input.ChecklistId.Value,
                         InternalAuditPlanId = input.AuditPlanId.Value,
+                        InternalAuditScheduleId = input.AuditScheduleId,
                         Type = 1,
                         JsonData = jsonData
                     };
@@ -6273,6 +6276,16 @@ namespace GRC.InternalAudit
 
             try
             {
+                // Fallback: If scheduleId is null, get it from the InternalAuditPlan
+                if (!scheduleId.HasValue)
+                {
+                    var plan = await _internalAuditPlanRepository.FirstOrDefaultAsync(p => p.Id == auditPlanId);
+                    if (plan != null)
+                    {
+                        scheduleId = plan.InternalAuditScheduleId;
+                    }
+                }
+
                 // Get all auditors for this plan
                 var auditors = await _internalAuditPlanAuditorRepository.GetAllListAsync(a => a.InternalAuditPlanId == auditPlanId);
                 foreach (var auditor in auditors.Select(a => a.AuditorId))

@@ -1,0 +1,196 @@
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.InternalAuditSchedules
+@model SendForApprovalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("SendForApproval")))
+
+<div class="modal-body" id="SendForApprovalScroll">
+    <div id="SendForApprovalContent">
+        <input type="hidden" id="AuditTypeId" name="auditTypeId" value="@Model.AuditTypeId" />
+        <input type="hidden" id="FromDate" name="fromDate" value="@Model.FromDate.ToString("yyyy-MM-dd")" />
+        <input type="hidden" id="ToDate" name="toDate" value="@Model.ToDate.ToString("yyyy-MM-dd")" />
+
+        <!-- Date Range Summary -->
+        <div class="form-group">
+            <label>@L("DateRange")</label>
+            <div class="alert alert-info mb-0">
+                <i class="fa fa-calendar mr-2"></i>
+                <strong>@Model.FromDate.ToString("MMMM dd, yyyy") - @Model.ToDate.ToString("MMMM dd, yyyy")</strong>
+            </div>
+        </div>
+
+        <!-- Report Title (becomes PDF filename) -->
+        <div class="form-group">
+            <label for="ReportTitle">@L("ReportTitle") <small class="text-muted">(@L("FileName"))</small></label>
+            <input type="text" id="ReportTitle" name="reportTitle" class="form-control" value="@Model.ReportTitle" placeholder="@L("EnterReportTitle")" required />
+        </div>
+
+        <!-- Company Logo URL (Auto-loaded from tenant settings) -->
+        <input type="hidden" id="CompanyLogoUrl" name="companyLogoUrl" value="@Model.GetLogoUrl(Context.Request.PathBase)" />
+
+        <hr />
+
+        <!-- Workflow Type Selection -->
+        <div class="form-group">
+            <label for="WorkflowType">@L("WorkflowType")</label>
+            <select class="form-control" id="WorkflowType" name="WorkflowType">
+                <option value="1">@L("Approval")</option>
+                <option value="2">@L("Acknowledgement")</option>
+                <option value="3">@L("Review")</option>
+                <option value="4">@L("ESign")</option>
+            </select>
+        </div>
+
+        <!-- Workflow Stages Container -->
+        <div id="workflowStagesContainer" class="mt-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5>@L("WorkflowStages")</h5>
+                <button type="button" class="btn btn-sm btn-primary" id="btnAddStage">
+                    <i class="fa fa-plus"></i> @L("AddStage")
+                </button>
+            </div>
+
+            <!-- Stages will be dynamically added here -->
+            <div id="stagesList"></div>
+        </div>
+
+        <!-- Preview Section -->
+        <div class="mt-4">
+            <h5>@L("WorkflowPreview")</h5>
+            <div id="workflowPreview" class="border rounded p-3" style="min-height: 200px; background-color: #f8f9fa;">
+                <p class="text-muted text-center">@L("AddStagesToSeePreview")</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
+
+<!-- Stage Template (Hidden) -->
+<script type="text/template" id="stageTemplate">
+    <div class="card mb-3 workflow-stage" data-stage-number="{{stageNumber}}">
+        <div class="card-header bg-light">
+            <div class="row align-items-center">
+                <div class="col-md-4">
+                    <input type="text" class="form-control stage-name" placeholder="@L("StageName")" value="Stage {{stageNumber}}" />
+                </div>
+                <div class="col-md-4">
+                    <div class="custom-control custom-checkbox">
+                        <input type="checkbox" class="custom-control-input is-parallel-stage" id="isParallel{{stageNumber}}">
+                        <label class="custom-control-label" for="isParallel{{stageNumber}}">
+                            @L("ParallelExecution")
+                        </label>
+                    </div>
+                </div>
+                <div class="col-md-4 text-right">
+                    <button type="button" class="btn btn-sm btn-success btn-add-step">
+                        <i class="fa fa-user-plus"></i> @L("AddUser")
+                    </button>
+                    <button type="button" class="btn btn-sm btn-danger btn-remove-stage">
+                        <i class="fa fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="steps-container">
+                <p class="text-muted">@L("NoUsersAddedToThisStage")</p>
+            </div>
+        </div>
+    </div>
+</script>
+
+<!-- Step Template (Hidden) -->
+<script type="text/template" id="stepTemplate">
+    <div class="alert alert-info workflow-step d-flex justify-content-between align-items-center mb-2" data-step-order="{{stepOrder}}">
+        <div class="flex-grow-1">
+            <input type="text" class="user-dropdown" id="userDropdown_{{uniqueId}}" />
+        </div>
+        <button type="button" class="btn btn-sm btn-danger btn-remove-step ml-2">
+            <i class="fa fa-times"></i>
+        </button>
+    </div>
+</script>
+
+<script>
+    // Serialize user data from server to JavaScript variable
+    var sendForApprovalUserData = @Html.Raw(Json.Serialize(Model.UserList));
+
+    // Template function for DropDownTree items (like ProjectFileModal)
+    function conditionalTemplate(data) {
+        if (data.userId != null) {
+            return `
+                <div>
+                    <img class='profile-image-sm profile-image-sm eimage' src='/Profile/GetProfilePictureByUser?userId=${data.userId}' alt='${data.fullname}'/>
+                    <div>
+                        <div class='ename'>${data.fullname} <span class='ejob'>(${data.designationTitle || ''})</span></div>
+                    </div>
+                </div>
+            `;
+        }
+        else if (data.parentId != null) {
+            return `
+                <div>
+                    <img class='profile-image-sm eimage' src='https://cdn-icons-png.flaticon.com/512/5838/5838911.png' alt='${data.fullname}'/>
+                    <div>
+                        <div class='ename'>${data.fullname}</div>
+                    </div>
+                </div>
+            `;
+        }
+        else {
+            return `
+                <div>
+                    <img class='profile-image-sm eimage' src='https://cdn-icons-png.flaticon.com/512/1570/1570970.png' alt='${data.fullname}'/>
+                    <div>
+                        <div class='ename'>${data.fullname}</div>
+                    </div>
+                </div>
+            `;
+        }
+    }
+
+    // Value template function for selected items
+    function valueTemplate(data) {
+        if (data.userId != null) {
+            return `<span class='ml-2'><img src='/Profile/GetProfilePictureByUser?userId=${data.userId}' class="profile-image-sm rounded-circle mr-1" alt='${data.fullname}'/>${data.fullname}</span>`;
+        }
+        return `<span>${data.fullname}</span>`;
+    }
+
+    $('#SendForApprovalScroll').slimScroll({
+        position: 'right',
+        height: '500px',
+        railVisible: true,
+        alwaysVisible: false
+    });
+</script>
+
+<style>
+    /* DropDownTree styling */
+    .eimage {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        margin-right: 8px;
+        vertical-align: middle;
+    }
+    .ename {
+        display: inline-block;
+        vertical-align: middle;
+    }
+    .ejob {
+        color: #888;
+        font-size: 0.85em;
+    }
+    .ddt-template .e-treeview .e-list-item {
+        padding: 5px 0;
+    }
+    .head {
+        padding: 10px;
+        font-weight: bold;
+        background: #f0f0f0;
+        border-bottom: 1px solid #ddd;
+    }
+</style>
+<ejs-scripts></ejs-scripts>

@@ -59,5 +59,12 @@ namespace GRC.InternalAudit
         Task<AuditScheduleViewModelDataDto> GetAuditScheduleViewModelData(int? id);
         Task<List<CreateOrEditInternalAuditScheduleDto>> CreateMultipleFromTemplate(CreateMultipleAuditsInput input);
         Task<AuditTemplateDataDto> GetAuditTemplateData(EntityDto input);
+
+        // Audit Schedule Calendar Methods
+        Task<AuditScheduleCalendarOutput> GetScheduleCalendarData(GetScheduleCalendarInput input);
+
+        // Audit Schedule Approval Methods
+        Task<GenerateSchedulePdfOutput> SendScheduleForApproval(SendScheduleForApprovalInput input);
+        Task<PagedResultDto<AuditScheduleApprovalHistoryDto>> GetApprovalHistory(GetAuditScheduleApprovalHistoryInput input);
     }
 }

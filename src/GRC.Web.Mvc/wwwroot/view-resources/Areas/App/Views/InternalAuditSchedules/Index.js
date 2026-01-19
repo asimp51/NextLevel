@@ -70,6 +70,13 @@
             modalClass: 'GetPlanModal'
         });
 
+        // Send For Approval Modal
+        var _sendForApprovalModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/InternalAuditSchedules/SendForApprovalModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/InternalAuditSchedules/_SendForApprovalModal.js',
+            modalClass: 'SendForApprovalModal'
+        });
+
         //var _startCommunicationModal = new app.ModalManager({
         //    viewUrl: abp.appPath + 'App/InternalAuditSchedules/StartCommunicationModal',
         //    scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/InternalAuditSchedules/_StartCommunicationModal.js',
@@ -831,7 +838,7 @@
         $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
             var target = $(e.target).attr("href") // activated tab
             debugger;
-            if (target == "#js_pill_border_icon-2") {
+            if (target == "#tab-audit-stats") {
                 abp.ui.setBusy();
 
                 $.ajax({
@@ -842,8 +849,8 @@
                     success: function (data) {
                         abp.ui.clearBusy();
 
-                        $("#js_pill_border_icon-2").html("");
-                        $("#js_pill_border_icon-2").html(data);
+                        $("#tab-audit-stats").html("");
+                        $("#tab-audit-stats").html(data);
 
 
                     }
@@ -2874,6 +2881,485 @@
 
         // Initialize filter (moved from duplicate section)
         initApp.listFilter($('#js-contacts'), $('#js-filter-contacts'));
+
+        // ============================================
+        // AUDIT SCHEDULE CALENDAR FUNCTIONALITY
+        // ============================================
+
+        var calendarFromDatePicker = null;
+        var calendarToDatePicker = null;
+        var auditTypesLoaded = false;
+
+        // Initialize calendar tab when shown
+        $('#auditScheduleTabLink').on('shown.bs.tab', function () {
+            if (!auditTypesLoaded) {
+                initializeCalendarTab();
+            }
+        });
+
+        function initializeCalendarTab() {
+            // Initialize Flatpickr date pickers
+            var currentYear = new Date().getFullYear();
+
+            calendarFromDatePicker = flatpickr('#calendarFromDate', {
+                dateFormat: 'Y-m-d',
+                defaultDate: new Date(currentYear, 0, 1), // Jan 1st of current year
+                allowInput: true
+            });
+
+            calendarToDatePicker = flatpickr('#calendarToDate', {
+                dateFormat: 'Y-m-d',
+                defaultDate: new Date(currentYear, 11, 31), // Dec 31st of current year
+                allowInput: true
+            });
+
+            // Load audit types for filter dropdown
+            loadAuditTypesForCalendar();
+
+            // Bind load schedule button
+            $('#loadScheduleBtn').off('click').on('click', function () {
+                loadAuditScheduleCalendar();
+            });
+
+            // Bind print button
+            $('#printScheduleBtn').off('click').on('click', function () {
+                printAuditSchedule();
+            });
+
+            // Bind send for approval button
+            $('#sendForApprovalBtn').off('click').on('click', function () {
+                var auditTypeId = $('#calendarAuditTypeFilter').val();
+                var fromDate = $('#calendarFromDate').val();
+                var toDate = $('#calendarToDate').val();
+
+                if (!fromDate || !toDate) {
+                    abp.notify.warn(app.localize('PleaseSelectDateRange'));
+                    return;
+                }
+
+                _sendForApprovalModal.open({
+                    auditTypeId: auditTypeId || null,
+                    fromDate: fromDate,
+                    toDate: toDate
+                });
+            });
+
+            // Disable send for approval button initially (enable when data loads)
+            $('#sendForApprovalBtn').prop('disabled', true).addClass('disabled');
+
+            auditTypesLoaded = true;
+        }
+
+        // Handle approval sent event
+        abp.event.on('app.auditSchedule.approvalSent', function () {
+            // Refresh approval history if on that tab
+            if ($('#approvalHistoryTabLink').hasClass('active')) {
+                loadApprovalHistory();
+            }
+        });
+
+        function loadAuditTypesForCalendar() {
+            $.ajax({
+                url: abp.appPath + 'App/InternalAuditSchedules/GetAuditTypesForFilter',
+                type: 'GET',
+                success: function (response) {
+                    if (response.success && response.result) {
+                        var $select = $('#calendarAuditTypeFilter');
+                        $select.find('option:not(:first)').remove();
+
+                        response.result.data.forEach(function (auditType) {
+                            $select.append($('<option>', {
+                                value: auditType.id,
+                                text: auditType.defaultAuditTypeName
+                            }));
+                        });
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.error('Failed to load audit types:', error);
+                }
+            });
+        }
+
+        function loadAuditScheduleCalendar() {
+            var auditTypeId = $('#calendarAuditTypeFilter').val();
+            var fromDate = $('#calendarFromDate').val();
+            var toDate = $('#calendarToDate').val();
+
+            if (!fromDate || !toDate) {
+                abp.notify.warn(app.localize('PleaseSelectDateRange'));
+                return;
+            }
+            debugger;
+            abp.ui.setBusy('#auditCalendarContainer');
+
+            $.ajax({
+                url: abp.appPath + 'App/InternalAuditSchedules/GetScheduleCalendarData',
+                type: 'GET',
+                data: {
+                    auditTypeId: auditTypeId || null,
+                    fromDate: fromDate,
+                    toDate: toDate
+                },
+                success: function (response) {
+                    abp.ui.clearBusy('#auditCalendarContainer');
+
+                    if (response.success && response.result) {
+                        var schedules = response.result.data.schedules;
+                        renderAuditCalendar(schedules);
+                        updateCalendarTitle(fromDate, toDate);
+
+                        // Enable/disable Send For Approval button based on data availability
+                        if (schedules && schedules.length > 0) {
+                            $('#sendForApprovalBtn').prop('disabled', false).removeClass('disabled');
+                        } else {
+                            $('#sendForApprovalBtn').prop('disabled', true).addClass('disabled');
+                        }
+                    } else {
+                        abp.notify.error(response.message || 'Failed to load schedule data');
+                        $('#sendForApprovalBtn').prop('disabled', true).addClass('disabled');
+                    }
+                },
+                error: function (xhr, status, error) {
+                    abp.ui.clearBusy('#auditCalendarContainer');
+                    abp.notify.error('Failed to load schedule: ' + error);
+                    $('#sendForApprovalBtn').prop('disabled', true).addClass('disabled');
+                }
+            });
+        }
+
+        function renderAuditCalendar(schedules) {
+            var $container = $('#auditCalendarContainer');
+            $container.empty();
+
+            if (!schedules || schedules.length === 0) {
+                $container.html(
+                    '<div class="audit-empty-state">' +
+                    '<i class="fas fa-calendar-times"></i>' +
+                    '<h5>' + app.localize('NoAuditsFound') + '</h5>' +
+                    '<p>' + app.localize('NoAuditsScheduledForSelectedCriteria') + '</p>' +
+                    '</div>'
+                );
+                return;
+            }
+
+            // Group schedules by month
+            var groupedByMonth = {};
+            schedules.forEach(function (schedule) {
+                var date = new Date(schedule.startDate);
+                var monthYear = getMonthYearKey(date);
+
+                if (!groupedByMonth[monthYear]) {
+                    groupedByMonth[monthYear] = {
+                        label: getMonthYearLabel(date),
+                        sortKey: date.getFullYear() * 100 + date.getMonth(),
+                        schedules: []
+                    };
+                }
+                groupedByMonth[monthYear].schedules.push(schedule);
+            });
+
+            // Sort months chronologically
+            var sortedMonths = Object.keys(groupedByMonth).sort(function (a, b) {
+                return groupedByMonth[a].sortKey - groupedByMonth[b].sortKey;
+            });
+
+            // Render month cards
+            sortedMonths.forEach(function (monthKey) {
+                var monthData = groupedByMonth[monthKey];
+                var $monthCard = createMonthCard(monthData.label, monthData.schedules);
+                $container.append($monthCard);
+            });
+        }
+
+        function createMonthCard(monthLabel, schedules) {
+            var $card = $('<div class="audit-month-card"></div>');
+
+            // Month header
+            var $header = $('<div class="audit-month-header">' +
+                '<span>' + monthLabel + '</span>' +
+                '<span class="audit-count-badge">' + schedules.length + ' ' + (schedules.length === 1 ? 'audit' : 'audits') + '</span>' +
+                '</div>');
+            $card.append($header);
+
+            // Audit list container
+            var $list = $('<div class="audit-list-container"></div>');
+
+            // Sort schedules by start date within the month
+            schedules.sort(function (a, b) {
+                return new Date(a.startDate) - new Date(b.startDate);
+            });
+
+            schedules.forEach(function (schedule) {
+                var $auditItem = createAuditItem(schedule);
+                $list.append($auditItem);
+            });
+
+            $card.append($list);
+            return $card;
+        }
+
+        function createAuditItem(schedule) {
+            var statusClass = getStatusClass(schedule.status);
+            var statusBadgeClass = getStatusBadgeClass(schedule.status);
+
+            var $item = $('<div class="audit-item-card ' + statusClass + '"></div>');
+
+            // Audit ID
+            $item.append('<div class="audit-item-id">' + (schedule.autoCode || 'N/A') + '</div>');
+
+            // Status badge
+            $item.append('<div class="audit-status-badge ' + statusBadgeClass + '">' + (schedule.statusName || 'Unknown') + '</div>');
+
+            // Audit Dates
+            var dateRange = formatDateRange(schedule.startDate, schedule.endDate);
+            $item.append(createFieldRow(app.localize('AuditDates'), dateRange));
+
+            // Audit Scope (Departments)
+            var scope = schedule.auditScope || '-';
+            if (scope.length > 100) {
+                scope = scope.substring(0, 100) + '...';
+            }
+            $item.append(createFieldRow(app.localize('AuditScope'), scope));
+
+            // Audit Criteria
+            var criteria = schedule.auditCriteria || '-';
+            if (criteria.length > 100) {
+                criteria = criteria.substring(0, 100) + '...';
+            }
+            $item.append(createFieldRow(app.localize('AuditCriteria'), criteria));
+
+            // Audit Team
+            var $teamField = $('<div class="audit-field-row"></div>');
+            $teamField.append('<span class="audit-field-label">' + app.localize('AuditTeam') + ':</span>');
+
+            var $teamValue = $('<div class="audit-field-value"></div>');
+            if (schedule.auditTeam && schedule.auditTeam.length > 0) {
+                var $teamMembers = $('<div class="audit-team-members"></div>');
+                schedule.auditTeam.forEach(function (member) {
+                    $teamMembers.append(
+                        '<div class="audit-team-member">' +
+                        '<div class="member-avatar">' + (member.initials || '?') + '</div>' +
+                        '<span>' + (member.name || 'Unknown') + '</span>' +
+                        '</div>'
+                    );
+                });
+                $teamValue.append($teamMembers);
+            } else {
+                $teamValue.append('<span class="not-assigned-tag">' + app.localize('NotYetAssigned') + '</span>');
+            }
+            $teamField.append($teamValue);
+            $item.append($teamField);
+
+            return $item;
+        }
+
+        function createFieldRow(label, value) {
+            return '<div class="audit-field-row">' +
+                '<span class="audit-field-label">' + label + ':</span>' +
+                '<span class="audit-field-value">' + value + '</span>' +
+                '</div>';
+        }
+
+        // Status: 1=New, 2=InPlanning, 3=PlannedNotified, 4=Cancelled, 5=InProgress, 6=Completed, 7+=Reported
+        function getStatusClass(status) {
+            switch (status) {
+                case 6: return 'completed';       // Completed - Green
+                case 7: return 'completed';       // Reported - Green
+                case 5: return 'inprogress';      // InProgress - Orange
+                case 3: return 'inprogress';      // PlannedNotified - Orange
+                case 4: return 'cancelled';       // Cancelled - Red
+                case 1:                           // New - Blue
+                case 2:                           // InPlanning - Blue
+                default: return 'planning';
+            }
+        }
+
+        function getStatusBadgeClass(status) {
+            switch (status) {
+                case 6: return 'status-completed';       // Completed - Green
+                case 7: return 'status-completed';       // Reported - Green
+                case 5: return 'status-inprogress';      // InProgress - Orange
+                case 3: return 'status-inprogress';      // PlannedNotified - Orange
+                case 4: return 'status-cancelled';       // Cancelled - Red
+                case 1:                                   // New - Blue
+                case 2:                                   // InPlanning - Blue
+                default: return 'status-planning';
+            }
+        }
+
+        function getMonthYearKey(date) {
+            return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0');
+        }
+
+        function getMonthYearLabel(date) {
+            var monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
+                'July', 'August', 'September', 'October', 'November', 'December'];
+            return monthNames[date.getMonth()] + ' ' + date.getFullYear();
+        }
+
+        function formatDateRange(startDate, endDate) {
+            var start = new Date(startDate);
+            var end = new Date(endDate);
+
+            var options = { year: 'numeric', month: 'short', day: 'numeric' };
+            var startStr = start.toLocaleDateString(undefined, options);
+            var endStr = end.toLocaleDateString(undefined, options);
+
+            return startStr + ' - ' + endStr;
+        }
+
+        function updateCalendarTitle(fromDate, toDate) {
+            var from = new Date(fromDate);
+            var to = new Date(toDate);
+            var options = { year: 'numeric', month: 'long' };
+
+            var fromStr = from.toLocaleDateString(undefined, options);
+            var toStr = to.toLocaleDateString(undefined, options);
+
+            $('#calendarTitle').html('<i class="fas fa-calendar-check mr-2"></i>' + app.localize('AuditScheduleFor') + ' ' + fromStr + ' ' + app.localize('To').toLowerCase() + ' ' + toStr);
+        }
+
+        function printAuditSchedule() {
+            var printContents = document.getElementById('auditCalendarContainer').innerHTML;
+            var originalContents = document.body.innerHTML;
+
+            // Create print-friendly content
+            var printWindow = window.open('', '_blank');
+            printWindow.document.write('<html><head><title>' + app.localize('AuditSchedule') + '</title>');
+            printWindow.document.write('<style>');
+            printWindow.document.write('body { font-family: Arial, sans-serif; padding: 20px; }');
+            printWindow.document.write('.audit-calendar-container { display: block; }');
+            printWindow.document.write('.audit-month-card { border: 1px solid #ddd; margin-bottom: 20px; page-break-inside: avoid; }');
+            printWindow.document.write('.audit-month-header { background: #341F97; color: white; padding: 15px; font-size: 16px; font-weight: bold; }');
+            printWindow.document.write('.audit-count-badge { background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 15px; font-size: 12px; float: right; }');
+            printWindow.document.write('.audit-list-container { padding: 15px; }');
+            printWindow.document.write('.audit-item-card { border-left: 4px solid #3B82F6; padding: 12px; margin-bottom: 12px; background: #f8f9ff; page-break-inside: avoid; position: relative; }');
+            printWindow.document.write('.audit-item-card.completed { border-left-color: #10B981; }');
+            printWindow.document.write('.audit-item-card.inprogress { border-left-color: #F59E0B; }');
+            printWindow.document.write('.audit-item-id { font-weight: bold; font-size: 14px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px dashed #ddd; }');
+            printWindow.document.write('.audit-field-row { margin-bottom: 6px; }');
+            printWindow.document.write('.audit-field-label { font-weight: bold; display: inline-block; min-width: 90px; }');
+            printWindow.document.write('.audit-status-badge { position: absolute; top: 12px; right: 12px; padding: 3px 8px; border-radius: 10px; font-size: 10px; }');
+            printWindow.document.write('.status-completed { background: #d1fae5; color: #059669; }');
+            printWindow.document.write('.status-inprogress { background: #fef3c7; color: #d97706; }');
+            printWindow.document.write('.status-planning { background: #dbeafe; color: #2563eb; }');
+            printWindow.document.write('.audit-team-members { margin-top: 5px; }');
+            printWindow.document.write('.audit-team-member { display: inline-block; margin-right: 8px; padding: 2px 6px; border: 1px solid #ddd; border-radius: 10px; font-size: 11px; }');
+            printWindow.document.write('.member-avatar { display: none; }');
+            printWindow.document.write('.not-assigned-tag { color: #888; font-style: italic; }');
+            printWindow.document.write('.audit-empty-state { display: none; }');
+            printWindow.document.write('</style>');
+            printWindow.document.write('</head><body>');
+            printWindow.document.write('<h2 style="color: #341F97; margin-bottom: 20px;">' + $('#calendarTitle').text() + '</h2>');
+            printWindow.document.write(printContents);
+            printWindow.document.write('</body></html>');
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        // ============================================
+        // APPROVAL HISTORY FUNCTIONALITY
+        // ============================================
+
+        var approvalHistoryLoaded = false;
+        var approvalHistoryTable = null;
+
+        // Initialize approval history tab when shown
+        $('#approvalHistoryTabLink').on('shown.bs.tab', function () {
+            if (!approvalHistoryLoaded) {
+                initializeApprovalHistoryTab();
+            }
+        });
+
+        function initializeApprovalHistoryTab() {
+            // Initialize DataTable for Approval History
+            approvalHistoryTable = $('#ApprovalHistoryTable').DataTable({
+                paging: true,
+                serverSide: true,
+                processing: true,
+                bFilter: false,
+                listAction: {
+                    ajaxFunction: _internalAuditSchedulesService.getApprovalHistory,
+                    inputFilter: function () {
+                        return {
+                            filter: $('#approvalHistoryFilter').val()
+                        };
+                    }
+                },
+                columns: [
+                    {
+                        data: 'fileName',
+                        render: function (data, type, row) {
+                            return '<i class="fal fa-file-pdf text-danger mr-2"></i>' + data;
+                        }
+                    },
+                    { data: 'creatorUserName' },
+                    {
+                        data: 'creationTime',
+                        render: function (data) {
+                            if (!data) return '-';
+                            return moment(data).format('MMM DD, YYYY HH:mm');
+                        }
+                    },
+                    {
+                        data: 'resolutionStatus',
+                        render: function (data, type, row) {
+                            var statusClass = '';
+                            var statusText = row.resolutionStatusName || 'Unknown';
+                            switch (data) {
+                                case 1: statusClass = 'badge-warning'; break; // Pending
+                                case 2: statusClass = 'badge-success'; break; // Approved
+                                case 3: statusClass = 'badge-danger'; break;  // Rejected
+                                case 4: statusClass = 'badge-secondary'; break; // Draft
+                                case 5: statusClass = 'badge-dark'; break;    // Obsolete
+                                default: statusClass = 'badge-info';
+                            }
+                            return '<span class="badge ' + statusClass + '">' + statusText + '</span>';
+                        }
+                    },
+                    {
+                        data: 'approvalDate',
+                        render: function (data) {
+                            if (!data) return '-';
+                            return moment(data).format('MMM DD, YYYY HH:mm');
+                        }
+                    },
+                    {
+                        data: null,
+                        orderable: false,
+                        render: function (data, type, row) {
+                            var viewBtn = '<a href="' + row.filePath + '" target="_blank" class="btn btn-sm btn-outline-primary mr-1" title="' + app.localize('View') + '">' +
+                                '<i class="fal fa-eye"></i></a>';
+                            var downloadBtn = '<a href="' + row.filePath + '" download="' + row.fileName + '" class="btn btn-sm btn-outline-success" title="' + app.localize('Download') + '">' +
+                                '<i class="fal fa-download"></i></a>';
+                            return viewBtn + downloadBtn;
+                        }
+                    }
+                ],
+                order: [[2, 'desc']] // Order by creation date desc
+            });
+
+            // Bind search button
+            $('#searchApprovalHistoryBtn').off('click').on('click', function () {
+                approvalHistoryTable.ajax.reload();
+            });
+
+            // Bind enter key in search input
+            $('#approvalHistoryFilter').off('keypress').on('keypress', function (e) {
+                if (e.which === 13) {
+                    approvalHistoryTable.ajax.reload();
+                }
+            });
+
+            approvalHistoryLoaded = true;
+        }
+
+        function loadApprovalHistory() {
+            if (approvalHistoryTable) {
+                approvalHistoryTable.ajax.reload();
+            }
+        }
 
         // END OF CODE
     });

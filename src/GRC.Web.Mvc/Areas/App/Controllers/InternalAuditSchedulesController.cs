@@ -25,6 +25,7 @@ using GRC.Web.Areas.App.Models.InternalAuditPlans;
 using GRC.Web.Areas.App.Models.InternalAuditSchedules;
 using GRC.Web.Areas.App.PredefinedReports;
 using GRC.Web.Controllers;
+using GRC.Web.Session;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
@@ -67,6 +68,7 @@ namespace GRC.Web.Areas.App.Controllers
 		//}
 		private readonly IRisksAppService _risksAppService;
         private readonly IInternalAuditPlansAppService _internalAuditPlansAppService;
+        private readonly IPerRequestSessionCache _sessionCache;
 
         private readonly IInternalAuditSchedulesAppService _internalAuditSchedulesAppService;
 		private readonly IRepository<OrganizationUnit, long> _organizationUnitRepository;
@@ -79,10 +81,11 @@ namespace GRC.Web.Areas.App.Controllers
 		private readonly IRepository<Role> _roleRepository;
 		private readonly IManagementReviewsAppService _managementReviewsAppService;
 
-		public InternalAuditSchedulesController(IInternalAuditPlansAppService internalAuditPlansAppService,IRepository<Role> roleRepository, IRepository<UserRole, long> userRoleRepository, IRepository<User, long> userRepository, IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriaRepository, IInternalAuditSchedulesAppService internalAuditSchedulesAppService, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentRepository, IRepository<LTAuditCriteria> ltAuditCriteriaRepository, IRepository<LTAuditType, int> lookup_ltAuditTypeRepository, IRisksAppService risksAppService, IManagementReviewsAppService managementReviewsAppService)
+		public InternalAuditSchedulesController(IInternalAuditPlansAppService internalAuditPlansAppService,IRepository<Role> roleRepository, IRepository<UserRole, long> userRoleRepository, IRepository<User, long> userRepository, IRepository<InternalAuditScheduleAuditCriterias> internalAuditScheduleAuditCriteriaRepository, IInternalAuditSchedulesAppService internalAuditSchedulesAppService, IRepository<OrganizationUnit, long> organizationUnitRepository, IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentRepository, IRepository<LTAuditCriteria> ltAuditCriteriaRepository, IRepository<LTAuditType, int> lookup_ltAuditTypeRepository, IRisksAppService risksAppService, IManagementReviewsAppService managementReviewsAppService, IPerRequestSessionCache sessionCache)
 		{
 			_internalAuditSchedulesAppService = internalAuditSchedulesAppService;
 			_internalAuditPlansAppService = internalAuditPlansAppService;
+            _sessionCache = sessionCache;
             _organizationUnitRepository = organizationUnitRepository;
 			_internalAuditScheduleDepartmentsRepository = internalAuditScheduleDepartmentRepository;
 			_ltAuditCriteriaRepository = ltAuditCriteriaRepository;
@@ -136,6 +139,47 @@ namespace GRC.Web.Areas.App.Controllers
                 };
 
                 return Json(new { success = true, data = stats });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+		/// <summary>
+		/// Returns audit schedule calendar data for the new Audit Schedule tab
+		/// </summary>
+		[HttpGet]
+        public async Task<JsonResult> GetScheduleCalendarData(int? auditTypeId, DateTime fromDate, DateTime toDate)
+        {
+            try
+            {
+                var input = new GetScheduleCalendarInput
+                {
+                    AuditTypeId = auditTypeId,
+                    FromDate = fromDate,
+                    ToDate = toDate
+                };
+
+                var result = await _internalAuditSchedulesAppService.GetScheduleCalendarData(input);
+                return Json(new { success = true, data = result });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+		/// <summary>
+		/// Returns all audit types for the dropdown filter
+		/// </summary>
+		[HttpGet]
+        public async Task<JsonResult> GetAuditTypesForFilter()
+        {
+            try
+            {
+                var auditTypes = await _internalAuditSchedulesAppService.GetAllAuditTypes();
+                return Json(new { success = true, data = auditTypes });
             }
             catch (Exception ex)
             {
@@ -1001,6 +1045,75 @@ namespace GRC.Web.Areas.App.Controllers
             Response.Headers.Add("Content-Disposition", $"inline; filename=\"{result.FileName}\"");
 
             return File(result.FileContent, result.ContentType);
+        }
+
+        // ============================================
+        // Audit Schedule Approval Methods
+        // ============================================
+
+        /// <summary>
+        /// Returns the Send For Approval modal with user list for workflow builder
+        /// </summary>
+        public async Task<PartialViewResult> SendForApprovalModal(int? auditTypeId, DateTime? fromDate, DateTime? toDate)
+        {
+            // Get user list with department hierarchy for EJS DropdownTree
+            var userList = await _internalAuditSchedulesAppService.UserListWithDepartment();
+
+            // Get login information for tenant logo
+            var loginInfo = await _sessionCache.GetCurrentLoginInformationsAsync();
+
+            var viewModel = new SendForApprovalViewModel
+            {
+                AuditTypeId = auditTypeId,
+                FromDate = fromDate ?? DateTime.Now.AddMonths(-6),
+                ToDate = toDate ?? DateTime.Now.AddMonths(6),
+                UserList = userList.ToList(),
+                LoginInformations = loginInfo
+            };
+
+            return PartialView("_SendForApprovalModal", viewModel);
+        }
+
+        /// <summary>
+        /// Sends the filtered audit schedule for approval
+        /// </summary>
+        [HttpPost]
+        public async Task<JsonResult> SendScheduleForApproval([FromBody] SendScheduleForApprovalInput input)
+        {
+            try
+            {
+                var result = await _internalAuditSchedulesAppService.SendScheduleForApproval(input);
+                return Json(new { success = true, data = result });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Gets the approval history for Audit Schedule
+        /// </summary>
+        [HttpGet]
+        public async Task<JsonResult> GetApprovalHistory(string filter, int skipCount = 0, int maxResultCount = 10, string sorting = null)
+        {
+            try
+            {
+                var input = new GetAuditScheduleApprovalHistoryInput
+                {
+                    Filter = filter,
+                    SkipCount = skipCount,
+                    MaxResultCount = maxResultCount,
+                    Sorting = sorting
+                };
+
+                var result = await _internalAuditSchedulesAppService.GetApprovalHistory(input);
+                return Json(new { success = true, data = result });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
         }
 	}
 }

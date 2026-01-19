@@ -1900,7 +1900,6 @@
 
 		<text name="DraftDocument">مسودة المستند</text>
 		<text name="UploadDraftDocument">رفع مسودة المستند</text>
-		<text name="CreatedBy">تم الإنشاء بواسطة</text>
 		<text name="LastModifiedBy">تم التعديل الأخير بواسطة</text>
 		<text name="DOCUMENTINFORMATION">معلومات المستند</text>
 		<text name="SelectADocumentType">اختر نوع المستند</text>
@@ -2432,7 +2431,6 @@
 
 				<text name="ListdownAllGoals">سرد جميع الأهداف</text>
 
-				<text name="SendForApproval">إرسال للموافقة</text>
 
 				<text name="ImprovementProjectTitle">عنوان مشروع التحسين</text>
 				<text name="PickImprovementProject">اختر مشروع التحسين</text>
@@ -2758,6 +2756,38 @@
 				<text name="DescriptionIsRequired">الوصف مطلوب</text>
 				<text name="ByAudit">حسب التدقيق</text>
 				<text name="AuditStats">إحصائيات التدقيق</text>
+				<text name="AuditHome">الصفحة الرئيسية للتدقيق</text>
+				<text name="AuditSchedule">جدول التدقيق</text>
+				<text name="SelectAuditTypeAndRange">اختر نوع التدقيق والنطاق</text>
+				<text name="AllAuditTypes">جميع أنواع التدقيق</text>
+				<text name="SelectFromDate">اختر تاريخ البداية</text>
+				<text name="SelectToDate">اختر تاريخ النهاية</text>
+				<text name="LoadSchedule">تحميل الجدول</text>
+				<text name="NoScheduleLoaded">لم يتم تحميل جدول</text>
+				<text name="SelectDateRangeAndClickLoadSchedule">اختر نطاق التاريخ وانقر على تحميل الجدول لعرض التدقيقات</text>
+				<text name="NoAuditsFound">لم يتم العثور على تدقيقات</text>
+				<text name="NoAuditsScheduledForSelectedCriteria">لا توجد تدقيقات مجدولة للمعايير المحددة</text>
+				<text name="NotYetAssigned">لم يتم التعيين بعد</text>
+				<text name="AuditScheduleFor">جدول التدقيق لـ</text>
+				<text name="PleaseSelectDateRange">الرجاء تحديد نطاق التاريخ</text>
+				<text name="ApprovalHistory">سجل الموافقات</text>
+				<text name="SearchByFileName">البحث باسم الملف...</text>
+				<text name="SendForApproval">إرسال للموافقة</text>
+				<text name="ScheduleSentForApprovalSuccessfully">تم إرسال الجدول للموافقة بنجاح</text>
+				<text name="EnterReportTitle">أدخل عنوان التقرير</text>
+				<text name="CompanyLogoUrl">رابط شعار الشركة</text>
+				<text name="EnterLogoUrl">أدخل رابط الشعار</text>
+				<text name="LeaveEmptyForNoLogo">اتركه فارغاً إذا لم يكن هناك شعار</text>
+				<text name="AddStage">إضافة مرحلة</text>
+				<text name="AddUser">إضافة مستخدم</text>
+				<text name="StageName">اسم المرحلة</text>
+				<text name="NoUsersAddedToThisStage">لم تتم إضافة مستخدمين لهذه المرحلة</text>
+				<text name="AddStagesToSeePreview">أضف مراحل لرؤية المعاينة</text>
+				<text name="AtLeastOneStageRequired">مرحلة واحدة على الأقل مطلوبة</text>
+				<text name="PleaseAddAtLeastOneStage">الرجاء إضافة مرحلة واحدة على الأقل</text>
+				<text name="AuditCriteria">معايير التدقيق</text>
+				<text name="CreatedDate">تاريخ الإنشاء</text>
+				<text name="ApprovalDate">تاريخ الموافقة</text>
 				<text name="YearlyAuditPlan">خطة التدقيق السنوية</text>
 				<text name="TotalNoOfAuditors">إجمالي عدد المدققين</text>
 				<text name="NoOfAudits">عدد التدقيقات</text>
@@ -3195,14 +3225,9 @@
 				<text name="WorkflowType">نوع سير العمل</text>
 				<text name="DesignCustomWorkflow">تصميم سير عمل مخصص</text>
 				<text name="CustomWorkflowBuilder">منشئ سير العمل المخصص</text>
-				<text name="WorkflowStages">مراحل سير العمل</text>
 				<text name="CustomWorkflow">سير العمل المخصص</text>
-				<text name="AddStage">إضافة مرحلة</text>
-				<text name="StageName">اسم المرحلة</text>
 				<text name="ParallelExecution">التنفيذ المتوازي</text>
-				<text name="NoUsersAddedToThisStage">لم تتم إضافة مستخدمين لهذه المرحلة</text>
 				<text name="WorkflowPreview">معاينة سير العمل</text>
-				<text name="AddStagesToSeePreview">أضف مراحل لرؤية المعاينة</text>
 				<text name="Approval">الموافقة</text>
 				<text name="Acknowledgement">الإقرار</text>
 				<text name="Review">المراجعة</text>
@@ -3244,9 +3269,7 @@
 
 				<text name="WorkflowConfigured">تم تكوين سير العمل</text>
 				<text name="PleaseDesignCustomWorkflow">يرجى تصميم سير العمل المخصص الخاص بك</text>
-				<text name="PleaseAddAtLeastOneStage">يرجى إضافة مرحلة واحدة على الأقل</text>
 				<text name="AllStagesMustHaveAtLeastOneUser">يجب أن تحتوي جميع المراحل على مستخدم واحد على الأقل</text>
-				<text name="AtLeastOneStageRequired">مطلوب مرحلة واحدة على الأقل</text>
 				<text name="AvailableDepartments">الأقسام المتاحة</text>
 				<text name="SelectedDepartments">الأقسام المحددة</text>
 				<text name="SearchDepartmentsPlaceholder">البحث في الأقسام...</text>
@@ -3815,7 +3838,6 @@
 				<text name="AddRootUnit">إضافة وحدة جذر</text>
 				<text name="AddOrganizationUnit">إضافة وحدة مؤسسة</text>
 
-				<text name="AddUser">إضافة مستخدم</text>
 				<text name="NoOrganizationUnitDefinedYet">لم يتم تعريف أي وحدة مؤسسة بعد.</text>
 				<text name="OrganizationUnitMoveConfirmMessage">يرجى التأكيد لنقل {0} إلى تحت {1}.</text>
 				<text name="Root">الجذر</text>
@@ -4638,7 +4660,6 @@
 				<text name="Objective">الهدف</text>
 				<text name="Department">القسم</text>
 				<text name="SelectedDepartment">القسم المحدد</text>
-				<text name="AuditCriteria">معايير التدقيق</text>
 				<text name="TentativeAuditDate">تاريخ التدقيق المبدئي</text>
 				<text name="SupplyChainName">اسم سلسلة التوريد</text>
 
@@ -7051,7 +7072,6 @@
 			<text name="FiveWhy">لماذا خمس مرات</text>
 			<text name="Why">لماذا</text>
 			<text name="ReportDescription">وصف التقرير</text>
-			<text name="ReportTitle">عنوان التقرير</text>
 			<text name="GRC.CAR.FiveWhy">لماذا خمس مرات</text>
 			<text name="FiveWhiesHeaderInfo">معلومات رأس لماذا خمس مرات</text>
 			<text name="CreateNewFiveWhy">دعنا نحلل المشكلة باستخدام تحليل لماذا 5 مرات</text>
@@ -9028,7 +9048,6 @@
 		<text name="AllManagers">جميع المديرين</text>
 		<text name="SelectCompany">اختر الشركة</text>
 		<text name="Phone">الهاتف</text>
-		<text name="CreatedDate">تاريخ الإنشاء</text>
 		<text name="LastModifiedDate">تاريخ آخر تعديل</text>
 		<text name="Performance">الأداء</text>
 		<text name="PerformanceByArea">الأداء حسب المنطقة</text>
@@ -9459,7 +9478,6 @@
 		<text name="AuditType">نوع التدقيق:</text>
 		<text name="AuditStandardsCriteria">معيار/معايير التدقيق / المعايير:</text>
 		<text name="AuditeeRepresentatives">ممثلو الجهة الخاضعة للتدقيق:</text>
-		<text name="AuditDates">تاريخ/تواريخ التدقيق:</text>
 		<!--<text name="LeadAuditor">رئيس فريق التدقيق:</text>-->
 		<text name="AdditionalTeamMembers">أعضاء إضافيون في فريق التدقيق:</text>
 		<text name="ConfidentialityStatementReport">بيان السرية:</text>
