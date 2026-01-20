@@ -187,7 +187,6 @@
             this.xrLabel179 = new DevExpress.XtraReports.UI.XRLabel();
             this.xrLabel180 = new DevExpress.XtraReports.UI.XRLabel();
             this.xrLabel181 = new DevExpress.XtraReports.UI.XRLabel();
-            this.xrLabel163 = new DevExpress.XtraReports.UI.XRLabel();
             this.xrLabel164 = new DevExpress.XtraReports.UI.XRLabel();
             this.xrLabel165 = new DevExpress.XtraReports.UI.XRLabel();
             this.xrLabel166 = new DevExpress.XtraReports.UI.XRLabel();
@@ -195,22 +194,6 @@
             this.xrLabel168 = new DevExpress.XtraReports.UI.XRLabel();
             this.xrLabel169 = new DevExpress.XtraReports.UI.XRLabel();
             this.xrRichText3 = new DevExpress.XtraReports.UI.XRRichText();
-            this.GroupHeader3 = new DevExpress.XtraReports.UI.GroupHeaderBand();
-            this.xrLabel35 = new DevExpress.XtraReports.UI.XRLabel();
-            this.xrLabel33 = new DevExpress.XtraReports.UI.XRLabel();
-            this.xrLabel198 = new DevExpress.XtraReports.UI.XRLabel();
-            this.xrLabel199 = new DevExpress.XtraReports.UI.XRLabel();
-            this.xrLabel201 = new DevExpress.XtraReports.UI.XRLabel();
-            this.xrLabel195 = new DevExpress.XtraReports.UI.XRLabel();
-            this.xrLabel196 = new DevExpress.XtraReports.UI.XRLabel();
-            this.xrLabel197 = new DevExpress.XtraReports.UI.XRLabel();
-            this.xrLabel192 = new DevExpress.XtraReports.UI.XRLabel();
-            this.xrLabel193 = new DevExpress.XtraReports.UI.XRLabel();
-            this.xrLabel194 = new DevExpress.XtraReports.UI.XRLabel();
-            this.xrLabel189 = new DevExpress.XtraReports.UI.XRLabel();
-            this.xrRichText4 = new DevExpress.XtraReports.UI.XRRichText();
-            this.xrLabel190 = new DevExpress.XtraReports.UI.XRLabel();
-            this.xrLabel191 = new DevExpress.XtraReports.UI.XRLabel();
             this.WitnessUser1 = new DevExpress.XtraReports.Parameters.Parameter();
             this.WitnessDes1 = new DevExpress.XtraReports.Parameters.Parameter();
             this.WitnessDep1 = new DevExpress.XtraReports.Parameters.Parameter();
@@ -337,11 +320,11 @@
             this.DetailReport10 = new DevExpress.XtraReports.UI.DetailReportBand();
             this.Detail11 = new DevExpress.XtraReports.UI.DetailBand();
             this.Culture = new DevExpress.XtraReports.Parameters.Parameter();
+            this.xrLabel163 = new DevExpress.XtraReports.UI.XRLabel();
             ((System.ComponentModel.ISupportInitialize)(this.objectDataSource2)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrRichText2)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrRichText7)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrRichText3)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.xrRichText4)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrTable7)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrTable6)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrTable2)).BeginInit();
@@ -548,10 +531,9 @@
             // 
             // xrLabel23
             // 
+            this.xrLabel23.CanShrink = true;
             this.xrLabel23.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "Iif([Incident].[IncidentCategoryId] = 1, [IncidentSubCategoryName], \n    Iif([Inc" +
-                    "ident].[IncidentCategoryId] = 2, null, \n            Iif([Incident].[IncidentCate" +
-                    "goryId] = 3, null, null)))\n")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", resources.GetString("xrLabel23.ExpressionBindings"))});
             this.xrLabel23.KeepTogether = true;
             this.xrLabel23.Multiline = true;
             this.xrLabel23.Name = "xrLabel23";
@@ -1788,7 +1770,7 @@
             this.GroupHeader2.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Visible", "[Incident].[IncidentSubCategoryId] != 3 And [Incident].[IncidentCategoryId] != 3\n" +
                     "")});
-            this.GroupHeader2.Level = 2;
+            this.GroupHeader2.Level = 1;
             this.GroupHeader2.Name = "GroupHeader2";
             // 
             // xrLabel30
@@ -1976,17 +1958,11 @@
             this.xrLabel181.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
             this.xrLabel181.StylePriority.UseFont = false;
             // 
-            // xrLabel163
-            // 
-            this.xrLabel163.Multiline = true;
-            this.xrLabel163.Name = "xrLabel163";
-            this.xrLabel163.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.xrLabel163.StylePriority.UseFont = false;
-            // 
             // xrLabel164
             // 
+            this.xrLabel164.CanShrink = true;
             this.xrLabel164.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Incident].[Activities]\n")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "Iif([Incident].[IncidentSubCategoryId] == 2, \'\', [Incident].[Activities])")});
             this.xrLabel164.Multiline = true;
             this.xrLabel164.Name = "xrLabel164";
             this.xrLabel164.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
@@ -1994,6 +1970,10 @@
             // 
             // xrLabel165
             // 
+            this.xrLabel165.CanShrink = true;
+            this.xrLabel165.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "Iif([Incident].[IncidentSubCategoryId] == 2, \'\', \'- Equipment / Tools / Material " +
+                    "being used:\')")});
             this.xrLabel165.Multiline = true;
             this.xrLabel165.Name = "xrLabel165";
             this.xrLabel165.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
@@ -2001,8 +1981,9 @@
             // 
             // xrLabel166
             // 
+            this.xrLabel166.CanShrink = true;
             this.xrLabel166.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Incident].[Equipment]\n")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "Iif([Incident].[IncidentSubCategoryId] == 2, \'\', [Incident].[Equipment])\n\n")});
             this.xrLabel166.Multiline = true;
             this.xrLabel166.Name = "xrLabel166";
             this.xrLabel166.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
@@ -2010,8 +1991,9 @@
             // 
             // xrLabel167
             // 
+            this.xrLabel167.CanShrink = true;
             this.xrLabel167.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Incident].[SafetyMeasures]\n")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "Iif([Incident].[IncidentSubCategoryId] == 2, \'\', [Incident].[SafetyMeasures])\n\n")});
             this.xrLabel167.Multiline = true;
             this.xrLabel167.Name = "xrLabel167";
             this.xrLabel167.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
@@ -2019,6 +2001,10 @@
             // 
             // xrLabel168
             // 
+            this.xrLabel168.CanShrink = true;
+            this.xrLabel168.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "Iif([Incident].[IncidentSubCategoryId] == 2, \'\', \'- Process / Activity being perf" +
+                    "ormed at the time of incident:\')")});
             this.xrLabel168.Multiline = true;
             this.xrLabel168.Name = "xrLabel168";
             this.xrLabel168.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
@@ -2040,154 +2026,6 @@
             this.xrRichText3.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
             this.xrRichText3.SerializableRtfString = resources.GetString("xrRichText3.SerializableRtfString");
             this.xrRichText3.StylePriority.UseFont = false;
-            // 
-            // GroupHeader3
-            // 
-            this.GroupHeader3.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
-            this.xrLabel35,
-            this.xrLabel33,
-            this.xrLabel198,
-            this.xrLabel199,
-            this.xrLabel201,
-            this.xrLabel195,
-            this.xrLabel196,
-            this.xrLabel197,
-            this.xrLabel192,
-            this.xrLabel193,
-            this.xrLabel194,
-            this.xrLabel189,
-            this.xrRichText4,
-            this.xrLabel190,
-            this.xrLabel191});
-            this.GroupHeader3.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Visible", "[Incident].[IncidentSubCategoryId] == 3  And [Incident].[IncidentCategoryId] != 3" +
-                    "\n")});
-            this.GroupHeader3.Level = 1;
-            this.GroupHeader3.Name = "GroupHeader3";
-            // 
-            // xrLabel35
-            // 
-            this.xrLabel35.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Incident].[IncidentWitnessName]")});
-            this.xrLabel35.Multiline = true;
-            this.xrLabel35.Name = "xrLabel35";
-            this.xrLabel35.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            // 
-            // xrLabel33
-            // 
-            this.xrLabel33.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Incident].[IncidentNotifiedName]")});
-            this.xrLabel33.Multiline = true;
-            this.xrLabel33.Name = "xrLabel33";
-            this.xrLabel33.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            // 
-            // xrLabel198
-            // 
-            this.xrLabel198.Multiline = true;
-            this.xrLabel198.Name = "xrLabel198";
-            this.xrLabel198.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.xrLabel198.StylePriority.UseFont = false;
-            // 
-            // xrLabel199
-            // 
-            this.xrLabel199.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", resources.GetString("xrLabel199.ExpressionBindings"))});
-            this.xrLabel199.Multiline = true;
-            this.xrLabel199.Name = "xrLabel199";
-            this.xrLabel199.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.xrLabel199.StylePriority.UseFont = false;
-            // 
-            // xrLabel201
-            // 
-            this.xrLabel201.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Incident].[PoliceDescription]"),
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Visible", "Iif([Incident.PoliceCalled] = 1, true, false)\n")});
-            this.xrLabel201.Multiline = true;
-            this.xrLabel201.Name = "xrLabel201";
-            this.xrLabel201.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            // 
-            // xrLabel195
-            // 
-            this.xrLabel195.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", resources.GetString("xrLabel195.ExpressionBindings"))});
-            this.xrLabel195.Multiline = true;
-            this.xrLabel195.Name = "xrLabel195";
-            this.xrLabel195.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.xrLabel195.StylePriority.UseFont = false;
-            // 
-            // xrLabel196
-            // 
-            this.xrLabel196.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Visible", "Iif([Incident.IncidentAnyWitness] = 1, true, false)\n")});
-            this.xrLabel196.Multiline = true;
-            this.xrLabel196.Name = "xrLabel196";
-            this.xrLabel196.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.xrLabel196.StylePriority.UseFont = false;
-            // 
-            // xrLabel197
-            // 
-            this.xrLabel197.Multiline = true;
-            this.xrLabel197.Name = "xrLabel197";
-            this.xrLabel197.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.xrLabel197.StylePriority.UseFont = false;
-            // 
-            // xrLabel192
-            // 
-            this.xrLabel192.Multiline = true;
-            this.xrLabel192.Name = "xrLabel192";
-            this.xrLabel192.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.xrLabel192.StylePriority.UseFont = false;
-            // 
-            // xrLabel193
-            // 
-            this.xrLabel193.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Visible", "Iif([Incident.IncidentNotified] = 1, true, false)\n")});
-            this.xrLabel193.Multiline = true;
-            this.xrLabel193.Name = "xrLabel193";
-            this.xrLabel193.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.xrLabel193.StylePriority.UseFont = false;
-            // 
-            // xrLabel194
-            // 
-            this.xrLabel194.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", resources.GetString("xrLabel194.ExpressionBindings"))});
-            this.xrLabel194.Multiline = true;
-            this.xrLabel194.Name = "xrLabel194";
-            this.xrLabel194.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.xrLabel194.StylePriority.UseFont = false;
-            // 
-            // xrLabel189
-            // 
-            this.xrLabel189.Multiline = true;
-            this.xrLabel189.Name = "xrLabel189";
-            this.xrLabel189.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.xrLabel189.StylePriority.UseFont = false;
-            // 
-            // xrRichText4
-            // 
-            this.xrRichText4.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Rtf", "[Incident].[WhatHappend]"),
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Html", "[Incident].[WhatHappend]")});
-            this.xrRichText4.Name = "xrRichText4";
-            this.xrRichText4.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.xrRichText4.SerializableRtfString = resources.GetString("xrRichText4.SerializableRtfString");
-            this.xrRichText4.StylePriority.UseFont = false;
-            // 
-            // xrLabel190
-            // 
-            this.xrLabel190.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[WeatherConditionName]")});
-            this.xrLabel190.Multiline = true;
-            this.xrLabel190.Name = "xrLabel190";
-            this.xrLabel190.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.xrLabel190.StylePriority.UseFont = false;
-            // 
-            // xrLabel191
-            // 
-            this.xrLabel191.Multiline = true;
-            this.xrLabel191.Name = "xrLabel191";
-            this.xrLabel191.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
-            this.xrLabel191.StylePriority.UseFont = false;
             // 
             // WitnessUser1
             // 
@@ -3353,6 +3191,16 @@
             this.Culture.Name = "Culture";
             this.Culture.Visible = false;
             // 
+            // xrLabel163
+            // 
+            this.xrLabel163.CanShrink = true;
+            this.xrLabel163.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "Iif([Incident].[IncidentSubCategoryId] == 2, \'\', \'- Safety measures in place:\')")});
+            this.xrLabel163.Multiline = true;
+            this.xrLabel163.Name = "xrLabel163";
+            this.xrLabel163.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
+            this.xrLabel163.StylePriority.UseFont = false;
+            // 
             // IncidentReport
             // 
             this.Bands.AddRange(new DevExpress.XtraReports.UI.Band[] {
@@ -3365,7 +3213,6 @@
             this.GroupHeader1,
             this.DetailReport1,
             this.GroupHeader2,
-            this.GroupHeader3,
             this.DetailReport2,
             this.DetailReport3,
             this.DetailReport4,
@@ -3395,7 +3242,6 @@
             new DevExpress.XtraReports.Localization.LocalizationItem(this.Detail9, "Default", "HeightF", 573.4556F),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.GroupHeader1, "Default", "HeightF", 538.3483F),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.GroupHeader2, "Default", "HeightF", 530.0864F),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.GroupHeader3, "Default", "HeightF", 313.7654F),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.GroupHeader4, "Default", "HeightF", 95.82439F),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.GroupHeader5, "Default", "HeightF", 111.4398F),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.GroupHeader6, "Default", "HeightF", 137.6232F),
@@ -3617,29 +3463,27 @@
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel163, "Default", "Font", new System.Drawing.Font("Calibri", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)))),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel163, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(0.966941F, 120.9057F)),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel163, "Default", "SizeF", new System.Drawing.SizeF(188.4382F, 24.68906F)),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel163, "Default", "Text", "- Safety measures in place:"),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel163, "ar-SA", "Text", "- إجراءات السلامة المتبعة:"),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel164, "Default", "Font", new System.Drawing.Font("Calibri", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)))),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel164, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(10.00006F, 46.67413F)),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel164, "Default", "SizeF", new System.Drawing.SizeF(689.3508F, 25.95255F)),
+            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel164, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(10.00006F, 46.67409F)),
+            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel164, "Default", "SizeF", new System.Drawing.SizeF(639.3508F, 25.95255F)),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel164, "Default", "Text", "xrLabel30"),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel165, "Default", "Font", new System.Drawing.Font("Calibri", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)))),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel165, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(0.966941F, 83.74362F)),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel165, "Default", "SizeF", new System.Drawing.SizeF(298.056F, 25.8152F)),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel165, "Default", "Text", "- Equipment / Tools / Material being used:"),
+            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel165, "Default", "Text", ""),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel165, "ar-SA", "Text", "- المعدات / الأدوات / المواد المستخدمة:"),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel166, "Default", "Font", new System.Drawing.Font("Calibri", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)))),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel166, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(299.0229F, 83.74362F)),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel166, "Default", "SizeF", new System.Drawing.SizeF(400.3279F, 24.68929F)),
+            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel166, "Default", "SizeF", new System.Drawing.SizeF(350.3279F, 24.68929F)),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel166, "Default", "Text", "xrLabel35"),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel167, "Default", "Font", new System.Drawing.Font("Calibri", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)))),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel167, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(189.4052F, 120.9057F)),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel167, "Default", "SizeF", new System.Drawing.SizeF(509.9457F, 24.68909F)),
+            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel167, "Default", "SizeF", new System.Drawing.SizeF(459.9456F, 24.68909F)),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel167, "Default", "Text", "xrLabel35"),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel168, "Default", "Font", new System.Drawing.Font("Calibri", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)))),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel168, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(0.3967285F, 20.72161F)),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel168, "Default", "SizeF", new System.Drawing.SizeF(700.0338F, 25.95254F)),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel168, "Default", "Text", "- Process / Activity being performed at the time of incident:"),
+            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel168, "Default", "SizeF", new System.Drawing.SizeF(648.9541F, 25.95254F)),
+            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel168, "Default", "Text", ""),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel168, "ar-SA", "Text", "- العملية / النشاط الذي كان يتم تنفيذه وقت وقوع الحادث:"),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel169, "Default", "Font", new System.Drawing.Font("Calibri", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)))),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel169, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(0.9676192F, 162.9681F)),
@@ -3733,61 +3577,11 @@
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel187, "Default", "Text", "yes"),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel188, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(13.28006F, 492.7975F)),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel188, "Default", "SizeF", new System.Drawing.SizeF(687.7198F, 20.91669F)),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel189, "Default", "Font", new System.Drawing.Font("Calibri", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)))),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel189, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(0.3967285F, 9.99985F)),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel189, "Default", "SizeF", new System.Drawing.SizeF(700.6035F, 26.94133F)),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel189, "Default", "Text", " - Detailed incident description:"),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel189, "ar-SA", "Text", " - وصف تفصيلي للحادث:"),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel19, "Default", "Font", new System.Drawing.Font("Calibri", 16F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)))),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel19, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(0F, 35.38483F)),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel19, "Default", "SizeF", new System.Drawing.SizeF(701.0002F, 40.62106F)),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel19, "Default", "Text", " Observation Description"),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel19, "ar-SA", "Text", " وصف الملاحظة"),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel190, "Default", "Font", new System.Drawing.Font("Calibri", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)))),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel190, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(436.1445F, 96.05721F)),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel190, "Default", "SizeF", new System.Drawing.SizeF(264.8558F, 25.11865F)),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel191, "Default", "Font", new System.Drawing.Font("Calibri", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)))),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel191, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(0.3967285F, 96.05721F)),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel191, "Default", "SizeF", new System.Drawing.SizeF(435.7478F, 25.11865F)),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel191, "Default", "Text", "- Weather / environmental conditions at the time of accident: "),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel191, "ar-SA", "Text", "- الظروف الجوية / البيئية وقت وقوع الحادث: "),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel192, "Default", "Font", new System.Drawing.Font("Calibri", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)))),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel192, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(0F, 135.0993F)),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel192, "Default", "SizeF", new System.Drawing.SizeF(399.0151F, 23.00002F)),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel192, "Default", "Text", "- Was someone simmediately notified of this incident? "),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel192, "ar-SA", "Text", "- هل تم إخطار أي شخص فورًا بهذا الحادث? "),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel193, "Default", "Font", new System.Drawing.Font("Calibri", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)))),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel193, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(12.34381F, 158.0994F)),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel193, "Default", "SizeF", new System.Drawing.SizeF(185.6037F, 23F)),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel193, "Default", "Text", "Incident notified to:"),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel193, "ar-SA", "Text", "تم الإبلاغ عن الحادث إلى:"),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel194, "Default", "Font", new System.Drawing.Font("Calibri", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)))),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel194, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(399.0153F, 135.0993F)),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel194, "Default", "SizeF", new System.Drawing.SizeF(83.04678F, 23.00002F)),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel195, "Default", "Font", new System.Drawing.Font("Calibri", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)))),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel195, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(326.0857F, 194.3939F)),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel195, "Default", "SizeF", new System.Drawing.SizeF(131.7958F, 23F)),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel195, "Default", "Text", "yes"),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel196, "Default", "Font", new System.Drawing.Font("Calibri", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)))),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel196, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(12.34377F, 217.3939F)),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel196, "Default", "SizeF", new System.Drawing.SizeF(186.279F, 23F)),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel196, "Default", "Text", "Incident witness(s) name:"),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel196, "ar-SA", "Text", "اسم شاهد / شهود الحادث:"),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel197, "Default", "Font", new System.Drawing.Font("Calibri", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)))),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel197, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(0.3967285F, 194.3939F)),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel197, "Default", "SizeF", new System.Drawing.SizeF(325.689F, 23F)),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel197, "Default", "Text", "- Were there any witness(s) to this incident? "),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel197, "ar-SA", "Text", "- هل كان هناك أي شهود على هذا الحادث? "),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel198, "Default", "Font", new System.Drawing.Font("Calibri", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)))),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel198, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(0F, 252.7193F)),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel198, "Default", "SizeF", new System.Drawing.SizeF(624.0643F, 22.99998F)),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel198, "Default", "Text", "- Was emergency services (police, ambulance, fire brigade) called to the accident" +
-                    " scene? "),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel198, "ar-SA", "Text", "- هل تم استدعاء خدمات الطوارئ (الشرطة، الإسعاف، الدفاع المدني) إلى موقع الحادث? "),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel199, "Default", "Font", new System.Drawing.Font("Calibri", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)))),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel199, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(624.0643F, 252.7194F)),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel199, "Default", "SizeF", new System.Drawing.SizeF(76.93555F, 22.99982F)),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel199, "Default", "Text", "yes"),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel2, "Default", "Font", new System.Drawing.Font("Calibri", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)))),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel2, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(12.34381F, 10.00027F)),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel2, "Default", "SizeF", new System.Drawing.SizeF(103.9377F, 35.41667F)),
@@ -3799,8 +3593,6 @@
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel200, "Default", "Font", new System.Drawing.Font("Calibri", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)))),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel200, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(611.9978F, 184.1131F)),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel200, "Default", "SizeF", new System.Drawing.SizeF(87.35303F, 23F)),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel201, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(11.38898F, 275.7192F)),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel201, "Default", "SizeF", new System.Drawing.SizeF(676.7462F, 23F)),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel202, "Default", "Font", new System.Drawing.Font("Calibri", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)))),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel202, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(0.9676192F, 184.1131F)),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel202, "Default", "SizeF", new System.Drawing.SizeF(497.6769F, 23F)),
@@ -3919,14 +3711,9 @@
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel32, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(260.6943F, 1152.258F)),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel32, "Default", "SizeF", new System.Drawing.SizeF(430.3057F, 23F)),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel32, "Default", "Text", "xrLabel32"),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel33, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(198.6228F, 158.0994F)),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel33, "Default", "SizeF", new System.Drawing.SizeF(502.3777F, 23F)),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel33, "Default", "Text", "comma separated"),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel34, "Default", "Font", new System.Drawing.Font("Calibri", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)))),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel34, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(116.2816F, 1339.674F)),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel34, "Default", "SizeF", new System.Drawing.SizeF(288.1393F, 23F)),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel35, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(198.6228F, 217.3939F)),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel35, "Default", "SizeF", new System.Drawing.SizeF(502.3771F, 22.99998F)),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel36, "Default", "Font", new System.Drawing.Font("Calibri", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)))),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel36, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(494.2821F, 1339.674F)),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrLabel36, "Default", "SizeF", new System.Drawing.SizeF(199.2284F, 23F)),
@@ -4207,8 +3994,8 @@
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrPageBreak8, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(0F, 9.999996F)),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrPageBreak9, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(0F, 10.00002F)),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrPageInfo1, "Default", "Font", new System.Drawing.Font("Calibri", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)))),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrPageInfo1, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(116.2816F, 10.00027F)),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrPageInfo1, "Default", "SizeF", new System.Drawing.SizeF(165.5045F, 35.41667F)),
+            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrPageInfo1, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(108.2816F, 10.00027F)),
+            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrPageInfo1, "Default", "SizeF", new System.Drawing.SizeF(198.7453F, 35.41667F)),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrPageInfo1, "Default", "TextFormatString", "{0:dddd, MMMM d, yyyy}"),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrPageInfo2, "Default", "Font", new System.Drawing.Font("Calibri", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)))),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrPageInfo2, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(643.7781F, 10.00027F)),
@@ -4230,9 +4017,6 @@
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrRichText3, "Default", "Font", new System.Drawing.Font("Calibri", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)))),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrRichText3, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(13.85091F, 187.6572F)),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrRichText3, "Default", "SizeF", new System.Drawing.SizeF(685.4999F, 22.73724F)),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrRichText4, "Default", "Font", new System.Drawing.Font("Calibri", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)))),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrRichText4, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(0.3967285F, 49.50943F)),
-            new DevExpress.XtraReports.Localization.LocalizationItem(this.xrRichText4, "Default", "SizeF", new System.Drawing.SizeF(700.6036F, 24.6892F)),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrRichText5, "Default", "Font", new System.Drawing.Font("Calibri", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)))),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrRichText5, "Default", "LocationFloat", new DevExpress.Utils.PointFloat(14.27241F, 126.5572F)),
             new DevExpress.XtraReports.Localization.LocalizationItem(this.xrRichText5, "Default", "SizeF", new System.Drawing.SizeF(685.0784F, 47.30518F)),
@@ -4351,7 +4135,6 @@
             ((System.ComponentModel.ISupportInitialize)(this.xrRichText2)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrRichText7)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrRichText3)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.xrRichText4)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrTable7)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrTable6)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrTable2)).EndInit();
@@ -4490,7 +4273,6 @@
         private DevExpress.XtraReports.UI.XRLabel xrLabel176;
         private DevExpress.XtraReports.UI.XRLabel xrLabel177;
         private DevExpress.XtraReports.UI.XRLabel xrLabel178;
-        private DevExpress.XtraReports.UI.XRLabel xrLabel163;
         private DevExpress.XtraReports.UI.XRLabel xrLabel164;
         private DevExpress.XtraReports.UI.XRLabel xrLabel165;
         private DevExpress.XtraReports.UI.XRLabel xrLabel166;
@@ -4498,23 +4280,9 @@
         private DevExpress.XtraReports.UI.XRLabel xrLabel168;
         private DevExpress.XtraReports.UI.XRLabel xrLabel169;
         private DevExpress.XtraReports.UI.XRRichText xrRichText3;
-        private DevExpress.XtraReports.UI.GroupHeaderBand GroupHeader3;
-        private DevExpress.XtraReports.UI.XRLabel xrLabel198;
-        private DevExpress.XtraReports.UI.XRLabel xrLabel199;
-        private DevExpress.XtraReports.UI.XRLabel xrLabel201;
-        private DevExpress.XtraReports.UI.XRLabel xrLabel192;
-        private DevExpress.XtraReports.UI.XRLabel xrLabel193;
-        private DevExpress.XtraReports.UI.XRLabel xrLabel194;
-        private DevExpress.XtraReports.UI.XRLabel xrLabel189;
-        private DevExpress.XtraReports.UI.XRRichText xrRichText4;
-        private DevExpress.XtraReports.UI.XRLabel xrLabel190;
-        private DevExpress.XtraReports.UI.XRLabel xrLabel191;
         private DevExpress.XtraReports.UI.XRLabel xrLabel186;
         private DevExpress.XtraReports.UI.XRLabel xrLabel187;
         private DevExpress.XtraReports.UI.XRLabel xrLabel188;
-        private DevExpress.XtraReports.UI.XRLabel xrLabel195;
-        private DevExpress.XtraReports.UI.XRLabel xrLabel196;
-        private DevExpress.XtraReports.UI.XRLabel xrLabel197;
         private DevExpress.XtraReports.UI.XRLabel xrLabel182;
         private DevExpress.XtraReports.UI.XRLabel xrLabel183;
         private DevExpress.XtraReports.UI.XRLabel xrLabel184;
@@ -4539,8 +4307,6 @@
         private DevExpress.XtraReports.Parameters.Parameter WitnessDes3;
         private DevExpress.XtraReports.Parameters.Parameter WitnessDep3;
         private DevExpress.XtraReports.UI.XRLabel xrLabel29;
-        private DevExpress.XtraReports.UI.XRLabel xrLabel33;
-        private DevExpress.XtraReports.UI.XRLabel xrLabel35;
         private DevExpress.XtraReports.UI.XRLabel xrLabel37;
         private DevExpress.XtraReports.UI.DetailReportBand DetailReport2;
         private DevExpress.XtraReports.UI.DetailBand Detail3;
@@ -4670,5 +4436,6 @@
         private DevExpress.XtraReports.UI.XRLabel xrLabel119;
         private DevExpress.XtraReports.UI.XRLabel xrLabel120;
         private DevExpress.XtraReports.Parameters.Parameter Culture;
+        private DevExpress.XtraReports.UI.XRLabel xrLabel163;
     }
 }
