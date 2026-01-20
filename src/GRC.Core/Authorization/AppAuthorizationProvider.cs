@@ -32,6 +32,21 @@ namespace GRC.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            var inspections = pages.CreateChildPermission(AppPermissions.Pages_Inspections, L("Inspections"));
+            inspections.CreateChildPermission(AppPermissions.Pages_Inspections_Create, L("CreateNewInspection"));
+            inspections.CreateChildPermission(AppPermissions.Pages_Inspections_Edit, L("EditInspection"));
+            inspections.CreateChildPermission(AppPermissions.Pages_Inspections_Delete, L("DeleteInspection"));
+
+            var inspectionLocations = inspections.CreateChildPermission(AppPermissions.Pages_InspectionLocations, L("InspectionLocations"));
+            inspectionLocations.CreateChildPermission(AppPermissions.Pages_InspectionLocations_Create, L("CreateNewInspectionLocation"));
+            inspectionLocations.CreateChildPermission(AppPermissions.Pages_InspectionLocations_Edit, L("EditInspectionLocation"));
+            inspectionLocations.CreateChildPermission(AppPermissions.Pages_InspectionLocations_Delete, L("DeleteInspectionLocation"));
+
+            var inpectionTypes = inspections.CreateChildPermission(AppPermissions.Pages_InpectionTypes, L("InpectionTypes"));
+            inpectionTypes.CreateChildPermission(AppPermissions.Pages_InpectionTypes_Create, L("CreateNewInpectionType"));
+            inpectionTypes.CreateChildPermission(AppPermissions.Pages_InpectionTypes_Edit, L("EditInpectionType"));
+            inpectionTypes.CreateChildPermission(AppPermissions.Pages_InpectionTypes_Delete, L("DeleteInpectionType"));
+
             //var erGatewaies = pages.CreateChildPermission(AppPermissions.Pages_ERGatewaies, L("ERGatewaies"));
             //erGatewaies.CreateChildPermission(AppPermissions.Pages_ERGatewaies_Create, L("CreateNewERGateway"));
             //erGatewaies.CreateChildPermission(AppPermissions.Pages_ERGatewaies_Edit, L("EditERGateway"));

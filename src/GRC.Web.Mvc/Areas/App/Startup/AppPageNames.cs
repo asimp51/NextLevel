@@ -4,6 +4,11 @@
     {
         public static class Common
         {
+            public const string Inspections = "Inpection.Inspections";
+             public const string InspectionsSetup = "InspectionsSetup";
+            public const string InspectionsDashboard = "InspectionsDashboard";
+            public const string InspectionLocations = "Inspection.InspectionLocations";
+            public const string InpectionTypes = "Inspection.InpectionTypes";
             public const string KPIReportTemplates = "KPIManagement.KPIReportTemplates";
             public const string BCExercises = "Business Continuity Exercises";
             public const string DifficultyTypes = "BCN.DifficultyTypes";

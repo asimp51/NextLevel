@@ -2731,6 +2731,12 @@
 				<text name="PickIncidentCategory">اختر فئة الحادث</text>
 				<text name="DueDateRange">نطاق تاريخ الاستحقاق</text>
 				<text name="Inspection">التفتيش</text>
+				<text name="InspectionType">نوع التفتيش</text>
+				<text name="InspectionTypes">أنواع التفتيش</text>
+				<text name="SelectAInspectionType">اختر نوع التفتيش</text>
+				<text name="InspectionLocation">موقع التفتيش</text>
+				<text name="InspectionLocations">مواقع التفتيش</text>
+				<text name="SelectAInspectionLocation">اختر موقع التفتيش</text>
 				<text name="GRC.Inspection.IncidentCategory">فئة الحادث</text>
 				<text name="IncidentCategoriesHeaderInfo">معلومات رأس فئات الحوادث</text>
 				<text name="CreateNewIncidentCategory">إنشاء فئة حادث جديدة</text>
@@ -9592,6 +9598,27 @@
 		<text name="FileDeletedSuccessfully">تم حذف الملف بنجاح</text>
 		<text name="PleaseCreatePlanFirst">يرجى حفظ الخطة أولاً قبل حذف الملفات</text>
 
+		<!-- Vendor Type -->
+		<text name="VendorType">نوع المورد</text>
+		<text name="SelectVendorType">اختر نوع المورد</text>
+		<text name="VendorType_Manufacturer">الشركة المصنعة</text>
+		<text name="VendorType_GoodsMaterialsSupplier">مورد السلع والمواد</text>
+		<text name="VendorType_WholesalerDistributor">تاجر الجملة / الموزع</text>
+		<text name="VendorType_ProfessionalServicesFirm">شركة خدمات مهنية</text>
+		<text name="VendorType_TechnologyITServices">خدمات التكنولوجيا وتقنية المعلومات</text>
+		<text name="VendorType_IndustrialServices">الخدمات الصناعية</text>
+		<text name="VendorType_FacilitiesOperations">المرافق والعمليات</text>
+		<text name="VendorType_LogisticsTransportation">الخدمات اللوجستية والنقل</text>
+		<text name="VendorType_FinancialServicesProvider">مزود الخدمات المالية</text>
+		<text name="VendorType_ConstructionEngineeringContractor">مقاول البناء والهندسة</text>
+		<text name="VendorType_HealthcareMedicalSupplier">مورد الرعاية الصحية والطبية</text>
+		<text name="VendorType_MarketingCreativeAgency">وكالة التسويق والإبداع</text>
+		<text name="VendorType_StaffingHRServices">خدمات التوظيف والموارد البشرية</text>
+		<text name="VendorType_UtilityTelecomProvider">مزود المرافق والاتصالات</text>
+		<text name="VendorType_Retailer">بائع التجزئة</text>
+		<text name="VendorType_FreelancerIndependentContractor">مستقل / مقاول مستقل</text>
+		<text name="VendorType_GovernmentPublicEntity">جهة حكومية / عامة</text>
+		<text name="VendorType_NonProfitAssociation">منظمة غير ربحية / جمعية</text>
 
 	</texts>
 </localizationDictionary>

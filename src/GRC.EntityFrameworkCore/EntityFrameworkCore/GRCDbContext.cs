@@ -67,6 +67,12 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<GRC.Inpection.Inspection> Inspections { get; set; }
+
+        public virtual DbSet<InspectionLocation> InspectionLocations { get; set; }
+
+        public virtual DbSet<InpectionType> InpectionTypes { get; set; }
+
         public virtual DbSet<ERGateway> ERGatewaies { get; set; }
 
         public virtual DbSet<AutidTypeTranslate> AutidTypeTranslates { get; set; }
@@ -905,10 +911,22 @@ namespace GRC.EntityFrameworkCore
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<ERGateway>(x =>
+            modelBuilder.Entity<GRC.Inpection.Inspection>(i =>
             {
-                x.HasIndex(e => new { e.TenantId });
+                i.HasIndex(e => new { e.TenantId });
             });
+            modelBuilder.Entity<InspectionLocation>(i =>
+                       {
+                           i.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<InpectionType>(i =>
+                       {
+                           i.HasIndex(e => new { e.TenantId });
+                       });
+            modelBuilder.Entity<ERGateway>(x =>
+                       {
+                           x.HasIndex(e => new { e.TenantId });
+                       });
             modelBuilder.Entity<KPIReportTemplate>(k =>
                        {
                            k.HasIndex(e => new { e.TenantId });

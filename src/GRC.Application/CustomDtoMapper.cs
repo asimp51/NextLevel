@@ -131,6 +131,12 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditInspectionDto, GRC.Inpection.Inspection>().ReverseMap();
+            configuration.CreateMap<InspectionDto, GRC.Inpection.Inspection>().ReverseMap();
+            configuration.CreateMap<CreateOrEditInspectionLocationDto, InspectionLocation>().ReverseMap();
+            configuration.CreateMap<InspectionLocationDto, InspectionLocation>().ReverseMap();
+            configuration.CreateMap<CreateOrEditInpectionTypeDto, InpectionType>().ReverseMap();
+            configuration.CreateMap<InpectionTypeDto, InpectionType>().ReverseMap();
             configuration.CreateMap<CreateOrEditERGatewayDto, ERGateway>().ReverseMap();
             configuration.CreateMap<ERGatewayDto, ERGateway>().ReverseMap();
             configuration.CreateMap<CreateOrEditAutidTypeTranslateDto, AutidTypeTranslate>().ReverseMap();

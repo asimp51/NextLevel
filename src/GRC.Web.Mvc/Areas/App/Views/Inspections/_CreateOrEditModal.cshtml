@@ -1,0 +1,102 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.Inspections
+@model CreateOrEditInspectionModalViewModel
+@using Abp.Extensions
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditInspection")) : L("CreateNewInspection")))
+
+<div class="modal-body">
+        <div id="InspectionInformationsTab">
+            <form name="InspectionInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.Inspection.Id" />
+                }
+
+
+						<div class="form-group">
+							<label for="organizationUnitId">@L("OrganizationUnit")</label>
+							@Html.DropDownList("organizationUnitId", new SelectList(Model.InspectionOrganizationUnitList,"Id","DisplayName", (Model.IsEditMode ? Model.Inspection.OrganizationUnitId.ToString() : "")),@L("SelectAOrganizationUnit"), new { @class = "form-control"   })
+						</div>
+
+						<div class="form-group">
+							<label for="inspectionTypeId">@L("InspectionType")</label>
+							@Html.DropDownList("inspectionTypeId", new SelectList(Model.InspectionTypeList,"Id","DisplayName", (Model.IsEditMode ? Model.Inspection.InspectionTypeId.ToString() : "")),@L("SelectAInspectionType"), new { @class = "form-control"   })
+						</div>
+
+						<div class="form-group">
+							<label for="inspectionLocationId">@L("InspectionLocation")</label>
+							@Html.DropDownList("inspectionLocationId", new SelectList(Model.InspectionLocationList,"Id","DisplayName", (Model.IsEditMode ? Model.Inspection.InspectionLocationId.ToString() : "")),@L("SelectAInspectionLocation"), new { @class = "form-control"   })
+						</div>
+
+
+
+								<div class="form-group">
+									<label for="Inspection_Title">@L("Title")</label>
+									<input class="form-control" id="Inspection_Title" value="@Model.Inspection.Title" type="text" name="title"  required    />
+								</div>
+					
+								<div class="form-group">
+									<label for="Inspection_Date">@L("Date")</label>
+									<input class="form-control m-input date-picker" id="Inspection_Date" type="text" name="date" value="@Model.Inspection.Date"/>
+								</div>
+					
+								<div class="form-group">
+									<label for="Inspection_Purpose">@L("Purpose")</label>
+									<input class="form-control" id="Inspection_Purpose" value="@Model.Inspection.Purpose" type="text" name="purpose"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="Inspection_Status">@L("Status")</label>
+									<input class="form-control m-input" id="Inspection_Status" value="@Model.Inspection.Status?.ToString(CultureInfo.InvariantCulture)" type="number" name="status"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="Inspection_ChecklistId">@L("ChecklistId")</label>
+									<input class="form-control m-input" id="Inspection_ChecklistId" value="@Model.Inspection.ChecklistId?.ToString(CultureInfo.InvariantCulture)" type="number" name="checklistId"  />
+								</div>
+					
+								<div class="form-group">
+									<label for="Inspection_Shift">@L("Shift")</label>
+									<input class="form-control" id="Inspection_Shift" value="@Model.Inspection.Shift" type="text" name="shift"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="Inspection_ExternalUser">@L("ExternalUser")</label>
+									<input class="form-control" id="Inspection_ExternalUser" value="@Model.Inspection.ExternalUser" type="text" name="externalUser"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="Inspection_FilePath">@L("FilePath")</label>
+									<input class="form-control" id="Inspection_FilePath" value="@Model.Inspection.FilePath" type="text" name="filePath"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="Inspection_FileExtension">@L("FileExtension")</label>
+									<input class="form-control" id="Inspection_FileExtension" value="@Model.Inspection.FileExtension" type="text" name="fileExtension"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="Inspection_InternalUser">@L("InternalUser")</label>
+									<input class="form-control" id="Inspection_InternalUser" value="@Model.Inspection.InternalUser" type="text" name="internalUser"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="Inspection_FileName">@L("FileName")</label>
+									<input class="form-control" id="Inspection_FileName" value="@Model.Inspection.FileName" type="text" name="fileName"     />
+								</div>
+					
+								<div class="form-group">
+									<label for="Inspection_FileSize">@L("FileSize")</label>
+									<input class="form-control m-input" id="Inspection_FileSize" value="@Model.Inspection.FileSize?.ToString(CultureInfo.InvariantCulture)" type="number" name="fileSize"  />
+								</div>
+					
+                
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

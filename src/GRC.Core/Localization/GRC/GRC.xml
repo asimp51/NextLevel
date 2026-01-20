@@ -1,6 +1,33 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>
+  <texts>    <text name="GRC.Inpection.Inspection">Inspection</text>
+    <text name="ChecklistId">Checklist id</text>
+    <text name="ExternalUser">External user</text>
+    <text name="InternalUser">Internal user</text>
+    <text name="InspectionsHeaderInfo">Inspections header info</text>
+    <text name="CreateNewInspection">Create new inspection</text>
+    <text name="EditInspection">Edit inspection</text>
+    <text name="DeleteInspection">Delete inspection</text>
+    <text name="Inspections">Inspections</text>
+    <text name="InspectionLocation">Inspection location</text>
+    <text name="GRC.Inspection.InspectionLocation">InspectionLocation</text>
+    <text name="InspectionLocationsHeaderInfo">Inspection locations header info</text>
+    <text name="CreateNewInspectionLocation">Create new inspection location</text>
+    <text name="EditInspectionLocation">Edit inspection location</text>
+    <text name="DeleteInspectionLocation">Delete inspection location</text>
+    <text name="InspectionLocations">Inspection locations</text>
+    <text name="SelectAInspectionLocation">Select an inspection location</text>
+    <text name="InspectionType">Inspection type</text>
+    <text name="InspectionTypes">Inspection types</text>
+    <text name="SelectAInspectionType">Select an inspection type</text>
+    <text name="InpectionType">Inpection type</text>
+    <text name="GRC.Inspection.InpectionType">InpectionType</text>
+    <text name="InpectionTypesHeaderInfo">Inpection types header info</text>
+    <text name="CreateNewInpectionType">Create new inpection type</text>
+    <text name="EditInpectionType">Edit inpection type</text>
+    <text name="DeleteInpectionType">Delete inpection type</text>
+    <text name="InpectionTypes">Inpection types</text>
+
     <text name="ERGateway">E r gateway</text>
     <text name="CreateNewERGateway">Create new e r gateway</text>
     <text name="EditERGateway">Edit e r gateway</text>
@@ -5915,6 +5942,27 @@
 	  <text name="FileUploadFailed">File upload failed</text>
 	  <text name="FilesSelected">files selected</text>
 	  <text name="PleaseSelectFiles">Please select files to upload</text>
+
+	  <text name="VendorType">Vendor Type</text>
+	  <text name="SelectVendorType">Select Vendor Type</text>
+	  <text name="VendorType_Manufacturer">Manufacturer</text>
+	  <text name="VendorType_GoodsMaterialsSupplier">Goods &amp; Materials Supplier</text>
+	  <text name="VendorType_WholesalerDistributor">Wholesaler / Distributor</text>
+	  <text name="VendorType_ProfessionalServicesFirm">Professional Services Firm</text>
+	  <text name="VendorType_TechnologyITServices">Technology &amp; IT Services</text>
+	  <text name="VendorType_IndustrialServices">Industrial Services</text>
+	  <text name="VendorType_FacilitiesOperations">Facilities &amp; Operations</text>
+	  <text name="VendorType_LogisticsTransportation">Logistics &amp; Transportation</text>
+	  <text name="VendorType_FinancialServicesProvider">Financial Services Provider</text>
+	  <text name="VendorType_ConstructionEngineeringContractor">Construction &amp; Engineering Contractor</text>
+	  <text name="VendorType_HealthcareMedicalSupplier">Healthcare &amp; Medical Supplier</text>
+	  <text name="VendorType_MarketingCreativeAgency">Marketing &amp; Creative Agency</text>
+	  <text name="VendorType_StaffingHRServices">Staffing &amp; HR Services</text>
+	  <text name="VendorType_UtilityTelecomProvider">Utility &amp; Telecom Provider</text>
+	  <text name="VendorType_Retailer">Retailer</text>
+	  <text name="VendorType_FreelancerIndependentContractor">Freelancer / Independent Contractor</text>
+	  <text name="VendorType_GovernmentPublicEntity">Government / Public Entity</text>
+	  <text name="VendorType_NonProfitAssociation">Non-Profit / Association</text>
 
   </texts>
 </localizationDictionary>

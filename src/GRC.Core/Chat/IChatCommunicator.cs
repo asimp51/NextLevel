@@ -45,6 +45,21 @@ namespace GRC.Chat
         public string TimeAgo { get; set; }
         public System.DateTime SentDate { get; set; }
         public List<AuditCommunicationAttachmentDto> Attachments { get; set; }
+
+        /// <summary>
+        /// Whether the recipient can approve evidence (only true for Auditors receiving Auditee messages with attachments)
+        /// </summary>
+        public bool CanApproveEvidence { get; set; }
+
+        /// <summary>
+        /// Whether the recipient can reject evidence (only true for Auditors receiving Auditee messages with attachments)
+        /// </summary>
+        public bool CanRejectEvidence { get; set; }
+
+        /// <summary>
+        /// Whether the message has file attachments
+        /// </summary>
+        public bool HasAttachments { get; set; }
     }
 
     /// <summary>

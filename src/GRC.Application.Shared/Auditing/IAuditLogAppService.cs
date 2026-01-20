@@ -18,7 +18,7 @@ namespace GRC.Auditing
         Task<PagedResultDto<EntityChangeListDto>> GetEntityTypeChanges(GetEntityTypeChangeInput input);
 
         Task<FileDto> GetEntityChangesToExcel(GetEntityChangeInput input);
-        Task<object> GetAllEntityTypeChanges(string EntityId, string EntityTypeFullName);
+     //   Task<object> GetAllEntityTypeChanges(string EntityId, string EntityTypeFullName);
         Task<List<EntityPropertyChangeDto>> GetEntityPropertyChanges(long entityChangeId);
 
         List<NameValueDto> GetEntityHistoryObjectTypes();

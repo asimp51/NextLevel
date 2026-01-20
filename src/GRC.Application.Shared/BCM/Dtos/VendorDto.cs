@@ -31,5 +31,7 @@ namespace GRC.BCM.Dtos
 
         public string TaxId { get; set; }
 
+        public int? VendorType { get; set; }
+
     }
 }

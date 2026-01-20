@@ -534,6 +534,54 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
                                     ? orgUnitDict.GetValueOrDefault(findingData.OrganizationUnitId.Value)
                                     : null;
 
+                                // Collect files from JSON: finding files, question files, and communication files
+                                var myFiles = new List<IncidentFileDto>();
+
+                                // 1. Files from finding data
+                                if (findingData.Files != null && findingData.Files.Any())
+                                {
+                                    myFiles.AddRange(findingData.Files.Select(f => new IncidentFileDto
+                                    {
+                                        FileName = f.FileName,
+                                        FilePath = f.FilePath,
+                                        FileExtension = f.FileExtension,
+                                        ContentType = f.ContentType,
+                                        FileSize = f.FileSize ?? 0,
+                                        URL = f.FilePath // FilePath contains the blob URL/path
+                                    }));
+                                }
+
+                                // 2. Files from question level
+                                if (question.Files != null && question.Files.Any())
+                                {
+                                    myFiles.AddRange(question.Files.Select(f => new IncidentFileDto
+                                    {
+                                        FileName = f.FileName,
+                                        FilePath = f.FilePath,
+                                        FileExtension = f.FileExtension,
+                                        ContentType = f.ContentType,
+                                        FileSize = f.FileSize ?? 0,
+                                        URL = f.FilePath
+                                    }));
+                                }
+
+                                // 3. Files from communications (approved evidence)
+                                if (question.Communications != null && question.Communications.Any())
+                                {
+                                    foreach (var comm in question.Communications.Where(c => c.Files != null && c.Files.Any()))
+                                    {
+                                        myFiles.AddRange(comm.Files.Where(f => f.ApprovalStatus == "Approved" || string.IsNullOrEmpty(f.ApprovalStatus)).Select(f => new IncidentFileDto
+                                        {
+                                            FileName = f.FileName,
+                                            FilePath = f.FilePath,
+                                            FileExtension = f.FileExtension,
+                                            ContentType = f.ContentType,
+                                            FileSize = f.FileSize ?? 0,
+                                            URL = f.FilePath
+                                        }));
+                                    }
+                                }
+
                                 findingsList.Add(new GetAuditFindingForViewDto
                                 {
                                     AuditFinding = new AuditFindingDto
@@ -555,7 +603,7 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
                                     AuditCriteriaName = findingData.Standard.HasValue && auditCriteriaDict.ContainsKey(findingData.Standard.Value)
                                         ? auditCriteriaDict[findingData.Standard.Value].AuditCriteriaName
                                         : "",
-                                    MyFiles = new List<IncidentFileDto>() // Files handled separately
+                                    MyFiles = myFiles // Files loaded from JSON
                                 });
                             }
                         }
@@ -660,6 +708,54 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
 
                             foreach (var findingData in findingsToProcess)
                             {
+                                // Collect files from JSON: finding files, question files, and communication files
+                                var myFiles = new List<IncidentFileDto>();
+
+                                // 1. Files from finding data
+                                if (findingData.Files != null && findingData.Files.Any())
+                                {
+                                    myFiles.AddRange(findingData.Files.Select(f => new IncidentFileDto
+                                    {
+                                        FileName = f.FileName,
+                                        FilePath = f.FilePath,
+                                        FileExtension = f.FileExtension,
+                                        ContentType = f.ContentType,
+                                        FileSize = f.FileSize ?? 0,
+                                        URL = f.FilePath // FilePath contains the blob URL/path
+                                    }));
+                                }
+
+                                // 2. Files from question level
+                                if (question.Files != null && question.Files.Any())
+                                {
+                                    myFiles.AddRange(question.Files.Select(f => new IncidentFileDto
+                                    {
+                                        FileName = f.FileName,
+                                        FilePath = f.FilePath,
+                                        FileExtension = f.FileExtension,
+                                        ContentType = f.ContentType,
+                                        FileSize = f.FileSize ?? 0,
+                                        URL = f.FilePath
+                                    }));
+                                }
+
+                                // 3. Files from communications (approved evidence)
+                                if (question.Communications != null && question.Communications.Any())
+                                {
+                                    foreach (var comm in question.Communications.Where(c => c.Files != null && c.Files.Any()))
+                                    {
+                                        myFiles.AddRange(comm.Files.Where(f => f.ApprovalStatus == "Approved" || string.IsNullOrEmpty(f.ApprovalStatus)).Select(f => new IncidentFileDto
+                                        {
+                                            FileName = f.FileName,
+                                            FilePath = f.FilePath,
+                                            FileExtension = f.FileExtension,
+                                            ContentType = f.ContentType,
+                                            FileSize = f.FileSize ?? 0,
+                                            URL = f.FilePath
+                                        }));
+                                    }
+                                }
+
                                 findingsList.Add(new GetAuditFindingForViewDto
                                 {
                                     AuditFinding = new AuditFindingDto
@@ -683,7 +779,7 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
                                     AuditCriteriaName = findingData.Standard.HasValue && auditCriteriaDict.ContainsKey(findingData.Standard.Value)
                                         ? auditCriteriaDict[findingData.Standard.Value].AuditCriteriaName
                                         : "",
-                                    MyFiles = new List<IncidentFileDto>()
+                                    MyFiles = myFiles // Files loaded from JSON
                                 });
                             }
                         }

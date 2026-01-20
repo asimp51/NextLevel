@@ -1549,7 +1549,8 @@
                         conversationHtml += '</div>';
 
                         // Show approve/reject buttons ONLY on auditee messages with attachments
-                        if (msg.senderRole === 'Auditee' && msg.canApproveEvidence || msg.canRejectEvidence) {
+                        // Fixed operator precedence: check senderRole first, then either approval flag
+                        if (msg.senderRole === 'Auditee' && (msg.canApproveEvidence || msg.canRejectEvidence)) {
                             conversationHtml += '<div class="message-actions" style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">';
 
                             if (msg.canApproveEvidence) {
@@ -2261,7 +2262,7 @@
         var currentChecklistId = null;
         var mentionableUsers = []; // Users available for @mention
 
-        // Function to render a single message and append to thread
+        // Function to render a single message and append to thread (for SignalR real-time updates)
         function appendMessageToThread(message) {
             var isAuditor = message.senderRole === 'Auditor';
             var messageClass = isAuditor ? 'auditor-message' : 'auditee-message';
@@ -2289,6 +2290,26 @@
                     messageHtml += '</div>';
                 });
                 messageHtml += '</div>';
+
+                // Show approve/reject buttons for Auditee messages with attachments (if current user can approve)
+                // The canApproveEvidence/canRejectEvidence flags are set by the server based on sender being Auditee
+                if (message.senderRole === 'Auditee' && (message.canApproveEvidence || message.canRejectEvidence)) {
+                    messageHtml += '<div class="message-actions" style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">';
+
+                    if (message.canApproveEvidence) {
+                        messageHtml += '  <button type="button" class="btn btn-sm btn-success approve-evidence-btn" data-question-guid="' + message.questionGuid + '" data-chat-guid="' + message.chatGuid + '">';
+                        messageHtml += '    <i class="fas fa-check"></i> ' + (app.localize('ApproveEvidence') || 'Approve Evidence');
+                        messageHtml += '  </button>';
+                    }
+
+                    if (message.canRejectEvidence) {
+                        messageHtml += '  <button type="button" class="btn btn-sm btn-danger ml-2 reject-evidence-btn" data-question-guid="' + message.questionGuid + '" data-chat-guid="' + message.chatGuid + '">';
+                        messageHtml += '    <i class="fas fa-times"></i> ' + (app.localize('RejectEvidence') || 'Reject Evidence');
+                        messageHtml += '  </button>';
+                    }
+
+                    messageHtml += '</div>';
+                }
             }
 
             messageHtml += '  </div>';

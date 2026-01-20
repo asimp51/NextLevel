@@ -1,0 +1,192 @@
+﻿using Abp.Organizations;
+
+using System;
+using System.Linq;
+using System.Linq.Dynamic.Core;
+using Abp.Linq.Extensions;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Abp.Domain.Repositories;
+using GRC.Inpection.Dtos;
+using GRC.Dto;
+using Abp.Application.Services.Dto;
+using GRC.Authorization;
+using Abp.Extensions;
+using Abp.Authorization;
+using Microsoft.EntityFrameworkCore;
+using Abp.UI;
+using GRC.Storage;
+
+namespace GRC.Inpection
+{
+    [AbpAuthorize(AppPermissions.Pages_Inspections)]
+    public class InspectionsAppService : GRCAppServiceBase, IInspectionsAppService
+    {
+        private readonly IRepository<GRC.Inpection.Inspection> _inspectionRepository;
+        private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
+
+        public InspectionsAppService(IRepository<GRC.Inpection.Inspection> inspectionRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository)
+        {
+            _inspectionRepository = inspectionRepository;
+            _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
+
+        }
+
+        public async Task<PagedResultDto<GetInspectionForViewDto>> GetAll(GetAllInspectionsInput input)
+        {
+
+            var filteredInspections = _inspectionRepository.GetAll()
+                        .Include(e => e.OrganizationUnitFk)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Title.Contains(input.Filter) || e.Purpose.Contains(input.Filter) || e.Shift.Contains(input.Filter) || e.ExternalUser.Contains(input.Filter) || e.FilePath.Contains(input.Filter) || e.FileExtension.Contains(input.Filter) || e.InternalUser.Contains(input.Filter) || e.FileName.Contains(input.Filter))
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => e.Title == input.TitleFilter)
+                        .WhereIf(input.MinDateFilter != null, e => e.Date >= input.MinDateFilter)
+                        .WhereIf(input.MaxDateFilter != null, e => e.Date <= input.MaxDateFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.PurposeFilter), e => e.Purpose == input.PurposeFilter)
+                        .WhereIf(input.MinStatusFilter != null, e => e.Status >= input.MinStatusFilter)
+                        .WhereIf(input.MaxStatusFilter != null, e => e.Status <= input.MaxStatusFilter)
+                        .WhereIf(input.MinChecklistIdFilter != null, e => e.ChecklistId >= input.MinChecklistIdFilter)
+                        .WhereIf(input.MaxChecklistIdFilter != null, e => e.ChecklistId <= input.MaxChecklistIdFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.ShiftFilter), e => e.Shift == input.ShiftFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.ExternalUserFilter), e => e.ExternalUser == input.ExternalUserFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.FilePathFilter), e => e.FilePath == input.FilePathFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.FileExtensionFilter), e => e.FileExtension == input.FileExtensionFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.InternalUserFilter), e => e.InternalUser == input.InternalUserFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.FileNameFilter), e => e.FileName == input.FileNameFilter)
+                        .WhereIf(input.MinFileSizeFilter != null, e => e.FileSize >= input.MinFileSizeFilter)
+                        .WhereIf(input.MaxFileSizeFilter != null, e => e.FileSize <= input.MaxFileSizeFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter);
+
+            var pagedAndFilteredInspections = filteredInspections
+                .OrderBy(input.Sorting ?? "id asc")
+                .PageBy(input);
+
+            var inspections = from o in pagedAndFilteredInspections
+                              join o1 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o1.Id into j1
+                              from s1 in j1.DefaultIfEmpty()
+
+                              select new
+                              {
+
+                                  o.Title,
+                                  o.Date,
+                                  o.Purpose,
+                                  o.Status,
+                                  o.ChecklistId,
+                                  o.Shift,
+                                  o.ExternalUser,
+                                  o.FilePath,
+                                  o.FileExtension,
+                                  o.InternalUser,
+                                  o.FileName,
+                                  o.FileSize,
+                                  Id = o.Id,
+                                  OrganizationUnitDisplayName = s1 == null || s1.DisplayName == null ? "" : s1.DisplayName.ToString()
+                              };
+
+            var totalCount = await filteredInspections.CountAsync();
+
+            var dbList = await inspections.ToListAsync();
+            var results = new List<GetInspectionForViewDto>();
+
+            foreach (var o in dbList)
+            {
+                var res = new GetInspectionForViewDto()
+                {
+                    Inspection = new InspectionDto
+                    {
+
+                        Title = o.Title,
+                        Date = o.Date,
+                        Purpose = o.Purpose,
+                        Status = o.Status,
+                        ChecklistId = o.ChecklistId,
+                        Shift = o.Shift,
+                        ExternalUser = o.ExternalUser,
+                        FilePath = o.FilePath,
+                        FileExtension = o.FileExtension,
+                        InternalUser = o.InternalUser,
+                        FileName = o.FileName,
+                        FileSize = o.FileSize,
+                        Id = o.Id,
+                    },
+                    OrganizationUnitDisplayName = o.OrganizationUnitDisplayName
+                };
+
+                results.Add(res);
+            }
+
+            return new PagedResultDto<GetInspectionForViewDto>(
+                totalCount,
+                results
+            );
+
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_Inspections_Edit)]
+        public async Task<GetInspectionForEditOutput> GetInspectionForEdit(EntityDto input)
+        {
+            var inspection = await _inspectionRepository.FirstOrDefaultAsync(input.Id);
+
+            var output = new GetInspectionForEditOutput { Inspection = ObjectMapper.Map<CreateOrEditInspectionDto>(inspection) };
+
+            if (output.Inspection.OrganizationUnitId != null)
+            {
+                var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.Inspection.OrganizationUnitId);
+                output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
+            }
+
+            return output;
+        }
+
+        public async Task CreateOrEdit(CreateOrEditInspectionDto input)
+        {
+            if (input.Id == null)
+            {
+                await Create(input);
+            }
+            else
+            {
+                await Update(input);
+            }
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_Inspections_Create)]
+        protected virtual async Task Create(CreateOrEditInspectionDto input)
+        {
+            var inspection = ObjectMapper.Map<GRC.Inpection.Inspection>(input);
+
+            if (AbpSession.TenantId != null)
+            {
+                inspection.TenantId = (int?)AbpSession.TenantId;
+            }
+
+            await _inspectionRepository.InsertAsync(inspection);
+
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_Inspections_Edit)]
+        protected virtual async Task Update(CreateOrEditInspectionDto input)
+        {
+            var inspection = await _inspectionRepository.FirstOrDefaultAsync((int)input.Id);
+            ObjectMapper.Map(input, inspection);
+
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_Inspections_Delete)]
+        public async Task Delete(EntityDto input)
+        {
+            await _inspectionRepository.DeleteAsync(input.Id);
+        }
+        [AbpAuthorize(AppPermissions.Pages_Inspections)]
+        public async Task<List<InspectionOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown()
+        {
+            return await _lookup_organizationUnitRepository.GetAll()
+                .Select(organizationUnit => new InspectionOrganizationUnitLookupTableDto
+                {
+                    Id = organizationUnit.Id,
+                    DisplayName = organizationUnit == null || organizationUnit.DisplayName == null ? "" : organizationUnit.DisplayName.ToString()
+                }).ToListAsync();
+        }
+
+    }
+}

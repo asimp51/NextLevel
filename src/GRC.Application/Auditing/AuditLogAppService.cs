@@ -18,9 +18,6 @@ using GRC.Authorization.Users;
 using GRC.Dto;
 using GRC.EntityHistory;
 using EntityHistoryHelper = GRC.EntityHistory.EntityHistoryHelper;
-using Abp.Collections.Extensions;
-using Microsoft.Data.SqlClient;
-using GRC.StoreProcedure;
 
 namespace GRC.Auditing
 {
@@ -36,7 +33,6 @@ namespace GRC.Auditing
         private readonly IAuditLogListExcelExporter _auditLogListExcelExporter;
         private readonly INamespaceStripper _namespaceStripper;
         private readonly IAbpStartupConfiguration _abpStartupConfiguration;
-        private readonly IStoreProcedureRepository _storeProcedureRepository;
 
         public AuditLogAppService(
             IRepository<AuditLog, long> auditLogRepository,
@@ -46,8 +42,7 @@ namespace GRC.Auditing
             IRepository<EntityChange, long> entityChangeRepository,
             IRepository<EntityChangeSet, long> entityChangeSetRepository,
             IRepository<EntityPropertyChange, long> entityPropertyChangeRepository,
-            IAbpStartupConfiguration abpStartupConfiguration,
-            IStoreProcedureRepository storeProcedureRepository)
+            IAbpStartupConfiguration abpStartupConfiguration)
         {
             _auditLogRepository = auditLogRepository;
             _userRepository = userRepository;
@@ -57,7 +52,6 @@ namespace GRC.Auditing
             _entityChangeSetRepository = entityChangeSetRepository;
             _entityPropertyChangeRepository = entityPropertyChangeRepository;
             _abpStartupConfiguration = abpStartupConfiguration;
-            _storeProcedureRepository = storeProcedureRepository;
         }
 
         #region audit logs
@@ -103,11 +97,11 @@ namespace GRC.Auditing
 
         private IQueryable<AuditLogAndUser> CreateAuditLogAndUsersQuery(GetAuditLogsInput input)
         {
-            var query = from auditLog in _auditLogRepository.GetAll()
-                        join user in _userRepository.GetAll() on auditLog.UserId equals user.Id into userJoin
+            var query = (from auditLog in _auditLogRepository.GetAll().AsNoTracking()
+                        join user in _userRepository.GetAll().AsNoTracking() on auditLog.UserId equals user.Id into userJoin
                         from joinedUser in userJoin.DefaultIfEmpty()
                         where auditLog.ExecutionTime >= input.StartDate && auditLog.ExecutionTime <= input.EndDate
-                        select new AuditLogAndUser { AuditLog = auditLog, User = joinedUser };
+                        select new AuditLogAndUser { AuditLog = auditLog, User = joinedUser }).AsNoTracking();
 
             query = query
                 .WhereIf(!input.UserName.IsNullOrWhiteSpace(), item => item.User.UserName.Contains(input.UserName))
@@ -168,16 +162,16 @@ namespace GRC.Auditing
             // Fix for: https://github.com/aspnetzero/aspnet-zero-core/issues/2101
             var entityId = "\"" + input.EntityId + "\"";
 
-            var query = from entityChangeSet in _entityChangeSetRepository.GetAll()
-                        join entityChange in _entityChangeRepository.GetAll() on entityChangeSet.Id equals entityChange.EntityChangeSetId
-                        join user in _userRepository.GetAll() on entityChangeSet.UserId equals user.Id
+            var query = (from entityChangeSet in _entityChangeSetRepository.GetAll().AsNoTracking()
+                        join entityChange in _entityChangeRepository.GetAll().AsNoTracking() on entityChangeSet.Id equals entityChange.EntityChangeSetId
+                        join user in _userRepository.GetAll().AsNoTracking() on entityChangeSet.UserId equals user.Id
                         where entityChange.EntityTypeFullName == input.EntityTypeFullName &&
                               (entityChange.EntityId == input.EntityId || entityChange.EntityId == entityId)
                         select new EntityChangeAndUser
                         {
                             EntityChange = entityChange,
                             User = user
-                        };
+                        }).AsNoTracking();
 
             var resultCount = await query.CountAsync();
             var results = await query
@@ -189,7 +183,6 @@ namespace GRC.Auditing
 
             return new PagedResultDto<EntityChangeListDto>(resultCount, entityChangeListDtos);
         }
-
 
         public async Task<FileDto> GetEntityChangesToExcel(GetEntityChangeInput input)
         {
@@ -212,38 +205,6 @@ namespace GRC.Auditing
             return ObjectMapper.Map<List<EntityPropertyChangeDto>>(entityPropertyChanges);
         }
 
-        public async Task<object> GetAllEntityTypeChanges(string EntityId, string EntityTypeFullName)
-        {
-            // Fix for: https://github.com/aspnetzero/aspnet-zero-core/issues/2101
-            var entityId = "\"" + EntityId + "\"";
-
-            var parameters = new SqlParameter[] {
-                new  SqlParameter("@TenantId", AbpSession.TenantId ?? 0),
-                new  SqlParameter("@EntityId", EntityId),
-                new  SqlParameter("@EntityName", EntityTypeFullName)
-            };
-
-            var data = await _storeProcedureRepository.GetStoreProcedureService("GetObjectiveAuditLog", parameters);
-            //var query = from entityChangeSet in _entityChangeSetRepository.GetAll()
-            //            join entityChange in _entityChangeRepository.GetAll() on entityChangeSet.Id equals entityChange.EntityChangeSetId
-            //            join user in _userRepository.GetAll() on entityChangeSet.UserId equals user.Id
-            //            //let entityProperty = ObjectMapper.Map<List<EntityPropertyChangeDto>>(from entityProperty in _entityPropertyChangeRepository.GetAll()
-            //            //                                                                     where entityProperty.EntityChangeId == entityChange.Id
-            //            //                                                                     select entityProperty).ToList()
-            //            where entityChange.EntityTypeFullName == EntityTypeFullName &&
-            //                  (entityChange.EntityId == EntityId || entityChange.EntityId == entityId)
-            //            select new //new EntityChangeAndUser
-            //            {
-            //                EntityChange = entityChange,
-            //                User = user,
-            //               // EntityPropertyChange = entityProperty
-            //            };
-
-            return  data.ToList();
-        }
-
-
-
         private List<EntityChangeListDto> ConvertToEntityChangeListDtos(List<EntityChangeAndUser> results)
         {
             return results.Select(
@@ -257,15 +218,15 @@ namespace GRC.Auditing
 
         private IQueryable<EntityChangeAndUser> CreateEntityChangesAndUsersQuery(GetEntityChangeInput input)
         {
-            var query = from entityChangeSet in _entityChangeSetRepository.GetAll()
-                        join entityChange in _entityChangeRepository.GetAll() on entityChangeSet.Id equals entityChange.EntityChangeSetId
-                        join user in _userRepository.GetAll() on entityChangeSet.UserId equals user.Id
+            var query = (from entityChangeSet in _entityChangeSetRepository.GetAll().AsNoTracking()
+                        join entityChange in _entityChangeRepository.GetAll().AsNoTracking() on entityChangeSet.Id equals entityChange.EntityChangeSetId
+                        join user in _userRepository.GetAll().AsNoTracking() on entityChangeSet.UserId equals user.Id
                         where entityChange.ChangeTime >= input.StartDate && entityChange.ChangeTime <= input.EndDate
                         select new EntityChangeAndUser
                         {
                             EntityChange = entityChange,
                             User = user
-                        };
+                        }).AsNoTracking();
 
             query = query
                 .WhereIf(!input.UserName.IsNullOrWhiteSpace(), item => item.User.UserName.Contains(input.UserName))

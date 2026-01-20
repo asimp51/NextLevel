@@ -4160,7 +4160,17 @@ namespace GRC.InternalAudit
             output.Summary.TotalQuestions = output.Rows.Count;
             output.Summary.CompliantCount = output.Rows.Count(r => r.Status == "Compliant");
             output.Summary.NonCompliantCount = output.Rows.Count(r => r.Status == "Non-Compliant");
-            output.Summary.PendingCount = output.Rows.Count(r => r.Status == "In Discussion" || r.Status == "Pending");
+            // Count pending questions (case-insensitive, includes all pending-like statuses)
+            output.Summary.PendingCount = output.Rows.Count(r =>
+                !string.IsNullOrEmpty(r.Status) && (
+                    r.Status.Equals("In Discussion", StringComparison.OrdinalIgnoreCase) ||
+                    r.Status.Equals("InDiscussion", StringComparison.OrdinalIgnoreCase) ||
+                    r.Status.Equals("Pending", StringComparison.OrdinalIgnoreCase) ||
+                    r.Status.Equals("AwaitingResponse", StringComparison.OrdinalIgnoreCase) ||
+                    r.Status.Equals("Awaiting Response", StringComparison.OrdinalIgnoreCase) ||
+                    r.Status.Equals("NotStarted", StringComparison.OrdinalIgnoreCase) ||
+                    r.Status.Equals("Not Started", StringComparison.OrdinalIgnoreCase)
+                ));
             output.Summary.CompliantPercent = output.Summary.TotalQuestions > 0
                 ? (output.Summary.CompliantCount * 100 / output.Summary.TotalQuestions)
                 : 0;
@@ -4295,7 +4305,14 @@ namespace GRC.InternalAudit
 
                 if (dept.Processes.Any())
                 {
-                    dept.PendingCount = dept.Processes.SelectMany(p => p.Questions).Count(q => q.Status == "pending" || q.Status == "InDiscussion");
+                    // Count questions that are pending/awaiting response (case-insensitive)
+                    dept.PendingCount = dept.Processes.SelectMany(p => p.Questions).Count(q =>
+                        !string.IsNullOrEmpty(q.Status) && (
+                            q.Status.Equals("InDiscussion", StringComparison.OrdinalIgnoreCase) ||
+                            q.Status.Equals("AwaitingResponse", StringComparison.OrdinalIgnoreCase) ||
+                            q.Status.Equals("NotStarted", StringComparison.OrdinalIgnoreCase) ||
+                            q.Status.Equals("Pending", StringComparison.OrdinalIgnoreCase)
+                        ));
                     dept.StatusBadge = dept.PendingCount > 0 ? "badge-pending" : "badge-compliant";
                     departments.Add(dept);
                 }
@@ -4348,7 +4365,14 @@ namespace GRC.InternalAudit
 
                 if (deptDto.Processes.Any())
                 {
-                    deptDto.PendingCount = deptDto.Processes.SelectMany(p => p.Questions).Count(q => q.Status == "pending" || q.Status == "InDiscussion");
+                    // Count questions that are pending/awaiting response (case-insensitive)
+                    deptDto.PendingCount = deptDto.Processes.SelectMany(p => p.Questions).Count(q =>
+                        !string.IsNullOrEmpty(q.Status) && (
+                            q.Status.Equals("InDiscussion", StringComparison.OrdinalIgnoreCase) ||
+                            q.Status.Equals("AwaitingResponse", StringComparison.OrdinalIgnoreCase) ||
+                            q.Status.Equals("NotStarted", StringComparison.OrdinalIgnoreCase) ||
+                            q.Status.Equals("Pending", StringComparison.OrdinalIgnoreCase)
+                        ));
                     deptDto.StatusBadge = deptDto.PendingCount > 0 ? "badge-pending" : "badge-compliant";
                     departments.Add(deptDto);
                 }
@@ -4619,7 +4643,7 @@ namespace GRC.InternalAudit
                         Department = clause.mainClause?.ToString() ?? "N/A",
                         CompliantCount = questionsList.Count(q => GetQuestionStatus(q)?.ToLower() == "compliant"),
                         NonCompliantCount = questionsList.Count(q => GetQuestionStatus(q)?.ToLower() == "noncompliant"),
-                        PendingCount = questionsList.Count(q => GetQuestionStatus(q)?.ToLower() == "indiscussion" || GetQuestionStatus(q)?.ToLower() == "pending")
+                        PendingCount = questionsList.Count(q => IsPendingStatus(GetQuestionStatus(q)))
                     });
                 }
             }
@@ -4636,7 +4660,7 @@ namespace GRC.InternalAudit
                         Department = dept.departmentName?.ToString() ?? dept.name?.ToString() ?? "N/A",
                         CompliantCount = questionsList.Count(q => GetQuestionStatus(q)?.ToLower() == "compliant"),
                         NonCompliantCount = questionsList.Count(q => GetQuestionStatus(q)?.ToLower() == "noncompliant"),
-                        PendingCount = questionsList.Count(q => GetQuestionStatus(q)?.ToLower() == "indiscussion" || GetQuestionStatus(q)?.ToLower() == "pending")
+                        PendingCount = questionsList.Count(q => IsPendingStatus(GetQuestionStatus(q)))
                     });
                 }
             }
@@ -4793,7 +4817,7 @@ namespace GRC.InternalAudit
                     Department = master.MasterName ?? "N/A",
                     CompliantCount = questions.Count(q => GetQuestionStatus(q)?.ToLower() == "compliant"),
                     NonCompliantCount = questions.Count(q => GetQuestionStatus(q)?.ToLower() == "noncompliant"),
-                    PendingCount = questions.Count(q => GetQuestionStatus(q)?.ToLower() == "indiscussion" || GetQuestionStatus(q)?.ToLower() == "pending")
+                    PendingCount = questions.Count(q => IsPendingStatus(GetQuestionStatus(q)))
                 });
             }
 
@@ -4813,7 +4837,7 @@ namespace GRC.InternalAudit
                     Department = dept.DepartmentName ?? "N/A",
                     CompliantCount = questions.Count(q => GetQuestionStatus(q)?.ToLower() == "compliant"),
                     NonCompliantCount = questions.Count(q => GetQuestionStatus(q)?.ToLower() == "noncompliant"),
-                    PendingCount = questions.Count(q => GetQuestionStatus(q)?.ToLower() == "indiscussion" || GetQuestionStatus(q)?.ToLower() == "pending")
+                    PendingCount = questions.Count(q => IsPendingStatus(GetQuestionStatus(q)))
                 });
             }
 
@@ -5674,6 +5698,24 @@ namespace GRC.InternalAudit
             }
         }
 
+        /// <summary>
+        /// Helper method to check if a status is considered "pending" (awaiting action)
+        /// Used for consistent pending count calculations across clause-based and process-based checklists
+        /// </summary>
+        private bool IsPendingStatus(string status)
+        {
+            if (string.IsNullOrEmpty(status)) return false;
+
+            var lowerStatus = status.ToLower();
+            return lowerStatus == "indiscussion" ||
+                   lowerStatus == "in discussion" ||
+                   lowerStatus == "awaitingresponse" ||
+                   lowerStatus == "awaiting response" ||
+                   lowerStatus == "pending" ||
+                   lowerStatus == "notstarted" ||
+                   lowerStatus == "not started";
+        }
+
         private QuesDto FindQuestionByGuid(dynamic checklistData, string guid)
         {
             // Search in all questions
@@ -6125,8 +6167,12 @@ namespace GRC.InternalAudit
 
                 // Determine sender role
                 var senderRole = auditors.Any(a => a.AuditorId == AbpSession.UserId.Value) ? "Auditor" : "Auditee";
+                var hasAttachments = communication.Files != null && communication.Files.Any();
+                var senderIsAuditee = senderRole == "Auditee";
 
                 // Build SignalR message
+                // CanApproveEvidence/CanRejectEvidence are set if sender is Auditee and has attachments
+                // The frontend will further check if the recipient is an Auditor
                 var signalRMessage = new AuditCommunicationMessageDto
                 {
                     InternalAuditPlanChecklistId = checklistId,
@@ -6144,7 +6190,12 @@ namespace GRC.InternalAudit
                         FileName = f.FileName,
                         FilePath = f.FilePath,
                         FileIcon = GetFileIcon(f.FileExtension)
-                    }).ToList() ?? new List<AuditCommunicationAttachmentDto>()
+                    }).ToList() ?? new List<AuditCommunicationAttachmentDto>(),
+                    HasAttachments = hasAttachments,
+                    // Only allow approve/reject if sender is Auditee and has attachments
+                    // Frontend will additionally check if recipient is an Auditor
+                    CanApproveEvidence = senderIsAuditee && hasAttachments,
+                    CanRejectEvidence = senderIsAuditee && hasAttachments
                 };
 
                 // Get online clients for recipients

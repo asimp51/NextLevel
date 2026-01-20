@@ -24,6 +24,7 @@
 
         public const string Risk = "App.ModuleFeature.RiskManagement";
         public const string Training = "App.ModuleFeature.TrainingManagement";
+        public const string InspectionsManagement = "App.ModuleFeature.InspectionsManagement";
 
         public const string IncidentsManagement = "App.ModuleFeature.IncidentsManagement";
         public const string KPIs = "App.ModuleFeature.KPIs";

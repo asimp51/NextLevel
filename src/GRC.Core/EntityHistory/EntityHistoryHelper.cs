@@ -1,4 +1,5 @@
-﻿using GRC.BCM;
+﻿using GRC.Inpection;
+using GRC.BCM;
 using GRC.SalesVisitManager;
 using GRC.MOC;
 using GRC.KPIManagement;
@@ -19,6 +20,8 @@ using GRC.InternalAudit;
 using GRC.QMS.InternalAudit.Question;
 using GRC.CAR;
 using GRC.Inspection;
+using GRC.Inpection;
+
 
 namespace GRC.EntityHistory
 {
@@ -28,6 +31,9 @@ namespace GRC.EntityHistory
 
         public static readonly Type[] HostSideTrackedTypes =
         {
+            typeof(GRC.Inpection.Inspection),
+            typeof(InspectionLocation),
+            typeof(InpectionType),
             typeof(ERGateway),
             typeof(KPIReportTemplate),
             typeof(BCExercise),
@@ -88,6 +94,9 @@ namespace GRC.EntityHistory
 
         public static readonly Type[] TenantSideTrackedTypes =
         {
+            typeof(GRC.Inpection.Inspection),
+            typeof(InspectionLocation),
+            typeof(InpectionType),
             typeof(ERGateway),
             typeof(KPIReportTemplate),
             typeof(BCExercise),

@@ -34,11 +34,11 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.ObjectiveHistory
         }
         public async Task<IViewComponentResult> InvokeAsync(string EntityId)
         {
-            var viewModel = await _auditLogAppService.GetAllEntityTypeChanges(EntityId, "GRC.ObjectiveManagement.KeyResult");
+           // var viewModel = await _auditLogAppService.GetAllEntityTypeChanges(EntityId, "GRC.ObjectiveManagement.KeyResult");
 
 
 
-            return View(viewModel);
+            return View();
         }
     }
 }

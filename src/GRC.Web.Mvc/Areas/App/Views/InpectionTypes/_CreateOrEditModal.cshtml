@@ -1,0 +1,37 @@
+﻿
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.InpectionTypes
+@model CreateOrEditInpectionTypeModalViewModel
+@using Abp.Extensions
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditInpectionType")) : L("CreateNewInpectionType")))
+
+<div class="modal-body">
+        <div id="InpectionTypeInformationsTab">
+            <form name="InpectionTypeInformationsForm" role="form" novalidate class="form-validation">
+
+                @if (Model.IsEditMode)
+                {
+                    <input type="hidden" name="id" value="@Model.InpectionType.Id" />
+                }
+
+				
+                
+				
+								<div class="form-group">
+									<label for="InpectionType_Title">@L("Title")</label>
+									<input class="form-control" id="InpectionType_Title" value="@Model.InpectionType.Title" type="text" name="title"  required    />
+								</div>
+					
+								<div class="form-group">
+									<label for="InpectionType_Description">@L("Description")</label>
+									<input class="form-control" id="InpectionType_Description" value="@Model.InpectionType.Description" type="text" name="description"     />
+								</div>
+					
+                
+
+            </form>
+        </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

@@ -40,5 +40,7 @@ namespace GRC.BCM
 
         public virtual string TaxId { get; set; }
 
+        public virtual int? VendorType { get; set; }
+
     }
 }

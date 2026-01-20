@@ -6,6 +6,21 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_Inspections = "Pages.Inspections";
+        public const string Pages_Inspections_Create = "Pages.Inspections.Create";
+        public const string Pages_Inspections_Edit = "Pages.Inspections.Edit";
+        public const string Pages_Inspections_Delete = "Pages.Inspections.Delete";
+
+        public const string Pages_InspectionLocations = "Pages.InspectionLocations";
+        public const string Pages_InspectionLocations_Create = "Pages.InspectionLocations.Create";
+        public const string Pages_InspectionLocations_Edit = "Pages.InspectionLocations.Edit";
+        public const string Pages_InspectionLocations_Delete = "Pages.InspectionLocations.Delete";
+
+        public const string Pages_InpectionTypes = "Pages.InpectionTypes";
+        public const string Pages_InpectionTypes_Create = "Pages.InpectionTypes.Create";
+        public const string Pages_InpectionTypes_Edit = "Pages.InpectionTypes.Edit";
+        public const string Pages_InpectionTypes_Delete = "Pages.InpectionTypes.Delete";
+
         public const string Pages_ERGatewaies = "Pages.ERGatewaies";
         public const string Pages_ERGatewaies_Create = "Pages.ERGatewaies.Create";
         public const string Pages_ERGatewaies_Edit = "Pages.ERGatewaies.Edit";
@@ -267,7 +282,6 @@
         public const string Pages_InternalAuditActivityDepartments_Edit = "Pages.InternalAuditActivityDepartments.Edit";
         public const string Pages_InternalAuditActivityDepartments_Delete = "Pages.InternalAuditActivityDepartments.Delete";
 
-      
         public const string Pages_TrainingRequireds = "Pages.TrainingRequireds";
         public const string Pages_TrainingRequireds_Create = "Pages.TrainingRequireds.Create";
         public const string Pages_TrainingRequireds_Edit = "Pages.TrainingRequireds.Edit";
@@ -287,8 +301,6 @@
         public const string Pages_SkillsetCategories_Create = "Pages.SkillsetCategories.Create";
         public const string Pages_SkillsetCategories_Edit = "Pages.SkillsetCategories.Edit";
         public const string Pages_SkillsetCategories_Delete = "Pages.SkillsetCategories.Delete";
-
-    
 
         public const string Pages_SkillSetTrainings = "Pages.SkillSetTrainings";
         public const string Pages_SkillSetTrainings_Create = "Pages.SkillSetTrainings.Create";
@@ -907,7 +919,6 @@
         public const string Pages_ChecklistDetails_Edit = "Pages.ChecklistDetails.Edit";
         public const string Pages_ChecklistDetails_Delete = "Pages.ChecklistDetails.Delete";
 
-       
         public const string Pages_UserDesignations = "Pages.UserDesignations";
         public const string Pages_UserDesignations_Create = "Pages.UserDesignations.Create";
         public const string Pages_UserDesignations_Edit = "Pages.UserDesignations.Edit";

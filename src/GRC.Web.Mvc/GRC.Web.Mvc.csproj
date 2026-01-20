@@ -1329,6 +1329,9 @@
     <Content Include="Areas\App\Views\InterestedPartyIssues\ViewInterestedPartyIssue.cshtml" />
     <Content Include="Areas\App\Views\InternalAuditActivities\Components\AddEditActivity\Default.cshtml" />
     <Content Include="Areas\App\Views\InternalAuditActivities\CreateOrEdit.cshtml" />
+    <None Include="Areas\App\Views\Inspections\Index.cshtml" />
+    <None Include="Areas\App\Views\Inspections\Setup.cshtml" />
+    <None Include="Areas\App\Views\Inspections\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\InternalAuditActivities\Index.cshtml" />
     <Content Include="Areas\App\Views\InternalAuditActivities\ViewInternalAuditActivity.cshtml" />
     <Content Include="Areas\App\Views\InternalAuditActivities\_GetAuditPlanActivityModel.cshtml" />
