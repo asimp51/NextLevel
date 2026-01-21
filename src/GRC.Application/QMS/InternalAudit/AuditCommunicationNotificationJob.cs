@@ -87,7 +87,7 @@ namespace GRC.QMS.InternalAudit
 
                         // Header
                         mailMessage.Append("<div class='header'>");
-                        mailMessage.Append("<h2>🔔 New Audit Communication</h2>");
+                        mailMessage.Append("<h2 style='color: #ffffff; margin: 0;'>🔔 Audit Communication</h2>");
                         mailMessage.Append("</div>");
 
                         // Content
@@ -132,8 +132,8 @@ namespace GRC.QMS.InternalAudit
 
                         // Footer
                         mailMessage.Append("<div class='footer'>");
-                        mailMessage.Append("<p>This is an automated notification from the GRC Audit System.</p>");
-                        mailMessage.Append($"<p>&copy; {DateTime.Now.Year} GRC System. All rights reserved.</p>");
+                        mailMessage.Append("<p>This is an automated notification from Next Level.</p>");
+                        mailMessage.Append($"<p>&copy; {DateTime.Now.Year} Next Level. All rights reserved.</p>");
                         mailMessage.Append("</div>");
 
                         mailMessage.Append("</div>");

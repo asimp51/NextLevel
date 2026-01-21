@@ -3,6 +3,8 @@ using System.Threading.Tasks;
 using Abp.Application.Services;
 using Abp.Application.Services.Dto;
 using GRC.Inpection.Dtos;
+using GRC.Inspection.Dtos;
+using GRC.MRM.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
 
@@ -23,6 +25,10 @@ namespace GRC.Inpection
         Task<List<InspectionTypeLookupTableDto>> GetAllInspectionTypeForTableDropdown();
 
         Task<List<InspectionLocationLookupTableDto>> GetAllInspectionLocationForTableDropdown();
+
+        Task<IEnumerable<Employee>> UserListWithDepartment();
+
+        Task<List<IncidentUserLookupTableDto1>> GetAllUserForTableDropdown();
 
     }
 }

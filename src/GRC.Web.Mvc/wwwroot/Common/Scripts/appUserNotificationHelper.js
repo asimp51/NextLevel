@@ -73,7 +73,7 @@ var app = app || {};
                 });
 
                 //Desktop notification
-                Push.create("GRC", {
+                Push.create("Next Level", {
                     body: format(userNotification).text,
                     icon: abp.appPath + 'Common/Images/app-logo-small.svg',
                     timeout: 6000,

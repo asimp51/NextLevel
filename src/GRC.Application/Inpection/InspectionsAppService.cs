@@ -11,12 +11,17 @@ using GRC.Inpection.Dtos;
 using GRC.Dto;
 using Abp.Application.Services.Dto;
 using GRC.Authorization;
+using GRC.Authorization.Users;
 using Abp.Extensions;
 using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Abp.UI;
 using GRC.Storage;
 using GRC.Inspection;
+using GRC.Inspection.Dtos;
+using GRC.MRM.Dtos;
+using GRC.StoreProcedure;
+using Microsoft.Data.SqlClient;
 
 namespace GRC.Inpection
 {
@@ -27,17 +32,23 @@ namespace GRC.Inpection
         private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
         private readonly IRepository<InpectionType> _lookup_inspectionTypeRepository;
         private readonly IRepository<InspectionLocation> _lookup_inspectionLocationRepository;
+        private readonly IRepository<User, long> _lookup_userRepository;
+        private readonly IStoreProcedureRepository _storeProcedureRepository;
 
         public InspectionsAppService(
             IRepository<GRC.Inpection.Inspection> inspectionRepository,
             IRepository<OrganizationUnit, long> lookup_organizationUnitRepository,
             IRepository<InpectionType> lookup_inspectionTypeRepository,
-            IRepository<InspectionLocation> lookup_inspectionLocationRepository)
+            IRepository<InspectionLocation> lookup_inspectionLocationRepository,
+            IRepository<User, long> lookup_userRepository,
+            IStoreProcedureRepository storeProcedureRepository)
         {
             _inspectionRepository = inspectionRepository;
             _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
             _lookup_inspectionTypeRepository = lookup_inspectionTypeRepository;
             _lookup_inspectionLocationRepository = lookup_inspectionLocationRepository;
+            _lookup_userRepository = lookup_userRepository;
+            _storeProcedureRepository = storeProcedureRepository;
         }
 
         public async Task<PagedResultDto<GetInspectionForViewDto>> GetAll(GetAllInspectionsInput input)
@@ -194,6 +205,9 @@ namespace GRC.Inpection
                 inspection.TenantId = (int?)AbpSession.TenantId;
             }
 
+            // Set default status to Scheduled (1) on create
+            inspection.Status = (int)GRC.Status.ModuleStatusNames.Inspection.Scheduled;
+
             await _inspectionRepository.InsertAsync(inspection);
 
         }
@@ -242,6 +256,61 @@ namespace GRC.Inpection
                     Id = inspectionLocation.Id,
                     DisplayName = inspectionLocation == null || inspectionLocation.Title == null ? "" : inspectionLocation.Title.ToString()
                 }).ToListAsync();
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_Inspections)]
+        public async Task<IEnumerable<Employee>> UserListWithDepartment()
+        {
+            var parameters = new SqlParameter[] {
+                new SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+            var data = ObjectMapper.Map<List<Employee>>(await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters));
+            var groupedData = data.GroupBy(c => new { c.DisplayName, c.Id, c.ParentId }).ToList();
+            List<Employee> result = new List<Employee>();
+
+            foreach (var group in groupedData)
+            {
+                var parentNode = new Employee
+                {
+                    Id = group.Key.Id,
+                    ParentId = group.Key.ParentId,
+                    Fullname = group.Key.DisplayName,
+                    Icon = "home",
+                    Expanded = false,
+                    HasTeam = true,
+                    selectable = false,
+                };
+                result.Add(parentNode);
+                if (group.Key.ParentId != null)
+                {
+                    foreach (var itm in group)
+                    {
+                        var childNode = new Employee
+                        {
+                            Id = (itm.Id + "-" + itm.UserId),
+                            ParentId = group.Key.Id,
+                            UserId = itm.UserId,
+                            Fullname = itm.Fullname,
+                            DesignationTitle = itm.DesignationTitle,
+                            Expanded = false,
+                            HasTeam = true,
+                            selectable = true,
+                        };
+                        result.Add(childNode);
+                    }
+                }
+            }
+            return result;
+        }
+
+        public async Task<List<IncidentUserLookupTableDto1>> GetAllUserForTableDropdown()
+        {
+            return await (from u in _lookup_userRepository.GetAll()
+                          select new IncidentUserLookupTableDto1
+                          {
+                              Id = u.FullName,
+                              Text = u.FullName
+                          }).ToListAsync();
         }
 
     }

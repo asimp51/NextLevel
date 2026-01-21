@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 using System.Threading.Tasks;
 using Abp.AspNetCore.Mvc.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -71,6 +72,10 @@ namespace GRC.Web.Areas.App.Controllers
                 InspectionOrganizationUnitList = await _inspectionsAppService.GetAllOrganizationUnitForTableDropdown(),
                 InspectionTypeList = await _inspectionsAppService.GetAllInspectionTypeForTableDropdown(),
                 InspectionLocationList = await _inspectionsAppService.GetAllInspectionLocationForTableDropdown(),
+                InspectionUserReportList = await _inspectionsAppService.GetAllUserForTableDropdown(),
+                InternalUserList = getInspectionForEditOutput.Inspection.InternalUser != null
+                    ? getInspectionForEditOutput.Inspection.InternalUser.Split(',').Select(item => item.Trim()).ToArray()
+                    : null,
             };
 
             return PartialView("_CreateOrEditModal", viewModel);

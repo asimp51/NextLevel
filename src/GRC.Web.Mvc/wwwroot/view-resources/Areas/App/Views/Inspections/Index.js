@@ -50,11 +50,21 @@
             if (status == null) return '<span class="badge badge-secondary">-</span>';
             switch (status) {
                 case 1:
-                    return '<span class="badge badge-warning">Pending</span>';
+                    return '<span class="badge badge-primary">' + app.localize('Scheduled') + '</span>';
                 case 2:
-                    return '<span class="badge badge-success">Completed</span>';
+                    return '<span class="badge badge-info">' + app.localize('InProgress') + '</span>';
                 case 3:
-                    return '<span class="badge badge-danger">Cancelled</span>';
+                    return '<span class="badge badge-warning">' + app.localize('OnHold') + '</span>';
+                case 4:
+                    return '<span class="badge badge-secondary">' + app.localize('Completed') + '</span>';
+                case 5:
+                    return '<span class="badge badge-success">' + app.localize('Passed') + '</span>';
+                case 6:
+                    return '<span class="badge badge-danger">' + app.localize('Failed') + '</span>';
+                case 7:
+                    return '<span class="badge badge-dark">' + app.localize('ReInspection') + '</span>';
+                case 8:
+                    return '<span class="badge badge-secondary">' + app.localize('Cancelled') + '</span>';
                 default:
                     return '<span class="badge badge-secondary">' + status + '</span>';
             }

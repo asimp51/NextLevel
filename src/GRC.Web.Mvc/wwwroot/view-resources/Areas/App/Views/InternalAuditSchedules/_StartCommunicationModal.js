@@ -20,12 +20,20 @@
 
         this.save = function () {
             var internalAuditPlanChecklistId = $('#InternalAuditPlanChecklistId').val();
-            var selectedQuestionGuids = $('#SelectedQuestionGuids').val().split(',').filter(g => g);
+            var rawQuestionGuids = $('#SelectedQuestionGuids').val();
+            var selectedQuestionGuids = rawQuestionGuids.split(',').filter(g => g);
             var message = $('#Message').val();
+
+            // Debug logging
+            console.log('Raw question GUIDs from hidden field:', rawQuestionGuids);
+            console.log('Parsed question GUIDs:', selectedQuestionGuids);
+            console.log('Number of questions:', selectedQuestionGuids.length);
 
             // Get selected users from EJS DropdownTree
             var dropDownTreeInstance = ej.base.getComponent(document.getElementById('UserIds'), 'dropdowntree');
             var selectedUserIds = dropDownTreeInstance.value;
+
+            console.log('Selected user IDs:', selectedUserIds);
 
             // Validation
             if (!selectedUserIds || selectedUserIds.length === 0) {
@@ -64,15 +72,23 @@
         function sendCommunications(checklistId, questionGuids, userIds, message, files) {
             abp.ui.setBusy();
 
+            console.log('sendCommunications called with:');
+            console.log('  checklistId:', checklistId);
+            console.log('  questionGuids:', questionGuids);
+            console.log('  userIds:', userIds);
+
             var promises = [];
 
             // Send communication to each selected user for each selected question
             questionGuids.forEach(function (questionGuid) {
                 userIds.forEach(function (userId) {
+                    var receiverId = parseInt(userId.split("-").pop());
+                    console.log('Creating communication for question:', questionGuid, 'to user:', receiverId);
+
                     var input = {
                         internalAuditPlanChecklistId: parseInt(checklistId),
                         questionGuid: questionGuid,
-                        receiverId: parseInt(userId.split("-").pop()),
+                        receiverId: receiverId,
                         message: message,
                         files: files // File handling to be implemented
                     };
@@ -80,6 +96,8 @@
                     promises.push(_auditQuestionJsonService.addCommunication(input));
                 });
             });
+
+            console.log('Total communications to send:', promises.length);
 
             Promise.all(promises)
                 .then(function (results) {

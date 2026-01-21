@@ -313,8 +313,8 @@ namespace GRC.InternalAudit
                     return DateTime.Now;
                 }
 
-                // Split by separator
-                var parts = tentativeDateRange.Split(new[] { " - ", " – ", "-", "–" }, StringSplitOptions.RemoveEmptyEntries);
+                // Split by separator (including " to " used by Flatpickr range picker)
+                var parts = tentativeDateRange.Split(new[] { " to ", " - ", " – ", "-", "–" }, StringSplitOptions.RemoveEmptyEntries);
 
                 if (parts.Length > 0)
                 {

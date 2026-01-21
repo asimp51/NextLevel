@@ -3429,6 +3429,9 @@
     <text name="PlannedNotified">Audit Plan Notified</text>
     <text name="Cancelled">Cancelled</text>
     <text name="Completed">Completed</text>
+    <text name="Scheduled">Scheduled</text>
+    <text name="Passed">Passed</text>
+    <text name="ReInspection">Re-Inspection</text>
     <text name="Day">Day</text>
     <text name="StandardItems">Standard Items</text>
 	  <text name="ProvideMoreDetail">Provide more detail</text>
@@ -3523,7 +3526,7 @@
     <text name="LTAuditCriteria">Audit criteria</text>
     <text name="GRC.LookUps.LTAuditCriteria">Audit Criteria</text>
     <text name="AuditCriteriaName">Audit criteria name</text>
-    <text name="LTAuditTypeId">Audit type id</text>
+    <text name="AuditTypeId">Audit Type</text>
     <text name="LTAuditCriteriasHeaderInfo">Search</text>
     <text name="CreateNewLTAuditCriteria">Create audit criteria</text>
     <text name="EditLTAuditCriteria">Edit audit criteria</text>

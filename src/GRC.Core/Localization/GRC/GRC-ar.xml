@@ -3305,6 +3305,9 @@
 
 				<text name="PlannedNotified">تم إشعار خطة التدقيق</text>
 				<text name="Cancelled">ملغى</text>
+				<text name="Scheduled">مجدول</text>
+				<text name="Passed">ناجح</text>
+				<text name="ReInspection">إعادة الفحص</text>
 				<text name="Day">اليوم</text>
 				<text name="StandardItems">العناصر القياسية</text>
 				<text name="ProvideMoreDetail">تقديم المزيد من التفاصيل</text>

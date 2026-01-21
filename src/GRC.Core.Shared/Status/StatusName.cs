@@ -72,6 +72,18 @@ namespace GRC.Status
 
         }
 
+        public enum Inspection
+        {
+            Scheduled = 1,
+            InProgress = 2,
+            OnHold = 3,
+            Completed = 4,
+            Passed = 5,
+            Failed = 6,
+            ReInspection = 7,
+            Cancelled = 8
+        }
+
         public enum ChatModuleName
         {
         ManagementReview = 1,

@@ -1329,6 +1329,10 @@
     <Content Include="Areas\App\Views\InterestedPartyIssues\ViewInterestedPartyIssue.cshtml" />
     <Content Include="Areas\App\Views\InternalAuditActivities\Components\AddEditActivity\Default.cshtml" />
     <Content Include="Areas\App\Views\InternalAuditActivities\CreateOrEdit.cshtml" />
+    <None Include="Areas\App\Views\InpectionTypes\Index.cshtml" />
+    <None Include="Areas\App\Views\InpectionTypes\_CreateOrEditModal.cshtml" />
+    <None Include="Areas\App\Views\InspectionLocations\Index.cshtml" />
+    <None Include="Areas\App\Views\InspectionLocations\_CreateOrEditModal.cshtml" />
     <None Include="Areas\App\Views\Inspections\Index.cshtml" />
     <None Include="Areas\App\Views\Inspections\Setup.cshtml" />
     <None Include="Areas\App\Views\Inspections\_CreateOrEditModal.cshtml" />
@@ -1403,6 +1407,7 @@
     <Content Include="Areas\App\Views\InternalAuditSchedules\_GetCollabration.cshtml" />
     <Content Include="Areas\App\Views\InternalAuditSchedules\_GetReport.cshtml" />
     <Content Include="Areas\App\Views\InternalAuditSchedules\_StartCommunicationModal.cshtml" />
+    <None Include="Areas\App\Views\InternalAuditSchedules\_SendForApprovalModal.cshtml" />
     <None Include="Areas\App\Views\InternalIssueImpacts\Index.cshtml" />
     <Content Include="Areas\App\Views\InternalIssueImpacts\_CreateOrEditModal.cshtml" />
     <Content Include="Areas\App\Views\InternalIssueImpacts\_ViewInternalIssueImpactModal.cshtml" />

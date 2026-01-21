@@ -719,6 +719,34 @@
             background: #e7f4ff !important;
             box-shadow: inset 0 0 1px #ccc;
         }
+
+        /* RTL Support for jstree */
+        [dir="rtl"] .tree-container .jstree-node > .jstree-anchor {
+            text-align: right !important;
+        }
+
+        [dir="rtl"] .tree-container .jstree-anchor {
+            flex-direction: row-reverse !important;
+        }
+
+        [dir="rtl"] .tree-container .jstree-checkbox {
+            margin-left: 4px !important;
+            margin-right: 0 !important;
+        }
+
+        [dir="rtl"] .tree-container .jstree-icon {
+            margin-left: 4px !important;
+            margin-right: 0 !important;
+        }
+
+        [dir="rtl"] .jstree-default-rtl .jstree-node {
+            margin-right: 24px !important;
+            margin-left: 0 !important;
+        }
+
+        [dir="rtl"] .jstree-default-rtl .jstree-last {
+            background: transparent !important;
+        }
     </style>
 
     if(ByAuditData == null)
@@ -864,8 +892,9 @@
                             // Extract common functionality to avoid duplication
                             function createQuestionNode(question) {
                                 let questionTextWithIcon = question.Question;
+                                let hasCommunication = question.Communications?.length > 0;
 
-                                if (question.Communications?.length > 0) {
+                                if (hasCommunication) {
                                     const comm = question.Communications[0];
                                     const messageCount = comm.Attachments?.length || 0;
                                     let colorClass = "text-warning"; // Default: In Discussion (orange)
@@ -887,7 +916,11 @@
                                     text: questionTextWithIcon, // Note: Still needs HTML encoding at data level
                                     type: 'question',
                                     questionGuid: question.QuestionGuid,
-                                    state: { selected: false }
+                                    hasCommunication: hasCommunication, // Track if question has communication
+                                    state: {
+                                        selected: false,
+                                        checkbox_disabled: hasCommunication // Disable checkbox if communication exists
+                                    }
                                 };
                             }
 
@@ -1020,14 +1053,21 @@
                                 return;
                             }
 
+                            // Check if current language is RTL (Arabic)
+                            const isRtl = document.documentElement.getAttribute('dir') === 'rtl' ||
+                                          abp.localization.currentLanguage.name === 'ar';
+
                             // Initialize tree with better configuration
                             const treeConfig = {
                                 core: {
                                     data: treeData,
                                     themes: {
                                         responsive: false,
-                                        variant: 'large'
-                                    }
+                                        variant: 'large',
+                                        dots: true,
+                                        icons: true
+                                    },
+                                    rtl: isRtl  // Enable RTL for Arabic
                                 },
                                 types: {
                                     default: {
@@ -1070,8 +1110,9 @@
                             // Define updateSelectedCount function
                             function updateSelectedCount() {
                                 var selectedNodes = $('#checklist-tree').jstree().get_selected(true);
+                                // Only count questions that don't have existing communication
                                 var questionCount = selectedNodes.filter(function(node) {
-                                    return node.original && node.original.type === 'question';
+                                    return node.original && node.original.type === 'question' && !node.original.hasCommunication;
                                 }).length;
 
                                 $('#selected-count').text(questionCount);
@@ -1082,11 +1123,17 @@
                                 var selectedNodes = $('#checklist-tree').jstree().get_selected(true);
                                 var questionGuids = [];
 
+                                console.log('Total selected nodes:', selectedNodes.length);
+
                                 selectedNodes.forEach(function(node) {
-                                    if (node.original && node.original.type === 'question') {
+                                    // Only include question nodes that don't have existing communication
+                                    if (node.original && node.original.type === 'question' && !node.original.hasCommunication) {
+                                        console.log('Adding question:', node.original.questionGuid, node.text);
                                         questionGuids.push(node.original.questionGuid);
                                     }
                                 });
+
+                                console.log('Question GUIDs to send:', questionGuids);
 
                                 if (questionGuids.length === 0) {
                                     abp.message.warn('@L("NoQuestionsSelected")');
@@ -1530,14 +1577,17 @@
                                                                                     " <i class=\"fa fa-comment " + colorClass + "\" style=\"margin-left: 5px;\"></i> <span class=\"badge1 badge-secondary\" style=\"font-size: 10px;\">" + messageCount + "</span>";
                                                                     }
 
+                                                                    var hasCommunication = question.Communications != null && question.Communications.Any();
                                                                     <text>
                                                                     subClauseNode.children.push({
                                                                         id: '@question.QuestionGuid',
                                                                         text: '@Html.Raw(questionTextWithIcon)',
                                                                         type: 'question',
                                                                         questionGuid: '@question.QuestionGuid',
+                                                                        hasCommunication: @hasCommunication.ToString().ToLower(),
                                                                         state: {
-                                                                            selected: false
+                                                                            selected: false,
+                                                                            checkbox_disabled: @hasCommunication.ToString().ToLower()
                                                                         }
                                                                     });
                                                                     </text>
@@ -1610,14 +1660,17 @@
                                                                             " <i class=\"fa fa-comment " + colorClass + "\" style=\"margin-left: 5px;\"></i> <span class=\"badge1 badge-secondary\" style=\"font-size: 10px;\">" + messageCount + "</span>";
                                                             }
 
+                                                            var hasCommunication = question.Communications != null && question.Communications.Any();
                                                             <text>
                                                             processNode.children.push({
                                                                 id: '@question.QuestionGuid',
                                                                 text: '@Html.Raw(questionTextWithIcon)',
                                                                 type: 'question',
                                                                 questionGuid: '@question.QuestionGuid',
+                                                                hasCommunication: @hasCommunication.ToString().ToLower(),
                                                                 state: {
-                                                                    selected: false
+                                                                    selected: false,
+                                                                    checkbox_disabled: @hasCommunication.ToString().ToLower()
                                                                 }
                                                             });
                                                             </text>
@@ -1644,14 +1697,21 @@
                                 return;
                             }
 
+                            // Check if current language is RTL (Arabic)
+                            var isRtl = document.documentElement.getAttribute('dir') === 'rtl' ||
+                                        abp.localization.currentLanguage.name === 'ar';
+
                             // Initialize tree with configuration
                             var treeConfig = {
                                 core: {
                                     data: treeData,
                                     themes: {
                                         responsive: false,
-                                        variant: 'large'
-                                    }
+                                        variant: 'large',
+                                        dots: true,
+                                        icons: true
+                                    },
+                                    rtl: isRtl  // Enable RTL for Arabic
                                 },
                                 types: {
                                     default: {
@@ -1671,6 +1731,7 @@
 
                             var $tree = $('#checklist-tree');
                             console.log('Tree element found:', $tree.length > 0);
+                            console.log('RTL mode:', isRtl);
                             $tree.jstree(treeConfig);
                             console.log('jsTree initialized successfully');
 
@@ -1694,8 +1755,9 @@
                             // Define updateSelectedCount function
                             function updateSelectedCount() {
                                 var selectedNodes = $('#checklist-tree').jstree().get_selected(true);
+                                // Only count questions that don't have existing communication
                                 var questionCount = selectedNodes.filter(function(node) {
-                                    return node.original && node.original.type === 'question';
+                                    return node.original && node.original.type === 'question' && !node.original.hasCommunication;
                                 }).length;
 
                                 $('#selected-count').text(questionCount);
@@ -1706,11 +1768,17 @@
                                 var selectedNodes = $('#checklist-tree').jstree().get_selected(true);
                                 var questionGuids = [];
 
+                                console.log('Total selected nodes:', selectedNodes.length);
+
                                 selectedNodes.forEach(function(node) {
-                                    if (node.original && node.original.type === 'question') {
+                                    // Only include question nodes that don't have existing communication
+                                    if (node.original && node.original.type === 'question' && !node.original.hasCommunication) {
+                                        console.log('Adding question:', node.original.questionGuid, node.text);
                                         questionGuids.push(node.original.questionGuid);
                                     }
                                 });
+
+                                console.log('Question GUIDs to send:', questionGuids);
 
                                 if (questionGuids.length === 0) {
                                     abp.message.warn('@L("NoQuestionsSelected")');

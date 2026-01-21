@@ -1,4 +1,5 @@
 ﻿using GRC.Inpection.Dtos;
+using GRC.Inspection.Dtos;
 using System.Collections.Generic;
 
 using Abp.Extensions;
@@ -20,6 +21,10 @@ namespace GRC.Web.Areas.App.Models.Inspections
         public List<InspectionTypeLookupTableDto> InspectionTypeList { get; set; }
 
         public List<InspectionLocationLookupTableDto> InspectionLocationList { get; set; }
+
+        public List<IncidentUserLookupTableDto1> InspectionUserReportList { get; set; }
+
+        public string[] InternalUserList { get; set; }
 
         public bool IsEditMode => Inspection.Id.HasValue;
     }
