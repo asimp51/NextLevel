@@ -1138,6 +1138,7 @@ namespace GRC.Web.Areas.App.Controllers
         [HttpPost]
         public async Task<ActionResult> GetObjectiveTree(int id)
         {
+            id = 344;
             var treeData = await _objectivesAppService.GetObjectiveTree(id);
             var rootNodes = BuildObjectiveTree(treeData, id);
 

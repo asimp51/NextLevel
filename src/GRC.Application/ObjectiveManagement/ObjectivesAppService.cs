@@ -2232,8 +2232,22 @@ namespace GRC.ObjectiveManagement
                     keyResult.TasksWithCount = await GetTasksForObjective1(keyResult.Id);
                     mainObjective.KeyResults.Add(keyResult);
                 }
+            var mindMapRoot = new ObjectiveDto
+            {
+                Id = mainObjective.Id,
+                Title = mainObjective.Title,
+                Description = mainObjective.Description,
+                Progress = mainObjective.Progress,
+                LinkedobjectImage1 = mainObjective.LinkedobjectImage1,
+                LinkedObjectDocumentVaults = mainObjective.LinkedObjectDocumentVaults,
 
-                return mainObjective;
+                // Attach key results as children
+                KeyResults = mainObjective.KeyResults
+            };
+            mainObjective.MindMap.Clear();
+            mainObjective.MindMap.Add(mindMapRoot);
+
+            return mainObjective;
             }
         private async Task<ObjectiveDto> GetObjectiveWithDetails(int id)
         {
@@ -2306,6 +2320,7 @@ namespace GRC.ObjectiveManagement
                 TblMember = string.Join(", ", teamMembers),
                 LogoTenantId = AbpSession.TenantId ?? 0,
                 LogoUserId = AbpSession.UserId ?? 0,
+                ObjectivePeriod = objectiveWithDetails.Objective.ObjectivePeriod
 
             };
         }
@@ -2403,7 +2418,7 @@ namespace GRC.ObjectiveManagement
                                       Duration = kr.Duration,
                                       ToDate = kr.ToDate,
                                       ResultTypeName = kr.ResultTypeName,
-                                 
+                                      ObjectivePeriod = kr.ObjectivePeriod,
                                   OrganizationUnitDisplayName = ou != null ? ou.DisplayName : null,
                                   ObjectiveLevelLevelName = ol != null ? ol.LevelName : null,
                                   TblTeamTeamName = t != null ? t.TeamName : null,
@@ -2463,7 +2478,8 @@ namespace GRC.ObjectiveManagement
                                            DueDate = o.DueDate,
                                            StartDate = o.StartDate,
                                            EndDate = o.EndDate,
-                                           Duration = o.Duration
+                                           Duration = o.Duration,
+                                           ObjectivePeriod = o.ObjectivePeriod
                                        }).ToListAsync();
         }
         public async Task<List<ObjectiveObjectiveLevelLookupTableDto>> GetAllObjectiveLevelForDropdown()
