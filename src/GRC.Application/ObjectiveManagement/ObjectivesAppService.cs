@@ -13,6 +13,7 @@ using DocumentFormat.OpenXml.Spreadsheet;
 using GRC.Authorization;
 using GRC.Authorization.Users;
 using GRC.Authorization.Users.Dto;
+using GRC.Common;
 using GRC.DocumentControl.Dtos;
 using GRC.Dto;
 using GRC.FileStorage;
@@ -21,6 +22,7 @@ using GRC.InternalAudit.Dtos;
 using GRC.Lookups;
 using GRC.LookUps;
 using GRC.LookUps.Dtos;
+using GRC.Migrations;
 using GRC.MRM;
 using GRC.MRM.Dtos;
 using GRC.MultiTenancy.Dto;
@@ -80,13 +82,14 @@ namespace GRC.ObjectiveManagement
         private readonly IRepository<ProjectAssignee> _projectAssigneeRepository;
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly IBlobMethods _blobMethods;
+        private readonly IRepository<ApplicationComments> _applicationCommentsRepository;
 
         public IAsyncQueryableExecuter AsyncQueryableExecuter
         {
             get;
             set;
         }
-        public ObjectivesAppService(IBlobMethods blobMethods, IHttpContextAccessor httpContextAccessor,IRepository<ProjectAssignee> projectAssigneeRepository, IRepository<MRM.TaskStatus> taskStatusRepository, IRepository<Weekday> weekdayRepository, IRepository<Project> projectRepository, IUnitOfWorkManager unitOfWorkManager, IStoreProcedureRepository storeProcedureRepository, IRepository<LinkedObjective> linkedObjectiveRepository, IRepository<LinkedCorporateObjective> linkedCorporateObjectiveRepository, IRepository<KeyResult> keyResultRepository, IRepository<CorporateObjective> corporateObjectiveRepository, IRepository<TblTeamMember> tblTeamMemberRepository, IRepository<AgendaTask> agendaTaskRepository, IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository, IRepository<Objective> objectiveRepository, IObjectivesExcelExporter objectivesExcelExporter, IRepository<ObjectiveLevel, int> lookup_objectiveLevelRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository, IRepository<TblTeam, int> lookup_tblTeamRepository, IRepository<Todolist> todolistRepository)
+        public ObjectivesAppService(IBlobMethods blobMethods, IHttpContextAccessor httpContextAccessor,IRepository<ProjectAssignee> projectAssigneeRepository, IRepository<MRM.TaskStatus> taskStatusRepository, IRepository<Weekday> weekdayRepository, IRepository<Project> projectRepository, IUnitOfWorkManager unitOfWorkManager, IStoreProcedureRepository storeProcedureRepository, IRepository<LinkedObjective> linkedObjectiveRepository, IRepository<LinkedCorporateObjective> linkedCorporateObjectiveRepository, IRepository<KeyResult> keyResultRepository, IRepository<CorporateObjective> corporateObjectiveRepository, IRepository<TblTeamMember> tblTeamMemberRepository, IRepository<AgendaTask> agendaTaskRepository, IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository, IRepository<Objective> objectiveRepository, IObjectivesExcelExporter objectivesExcelExporter, IRepository<ObjectiveLevel, int> lookup_objectiveLevelRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IRepository<User, long> lookup_userRepository, IRepository<TblTeam, int> lookup_tblTeamRepository, IRepository<Todolist> todolistRepository,IRepository<ApplicationComments> applicationCommentsRepository)
         {
             _blobMethods = blobMethods;
 
@@ -112,6 +115,7 @@ namespace GRC.ObjectiveManagement
             _taskStatusRepository = taskStatusRepository;
             _projectAssigneeRepository = projectAssigneeRepository;
             _todolistRepository = todolistRepository;
+            _applicationCommentsRepository = applicationCommentsRepository;
         }
         public static string StripHTML(string input)
         {
@@ -2171,14 +2175,54 @@ namespace GRC.ObjectiveManagement
 
                 if (mainObjective == null) return null;
             var linkedObjectives = _linkedObjectiveRepository.GetAll().Where(c => c.ObjectiveId == id.Value && c.LinkedObjectiveType == 1).ToList();
-
+            var linkedObj = _linkedObjectiveRepository.GetAll().Where(c => c.ObjectiveId == id.Value && c.LinkedObjectiveType == 1).Select(x=> (int?)x.LinkedObjectiveId).ToArray();
+      
             var baseUrl = "https://localhost:44302";
             mainObjective.LinkedobjectImage1 = linkedObjectives.Select(lo => new LinkedImageDto
             {
                 Id = lo.Id, // Assuming the repository entity has an Id property
                 LinkedObjectiveId = lo.LinkedObjectiveId,
-                LinkedObjectiveImageId = $"{baseUrl}/Common/Images/box/{lo.LinkedObjectiveId}.png"
+                LinkedObjectiveImageId = $"{baseUrl}/Common/Images/box/{lo.LinkedObjectiveId}.png",
+                
             }).ToList();
+            // var linkedContainer = new LinkedObjectDocumentVault();
+            //if (linkedObj == null || linkedObj.Length == 0)
+            //{
+            //    mainObjective.LinkedObjectDocumentVaults.Linkedobjective = new List<ObjectiveDto>();
+            //}
+            //else
+            //{
+            //    mainObjective.LinkedObjectDocumentVaults.Linkedobjective = await LinkedObjectiveAll(linkedObj);
+            //}
+
+            //mainObjective.LinkedObjectDocumentVaults.DocumentVaults = _applicationCommentsRepository.GetAll().Where(x=>x.MasterRecordId== id.Value && x.ModuleId == 3).Select(lo => new DocumentVault
+            //{
+            //    Id = lo.Id, // Assuming the repository entity has an Id property
+            //    FileName = lo.FileName,
+
+            //}).ToList(); 
+            var linkedContainer = new LinkedObjectDocumentVault();
+
+            if (linkedObj == null || linkedObj.Length == 0)
+            {
+                linkedContainer.Linkedobjective = new List<ObjectiveDto>();
+            }
+            else
+            {
+                linkedContainer.Linkedobjective = await LinkedObjectiveAll(linkedObj);
+            }
+
+            linkedContainer.DocumentVaults = await _applicationCommentsRepository.GetAll()
+                .Where(x => x.MasterRecordId == id.Value && x.ModuleId == 3)
+                .Select(lo => new DocumentVault
+                {
+                    Id = lo.Id,
+                    FileName = lo.FileName
+                })
+                .ToListAsync();
+
+            mainObjective.LinkedObjectDocumentVaults.Add(linkedContainer);
+
             // Get all key results (direct children)
             var keyResults = await GetKeyResults1(id.Value);
 
@@ -2445,6 +2489,45 @@ namespace GRC.ObjectiveManagement
                          }).Distinct();
 
             return await query.ToListAsync();
+        }
+        //private async Task<GetObjectiveForViewDto> LinkedObjectiveAll(int?[] id)
+        //{
+
+        //    var filteredRiskActivities = _objectiveRepository.GetAll()
+        //                .Where(e => id.Contains(e.Id));
+
+        //    var output = new GetObjectiveForViewDto { Objectives = ObjectMapper.Map<List<ObjectiveDto>>(filteredRiskActivities) };
+        //    return output;
+
+
+        //}
+        private async Task<List<ObjectiveDto>> LinkedObjectiveAll(int?[] ids)
+        {
+            var objectives = await _objectiveRepository.GetAll()
+                .Where(e => ids.Contains(e.Id))
+                .ToListAsync();
+
+            return ObjectMapper.Map<List<ObjectiveDto>>(objectives);
+        }
+        public async Task<GetObjectiveForViewDto> GetObjectiveItr(int? id)
+        {
+
+
+            var filteredRiskActivities = (from o in _objectiveRepository.GetAll()
+                                          join lo in _linkedObjectiveRepository.GetAll() on o.Id equals lo.LinkedObjectiveId
+                                          where lo.ObjectiveId == id && lo.LinkedObjectiveType == 2
+                                          select new ObjectiveDto
+                                          {
+                                              Description = o.Description,
+                                              Id = o.Id
+                                          }).ToList();
+
+
+
+            var output = new GetObjectiveForViewDto { Objectives = filteredRiskActivities };
+            return output;
+
+
         }
     }
 
