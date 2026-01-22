@@ -366,32 +366,6 @@
                         <div class="response-area">
                             <div class="evidence-area">
                                 <textarea id="description" name="description" required placeholder="@L("ObjectiveEvidence")" class="form-control evidence-textarea">@Model.AuditQuestion?.Description</textarea>
-
-                                <!-- Multiple File Upload Section -->
-                                <div class="form-group mt-3">
-                                    <label class="form-label">@L("AttachEvidenceFiles") <small class="text-muted">(@L("Optional"))</small></label>
-                                    <div class="custom-file">
-                                        <input type="file" class="custom-file-input" id="evidenceFiles" name="evidenceFiles" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png">
-                                        <label class="custom-file-label" for="evidenceFiles">@L("ChooseFiles")</label>
-                                    </div>
-                                    <small class="form-text text-muted">@L("AllowedFileTypes"): PDF, Word, Excel, Images (Max 10MB each)</small>
-                                    <button type="button" class="btn btn-primary btn-sm mt-2" id="uploadFilesBtn">
-                                        <i class="fal fa-upload"></i> @L("Upload")
-                                    </button>
-                                </div>
-
-                                <!-- Uploaded Files List (No card header, compact icons only) -->
-                                <div class="mt-2" id="uploadedFilesCard" style="display:none">
-                                    <div class="list-group list-group-flush" id="evidenceFilesList">
-                                        <!-- Files will be loaded here via JavaScript -->
-                                    </div>
-                                </div>
-
-                                <!-- Hidden fields for tracking -->
-                                <input type="hidden" id="currentAuditQuestionId" value="@Model.AuditQuestion?.Id" />
-                                <input type="hidden" id="currentQuestionGuid" value="" />
-                                <input type="hidden" id="currentInternalAuditPlanChecklistId" value="" />
-                                <input type="hidden" id="isJsonBasedChecklist" value="false" />
                             </div>
                             <div class="response-buttons">
                                 <label class="btn-response compliant @(Model.AuditQuestion?.FindingId == 1 ? "active" : "")">
@@ -417,28 +391,117 @@
                             </div>
                         </div>
 
-                        @if (Model.AuditQuestion?.FindingId == 1 || Model.AuditQuestion?.FindingId == 2)
-                        {
-                            <div class="form-row mt-3" id="isFinding">
-                                <div class="custom-control custom-switch">
-                                        <input type="checkbox" class="custom-control-input" value="true" name="reportFinding" id="AuditQuestion_ReportFinding" @Html.Raw(Model.AuditQuestion?.ReportFinding ?? false ? "checked=\"checked\"" : "")>   
-                                        <label class="custom-control-label fw-500" for="AuditQuestion_ReportFinding" style="color:red">@L("ReportFinding")</label>
-                                </div>
-                                    <div class="form-group isviewFinding" id="isviewFinding" @Html.Raw((Model.AuditQuestion?.ReportFinding ?? false) ? "style=display:block" : "style=display:none")>
-                                    <a href="#" id="@Model.QuestionId" class="btn btn-outline-secondary btn-xs btn-icon waves-effect waves-themed findingview ml-2" tooltip="View Finding"><i class="flaticon-eye"></i> </a>
+                        <!-- Report Finding Section (moved above collapsible panel) -->
+                        <div class="form-row mt-3" id="isFinding" style="@((Model.AuditQuestion?.FindingId == 1 || Model.AuditQuestion?.FindingId == 2) ? "" : "display:none")">
+                            <div class="custom-control custom-switch">
+                                <input type="checkbox" class="custom-control-input" value="true" name="reportFinding" id="AuditQuestion_ReportFinding" @Html.Raw(Model.AuditQuestion?.ReportFinding ?? false ? "checked=\"checked\"" : "")>
+                                <label class="custom-control-label fw-500" for="AuditQuestion_ReportFinding" style="color:red">@L("ReportFinding")</label>
+                            </div>
+                            <div class="form-group ml-4 isviewFinding" id="isviewFinding" style="@(Model.AuditQuestion?.ReportFinding ?? false ? "display:block" : "display:none")">
+                                <a href="#" id="@Model.QuestionId" class="btn btn-outline-secondary btn-xs btn-icon waves-effect waves-themed findingview ml-2" tooltip="View Finding"><i class="flaticon-eye"></i> </a>
+                            </div>
+                        </div>
+
+                        <!-- Hidden fields for tracking -->
+                        <input type="hidden" id="currentAuditQuestionId" value="@Model.AuditQuestion?.Id" />
+                        <input type="hidden" id="currentQuestionGuid" value="@Model.QuestionGuid" />
+                        <input type="hidden" id="currentInternalAuditPlanChecklistId" value="@Model.InternalAuditPlanChecklistId" />
+                        <input type="hidden" id="isJsonBasedChecklist" value="@Model.SaveToJson.ToString().ToLower()" />
+
+                        <!-- Collapsible Panel with Tabs for Evidence & Communication -->
+                        <div class="card mt-3" id="evidenceCommunicationPanel">
+                            <div class="card-header py-2" data-toggle="collapse" data-target="#evidenceCommunicationContent" aria-expanded="true" style="cursor: pointer; background: #f8f9fa;">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span>
+                                        <i class="fa fa-folder-open mr-2"></i>
+                                        <strong>@L("EvidenceAndCommunication")</strong>
+                                    </span>
+                                    <i class="fa fa-chevron-down collapse-icon"></i>
                                 </div>
                             </div>
+                            <div id="evidenceCommunicationContent" class="collapse show">
+                                <div class="card-body p-0">
+                                    <!-- Nav Tabs -->
+                                    <ul class="nav nav-tabs nav-tabs-line" role="tablist">
+                                        <li class="nav-item">
+                                            <a class="nav-link active" data-toggle="tab" href="#tabEvidenceUpload" role="tab">
+                                                <i class="fa fa-paperclip mr-1"></i> @L("EvidenceUpload")
+                                            </a>
+                                        </li>
+                                        <li class="nav-item">
+                                            <a class="nav-link" data-toggle="tab" href="#tabCommunicationTimeline" role="tab" id="commTimelineTab">
+                                                <i class="fa fa-comments mr-1"></i> @L("CommunicationTimeline")
+                                                <span class="badge badge-danger ml-1" id="commUnreadBadge" style="display: none;">0</span>
+                                            </a>
+                                        </li>
+                                    </ul>
 
-                        }
-                        else
-                        {
-                            <div class="form-row mt-3" id="isFinding" style="display:none">
-                                <div class="custom-control custom-switch">
-                                        <input type="checkbox" class="custom-control-input" value="true" name="reportFinding" id="AuditQuestion_ReportFinding" @Html.Raw(Model.AuditQuestion?.ReportFinding ?? false ? "checked=\"checked\"" : "")>                                    <label class="custom-control-label fw-500" for="AuditQuestion_ReportFinding" style="color:red">@L("ReportFinding")</label>
+                                    <!-- Tab Content -->
+                                    <div class="tab-content p-3">
+                                        <!-- Evidence Upload Tab -->
+                                        <div class="tab-pane fade show active" id="tabEvidenceUpload" role="tabpanel">
+                                            <div class="form-group">
+                                                <label class="form-label">@L("AttachEvidenceFiles") <small class="text-muted">(@L("Optional"))</small></label>
+                                                <div class="custom-file">
+                                                    <input type="file" class="custom-file-input" id="evidenceFiles" name="evidenceFiles" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png">
+                                                    <label class="custom-file-label" for="evidenceFiles">@L("ChooseFiles")</label>
+                                                </div>
+                                                <small class="form-text text-muted">@L("AllowedFileTypes"): PDF, Word, Excel, Images (Max 10MB each)</small>
+                                                <button type="button" class="btn btn-primary btn-sm mt-2" id="uploadFilesBtn">
+                                                    <i class="fal fa-upload"></i> @L("Upload")
+                                                </button>
+                                            </div>
+
+                                            <!-- Uploaded Files List -->
+                                            <div class="mt-2" id="uploadedFilesCard" style="display:none">
+                                                <label class="form-label">@L("UploadedFiles")</label>
+                                                <div class="list-group list-group-flush" id="evidenceFilesList">
+                                                    <!-- Files will be loaded here via JavaScript -->
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Communication Timeline Tab -->
+                                        <div class="tab-pane fade" id="tabCommunicationTimeline" role="tabpanel">
+                                            @await Html.PartialAsync("_QuestionCommunicationPanel")
+                                        </div>
+                                    </div>
                                 </div>
-
                             </div>
-                        }
+                        </div>
+
+                        <style>
+                            /* Collapsible Panel Styles */
+                            #evidenceCommunicationPanel .collapse-icon {
+                                transition: transform 0.3s ease;
+                            }
+                            #evidenceCommunicationPanel .card-header[aria-expanded="false"] .collapse-icon {
+                                transform: rotate(-90deg);
+                            }
+                            #evidenceCommunicationPanel .nav-tabs-line {
+                                border-bottom: 2px solid #dee2e6;
+                                padding: 0 15px;
+                            }
+                            #evidenceCommunicationPanel .nav-tabs-line .nav-link {
+                                border: none;
+                                border-bottom: 2px solid transparent;
+                                margin-bottom: -2px;
+                                padding: 10px 15px;
+                                color: #6c757d;
+                            }
+                            #evidenceCommunicationPanel .nav-tabs-line .nav-link:hover {
+                                border-bottom-color: #adb5bd;
+                            }
+                            #evidenceCommunicationPanel .nav-tabs-line .nav-link.active {
+                                color: #341F97;
+                                border-bottom-color: #341F97;
+                                font-weight: 500;
+                            }
+                            [dir="rtl"] #evidenceCommunicationPanel .nav-tabs-line .nav-link i {
+                                margin-right: 0;
+                                margin-left: 5px;
+                            }
+                        </style>
 
                         <!-- Pagination Controls -->
                         <div class="button-row d-flex mt-4 mb-2">

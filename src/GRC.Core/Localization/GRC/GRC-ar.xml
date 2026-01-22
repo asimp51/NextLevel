@@ -9623,5 +9623,31 @@
 		<text name="VendorType_GovernmentPublicEntity">جهة حكومية / عامة</text>
 		<text name="VendorType_NonProfitAssociation">منظمة غير ربحية / جمعية</text>
 
+		<!-- Communication Panel in AddEditQuestion -->
+		<text name="EvidenceAndCommunication">الأدلة والتواصل</text>
+		<text name="EvidenceUpload">رفع الأدلة</text>
+		<text name="CommunicationTimeline">سجل التواصل</text>
+		<text name="UploadedFiles">الملفات المرفوعة</text>
+		<text name="LoadingCommunications">جاري تحميل المراسلات...</text>
+		<text name="NoCommunicationsYet">لا توجد مراسلات بعد</text>
+		<text name="StartCommunicationFromAuditTab">ابدأ التواصل من تبويب تواصل التدقيق للتعاون مع المدققين.</text>
+		<text name="TypeYourReplyHere">اكتب ردك هنا...</text>
+		<text name="AttachFiles">إرفاق ملفات</text>
+		<text name="AcceptEvidence">قبول الدليل</text>
+		<text name="RequestMoreInfo">طلب معلومات إضافية</text>
+		<text name="Accept">قبول</text>
+		<text name="RequestMore">طلب المزيد</text>
+		<text name="Send">إرسال</text>
+		<text name="You">أنت</text>
+		<text name="Auditee">الجهة المدققة</text>
+		<text name="ReplySentSuccessfully">تم إرسال الرد بنجاح</text>
+		<text name="ErrorSendingReply">خطأ في إرسال الرد</text>
+		<text name="AcceptEvidenceConfirmMessage">هل أنت متأكد من قبول هذا الدليل؟ سيتم تحديد السؤال كمتوافق.</text>
+		<text name="EvidenceAccepted">تم قبول الدليل بنجاح</text>
+		<text name="ErrorUpdatingStatus">خطأ في تحديث الحالة</text>
+		<text name="PleaseEnterMessageForRequest">يرجى إدخال رسالة لطلبك</text>
+		<text name="RequestSentSuccessfully">تم إرسال الطلب بنجاح</text>
+		<text name="ErrorSendingRequest">خطأ في إرسال الطلب</text>
+
 	</texts>
 </localizationDictionary>

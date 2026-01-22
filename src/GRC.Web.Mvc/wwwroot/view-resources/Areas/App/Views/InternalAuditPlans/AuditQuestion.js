@@ -262,6 +262,66 @@
             );
         });
 
+        // ===== Communication Panel Initialization =====
+        var communicationPanelInitialized = false;
+
+        // Communication Timeline tab click handler
+        $(document).on('shown.bs.tab', '#commTimelineTab', function(e) {
+            initializeCommunicationPanel();
+        });
+
+        // Initialize communication panel with current question data
+        function initializeCommunicationPanel() {
+            var questionGuid = $("#QuestionGuid").val() || $("#currentQuestionGuid").val();
+            var checklistId = $("#InternalAuditPlanChecklistId").val() || $("#currentInternalAuditPlanChecklistId").val();
+
+            if (questionGuid && checklistId && typeof CommunicationPanel !== 'undefined') {
+                CommunicationPanel.init(questionGuid, parseInt(checklistId));
+                communicationPanelInitialized = true;
+            }
+        }
+
+        // Refresh communication panel when question changes
+        function refreshCommunicationPanel() {
+            if (communicationPanelInitialized && typeof CommunicationPanel !== 'undefined') {
+                var questionGuid = $("#QuestionGuid").val() || $("#currentQuestionGuid").val();
+                var checklistId = $("#InternalAuditPlanChecklistId").val() || $("#currentInternalAuditPlanChecklistId").val();
+
+                if (questionGuid && checklistId) {
+                    CommunicationPanel.init(questionGuid, parseInt(checklistId));
+                }
+            }
+        }
+
+        // Update hidden fields and refresh communication when navigating
+        function updateQuestionContext(questionGuid, checklistId) {
+            $('#currentQuestionGuid').val(questionGuid);
+            $('#currentInternalAuditPlanChecklistId').val(checklistId);
+
+            // Refresh communication panel if it's open
+            if ($('#tabCommunicationTimeline').hasClass('active')) {
+                refreshCommunicationPanel();
+            }
+        }
+
+        // SignalR handler for real-time communication updates
+        if (typeof abp.signalr !== 'undefined' && abp.signalr.hubs && abp.signalr.hubs.chat) {
+            abp.event.on('app.auditCommunicationReceived', function(data) {
+                var currentQuestionGuid = $("#QuestionGuid").val() || $("#currentQuestionGuid").val();
+
+                // If the received communication is for the current question, refresh the panel
+                if (data.questionGuid === currentQuestionGuid && typeof CommunicationPanel !== 'undefined') {
+                    CommunicationPanel.refresh();
+
+                    // Update unread badge
+                    var unreadCount = CommunicationPanel.getUnreadCount();
+                    if (unreadCount > 0) {
+                        $('#commUnreadBadge').text(unreadCount).show();
+                    }
+                }
+            });
+        }
+
         var config = {
             switchBarSimple: 'Basic',
             switchBarReach: 'Full',
@@ -943,6 +1003,13 @@
             $("#TotalPages").val(totalPages);
             $("#HasPrevious").val(paginationData.hasPrevious ? "1" : "0");
             $("#HasNext").val(paginationData.hasNext ? "1" : "0");
+
+            // Update communication context for the new question
+            var questionGuid = paginationData.questionGuid || $("#QuestionGuid").val();
+            var checklistId = paginationData.checklistId || $("#InternalAuditPlanChecklistId").val();
+            if (questionGuid && checklistId) {
+                updateQuestionContext(questionGuid, checklistId);
+            }
 
             if (isViewMode) {
                 // In view mode, render simple pagination without color-coding

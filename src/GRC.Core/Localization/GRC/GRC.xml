@@ -5967,5 +5967,31 @@
 	  <text name="VendorType_GovernmentPublicEntity">Government / Public Entity</text>
 	  <text name="VendorType_NonProfitAssociation">Non-Profit / Association</text>
 
+	  <!-- Communication Panel in AddEditQuestion -->
+	  <text name="EvidenceAndCommunication">Evidence &amp; Communication</text>
+	  <text name="EvidenceUpload">Evidence Upload</text>
+	  <text name="CommunicationTimeline">Communication Timeline</text>
+	  <text name="UploadedFiles">Uploaded Files</text>
+	  <text name="LoadingCommunications">Loading communications...</text>
+	  <text name="NoCommunicationsYet">No communications yet</text>
+	  <text name="StartCommunicationFromAuditTab">Start communication from the Audit Communication tab to collaborate with auditees.</text>
+	  <text name="TypeYourReplyHere">Type your reply here...</text>
+	  <text name="AttachFiles">Attach Files</text>
+	  <text name="AcceptEvidence">Accept Evidence</text>
+	  <text name="RequestMoreInfo">Request More Info</text>
+	  <text name="Accept">Accept</text>
+	  <text name="RequestMore">Request More</text>
+	  <text name="Send">Send</text>
+	  <text name="You">You</text>
+	  <text name="Auditee">Auditee</text>
+	  <text name="ReplySentSuccessfully">Reply sent successfully</text>
+	  <text name="ErrorSendingReply">Error sending reply</text>
+	  <text name="AcceptEvidenceConfirmMessage">Are you sure you want to accept this evidence? This will mark the question as compliant.</text>
+	  <text name="EvidenceAccepted">Evidence accepted successfully</text>
+	  <text name="ErrorUpdatingStatus">Error updating status</text>
+	  <text name="PleaseEnterMessageForRequest">Please enter a message for your request</text>
+	  <text name="RequestSentSuccessfully">Request sent successfully</text>
+	  <text name="ErrorSendingRequest">Error sending request</text>
+
   </texts>
 </localizationDictionary>
