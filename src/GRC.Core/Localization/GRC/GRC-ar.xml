@@ -4805,7 +4805,7 @@
 			<text name="ThisWebSiteRootAddress_Hint">سيتم استخدامه عند بناء وصلات تلقائية لبعض المهام. مثل بناء الروابط لإعادة تعيين كلمة المرور. مثال: http://mydomain.com/ </text>
 			<text name="General">عــام</text>
 			<text name="SendPasswordResetLink_Information">سيتم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني. إذا لم يصلك البريد الإلكتروني في غضون بضع دقائق, الرجاء أعد المحاولة.</text>
-			<text name="Send">إرسال</text>
+			<!--<text name="Send">إرسال</text>-->
 			<text name="PasswordReset">إعادة تعيين كلمة المرور</text>
 			<text name="InvalidUserNameOrEmailAddress">اسم المستخدم أو البريد الإلكتروني غير صحيح</text>
 			<text name="PasswordResetEmail_Subject">إعادة تعيين كلمة المرور GRC</text>

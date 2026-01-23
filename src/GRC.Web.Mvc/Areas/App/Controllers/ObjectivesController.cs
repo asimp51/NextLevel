@@ -1138,6 +1138,7 @@ namespace GRC.Web.Areas.App.Controllers
         [HttpPost]
         public async Task<ActionResult> GetObjectiveTree(int id)
         {
+           
             var treeData = await _objectivesAppService.GetObjectiveTree(id);
             var rootNodes = BuildObjectiveTree(treeData, id);
 
@@ -1472,6 +1473,7 @@ namespace GRC.Web.Areas.App.Controllers
             var requestCulture = HttpContext.Features.Get<Microsoft.AspNetCore.Localization.IRequestCultureFeature>();
             var culture = requestCulture?.RequestCulture.Culture.Name;         // e.g. "ar"
             var uiCulture = requestCulture?.RequestCulture.UICulture.Name;
+           
 
             if (uiCulture == "ar")
             {
@@ -1483,6 +1485,7 @@ namespace GRC.Web.Areas.App.Controllers
                 var toc = report.Bands.SelectMany(b => b.Controls.OfType<XRTableOfContents>()).FirstOrDefault();
                 toc.LevelTitle.Text = "فهرس المحتويات";
                 toc.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
+
                 var pageInfo = report.Bands.SelectMany(b => b.Controls.OfType<XRPageInfo>()).FirstOrDefault();
                 if (pageInfo != null)
                 {
@@ -1491,7 +1494,24 @@ namespace GRC.Web.Areas.App.Controllers
                 }
                 return View(report);
             }
+            //var toc11 = report.Bands.SelectMany(b => b.Controls.OfType<XRShape>()).FirstOrDefault();
+            //if (toc11 != null)
+            //{
+            //    // Make it a perfect circle (equal width/height)
+            //    toc11.WidthF = 100;   // Adjust size as needed
+            //    toc11.HeightF = 100;
 
+            //    // Set shape to circle (Ellipse)
+            //    toc11.Shape = new DevExpress.XtraPrinting.Shape.ShapeEllipse();
+
+            //    // Fill with color
+            //    toc11.FillColor = System.Drawing.Color.LightBlue;  // Or any Color, e.g., Color.Red
+
+            //    // Optional: Border styling
+            //    toc11.ForeColor = System.Drawing.Color.DarkBlue;
+            //    toc11.LineWidth = (int)2f;
+            //    toc11.Stretch = false;  // Maintain circle aspect ratio
+            //}
             return View(report);
         }
 

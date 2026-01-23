@@ -5992,7 +5992,7 @@
 	  <text name="NoCommunicationsYet">No communications yet</text>
 	  <text name="StartCommunicationFromAuditTab">Start communication from the Audit Communication tab to collaborate with auditees.</text>
 	  <text name="TypeYourReplyHere">Type your reply here...</text>
-	  <text name="AttachFiles">Attach Files</text>
+	  <!--<text name="AttachFiles">Attach Files</text>-->
 	  <text name="AcceptEvidence">Accept Evidence</text>
 	  <text name="RequestMoreInfo">Request More Info</text>
 	  <text name="RequestMore">Request More</text>
