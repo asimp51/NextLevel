@@ -4127,6 +4127,11 @@
     <text name="CouldNotCompleteLoginOperation">Could not complete the login operation.</text>
     <text name="UnAuthorizedOperation">Unauthorized Operation</text>
     <text name="YouAreNotAuthorizedToPerformThisOperation">You are not authorized to perform this operation.</text>
+    <text name="YouAreNotAuthorizedToReview">You are not authorized to review this document.</text>
+    <text name="YouAreNotAuthorizedToAcknowledge">You are not authorized to acknowledge this document.</text>
+    <text name="OnlyRejectedDocumentsCanBeResubmitted">Only rejected documents can be resubmitted for approval.</text>
+    <text name="OnlyDocumentCreatorCanResubmit">Only the document creator can resubmit for approval.</text>
+    <text name="NoWorkflowFoundForThisDocument">No workflow found for this document.</text>
     <text name="TargetUserNotFoundProbablyDeleted">Target user could not be found. It's probably deleted.</text>
     <text name="UserLockedOutMessage">The user account has been locked out. Please try again later.</text>
     <text name="SendSecurityCode">Send security code.</text>
@@ -4184,6 +4189,9 @@
     <text name="ChooseAFolder">Choose a folder</text>
 
     <text name="Download">Download</text>
+    <text name="DownloadPDF">Download PDF</text>
+    <text name="WorkflowSummaryOnly">Workflow Summary Only</text>
+    <text name="DocumentWithSummary">Document with Summary</text>
     <text name="Internal">Internal</text>
     <text name="External">External</text>
 
@@ -5265,6 +5273,10 @@
 	  <text name="documentManagementNotification">The document <b>\"{0}\"</b>  is now awaiting your review and approval. As this Document Management is significantly overdue by {1} days from the Creation date of \"{2}\", your immediate action is requested to move this process forward.</text>
 	  <text name="DocumentManagementTitle">DOCUMENT MANAGEMENT NOTIFICATION</text>
 	  <text name="DocumentDetails">To view the Document Management details, please login to the NEXT LEVEL application through the following link:</text>
+	  <text name="FileNeedApprovalTitle">FILE APPROVAL REQUIRED</text>
+	  <text name="FileNeedApprovalBody">The file <b>"{0}"</b> requires your approval. Please review and take action.</text>
+	  <text name="RemovedFromApprovalTitle">REMOVED FROM APPROVAL</text>
+	  <text name="RemovedFromApprovalBody">You have been removed from the approval workflow for the file <b>"{0}"</b>.</text>
 	  <text name="CreateaContextReport">Create a Context Report</text>
 	  <text name="CompanyInfo">Company Info</text>
 	  <text name="GeneralInfo">General Info</text>
@@ -5610,7 +5622,6 @@
 	  <text name="AuditeeList">Auditee List</text>
 	  <text name="TypeYourQuestionOrRequestHere">Type your question or request here...</text>
 	  <text name="ThisMessageWillBeSentToAllSelectedUsers">This message will be sent to all selected users for each selected question</text>
-	  <text name="AttachFiles">Attach Files</text>
 	  <text name="AttachEvidenceOrSupportingDocuments">Attach evidence or supporting documents (PDF, Word, Excel, Images)</text>
 	  <text name="SelectedQuestions">Selected Questions</text>
 	  <text name="NoQuestionsSelected">No questions selected</text>
@@ -5686,7 +5697,12 @@
 	  <text name="ThinkProxUSA">Think Prox LLC, USA</text>
 	  <text name="EvaluatetrackandimproveyourorganizationsEnterpriseRiskManagementmaturitywithactionableinsights">Evaluate, track, and improve your organization's Enterprise Risk Management maturity with actionable insights</text>
 	  <text name="ERMMaturityAssessmentReport">ERM Maturity Assessment Report</text>
-	  <text name="GeneratedOn">Generated on:</text>
+	  <text name="GeneratedOn">Generated on</text>
+	  <text name="FileAttached">File attached</text>
+	  <text name="Confirmed">Confirmed</text>
+	  <text name="Declined">Declined</text>
+	  <text name="ReviewWorkflow">Review Workflow</text>
+	  <text name="DocumentManagementSystem">Document Management System</text>
 	  <text name="CurrentMaturityLevel">Current Maturity Level</text>
 	  <text name="ERMMaturity">ERM Maturity</text>
 	  <text name="Value14">14</text>
@@ -5979,11 +5995,7 @@
 	  <text name="AttachFiles">Attach Files</text>
 	  <text name="AcceptEvidence">Accept Evidence</text>
 	  <text name="RequestMoreInfo">Request More Info</text>
-	  <text name="Accept">Accept</text>
 	  <text name="RequestMore">Request More</text>
-	  <text name="Send">Send</text>
-	  <text name="You">You</text>
-	  <text name="Auditee">Auditee</text>
 	  <text name="ReplySentSuccessfully">Reply sent successfully</text>
 	  <text name="ErrorSendingReply">Error sending reply</text>
 	  <text name="AcceptEvidenceConfirmMessage">Are you sure you want to accept this evidence? This will mark the question as compliant.</text>

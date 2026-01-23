@@ -1,0 +1,89 @@
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.Inspections
+@model CreateOrEditInspectionModalViewModel
+@using Abp.Extensions
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditInspection")) : L("CreateNewInspection")))
+
+<div class="modal-body">
+    <div id="InspectionInformationsTab">
+        <form name="InspectionInformationsForm" role="form" novalidate class="form-validation">
+
+            @if (Model.IsEditMode)
+            {
+                <input type="hidden" name="id" value="@Model.Inspection.Id" />
+            }
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="Inspection_Title">@L("Title") <span class="text-danger">*</span></label>
+                        <input class="form-control" id="Inspection_Title" value="@Model.Inspection.Title" type="text" name="title" required />
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="Inspection_Date">@L("Date")</label>
+                        <input class="form-control" id="Inspection_Date" type="text" name="date" value="@(Model.Inspection.Date.ToString("yyyy-MM-dd"))" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="inspectionTypeId">@L("InspectionType")</label>
+                        @Html.DropDownList("inspectionTypeId", new SelectList(Model.InspectionTypeList, "Id", "DisplayName", (Model.IsEditMode ? Model.Inspection.InspectionTypeId.ToString() : "")), @L("SelectAInspectionType"), new { @class = "form-control" })
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="inspectionLocationId">@L("InspectionLocation")</label>
+                        @Html.DropDownList("inspectionLocationId", new SelectList(Model.InspectionLocationList, "Id", "DisplayName", (Model.IsEditMode ? Model.Inspection.InspectionLocationId.ToString() : "")), @L("SelectAInspectionLocation"), new { @class = "form-control" })
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="organizationUnitId">@L("Department")</label>
+                        @Html.DropDownList("organizationUnitId", new SelectList(Model.InspectionOrganizationUnitList, "Id", "DisplayName", (Model.IsEditMode ? Model.Inspection.OrganizationUnitId.ToString() : "")), @L("SelectAOrganizationUnit"), new { @class = "form-control" })
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="Inspection_Shift">@L("Shift")</label>
+                        <input class="form-control" id="Inspection_Shift" value="@Model.Inspection.Shift" type="text" name="shift" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <label for="Inspection_Purpose">@L("Purpose")</label>
+                        <textarea class="form-control" id="Inspection_Purpose" name="purpose" rows="3">@Model.Inspection.Purpose</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <label for="Inspection_InternalUser">@L("InternalUser")</label>
+                        @Html.DropDownList("InternalUserList[]", new MultiSelectList(Model.InspectionUserReportList, "Id", "Text", null), new { @class = "form-control", @multiple = "multiple", id = "Inspection_InternalUser" })
+                    </div>
+                </div>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
+
+<script type="text/javascript">
+    // Pre-selected tags from the model
+    var preselectedInternalUsers = @Html.Raw(Json.Serialize(Model.InternalUserList));
+</script>

@@ -1251,10 +1251,14 @@
 
                 if (id == 1 || id == 2) {
                     $("#isFinding").show();
-                    // ✅ Set reportFinding = true BEFORE saving (so it's included in the save)
-                    if (id == 2) {
-                        $("input[name='reportFinding']").prop("checked", true);
-                    }
+                    // ✅ Show reportFinding toggle as TRUE visually (but don't save true yet)
+                    window.reportFindingChangedProgrammatically = true;
+                    $("input[name='reportFinding']").prop("checked", true);
+
+                    // Track that we're waiting for finding modal to save
+                    window.pendingFindingForCompliantNonCompliant = true;
+                    window.findingWasSavedForQuestion = false;
+
                     var messageLength = editorInstance.getData().replace(/<[^>]*>/gi, '').length;
                     if (!messageLength) {
                         editorInstance.setData($(this).data("label"));
@@ -1262,14 +1266,51 @@
                 } else {
                     $("#isFinding").hide();
                     // Set reportFinding = false when not Compliant or Non-Compliant
+                    window.reportFindingChangedProgrammatically = true;
                     $("input[name='reportFinding']").prop("checked", false);
+                    window.pendingFindingForCompliantNonCompliant = false;
+
                     var messageLength = editorInstance.getData().replace(/<[^>]*>/gi, '').length;
                     if (!messageLength) {
                         editorInstance.setData($(this).data("label"));
                     }
                 }
 
+                // ✅ Temporarily set reportFinding to false before save (will be set true only after finding is saved)
+                var originalReportFindingState = $("input[name='reportFinding']").prop("checked");
+                window.reportFindingChangedProgrammatically = true;
+                $("input[name='reportFinding']").prop("checked", false);
+
+                // Save the question with reportFinding = false
                 window['save' + questionId](id);
+
+                // Restore the visual state (toggle shows true, but saved as false)
+                window.reportFindingChangedProgrammatically = true;
+                $("input[name='reportFinding']").prop("checked", originalReportFindingState);
+
+                // If Compliant or Non-Compliant, open finding modal after save
+                if (id == 1 || id == 2) {
+                    // Open finding modal after a small delay to ensure save completes
+                    setTimeout(function() {
+                        var planId = $("#InternalAuditPlanId").val();
+                        var qId = $("#QuestionId").val();
+                        var SubClauseText = $("#SubClauseText").val();
+                        var AuditScheduleId = $("#AuditScheduleId").val();
+                        var ChecklistType = $("#ChecklistType").val();
+                        var InternalAuditChecklistId = $("#InternalAuditPlanChecklistId").val();
+                        var questionGuid = $("#QuestionGuid").val() || "";
+
+                        _createOrEditModal.open({
+                            planid: planId,
+                            InternalAuditChecklistId: InternalAuditChecklistId,
+                            qId: qId,
+                            SubClauseText: SubClauseText,
+                            AuditScheduleId: AuditScheduleId,
+                            ChecklistType: ChecklistType,
+                            questionGuid: questionGuid
+                        });
+                    }, 500);
+                }
             });
 
             // Finish button handler
@@ -1316,9 +1357,19 @@
                 modalClass: 'CreateOrEditAuditFindingModal'
             });
 
+            // Track if finding modal was opened by user clicking checkbox (not by Non-Compliant selection)
+            var findingModalOpenedByCheckbox = false;
+            var findingWasSaved = false;
+
             $(document).off('change', "input[name='reportFinding']").on('change', "input[name='reportFinding']", function (event, state) {
                 debugger;
                 event.stopImmediatePropagation();
+
+                // Skip if this change was triggered programmatically (not by user click)
+                if (window.reportFindingChangedProgrammatically) {
+                    window.reportFindingChangedProgrammatically = false;
+                    return;
+                }
 
                 var planId = $("#InternalAuditPlanId").val()
                 var id = $("#Id").val()  // Database-based AuditQuestion ID
@@ -1335,6 +1386,10 @@
                 // Check if question has been answered (either database-based or JSON-based)
                 if (id != "" || isJsonBased) {
                     if (event.target.checked) {
+                        // Track that modal was opened by checkbox click
+                        findingModalOpenedByCheckbox = true;
+                        findingWasSaved = false;
+
                         _createOrEditModal.open({
                             planid: planId,
                             InternalAuditChecklistId: InternalAuditChecklistId,
@@ -1351,6 +1406,18 @@
                 } else {
                     $("input[name='reportFinding']").prop("checked", false)
                 }
+            });
+
+            // Listen for Bootstrap modal hidden event to detect if modal was closed without saving
+            $(document).off('hidden.bs.modal', '.CreateOrEditAuditFindingModal').on('hidden.bs.modal', '.CreateOrEditAuditFindingModal', function () {
+                // If finding wasn't saved (either from checkbox click or Compliant/Non-Compliant selection), revert toggle
+                if ((findingModalOpenedByCheckbox || window.pendingFindingForCompliantNonCompliant) && !findingWasSaved && !window.findingWasSavedForQuestion) {
+                    console.log('Finding modal closed without saving - reverting reportFinding to false');
+                    window.reportFindingChangedProgrammatically = true;
+                    $("input[name='reportFinding']").prop("checked", false);
+                }
+                findingModalOpenedByCheckbox = false;
+                window.pendingFindingForCompliantNonCompliant = false;
             });
 
             function deleteAuditFinding(auditFinding) {
@@ -1382,6 +1449,28 @@
                 var questionGuid = $("#QuestionGuid").val() || "";  // ✅ Get QuestionGuid for JSON-based checklists
 
                 _createOrEditModal.open({ id: this.id, InternalAuditChecklistId: InternalAuditChecklistId, planid: planId, qId: qId, SubClauseText: SubClauseText, AuditScheduleId: AuditScheduleId, ChecklistType: ChecklistType, questionGuid: questionGuid, Isview: true });
+            });
+
+            // ✅ Listen for finding modal save event - only then set reportFinding = true and save
+            abp.event.on('app.createOrEditAuditFindingModalSaved', function () {
+                console.log('Finding saved - now saving question with reportFinding = true');
+
+                // Mark that finding was saved (so modal close handler doesn't revert toggle)
+                findingWasSaved = true;
+                window.findingWasSavedForQuestion = true;
+
+                // Set reportFinding checkbox to true (without triggering change event)
+                window.reportFindingChangedProgrammatically = true;
+                $("input[name='reportFinding']").prop("checked", true);
+
+                // Save the question with reportFinding = true
+                var currentFindingId = $("input[name='findingId']:checked").val();
+                if (currentFindingId) {
+                    window['save' + questionId](currentFindingId);
+                }
+
+                // Clear the pending flags
+                window.pendingFindingForCompliantNonCompliant = false;
             });
         }
 

@@ -539,6 +539,25 @@
                             @L("Download")
                         </a>
 
+                        @* PDF Download options - show only for approved or rejected documents *@
+                        @if (Model.ProjectFile.ResolutionStatus == 2 || Model.ProjectFile.ResolutionStatus == 3)
+                        {
+                            <hr />
+                            <div class="btn-group btn-block" role="group">
+                                <button type="button" class="btn btn-info btn-sm btn-block dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    <i class="fa fa-file-pdf"></i> @L("DownloadPDF")
+                                </button>
+                                <div class="dropdown-menu dropdown-menu-right">
+                                    <a class="dropdown-item" asp-action="DownloadWorkflowSummary" asp-route-id="@Model.ProjectFile.Id" target="_blank">
+                                        <i class="fa fa-list-alt mr-2"></i> @L("WorkflowSummaryOnly")
+                                    </a>
+                                    <a class="dropdown-item" asp-action="DownloadDocumentWithSummary" asp-route-id="@Model.ProjectFile.Id" target="_blank">
+                                        <i class="fa fa-file-pdf mr-2"></i> @L("DocumentWithSummary")
+                                    </a>
+                                </div>
+                            </div>
+                        }
+
                     </div>
                 </div>
             }
@@ -548,13 +567,23 @@
 </div>
 @if (Model.ProjectFile.CreatorUserId == AbpSession.UserId)
 {
-    @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
-
+    <div class="modal-footer">
+        @* Show Resubmit button only for rejected documents *@
+        @if (Model.ProjectFile.ResolutionStatus == 3)
+        {
+            <button type="button" class="btn btn-warning" id="btnResubmitDocument" data-project-file-id="@Model.ProjectFile.Id">
+                <i class="fa fa-refresh"></i> @L("ResubmitForApproval")
+            </button>
+        }
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">@L("Cancel")</button>
+        <button type="submit" class="btn btn-primary">
+            <i class="fa fa-save"></i> @L("Save")
+        </button>
+    </div>
 }
- else
+else
 {
-@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
-
+    @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
 }
 
 <script>

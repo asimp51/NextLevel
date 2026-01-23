@@ -56,5 +56,12 @@ namespace GRC.WorkManagement
 		// Activity History
 		Task<List<ActivityHistoryDto>> GetProjectFileActivityHistory(int projectFileId);
 
+		// Workflow Summary PDF
+		/// <summary>
+		/// Generate workflow summary PDF
+		/// PdfType: 1 = Summary Only, 2 = Document with Summary
+		/// </summary>
+		Task<WorkflowSummaryPdfOutput> GenerateWorkflowSummaryPdf(GenerateWorkflowPdfInput input);
+
     }
 }

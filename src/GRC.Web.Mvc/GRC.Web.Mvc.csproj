@@ -1407,7 +1407,7 @@
     <Content Include="Areas\App\Views\InternalAuditSchedules\_GetCollabration.cshtml" />
     <Content Include="Areas\App\Views\InternalAuditSchedules\_GetReport.cshtml" />
     <Content Include="Areas\App\Views\InternalAuditSchedules\_StartCommunicationModal.cshtml" />
-    <None Include="Areas\App\Views\InternalAuditSchedules\_SendForApprovalModal.cshtml" />
+    <Content Include="Areas\App\Views\InternalAuditSchedules\_SendForApprovalModal.cshtml" />
     <None Include="Areas\App\Views\InternalIssueImpacts\Index.cshtml" />
     <Content Include="Areas\App\Views\InternalIssueImpacts\_CreateOrEditModal.cshtml" />
     <Content Include="Areas\App\Views\InternalIssueImpacts\_ViewInternalIssueImpactModal.cshtml" />

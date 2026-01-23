@@ -343,5 +343,28 @@ namespace GRC.Web.Areas.App.Controllers
             public long[] DepartmentIds { get; set; }
         }
 
+        [AbpMvcAuthorize(AppPermissions.Pages_ManagementOfChanges)]
+        public async Task<PartialViewResult> SendForApprovalModal(int id)
+        {
+            var moc = await _managementOfChangesAppService.GetManagementOfChangeForView(id);
+            var userList = await _managementOfChangesAppService.UserListWithDepartment();
+
+            var viewModel = new SendMOCForApprovalViewModel
+            {
+                ManagementOfChangeId = id,
+                MOCCode = moc.ManagementOfChange.AutoCode,
+                UserList = userList
+            };
+
+            return PartialView("_SendForApprovalModal", viewModel);
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> SendForApproval([FromBody] SendMOCForApprovalInput input)
+        {
+            await _managementOfChangesAppService.SendForApproval(input);
+            return Json(new { success = true });
+        }
+
     }
 }

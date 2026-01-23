@@ -19,6 +19,7 @@ using GRC.MRM.Dtos;
 using GRC.Notifications;
 using GRC.WorkManagement;
 using GRC.WorkManagement.Dtos;
+using GRC.WorkManagement.ProjectFileWorkFlowNotification;
 using GRC.WorkManagement.Exporting;
 using Ical.Net.CalendarComponents;
 using Microsoft.EntityFrameworkCore;
@@ -216,70 +217,9 @@ namespace GRC.WorkManagement
                 var projectFileWorkflow = await _projectFileWorkflowRepository.FirstOrDefaultAsync((int)input.Id);
                 ObjectMapper.Map(input, projectFileWorkflow);
                 await CurrentUnitOfWork.SaveChangesAsync();
-    
-                if (projectFile.FlowType == 2)
-                { 
-                    var userdata = projectFile.ProjectFileWorkflows.Where(c => c.Status == null).FirstOrDefault();
-              
-                    if (userdata != null)
-                {
-                    userdata.ActivateFlow = true;
-                    var user = await UserManager.GetUserByIdAsync((long)userdata.UserId);
-                    var usermain = await UserManager.GetUserByIdAsync((long)userdata.CreatorUserId);
-                    //var projectFileWorkflow = await _projectFileWorkflowRepository.FirstOrDefaultAsync((int)input.Id);
-                    //	ObjectMapper.Map(input, projectFileWorkflow);
-                    //	await CurrentUnitOfWork.SaveChangesAsync();
-                    await _projectFileWorkflowRepository.UpdateAsync(userdata);
-                    if (projectFile.IsApproved != true)
-                       // await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), projectFile.FileName + " need your approval", NotificationSeverity.Info);
-                        await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), new LocalizableString("{0}needyourapproval", GRCConsts.LocalizationSourceName), new Dictionary<string, object> { { "0", projectFile.FileName } }, Abp.Notifications.NotificationSeverity.Info);
 
-                        //MailMessage mail = new MailMessage
-                        //{
-                        //    Subject = "File that need my approval",
-                        //    Body = "hello",//mailMessage.ToString(),
-                        //    IsBodyHtml = true,
-                        //    To = { user.EmailAddress },
-                        //    From = new MailAddress(usermain.EmailAddress)
-                        //};
-                        //await _emailSender.SendAsync(mail);
-                        input.FileName = projectFile.DocumentName;
-                        await BackgroundJobManager.EnqueueAsync<DocumentNotificationJob, TaskNotificationJobArgs>(new TaskNotificationJobArgs
-                        {
-                            TenantId = (int?)AbpSession.TenantId,
-                            WorkFlowApproval = input,
-                            NotificationType = 2,
-                            UserId = usermain.Id,
-                            SenderId = AbpSession.UserId
-                        });
-                        var receiver = new UserIdentifier((int?)AbpSession.TenantId, userdata.UserId.Value);
-                    var sender = new UserIdentifier(AbpSession.TenantId, AbpSession.UserId.Value);
-
-                    var clients = _onlineClientManager.GetAllByUserId(receiver);
-                    if (clients.Any())
-                    {
-                        await _chatCommunicator.UpdateApproverCount(clients, new ApprovalDetails { Message = projectFile.FileName + " need your approval", UserId = userdata.UserId.Value });
-                    }
-                    else
-                    {
-                        await _chatCommunicator.UpdateApproverCount(
-               _onlineClientManager.GetAllByUserId(sender),
-new ApprovalDetails { Message = projectFile.FileName + " need your approval", UserId = userdata.UserId.Value });
-                        await _chatCommunicator.UpdateApproverCount(
-              _onlineClientManager.GetAllByUserId(receiver),
-new ApprovalDetails { Message = projectFile.FileName + " need your approval", UserId = userdata.UserId.Value });
-                    }
-                }
-            }
-                //            var projectFileWorkflows =  _projectFileWorkflowRepository.GetAll().Where(c=>c.ProjectFileId==input.Id).ToList();
-                //if(projectFileWorkflows.Count>0)
-                //{
-                //	foreach (var itm in projectFileWorkflows)
-                //	{
-                //		itm.ActivateFlow = false;
-                //		await _projectFileWorkflowRepository.UpdateAsync(itm);
-                //	}
-                //            }
+                // BUG FIX: After rejection, do NOT activate next user - workflow should stop
+                // The following block was removed as it incorrectly activated next user after rejection
             }
 			else if (projectFile.FlowType == 2 && input.Status == 1 )
 			{
@@ -487,15 +427,24 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
               //  await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), projectFile.FileName + "is removed from your approvals", NotificationSeverity.Info);
                 await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), new LocalizableString("{0}isremovedfromyourapprovals", GRCConsts.LocalizationSourceName), new Dictionary<string, object> { { "0", projectFile.FileName } }, Abp.Notifications.NotificationSeverity.Info);
 
-                MailMessage mail = new MailMessage
-                {
-                    Subject = "You are removed from your approval",
-                    Body = "hello",//mailMessage.ToString(),
-                    IsBodyHtml = true,
-                    To = { user.EmailAddress },
-                    From = new MailAddress(usermain.EmailAddress)
-                };
-                await _emailSender.SendAsync(mail);
+                // Send email via background job
+                await BackgroundJobManager.EnqueueAsync<ProjectFileWorkFlowNotificationJob, ProjectFileWorkflowNotificationJobArgs>(
+                    new ProjectFileWorkflowNotificationJobArgs
+                    {
+                        TenantId = AbpSession.TenantId,
+                        UserId = user.Id,
+                        SenderId = usermain.Id,
+                        NotificationType = ProjectFileWorkflowNotificationJobArgs.RemovedFromApproval,
+                        ProjectFileWorkFlow = new GetProjectFileWorkflowViewDto
+                        {
+                            FileName = projectFile.FileName,
+                            ProjectFileId = projectFile.Id,
+                            TenantId = AbpSession.TenantId,
+                            CreationTime = projectFile.CreationTime,
+                            Status = projectFileWorkflow.Status
+                        }
+                    });
+
                 var receiver = new UserIdentifier((int?)AbpSession.TenantId, (long)projectFileWorkflow.UserId);
 
                 var clients = _onlineClientManager.GetAllByUserId(receiver);
@@ -520,15 +469,24 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
                     //   if (projectFile.IsApproved != true)
                     //       await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), projectFile.FileName + " need your approval", NotificationSeverity.Info);
 
-                    MailMessage mail1 = new MailMessage
-                    {
-                        Subject = "File that need my approval",
-                        Body = "hello",//mailMessage.ToString(),
-                        IsBodyHtml = true,
-                        To = { user.EmailAddress },
-                        From = new MailAddress(usermain1.EmailAddress)
-                    };
-                    await _emailSender.SendAsync(mail);
+                    // Send email via background job to next approver
+                    await BackgroundJobManager.EnqueueAsync<ProjectFileWorkFlowNotificationJob, ProjectFileWorkflowNotificationJobArgs>(
+                        new ProjectFileWorkflowNotificationJobArgs
+                        {
+                            TenantId = AbpSession.TenantId,
+                            UserId = user1.Id,
+                            SenderId = usermain1.Id,
+                            NotificationType = ProjectFileWorkflowNotificationJobArgs.NeedApproval,
+                            ProjectFileWorkFlow = new GetProjectFileWorkflowViewDto
+                            {
+                                FileName = projectFile.FileName,
+                                ProjectFileId = projectFile.Id,
+                                TenantId = AbpSession.TenantId,
+                                CreationTime = projectFile.CreationTime,
+                                Status = userdata.Status
+                            }
+                        });
+
                     var receiver1 = new UserIdentifier((int?)AbpSession.TenantId, userdata.UserId.Value);
                     var sender1 = new UserIdentifier(AbpSession.TenantId, AbpSession.UserId.Value);
 

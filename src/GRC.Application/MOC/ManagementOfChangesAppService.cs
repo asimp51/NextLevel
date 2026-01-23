@@ -825,5 +825,167 @@ namespace GRC.MOC
                 }).ToListAsync();
         }
 
+        #region Send for Approval Workflow
+
+        [AbpAuthorize(AppPermissions.Pages_ManagementOfChanges)]
+        public async Task SendForApproval(SendMOCForApprovalInput input)
+        {
+            var moc = await _managementOfChangeRepository.GetAsync(input.ManagementOfChangeId);
+
+            if (input.WorkflowDefinition == null || !input.WorkflowDefinition.Stages.Any())
+            {
+                throw new UserFriendlyException(L("PleaseDefineAtLeastOneWorkflowStage"));
+            }
+
+            // Create ProjectFile record for MOC approval
+            var projectFile = new ProjectFile
+            {
+                RecordId = moc.Id,
+                ModuleId = (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC,
+                DocumentName = input.ApprovalTitle ?? $"MOC Approval - {moc.AutoCode}",
+                FlowType = 3,  // Always Custom
+                IsApproval = true,
+                ResolutionStatus = 1,  // Pending
+                TenantId = AbpSession.TenantId,
+                OrganizationUnitId = moc.OrganizationUnitId
+            };
+
+            var projectFileId = await _projectFileRepository.InsertAndGetIdAsync(projectFile);
+
+            // Update MOC with ProjectFile reference
+            moc.ProjectFileId = projectFileId;
+            await _managementOfChangeRepository.UpdateAsync(moc);
+
+            // Create workflow records
+            await CreateWorkflowRecords(projectFileId, input.WorkflowDefinition);
+        }
+
+        private async Task CreateWorkflowRecords(int projectFileId, WorkflowDefinitionDto definition)
+        {
+            foreach (var stage in definition.Stages.OrderBy(s => s.StageNumber))
+            {
+                var isFirstStage = stage.StageNumber == 1;
+
+                foreach (var step in stage.Steps.OrderBy(s => s.StepOrder))
+                {
+                    var workflow = new ProjectFileWorkflow
+                    {
+                        ProjectFileId = projectFileId,
+                        UserId = step.UserId,
+                        StageNumber = stage.StageNumber,
+                        StageName = stage.StageName,
+                        StepOrder = step.StepOrder,
+                        IsParallelStep = stage.IsParallelStage,
+                        WorkflowStepType = definition.WorkflowType,
+                        // Activate first stage users
+                        ActivateFlow = isFirstStage && (stage.IsParallelStage || step.StepOrder == 1),
+                        TenantId = AbpSession.TenantId,
+                        CreatorUserId = AbpSession.UserId
+                    };
+
+                    await _projectFileWorkflowRepository.InsertAsync(workflow);
+                }
+            }
+
+            await CurrentUnitOfWork.SaveChangesAsync();
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_ManagementOfChanges)]
+        public async Task<WorkflowDefinitionDto> GetMOCWorkflowDefinition(int mocId)
+        {
+            var moc = await _managementOfChangeRepository.FirstOrDefaultAsync(mocId);
+            if (moc?.ProjectFileId == null) return null;
+
+            var workflows = await _projectFileWorkflowRepository.GetAllListAsync(
+                w => w.ProjectFileId == moc.ProjectFileId && w.StageNumber.HasValue);
+
+            if (!workflows.Any()) return null;
+
+            var definition = new WorkflowDefinitionDto
+            {
+                FlowType = 3,
+                WorkflowType = workflows.FirstOrDefault()?.WorkflowStepType ?? 1,
+                Stages = workflows.GroupBy(w => w.StageNumber)
+                    .OrderBy(g => g.Key)
+                    .Select(g => new WorkflowStageDto
+                    {
+                        StageNumber = g.Key.Value,
+                        StageName = g.First().StageName,
+                        IsParallelStage = g.First().IsParallelStep,
+                        Steps = g.OrderBy(s => s.StepOrder).Select(s => new WorkflowStepDto
+                        {
+                            UserId = s.UserId ?? 0,
+                            UserName = s.UserFk?.FullName ?? "",
+                            StepOrder = s.StepOrder ?? 0,
+                            Status = s.Status
+                        }).ToList()
+                    }).ToList()
+            };
+
+            return definition;
+        }
+
+        #endregion
+
+        #region Analytics Methods
+
+        [AbpAuthorize(AppPermissions.Pages_ManagementOfChanges)]
+        public async Task<IEnumerable<dynamic>> MOCCountByStatus()
+        {
+            return await (from moc in _managementOfChangeRepository.GetAll()
+                          group moc by moc.IsApproved into g
+                          select new
+                          {
+                              Status = g.Key == 1 ? "Approved" : g.Key == 0 ? "Rejected" : "Pending",
+                              Count = g.Count()
+                          }).ToDynamicListAsync();
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_ManagementOfChanges)]
+        public async Task<IEnumerable<dynamic>> MOCCountByDepartment()
+        {
+            return await (from moc in _managementOfChangeRepository.GetAll()
+                          join ou in _lookup_organizationUnitRepository.GetAll()
+                              on moc.OrganizationUnitId equals ou.Id into ouJoin
+                          from ou in ouJoin.DefaultIfEmpty()
+                          group moc by ou.DisplayName into g
+                          select new { Department = g.Key ?? "Unassigned", Count = g.Count() }).ToDynamicListAsync();
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_ManagementOfChanges)]
+        public async Task<IEnumerable<dynamic>> MOCCountByPriority()
+        {
+            return await (from moc in _managementOfChangeRepository.GetAll()
+                          group moc by moc.ChangePriority into g
+                          select new
+                          {
+                              Priority = g.Key == 1 ? "Low" : g.Key == 2 ? "Medium" : g.Key == 3 ? "High" : "Critical",
+                              Count = g.Count()
+                          }).ToDynamicListAsync();
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_ManagementOfChanges)]
+        public async Task<IEnumerable<dynamic>> MOCCountByTypeOfChange()
+        {
+            return await (from moc in _managementOfChangeRepository.GetAll()
+                          join toc in _lookup_typeOfChangeRepository.GetAll()
+                              on moc.TypeOfChangeId equals toc.Id into tocJoin
+                          from toc in tocJoin.DefaultIfEmpty()
+                          group moc by toc.Title into g
+                          select new { TypeOfChange = g.Key ?? "Not Set", Count = g.Count() }).ToDynamicListAsync();
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_ManagementOfChanges)]
+        public async Task<IEnumerable<dynamic>> MOCTrendByMonth()
+        {
+            return await (from moc in _managementOfChangeRepository.GetAll()
+                          where moc.CreationTime.Year == DateTime.Now.Year
+                          group moc by moc.CreationTime.Month into g
+                          orderby g.Key
+                          select new { Month = g.Key, Count = g.Count() }).ToDynamicListAsync();
+        }
+
+        #endregion
+
     }
 }

@@ -143,106 +143,121 @@ namespace GRC.WorkManagement.ProjectFileWorkFlowNotification
 
         private async Task SendNotificationAsync(ProjectFileWorkflowNotificationJobArgs args)
         {
-
-            //   await UserManager.InitializeOptionsAsync(tenantId);
-                User usermain = new User();
-               
-                using (var uow = _unitOfWorkManager.Begin())
-                {
+            using (var uow = _unitOfWorkManager.Begin())
+            {
                 using (CurrentUnitOfWork.DisableFilter(AbpDataFilters.MayHaveTenant))
                 {
-
-                    //  usermain = await UserManager.GetUserByIdAsync(args.SenderId.Value);
-
-                    string senderemail = "noreply@mynextlevel.online";
-
-                    //var userInfo = _lookup_userRepository.FirstOrDefault(x=>x.Id== args.UserId.Value);
-                    var senderUser = await _lookup_userRepository.FirstOrDefaultAsync(args.SenderId.Value);
-                    var userInfo = await _lookup_userRepository.FirstOrDefaultAsync(args.UserId.Value);
-                   
-                    DateTime dueDate = (DateTime)args.ProjectFileWorkFlow.CreationTime;
-                    // Get current date
-                    DateTime currentDate = DateTime.Now;
-                    
-                    // Calculate the difference
-                    TimeSpan difference = dueDate - currentDate;
-                    int daysRemaining = Math.Abs(difference.Days);
-                    string documentTitle;
-                    string dff;
-                    var user = await UserManager.GetUserByIdAsync(args.UserId.Value);
-                    var culture = (user?.TenantId == 12) ? "ar" : "en";
-                    CultureInfo.CurrentUICulture = new CultureInfo(culture);
-                    CultureInfo.CurrentCulture = new CultureInfo(culture);
-                  //  documentTitle = $"The document <b>\"{args.ProjectFileWorkFlow.FileName}\"</b>  is now awaiting your review and approval. As this Document Management is significantly overdue by {daysRemaining} days from the Creation date of \"{args.ProjectFileWorkFlow.CreationTime.Date.ToString("dd/MM/yyyy")}\", your immediate action is requested to move this process forward.";
-
-                    var l = _localizationManager.GetSource(GRCConsts.LocalizationSourceName);
-                   var message = _localizationManager.GetSource(GRCConsts.LocalizationSourceName).GetString("documentManagementNotification");
-                    documentTitle = string.Format(message,
-                             args.ProjectFileWorkFlow.FileName,                             
-                             daysRemaining,
-                             args.ProjectFileWorkFlow.CreationTime.Date.ToString("dd/MM/yyyy")
-                    );
-                    var emailTitle = _localizationManager.GetSource(GRCConsts.LocalizationSourceName).GetString("DocumentManagementTitle");
-                    var documentDetail = _localizationManager.GetSource(GRCConsts.LocalizationSourceName).GetString("DocumentDetails");
-                    var pastlink = _localizationManager.GetSource(GRCConsts.LocalizationSourceName).GetString("PastLink");
-                    var or = _localizationManager.GetSource(GRCConsts.LocalizationSourceName).GetString("Or");
-                    var clickhere = _localizationManager.GetSource(GRCConsts.LocalizationSourceName).GetString("ClickHere");
-                    var hi = _localizationManager.GetSource(GRCConsts.LocalizationSourceName).GetString("Hi");
-
-
-                    var logoUrl = $"https://mynextlevel.online/TenantCustomization/GetLogo?tenantId={args.ProjectFileWorkFlow.TenantId}&UserId={args.UserId.Value}";
-                    var mailMessage = new StringBuilder();
-
-                    mailMessage = await _userEmailer.RepalceNotificationBody(args.NotificationType, args.ProjectFileWorkFlow.TenantId);
-                  
-                    mailMessage.Replace("{EMAIL_TITLE}", emailTitle);
-                    mailMessage.Replace("{FullName}", userInfo.FullName);
-                    mailMessage.Replace("{Priority}", args.ProjectFileWorkFlow.Status == 1 ? "New" : args.ProjectFileWorkFlow.Status == 2 ? "In Planning" : args.ProjectFileWorkFlow.Status == 3 ? "Audit Plan Notified" : args.ProjectFileWorkFlow.Status == 4 ? "Cancelled" : args.ProjectFileWorkFlow.Status == 5 ? "In Progress" : args.ProjectFileWorkFlow.Status == 6 ? "Completed" : "UnApproved");
-                    mailMessage.Replace("{Sender}", senderUser.FullName);
-                    mailMessage.Replace("{Date}", args.ProjectFileWorkFlow.CreationTime.Date.ToString("dd/MM/yyyy"));
-                    mailMessage.Replace("{Document_Title}", documentTitle);
-                    mailMessage.Replace("{EMAIL_LOGO_URL}", logoUrl);
-                    mailMessage.Replace("{Document_Details}", documentDetail);
-                    mailMessage.Replace("{Past_Link}", pastlink);
-                    mailMessage.Replace("{Or}", or);
-                    mailMessage.Replace("{Click_Here}", clickhere);
-                    mailMessage.Replace("{Hi}", hi);
-                    mailMessage.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
-                    string bodyHtml = mailMessage.ToString();
-                    if (culture == "ar")
+                    try
                     {
-                        // Add RTL direction and alignment to HTML and BODY tags
-                        bodyHtml = bodyHtml
-                            .Replace("<html", "<html dir='rtl' lang='ar'")
-                            .Replace("<body", "<body style='direction:rtl; text-align:right; font-family:\"Segoe UI\", Tahoma, Geneva, Verdana, sans-serif;'");
-                        bodyHtml = bodyHtml.Replace("align=\"left\"", "align=\"right\" dir=\"rtl\"");
+                        string senderemail = "noreply@mynextlevel.online";
+                        var senderUser = await _lookup_userRepository.FirstOrDefaultAsync(args.SenderId.Value);
+                        var userInfo = await _lookup_userRepository.FirstOrDefaultAsync(args.UserId.Value);
 
-                        // Optional: adjust greeting
-                        bodyHtml = bodyHtml.Replace("Hi {FullName},", "مرحباً {FullName},");
+                        if (userInfo == null || string.IsNullOrEmpty(userInfo.EmailAddress))
+                        {
+                            return;
+                        }
+
+                        var user = await UserManager.GetUserByIdAsync(args.UserId.Value);
+                        var culture = (user?.TenantId == 12) ? "ar" : "en";
+                        CultureInfo.CurrentUICulture = new CultureInfo(culture);
+                        CultureInfo.CurrentCulture = new CultureInfo(culture);
+
+                        var l = _localizationManager.GetSource(GRCConsts.LocalizationSourceName);
+                        string emailTitle;
+                        string documentTitle;
+
+                        // Handle different notification types
+                        switch (args.NotificationType)
+                        {
+                            case ProjectFileWorkflowNotificationJobArgs.NeedApproval:
+                                emailTitle = l.GetString("FileNeedApprovalTitle");
+                                documentTitle = string.Format(l.GetString("FileNeedApprovalBody"), args.ProjectFileWorkFlow.FileName);
+                                break;
+
+                            case ProjectFileWorkflowNotificationJobArgs.RemovedFromApproval:
+                                emailTitle = l.GetString("RemovedFromApprovalTitle");
+                                documentTitle = string.Format(l.GetString("RemovedFromApprovalBody"), args.ProjectFileWorkFlow.FileName);
+                                break;
+
+                            case ProjectFileWorkflowNotificationJobArgs.DocumentManagementOverdue:
+                            default:
+                                DateTime dueDate = (DateTime)args.ProjectFileWorkFlow.CreationTime;
+                                DateTime currentDate = DateTime.Now;
+                                TimeSpan difference = dueDate - currentDate;
+                                int daysRemaining = Math.Abs(difference.Days);
+
+                                var message = l.GetString("documentManagementNotification");
+                                documentTitle = string.Format(message,
+                                    args.ProjectFileWorkFlow.FileName,
+                                    daysRemaining,
+                                    args.ProjectFileWorkFlow.CreationTime.Date.ToString("dd/MM/yyyy")
+                                );
+                                emailTitle = l.GetString("DocumentManagementTitle");
+                                break;
+                        }
+
+                        var documentDetail = l.GetString("DocumentDetails");
+                        var pastlink = l.GetString("PastLink");
+                        var or = l.GetString("Or");
+                        var clickhere = l.GetString("ClickHere");
+                        var hi = l.GetString("Hi");
+
+                        var logoUrl = $"https://mynextlevel.online/TenantCustomization/GetLogo?tenantId={args.ProjectFileWorkFlow.TenantId}&UserId={args.UserId.Value}";
+                        var mailMessage = new StringBuilder();
+
+                        mailMessage = await _userEmailer.RepalceNotificationBody(args.NotificationType, args.ProjectFileWorkFlow.TenantId);
+
+                        mailMessage.Replace("{EMAIL_TITLE}", emailTitle);
+                        mailMessage.Replace("{FullName}", userInfo.FullName);
+                        mailMessage.Replace("{Priority}", args.ProjectFileWorkFlow.Status == 1 ? "New" : args.ProjectFileWorkFlow.Status == 2 ? "In Planning" : args.ProjectFileWorkFlow.Status == 3 ? "Audit Plan Notified" : args.ProjectFileWorkFlow.Status == 4 ? "Cancelled" : args.ProjectFileWorkFlow.Status == 5 ? "In Progress" : args.ProjectFileWorkFlow.Status == 6 ? "Completed" : "UnApproved");
+                        mailMessage.Replace("{Sender}", senderUser?.FullName ?? "System");
+                        mailMessage.Replace("{Date}", args.ProjectFileWorkFlow.CreationTime.Date.ToString("dd/MM/yyyy"));
+                        mailMessage.Replace("{Document_Title}", documentTitle);
+                        mailMessage.Replace("{EMAIL_LOGO_URL}", logoUrl);
+                        mailMessage.Replace("{Document_Details}", documentDetail);
+                        mailMessage.Replace("{Past_Link}", pastlink);
+                        mailMessage.Replace("{Or}", or);
+                        mailMessage.Replace("{Click_Here}", clickhere);
+                        mailMessage.Replace("{Hi}", hi);
+                        mailMessage.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
+                        string bodyHtml = mailMessage.ToString();
+
+                        if (culture == "ar")
+                        {
+                            bodyHtml = bodyHtml
+                                .Replace("<html", "<html dir='rtl' lang='ar'")
+                                .Replace("<body", "<body style='direction:rtl; text-align:right; font-family:\"Segoe UI\", Tahoma, Geneva, Verdana, sans-serif;'");
+                            bodyHtml = bodyHtml.Replace("align=\"left\"", "align=\"right\" dir=\"rtl\"");
+                            bodyHtml = bodyHtml.Replace("Hi {FullName},", "مرحباً {FullName},");
+                        }
+                        else
+                        {
+                            bodyHtml = bodyHtml
+                                .Replace("<html", "<html dir='ltr' lang='en'")
+                                .Replace("<body", "<body style='direction:ltr; text-align:left; font-family:\"Segoe UI\", Tahoma, Geneva, Verdana, sans-serif;'");
+                        }
+
+                        MailMessage mail = new MailMessage
+                        {
+                            Subject = emailTitle,
+                            Body = bodyHtml,
+                            IsBodyHtml = true,
+                            To = { userInfo.EmailAddress },
+                            From = new MailAddress(senderemail)
+                        };
+
+                        await _emailSender.SendAsync(mail);
                     }
-                    else
+                    catch (Exception ex)
                     {
-                        // Ensure LTR remains consistent for non-Arabic
-                        bodyHtml = bodyHtml
-                            .Replace("<html", "<html dir='ltr' lang='en'")
-                            .Replace("<body", "<body style='direction:ltr; text-align:left; font-family:\"Segoe UI\", Tahoma, Geneva, Verdana, sans-serif;'");
+                        // Log exception but don't throw - background job should not fail silently
+                        Debug.WriteLine($"Error sending workflow notification email: {ex.Message}");
                     }
-                    MailMessage mail = new MailMessage
-                    {
-                        Subject = emailTitle,
-                        Body = bodyHtml,
-                        IsBodyHtml = true,
-                        To = { userInfo.EmailAddress },
-                        From = new MailAddress(senderemail)
-                    };
-
-
-                    await _emailSender.SendAsync(mail);
-
-                }                    
-                    uow.Complete();
                 }
+                uow.Complete();
             }
+        }
 
                 
         }

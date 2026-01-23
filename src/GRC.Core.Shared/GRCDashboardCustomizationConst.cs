@@ -46,7 +46,11 @@
                 public const string ByDocCategoryCount = "Widgets_Tenant_ByDocCategoryCount";
                 public const string ByDocTypeCount= "Widgets_Tenant_ByDocTypeCount";
 
-
+                // MOC Widgets
+                public const string MOCByStatusChart = "Widgets_Tenant_MOCByStatusChart";
+                public const string MOCByDepartmentChart = "Widgets_Tenant_MOCByDepartmentChart";
+                public const string MOCByPriorityChart = "Widgets_Tenant_MOCByPriorityChart";
+                public const string MOCTrendYTD = "Widgets_Tenant_MOCTrendYTD";
 
             }
 

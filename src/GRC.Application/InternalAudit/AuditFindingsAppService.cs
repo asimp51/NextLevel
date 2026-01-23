@@ -200,7 +200,7 @@ namespace GRC.InternalAudit
 		 
 		 public async Task<GetAuditFindingForEditOutput> GetAuditFindingForEdit(EntityDto input,int? planId, bool Isview)
          {
-			var auditFinding = new AuditFinding();
+			AuditFinding auditFinding = null;
 			if (Isview)
             {
 				 auditFinding = (from a in _auditFindingRepository.GetAll()
@@ -210,7 +210,21 @@ namespace GRC.InternalAudit
             else
             {
 				 auditFinding = await _auditFindingRepository.FirstOrDefaultAsync(input.Id);
+			}
 
+			// ✅ Handle case where no finding exists (reportFinding=true but finding was never saved)
+			if (auditFinding == null)
+			{
+				// Return empty finding DTO for creating new finding
+				return new GetAuditFindingForEditOutput
+				{
+					AuditFinding = new CreateOrEditAuditFindingDto
+					{
+						InternalAuditPlanId = planId,
+						ChecklistQuestionId = input.Id,
+						Classification = 2 // Default to Non-Compliant
+					}
+				};
 			}
 
 			var output = new GetAuditFindingForEditOutput {AuditFinding = ObjectMapper.Map<CreateOrEditAuditFindingDto>(auditFinding)};
@@ -427,13 +441,13 @@ namespace GRC.InternalAudit
                             {
                                 // Found the question!
                                 foundQuestion = question;
-                                findingData = question.Finding;
+                                findingData = question.Finding; // May be null for old data with reportFinding=true but no finding
                                 break;
                             }
                         }
-                        if (findingData != null) break;
+                        if (foundQuestion != null) break; // ✅ Break when question found (not when finding found)
                     }
-                    if (findingData != null) break;
+                    if (foundQuestion != null) break; // ✅ Break when question found (not when finding found)
                 }
             }
             else if (checklist.Type == 2)
@@ -457,13 +471,13 @@ namespace GRC.InternalAudit
                             {
                                 // Found the question!
                                 foundQuestion = question;
-                                findingData = question.Finding;
+                                findingData = question.Finding; // May be null for old data with reportFinding=true but no finding
                                 break;
                             }
                         }
-                        if (findingData != null) break;
+                        if (foundQuestion != null) break; // ✅ Break when question found (not when finding found)
                     }
-                    if (findingData != null) break;
+                    if (foundQuestion != null) break; // ✅ Break when question found (not when finding found)
                 }
             }
             else

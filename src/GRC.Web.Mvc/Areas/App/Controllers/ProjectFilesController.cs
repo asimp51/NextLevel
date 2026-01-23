@@ -275,6 +275,37 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_CustomWorkflowBuilderModal", viewModel);
         }
 
+        /// <summary>
+        /// Download workflow summary PDF only
+        /// </summary>
+        [HttpGet]
+        public async Task<IActionResult> DownloadWorkflowSummary(int id)
+        {
+            var input = new GenerateWorkflowPdfInput
+            {
+                ProjectFileId = id,
+                PdfType = 1 // Summary only
+            };
+
+            var result = await _projectFilesAppService.GenerateWorkflowSummaryPdf(input);
+            return File(result.PdfBytes, result.ContentType, result.FileName);
+        }
+
+        /// <summary>
+        /// Download document with workflow summary appended
+        /// </summary>
+        [HttpGet]
+        public async Task<IActionResult> DownloadDocumentWithSummary(int id)
+        {
+            var input = new GenerateWorkflowPdfInput
+            {
+                ProjectFileId = id,
+                PdfType = 2 // Document with summary
+            };
+
+            var result = await _projectFilesAppService.GenerateWorkflowSummaryPdf(input);
+            return File(result.PdfBytes, result.ContentType, result.FileName);
+        }
 
 
     }

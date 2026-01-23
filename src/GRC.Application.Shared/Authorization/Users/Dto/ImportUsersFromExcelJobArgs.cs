@@ -58,7 +58,9 @@ namespace GRC.Authorization.Users.Dto
         public EditProjectFileDto Approval { get; set; }
         public CreateOrEditProjectFileWorkflowDto WorkFlowApproval { get; set; }
 
-
+        // Rejection notification properties
+        public string RejectionComment { get; set; }
+        public string RejectorName { get; set; }
     }
 
     public class RiskTypeSeedingJobArgs
@@ -82,6 +84,38 @@ namespace GRC.Authorization.Users.Dto
         public CommunicationDto CommunicationData { get; set; }
         public long ReceiverId { get; set; }
         public long SenderId { get; set; }
+    }
+
+    /// <summary>
+    /// Job arguments for user-related email notifications (activation, password reset, etc.)
+    /// </summary>
+    public class UserNotificationJobArgs
+    {
+        /// <summary>
+        /// Notification Type Constants
+        /// </summary>
+        public const int EmailActivation = 1;
+        public const int PasswordReset = 2;
+        public const int EmailChangeRequest = 3;
+
+        public int? TenantId { get; set; }
+        public long UserId { get; set; }
+        public int NotificationType { get; set; }
+
+        /// <summary>
+        /// The link to include in the email (activation link, reset link, etc.)
+        /// </summary>
+        public string Link { get; set; }
+
+        /// <summary>
+        /// Plain password to include in activation email (optional)
+        /// </summary>
+        public string PlainPassword { get; set; }
+
+        /// <summary>
+        /// New email address for email change requests
+        /// </summary>
+        public string NewEmailAddress { get; set; }
     }
 
 }

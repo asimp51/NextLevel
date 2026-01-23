@@ -3985,6 +3985,11 @@
 				<text name="CouldNotCompleteLoginOperation">تعذر إكمال عملية تسجيل الدخول.</text>
 				<text name="UnAuthorizedOperation">عملية غير مصرح بها</text>
 				<text name="YouAreNotAuthorizedToPerformThisOperation">أنت غير مصرح لك بتنفيذ هذه العملية.</text>
+				<text name="YouAreNotAuthorizedToReview">غير مصرح لك بمراجعة هذا المستند.</text>
+				<text name="YouAreNotAuthorizedToAcknowledge">غير مصرح لك بالتأكيد على هذا المستند.</text>
+				<text name="OnlyRejectedDocumentsCanBeResubmitted">يمكن إعادة تقديم المستندات المرفوضة فقط للموافقة.</text>
+				<text name="OnlyDocumentCreatorCanResubmit">يمكن لمنشئ المستند فقط إعادة التقديم للموافقة.</text>
+				<text name="NoWorkflowFoundForThisDocument">لم يتم العثور على سير عمل لهذا المستند.</text>
 				<text name="TargetUserNotFoundProbablyDeleted">تعذر العثور على المستخدم المستهدف. ربما تم حذفه.</text>
 				<text name="UserLockedOutMessage">تم قفل حساب المستخدم. يرجى المحاولة مرة أخرى لاحقًا.</text>
 				<text name="SendSecurityCode">إرسال رمز الأمان.</text>
@@ -4042,6 +4047,9 @@
 				<text name="ChooseAFolder">اختر مجلد</text>
 
 				<text name="Download">تنزيل</text>
+				<text name="DownloadPDF">تنزيل PDF</text>
+				<text name="WorkflowSummaryOnly">ملخص سير العمل فقط</text>
+				<text name="DocumentWithSummary">المستند مع الملخص</text>
 				<text name="Internal">داخلي</text>
 				<text name="External">خارجي</text>
 
@@ -6303,7 +6311,6 @@
 			<text name="GRC.DocumentControl.FormBuilder">منشئ النماذج</text>
 			<text name="FormBuilder">منشئ النماذج</text>
 			<text name="RiskTreatmentPlan">خطة معالجة المخاطر</text>
-			<text name="Accept">قبول</text>
 			<text name="TransferMitigateAvoid">نقل/تخفيف/تجنب</text>
 			<text name="GRC.DocumentManagement.FormBuilder">منشئ النماذج</text>
 			<text name="JsonData">بيانات JSON</text>
@@ -8861,6 +8868,10 @@
 		<text name="documentManagementNotification">المستند <b>"{0}"</b> في انتظار مراجعتك وموافقتك الآن. نظرًا لأن إدارة هذا المستند متأخرة بشكل كبير بمقدار {1} يومًا من تاريخ إنشاء "{2}"، يُرجى اتخاذ الإجراء الفوري للمضي قدمًا في هذه العملية.</text>
 		<text name="DocumentManagementTitle">إشعار إدارة المستندات</text>
 		<text name="DocumentDetails">لعرض تفاصيل إدارة المستندات، يُرجى تسجيل الدخول إلى تطبيق NEXT LEVEL من خلال الرابط التالي:</text>
+		<text name="FileNeedApprovalTitle">مطلوب موافقة على الملف</text>
+		<text name="FileNeedApprovalBody">الملف <b>"{0}"</b> يتطلب موافقتك. يرجى المراجعة واتخاذ الإجراء المناسب.</text>
+		<text name="RemovedFromApprovalTitle">تمت إزالتك من الموافقة</text>
+		<text name="RemovedFromApprovalBody">تمت إزالتك من سير عمل الموافقة للملف <b>"{0}"</b>.</text>
 	    <text name="Obsolete">غير صالح</text>
 		<text name="NextLevelisaskingyoutoapproveadocument">المستوى التالي يطلب منك الموافقة على مستند</text>
         <text name="NextLevelisaskingyoutoapproveaMOC"> المستوى التالي يطلب منك الموافقة على إدارة التغيير (MOC)</text>
@@ -9431,7 +9442,12 @@
 		<text name="PleaseWaitCompileData">يرجى الانتظار أثناء تجميع البيانات</text>
 		<text name="NoReportGenerated">لم يتم إنشاء أي تقرير</text>
 		<text name="ConfigureReportOptions">قم بتكوين خيارات التقرير أعلاه ثم انقر على "إنشاء التقرير"</text>
-		<text name="GeneratedOn">تم الإنشاء في:</text>
+		<text name="GeneratedOn">تم الإنشاء في</text>
+		<text name="FileAttached">ملف مرفق</text>
+		<text name="Confirmed">مؤكد</text>
+		<text name="Declined">مرفوض</text>
+		<text name="ReviewWorkflow">سير عمل المراجعة</text>
+		<text name="DocumentManagementSystem">نظام إدارة المستندات</text>
 		<text name="SavedReportTemplates">قوالب التقارير المحفوظة</text>
 		<text name="NoSavedTemplates">لا توجد قوالب محفوظة بعد. قم بتكوين التقرير وحفظه لإنشاء قالب.</text>
 		<text name="GenerateKPI">إنشاء مؤشرات الأداء الرئيسية</text>
@@ -9635,11 +9651,7 @@
 		<text name="AttachFiles">إرفاق ملفات</text>
 		<text name="AcceptEvidence">قبول الدليل</text>
 		<text name="RequestMoreInfo">طلب معلومات إضافية</text>
-		<text name="Accept">قبول</text>
 		<text name="RequestMore">طلب المزيد</text>
-		<text name="Send">إرسال</text>
-		<text name="You">أنت</text>
-		<text name="Auditee">الجهة المدققة</text>
 		<text name="ReplySentSuccessfully">تم إرسال الرد بنجاح</text>
 		<text name="ErrorSendingReply">خطأ في إرسال الرد</text>
 		<text name="AcceptEvidenceConfirmMessage">هل أنت متأكد من قبول هذا الدليل؟ سيتم تحديد السؤال كمتوافق.</text>
