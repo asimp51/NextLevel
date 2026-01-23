@@ -122,7 +122,7 @@ namespace GRC.ObjectiveManagement.Dtos
         public List<TaskStatusReportDto> TasksWithCount { get; set; } = new List<TaskStatusReportDto>();
         public List<LinkedObjectDocumentVault> LinkedObjectDocumentVaults { get; set; } = new List<LinkedObjectDocumentVault>();
         public virtual List<ObjectiveDto> MindMap { get; set; } = new List<ObjectiveDto>();
-
+        public string KeyDevProgress { get; set; }
 
     }
 }

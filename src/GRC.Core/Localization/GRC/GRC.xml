@@ -1,6 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="GRC.Inpection.Inspection">Inspection</text>
+  <texts>
+    <text name="GRC.Inpection.Inspection">Inspection</text>
     <text name="ChecklistId">Checklist id</text>
     <text name="ExternalUser">External user</text>
     <text name="InternalUser">Internal user</text>

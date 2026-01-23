@@ -9,6 +9,7 @@ using Abp.Linq;
 using Abp.Linq.Extensions;
 using Abp.Organizations;
 using Abp.Timing;
+using DocumentFormat.OpenXml.Office2010.ExcelAc;
 using DocumentFormat.OpenXml.Spreadsheet;
 using GRC.Authorization;
 using GRC.Authorization.Users;
@@ -2320,7 +2321,8 @@ namespace GRC.ObjectiveManagement
                 TblMember = string.Join(", ", teamMembers),
                 LogoTenantId = AbpSession.TenantId ?? 0,
                 LogoUserId = AbpSession.UserId ?? 0,
-                ObjectivePeriod = objectiveWithDetails.Objective.ObjectivePeriod
+                ObjectivePeriod = objectiveWithDetails.Objective.ObjectivePeriod,
+                IsQuarterly = objectiveWithDetails.Objective.IsQuarterly
 
             };
         }
@@ -2386,7 +2388,7 @@ namespace GRC.ObjectiveManagement
 
         private async Task<List<ObjectiveDto>> GetKeyResults1(int parentId)
             {
-                return await (from kr in _objectiveRepository.GetAll()
+            var list = await (from kr in _objectiveRepository.GetAll()
                               join ou in _lookup_organizationUnitRepository.GetAll() on kr.OrganizationUnitId equals ou.Id into ouJoin
                               from ou in ouJoin.DefaultIfEmpty()
                               join ol in _lookup_objectiveLevelRepository.GetAll() on kr.ObjectiveLevelId equals ol.Id into olJoin
@@ -2410,7 +2412,8 @@ namespace GRC.ObjectiveManagement
                                       StartValue = kr.StartValue,
                                       TargetValue = kr.TargetValue,
                                       Progress = kr.Progress,
-                                      ResultType = kr.ResultType,
+                                      IsQuarterly= kr.IsQuarterly,
+                                  ResultType = kr.ResultType,
                                       Status = kr.Status,
                                       DueDate = kr.DueDate,
                                       StartDate = kr.StartDate,
@@ -2423,8 +2426,43 @@ namespace GRC.ObjectiveManagement
                                   ObjectiveLevelLevelName = ol != null ? ol.LevelName : null,
                                   TblTeamTeamName = t != null ? t.TeamName : null,
                                   UserName3 = u != null ? u.FullName : null,
+                                  
+
+
                               }).ToListAsync();
+            foreach (var item in list)
+            {
+                int progress = Math.Clamp((int)item.Progress, 0, 100);
+
+                string color =
+                    progress < 40 ? "#dc3545" :
+                    progress < 70 ? "#ffc107" :
+                    "#28a745";
+
+                item.KeyDevProgress = $@"
+<table width='100%' cellpadding='0' cellspacing='0' style='font-family:Calibri;'>
+    <tr>
+        <td style='background-color:#e6e6e6;
+                   height:8px;
+                   border-radius:4px;
+                   overflow:hidden;'>
+
+            <table width='{progress}%' cellpadding='0' cellspacing='0'>
+                <tr>
+                    <td style='height:8px;background-color:#5d34d6;'></td>
+                </tr>
+            </table>
+
+        </td>
+
+    </tr>
+</table>";
             }
+
+            return list;
+        }
+
+            
 
             private async Task<List<TaskStatusReportDto>> GetTasksForObjective1(int objectiveId)
             {
