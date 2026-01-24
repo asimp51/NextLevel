@@ -672,9 +672,8 @@ namespace GRC.InternalAudit
             {
                 try
                 {
-                    // JSON-based approach: Parse checklist data and build report data
-                    dynamic checklistData = Newtonsoft.Json.JsonConvert.DeserializeObject(planChecklist.JsonData);
-                    data2 = await BuildAuditReportDataFromJson(checklistData, auditPlanId, type);
+                    // JSON-based approach: Build report data from JSON using strongly-typed DTOs
+                    data2 = await BuildAuditReportDataFromJson(planChecklist.JsonData, auditPlanId, type);
                     useJsonData = true;
                 }
                 catch
@@ -1889,54 +1888,40 @@ namespace GRC.InternalAudit
         }
 
         /// <summary>
-        /// Build audit report data from JSON checklist (same structure as stored procedures return)
+        /// Build audit report data from JSON checklist using strongly-typed DTOs
         /// </summary>
-        private async Task<List<dynamic>> BuildAuditReportDataFromJson(dynamic checklistData, int auditPlanId, int type)
+        private async Task<List<dynamic>> BuildAuditReportDataFromJson(string jsonData, int auditPlanId, int type)
         {
             var reportData = new List<dynamic>();
 
             try
             {
-                // Type 1 = Clause-based, Type 2 = Process-based
                 if (type == 1) // Clause-based
                 {
-                    // Parse main clauses and sub-clauses
-                    var mainClauses = checklistData.mainClauses ?? checklistData.clauses;
-                    if (mainClauses == null) return reportData;
+                    var masters = Newtonsoft.Json.JsonConvert.DeserializeObject<List<MastersDto>>(jsonData);
+                    if (masters == null) return reportData;
 
-                    foreach (var mainClause in mainClauses)
+                    foreach (var master in masters)
                     {
-                        string mainClauseName = mainClause.mainClause?.ToString() ?? mainClause.clause?.ToString() ?? "";
-                        int mainClauseId = Convert.ToInt32(mainClause.id ?? mainClause.mainClauseId ?? 0);
-
-                        foreach (var subClause in mainClause.subClauses)
+                        foreach (var clause in master.Clauses ?? new List<ClausesDto>())
                         {
-                            string subClauseName = subClause.subClause?.ToString() ?? subClause.subClauseName?.ToString() ?? "";
-                            int subClauseId = Convert.ToInt32(subClause.id ?? subClause.subClauseId ?? 0);
-
-                            foreach (var question in subClause.questions)
+                            foreach (var question in clause.Questions ?? new List<QuesDto>())
                             {
-                                // Only include selected questions
-                                if (question.isClauseSelected == true)
+                                // Include question if it has been answered (findingId exists)
+                                if (question.FindingId != null)
                                 {
-                                    string questionText = question.question?.ToString() ?? "";
-                                    string questionGuid = question.guid?.ToString() ?? question.id?.ToString() ?? "";
-                                    int? findingId = question.findingId != null ? Convert.ToInt32(question.findingId) : (int?)null;
-                                    int creatorUserId = question.creatorUserId != null ? Convert.ToInt32(question.creatorUserId) : 0;
-                                    int? auditFindingIdValue = question.auditFindingId != null ? Convert.ToInt32(question.auditFindingId) : (int?)null;
-
                                     reportData.Add(new
                                     {
-                                        Name = mainClauseName,
-                                        Id = mainClauseId,
-                                        SubName = subClauseName,
-                                        SubId = subClauseId,
-                                        Question = questionText,
-                                        Description = questionText,
-                                        QuestionId = questionGuid,
-                                        QCreator = creatorUserId,
-                                        auditfindingId = auditFindingIdValue,
-                                        finding = findingId,
+                                        Name = master.MasterName ?? "",
+                                        Id = master.MasterId,
+                                        SubName = clause.ClauseName ?? "",
+                                        SubId = clause.ClauseId,
+                                        Question = question.Question ?? "",
+                                        Description = question.Description ?? question.Question ?? "",
+                                        QuestionId = question.QuestionGuid ?? question.QId.ToString(),
+                                        QCreator = question.CreatedBy ?? 0,
+                                        auditfindingId = (int?)null,
+                                        finding = question.FindingId,
                                         Count = 1
                                     });
                                 }
@@ -1946,49 +1931,41 @@ namespace GRC.InternalAudit
                 }
                 else // Type 2 = Process-based
                 {
-                    var departments = checklistData.departments ?? checklistData.processes;
+                    var departments = Newtonsoft.Json.JsonConvert.DeserializeObject<List<DepartmentDto>>(jsonData);
                     if (departments == null) return reportData;
 
-                    foreach (var dept in departments)
+                    foreach (var department in departments)
                     {
-                        string deptName = dept.departmentName?.ToString() ?? dept.name?.ToString() ?? "";
-                        int deptId = Convert.ToInt32(dept.departmentId ?? dept.id ?? 0);
-
-                        foreach (var process in dept.processes)
+                        foreach (var process in department.Processes ?? new List<ProcessDto>())
                         {
-                            string processName = process.processName?.ToString() ?? process.name?.ToString() ?? "";
-                            int processId = Convert.ToInt32(process.processId ?? process.id ?? 0);
-
-                            foreach (var question in process.questions)
+                            foreach (var question in process.Questions ?? new List<QuesDto>())
                             {
-                                string questionText = question.question?.ToString() ?? "";
-                                string questionGuid = question.guid?.ToString() ?? question.id?.ToString() ?? "";
-                                int? findingId = question.findingId != null ? Convert.ToInt32(question.findingId) : (int?)null;
-                                int creatorUserId = question.creatorUserId != null ? Convert.ToInt32(question.creatorUserId) : 0;
-                                int? auditFindingIdValue = question.auditFindingId != null ? Convert.ToInt32(question.auditFindingId) : (int?)null;
-
-                                reportData.Add(new
+                                // Include question if it has been answered (findingId exists)
+                                if (question.FindingId != null)
                                 {
-                                    Name = deptName,
-                                    Id = deptId,
-                                    SubName = processName,
-                                    SubId = processId,
-                                    Question = questionText,
-                                    Description = questionText,
-                                    QuestionId = questionGuid,
-                                    QCreator = creatorUserId,
-                                    auditfindingId = auditFindingIdValue,
-                                    finding = findingId,
-                                    Count = 1
-                                });
+                                    reportData.Add(new
+                                    {
+                                        Name = department.DepartmentName ?? "",
+                                        Id = department.DepartmentId,
+                                        SubName = process.ProcessName ?? "",
+                                        SubId = process.ProcessId,
+                                        Question = question.Question ?? "",
+                                        Description = question.Description ?? question.Question ?? "",
+                                        QuestionId = question.QuestionGuid ?? question.QId.ToString(),
+                                        QCreator = question.CreatedBy ?? 0,
+                                        auditfindingId = (int?)null,
+                                        finding = question.FindingId,
+                                        Count = 1
+                                    });
+                                }
                             }
                         }
                     }
                 }
             }
-            catch
+            catch (Exception ex)
             {
-                // Return empty list if JSON parsing fails
+                Logger.Error("Failed to build audit report data from JSON", ex);
                 return new List<dynamic>();
             }
 
@@ -2007,6 +1984,14 @@ namespace GRC.InternalAudit
                 // Get lookup data for mapping
                 var allAuditCriteria = await _ltAuditCriteriaRepository.GetAllListAsync();
                 var auditCriteriaDict = allAuditCriteria.ToDictionary(x => x.Id);
+
+                // Get OrganizationUnit lookup for display names
+                var allOrgUnits = await _organizationUnitRepository.GetAllListAsync();
+                var orgUnitDict = allOrgUnits.ToDictionary(x => x.Id);
+
+                // Get OrganizationProcess lookup for process names
+                var allOrgProcesses = await _lookup_organizationProcessRepository.GetAllListAsync();
+                var orgProcessDict = allOrgProcesses.ToDictionary(x => x.Id);
 
                 if (type == 1) // Clause-based
                 {
@@ -2076,6 +2061,20 @@ namespace GRC.InternalAudit
                                             }));
                                         }
 
+                                        // Lookup OrganizationUnit display name
+                                        string orgUnitDisplayName = "";
+                                        if (findingData.OrganizationUnitId.HasValue && orgUnitDict.ContainsKey(findingData.OrganizationUnitId.Value))
+                                        {
+                                            orgUnitDisplayName = orgUnitDict[findingData.OrganizationUnitId.Value].DisplayName ?? "";
+                                        }
+
+                                        // Lookup OrganizationProcess name
+                                        string orgProcessName = "";
+                                        if (findingData.OrganizationProcessId.HasValue && orgProcessDict.ContainsKey(findingData.OrganizationProcessId.Value))
+                                        {
+                                            orgProcessName = orgProcessDict[findingData.OrganizationProcessId.Value].OrganizationProcessName ?? "";
+                                        }
+
                                         findingsList.Add(new GetAuditFindingForViewDto
                                         {
                                             AuditFinding = new AuditFindingDto
@@ -2090,10 +2089,12 @@ namespace GRC.InternalAudit
                                                 InternalAuditPlanId = auditPlanId,
                                                 ChecklistQuestionId = question.QId,
                                                 OrganizationUnitId = findingData.OrganizationUnitId ?? 0,
+                                                OrganizationProcessId = findingData.OrganizationProcessId ?? 0,
                                                 Id = 0 // JSON-based doesn't use database ID
                                             },
                                             ChecklistQuestionQuestion = question.Question,
-                                            OrganizationUnitDisplayName = "",
+                                            OrganizationUnitDisplayName = orgUnitDisplayName,
+                                            OrganizationProcessOrganizationProcessName = orgProcessName,
                                             AuditCriteriaName = findingData.Standard.HasValue && auditCriteriaDict.ContainsKey(findingData.Standard.Value)
                                                 ? auditCriteriaDict[findingData.Standard.Value].AuditCriteriaName
                                                 : "",
@@ -2175,6 +2176,30 @@ namespace GRC.InternalAudit
                                             }));
                                         }
 
+                                        // Lookup OrganizationUnit display name - use finding data if available, otherwise use department
+                                        string orgUnitDisplayName = department.DepartmentName ?? "";
+                                        long orgUnitId = department.DepartmentId;
+                                        if (findingData.OrganizationUnitId.HasValue)
+                                        {
+                                            orgUnitId = findingData.OrganizationUnitId.Value;
+                                            if (orgUnitDict.ContainsKey(findingData.OrganizationUnitId.Value))
+                                            {
+                                                orgUnitDisplayName = orgUnitDict[findingData.OrganizationUnitId.Value].DisplayName ?? "";
+                                            }
+                                        }
+
+                                        // Lookup OrganizationProcess name - use finding data if available, otherwise use process
+                                        string orgProcessName = process.ProcessName ?? "";
+                                        int orgProcessId = process.ProcessId;
+                                        if (findingData.OrganizationProcessId.HasValue)
+                                        {
+                                            orgProcessId = findingData.OrganizationProcessId.Value;
+                                            if (orgProcessDict.ContainsKey(findingData.OrganizationProcessId.Value))
+                                            {
+                                                orgProcessName = orgProcessDict[findingData.OrganizationProcessId.Value].OrganizationProcessName ?? "";
+                                            }
+                                        }
+
                                         findingsList.Add(new GetAuditFindingForViewDto
                                         {
                                             AuditFinding = new AuditFindingDto
@@ -2188,13 +2213,13 @@ namespace GRC.InternalAudit
                                                 Classification = findingData.Classification ?? 2,
                                                 InternalAuditPlanId = auditPlanId,
                                                 ChecklistQuestionId = question.QId,
-                                                OrganizationProcessId = process.ProcessId,
-                                                OrganizationUnitId = department.DepartmentId,
+                                                OrganizationProcessId = orgProcessId,
+                                                OrganizationUnitId = orgUnitId,
                                                 Id = 0
                                             },
                                             ChecklistQuestionQuestion = question.Question,
-                                            OrganizationProcessOrganizationProcessName = process.ProcessName,
-                                            OrganizationUnitDisplayName = department.DepartmentName,
+                                            OrganizationProcessOrganizationProcessName = orgProcessName,
+                                            OrganizationUnitDisplayName = orgUnitDisplayName,
                                             AuditCriteriaName = findingData.Standard.HasValue && auditCriteriaDict.ContainsKey(findingData.Standard.Value)
                                                 ? auditCriteriaDict[findingData.Standard.Value].AuditCriteriaName
                                                 : "",

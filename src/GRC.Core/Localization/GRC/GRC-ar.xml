@@ -849,6 +849,11 @@
 		<text name="ReminderDateRange">نطاق تاريخ التذكير</text>
 		<text name="NoRemindersFound">لم يتم العثور على تذكيرات</text>
 		<text name="ReminderDeleteWarningMessage">هل أنت متأكد أنك تريد حذف هذا التذكير؟</text>
+		<text name="SendTo">إرسال إلى</text>
+		<text name="Individual">فردي</text>
+		<text name="ExternalEmail">البريد الإلكتروني الخارجي</text>
+		<text name="EnterEmailForExternalRecipient">أدخل البريد الإلكتروني للمستلم الخارجي</text>
+		<text name="ReminderNotification">تذكير: {0}</text>
 		<text name="ActivityHistory">سجل النشاط</text>
 		<text name="DocumentCreated">تم إنشاء المستند</text>
 		<text name="DocumentUpdated">تم تحديث المستند</text>
@@ -4059,6 +4064,7 @@
 				<text name="Usersinthisapprovalworkflow">المستخدمون في سير العمل هذا للموافقة</text>
 
 				<text name="Resolution">القرار</text>
+				<text name="MessageToApprovers">رسالة إلى الموافقين</text>
 				<text name="YourDecision">قرارك</text>
 				<text name="ResolutionResult">نتيجة القرار</text>
 				<text name="Parallel">متوازي</text>

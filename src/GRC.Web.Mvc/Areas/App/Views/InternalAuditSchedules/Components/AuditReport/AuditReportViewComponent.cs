@@ -291,6 +291,10 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
             var checklist = await _internalAuditPlanChecklistRepository.FirstOrDefaultAsync(c => c.InternalAuditPlanId == auditPlanId && c.Type == Type);
             bool isJsonBased = checklist != null && !string.IsNullOrWhiteSpace(checklist.JsonData);
 
+            // Pass checklist ID and isJsonBased flag to the view
+            ViewBag.InternalAuditChecklistId = checklist?.Id;
+            ViewBag.IsJsonBased = isJsonBased;
+
             if (isJsonBased)
             {
                 // JSON-based report generation - findings come from JSON, not database

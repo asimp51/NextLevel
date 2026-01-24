@@ -28,8 +28,13 @@ namespace GRC.WorkManagement
 
 		
 		Task<List<ProjectFileWorkflowUserLookupTableDto>> GetAllUserForTableDropdown();
-		
+
 		Task<List<ProjectFileWorkflowProjectFileLookupTableDto>> GetAllProjectFileForTableDropdown();
-		
+
+		/// <summary>
+		/// Get workflow attachment for download (from Azure Blob Storage)
+		/// </summary>
+		Task<ProjectFileWorkflowDto> GetWorkflowAttachment(int workflowId);
+
     }
 }

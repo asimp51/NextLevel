@@ -162,27 +162,27 @@
                                                       <td>
                                                           @if (itm.ResolutionStatus == 1)
                                                         {
-                                                        <span class="label kt-badge kt-badge--warning kt-badge--inline">Pending</span>
+                                                        <span class="label badge1 badge-warning">Pending</span>
                                                         }
                                             else if (itm.ResolutionStatus == 2 && itm.CurrentFile == true && (itm.DueDate != null && itm.DueDate <= DateTime.Now))
                                             {
-                                                        <span class="label kt-badge kt-badge--success kt-badge--inline">Current</span>
+                                                        <span class="label badge1 badge-success">Current</span>
                                                         }
                                                         else if (itm.ResolutionStatus == 2)
                                                         {
-                                                        <span class="label kt-badge kt-badge--success kt-badge--inline">Approved</span>
+                                                        <span class="label badge1 badge-success">Approved</span>
                                                         }
                                                         else if (itm.ResolutionStatus == 3)
                                                         {
-                                                        <span class="label kt-badge kt-badge--danger kt-badge--inline">Rejected</span>
+                                                        <span class="label badge1 badge-danger">Rejected</span>
                                                         }
                                                          else if (itm.ResolutionStatus == 4)
                                                         {
-                                                        <span class="label kt-badge kt-badge--Secondary kt-badge--inline">Draft</span>
+                                                        <span class="label badge1 badge-secondary">Draft</span>
                                                         }
                                                          else if (itm.ResolutionStatus == 5)
                                                         {
-                                                        <span class="label kt-badge kt-badge--dark kt-badge--inline">Obsolete</span>
+                                                        <span class="label badge1 badge-dark">Obsolete</span>
                                                         }
                                                     </td>
                                                     <!--end::Name=-->
@@ -216,6 +216,18 @@
                                 </table>
                             </div>
                         </div>
+                        @* Workflow Section *@
+                        @if (Model.ProjectFile.IsApproval && Model.ProjectFile.ProjectFileWorkflows != null && Model.ProjectFile.ProjectFileWorkflows.Count > 0)
+                        {
+                            <div class="card mb-g">
+                                <div class="card-body pb-0 px-4">
+                                    <h3>@L("ApprovalWorkflow")</h3>
+                                    <div id="workflowSectionRestore">
+                                        @await Component.InvokeAsync("Workflow", new { id = Model.ProjectFile.Id })
+                                    </div>
+                                </div>
+                            </div>
+                        }
                         <script>
 
                             table = document.querySelector('#FileHistoryVersion');
@@ -411,27 +423,27 @@
                                                       <td>
                                                           @if (itm.ResolutionStatus == 1)
                                                         {
-                                                        <span class="label kt-badge kt-badge--warning kt-badge--inline">Pending</span>
+                                                        <span class="label badge1 badge-warning">Pending</span>
                                                         }
                                                          else if (itm.ResolutionStatus == 2 && itm.CurrentFile==true && (itm.DueDate != null && itm.DueDate >= DateTime.Now))
                                                         {
-                                                        <span class="label kt-badge kt-badge--success kt-badge--inline">Current</span>
+                                                        <span class="label badge1 badge-success">Current</span>
                                                         }
                                                         else if (itm.ResolutionStatus == 2)
                                                         {
-                                                        <span class="label kt-badge kt-badge--success kt-badge--inline">Approved</span>
+                                                        <span class="label badge1 badge-success">Approved</span>
                                                         }
                                                         else if (itm.ResolutionStatus == 3)
                                                         {
-                                                        <span class="label kt-badge kt-badge--danger kt-badge--inline">Rejected</span>
+                                                        <span class="label badge1 badge-danger">Rejected</span>
                                                         }
                                                           else if (itm.ResolutionStatus == 4)
                                                         {
-                                                        <span class="label kt-badge kt-badge--Secondary kt-badge--inline">Draft</span>
+                                                        <span class="label badge1 badge-secondary">Draft</span>
                                                         }
                                                          else if (itm.ResolutionStatus == 5)
                                                         {
-                                                        <span class="label kt-badge kt-badge--dark kt-badge--inline">Obsolete</span>
+                                                        <span class="label badge1 badge-dark">Obsolete</span>
                                                         }
                                                     </td>
                                                     <!--end::Name=-->
@@ -465,6 +477,18 @@
                                 </table>
                             </div>
                         </div>
+                        @* Workflow Section *@
+                        @if (Model.ProjectFile.IsApproval && Model.ProjectFile.ProjectFileWorkflows != null && Model.ProjectFile.ProjectFileWorkflows.Count > 0)
+                        {
+                            <div class="card mb-g">
+                                <div class="card-body pb-0 px-4">
+                                    <h3>@L("ApprovalWorkflow")</h3>
+                                    <div id="workflowSectionRestore">
+                                        @await Component.InvokeAsync("Workflow", new { id = Model.ProjectFile.Id })
+                                    </div>
+                                </div>
+                            </div>
+                        }
                         <script>
 
                             table = document.querySelector('#FileHistoryVersion');
@@ -530,7 +554,7 @@
                         @L("LockFile")
                     </button>*@
 @*                        @if(Model.ProjectFile.ParentId==null && (Model.ProjectFiles.Count==0 || (Model.ProjectFiles.All(c=>c.ResolutionStatus==3) && Model.ProjectFiles.All(c=>c.ProjectFileWorkflows.All(l=>l.Status!=null))) ) && Model.ProjectFile.ProjectFileWorkflows.Count > 0 && Model.ProjectFile.ProjectFileWorkflows.Where(c=>c.Status == null).Count() ==0 && Model.ProjectFile.IsApproval==true)
-*@             
+*@
  @if (Model.ProjectFile.CurrentFile == true 
                         && Model.MOC != null && Model.MOC.IsApproved == 2)
                         {                        if(Model.ProjectFile.ResolutionStatus == 3)

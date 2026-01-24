@@ -22,8 +22,9 @@ namespace GRC.WorkManagement.Dtos
 		public string ContentType { get; set; }
 
 		public string FileExtension { get; set; }
+        public string FileName { get; set; }
 
-		public string FileName { get; set; }
+        public string FilePath { get; set; }
 
 		public long? FileSize { get; set; }
 		public bool ActivateFlow { get; set; }

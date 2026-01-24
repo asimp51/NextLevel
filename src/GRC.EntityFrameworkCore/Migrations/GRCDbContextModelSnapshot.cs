@@ -4530,11 +4530,16 @@ namespace GRC.Migrations
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 
+                    b.Property<long?>("UserId")
+                        .HasColumnType("bigint");
+
                     b.HasKey("Id");
 
                     b.HasIndex("TblTeamId");
 
                     b.HasIndex("TenantId");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("ApplicationReminders");
                 });
@@ -20569,6 +20574,10 @@ namespace GRC.Migrations
                     b.HasOne("GRC.LookUps.TblTeam", "TblTeamFk")
                         .WithMany()
                         .HasForeignKey("TblTeamId");
+
+                    b.HasOne("GRC.Authorization.Users.User", "UserFk")
+                        .WithMany()
+                        .HasForeignKey("UserId");
                 });
 
             modelBuilder.Entity("GRC.Common.Dashboard", b =>

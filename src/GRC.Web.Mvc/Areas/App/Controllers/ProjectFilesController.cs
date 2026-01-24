@@ -24,12 +24,14 @@ namespace GRC.Web.Areas.App.Controllers
     public class ProjectFilesController : GRCControllerBase
     {
         private readonly IProjectFilesAppService _projectFilesAppService;
+        private readonly IProjectFileWorkflowsAppService _projectFileWorkflowsAppService;
         private readonly IDocumentManagementsAppService _documentManagementsAppService;
         private readonly IHostEnvironment _env;
         private readonly TenantManager _tenantManager;
-        public ProjectFilesController(TenantManager tenantManager,IHostEnvironment env,IDocumentManagementsAppService documentManagementsAppService,IProjectFilesAppService projectFilesAppService)
+        public ProjectFilesController(TenantManager tenantManager,IHostEnvironment env,IDocumentManagementsAppService documentManagementsAppService,IProjectFilesAppService projectFilesAppService, IProjectFileWorkflowsAppService projectFileWorkflowsAppService)
         {
             _projectFilesAppService = projectFilesAppService;
+            _projectFileWorkflowsAppService = projectFileWorkflowsAppService;
             _documentManagementsAppService = documentManagementsAppService;
             _env = env;
             _tenantManager = tenantManager;
@@ -154,6 +156,20 @@ namespace GRC.Web.Areas.App.Controllers
 
             return File(getProjectFileForEditOutput.ProjectFile.Bytes, getProjectFileForEditOutput.ProjectFile.ContentType, getProjectFileForEditOutput.ProjectFile.FileName+ getProjectFileForEditOutput.ProjectFile.FileExtension);
         }
+
+        /// <summary>
+        /// Download workflow attachment file from Azure Blob Storage
+        /// </summary>
+        public async Task<IActionResult> DownloadWorkflowAttachment(int id)
+        {
+            var workflowAttachment = await _projectFileWorkflowsAppService.GetWorkflowAttachment(id);
+            if (workflowAttachment == null || workflowAttachment.Bytes == null)
+            {
+                return NotFound();
+            }
+            return File(workflowAttachment.Bytes, workflowAttachment.ContentType ?? "application/octet-stream", workflowAttachment.FileName + workflowAttachment.FileExtension);
+        }
+
         public async Task<PartialViewResult> ViewProjectFileModal(int id)
         {
           

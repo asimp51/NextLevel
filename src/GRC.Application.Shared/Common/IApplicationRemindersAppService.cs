@@ -4,6 +4,7 @@ using Abp.Application.Services;
 using Abp.Application.Services.Dto;
 using GRC.Common.Dtos;
 using GRC.Dto;
+using GRC.MRM.Dtos;
 using System.Collections.Generic;
 
 
@@ -27,6 +28,8 @@ namespace GRC.Common
 		Task<List<ApplicationReminderTblTeamLookupTableDto>> GetAllTblTeamForTableDropdown();
 
 		Task<List<ApplicationReminderDto>> GetRemindersByRecordId(int recordId, int moduleId);
+
+		Task<IEnumerable<Employee>> UserListWithDepartment();
 
     }
 }

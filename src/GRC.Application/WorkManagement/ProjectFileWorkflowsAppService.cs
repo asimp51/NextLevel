@@ -21,12 +21,14 @@ using GRC.WorkManagement;
 using GRC.WorkManagement.Dtos;
 using GRC.WorkManagement.ProjectFileWorkFlowNotification;
 using GRC.WorkManagement.Exporting;
+using GRC.FileStorage;
 using Ical.Net.CalendarComponents;
 using Microsoft.EntityFrameworkCore;
 using Org.BouncyCastle.Asn1.Pkcs;
 using PayPalCheckoutSdk.Orders;
 using System;
-					using System.Collections.Generic;
+using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Linq.Dynamic.Core;
 using System.Net.Mail;
@@ -49,8 +51,9 @@ namespace GRC.WorkManagement
         private readonly IRepository<ManagementOfChange> _managementOfChangeRepository;
         private readonly ITodolistsAppService _todolistsAppService;
         protected readonly IBackgroundJobManager BackgroundJobManager;
+        private readonly IBlobMethods _blobMethods;
 
-        public ProjectFileWorkflowsAppService(IBackgroundJobManager backgroundJobManager,ITodolistsAppService todolistsAppService,IRepository<ManagementOfChange> managementOfChangeRepository,IOnlineClientManager<ChatChannel> onlineClientManager,IChatCommunicator chatCommunicator,UserManager userManager, IAppNotifier appNotifier, IUserEmailer userEmailer, IEmailSender emailSender, IRepository<ProjectFileWorkflow> projectFileWorkflowRepository, IProjectFileWorkflowsExcelExporter projectFileWorkflowsExcelExporter , IRepository<User, long> lookup_userRepository, IRepository<ProjectFile, int> lookup_projectFileRepository) 
+        public ProjectFileWorkflowsAppService(IBackgroundJobManager backgroundJobManager,ITodolistsAppService todolistsAppService,IRepository<ManagementOfChange> managementOfChangeRepository,IOnlineClientManager<ChatChannel> onlineClientManager,IChatCommunicator chatCommunicator,UserManager userManager, IAppNotifier appNotifier, IUserEmailer userEmailer, IEmailSender emailSender, IRepository<ProjectFileWorkflow> projectFileWorkflowRepository, IProjectFileWorkflowsExcelExporter projectFileWorkflowsExcelExporter , IRepository<User, long> lookup_userRepository, IRepository<ProjectFile, int> lookup_projectFileRepository, IBlobMethods blobMethods)
 		  {
             BackgroundJobManager = backgroundJobManager;
             _projectFileWorkflowRepository = projectFileWorkflowRepository;
@@ -65,6 +68,7 @@ namespace GRC.WorkManagement
 			_onlineClientManager = onlineClientManager;
 			_managementOfChangeRepository = managementOfChangeRepository;
 			_todolistsAppService = todolistsAppService;
+            _blobMethods = blobMethods;
         }
 
 		 public async Task<PagedResultDto<GetProjectFileWorkflowForViewDto>> GetAll(GetAllProjectFileWorkflowsInput input)
@@ -213,8 +217,20 @@ namespace GRC.WorkManagement
                     await _managementOfChangeRepository.UpdateAsync(moc);
 
                 }
-    
+
                 var projectFileWorkflow = await _projectFileWorkflowRepository.FirstOrDefaultAsync((int)input.Id);
+
+                // Upload attachment to Azure Blob Storage if present
+                if (input.Bytes != null && input.Bytes.Length > 0)
+                {
+                    var blobUri = await UploadWorkflowAttachmentToAzure(input);
+                    if (!string.IsNullOrEmpty(blobUri))
+                    {
+                        input.Bytes = null; // Clear bytes to avoid storing in DB
+                        projectFileWorkflow.FilePath = blobUri;
+                    }
+                }
+
                 ObjectMapper.Map(input, projectFileWorkflow);
                 await CurrentUnitOfWork.SaveChangesAsync();
 
@@ -226,6 +242,18 @@ namespace GRC.WorkManagement
 				projectFile.ResolutionStatus = 1;
 				await _lookup_projectFileRepository.UpdateAsync(projectFile);
                 var projectFileWorkflow = await _projectFileWorkflowRepository.FirstOrDefaultAsync((int)input.Id);
+
+                // Upload attachment to Azure Blob Storage if present
+                if (input.Bytes != null && input.Bytes.Length > 0)
+                {
+                    var blobUri = await UploadWorkflowAttachmentToAzure(input);
+                    if (!string.IsNullOrEmpty(blobUri))
+                    {
+                        input.Bytes = null; // Clear bytes to avoid storing in DB
+                        projectFileWorkflow.FilePath = blobUri;
+                    }
+                }
+
                 ObjectMapper.Map(input, projectFileWorkflow);
                 await CurrentUnitOfWork.SaveChangesAsync();
 				var userdata = projectFile.ProjectFileWorkflows.Where(c => c.Status == null).FirstOrDefault();
@@ -341,6 +369,18 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
 			else if (projectFile.FlowType == 1 && input.Status == 1)
 			{
 				var projectFileWorkflow = await _projectFileWorkflowRepository.FirstOrDefaultAsync((int)input.Id);
+
+                // Upload attachment to Azure Blob Storage if present
+                if (input.Bytes != null && input.Bytes.Length > 0)
+                {
+                    var blobUri = await UploadWorkflowAttachmentToAzure(input);
+                    if (!string.IsNullOrEmpty(blobUri))
+                    {
+                        input.Bytes = null; // Clear bytes to avoid storing in DB
+                        projectFileWorkflow.FilePath = blobUri;
+                    }
+                }
+
 				ObjectMapper.Map(input, projectFileWorkflow);
 				await CurrentUnitOfWork.SaveChangesAsync();
 				if (projectFile.FlowType == 1 && projectFile.ProjectFileWorkflows.Any(c => c.Status != null) && projectFile.ProjectFileWorkflows.All(c => c.Status == 1))
@@ -597,6 +637,70 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
 						DisplayName = projectFile == null || projectFile.FileName == null ? "" : projectFile.FileName.ToString()
 					}).ToListAsync();
 			}
-							
+
+		/// <summary>
+		/// Upload workflow attachment to Azure Blob Storage
+		/// </summary>
+		private async Task<string> UploadWorkflowAttachmentToAzure(CreateOrEditProjectFileWorkflowDto input)
+		{
+			if (input.Bytes == null || input.Bytes.Length == 0)
+				return null;
+
+			try
+			{
+				var container = await _blobMethods.SetUpContainer();
+				var fileName = $"workflow-attachments/{input.ProjectFileId}/{Guid.NewGuid()}{Path.GetExtension(input.FileName)}";
+				var blob = await _blobMethods.UploadFromByteArray(input.Bytes, fileName, input.ContentType ?? "application/octet-stream");
+				return blob.Uri.AbsoluteUri;
+			}
+			catch (Exception ex)
+			{
+				Logger.Error("Error uploading workflow attachment to Azure", ex);
+				return null;
+			}
+		}
+
+		/// <summary>
+		/// Get workflow attachment for download
+		/// </summary>
+		public async Task<ProjectFileWorkflowDto> GetWorkflowAttachment(int workflowId)
+		{
+			var workflow = await _projectFileWorkflowRepository.FirstOrDefaultAsync(workflowId);
+			if (workflow == null)
+				return null;
+
+			var dto = new ProjectFileWorkflowDto
+			{
+				Id = workflow.Id,
+				FileName = workflow.FileName,
+				FileExtension = workflow.FileExtension,
+				ContentType = workflow.ContentType,
+				FilePath = workflow.FilePath
+			};
+
+			// If file is stored in Azure (has FilePath), download from Azure
+			if (!string.IsNullOrEmpty(workflow.FilePath))
+			{
+				try
+				{
+					var container = await _blobMethods.SetUpContainer();
+					var result = await _blobMethods.DownloadToByteArray(container, workflow.FilePath);
+					dto.Bytes = result.Item1;
+					dto.ContentType = result.Item2;
+				}
+				catch (Exception ex)
+				{
+					Logger.Error($"Error downloading workflow attachment from Azure. WorkflowId: {workflowId}", ex);
+				}
+			}
+			else if (workflow.Bytes != null)
+			{
+				// Fallback to bytes stored in database (legacy)
+				dto.Bytes = workflow.Bytes;
+			}
+
+			return dto;
+		}
+
     }
 }

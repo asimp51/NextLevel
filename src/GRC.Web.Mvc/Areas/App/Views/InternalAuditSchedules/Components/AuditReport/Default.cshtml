@@ -24,6 +24,8 @@
 }
 <input type="hidden" id="planIdf" value="@auditPlanId" />
 <input type="hidden" id="typef" value="@Type" />
+<input type="hidden" id="internalAuditChecklistIdf" value="@ViewBag.InternalAuditChecklistId" />
+<input type="hidden" id="isJsonBasedf" value="@ViewBag.IsJsonBased" />
 
 @if (!IsReport)
 {
@@ -2371,8 +2373,10 @@ else
                                 e.stopImmediatePropagation();
 
                                 var userId = $(this).attr("data-id");
+                                var planId = $("#planIdf").val();
+                                var internalAuditChecklistId = $("#internalAuditChecklistIdf").val();
 
-                                _createOrEditModal.open({ id: userId, isReportRefresh: 3 })
+                                _createOrEditModal.open({ id: userId, isReportRefresh: 3, planId: planId, InternalAuditChecklistId: internalAuditChecklistId })
                             });
                             $(document).on('click', '.deletedata', function () {
                                 var userId = $(this).attr("data-id");

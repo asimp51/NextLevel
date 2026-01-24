@@ -10,6 +10,7 @@ using Abp.Timing;
 using GRC.Authorization.Users;
 using GRC.Authorization.Users.Dto;
 using GRC.Authorization.Users.Importing;
+using GRC.FileStorage;
 using GRC.InternalAudit;
 using GRC.InternalAudit.Dtos;
 using GRC.MRM;
@@ -32,22 +33,38 @@ namespace GRC.BackgroundJob
         private readonly IRepository<Todolist> _todolistRepository;
         private readonly IRepository<TodoAssignee> _todoAssigneeRepository;
         private readonly IRepository<ProjectFile> _projectFileRepository;
+        private readonly IRepository<ProjectFileWorkflow> _projectFileWorkflowRepository;
         protected readonly IBackgroundJobManager BackgroundJobManager;
         private readonly IObjectMapper ObjectMapper;
         private readonly IRepository<User, long> _lookup_userRepository;
         private readonly IRepository<InternalAuditSchedule> _internalAuditScheduleRepository;
         private readonly IRepository<Risk> _riskRepository;
-        public RiskOverDueDate(IObjectMapper objectMapper, IBackgroundJobManager backgroundJobManager, AbpTimer timer, IRepository<Todolist> todolistRepository, IRepository<ProjectFile> projectFileRepository, IRepository<TodoAssignee> todoAssigneeRepository, IRepository<User, long> lookup_userRepository, IRepository<InternalAuditSchedule> internalAuditScheduleRepository, IRepository<Risk> riskRepository)
+        private readonly IBlobMethods _blobMethods;
+
+        public RiskOverDueDate(
+            IObjectMapper objectMapper,
+            IBackgroundJobManager backgroundJobManager,
+            AbpTimer timer,
+            IRepository<Todolist> todolistRepository,
+            IRepository<ProjectFile> projectFileRepository,
+            IRepository<ProjectFileWorkflow> projectFileWorkflowRepository,
+            IRepository<TodoAssignee> todoAssigneeRepository,
+            IRepository<User, long> lookup_userRepository,
+            IRepository<InternalAuditSchedule> internalAuditScheduleRepository,
+            IRepository<Risk> riskRepository,
+            IBlobMethods blobMethods)
             : base(timer)
         {
             _todolistRepository = todolistRepository;
             _projectFileRepository = projectFileRepository;
+            _projectFileWorkflowRepository = projectFileWorkflowRepository;
             _todoAssigneeRepository = todoAssigneeRepository;
             BackgroundJobManager = backgroundJobManager;
             _lookup_userRepository = lookup_userRepository;
             ObjectMapper = objectMapper;
             _internalAuditScheduleRepository = internalAuditScheduleRepository;
             _riskRepository = riskRepository;
+            _blobMethods = blobMethods;
             Timer.Period = 86400000; //5000 for 5 seconds (good for tests, but normally will be more)
          //  Timer.Period = 300000;
 
@@ -129,17 +146,98 @@ namespace GRC.BackgroundJob
                     }
                 }
 
-                // Update documents that are obsolete
-                var obsoleteDocs = await _projectFileRepository
-                    .GetAllListAsync(p => p.RetentionDate < DateTime.Now);
+                // Process documents based on retention settings
+                var retentionDocs = await _projectFileRepository
+                    .GetAllListAsync(p => p.RetentionDate < DateTime.Now && p.ResolutionStatus != 5);
 
-                foreach (var doc in obsoleteDocs)
+                foreach (var doc in retentionDocs)
                 {
-                    doc.ResolutionStatus = 5;
-                    Logger.Info($"Document {doc.Id} marked as Obsolete.");
+                    try
+                    {
+                        // RetentionMoveTo: 1 = Move to Recycle Bin (Soft Delete), 2 = Delete Permanently
+                        if (doc.RetentionMoveTo == 2)
+                        {
+                            // Delete Permanently - Hard delete with Azure Blob cleanup
+                            await ProcessPermanentDelete(doc);
+                            Logger.Info($"Document {doc.Id} permanently deleted (RetentionMoveTo=2).");
+                        }
+                        else if (doc.RetentionMoveTo == 1)
+                        {
+                            // Move to Recycle Bin - Soft delete
+                            await _projectFileRepository.DeleteAsync(doc.Id);
+                            Logger.Info($"Document {doc.Id} moved to recycle bin (RetentionMoveTo=1).");
+                        }
+                        else
+                        {
+                            // Default behavior - just mark as obsolete
+                            doc.ResolutionStatus = 5;
+                            Logger.Info($"Document {doc.Id} marked as Obsolete.");
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Logger.Error($"Error processing retention for document {doc.Id}: {ex.Message}", ex);
+                    }
                 }
 
                 await uow.CompleteAsync();
+            }
+        }
+
+        /// <summary>
+        /// Permanently delete document including Azure Blob files
+        /// </summary>
+        private async Task ProcessPermanentDelete(ProjectFile doc)
+        {
+            try
+            {
+                // Delete associated workflow records first
+                var workflows = await _projectFileWorkflowRepository
+                    .GetAllListAsync(w => w.ProjectFileId == doc.Id);
+
+                foreach (var workflow in workflows)
+                {
+                    // Delete workflow attachment from Azure if exists
+                    if (!string.IsNullOrEmpty(workflow.FilePath))
+                    {
+                        try
+                        {
+                            var container = await _blobMethods.SetUpContainer();
+                            await _blobMethods.DeleteBlob(container, workflow.FilePath);
+                            Logger.Info($"Deleted workflow attachment blob: {workflow.FilePath}");
+                        }
+                        catch (Exception ex)
+                        {
+                            Logger.Warn($"Could not delete workflow attachment blob {workflow.FilePath}: {ex.Message}");
+                        }
+                    }
+
+                    // Hard delete workflow record
+                    await _projectFileWorkflowRepository.HardDeleteAsync(workflow);
+                }
+
+                // Delete main document file from Azure Blob if exists
+                if (!string.IsNullOrEmpty(doc.FilePath))
+                {
+                    try
+                    {
+                        var container = await _blobMethods.SetUpContainer();
+                        await _blobMethods.DeleteBlob(container, doc.FilePath);
+                        Logger.Info($"Deleted document blob: {doc.FilePath}");
+                    }
+                    catch (Exception ex)
+                    {
+                        Logger.Warn($"Could not delete document blob {doc.FilePath}: {ex.Message}");
+                    }
+                }
+
+                // Hard delete the document record
+                await _projectFileRepository.HardDeleteAsync(doc);
+            }
+            catch (Exception ex)
+            {
+                Logger.Error($"Error in ProcessPermanentDelete for document {doc.Id}: {ex.Message}", ex);
+                throw;
             }
         }
 
